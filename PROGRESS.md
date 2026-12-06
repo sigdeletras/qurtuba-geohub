@@ -96,3 +96,16 @@
 - Verificación: `npm run check`, `npm run build` y `./init.sh` pasaron; el navegador integrado mostró todo el contenido y confirmó que no hay desbordamiento horizontal en un viewport de 300 px. CI remota está en ejecución.
 - Riesgo conocido: la publicación pública espera la revisión e integración mantenida del PR #5.
 - Siguiente paso: revisar e integrar el PR #5 y verificar el primer despliegue público.
+
+
+### Sesión 008
+
+- Fecha: 2026-12-06
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: Incorporar un registro interno de proyectos de gemelos digitales urbanos como referencias funcionales y de diseño.
+- Completado: se ha preparado la especificación de la feature y el documento Markdown de registro. El recurso será documentación interna, no una página pública de la plataforma.
+- Verificación: pendiente de ejecutar tras implementar; los cambios se proponen mediante PR.
+- Riesgo conocido: las observaciones sobre proyectos externos deben distinguirse de hipótesis y propuestas; ninguna mejora pasa a ser decisión aprobada automáticamente.
+- Siguiente paso: revisar e integrar el PR y comenzar a incorporar referencias concretas.

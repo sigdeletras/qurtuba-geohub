@@ -216,3 +216,16 @@
 - Verificación: PR #17 integrado en `master` mediante el merge commit `45c6323df1e1ca038692a0358cece88705821b6d`. CI #81 finalizó correctamente y el workflow Deploy to GitHub Pages #12 también terminó correctamente. La corrección fue exclusivamente de formato y no alteró la lógica de los tests.
 - Riesgo conocido: ninguno pendiente asociado a este fallo de CI. La sesión 015 del registro de fuentes continúa siendo el punto de partida para la siguiente fase del catálogo híbrido.
 - Siguiente paso: continuar la feature `registro-fuentes` con la consulta de descubrimiento CKAN, manteniendo la selección curada y sin habilitar descargas ni publicación automática.
+
+
+### Sesión 017
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: cerrar formalmente la feature `registro-fuentes` tras integrar el PR #16 y corregir el gate de CI.
+- Completado: verificado que el PR #16 está integrado en `master`; actualizados el estado y las evidencias de `registro-fuentes`, y la especificación para reflejar su aceptación. Se mantiene explícitamente fuera de alcance el descubrimiento efectivo de CKAN, la selección de recursos concretos, las descargas y la publicación.
+- Verificación: PR #17 integrado; CI #81 y Deploy to GitHub Pages #12 finalizaron correctamente. La CI #81 valida el estado integrado del repositorio con los gates configurados.
+- Riesgo conocido: no se han seleccionado datasets ni recursos concretos del portal; sus licencias y permisos siguen pendientes de comprobación individual. La consulta `package_search` está declarada en el registro, pero todavía no está implementada.
+- Siguiente paso: abordar `validar-registro-fuentes`, revisando el contrato para asegurar que la estructura del registro impide configuraciones inseguras o incompletas sin confundir la declaración de política con una verificación legal de licencias.

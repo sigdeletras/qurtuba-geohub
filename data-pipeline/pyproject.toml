@@ -5,6 +5,9 @@ description = "Herramientas de procesamiento de datos para Qurtuba Geohub"
 requires-python = ">=3.12"
 dependencies = []
 
+[project.scripts]
+qurtuba-validate-registry = "qurtuba_geohub_data.registry:main"
+
 [build-system]
 requires = ["uv_build>=0.9.16,<0.10.0"]
 build-backend = "uv_build"

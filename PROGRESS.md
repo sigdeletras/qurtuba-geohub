@@ -5,10 +5,10 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: `bootstrap-tecnico`.
-- Estado de bootstrap: frontend estático, gates locales y CI remota en verde; pendiente confirmar la aceptación y proponer un PR.
+- Feature activa: `definir-zona-piloto`, pendiente de integrar el ajuste de compatibilidad Windows.
+- Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
-- Última verificación: 2026-12-06, `./init.sh`, pre-commit, checks locales, build y CI remota en verde.
+- Última verificación: 2026-12-06, CI de push y pull request para `95e3969` en verde; `./init.sh` pasa localmente con `core.autocrlf=true` tras configurar Prettier para respetar los finales de línea.
 
 ## Registro de sesiones
 
@@ -72,3 +72,15 @@
 - Verificación: `npm run check`, `npm run build`, checks Python, `pre-commit run --all-files` y `./init.sh` pasaron. La prueba de fallo por falta de `uv` también devolvió error explícito. GitHub Actions finalizó correctamente para el commit `578a611`.
 - Riesgo conocido: la feature sigue `in_progress` hasta registrar la aceptación.
 - Siguiente paso: confirmar la aceptación y proponer un PR hacia `master`.
+
+### Sesión 006
+
+- Fecha: 2026-12-06
+- Proveedor de IA: GitHub Copilot (Copilot SDK en VS Code).
+- Modelo: no disponible en los metadatos de esta sesión.
+- Tipo de esfuerzo: no disponible en los metadatos de esta sesión.
+- Objetivo: Registrar la aceptación de `bootstrap-tecnico` tras su integración.
+- Completado: estado actualizado a `accepted` después del veredicto independiente `accept` y la integración del PR #4.
+- Verificación: GitHub Actions pasó para el commit `95e3969` en push y pull request; `feature_list.json` y `git diff --check` validados.
+- Riesgo conocido: el ajuste de Prettier para Windows aún no está integrado en `master`.
+- Siguiente paso: proponer el ajuste en un PR; tras integrarlo, iniciar `definir-zona-piloto`.

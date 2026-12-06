@@ -5,7 +5,7 @@
     "title": "Elegir y configurar la pila técnica inicial",
     "user_visible_behavior": "El repositorio tiene una aplicación estática inicializable, una pila técnica registrada y un gate local/CI de calidad.",
     "depends_on": [],
-    "status": "in_progress",
+    "status": "accepted",
     "verification": [
       "Registrar en la documentación la pila elegida para frontend y tareas.",
       "Inicializar el proyecto sin modificar las decisiones aceptadas en los ADR.",
@@ -20,9 +20,12 @@
       "Ruff, mypy y pytest pasaron; pytest ejecutó 1 test de humo.",
       "`uv run --directory data-pipeline pre-commit run --all-files` pasó.",
       "`./init.sh` pasó en Git Bash; la prueba con `uv` ausente devolvió error explícito.",
-      "GitHub Actions CI pasó para el commit `578a611` (push; ejecución 47683876854)."
+      "GitHub Actions CI pasó para el commit `578a611` (push; ejecución 47683876854).",
+      "El feature-validator emitió `accept`; el PR #4 se integró en `master`.",
+      "GitHub Actions pasó para el commit integrado `95e3969` en push y pull request (ejecuciones 47686899293 y 47686965300).",
+      "`./init.sh` pasó con `core.autocrlf=true` después de configurar Prettier con `endOfLine: auto`."
     ],
-    "notes": "Primera feature dependency-ready. Absorbe los alcances de calidad-inicial y ci-github-actions para evitar duplicidades; no se consideran completados hasta implementar y validar esta feature."
+    "notes": "Primera feature dependency-ready. Absorbe los alcances de calidad-inicial y ci-github-actions para evitar duplicidades."
   },
   {
     "id": "definir-zona-piloto",

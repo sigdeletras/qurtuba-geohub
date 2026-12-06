@@ -4,7 +4,7 @@
 
 El proyecto reúne datos abiertos de fuentes públicas, visualización 3D, información IoT y experimentos geoespaciales. Además de ofrecer recursos reutilizables, documenta las decisiones técnicas y las posibilidades de aplicación de estas tecnologías.
 
-> El proyecto se encuentra en fase de preparación y definición técnica. Los componentes descritos en la documentación representan objetivos y decisiones de diseño; no implican que estén ya implementados.
+> Esta implementación añade un visor inicial de Córdoba con ortofotografía PNOA en 2D y teselas PNOA 3D. El catálogo, los edificios LOD1, IoT y el resto de funciones descritas siguen en desarrollo.
 
 ## Objetivos
 
@@ -55,7 +55,7 @@ La estrategia, las condiciones de uso y el método de evaluación se describen e
 
 ## Estado del proyecto
 
-El proyecto está iniciando su implementación y cuenta con una portada informativa inicial. El catálogo de datos, el visor 3D, las funciones IoT y los experimentos todavía están en preparación; la portada no representa esas funciones como disponibles.
+El proyecto está iniciando su implementación y cuenta con una portada informativa; esta rama incorpora un visor inicial de Córdoba. El visor usa el WMS PNOA en 2D y el servicio de teselas indicado para 3D; no incluye todavía edificios LOD1, una delimitación de zona piloto, datasets ni funciones IoT.
 
 El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.md](PROGRESS.md) para conocer el estado registrado y [feature_list.json](feature_list.json) para consultar el backlog.
 
@@ -67,6 +67,7 @@ El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.
 - [Descubrimiento técnico](docs/technical-discovery.md)
 - [Riesgos y preguntas abiertas](docs/risks-and-open-questions.md)
 - [Diseño de interfaz](DESIGN.md)
+- [Especificación del visor inicial](docs/specs/visor-navegacion-3d.md)
 - [Desarrollo asistido por IA](docs/ai-development.md)
 - [Decisiones de arquitectura (ADR)](docs/adr/)
 - [Instrucciones para agentes](AGENTS.md)

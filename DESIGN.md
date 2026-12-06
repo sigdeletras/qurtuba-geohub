@@ -24,6 +24,14 @@ La dirección visual no se fija todavía porque depende de las referencias del a
 - Laboratorio de ideas: experimentos con su ficha.
 - Página de estado pública con la última actualización de cada conjunto de datos y feed.
 
+## Visor inicial implementado
+
+- Entrada pública enlazada desde la portada, con retorno visible a esta.
+- Vista inicial 2D de Córdoba con controles MapLibre, WMS PNOA y un panel compacto de atribución/estado.
+- Control 2D/3D; el modo 3D carga el tileset PNOA bajo demanda.
+- La cámara inicia centrada en Córdoba, pero no impone límites geográficos: la zona piloto sigue pendiente.
+- En móvil, el panel de controles permanece superpuesto y el mapa ocupa el espacio disponible.
+
 ## Restricciones técnicas del visor
 
 Motor MapLibre GL JS + deck.gl (ver `docs/adr/0002-maplibre-deckgl-como-motor-3d.md`).

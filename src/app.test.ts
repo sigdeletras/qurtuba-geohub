@@ -12,10 +12,13 @@ describe("renderApp", () => {
       "Explora Córdoba a través de sus datos.",
     );
     expect(root.querySelector(".status-panel")?.textContent).toContain(
-      "todavía no están disponibles",
+      "El visor inicial ya está disponible",
     );
     expect(root.querySelectorAll(".area-card")).toHaveLength(3);
     expect(root.querySelector(".primary-link")?.getAttribute("href")).toBe(
+      "./visor.html",
+    );
+    expect(root.querySelector(".secondary-link")?.getAttribute("href")).toBe(
       "https://github.com/sigdeletras/qurtuba-geohub",
     );
   });

@@ -12,21 +12,25 @@ export function renderApp(root: HTMLElement): void {
           Un espacio público para reunir información geoespacial, visualizar el
           territorio y compartir experimentos sobre la ciudad.
         </p>
-        <a
-          class="primary-link"
-          href="https://github.com/sigdeletras/qurtuba-geohub"
-        >
-          Conoce el proyecto en GitHub
-        </a>
+        <div class="hero-actions">
+          <a class="primary-link" href="./visor.html">Abrir visor de Córdoba</a>
+          <a
+            class="secondary-link"
+            href="https://github.com/sigdeletras/qurtuba-geohub"
+          >
+            Conoce el proyecto en GitHub
+          </a>
+        </div>
       </section>
 
       <section class="status-panel" aria-labelledby="status-title">
         <div class="status-indicator" aria-hidden="true"></div>
         <div>
-          <h2 id="status-title">Estamos preparando la plataforma</h2>
+          <h2 id="status-title">El visor inicial ya está disponible</h2>
           <p>
-            Esta portada presenta el proyecto. El catálogo, el visor 3D y las
-            funciones de datos IoT todavía no están disponibles.
+            Explora Córdoba con ortofotografía PNOA en 2D y contexto de teselas
+            3D. El catálogo, los edificios LOD1 y las funciones IoT siguen en
+            preparación.
           </p>
         </div>
       </section>
@@ -50,10 +54,9 @@ export function renderApp(root: HTMLElement): void {
             <span class="card-number">02</span>
             <h3>Gemelo digital</h3>
             <p>
-              Una exploración geoespacial de Córdoba que combinará contexto 3D
-              y datos del territorio.
+              Navega Córdoba en 2D y 3D con servicios públicos del PNOA.
             </p>
-            <span class="card-status">En preparación</span>
+            <a class="card-link" href="./visor.html">Abrir visor</a>
           </article>
           <article class="area-card">
             <span class="card-number">03</span>

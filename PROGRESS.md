@@ -5,10 +5,10 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: `portada-publica-inicial`; implementación en la rama `feat/portada-publica-gh-pages`.
+- Feature activa: `visor-navegacion-3d`; implementación en la rama `feat/visor-pnoa-cordoba`.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
-- Última verificación: 2026-12-06, `./init.sh` pasa con los gates frontend y Python y el build estático; la portada compilada se verificó en navegador en un viewport de 300 px.
+- Última verificación: 2026-12-06, `./init.sh` pasa con los gates frontend y Python y compila portada/visor; navegador confirma WMS PNOA en 2D, teselas 3D, retorno a portada y layout sin desbordamiento en móvil.
 
 ## Registro de sesiones
 
@@ -96,3 +96,15 @@
 - Verificación: `npm run check`, `npm run build` y `./init.sh` pasaron; el navegador integrado mostró todo el contenido y confirmó que no hay desbordamiento horizontal en un viewport de 300 px. CI remota está en ejecución.
 - Riesgo conocido: la publicación pública espera la revisión e integración mantenida del PR #5.
 - Siguiente paso: revisar e integrar el PR #5 y verificar el primer despliegue público.
+
+### Sesión 009
+
+- Fecha: 2026-12-06
+- Proveedor de IA: GitHub Copilot (Copilot SDK en VS Code).
+- Modelo: no disponible en los metadatos de esta sesión.
+- Tipo de esfuerzo: no disponible en los metadatos de esta sesión.
+- Objetivo: Implementar un visor inicial de Córdoba con ortofotografía PNOA 2D y teselas 3D accesible desde la portada.
+- Completado: página estática `visor.html`, navegación 2D/3D con MapLibre y deck.gl, cargas 3D diferidas, controles y atribuciones; creada la especificación y actualizados diseño, descubrimiento, README y backlog. La vista inicia centrada en Córdoba sin fijar límites de zona piloto.
+- Verificación: `./init.sh` pasó con pre-commit, gates frontend/Python y build de ambas entradas. `npm audit --omit=dev` encontró 0 vulnerabilidades. En navegador se verificaron WMS PNOA visible, tileset 3D cargado, vuelta a portada y viewport de 375 px sin desbordamiento horizontal. MapLibre 5.24.1 se eligió tras observar incompatibilidad del overlay con 6.x.
+- Riesgo conocido: no se ha delimitado la zona piloto; falta confirmar formalmente la cobertura y las condiciones de uso del servicio 3D. Vite también avisa de chunks grandes; el código 3D se carga bajo demanda y el rendimiento queda por medir. La feature sigue `in_progress` hasta validación independiente.
+- Siguiente paso: validar `visor-navegacion-3d` y después delimitar la zona piloto antes de añadir LOD1, LiDAR o datos IoT.

@@ -7,8 +7,9 @@ Fecha: 2026-12-06. Las preguntas resueltas viven en `docs/build-brief.md`, `docs
 1. **Alcance.** Dos flujos de datos con la misma prioridad (datos abiertos e IoT), catálogo amplio desde la v1, 3D con dos fuentes y laboratorio de ideas, con un único mantenedor. Es la decisión del autor; el riesgo es no llegar a cerrar el MVP. La zona piloto acota solo el 3D y el IoT.
 2. **Licencias y redistribución.** El catálogo es redistribución directa de datos de terceros. Las condiciones se conocen a grandes rasgos pero no están documentadas fuente por fuente.
 3. **Dependencia de terceros.** Los feeds IoT y las fuentes oficiales pueden cambiar de URL, formato, límites o disponibilidad, y el recolector depende de ellos.
-4. **Teselas 3D de PNOA/LiDAR en deck.gl.** Hay que comprobar que el soporte de deck.gl para esas teselas es suficiente para la v1.
+4. **Dependencia de los servicios geográficos.** El visor depende de disponibilidad, CORS, cobertura real sobre Córdoba y condiciones de uso del WMS y del tileset 3D públicos.
 5. **Límites del hosting inicial.** Un catálogo amplio y datos 3D pueden crecer mucho. Hay que validar los límites de tamaño de GitHub Pages y del repositorio, además de que el flujo de publicación soporte las actualizaciones previstas.
+6. **Peso del visor en cliente.** MapLibre y deck.gl generan chunks grandes; la vista 3D se carga bajo demanda, pero hay que medir el peso y el rendimiento en dispositivos y redes modestos antes de ampliar el visor.
 
 ## Preguntas abiertas
 
@@ -28,7 +29,7 @@ Fecha: 2026-12-06. Las preguntas resueltas viven en `docs/build-brief.md`, `docs
 - Frecuencia de las instantáneas y latencia aceptable de los feeds IoT.
 - Retención del histórico de instantáneas.
 - Comportamiento responsive/móvil e idioma de la interfaz.
-- Experimento técnico para validar las teselas PNOA/LiDAR en deck.gl (riesgo 4).
+- Confirmar la cobertura efectiva del tileset 3D sobre Córdoba y documentar sus condiciones de uso antes de ampliar su publicación (riesgo 4).
 
 ### Later
 

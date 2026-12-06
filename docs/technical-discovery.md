@@ -10,6 +10,13 @@ Aplicación web pública de solo lectura, más un pipeline de datos automático 
 
 Estática en la v1: sin base de datos ni servidor propio, sin PostGIS ni TimescaleDB. Ver ADR 0001. Se puede añadir una base de datos más adelante.
 
+## Pila inicial
+
+- Frontend estático: Vite + TypeScript sin framework, Node.js 24+ y npm.
+- Tareas de datos: paquete Python 3.12+ en `data-pipeline/`, dependencias y lockfile gestionados con uv.
+- Calidad: ESLint, Prettier, TypeScript y Vitest para frontend; Ruff, mypy y pytest para Python; pre-commit y CI en GitHub Actions.
+- El bootstrap crea solo una página de inicio; las dependencias de visualización y procesamiento se incorporan con sus features.
+
 ## Visualización 3D
 
 MapLibre GL JS + deck.gl: extrusión del LOD1 y teselas 3D mediante capas, con encaje con PMTiles. Ver ADR 0002.
@@ -24,7 +31,7 @@ Fuentes 3D: teselas OGC públicas de PNOA y LiDAR como contexto visual; LOD1 gen
 
 ## Despliegue y hosting
 
-Sin decidir. Diseño infraestructura-agnóstico: la plataforma se sirve como ficheros estáticos.
+GitHub Pages será el hosting inicial para la plataforma estática pública. Es una elección revisable: el diseño seguirá siendo infraestructura-agnóstico y se podrán valorar otros proveedores más adelante. Pages sirve ficheros estáticos; la generación y actualización periódica de datos deberá ejecutarse en tareas separadas y publicar sus resultados estáticos. Durante el despliegue se validarán los límites de tamaño, las rutas de la aplicación y el flujo de publicación. Ver `docs/risks-and-open-questions.md`.
 
 ## Autenticación y autorización
 
@@ -36,7 +43,7 @@ Los datos son públicos de fuentes oficiales y de terceros. La restricción clav
 
 ## Calidad de código
 
-Linting, formato, tipos y tests desde el inicio, aplicados con pre-commit y CI en GitHub Actions. Las herramientas concretas dependen del lenguaje de cada componente (pendiente de decidir). Ver ADR 0006.
+Linting, formato, tipos y tests desde el inicio, aplicados con pre-commit y CI en GitHub Actions. Los comandos seleccionados se documentan en `AGENTS.md`. Ver ADR 0006.
 
 ## Testabilidad y observabilidad
 

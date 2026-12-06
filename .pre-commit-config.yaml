@@ -1,0 +1,33 @@
+repos:
+  - repo: local
+    hooks:
+      - id: frontend-quality
+        name: Frontend lint, format, types and tests
+        entry: npm run check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: python-lint
+        name: Python lint
+        entry: uv run --directory data-pipeline ruff check src tests
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: python-format
+        name: Python format
+        entry: uv run --directory data-pipeline ruff format --check src tests
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: python-types
+        name: Python type check
+        entry: uv run --directory data-pipeline mypy src
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: python-tests
+        name: Python tests
+        entry: uv run --directory data-pipeline pytest
+        language: system
+        pass_filenames: false
+        always_run: true

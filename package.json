@@ -1,0 +1,31 @@
+{
+  "name": "qurtuba-geohub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "lint": "eslint src vite.config.ts eslint.config.js",
+    "format:check": "prettier --check \"src/**/*.{ts,css}\" index.html vite.config.ts tsconfig.json tsconfig.node.json eslint.config.js package.json .prettierrc.json .pre-commit-config.yaml .github/workflows/ci.yml",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

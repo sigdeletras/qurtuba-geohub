@@ -3,47 +3,25 @@
     "id": "bootstrap-tecnico",
     "area": "infraestructura",
     "title": "Elegir y configurar la pila técnica inicial",
-    "user_visible_behavior": "El repositorio tiene una aplicación estática inicializable y una decisión técnica registrada.",
+    "user_visible_behavior": "El repositorio tiene una aplicación estática inicializable, una pila técnica registrada y un gate local/CI de calidad.",
     "depends_on": [],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Registrar en la documentación la pila elegida para frontend y tareas.",
       "Inicializar el proyecto sin modificar las decisiones aceptadas en los ADR.",
-      "Dejar disponible una página estática mínima arrancable."
+      "Dejar disponible una página estática mínima arrancable.",
+      "Configurar linting, formato, tipos, tests y pre-commit para frontend y Python.",
+      "Configurar CI en GitHub Actions para ejecutar las comprobaciones y la compilación.",
+      "Actualizar init.sh para ejecutar las comprobaciones sin iniciar procesos de larga duración."
     ],
-    "evidence": [],
-    "notes": "Primera feature dependency-ready. No elegir herramientas de calidad hasta que el lenguaje quede resuelto."
-  },
-  {
-    "id": "calidad-inicial",
-    "area": "calidad",
-    "title": "Instalar el gate de calidad del repositorio",
-    "user_visible_behavior": "Los cambios pasan linting, formato, tipos y tests mediante un único flujo local y pre-commit.",
-    "depends_on": ["bootstrap-tecnico"],
-    "status": "not_started",
-    "verification": [
-      "Configurar linting, formato, tipos y tests según el lenguaje elegido.",
-      "Configurar pre-commit.",
-      "Actualizar init.sh para ejecutar las comprobaciones reales.",
-      "Ejecutar el gate completo en verde."
+    "evidence": [
+      "`npm run check` pasó: ESLint, Prettier, TypeScript y Vitest.",
+      "`npm run build` pasó y generó `dist/`.",
+      "Ruff, mypy y pytest pasaron; pytest ejecutó 1 test de humo.",
+      "`uv run --directory data-pipeline pre-commit run --all-files` pasó.",
+      "`./init.sh` pasó en Git Bash; la prueba con `uv` ausente devolvió error explícito."
     ],
-    "evidence": [],
-    "notes": "Implementa el requisito del ADR 0006."
-  },
-  {
-    "id": "ci-github-actions",
-    "area": "calidad",
-    "title": "Publicar la verificación continua",
-    "user_visible_behavior": "Cada cambio se valida automáticamente en GitHub Actions antes de integrarse.",
-    "depends_on": ["calidad-inicial"],
-    "status": "not_started",
-    "verification": [
-      "Crear el workflow de CI.",
-      "Ejecutar linting, formato, tipos, tests y build en CI.",
-      "Comprobar que un cambio válido deja el workflow en verde."
-    ],
-    "evidence": [],
-    "notes": "El hosting concreto puede decidirse posteriormente."
+    "notes": "Primera feature dependency-ready. Absorbe los alcances de calidad-inicial y ci-github-actions para evitar duplicidades; no se consideran completados hasta implementar y validar esta feature."
   },
   {
     "id": "definir-zona-piloto",
@@ -110,7 +88,7 @@
     "area": "datos",
     "title": "Descargar un dataset registrado",
     "user_visible_behavior": "El recolector obtiene una copia reproducible del conjunto abierto seleccionado.",
-    "depends_on": ["calidad-inicial", "validar-registro-fuentes", "seleccionar-fuente-dataset"],
+    "depends_on": ["bootstrap-tecnico", "validar-registro-fuentes", "seleccionar-fuente-dataset"],
     "status": "not_started",
     "verification": [
       "Ejecutar el recolector para una fuente de prueba.",
@@ -155,7 +133,7 @@
     "area": "catalogo",
     "title": "Mostrar el listado del catálogo",
     "user_visible_behavior": "Un visitante puede ver los datasets publicados en una lista pública.",
-    "depends_on": ["calidad-inicial", "publicar-dataset-estatico"],
+    "depends_on": ["bootstrap-tecnico", "publicar-dataset-estatico"],
     "status": "not_started",
     "verification": [
       "Añadir al menos un dataset de prueba.",
@@ -200,7 +178,7 @@
     "area": "gemelo-digital",
     "title": "Navegar el visor 3D",
     "user_visible_behavior": "Un visitante puede abrir, desplazar y acercar el visor sobre la zona piloto.",
-    "depends_on": ["calidad-inicial", "definir-zona-piloto"],
+    "depends_on": ["bootstrap-tecnico", "definir-zona-piloto"],
     "status": "not_started",
     "verification": [
       "Abrir el visor en escritorio.",
@@ -230,7 +208,7 @@
     "area": "gemelo-digital",
     "title": "Generar el LOD1 de la zona piloto",
     "user_visible_behavior": "Los edificios piloto se generan como objetos 3D vectoriales con atributos.",
-    "depends_on": ["calidad-inicial", "definir-zona-piloto", "seleccionar-fuente-dataset"],
+    "depends_on": ["bootstrap-tecnico", "definir-zona-piloto", "seleccionar-fuente-dataset"],
     "status": "not_started",
     "verification": [
       "Procesar una muestra catastral de la zona piloto.",
@@ -275,7 +253,7 @@
     "area": "iot",
     "title": "Generar instantáneas IoT periódicas",
     "user_visible_behavior": "Una tarea publica observaciones recientes como ficheros estáticos sin mantener una base de datos.",
-    "depends_on": ["calidad-inicial", "seleccionar-feed-iot"],
+    "depends_on": ["bootstrap-tecnico", "seleccionar-feed-iot"],
     "status": "not_started",
     "verification": [
       "Ejecutar la tarea para una observación de prueba.",
@@ -350,7 +328,7 @@
     "area": "laboratorio",
     "title": "Publicar un experimento interactivo",
     "user_visible_behavior": "Un visitante puede abrir una pieza interactiva en el laboratorio de ideas.",
-    "depends_on": ["calidad-inicial"],
+    "depends_on": ["bootstrap-tecnico"],
     "status": "not_started",
     "verification": [
       "Crear un experimento mínimo.",
@@ -380,7 +358,7 @@
     "area": "despliegue",
     "title": "Desplegar la plataforma como sitio estático",
     "user_visible_behavior": "La plataforma completa puede abrirse desde una URL pública.",
-    "depends_on": ["ci-github-actions", "catalogo-listado", "visor-navegacion-3d"],
+    "depends_on": ["bootstrap-tecnico", "catalogo-listado", "visor-navegacion-3d"],
     "status": "not_started",
     "verification": [
       "Elegir el proveedor de hosting compatible con archivos estáticos.",
@@ -388,6 +366,6 @@
       "Abrir la plataforma desde una URL pública."
     ],
     "evidence": [],
-    "notes": "El proveedor concreto sigue siendo una decisión pendiente."
+    "notes": "GitHub Pages es el proveedor inicial elegido y la decisión es revisable; validar sus límites y el flujo de publicación al implementar el despliegue."
   }
 ]

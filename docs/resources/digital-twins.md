@@ -42,6 +42,7 @@ El propósito del análisis es identificar aprendizajes y oportunidades que pued
 | [Barcelona Digital Twin](https://bcn-digital-twin.pages.dev/) | Barcelona (según identificador del proyecto; por confirmar) | [Visor web](https://bcn-digital-twin.pages.dev/) | Pendiente | Referencia urbana y visualización 3D |
 | [Gemelos digitales urbanos y datos abiertos](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos) | España / enfoque general | [Artículo de datos.gob.es](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos) | Analizado documentalmente | Gobierno del dato, estándares abiertos e interoperabilidad |
 | [Gemelo Digital de Madrid](https://gemelo.madrid.es/es/) | Madrid, España | [Plataforma municipal](https://gemelo.madrid.es/es/) | En revisión | GeoDataLake, arquitectura federada, simulación y aplicaciones urbanas |
+| [Málaga Pulse](https://malaga.is/pulse) | Málaga, España | [Mapa urbano en tiempo real](https://malaga.is/pulse) | Analizado documentalmente | Datos abiertos de movilidad, cámaras, aparcamientos y servicios urbanos en un mapa unificado |
 
 
 ---
@@ -50,6 +51,63 @@ El propósito del análisis es identificar aprendizajes y oportunidades que pued
 
 Fecha de alta inicial: 2026-12-06. Las fichas se completarán progresivamente. Los datos no confirmados se identifican expresamente como pendientes.
 
+
+
+
+### Málaga Pulse
+
+**Identificación**
+
+- **Ámbito territorial:** Málaga, Andalucía, España.
+- **Proyecto / sitio:** Málaga.is.
+- **URL:** https://malaga.is/pulse
+- **Fuentes de datos indicadas:** datos abiertos del Ayuntamiento de Málaga, incluidos los portales movilidad.malaga.eu y datosabiertos.malaga.eu.
+- **Fecha de consulta:** 2026-12-06.
+- **Estado del análisis:** Analizado documentalmente.
+- **Tipo de referencia:** Mapa web de información urbana operativa y datos en tiempo real. No se clasifica como gemelo digital urbano integral ni como plataforma municipal oficial.
+
+**Descripción general**
+
+Málaga Pulse presenta en un mapa unificado distintas fuentes de información relacionadas con la movilidad y los servicios urbanos de Málaga. La página describe la cobertura de 134 cámaras de tráfico, 10 aparcamientos municipales con disponibilidad de plazas en tiempo real, líneas de autobús de EMT, puntos de recarga eléctrica y paradas de taxi.
+
+La propuesta resulta relevante por su enfoque de agregación y visualización de datos operativos de distintas fuentes, con una interfaz cartográfica orientada a la consulta rápida.
+
+**Capas y datos identificados en la página**
+
+- **Cámaras de tráfico:** localización de 134 cámaras distribuidas por la ciudad.
+- **Aparcamientos municipales:** 10 aparcamientos con información de plazas libres en tiempo real.
+- **Transporte público:** líneas de autobús de EMT.
+- **Movilidad eléctrica:** puntos de recarga.
+- **Taxi:** paradas o puntos de servicio de taxi.
+
+La página identifica como fuentes datos abiertos municipales, entre ellos los portales de movilidad y datos abiertos de Málaga. La disponibilidad y frecuencia de actualización de cada conjunto de datos debe comprobarse individualmente en su fuente.
+
+**Observaciones verificadas documentalmente**
+
+La descripción de capas y cifras se basa en el contenido publicado por Málaga Pulse. La atribución de los datos a fuentes municipales procede de la propia página; no se ha realizado una auditoría independiente de los servicios consumidos ni de sus frecuencias de actualización.
+
+Fuente: [Málaga Pulse — Real-Time City Map](https://malaga.is/pulse).
+
+**Elementos de interés para Qurtuba Geohub**
+
+- **Agregación de datos abiertos:** integrar en un mismo mapa fuentes municipales heterogéneas sin necesidad de que todas formen parte de una plataforma única.
+- **Capas operativas de consulta inmediata:** cámaras, aparcamientos, transporte público, recarga eléctrica y otros servicios pueden constituir una vista temática de movilidad urbana.
+- **Representación espacial de activos:** localizar infraestructuras y servicios mediante entidades cartográficas identificables y consultables.
+- **Accesibilidad de la información:** convertir datasets y servicios abiertos en una experiencia cartográfica sencilla para usuarios no especializados.
+- **Reutilización de fuentes oficiales:** aprovechar datos ya publicados por administraciones y evitar duplicar su almacenamiento cuando sea suficiente consumir servicios de origen.
+- **Enfoque incremental:** incorporar capas de utilidad concreta puede aportar valor al proyecto sin requerir inicialmente un modelo 3D completo.
+
+**Propuestas derivadas (no aprobadas)**
+
+- Diseñar una vista temática de movilidad para Córdoba que integre aparcamientos, transporte público, puntos de recarga y otros activos con datos abiertos disponibles.
+- Crear un catálogo de capas operativas que documente fuente, cobertura, licencia, frecuencia de actualización y método de acceso.
+- Evaluar qué fuentes deben consumirse directamente y cuáles requieren procesos ETL, normalización o almacenamiento local.
+- Estudiar una interfaz de mapa con selección de categorías y ventanas de información para consultar activos urbanos.
+- Considerar esta aproximación como complemento 2D operativo de la visualización 3D, no como sustituto del modelo urbano.
+
+**Limitaciones del análisis**
+
+La revisión se ha basado en el contenido accesible de la página. No se han inspeccionado las peticiones de red, APIs, repositorio de código, librerías cartográficas, mecanismo de actualización ni licencias específicas de cada dataset. Tampoco se ha verificado que todas las capas tengan actualización en tiempo real: la página lo indica expresamente para la disponibilidad de aparcamientos, mientras que para el resto debe consultarse la fuente correspondiente.
 
 
 ### Gemelo Digital de Madrid

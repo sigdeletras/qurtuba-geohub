@@ -159,3 +159,16 @@
 - Verificación: revisada la página institucional del Ayuntamiento de Madrid. No se han auditado los demostradores enlazados ni verificado endpoints o arquitectura desplegada.
 - Riesgo conocido: las capacidades y características técnicas se describen según la información institucional publicada; no deben interpretarse como auditoría independiente ni como decisiones aprobadas para Qurtuba.
 - Siguiente paso: revisar e integrar el PR de incorporación.
+
+
+### Sesión 012
+
+- Fecha: 2026-12-06
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: Incorporar Málaga Pulse como referencia de integración y visualización de datos urbanos operativos.
+- Completado: añadida la referencia al índice y una ficha documental. Se registran 134 cámaras de tráfico, 10 aparcamientos municipales con plazas disponibles en tiempo real, líneas EMT, puntos de recarga y paradas de taxi, según la página del proyecto.
+- Verificación: revisado el contenido indexado de Málaga Pulse, que atribuye las fuentes a datos abiertos municipales. No se han inspeccionado APIs ni licencias dataset por dataset.
+- Riesgo conocido: no confundir un mapa de datos operativos con un gemelo digital urbano integral; la frecuencia de actualización debe verificarse por fuente.
+- Siguiente paso: revisar e integrar el PR de incorporación.

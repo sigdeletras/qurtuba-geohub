@@ -122,3 +122,16 @@
 - Verificación: se consultó la publicación de Getafe; las otras cuatro URL no pudieron inspeccionarse mediante la herramienta de consulta en esta sesión y permanecen pendientes, sin atribuirles capacidades no verificadas.
 - Riesgo conocido: completar las fichas pendientes requiere inspección directa de los visores y contraste de documentación técnica.
 - Siguiente paso: revisar e integrar el PR; posteriormente realizar una revisión funcional comparativa de los cinco proyectos.
+
+
+### Sesión 010
+
+- Fecha: 2026-12-06
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: Incorporar el artículo de datos.gob.es sobre gemelos digitales urbanos y datos abiertos como referencia conceptual y técnica.
+- Completado: añadido al índice y documentado como recurso transversal, diferenciándolo de los casos de implementación y visores. Se han extraído conceptos sobre CityGML, CityJSON, 3D Tiles, OGC APIs, gobierno del dato, interoperabilidad y reutilización.
+- Verificación: contenido revisado en la publicación original de datos.gob.es, publicada el 26-01-2026 y actualizada el 27-01-2026.
+- Riesgo conocido: las propuestas derivadas son líneas de estudio, no decisiones aprobadas ni compromisos de implementación.
+- Siguiente paso: revisión e integración del PR #8.

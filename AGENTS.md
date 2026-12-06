@@ -28,6 +28,15 @@ Este repositorio desarrolla `qurtuba-geohub`: una plataforma pública y estátic
 - Contrasta el código, los datos geoespaciales, las licencias y las afirmaciones técnicas generadas por IA.
 - Documenta los experimentos y aprendizajes relevantes; no presentes capacidades hipotéticas como resultados demostrados.
 
+## Uso eficiente del contexto y los agentes
+
+- Define el alcance de cada tarea y limita la inspección a los archivos necesarios.
+- No uses subagentes salvo que haya trabajo realmente independiente que justifique ejecutarlo en paralelo.
+- Usa solo las skills pertinentes y no repitas contexto ya disponible; respeta las skills obligatorias cuando apliquen.
+- Evita releer archivos ya examinados, salvo que haya un motivo concreto.
+- Divide las tareas grandes en pasos acotados y detén los procesos lanzados cuando ya no sean necesarios.
+- Mantén las respuestas breves, salvo que se solicite más detalle.
+
 ## Reglas de trabajo
 
 - Trabaja en una sola feature por sesión.

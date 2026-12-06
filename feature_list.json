@@ -38,7 +38,7 @@
     "status": "in_progress",
     "verification": [
       "Mostrar el propósito del proyecto y sus áreas principales.",
-      "Indicar claramente que el catálogo, el visor 3D y las funciones IoT no están disponibles todavía.",
+      "Indicar claramente que el visor inicial está disponible y que el catálogo, los edificios LOD1 y las funciones IoT siguen en preparación.",
       "Desplegar la salida estática en GitHub Pages al integrar cambios en master.",
       "Comprobar el build, las rutas de recursos y las pruebas del contenido."
     ],
@@ -47,9 +47,9 @@
       "El workflow de GitHub Actions prepara el despliegue de dist/ a GitHub Pages desde master.",
       "`npm run check` y `npm run build` pasaron; `./init.sh` pasó con los gates frontend y Python.",
       "La vista compilada se inspeccionó en navegador y no presenta desbordamiento horizontal en un viewport de 300 px.",
-      "PR #5 abierto hacia master; Pages está configurado con build_type=workflow. La publicación espera la integración del PR."
+      "PR #5 integrado en master; Pages está configurado con build_type=workflow."
     ],
-    "notes": "Feature temprana solicitada para hacer pública una presentación básica antes del catálogo y el visor. No sustituye a desplegar-estaticos, que sigue cubriendo la publicación de la plataforma funcional completa."
+    "notes": "La portada enlaza al visor inicial 2D/3D. No implica que el gemelo digital completo esté terminado y no sustituye a desplegar-estaticos, que cubre la publicación de la plataforma funcional."
   },
   {
     "id": "definir-zona-piloto",
@@ -227,20 +227,24 @@
   {
     "id": "visor-navegacion-3d",
     "area": "gemelo-digital",
-    "title": "Navegar el visor 3D",
-    "user_visible_behavior": "Un visitante puede abrir, desplazar y acercar el visor sobre la zona piloto.",
-    "depends_on": [
-      "bootstrap-tecnico",
-      "definir-zona-piloto"
-    ],
-    "status": "not_started",
+    "title": "Navegar el visor 2D/3D de Córdoba",
+    "user_visible_behavior": "Un visitante puede abrir desde la portada un visor centrado inicialmente en Córdoba, navegarlo y alternar entre el WMS PNOA 2D y las teselas 3D.",
+    "depends_on": ["bootstrap-tecnico"],
+    "status": "in_progress",
     "verification": [
-      "Abrir el visor en escritorio.",
-      "Navegar hasta los límites de la zona piloto.",
-      "Comprobar la carga inicial y la navegación sin errores."
+      "Abrir el visor desde la portada y volver a ella.",
+      "Comprobar la vista inicial centrada en Córdoba con la capa OI.OrthoimageCoverage del WMS PNOA.",
+      "Activar la vista 3D y comprobar la carga de https://servicios3d.idee.es/pnoa-ma/json/tileset.json.",
+      "Navegar en ambas vistas y comprobar la atribución y el estado de error de los servicios."
     ],
-    "evidence": [],
-    "notes": "Usar MapLibre GL JS y deck.gl según ADR 0002."
+    "evidence": [
+      "`npm run check` pasó; ejecutó lint, formato, tipos y 2 tests frontend.",
+      "`npm run build` generó `dist/index.html` y `dist/visor.html`; `./init.sh` pasó también los checks Python y pre-commit.",
+      "`npm audit --omit=dev` encontró 0 vulnerabilidades conocidas.",
+      "En navegador se cargó el WMS PNOA, se activó el tileset 3D y se volvió a la portada; en 375 px el panel quedó dentro del viewport sin desbordamiento horizontal.",
+      "MapLibre 5.24.1 con deck.gl 9.4.2 renderizó las teselas; MapLibre 6.x produjo errores de viewport en la integración interleaved."
+    ],
+    "notes": "Usa MapLibre GL JS y deck.gl según ADR 0002. La cámara inicial no delimita ni sustituye la feature pendiente definir-zona-piloto; no se restringe la navegación a un polígono. Vite avisa de chunks grandes, por lo que la capa deck.gl se carga bajo demanda y el peso del visor queda como riesgo de rendimiento."
   },
   {
     "id": "teselas-pnoa-lidar",
@@ -257,7 +261,7 @@
       "Comprobar que el contexto no impide la navegación."
     ],
     "evidence": [],
-    "notes": "Incluye el experimento técnico necesario para validar el soporte de deck.gl."
+    "notes": "El visor inicial ya incorpora ortofotografía WMS y teselas 3D PNOA. Esta feature sigue pendiente para validar fuentes LiDAR/contexto, cobertura y sus condiciones de atribución."
   },
   {
     "id": "lod1-catastral",

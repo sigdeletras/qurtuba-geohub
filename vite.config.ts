@@ -1,7 +1,16 @@
 import { defineConfig } from "vitest/config";
+import { resolve } from "node:path";
 
 export default defineConfig({
   base: "./",
+  build: {
+    rollupOptions: {
+      input: {
+        home: resolve(process.cwd(), "index.html"),
+        viewer: resolve(process.cwd(), "visor.html"),
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.ts"],

@@ -19,7 +19,7 @@ Estática en la v1: sin base de datos ni servidor propio, sin PostGIS ni Timesca
 
 ## Visualización 3D
 
-MapLibre GL JS + deck.gl: extrusión del LOD1 y teselas 3D mediante capas, con encaje con PMTiles. Ver ADR 0002.
+MapLibre GL JS 5.x + deck.gl 9.4: extrusión del LOD1 y teselas 3D mediante capas, con encaje con PMTiles. Ver ADR 0002. El visor inicial usa el WMS PNOA `OI.OrthoimageCoverage` para 2D y deck.gl `Tile3DLayer` para el tileset PNOA 3D; el código 3D se carga bajo demanda. La versión MapLibre 5.x se mantiene por compatibilidad observada entre `MapboxOverlay` y la API de render de MapLibre.
 
 Fuentes 3D: teselas OGC públicas de PNOA y LiDAR como contexto visual; LOD1 generado desde Catastro INSPIRE como capa interactiva y analítica. Ver ADR 0003.
 

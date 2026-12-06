@@ -192,7 +192,7 @@
 - Modelo: GPT-6.
 - Tipo de esfuerzo: no disponible.
 - Objetivo: iniciar la implementación del catálogo municipal híbrido, comenzando por el registro curado de fuentes.
-- Completado: creada la rama `feat/registro-fuentes-municipales`; añadido el registro JSON del portal CKAN del Ayuntamiento de Córdoba, el validador estructural Python, el comando `qurtuba-validate-registry`, seis pruebas automatizadas y la especificación de la feature. El descubrimiento queda limitado a inventario GeoJSON con selección curada y publicación automática desactivada.
-- Verificación: seis pruebas pytest aisladas pasaron en un entorno temporal. No fue posible clonar el repositorio ni ejecutar `./init.sh` en el entorno de trabajo por falta de resolución de red hacia GitHub; la verificación completa queda pendiente de CI en el PR.
+- Completado: creada la rama `feat/registro-fuentes-municipales`; añadido el registro JSON del portal CKAN del Ayuntamiento de Córdoba, el validador estructural Python, el comando `qurtuba-validate-registry`, siete pruebas automatizadas y la especificación de la feature. El descubrimiento queda limitado a inventario GeoJSON con selección curada y publicación automática desactivada.
+- Verificación: siete pruebas pytest aisladas pasaron en un entorno temporal. No fue posible clonar el repositorio ni ejecutar `./init.sh` en el entorno de trabajo por falta de resolución de red hacia GitHub; la verificación completa queda pendiente de CI en el PR.
 - Riesgo conocido: aún no se han incorporado identificadores concretos de datasets/recursos ni se han verificado licencias individuales. No se descargan ni publican datos en esta feature.
 - Siguiente paso: ejecutar CI y revisar el PR; después implementar la validación del registro y el descubrimiento CKAN como features dependientes.

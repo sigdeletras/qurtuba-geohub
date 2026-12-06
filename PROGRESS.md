@@ -109,3 +109,16 @@
 - Verificación: pendiente de ejecutar tras implementar; los cambios se proponen mediante PR.
 - Riesgo conocido: las observaciones sobre proyectos externos deben distinguirse de hipótesis y propuestas; ninguna mejora pasa a ser decisión aprobada automáticamente.
 - Siguiente paso: revisar e integrar el PR y comenzar a incorporar referencias concretas.
+
+
+### Sesión 009
+
+- Fecha: 2026-12-06
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: Incorporar cinco referencias iniciales de gemelos digitales y visores urbanos al registro interno.
+- Completado: añadidas las cinco URL facilitadas; documentado el caso de Getafe con información de la publicación de Esri y creadas fichas preliminares para Fuengirola, LVSC, la experiencia mcode y Barcelona Digital Twin.
+- Verificación: se consultó la publicación de Getafe; las otras cuatro URL no pudieron inspeccionarse mediante la herramienta de consulta en esta sesión y permanecen pendientes, sin atribuirles capacidades no verificadas.
+- Riesgo conocido: completar las fichas pendientes requiere inspección directa de los visores y contraste de documentación técnica.
+- Siguiente paso: revisar e integrar el PR; posteriormente realizar una revisión funcional comparativa de los cinco proyectos.

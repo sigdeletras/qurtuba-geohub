@@ -1,0 +1,393 @@
+[
+  {
+    "id": "bootstrap-tecnico",
+    "area": "infraestructura",
+    "title": "Elegir y configurar la pila técnica inicial",
+    "user_visible_behavior": "El repositorio tiene una aplicación estática inicializable y una decisión técnica registrada.",
+    "depends_on": [],
+    "status": "not_started",
+    "verification": [
+      "Registrar en la documentación la pila elegida para frontend y tareas.",
+      "Inicializar el proyecto sin modificar las decisiones aceptadas en los ADR.",
+      "Dejar disponible una página estática mínima arrancable."
+    ],
+    "evidence": [],
+    "notes": "Primera feature dependency-ready. No elegir herramientas de calidad hasta que el lenguaje quede resuelto."
+  },
+  {
+    "id": "calidad-inicial",
+    "area": "calidad",
+    "title": "Instalar el gate de calidad del repositorio",
+    "user_visible_behavior": "Los cambios pasan linting, formato, tipos y tests mediante un único flujo local y pre-commit.",
+    "depends_on": ["bootstrap-tecnico"],
+    "status": "not_started",
+    "verification": [
+      "Configurar linting, formato, tipos y tests según el lenguaje elegido.",
+      "Configurar pre-commit.",
+      "Actualizar init.sh para ejecutar las comprobaciones reales.",
+      "Ejecutar el gate completo en verde."
+    ],
+    "evidence": [],
+    "notes": "Implementa el requisito del ADR 0006."
+  },
+  {
+    "id": "ci-github-actions",
+    "area": "calidad",
+    "title": "Publicar la verificación continua",
+    "user_visible_behavior": "Cada cambio se valida automáticamente en GitHub Actions antes de integrarse.",
+    "depends_on": ["calidad-inicial"],
+    "status": "not_started",
+    "verification": [
+      "Crear el workflow de CI.",
+      "Ejecutar linting, formato, tipos, tests y build en CI.",
+      "Comprobar que un cambio válido deja el workflow en verde."
+    ],
+    "evidence": [],
+    "notes": "El hosting concreto puede decidirse posteriormente."
+  },
+  {
+    "id": "definir-zona-piloto",
+    "area": "territorio",
+    "title": "Delimitar la zona piloto",
+    "user_visible_behavior": "La plataforma tiene límites geográficos explícitos para cargar solo el área demostrativa.",
+    "depends_on": ["bootstrap-tecnico"],
+    "status": "not_started",
+    "verification": [
+      "Documentar y registrar los límites de la zona piloto.",
+      "Validar que las coordenadas son consistentes.",
+      "Comprobar mediante una prueba que los datos quedan limitados al área configurada."
+    ],
+    "evidence": [],
+    "notes": "Resuelve el bloqueo operativo sobre la zona piloto."
+  },
+  {
+    "id": "seleccionar-fuente-dataset",
+    "area": "catalogo",
+    "title": "Seleccionar la fuente abierta inicial",
+    "user_visible_behavior": "Existe una fuente documentada y aprobada para el primer conjunto publicado.",
+    "depends_on": ["definir-zona-piloto"],
+    "status": "not_started",
+    "verification": [
+      "Elegir una fuente oficial de Córdoba.",
+      "Registrar URL, licencia, atribución y frecuencia.",
+      "Comprobar que la redistribución está autorizada."
+    ],
+    "evidence": [],
+    "notes": "Resuelve la selección inicial pendiente sin fijar todavía toda la lista del catálogo."
+  },
+  {
+    "id": "registro-fuentes",
+    "area": "catalogo",
+    "title": "Crear el registro curado de fuentes",
+    "user_visible_behavior": "Las fuentes están descritas en un registro versionado y legible.",
+    "depends_on": ["bootstrap-tecnico"],
+    "status": "not_started",
+    "verification": [
+      "Definir el formato del registro.",
+      "Añadir al menos una entrada válida.",
+      "Comprobar mediante validación que licencia y atribución son obligatorias."
+    ],
+    "evidence": [],
+    "notes": "Implementa la parte curada del ADR 0005."
+  },
+  {
+    "id": "validar-registro-fuentes",
+    "area": "catalogo",
+    "title": "Validar entradas del registro",
+    "user_visible_behavior": "Una fuente incompleta o sin licencia no puede entrar en el catálogo.",
+    "depends_on": ["registro-fuentes"],
+    "status": "not_started",
+    "verification": [
+      "Crear casos válidos e inválidos.",
+      "Ejecutar el validador sobre el registro.",
+      "Comprobar que una entrada sin licencia falla."
+    ],
+    "evidence": [],
+    "notes": "Mantiene la política de publicación definida en el dominio."
+  },
+  {
+    "id": "recolector-dataset",
+    "area": "datos",
+    "title": "Descargar un dataset registrado",
+    "user_visible_behavior": "El recolector obtiene una copia reproducible del conjunto abierto seleccionado.",
+    "depends_on": ["calidad-inicial", "validar-registro-fuentes", "seleccionar-fuente-dataset"],
+    "status": "not_started",
+    "verification": [
+      "Ejecutar el recolector para una fuente de prueba.",
+      "Comprobar el fichero descargado y su integridad.",
+      "Ejecutar otra vez el recolector y demostrar reproducibilidad."
+    ],
+    "evidence": [],
+    "notes": "Debe fallar explícitamente ante una fuente no autorizada o una descarga inválida."
+  },
+  {
+    "id": "metadatos-procedencia",
+    "area": "datos",
+    "title": "Generar metadatos de procedencia",
+    "user_visible_behavior": "Cada dataset publicado incluye origen, licencia, fecha y transformaciones.",
+    "depends_on": ["recolector-dataset"],
+    "status": "not_started",
+    "verification": [
+      "Ejecutar el recolector sobre una fuente de prueba.",
+      "Comprobar el fichero de procedencia generado.",
+      "Validar que los campos obligatorios están presentes."
+    ],
+    "evidence": [],
+    "notes": "El modelo exacto de metadatos puede cerrarse en esta feature."
+  },
+  {
+    "id": "publicar-dataset-estatico",
+    "area": "datos",
+    "title": "Publicar un dataset como fichero estático",
+    "user_visible_behavior": "Una versión recolectada queda disponible como recurso descargable y estable.",
+    "depends_on": ["metadatos-procedencia"],
+    "status": "not_started",
+    "verification": [
+      "Ejecutar la publicación de una copia de prueba.",
+      "Comprobar la existencia del dataset y sus metadatos.",
+      "Verificar que la salida puede servirse como archivos estáticos."
+    ],
+    "evidence": [],
+    "notes": "Sin base de datos ni servidor propio."
+  },
+  {
+    "id": "catalogo-listado",
+    "area": "catalogo",
+    "title": "Mostrar el listado del catálogo",
+    "user_visible_behavior": "Un visitante puede ver los datasets publicados en una lista pública.",
+    "depends_on": ["calidad-inicial", "publicar-dataset-estatico"],
+    "status": "not_started",
+    "verification": [
+      "Añadir al menos un dataset de prueba.",
+      "Abrir el catálogo en el navegador.",
+      "Comprobar que el nombre, procedencia y estado aparecen."
+    ],
+    "evidence": [],
+    "notes": "La búsqueda y los filtros se implementan en features posteriores."
+  },
+  {
+    "id": "catalogo-descarga",
+    "area": "catalogo",
+    "title": "Descargar un dataset del catálogo",
+    "user_visible_behavior": "Un visitante puede descargar el fichero publicado desde el catálogo.",
+    "depends_on": ["catalogo-listado"],
+    "status": "not_started",
+    "verification": [
+      "Abrir una ficha de dataset.",
+      "Iniciar la descarga.",
+      "Comprobar que el contenido coincide con el dataset publicado."
+    ],
+    "evidence": [],
+    "notes": "Debe mantener la atribución visible junto al recurso."
+  },
+  {
+    "id": "catalogo-metadatos",
+    "area": "catalogo",
+    "title": "Mostrar los metadatos de un dataset",
+    "user_visible_behavior": "Un visitante puede consultar origen, licencia, fecha y transformaciones de un dataset.",
+    "depends_on": ["catalogo-listado"],
+    "status": "not_started",
+    "verification": [
+      "Abrir una ficha de dataset.",
+      "Comprobar que todos los metadatos obligatorios son visibles.",
+      "Comprobar que no aparece una ficha sin procedencia."
+    ],
+    "evidence": [],
+    "notes": "Puede depender de decisiones implementadas al generar metadatos."
+  },
+  {
+    "id": "visor-navegacion-3d",
+    "area": "gemelo-digital",
+    "title": "Navegar el visor 3D",
+    "user_visible_behavior": "Un visitante puede abrir, desplazar y acercar el visor sobre la zona piloto.",
+    "depends_on": ["calidad-inicial", "definir-zona-piloto"],
+    "status": "not_started",
+    "verification": [
+      "Abrir el visor en escritorio.",
+      "Navegar hasta los límites de la zona piloto.",
+      "Comprobar la carga inicial y la navegación sin errores."
+    ],
+    "evidence": [],
+    "notes": "Usar MapLibre GL JS y deck.gl según ADR 0002."
+  },
+  {
+    "id": "teselas-pnoa-lidar",
+    "area": "gemelo-digital",
+    "title": "Mostrar contexto PNOA y LiDAR",
+    "user_visible_behavior": "El visor muestra las teselas públicas como contexto visual de la zona piloto.",
+    "depends_on": ["visor-navegacion-3d"],
+    "status": "not_started",
+    "verification": [
+      "Cargar las teselas en la zona piloto.",
+      "Comprobar que las licencias quedan atribuidas.",
+      "Comprobar que el contexto no impide la navegación."
+    ],
+    "evidence": [],
+    "notes": "Incluye el experimento técnico necesario para validar el soporte de deck.gl."
+  },
+  {
+    "id": "lod1-catastral",
+    "area": "gemelo-digital",
+    "title": "Generar el LOD1 de la zona piloto",
+    "user_visible_behavior": "Los edificios piloto se generan como objetos 3D vectoriales con atributos.",
+    "depends_on": ["calidad-inicial", "definir-zona-piloto", "seleccionar-fuente-dataset"],
+    "status": "not_started",
+    "verification": [
+      "Procesar una muestra catastral de la zona piloto.",
+      "Validar geometrías y atributos.",
+      "Comprobar que la salida puede publicarse como fichero estático."
+    ],
+    "evidence": [],
+    "notes": "Sigue la separación entre contexto visual y capa analítica del ADR 0003."
+  },
+  {
+    "id": "lod1-interactivo",
+    "area": "gemelo-digital",
+    "title": "Explorar edificios LOD1",
+    "user_visible_behavior": "Un visitante puede seleccionar edificios y leer sus atributos básicos.",
+    "depends_on": ["visor-navegacion-3d", "lod1-catastral"],
+    "status": "not_started",
+    "verification": [
+      "Abrir el visor con el LOD1.",
+      "Seleccionar un edificio.",
+      "Comprobar que aparecen sus atributos esperados."
+    ],
+    "evidence": [],
+    "notes": "No incluye analítica avanzada ni simulación."
+  },
+  {
+    "id": "seleccionar-feed-iot",
+    "area": "iot",
+    "title": "Seleccionar el feed IoT inicial",
+    "user_visible_behavior": "Existe un feed público documentado y permitido para demostrar una instantánea viva.",
+    "depends_on": ["definir-zona-piloto"],
+    "status": "not_started",
+    "verification": [
+      "Documentar URL, licencia, límites y frecuencia.",
+      "Comprobar disponibilidad del feed.",
+      "Registrar si permite consulta directa o solo instantáneas."
+    ],
+    "evidence": [],
+    "notes": "Resuelve el bloqueo sobre el feed IoT concreto."
+  },
+  {
+    "id": "instantaneas-iot",
+    "area": "iot",
+    "title": "Generar instantáneas IoT periódicas",
+    "user_visible_behavior": "Una tarea publica observaciones recientes como ficheros estáticos sin mantener una base de datos.",
+    "depends_on": ["calidad-inicial", "seleccionar-feed-iot"],
+    "status": "not_started",
+    "verification": [
+      "Ejecutar la tarea para una observación de prueba.",
+      "Comprobar el fichero generado y su fecha.",
+      "Ejecutar la tarea dos veces y validar la actualización."
+    ],
+    "evidence": [],
+    "notes": "La frecuencia y la retención deben fijarse en esta feature."
+  },
+  {
+    "id": "indicador-iot-visor",
+    "area": "gemelo-digital",
+    "title": "Mostrar el indicador IoT en el visor",
+    "user_visible_behavior": "Un visitante puede ver la última observación IoT dentro de la zona piloto.",
+    "depends_on": ["lod1-interactivo", "instantaneas-iot"],
+    "status": "not_started",
+    "verification": [
+      "Publicar una instantánea de prueba.",
+      "Abrir el visor.",
+      "Comprobar que el indicador muestra el valor y la fecha esperados."
+    ],
+    "evidence": [],
+    "notes": "Consulta directa solo si el feed seleccionado permite CORS."
+  },
+  {
+    "id": "pagina-estado",
+    "area": "operacion",
+    "title": "Publicar la página de estado",
+    "user_visible_behavior": "Un visitante puede ver la última actualización de cada conjunto y feed.",
+    "depends_on": ["publicar-dataset-estatico", "instantaneas-iot"],
+    "status": "not_started",
+    "verification": [
+      "Ejecutar tareas de prueba para datos e IoT.",
+      "Abrir la página de estado.",
+      "Comprobar las fechas de frescura y el estado fallido de una prueba inválida."
+    ],
+    "evidence": [],
+    "notes": "La página es pública y de solo lectura."
+  },
+  {
+    "id": "alerta-mantenedor",
+    "area": "operacion",
+    "title": "Alertar al mantenedor ante fallos",
+    "user_visible_behavior": "El mantenedor recibe una alerta cuando falla el recolector o la generación de instantáneas.",
+    "depends_on": ["instantaneas-iot", "recolector-dataset"],
+    "status": "not_started",
+    "verification": [
+      "Provocar un fallo controlado del recolector.",
+      "Comprobar que se genera la alerta.",
+      "Comprobar que una ejecución exitosa no genera un falso positivo."
+    ],
+    "evidence": [],
+    "notes": "El canal concreto de alerta queda pendiente de configuración."
+  },
+  {
+    "id": "dataset-visible-visor",
+    "area": "gemelo-digital",
+    "title": "Mostrar un dataset abierto en el visor",
+    "user_visible_behavior": "El dataset abierto seleccionado se representa como una capa visible sobre la zona piloto.",
+    "depends_on": ["lod1-interactivo", "publicar-dataset-estatico"],
+    "status": "not_started",
+    "verification": [
+      "Publicar el dataset piloto.",
+      "Añadirlo como capa al visor.",
+      "Comprobar que los datos coinciden con la zona piloto."
+    ],
+    "evidence": [],
+    "notes": "Debe reutilizar el fichero publicado, no una copia separada."
+  },
+  {
+    "id": "experimento-laboratorio",
+    "area": "laboratorio",
+    "title": "Publicar un experimento interactivo",
+    "user_visible_behavior": "Un visitante puede abrir una pieza interactiva en el laboratorio de ideas.",
+    "depends_on": ["calidad-inicial"],
+    "status": "not_started",
+    "verification": [
+      "Crear un experimento mínimo.",
+      "Abrirlo en el navegador.",
+      "Comprobar interacción básica sin errores."
+    ],
+    "evidence": [],
+    "notes": "El experimento debe ser distinto de las funciones centrales del MVP."
+  },
+  {
+    "id": "ficha-experimento",
+    "area": "laboratorio",
+    "title": "Publicar la ficha de un experimento",
+    "user_visible_behavior": "La ficha explica el propósito, método y resultados del experimento junto a la pieza interactiva.",
+    "depends_on": ["experimento-laboratorio"],
+    "status": "not_started",
+    "verification": [
+      "Crear la ficha asociada.",
+      "Abrir el experimento y su ficha.",
+      "Comprobar que ambos están enlazados y publicados."
+    ],
+    "evidence": [],
+    "notes": "Incluye el contenido escrito requerido por el modelo de dominio."
+  },
+  {
+    "id": "desplegar-estaticos",
+    "area": "despliegue",
+    "title": "Desplegar la plataforma como sitio estático",
+    "user_visible_behavior": "La plataforma completa puede abrirse desde una URL pública.",
+    "depends_on": ["ci-github-actions", "catalogo-listado", "visor-navegacion-3d"],
+    "status": "not_started",
+    "verification": [
+      "Elegir el proveedor de hosting compatible con archivos estáticos.",
+      "Configurar el despliegue reproducible.",
+      "Abrir la plataforma desde una URL pública."
+    ],
+    "evidence": [],
+    "notes": "El proveedor concreto sigue siendo una decisión pendiente."
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "ayuntamiento-cordoba-ckan",
+      "name": "Portal de datos abiertos del Ayuntamiento de Córdoba",
+      "organization": "Ayuntamiento de Córdoba",
+      "catalog_type": "ckan",
+      "base_url": "https://datosabiertos.cordoba.es/ckan",
+      "api_base_url": "https://datosabiertos.cordoba.es/ckan/api/3/action",
+      "attribution": "Ayuntamiento de Córdoba",
+      "license_policy": {
+        "mode": "per_resource",
+        "require_verified_for_local_publication": true,
+        "unknown_license_mode": "external_reference_only"
+      },
+      "discovery": {
+        "action": "package_search",
+        "query_params": {
+          "fq": "res_format:GeoJSON",
+          "rows": 100
+        },
+        "selection_mode": "curated_allowlist",
+        "automatic_publication": false
+      },
+      "check_interval_days": 30,
+      "status": "active",
+      "datasets": []
+    }
+  ]
+}

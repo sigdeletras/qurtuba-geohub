@@ -40,6 +40,7 @@ El propósito del análisis es identificar aprendizajes y oportunidades que pued
 | [LVSC](https://lvsc.aetheralabs.es/) | Por determinar | [Visor web](https://lvsc.aetheralabs.es/) | Pendiente | Inspección funcional y de diseño |
 | [Experiencia 3D mcode](https://72pk0f2jyz2o9.space.mcode.io/) | Por determinar | [Visor web](https://72pk0f2jyz2o9.space.mcode.io/) | Pendiente | Inspección funcional y de diseño |
 | [Barcelona Digital Twin](https://bcn-digital-twin.pages.dev/) | Barcelona (según identificador del proyecto; por confirmar) | [Visor web](https://bcn-digital-twin.pages.dev/) | Pendiente | Referencia urbana y visualización 3D |
+| [Gemelos digitales urbanos y datos abiertos](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos) | España / enfoque general | [Artículo de datos.gob.es](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos) | Analizado documentalmente | Gobierno del dato, estándares abiertos e interoperabilidad |
 
 
 ---
@@ -47,6 +48,62 @@ El propósito del análisis es identificar aprendizajes y oportunidades que pued
 ## Referencias incorporadas
 
 Fecha de alta inicial: 2026-12-06. Las fichas se completarán progresivamente. Los datos no confirmados se identifican expresamente como pendientes.
+
+
+### Gemelos digitales urbanos y datos abiertos — datos.gob.es
+
+**Tipo de recurso:** artículo de referencia conceptual y técnica (no es un visor ni un proyecto municipal concreto).
+
+**Identificación**
+
+- **Ámbito:** enfoque general sobre gemelos digitales urbanos y datos abiertos.
+- **Entidad editora:** datos.gob.es.
+- **Autora indicada:** Mayte Toscano, Senior Consultant en tecnologías ligadas a la economía del dato.
+- **Fecha de publicación:** 26-01-2026.
+- **Fecha de actualización indicada:** 27-01-2026.
+- **URL:** https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos
+- **Estado del análisis:** Analizado documentalmente.
+
+**Descripción general**
+
+Artículo que aborda el papel de los datos abiertos estandarizados como base de los gemelos digitales urbanos. Defiende que un gemelo digital no debe reducirse a un modelo 3D o a un visor avanzado, sino entenderse como una representación estructurada y dinámica de la ciudad, que integra geometría, semántica, datos geoespaciales de referencia, información temporal y, cuando existe, información operacional procedente de sensores y sistemas municipales.
+
+**Conceptos y estándares destacados**
+
+- **Modelos urbanos semánticos:** CityGML y CityJSON para describir edificios, infraestructuras y espacios públicos, combinando geometría y significado.
+- **Visualización 3D:** 3D Tiles para organizar y servir grandes volúmenes de modelos urbanos mediante carga progresiva en visores web.
+- **Interoperabilidad:** OGC APIs como interfaces normalizadas para consultar y combinar datos urbanos entre aplicaciones.
+- **Gobierno del dato:** disponibilidad, calidad, trazabilidad, semántica explícita y mecanismos de acceso bien definidos.
+- **Datos abiertos:** reutilización de información urbana para múltiples casos de uso sin generar duplicidades ni dependencias innecesarias.
+- **Actualización:** integración de fuentes dinámicas y procesos que mantengan la representación digital alineada con la evolución urbana.
+- **Seguridad y privacidad:** protección de la información sensible y control de accesos.
+
+**Casos de uso y ejemplo citado**
+
+El artículo menciona la regeneración urbana de la Plaza de las Glòries Catalanes, en Barcelona, como ejemplo de uso de modelos digitales para apoyar el diseño y la evaluación de escenarios relacionados con movilidad, calidad del aire y accesibilidad peatonal.
+
+**Elementos de interés para Qurtuba Geohub**
+
+1. **Arquitectura orientada a datos y servicios:** separar fuentes, modelos de información, servicios de acceso y aplicaciones consumidoras.
+2. **Interoperabilidad desde el diseño:** priorizar estándares abiertos y modelos comunes frente a integraciones específicas de cada visor.
+3. **Semántica urbana:** valorar cómo asociar a los objetos 3D información temática y atributos normalizados, más allá de su geometría.
+4. **Trazabilidad:** conservar procedencia, fecha, calidad y condiciones de uso de los datos utilizados en análisis y visualizaciones.
+5. **Reutilización:** diseñar los conjuntos de datos y servicios para que alimenten distintos casos de uso, no solo una escena 3D.
+6. **Gobierno del dato:** considerar calidad, actualización, licencias, privacidad y sostenibilidad como componentes del gemelo digital.
+
+**Propuestas derivadas (no aprobadas)**
+
+- Elaborar un inventario de fuentes de datos de Qurtuba Geohub con metadatos de procedencia, licencia, frecuencia de actualización, cobertura y calidad.
+- Definir criterios de selección de estándares para geometría, semántica urbana, distribución de modelos 3D y APIs.
+- Evaluar qué entidades urbanas requieren un modelo semántico y qué información puede vincularse mediante identificadores persistentes.
+- Diseñar una arquitectura lógica que desacople almacenamiento, publicación de servicios y visualizadores.
+- Incorporar la trazabilidad y las condiciones de reutilización en los procesos ETL y en la documentación de cada dataset.
+
+**Limitaciones del análisis**
+
+El recurso es un artículo divulgativo y de orientación técnica, no una especificación normativa ni una evaluación independiente de implementaciones concretas. Las propuestas anteriores son líneas de estudio para Qurtuba Geohub; no constituyen decisiones arquitectónicas aprobadas.
+
+**Fuente:** [datos.gob.es — Gemelos digitales urbanos y datos abiertos](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos).
 
 ### Gemelo digital de la ZBE de Getafe
 

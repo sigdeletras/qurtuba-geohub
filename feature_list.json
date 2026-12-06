@@ -93,14 +93,14 @@
     "depends_on": [
       "bootstrap-tecnico"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Definir el formato del registro.",
       "Añadir al menos una entrada válida.",
       "Comprobar mediante validación que licencia y atribución son obligatorias."
     ],
     "evidence": [],
-    "notes": "Implementa la parte curada del ADR 0005."
+    "notes": "Registro inicial CKAN y validador estructural implementados en feat/registro-fuentes-municipales; pendiente ejecutar gates completos y revisión/aceptación. La licencia se verifica por recurso y el descubrimiento no publica automáticamente."
   },
   {
     "id": "validar-registro-fuentes",
@@ -229,7 +229,9 @@
     "area": "gemelo-digital",
     "title": "Navegar el visor 2D/3D de Córdoba",
     "user_visible_behavior": "Un visitante puede abrir desde la portada un visor centrado inicialmente en Córdoba, navegarlo y alternar entre el WMS PNOA 2D y las teselas 3D.",
-    "depends_on": ["bootstrap-tecnico"],
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
     "status": "in_progress",
     "verification": [
       "Abrir el visor desde la portada y volver a ella.",

@@ -93,14 +93,19 @@
     "depends_on": [
       "bootstrap-tecnico"
     ],
-    "status": "in_progress",
+    "status": "accepted",
     "verification": [
       "Definir el formato del registro.",
       "Añadir al menos una entrada válida.",
       "Comprobar mediante validación que licencia y atribución son obligatorias."
     ],
-    "evidence": [],
-    "notes": "Registro inicial CKAN y validador estructural implementados en feat/registro-fuentes-municipales; pendiente ejecutar gates completos y revisión/aceptación. La licencia se verifica por recurso y el descubrimiento no publica automáticamente."
+    "evidence": [
+      "PR #16 integrado en master (merge commit 5cfcfe945a210de6ebfd6f3391c8fdb13e9feb97).",
+      "El registro JSON del portal CKAN municipal se valida con el contrato estructural y mantiene la selección curada; automatic_publication=false.",
+      "Siete pruebas automatizadas se incorporaron en PR #16; CI #81 pasó en master después de la corrección de formato del PR #17, incluyendo los gates Python y frontend.",
+      "El validador exige atribución, política de licencia por recurso, URLs HTTP(S), configuración de descubrimiento y frecuencia de comprobación."
+    ],
+    "notes": "Feature aceptada tras integración de PR #16 y validación satisfactoria de CI #81. El registro define la política de licencia por recurso, pero no verifica la legalidad de recursos concretos ni realiza todavía consultas a CKAN, descargas o publicaciones."
   },
   {
     "id": "validar-registro-fuentes",

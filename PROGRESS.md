@@ -5,10 +5,10 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: `definir-zona-piloto`, pendiente de integrar el ajuste de compatibilidad Windows.
+- Feature activa: `portada-publica-inicial`; implementación en la rama `feat/portada-publica-gh-pages`.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
-- Última verificación: 2026-12-06, CI de push y pull request para `95e3969` en verde; `./init.sh` pasa localmente con `core.autocrlf=true` tras configurar Prettier para respetar los finales de línea.
+- Última verificación: 2026-12-06, `./init.sh` pasa con los gates frontend y Python y el build estático; la portada compilada se verificó en navegador en un viewport de 300 px.
 
 ## Registro de sesiones
 
@@ -82,5 +82,17 @@
 - Objetivo: Registrar la aceptación de `bootstrap-tecnico` tras su integración.
 - Completado: estado actualizado a `accepted` después del veredicto independiente `accept` y la integración del PR #4.
 - Verificación: GitHub Actions pasó para el commit `95e3969` en push y pull request; `feature_list.json` y `git diff --check` validados.
-- Riesgo conocido: el ajuste de Prettier para Windows aún no está integrado en `master`.
-- Siguiente paso: proponer el ajuste en un PR; tras integrarlo, iniciar `definir-zona-piloto`.
+- Riesgo conocido: la portada no estará disponible públicamente hasta que se revise e integre el PR #5 en `master`; CI remota aún en ejecución.
+- Siguiente paso: revisión e integración mantenida del PR #5 y confirmar el primer despliegue en Pages.
+
+### Sesión 007
+
+- Fecha: 2026-12-06
+- Proveedor de IA: GitHub Copilot (Copilot SDK en VS Code).
+- Modelo: no disponible en los metadatos de esta sesión.
+- Tipo de esfuerzo: no disponible en los metadatos de esta sesión.
+- Objetivo: Implementar una portada informativa básica y preparar su publicación en GitHub Pages.
+- Completado: añadida una portada en español con áreas previstas y aviso explícito de disponibilidad; configurado un workflow de publicación al actualizar `master`; añadida la feature `portada-publica-inicial`; abierto PR #5 hacia `master` y configurada Pages con fuente GitHub Actions.
+- Verificación: `npm run check`, `npm run build` y `./init.sh` pasaron; el navegador integrado mostró todo el contenido y confirmó que no hay desbordamiento horizontal en un viewport de 300 px. CI remota está en ejecución.
+- Riesgo conocido: la publicación pública espera la revisión e integración mantenida del PR #5.
+- Siguiente paso: revisar e integrar el PR #5 y verificar el primer despliegue público.

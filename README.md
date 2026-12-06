@@ -55,7 +55,7 @@ La estrategia, las condiciones de uso y el método de evaluación se describen e
 
 ## Estado del proyecto
 
-El proyecto está iniciando su implementación. La pila técnica y el gate de calidad inicial están definidos; la página de arranque es mínima y el resto de componentes funcionales aún está pendiente.
+El proyecto está iniciando su implementación y cuenta con una portada informativa inicial. El catálogo de datos, el visor 3D, las funciones IoT y los experimentos todavía están en preparación; la portada no representa esas funciones como disponibles.
 
 El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.md](PROGRESS.md) para conocer el estado registrado y [feature_list.json](feature_list.json) para consultar el backlog.
 

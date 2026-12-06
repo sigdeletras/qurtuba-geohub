@@ -28,6 +28,28 @@
     "notes": "Primera feature dependency-ready. Absorbe los alcances de calidad-inicial y ci-github-actions para evitar duplicidades."
   },
   {
+    "id": "portada-publica-inicial",
+    "area": "publicacion",
+    "title": "Publicar una portada informativa inicial",
+    "user_visible_behavior": "Una persona visitante puede conocer el propósito del proyecto y distinguir las funciones que aún están en preparación.",
+    "depends_on": ["bootstrap-tecnico"],
+    "status": "in_progress",
+    "verification": [
+      "Mostrar el propósito del proyecto y sus áreas principales.",
+      "Indicar claramente que el catálogo, el visor 3D y las funciones IoT no están disponibles todavía.",
+      "Desplegar la salida estática en GitHub Pages al integrar cambios en master.",
+      "Comprobar el build, las rutas de recursos y las pruebas del contenido."
+    ],
+    "evidence": [
+      "La portada y su prueba están implementadas en la rama feat/portada-inicial-gh-pages.",
+      "El workflow de GitHub Actions prepara el despliegue de dist/ a GitHub Pages desde master.",
+      "`npm run check` y `npm run build` pasaron; `./init.sh` pasó con los gates frontend y Python.",
+      "La vista compilada se inspeccionó en navegador y no presenta desbordamiento horizontal en un viewport de 300 px.",
+      "PR #5 abierto hacia master; Pages está configurado con build_type=workflow. La publicación espera la integración del PR."
+    ],
+    "notes": "Feature temprana solicitada para hacer pública una presentación básica antes del catálogo y el visor. No sustituye a desplegar-estaticos, que sigue cubriendo la publicación de la plataforma funcional completa."
+  },
+  {
     "id": "definir-zona-piloto",
     "area": "territorio",
     "title": "Delimitar la zona piloto",

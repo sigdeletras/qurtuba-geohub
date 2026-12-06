@@ -108,3 +108,54 @@
 - Verificación: `./init.sh` pasó con pre-commit, gates frontend/Python y build de ambas entradas. `npm audit --omit=dev` encontró 0 vulnerabilidades. En navegador se verificaron WMS PNOA visible, tileset 3D cargado, vuelta a portada y viewport de 375 px sin desbordamiento horizontal. MapLibre 5.24.1 se eligió tras observar incompatibilidad del overlay con 6.x.
 - Riesgo conocido: no se ha delimitado la zona piloto; falta confirmar formalmente la cobertura y las condiciones de uso del servicio 3D. Vite también avisa de chunks grandes; el código 3D se carga bajo demanda y el rendimiento queda por medir. La feature sigue `in_progress` hasta validación independiente.
 - Siguiente paso: validar `visor-navegacion-3d` y después delimitar la zona piloto antes de añadir LOD1, LiDAR o datos IoT.
+
+### Sesión 012
+
+- Fecha: 2026-12-06
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: Incorporar un registro interno de proyectos de gemelos digitales urbanos como referencias funcionales y de diseño.
+- Completado: se ha preparado la especificación de la feature y el documento Markdown de registro. El recurso será documentación interna, no una página pública de la plataforma.
+- Verificación: pendiente de ejecutar tras implementar; los cambios se proponen mediante PR.
+- Riesgo conocido: las observaciones sobre proyectos externos deben distinguirse de hipótesis y propuestas; ninguna mejora pasa a ser decisión aprobada automáticamente.
+- Siguiente paso: revisar e integrar el PR y comenzar a incorporar referencias concretas.
+
+
+### Sesión 009
+
+- Fecha: 2026-12-06
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: Incorporar cinco referencias iniciales de gemelos digitales y visores urbanos al registro interno.
+- Completado: añadidas las cinco URL facilitadas; documentado el caso de Getafe con información de la publicación de Esri y creadas fichas preliminares para Fuengirola, LVSC, la experiencia mcode y Barcelona Digital Twin.
+- Verificación: se consultó la publicación de Getafe; las otras cuatro URL no pudieron inspeccionarse mediante la herramienta de consulta en esta sesión y permanecen pendientes, sin atribuirles capacidades no verificadas.
+- Riesgo conocido: completar las fichas pendientes requiere inspección directa de los visores y contraste de documentación técnica.
+- Siguiente paso: revisar e integrar el PR; posteriormente realizar una revisión funcional comparativa de los cinco proyectos.
+
+
+### Sesión 010
+
+- Fecha: 2026-12-06
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: Incorporar el artículo de datos.gob.es sobre gemelos digitales urbanos y datos abiertos como referencia conceptual y técnica.
+- Completado: añadido al índice y documentado como recurso transversal, diferenciándolo de los casos de implementación y visores. Se han extraído conceptos sobre CityGML, CityJSON, 3D Tiles, OGC APIs, gobierno del dato, interoperabilidad y reutilización.
+- Verificación: contenido revisado en la publicación original de datos.gob.es, publicada el 26-01-2026 y actualizada el 27-01-2026.
+- Riesgo conocido: las propuestas derivadas son líneas de estudio, no decisiones aprobadas ni compromisos de implementación.
+- Siguiente paso: revisión e integración del PR #8.
+
+
+### Sesión 011
+
+- Fecha: 2026-12-06
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: Incorporar el Gemelo Digital de Madrid como referencia municipal.
+- Completado: añadida la referencia al índice y una ficha documental con capacidades, aplicaciones, arquitectura declarada, interoperabilidad y posibles líneas de estudio para Qurtuba Geohub.
+- Verificación: revisada la página institucional del Ayuntamiento de Madrid. No se han auditado los demostradores enlazados ni verificado endpoints o arquitectura desplegada.
+- Riesgo conocido: las capacidades y características técnicas se describen según la información institucional publicada; no deben interpretarse como auditoría independiente ni como decisiones aprobadas para Qurtuba.
+- Siguiente paso: revisar e integrar el PR de incorporación.

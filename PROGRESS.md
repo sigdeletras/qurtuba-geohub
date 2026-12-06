@@ -229,3 +229,17 @@
 - Verificación: PR #17 integrado; CI #81 y Deploy to GitHub Pages #12 finalizaron correctamente. La CI #81 valida el estado integrado del repositorio con los gates configurados.
 - Riesgo conocido: no se han seleccionado datasets ni recursos concretos del portal; sus licencias y permisos siguen pendientes de comprobación individual. La consulta `package_search` está declarada en el registro, pero todavía no está implementada.
 - Siguiente paso: abordar `validar-registro-fuentes`, revisando el contrato para asegurar que la estructura del registro impide configuraciones inseguras o incompletas sin confundir la declaración de política con una verificación legal de licencias.
+
+
+### Sesión 018
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: implementar la feature `validar-registro-fuentes`, priorizada expresamente frente a `definir-zona-piloto`.
+- Completado: creada la rama `feat/validar-registro-fuentes` desde el `master` que contiene el merge del PR #19. Ampliado el validador para comprobar datasets y recursos, sus identificadores originales y estables, URLs, modalidad de integración, atribución, estado de licencia, evidencia y permisos. Añadidas pruebas automatizadas para escenarios válidos e inválidos y una especificación propia de la feature.
+- Criterio de licencia: las referencias externas solo se admiten cuando se permite publicar metadatos y enlaces; pueden tener licencia pendiente, desconocida o restringida. Las copias locales requieren licencia verificada, evidencia, permiso de descarga y redistribución. Los derivados requieren además permiso de transformación.
+- Verificación: no se pudo ejecutar `./init.sh` porque el entorno no pudo resolver `github.com` al intentar clonar el repositorio. El código y los tests se han preparado en la rama; la ejecución de los gates queda pendiente de CI. No se afirma que la feature esté validada todavía.
+- Riesgo conocido: la comprobación es estructural y de coherencia de las declaraciones; no verifica remotamente la evidencia ni sustituye la revisión jurídica de cada licencia. El registro municipal continúa sin datasets seleccionados, lo cual sigue siendo válido.
+- Siguiente paso: revisar los resultados de CI del PR y corregir cualquier fallo antes de solicitar revisión funcional.

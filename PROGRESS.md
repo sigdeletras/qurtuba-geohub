@@ -82,8 +82,8 @@
 - Objetivo: Registrar la aceptación de `bootstrap-tecnico` tras su integración.
 - Completado: estado actualizado a `accepted` después del veredicto independiente `accept` y la integración del PR #4.
 - Verificación: GitHub Actions pasó para el commit `95e3969` en push y pull request; `feature_list.json` y `git diff --check` validados.
-- Riesgo conocido: la portada no estará disponible públicamente hasta integrar la rama en `master` y configurar GitHub Pages para publicar mediante GitHub Actions.
-- Siguiente paso: completar las verificaciones, proponer un PR y confirmar la primera publicación en Pages tras la integración.
+- Riesgo conocido: la portada no estará disponible públicamente hasta que se revise e integre el PR #5 en `master`; CI remota aún en ejecución.
+- Siguiente paso: revisión e integración mantenida del PR #5 y confirmar el primer despliegue en Pages.
 
 ### Sesión 007
 
@@ -92,7 +92,7 @@
 - Modelo: no disponible en los metadatos de esta sesión.
 - Tipo de esfuerzo: no disponible en los metadatos de esta sesión.
 - Objetivo: Implementar una portada informativa básica y preparar su publicación en GitHub Pages.
-- Completado: añadida una portada en español con áreas previstas y aviso explícito de disponibilidad; configurado un workflow de publicación al actualizar `master`; añadida la feature `portada-publica-inicial` y actualizado README.
-- Verificación: `npm run check`, `npm run build` y `./init.sh` pasaron; el navegador integrado mostró todo el contenido y confirmó que no hay desbordamiento horizontal en un viewport de 300 px.
-- Riesgo conocido: publicación pública pendiente de integración del PR y de seleccionar GitHub Actions como fuente de Pages si aún no está configurado.
-- Siguiente paso: preparar un PR hacia `master` y confirmar la primera publicación en Pages tras la integración.
+- Completado: añadida una portada en español con áreas previstas y aviso explícito de disponibilidad; configurado un workflow de publicación al actualizar `master`; añadida la feature `portada-publica-inicial`; abierto PR #5 hacia `master` y configurada Pages con fuente GitHub Actions.
+- Verificación: `npm run check`, `npm run build` y `./init.sh` pasaron; el navegador integrado mostró todo el contenido y confirmó que no hay desbordamiento horizontal en un viewport de 300 px. CI remota está en ejecución.
+- Riesgo conocido: la publicación pública espera la revisión e integración mantenida del PR #5.
+- Siguiente paso: revisar e integrar el PR #5 y verificar el primer despliegue público.

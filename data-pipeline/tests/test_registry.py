@@ -300,7 +300,7 @@ def test_duplicate_resource_ids_are_rejected(
     assert isinstance(dataset, dict)
     dataset["resources"] = [first, second]
 
-    with pytest.raises(RegistryValidationError, match="resources\\[1\\].id está duplicado"):
+    with pytest.raises(RegistryValidationError, match="resources\\[1\\].resource_id está duplicado"):
         validate_registry(valid_registry)
 
 

@@ -1,6 +1,6 @@
 # Especificación: registro curado de fuentes
 
-Estado: implementación inicial en curso.  
+Estado: implementada; feature `registro-fuentes` aceptada tras CI y revisión.  
 Feature: `registro-fuentes`.  
 Relacionado con: ADR 0005 y `docs/specs/catalogo-integracion-hibrida-municipal.md`.
 

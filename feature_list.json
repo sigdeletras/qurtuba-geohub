@@ -19,7 +19,8 @@
       "`npm run build` pasó y generó `dist/`.",
       "Ruff, mypy y pytest pasaron; pytest ejecutó 1 test de humo.",
       "`uv run --directory data-pipeline pre-commit run --all-files` pasó.",
-      "`./init.sh` pasó en Git Bash; la prueba con `uv` ausente devolvió error explícito."
+      "`./init.sh` pasó en Git Bash; la prueba con `uv` ausente devolvió error explícito.",
+      "GitHub Actions CI pasó para el commit `578a611` (push; ejecución 47683876854)."
     ],
     "notes": "Primera feature dependency-ready. Absorbe los alcances de calidad-inicial y ci-github-actions para evitar duplicidades; no se consideran completados hasta implementar y validar esta feature."
   },

@@ -6,9 +6,9 @@
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
 - Feature activa: `bootstrap-tecnico`.
-- Estado de bootstrap: frontend estático y gate local implementados; pendiente confirmar la ejecución de CI en GitHub.
+- Estado de bootstrap: frontend estático, gates locales y CI remota en verde; pendiente confirmar la aceptación y proponer un PR.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
-- Última verificación: 2026-12-06, `./init.sh`, pre-commit, checks locales y build en verde.
+- Última verificación: 2026-12-06, `./init.sh`, pre-commit, checks locales, build y CI remota en verde.
 
 ## Registro de sesiones
 
@@ -64,8 +64,11 @@
 ### Sesión 005
 
 - Fecha: 2026-12-06
+- Proveedor de IA: GitHub Copilot (Copilot SDK en VS Code).
+- Modelo: no disponible en los metadatos de esta sesión.
+- Tipo de esfuerzo: no disponible en los metadatos de esta sesión.
 - Objetivo: Implementar `bootstrap-tecnico`.
 - Completado: frontend estático Vite + TypeScript, paquete Python con uv, gates de calidad locales, pre-commit, workflow CI y documentación de la pila.
-- Verificación: `npm run check`, `npm run build`, checks Python, `pre-commit run --all-files` y `./init.sh` pasaron. La prueba de fallo por falta de `uv` también devolvió error explícito.
-- Riesgo conocido: no se ha ejecutado el workflow remoto de GitHub Actions; requiere publicar la rama.
-- Siguiente paso: revisar la rama y comprobar la CI remota antes de aceptar la feature.
+- Verificación: `npm run check`, `npm run build`, checks Python, `pre-commit run --all-files` y `./init.sh` pasaron. La prueba de fallo por falta de `uv` también devolvió error explícito. GitHub Actions finalizó correctamente para el commit `578a611`.
+- Riesgo conocido: la feature sigue `in_progress` hasta registrar la aceptación.
+- Siguiente paso: confirmar la aceptación y proponer un PR hacia `master`.

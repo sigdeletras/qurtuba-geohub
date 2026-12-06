@@ -32,12 +32,14 @@ La arquitectura de la v1 es estática y no contempla base de datos ni servidor p
 
 Las decisiones técnicas recogidas hasta ahora incluyen:
 
+- **Frontend inicial:** Vite + TypeScript sin framework, con salida estática.
+- **Tareas de datos:** Python 3.12+ con entorno y lockfile de uv.
 - **Visualización:** MapLibre GL JS y deck.gl.
 - **Datos 3D:** teselas PNOA/LiDAR para contexto y LOD1 de Catastro INSPIRE para interacción.
 - **Publicación:** ficheros estáticos y PMTiles.
 - **Datos abiertos:** registro curado de fuentes en Git y procesos automáticos de recolección.
 - **IoT:** combinación de consulta directa cuando sea posible e instantáneas periódicas.
-- **Calidad:** linting, formato, comprobación de tipos y tests, con pre-commit y GitHub Actions.
+- **Calidad:** ESLint, Prettier, TypeScript y Vitest en frontend; Ruff, mypy y pytest en Python; pre-commit y GitHub Actions.
 
 Consulta los ADR para conocer el alcance y la justificación de cada decisión. Las tecnologías o componentes que todavía figuran como pendientes no deben interpretarse como decisiones cerradas.
 
@@ -53,7 +55,7 @@ La estrategia, las condiciones de uso y el método de evaluación se describen e
 
 ## Estado del proyecto
 
-El proyecto está en fase de preparación. La documentación de descubrimiento y las decisiones arquitectónicas iniciales están disponibles, pero el stack técnico de aplicación y los primeros componentes funcionales aún están pendientes de implementación.
+El proyecto está iniciando su implementación. La pila técnica y el gate de calidad inicial están definidos; la página de arranque es mínima y el resto de componentes funcionales aún está pendiente.
 
 El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.md](PROGRESS.md) para conocer el estado registrado y [feature_list.json](feature_list.json) para consultar el backlog.
 

@@ -1,6 +1,6 @@
 # Build brief: qurtuba-geohub
 
-Estado: discovery cerrado, pendiente de aprobación para pasar a la siguiente fase. Fecha: 2026-12-06.
+Estado: discovery cerrado; implementación de bootstrap iniciada. Fecha: 2026-12-06.
 Vocabulario en `CONTEXT.md`. Decisiones difíciles de revertir en `docs/adr/`. Restricciones técnicas en `docs/technical-discovery.md`. Dudas abiertas en `docs/risks-and-open-questions.md`.
 
 ## Problema
@@ -59,13 +59,13 @@ Los cuatro criterios anteriores. La comprobación continua de frescura de los da
 
 ## Calidad de código
 
-Linting, formato, tipos y tests desde el inicio, aplicados con pre-commit y CI en GitHub Actions, como puerta de cada feature. Las herramientas concretas dependen del lenguaje de cada componente, que aún no está decidido (ver `docs/risks-and-open-questions.md`). Ver `docs/adr/0006-calidad-desde-el-inicio.md`.
+Linting, formato, tipos y tests desde el inicio, aplicados con pre-commit y CI en GitHub Actions, como puerta de cada feature. La pila inicial es Vite + TypeScript para el frontend y Python + uv para las tareas de datos. Las herramientas y comandos están definidos en `AGENTS.md` y en la especificación de bootstrap. Ver `docs/adr/0006-calidad-desde-el-inicio.md` y `docs/adr/0007-pila-inicial-frontend-y-procesamiento.md`.
 
 ## Operación
 
 - Propietario operativo: el autor (mantenedor único).
 - Observabilidad: página de estado pública con la última actualización de cada conjunto de datos y feed, y alerta al mantenedor cuando falla una tarea (recolector o instantáneas).
-- Hosting: sin decidir; el diseño es infraestructura-agnóstico (basta con servir ficheros estáticos).
+- Hosting inicial: GitHub Pages para servir la plataforma estática. La elección es revisable y se podrán valorar otros proveedores más adelante; la generación periódica de datos se ejecutará aparte.
 
 ## Diseño visual
 

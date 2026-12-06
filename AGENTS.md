@@ -28,6 +28,15 @@ Este repositorio desarrolla `qurtuba-geohub`: una plataforma pública y estátic
 - Contrasta el código, los datos geoespaciales, las licencias y las afirmaciones técnicas generadas por IA.
 - Documenta los experimentos y aprendizajes relevantes; no presentes capacidades hipotéticas como resultados demostrados.
 
+## Uso eficiente del contexto y los agentes
+
+- Define el alcance de cada tarea y limita la inspección a los archivos necesarios.
+- No uses subagentes salvo que haya trabajo realmente independiente que justifique ejecutarlo en paralelo.
+- Usa solo las skills pertinentes y no repitas contexto ya disponible; respeta las skills obligatorias cuando apliquen.
+- Evita releer archivos ya examinados, salvo que haya un motivo concreto.
+- Divide las tareas grandes en pasos acotados y detén los procesos lanzados cuando ya no sean necesarios.
+- Mantén las respuestas breves, salvo que se solicite más detalle.
+
 ## Reglas de trabajo
 
 - Trabaja en una sola feature por sesión.
@@ -43,13 +52,15 @@ Este repositorio desarrolla `qurtuba-geohub`: una plataforma pública y estátic
 
 El ADR 0006 exige linting, formato, comprobación de tipos y tests desde el inicio, con pre-commit y CI en GitHub Actions.
 
-- Lint: planificado. Comando concreto pendiente de elegir el lenguaje y las herramientas del componente.
-- Formato: planificado. Comando concreto pendiente de elegir el lenguaje y las herramientas del componente.
-- Tipos: planificados. Comando concreto pendiente de elegir el lenguaje y las herramientas del componente.
-- Tests: planificados. Comando concreto pendiente de elegir el lenguaje y las herramientas del componente.
-- Comprobación pre-bootstrap: `./init.sh` confirma honestamente que el producto aún no está inicializado.
+- Runtime frontend: Node.js 24 o posterior, con npm.
+- Runtime de tareas de datos: Python 3.12 o posterior, con dependencias gestionadas por uv.
+- Frontend: `npm run check` ejecuta lint, formato, tipos y tests; `npm run build` también valida tipos antes de generar `dist/`.
+- Python: `uv run --directory data-pipeline ruff check src tests`, `uv run --directory data-pipeline ruff format --check src tests`, `uv run --directory data-pipeline mypy src` y `uv run --directory data-pipeline pytest`.
+- Pre-commit: `uv run --directory data-pipeline pre-commit run --all-files`.
+- CI: GitHub Actions ejecuta los mismos checks y la compilación en cada push y pull request.
+- `./init.sh` instala desde los lockfiles, instala el hook de pre-commit y ejecuta los checks y el build. No inicia servidores; necesita Node.js 24+, npm, uv y acceso a los registros de paquetes.
 
-El feature de bootstrap debe instalar y configurar esta base de calidad y actualizar `init.sh` con los comandos reales.
+El bootstrap técnico mantiene estos comandos actualizados. Las features posteriores deben ejecutar `./init.sh` antes de implementar cambios.
 
 ## Artefactos obligatorios
 

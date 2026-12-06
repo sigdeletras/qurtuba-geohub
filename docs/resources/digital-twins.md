@@ -35,7 +35,145 @@ El propósito del análisis es identificar aprendizajes y oportunidades que pued
 
 | Proyecto | Ciudad / ámbito | URL | Estado | Interés principal |
 |---|---|---|---|---|
-| _Pendiente de incorporar_ | — | — | — | — |
+| [Gemelo digital de la ZBE de Getafe](https://www.esri.es/es-es/descubre-los-gis/casos-de-exito/administracion-/2026/cs-zbe-getafe) | Getafe, España | [Caso Esri](https://www.esri.es/es-es/descubre-los-gis/casos-de-exito/administracion-/2026/cs-zbe-getafe) | En revisión | Movilidad, LOD2, sensórica y actualización de datos |
+| [Gemelo digital integrado de Fuengirola](https://www.esri.es/es-es/descubre-los-gis/casos-de-exito/administracion-/2026/cs-fuengirola-gdintegrado?) | Fuengirola, España (por confirmar) | [Caso Esri](https://www.esri.es/es-es/descubre-los-gis/casos-de-exito/administracion-/2026/cs-fuengirola-gdintegrado?) | Pendiente | Enfoque de gemelo digital integrado; contenido por revisar |
+| [LVSC](https://lvsc.aetheralabs.es/) | Por determinar | [Visor web](https://lvsc.aetheralabs.es/) | Pendiente | Inspección funcional y de diseño |
+| [Experiencia 3D mcode](https://72pk0f2jyz2o9.space.mcode.io/) | Por determinar | [Visor web](https://72pk0f2jyz2o9.space.mcode.io/) | Pendiente | Inspección funcional y de diseño |
+| [Barcelona Digital Twin](https://bcn-digital-twin.pages.dev/) | Barcelona (según identificador del proyecto; por confirmar) | [Visor web](https://bcn-digital-twin.pages.dev/) | Pendiente | Referencia urbana y visualización 3D |
+
+
+---
+
+## Referencias incorporadas
+
+Fecha de alta inicial: 2026-12-06. Las fichas se completarán progresivamente. Los datos no confirmados se identifican expresamente como pendientes.
+
+### Gemelo digital de la ZBE de Getafe
+
+**Identificación**
+
+- **Ciudad / ámbito territorial:** Getafe, Comunidad de Madrid, España.
+- **Entidad responsable:** Ayuntamiento de Getafe.
+- **Partners mencionados en el caso:** INNOVASUR (desarrollo) e IMESAPI (dispositivos sensóricos).
+- **URL principal:** https://www.esri.es/es-es/descubre-los-gis/casos-de-exito/administracion-/2026/cs-zbe-getafe
+- **Fecha de consulta:** 2026-12-06.
+- **Estado del análisis:** En revisión.
+
+**Descripción general**
+
+Gemelo digital 3D orientado a la gestión de la Zona de Bajas Emisiones (ZBE), que integra información de movilidad, dispositivos, sensores y fuentes externas para apoyar la operación y la planificación municipal.
+
+**Funcionalidades y tecnologías descritas por la fuente**
+
+- Modelo urbano 3D en nivel LOD2, generado a partir de datos LiDAR del CNIG y huella catastral municipal.
+- Publicación del modelo en ArcGIS Online e interoperabilidad con ArcGIS Enterprise en infraestructura municipal.
+- Procesos Python mediante notebooks, con 24 ejecuciones diarias; determinados datos se actualizan cada hora.
+- Integración de tráfico de TomTom desde ArcGIS Living Atlas, con actualización indicada de cinco minutos.
+- Integración de cámaras e incidencias de la DGT filtradas para el municipio.
+- Visor 3D, dashboards temáticos y panel de sanciones.
+- Análisis cruzado, seguimiento histórico e interpolación por franjas horarias.
+- Aplicación móvil para registrar incidencias y gestionar geográficamente dispositivos.
+
+**Observaciones verificadas documentalmente**
+
+La descripción anterior procede de la ficha de caso publicada por Esri. Se trata de información declarada por el proveedor del caso, no de una auditoría independiente del sistema desplegado.
+
+Fuente: [Caso de éxito de Esri: Ayuntamiento de Getafe](https://www.esri.es/es-es/descubre-los-gis/casos-de-exito/administracion-/2026/cs-zbe-getafe).
+
+**Elementos de interés para Qurtuba Geohub**
+
+- Relación entre modelo urbano LOD2 y variables operativas de movilidad.
+- Integración de fuentes heterogéneas mediante procesos ETL programados.
+- Combinación de visor 3D, dashboards y herramientas específicas de gestión.
+- Trazabilidad temporal para comparar evolución y evaluar medidas urbanas.
+- Posible patrón de arquitectura: separar la representación 3D del conjunto de procesos de actualización y explotación analítica.
+
+**Propuestas derivadas (no aprobadas)**
+
+- Estudiar una ficha temporal por ámbito o zona que permita consultar indicadores urbanos en distintas fechas.
+- Evaluar dashboards temáticos vinculados espacialmente a elementos seleccionables del visor.
+- Documentar patrones de actualización y procedencia para futuros feeds de movilidad o IoT.
+
+**Limitaciones del análisis**
+
+No se ha realizado una inspección funcional del visor operativo ni se han verificado endpoints, servicios OGC, APIs, licencias de los datos integrados o arquitectura interna más allá de lo descrito en la publicación.
+
+### Gemelo digital integrado de Fuengirola
+
+**Identificación**
+
+- **Ciudad / ámbito territorial:** Fuengirola, España (pendiente de confirmar en la fuente).
+- **Entidad responsable:** Pendiente de identificar.
+- **URL principal:** https://www.esri.es/es-es/descubre-los-gis/casos-de-exito/administracion-/2026/cs-fuengirola-gdintegrado?
+- **Fecha de consulta:** 2026-12-06.
+- **Estado del análisis:** Pendiente.
+
+**Descripción y observaciones**
+
+La URL y el identificador de la página proporcionados apuntan a un caso de Esri denominado «gemelo digital integrado». El contenido no se ha podido recuperar durante esta revisión; no se atribuyen funcionalidades ni tecnologías concretas hasta consultar la publicación.
+
+**Interés para Qurtuba Geohub**
+
+Analizar, cuando la fuente esté disponible, qué entiende el proyecto por integración: disciplinas municipales, modelos de datos, sistemas corporativos, BIM/GIS, sensores, procesos de actualización y herramientas de explotación.
+
+**Limitaciones**
+
+Ficha pendiente de inspección y contraste documental.
+
+### LVSC — referencia Aetherea Labs
+
+**Identificación**
+
+- **Ámbito territorial:** Por determinar.
+- **Entidad responsable:** No verificada.
+- **URL:** https://lvsc.aetheralabs.es/
+- **Fecha de consulta:** 2026-12-06.
+- **Estado del análisis:** Pendiente.
+
+**Descripción y observaciones**
+
+Se incorpora la URL facilitada como referencia de visor o proyecto. No se ha podido recuperar contenido verificable durante esta revisión.
+
+**Interés para Qurtuba Geohub**
+
+Pendiente de inspección: analizar navegación, jerarquía de interfaz, representación 3D, capas, interacción y posibles tecnologías identificables.
+
+### Experiencia 3D publicada en mcode
+
+**Identificación**
+
+- **Ámbito territorial:** Por determinar.
+- **Entidad responsable:** No verificada.
+- **URL:** https://72pk0f2jyz2o9.space.mcode.io/
+- **Fecha de consulta:** 2026-12-06.
+- **Estado del análisis:** Pendiente.
+
+**Descripción y observaciones**
+
+Se registra la URL como experiencia web de referencia. El nombre del dominio no permite identificar por sí solo el proyecto, su territorio ni la tecnología de visualización.
+
+**Interés para Qurtuba Geohub**
+
+Pendiente de inspección: estudiar especialmente la experiencia de navegación, rendimiento, carga de escenas, controles de cámara y tratamiento de objetos 3D.
+
+### Barcelona Digital Twin
+
+**Identificación**
+
+- **Ámbito territorial:** Barcelona, pendiente de confirmar.
+- **Entidad responsable:** No verificada.
+- **URL:** https://bcn-digital-twin.pages.dev/
+- **Fecha de consulta:** 2026-12-06.
+- **Estado del análisis:** Pendiente.
+
+**Descripción y observaciones**
+
+El identificador de la URL sugiere una experiencia denominada Barcelona Digital Twin, pero no se ha podido recuperar contenido verificable en esta revisión.
+
+**Interés para Qurtuba Geohub**
+
+Pendiente de inspección: valorar su enfoque de representación urbana, escala territorial, navegación, capas temáticas y presentación de información asociada a entidades espaciales.
+
 
 ---
 

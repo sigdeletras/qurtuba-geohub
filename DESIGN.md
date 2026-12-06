@@ -1,0 +1,37 @@
+# DESIGN: qurtuba-geohub
+
+Estado: provisional. Fecha: 2026-12-06.
+
+## Insumos de diseño
+
+- Identidad propia (logo, colores, tipografía): no existe.
+- Referencias de inspiración (otros visores o gemelos digitales): las tiene el autor y las aportará más adelante. Hasta entonces no son fuente de verdad.
+- Imágenes de concepto: no se han generado (no había herramienta de imagen disponible en la sesión de discovery).
+
+## Posición inicial y por qué se difiere
+
+La dirección visual no se fija todavía porque depende de las referencias del autor; inventar una identidad ahora obligaría a rehacerla. Mientras tanto, los agentes de código deben:
+
+- No inventar una identidad visual definitiva.
+- Centralizar colores, tipografía y espaciado como tokens en un único sitio, con valores neutros provisionales, para que cambiarlos después sea barato.
+- Priorizar claridad de datos y legibilidad sobre decoración.
+
+## Superficies principales (según el MVP)
+
+- Visor 3D de la zona piloto: teselas PNOA/LiDAR como contexto y LOD1 de Catastro como capa interactiva.
+- Catálogo de datos abiertos: listado descargable con metadatos de procedencia.
+- Paneles de datos vivos (por ejemplo, el indicador IoT).
+- Laboratorio de ideas: experimentos con su ficha.
+- Página de estado pública con la última actualización de cada conjunto de datos y feed.
+
+## Restricciones técnicas del visor
+
+Motor MapLibre GL JS + deck.gl (ver `docs/adr/0002-maplibre-deckgl-como-motor-3d.md`).
+
+## Accesibilidad
+
+Propuesta de partida, a confirmar: contraste y navegación por teclado conformes con WCAG 2.1 AA en el catálogo, los paneles y las fichas.
+
+## Pendiente
+
+Cuando el autor aporte las referencias: definir paleta, tipografía, tokens, componentes y comportamiento responsive, e indicar qué referencias son fuente de verdad o solo inspiración.

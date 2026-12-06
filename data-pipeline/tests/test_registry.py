@@ -131,3 +131,15 @@ def test_load_registry_reads_and_validates_json(tmp_path: Path) -> None:
     loaded = load_registry(registry_path)
 
     assert loaded["schema_version"] == "1.0"
+
+
+
+def test_malformed_status_is_rejected(valid_registry: dict[str, object]) -> None:
+    sources = valid_registry["sources"]
+    assert isinstance(sources, list)
+    source = sources[0]
+    assert isinstance(source, dict)
+    source["status"] = []
+
+    with pytest.raises(RegistryValidationError, match="status debe ser"):
+        validate_registry(valid_registry)

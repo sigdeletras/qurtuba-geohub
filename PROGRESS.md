@@ -213,6 +213,6 @@
 - Tipo de esfuerzo: no disponible.
 - Objetivo: investigar y corregir el fallo de CI del PR #16.
 - Completado: identificada la causa en la ejecución CI #73: el hook `python-format` de Ruff rechazó el formato de `data-pipeline/tests/test_registry.py`. Se ha creado la rama `fix/pr16-ci-python-format` desde `master` y aplicado el formato esperado, sin modificar la lógica de los tests.
-- Verificación: pendiente de ejecutar CI sobre el nuevo PR. En la ejecución original, frontend lint/format/types/tests, Python lint, mypy y pytest pasaron; el build frontend quedó omitido por el fallo de pre-commit.
-- Riesgo conocido: la corrección todavía no está validada por el workflow remoto.
-- Siguiente paso: abrir el nuevo PR, comprobar todos los gates y solicitar revisión antes de integrar.
+- Verificación: PR #17 integrado en `master` mediante el merge commit `45c6323df1e1ca038692a0358cece88705821b6d`. CI #81 finalizó correctamente y el workflow Deploy to GitHub Pages #12 también terminó correctamente. La corrección fue exclusivamente de formato y no alteró la lógica de los tests.
+- Riesgo conocido: ninguno pendiente asociado a este fallo de CI. La sesión 015 del registro de fuentes continúa siendo el punto de partida para la siguiente fase del catálogo híbrido.
+- Siguiente paso: continuar la feature `registro-fuentes` con la consulta de descubrimiento CKAN, manteniendo la selección curada y sin habilitar descargas ni publicación automática.

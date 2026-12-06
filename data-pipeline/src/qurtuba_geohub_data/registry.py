@@ -112,7 +112,8 @@ def validate_registry(payload: object) -> None:
         if not isinstance(interval, int) or isinstance(interval, bool) or interval < 1:
             errors.append(f"{prefix}.check_interval_days debe ser un entero positivo.")
 
-        if item.get("status") not in {"active", "inactive"}:
+        status = item.get("status")
+        if not isinstance(status, str) or status not in {"active", "inactive"}:
             errors.append(f"{prefix}.status debe ser 'active' o 'inactive'.")
 
         datasets = item.get("datasets")

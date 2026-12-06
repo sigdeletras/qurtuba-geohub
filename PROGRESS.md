@@ -183,3 +183,16 @@
 - Verificación: `./init.sh` pasó antes del ajuste; después, `npm run check` y `npm run build` pasaron. En el preview de producción se observaron la ortofoto 2D y las teselas 3D.
 - Riesgo conocido: el arreglo aún debe integrarse en `master` para actualizar GitHub Pages.
 - Siguiente paso: proponer la corrección mediante PR y confirmar la vista pública después del despliegue.
+
+
+### Sesión 014
+
+- Fecha: 2026-12-06
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: iniciar la implementación del catálogo municipal híbrido, comenzando por el registro curado de fuentes.
+- Completado: creada la rama `feat/registro-fuentes-municipales`; añadido el registro JSON del portal CKAN del Ayuntamiento de Córdoba, el validador estructural Python, el comando `qurtuba-validate-registry`, seis pruebas automatizadas y la especificación de la feature. El descubrimiento queda limitado a inventario GeoJSON con selección curada y publicación automática desactivada.
+- Verificación: seis pruebas pytest aisladas pasaron en un entorno temporal. No fue posible clonar el repositorio ni ejecutar `./init.sh` en el entorno de trabajo por falta de resolución de red hacia GitHub; la verificación completa queda pendiente de CI en el PR.
+- Riesgo conocido: aún no se han incorporado identificadores concretos de datasets/recursos ni se han verificado licencias individuales. No se descargan ni publican datos en esta feature.
+- Siguiente paso: ejecutar CI y revisar el PR; después implementar la validación del registro y el descubrimiento CKAN como features dependientes.

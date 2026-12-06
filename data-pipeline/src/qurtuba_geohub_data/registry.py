@@ -31,6 +31,7 @@ def _validate_resource(
     resource: object,
     prefix: str,
     resource_ids: set[str],
+    source_resource_ids: set[str],
     errors: list[str],
 ) -> None:
     if not isinstance(resource, dict):
@@ -42,17 +43,21 @@ def _validate_resource(
         if not _is_non_empty_string(record, field):
             errors.append(f"{prefix}.{field} es obligatorio.")
 
-    resource_id = record.get("id")
-    if isinstance(resource_id, str) and resource_id.strip():
-        if resource_id in resource_ids:
-            errors.append(f"{prefix}.id está duplicado: {resource_id}.")
-        resource_ids.add(resource_id)
+    for field, identifiers in (
+        ("id", resource_ids),
+        ("resource_id", source_resource_ids),
+    ):
+        identifier = record.get(field)
+        if isinstance(identifier, str) and identifier.strip():
+            if identifier in identifiers:
+                errors.append(f"{prefix}.{field} está duplicado: {identifier}.")
+            identifiers.add(identifier)
 
     if not _is_http_url(record.get("url")):
         errors.append(f"{prefix}.url debe ser una URL HTTP(S) válida.")
 
     mode = record.get("integration_mode")
-    if mode not in {"external_reference", "local_copy", "local_derivative"}:
+    if mode not in ("external_reference", "local_copy", "local_derivative"):
         errors.append(
             f"{prefix}.integration_mode debe ser "
             "'external_reference', 'local_copy' o 'local_derivative'."
@@ -72,7 +77,7 @@ def _validate_resource(
         license_record = cast(dict[str, object], license_info)
 
     license_status = license_record.get("status")
-    if license_status not in {"verified", "pending", "restricted", "unknown"}:
+    if license_status not in ("verified", "pending", "restricted", "unknown"):
         errors.append(
             f"{prefix}.license.status debe ser 'verified', 'pending', "
             "'restricted' o 'unknown'."
@@ -110,7 +115,7 @@ def _validate_resource(
         if not isinstance(permission_record.get(permission), bool):
             errors.append(f"{prefix}.permissions.{permission} debe ser booleano.")
 
-    if mode in {"local_copy", "local_derivative"}:
+    if mode in ("local_copy", "local_derivative"):
         if license_status != "verified":
             errors.append(
                 f"{prefix}: una integración local requiere license.status='verified'."
@@ -142,6 +147,7 @@ def _validate_dataset(
     dataset_ids: set[str],
     package_ids: set[str],
     resource_ids: set[str],
+    source_resource_ids: set[str],
     errors: list[str],
 ) -> None:
     if not isinstance(dataset, dict):
@@ -176,6 +182,7 @@ def _validate_dataset(
             resource,
             f"{prefix}.resources[{index}]",
             resource_ids,
+            source_resource_ids,
             errors,
         )
 
@@ -280,6 +287,7 @@ def validate_registry(payload: object) -> None:
             dataset_ids: set[str] = set()
             package_ids: set[str] = set()
             resource_ids: set[str] = set()
+            source_resource_ids: set[str] = set()
             for dataset_index, dataset in enumerate(datasets):
                 _validate_dataset(
                     dataset,
@@ -287,6 +295,7 @@ def validate_registry(payload: object) -> None:
                     dataset_ids,
                     package_ids,
                     resource_ids,
+                    source_resource_ids,
                     errors,
                 )
 

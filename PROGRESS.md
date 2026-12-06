@@ -135,3 +135,16 @@
 - Verificación: contenido revisado en la publicación original de datos.gob.es, publicada el 26-01-2026 y actualizada el 27-01-2026.
 - Riesgo conocido: las propuestas derivadas son líneas de estudio, no decisiones aprobadas ni compromisos de implementación.
 - Siguiente paso: revisión e integración del PR #8.
+
+
+### Sesión 011
+
+- Fecha: 2026-12-06
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: Incorporar el Gemelo Digital de Madrid como referencia municipal.
+- Completado: añadida la referencia al índice y una ficha documental con capacidades, aplicaciones, arquitectura declarada, interoperabilidad y posibles líneas de estudio para Qurtuba Geohub.
+- Verificación: revisada la página institucional del Ayuntamiento de Madrid. No se han auditado los demostradores enlazados ni verificado endpoints o arquitectura desplegada.
+- Riesgo conocido: las capacidades y características técnicas se describen según la información institucional publicada; no deben interpretarse como auditoría independiente ni como decisiones aprobadas para Qurtuba.
+- Siguiente paso: revisar e integrar el PR de incorporación.

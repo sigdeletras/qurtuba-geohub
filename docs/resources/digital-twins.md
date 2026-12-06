@@ -41,6 +41,7 @@ El propósito del análisis es identificar aprendizajes y oportunidades que pued
 | [Experiencia 3D mcode](https://72pk0f2jyz2o9.space.mcode.io/) | Por determinar | [Visor web](https://72pk0f2jyz2o9.space.mcode.io/) | Pendiente | Inspección funcional y de diseño |
 | [Barcelona Digital Twin](https://bcn-digital-twin.pages.dev/) | Barcelona (según identificador del proyecto; por confirmar) | [Visor web](https://bcn-digital-twin.pages.dev/) | Pendiente | Referencia urbana y visualización 3D |
 | [Gemelos digitales urbanos y datos abiertos](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos) | España / enfoque general | [Artículo de datos.gob.es](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos) | Analizado documentalmente | Gobierno del dato, estándares abiertos e interoperabilidad |
+| [Gemelo Digital de Madrid](https://gemelo.madrid.es/es/) | Madrid, España | [Plataforma municipal](https://gemelo.madrid.es/es/) | En revisión | GeoDataLake, arquitectura federada, simulación y aplicaciones urbanas |
 
 
 ---
@@ -48,6 +49,101 @@ El propósito del análisis es identificar aprendizajes y oportunidades que pued
 ## Referencias incorporadas
 
 Fecha de alta inicial: 2026-12-06. Las fichas se completarán progresivamente. Los datos no confirmados se identifican expresamente como pendientes.
+
+
+
+### Gemelo Digital de Madrid
+
+**Identificación**
+
+- **Ciudad / ámbito territorial:** Madrid, Comunidad de Madrid, España.
+- **Entidad responsable:** Ayuntamiento de Madrid.
+- **URL principal:** https://gemelo.madrid.es/es/
+- **Fecha de consulta:** 2026-12-06.
+- **Estado del análisis:** En revisión.
+- **Tipo de referencia:** Plataforma municipal y demostrador de capacidades de gemelo digital urbano.
+
+**Descripción general**
+
+La plataforma se presenta como una representación virtual de Madrid, alimentada por datos, algoritmos, información de sensores e imágenes. Su objetivo declarado es apoyar la gestión municipal y el desarrollo urbano, facilitar la comprensión de la situación de la ciudad y simular y evaluar políticas públicas relacionadas, entre otros ámbitos, con sostenibilidad, recursos, movilidad, seguridad y emergencias.
+
+**Capacidades declaradas**
+
+El portal identifica expresamente las siguientes capacidades:
+
+- Análisis y simulaciones.
+- Modelos 3D.
+- Inteligencia artificial.
+- Datos en tiempo real y sensores.
+- 5G.
+- APIs.
+- Mapas de nubes de puntos.
+- Integración y explotación de datos.
+
+**Casos de uso y aplicaciones publicados**
+
+El portal enumera demostradores o aplicaciones asociados a:
+
+- Madrid Nuevo Norte.
+- Puente de Bailén.
+- Media Maratón.
+- Inventario de Ciudad.
+- Mercamadrid.
+- Cabalgata de Reyes.
+- Casa de Campo.
+- Paisaje de la Luz.
+- Santiago Bernabéu.
+- Sentimiento Ciudadano.
+- M-30, Nudo Norte.
+- Urbanismo.
+
+La variedad de aplicaciones sugiere un enfoque de plataforma común que da soporte a gemelos o demostradores especializados por ámbito y caso de uso.
+
+**Arquitectura e interoperabilidad descritas por el Ayuntamiento**
+
+- **GeoDataLake:** uso de datos georreferenciados procedentes de servicios municipales para analítica avanzada con capacidades geoespaciales.
+- **Integración:** incorporación de datos y servicios municipales y de fuentes externas.
+- **Arquitectura cloud-ready:** diseño declarado para desplegarse en distintos proveedores de nube.
+- **APIs como servicio:** capacidades de la plataforma consumibles por usuarios y otros sistemas.
+- **Ecosistema federado:** el portal describe un «gemelo de gemelos», distribuido, interoperable, abierto, federado, descentralizado y escalable.
+- **Arquitectura orientada a casos de uso:** no plantea un gemelo único y monolítico, sino gemelos construidos según necesidades concretas e integrables en un ecosistema común.
+
+**Aplicaciones municipales destacadas**
+
+La web agrupa sus aportaciones en cuatro líneas:
+
+1. Diseño de políticas públicas fundamentadas en datos sociodemográficos, físicos y ambientales, junto con información sobre dotaciones.
+2. Simulación, planificación y gestión de actuaciones, operativos y servicios, incluyendo eventos multitudinarios.
+3. Monitorización y mantenimiento de infraestructuras, dotaciones y activos, con orientación al mantenimiento preventivo.
+4. Información a la ciudadanía, lugares de interés y análisis de opciones de movilidad.
+
+**Observaciones verificadas documentalmente**
+
+La información de esta ficha procede de la web oficial del Ayuntamiento de Madrid. Describe capacidades y arquitectura declaradas por el proyecto; no supone una verificación independiente de su despliegue, rendimiento o grado de madurez.
+
+Fuente: [Gemelo Digital de Madrid — Ayuntamiento de Madrid](https://gemelo.madrid.es/es/).
+
+**Elementos de interés para Qurtuba Geohub**
+
+- **Plataforma frente a visor:** separar la infraestructura de datos y servicios de las aplicaciones de visualización.
+- **GeoDataLake geoespacial:** estudiar una organización lógica de los datos municipales y externos que facilite analítica y reutilización.
+- **Arquitectura federada:** permitir que diferentes dominios o aplicaciones publiquen y consuman capacidades sin centralizar necesariamente todos sus sistemas.
+- **Gemelos especializados:** explorar aplicaciones temáticas conectadas a una base común de datos y servicios, en lugar de concentrar todas las funcionalidades en una única interfaz.
+- **APIs como producto:** diseñar servicios reutilizables tanto por el visor de Qurtuba como por aplicaciones externas y agentes de análisis.
+- **Demostradores por caso de uso:** estructurar la evolución del proyecto mediante experiencias acotadas (por ejemplo, patrimonio, movilidad, medio ambiente o planeamiento).
+- **Nubes de puntos y modelos 3D:** considerar la integración de datos de captura de realidad junto con modelos urbanos y cartografía temática.
+
+**Propuestas derivadas (no aprobadas)**
+
+- Definir una arquitectura lógica por capas: fuentes y captura, almacenamiento e integración, servicios y APIs, analítica y aplicaciones.
+- Estudiar un catálogo de aplicaciones o demostradores temáticos apoyados en servicios compartidos.
+- Evaluar una aproximación federada para integrar sistemas externos y conjuntos de datos municipales sin exigir su migración a una única plataforma.
+- Documentar contratos de API y metadatos de los servicios para facilitar su consumo desde distintos clientes.
+- Seleccionar un primer caso de uso demostrador con alcance y métricas de evaluación bien delimitados.
+
+**Limitaciones del análisis**
+
+La revisión se ha realizado sobre la página institucional. No se han inspeccionado en profundidad los demostradores enlazados, la documentación técnica, los endpoints de API, los modelos de datos, la infraestructura cloud ni los estándares concretos utilizados. Términos como «abierto» o «federado» se recogen como descripción del portal y no implican que todos los componentes, datos o servicios tengan licencias abiertas o acceso público.
 
 
 ### Gemelos digitales urbanos y datos abiertos — datos.gob.es

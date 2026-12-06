@@ -1,6 +1,6 @@
 # Instrucciones para agentes
 
-Este repositorio desarrolla `qurtuba-geohub`: una plataforma pública y estática de datos abiertos, gemelo digital 3D, datos IoT e experimentos documentados sobre Córdoba.
+Este repositorio desarrolla `qurtuba-geohub`: una plataforma pública y estática de datos abiertos, gemelo digital 3D, datos IoT y experimentos documentados sobre Córdoba.
 
 ## Leer primero
 
@@ -9,7 +9,8 @@ Este repositorio desarrolla `qurtuba-geohub`: una plataforma pública y estátic
 - `docs/domain-model.md`: entidades, relaciones y ciclos de vida.
 - `docs/risks-and-open-questions.md`: riesgos y decisiones pendientes.
 - `docs/technical-discovery.md`: restricciones técnicas.
-- `docs/adr/`: decisiones aceptadas que no deben contradicirse.
+- `docs/ai-development.md`: estrategia de desarrollo asistido por IA y reglas de supervisión.
+- `docs/adr/`: decisiones aceptadas que no deben contradecirse.
 
 ## Flujo de arranque
 
@@ -17,6 +18,15 @@ Este repositorio desarrolla `qurtuba-geohub`: una plataforma pública y estátic
 2. Lee `feature_list.json` y elige la primera feature pendiente cuya dependencia ya esté `accepted`.
 3. Ejecuta `./init.sh`.
 4. Si falla una verificación base, corrige esa base antes de continuar con trabajo funcional.
+
+## Desarrollo mediante IA agéntica
+
+- El proyecto se desarrolla con agentes y proveedores de IA, pero el mantenedor conserva la responsabilidad y aprobación final.
+- Consulta `docs/ai-development.md` para conocer las herramientas contempladas, la situación de suscripciones y el enfoque de experimentación.
+- No presupongas que una herramienta, modelo o plan de pago está contratado o disponible.
+- No introduzcas secretos, credenciales ni datos sensibles en prompts, repositorios o servicios externos.
+- Contrasta el código, los datos geoespaciales, las licencias y las afirmaciones técnicas generadas por IA.
+- Documenta los experimentos y aprendizajes relevantes; no presentes capacidades hipotéticas como resultados demostrados.
 
 ## Reglas de trabajo
 
@@ -26,6 +36,8 @@ Este repositorio desarrolla `qurtuba-geohub`: una plataforma pública y estátic
 - No cambies silenciosamente las reglas de verificación.
 - Actualiza artefactos duraderos al finalizar.
 - La arquitectura v1 es estática: no introduzcas servidor propio ni base de datos salvo una decisión nueva y documentada.
+- Todas las modificaciones se realizan en una rama específica y se proponen mediante Pull Request hacia `master`.
+- No realices commits directos a `master`, no integres PR y no ejecutes cambios destructivos sin autorización expresa del mantenedor.
 
 ## Calidad de código
 

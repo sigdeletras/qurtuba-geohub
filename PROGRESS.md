@@ -121,7 +121,6 @@
 - Riesgo conocido: las observaciones sobre proyectos externos deben distinguirse de hipótesis y propuestas; ninguna mejora pasa a ser decisión aprobada automáticamente.
 - Siguiente paso: revisar e integrar el PR y comenzar a incorporar referencias concretas.
 
-
 ### Sesión 009
 
 - Fecha: 2026-12-06
@@ -133,7 +132,6 @@
 - Verificación: se consultó la publicación de Getafe; las otras cuatro URL no pudieron inspeccionarse mediante la herramienta de consulta en esta sesión y permanecen pendientes, sin atribuirles capacidades no verificadas.
 - Riesgo conocido: completar las fichas pendientes requiere inspección directa de los visores y contraste de documentación técnica.
 - Siguiente paso: revisar e integrar el PR; posteriormente realizar una revisión funcional comparativa de los cinco proyectos.
-
 
 ### Sesión 010
 
@@ -159,7 +157,6 @@
 - Riesgo conocido: las capacidades y características técnicas se describen según la información institucional publicada; no deben interpretarse como auditoría independiente ni como decisiones aprobadas para Qurtuba.
 - Siguiente paso: revisar e integrar el PR de incorporación.
 
-
 ### Sesión 012
 
 - Fecha: 2026-12-06
@@ -172,7 +169,6 @@
 - Riesgo conocido: no confundir un mapa de datos operativos con un gemelo digital urbano integral; la frecuencia de actualización debe verificarse por fuente.
 - Siguiente paso: revisar e integrar el PR de incorporación.
 
-
 ### Sesión 013
 
 - Fecha: 2026-12-06
@@ -184,6 +180,7 @@
 - Verificación: contrastada la información con el portal municipal de datos abiertos, el portal de mapas y la presentación institucional del Concello de Vigo. No se ha realizado auditoría técnica de los visores, APIs, formatos ni licencias.
 - Riesgo conocido: las capacidades y cifras se atribuyen a la documentación institucional; no se deben inferir tecnologías de visualización o formatos de distribución no documentados.
 - Siguiente paso: revisar e integrar el PR de incorporación.
+
 ### Sesión 014
 
 - Fecha: 2026-12-06
@@ -196,7 +193,6 @@
 - Riesgo conocido: el arreglo aún debe integrarse en `master` para actualizar GitHub Pages.
 - Siguiente paso: proponer la corrección mediante PR y confirmar la vista pública después del despliegue.
 
-
 ### Sesión 015
 
 - Fecha: 2026-12-06
@@ -208,3 +204,15 @@
 - Verificación: siete pruebas pytest aisladas pasaron en un entorno temporal. No fue posible clonar el repositorio ni ejecutar `./init.sh` en el entorno de trabajo por falta de resolución de red hacia GitHub; la verificación completa queda pendiente de CI en el PR.
 - Riesgo conocido: aún no se han incorporado identificadores concretos de datasets/recursos ni se han verificado licencias individuales. No se descargan ni publican datos en esta feature.
 - Siguiente paso: ejecutar CI y revisar el PR; después implementar la validación del registro y el descubrimiento CKAN como features dependientes.
+
+### Sesión 016
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: investigar y corregir el fallo de CI del PR #16.
+- Completado: identificada la causa en la ejecución CI #73: el hook `python-format` de Ruff rechazó el formato de `data-pipeline/tests/test_registry.py`. Se ha creado la rama `fix/pr16-ci-python-format` desde `master` y aplicado el formato esperado, sin modificar la lógica de los tests.
+- Verificación: pendiente de ejecutar CI sobre el nuevo PR. En la ejecución original, frontend lint/format/types/tests, Python lint, mypy y pytest pasaron; el build frontend quedó omitido por el fallo de pre-commit.
+- Riesgo conocido: la corrección todavía no está validada por el workflow remoto.
+- Siguiente paso: abrir el nuevo PR, comprobar todos los gates y solicitar revisión antes de integrar.

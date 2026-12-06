@@ -133,7 +133,6 @@ def test_load_registry_reads_and_validates_json(tmp_path: Path) -> None:
     assert loaded["schema_version"] == "1.0"
 
 
-
 def test_malformed_status_is_rejected(valid_registry: dict[str, object]) -> None:
     sources = valid_registry["sources"]
     assert isinstance(sources, list)

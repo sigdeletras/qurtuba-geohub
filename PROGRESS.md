@@ -5,10 +5,10 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: `visor-navegacion-3d`; implementación en la rama `feat/visor-pnoa-cordoba`.
+- Feature activa: `visor-navegacion-3d`; corrección visual en la rama `fix/visor-map-container-height`.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
-- Última verificación: 2026-12-06, `./init.sh` pasa con los gates frontend y Python y compila portada/visor; navegador confirma WMS PNOA en 2D, teselas 3D, retorno a portada y layout sin desbordamiento en móvil.
+- Última verificación: 2026-12-06, `./init.sh` pasó antes de la corrección; después, `npm run check` y `npm run build` pasaron. El preview de producción confirmó WMS PNOA 2D y teselas 3D visibles con el contenedor MapLibre a altura completa.
 
 ## Registro de sesiones
 
@@ -147,7 +147,6 @@
 - Riesgo conocido: las propuestas derivadas son líneas de estudio, no decisiones aprobadas ni compromisos de implementación.
 - Siguiente paso: revisión e integración del PR #8.
 
-
 ### Sesión 011
 
 - Fecha: 2026-12-06
@@ -172,3 +171,15 @@
 - Verificación: revisado el contenido indexado de Málaga Pulse, que atribuye las fuentes a datos abiertos municipales. No se han inspeccionado APIs ni licencias dataset por dataset.
 - Riesgo conocido: no confundir un mapa de datos operativos con un gemelo digital urbano integral; la frecuencia de actualización debe verificarse por fuente.
 - Siguiente paso: revisar e integrar el PR de incorporación.
+
+### Sesión 013
+
+- Fecha: 2026-12-06
+- Proveedor de IA: GitHub Copilot (Copilot SDK en VS Code).
+- Modelo: no disponible en los metadatos de esta sesión.
+- Tipo de esfuerzo: no disponible en los metadatos de esta sesión.
+- Objetivo: Corregir la ausencia de ortofotografía PNOA y teselas 3D en el visor publicado.
+- Completado: se identificó que el contenedor de MapLibre colapsaba a altura cero; se establecieron dimensiones explícitas para que ocupe el área del mapa.
+- Verificación: `./init.sh` pasó antes del ajuste; después, `npm run check` y `npm run build` pasaron. En el preview de producción se observaron la ortofoto 2D y las teselas 3D.
+- Riesgo conocido: el arreglo aún debe integrarse en `master` para actualizar GitHub Pages.
+- Siguiente paso: proponer la corrección mediante PR y confirmar la vista pública después del despliegue.

@@ -242,7 +242,8 @@
       "`npm run build` generó `dist/index.html` y `dist/visor.html`; `./init.sh` pasó también los checks Python y pre-commit.",
       "`npm audit --omit=dev` encontró 0 vulnerabilidades conocidas.",
       "En navegador se cargó el WMS PNOA, se activó el tileset 3D y se volvió a la portada; en 375 px el panel quedó dentro del viewport sin desbordamiento horizontal.",
-      "MapLibre 5.24.1 con deck.gl 9.4.2 renderizó las teselas; MapLibre 6.x produjo errores de viewport en la integración interleaved."
+      "MapLibre 5.24.1 con deck.gl 9.4.2 renderizó las teselas; MapLibre 6.x produjo errores de viewport en la integración interleaved.",
+      "`npm run check` y `npm run build` pasaron tras dar altura explícita al contenedor de MapLibre; el preview de producción mostró la ortofoto PNOA 2D y las teselas 3D."
     ],
     "notes": "Usa MapLibre GL JS y deck.gl según ADR 0002. La cámara inicial no delimita ni sustituye la feature pendiente definir-zona-piloto; no se restringe la navegación a un polígono. Vite avisa de chunks grandes, por lo que la capa deck.gl se carga bajo demanda y el peso del visor queda como riesgo de rendimiento."
   },

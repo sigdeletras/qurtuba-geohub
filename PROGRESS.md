@@ -172,7 +172,19 @@
 - Riesgo conocido: no confundir un mapa de datos operativos con un gemelo digital urbano integral; la frecuencia de actualización debe verificarse por fuente.
 - Siguiente paso: revisar e integrar el PR de incorporación.
 
+
 ### Sesión 013
+
+- Fecha: 2026-12-06
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: Incorporar el Gemelo Digital 3D de Vigo como referencia de visor urbano 3D y catálogo de aplicaciones temáticas.
+- Completado: añadida la referencia al índice y una ficha documental con las siete temáticas, los datos de partida, las capacidades de interacción y posibles líneas de estudio para Qurtuba Geohub.
+- Verificación: contrastada la información con el portal municipal de datos abiertos, el portal de mapas y la presentación institucional del Concello de Vigo. No se ha realizado auditoría técnica de los visores, APIs, formatos ni licencias.
+- Riesgo conocido: las capacidades y cifras se atribuyen a la documentación institucional; no se deben inferir tecnologías de visualización o formatos de distribución no documentados.
+- Siguiente paso: revisar e integrar el PR de incorporación.
+### Sesión 014
 
 - Fecha: 2026-12-06
 - Proveedor de IA: GitHub Copilot (Copilot SDK en VS Code).
@@ -185,7 +197,7 @@
 - Siguiente paso: proponer la corrección mediante PR y confirmar la vista pública después del despliegue.
 
 
-### Sesión 014
+### Sesión 015
 
 - Fecha: 2026-12-06
 - Proveedor de IA: ChatGPT.

@@ -43,6 +43,7 @@ El propósito del análisis es identificar aprendizajes y oportunidades que pued
 | [Gemelos digitales urbanos y datos abiertos](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos) | España / enfoque general | [Artículo de datos.gob.es](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos) | Analizado documentalmente | Gobierno del dato, estándares abiertos e interoperabilidad |
 | [Gemelo Digital de Madrid](https://gemelo.madrid.es/es/) | Madrid, España | [Plataforma municipal](https://gemelo.madrid.es/es/) | En revisión | GeoDataLake, arquitectura federada, simulación y aplicaciones urbanas |
 | [Málaga Pulse](https://malaga.is/pulse) | Málaga, España | [Mapa urbano en tiempo real](https://malaga.is/pulse) | Analizado documentalmente | Datos abiertos de movilidad, cámaras, aparcamientos y servicios urbanos en un mapa unificado |
+| [Gemelo Digital 3D de Vigo](https://mapas.vigo.org/pages/gemelo-digital-3d-vigo) | Vigo, Galicia, España | [Portal de mapas de Vigo](https://mapas.vigo.org/pages/gemelo-digital-3d-vigo) | Analizado documentalmente | Más de 25 visores 3D en siete temáticas: simulación, analítica urbana, patrimonio, edificios, población, servicios y nubes de puntos |
 
 
 ---
@@ -52,6 +53,93 @@ El propósito del análisis es identificar aprendizajes y oportunidades que pued
 Fecha de alta inicial: 2026-12-06. Las fichas se completarán progresivamente. Los datos no confirmados se identifican expresamente como pendientes.
 
 
+
+
+
+### Gemelo Digital 3D de Vigo
+
+**Identificación**
+
+- **Ciudad / ámbito territorial:** Vigo, Galicia, España.
+- **Entidad responsable:** Concello de Vigo.
+- **Iniciativa relacionada:** Vigo Vertical, financiada mediante fondos DUSI, según la documentación municipal.
+- **URL del portal:** https://mapas.vigo.org/pages/gemelo-digital-3d-vigo
+- **Portal municipal de datos abiertos:** https://datos.vigo.org/es/xemelgo-dixital-de-vigo/
+- **Fecha de consulta:** 2026-12-06.
+- **Estado del análisis:** Analizado documentalmente.
+- **Tipo de referencia:** Gemelo digital urbano 3D con catálogo de visores temáticos.
+
+**Descripción general**
+
+El Concello de Vigo describe el proyecto como una representación digital tridimensional de la ciudad construida a partir de datos de edificios, modelos digitales del terreno, cartografía y nubes de puntos. El portal ofrece más de 25 visores web 3D interactivos, agrupados en siete temáticas, para explorar la ciudad, consultar información municipal, visualizar reconstrucciones y proyectos futuros, y mostrar resultados de análisis espaciales.
+
+La documentación municipal presenta el portal también como laboratorio urbano para realizar análisis avanzados y simulaciones, además de como canal de comunicación y difusión de información a la ciudadanía.
+
+**Estructura funcional: siete temáticas**
+
+1. **Vigo futuro 3D:** representación de proyectos urbanos antes de su ejecución, con ejemplos como el ascensor Halo y las rampas de Gran Vía.
+2. **Analíticas 3D de ciudad:** análisis de energía solar, ruido, inundabilidad, sombras, zonas de calor y otras variables urbanas.
+3. **Reconstrucciones de ciudad:** reconstrucciones y visitas virtuales de espacios y etapas históricas, como el monte de O Castro y una representación de Vigo del siglo XIX; incluye reconstrucción del arbolado a partir de nubes de puntos.
+4. **Mapas 3D de servicios de ciudad:** información de tráfico, turismo, transporte y otros servicios.
+5. **Información de edificios:** visualización temática de edificios por usos y otras características, junto con información y croquis catastrales.
+6. **Distribución de población:** mapas 3D de densidad y distribución de población por edificios, distritos, secciones y grupos de edad.
+7. **Nubes de puntos e imágenes 360º:** consulta de nubes de puntos procedentes de mobile mapping municipal y LiDAR del PNOA, además de imágenes panorámicas 360º. La documentación de presentación del proyecto menciona más de 70.000 imágenes.
+
+**Datos y modelos de partida descritos**
+
+- Datos de edificios.
+- Modelos digitales del terreno.
+- Cartografía municipal.
+- Nubes de puntos de captura móvil y LiDAR del PNOA.
+- Información catastral y atributos de edificios.
+- Información demográfica.
+- Datos temáticos de servicios municipales y variables ambientales.
+
+La documentación municipal indica que los modelos se publican en abierto para su reutilización por ciudadanía, empresas e investigadores. La disponibilidad, licencia y condiciones de descarga de cada recurso deben comprobarse en su catálogo o servicio correspondiente.
+
+**Capacidades de interacción descritas**
+
+- Navegación tridimensional por la ciudad y los edificios.
+- Visualización de escenarios urbanos futuros.
+- Consulta de resultados de analíticas espaciales.
+- Mediciones y secciones tridimensionales.
+- Visitas virtuales a espacios de interés.
+- Exploración de nubes de puntos e imágenes 360º.
+- Consulta de cartografía y datos municipales desde el navegador web, sin instalar software específico.
+
+**Observaciones verificadas documentalmente**
+
+La descripción funcional y los datos de partida se han contrastado con el portal municipal de datos abiertos y con la información institucional del Concello de Vigo. La cifra de más de 25 visores y la clasificación en siete temáticas aparecen en la documentación municipal. La cifra de más de 70.000 imágenes 360º procede de la documentación de presentación del proyecto y debe entenderse como dato publicado por el propio proyecto, no como recuento verificado actualmente.
+
+Fuentes:
+- [Concello de Vigo — Gemelo Digital 3D de Vigo](https://datos.vigo.org/es/xemelgo-dixital-de-vigo/).
+- [Portal de mapas — Gemelo Digital 3D de Vigo](https://mapas.vigo.org/pages/gemelo-digital-3d-vigo).
+- [Concello de Vigo — presentación institucional de Vigo 3D](https://www.xornal.vigo.org/noticias/29680-abel-caballero-vigo-3d-e-un-dos-maiores-proxectos-deste-tipo-desenvolto-nunha-cidade-espanola).
+
+**Elementos de interés para Qurtuba Geohub**
+
+- **Catálogo de aplicaciones temáticas:** organizar la plataforma como un conjunto de visores especializados conectados a una base de datos y servicios comunes.
+- **Analítica urbana aplicada al modelo 3D:** incorporar resultados de geoprocesamiento (radiación solar, sombras, inundabilidad, ruido o isla de calor) como capas y experiencias explorables.
+- **Escenarios de transformación urbana:** comparar estado actual y propuestas de intervención mediante modelos 3D georreferenciados.
+- **Integración de datos de captura de realidad:** combinar modelos de edificios y terreno con nubes de puntos LiDAR/mobile mapping e imágenes 360º.
+- **Información semántica de edificios:** relacionar entidades 3D con usos, antigüedad, datos catastrales, población y otros indicadores.
+- **Dimensión demográfica:** representar población y estructura por edad en distintas unidades espaciales y, cuando proceda, asociarla a edificios.
+- **Difusión del patrimonio:** utilizar reconstrucciones históricas y visitas virtuales como aplicaciones de divulgación territorial.
+- **Acceso desde navegador:** ofrecer experiencias 3D sin requerir instalación local, teniendo en cuenta las capacidades del dispositivo.
+
+**Propuestas derivadas (no aprobadas)**
+
+- Diseñar un catálogo de visores o aplicaciones temáticas de Qurtuba Geohub, con navegación común y servicios de datos compartidos.
+- Priorizar un primer conjunto de analíticas urbanas reproducibles mediante geoprocesamiento SIG: potencial solar, sombras, inundabilidad y exposición al calor.
+- Evaluar un flujo de integración de nubes de puntos LiDAR y mobile mapping para enriquecer el modelo urbano y validar geometrías.
+- Estudiar una ficha de edificio que vincule geometría 3D, atributos catastrales, usos y variables territoriales.
+- Explorar la publicación de escenarios de planeamiento o proyectos urbanos sobre el contexto 3D existente.
+- Valorar imágenes 360º georreferenciadas como complemento de la cartografía y de los modelos tridimensionales.
+- Separar en la arquitectura los datos fuente, los procesos analíticos, los resultados derivados y las aplicaciones de visualización.
+
+**Limitaciones del análisis**
+
+La ficha se basa en documentación pública municipal y de presentación del proyecto. No se ha realizado una auditoría técnica de los visores ni se han identificado de forma concluyente sus motores de visualización, APIs, servicios OGC, formatos de distribución 3D, esquema de datos o licencias dataset por dataset. Tampoco se ha comprobado el estado operativo actual de cada uno de los más de 25 visores. Las capacidades enumeradas describen funcionalidades publicadas por el Concello, no una evaluación independiente de su funcionamiento actual.
 
 
 ### Málaga Pulse

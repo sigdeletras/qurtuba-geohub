@@ -79,6 +79,8 @@ El desarrollo sigue un enfoque de **Spec-Driven Development (SDD)**: las funcion
 
 Los cambios se realizan siempre en ramas específicas y se proponen mediante Pull Requests hacia `master`. No se realizan commits directos a `master` ni se integran PR sin revisión y aprobación.
 
+Para crear un PR desde PowerShell, usa `.\scripts\new-pr.ps1`. Requiere GitHub CLI autenticado (`gh auth login`), una rama publicada y un árbol de trabajo limpio. El script comprueba esos requisitos, evita PR duplicados y pide confirmación antes de crear el PR. Admite `-Title`, `-Body` y `-Draft`; `-WhatIf` muestra lo que haría sin crear nada.
+
 ## Licencias y procedencia de datos
 
 La licencia del software y las condiciones de redistribución de cada fuente de datos deben documentarse de forma explícita. Antes de publicar un conjunto de datos se comprobarán su licencia, atribución y posibles restricciones de reutilización.

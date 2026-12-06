@@ -32,7 +32,9 @@
     "area": "publicacion",
     "title": "Publicar una portada informativa inicial",
     "user_visible_behavior": "Una persona visitante puede conocer el propósito del proyecto y distinguir las funciones que aún están en preparación.",
-    "depends_on": ["bootstrap-tecnico"],
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
     "status": "in_progress",
     "verification": [
       "Mostrar el propósito del proyecto y sus áreas principales.",
@@ -54,7 +56,9 @@
     "area": "territorio",
     "title": "Delimitar la zona piloto",
     "user_visible_behavior": "La plataforma tiene límites geográficos explícitos para cargar solo el área demostrativa.",
-    "depends_on": ["bootstrap-tecnico"],
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
     "status": "not_started",
     "verification": [
       "Documentar y registrar los límites de la zona piloto.",
@@ -69,7 +73,9 @@
     "area": "catalogo",
     "title": "Seleccionar la fuente abierta inicial",
     "user_visible_behavior": "Existe una fuente documentada y aprobada para el primer conjunto publicado.",
-    "depends_on": ["definir-zona-piloto"],
+    "depends_on": [
+      "definir-zona-piloto"
+    ],
     "status": "not_started",
     "verification": [
       "Elegir una fuente oficial de Córdoba.",
@@ -84,7 +90,9 @@
     "area": "catalogo",
     "title": "Crear el registro curado de fuentes",
     "user_visible_behavior": "Las fuentes están descritas en un registro versionado y legible.",
-    "depends_on": ["bootstrap-tecnico"],
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
     "status": "not_started",
     "verification": [
       "Definir el formato del registro.",
@@ -99,7 +107,9 @@
     "area": "catalogo",
     "title": "Validar entradas del registro",
     "user_visible_behavior": "Una fuente incompleta o sin licencia no puede entrar en el catálogo.",
-    "depends_on": ["registro-fuentes"],
+    "depends_on": [
+      "registro-fuentes"
+    ],
     "status": "not_started",
     "verification": [
       "Crear casos válidos e inválidos.",
@@ -114,7 +124,11 @@
     "area": "datos",
     "title": "Descargar un dataset registrado",
     "user_visible_behavior": "El recolector obtiene una copia reproducible del conjunto abierto seleccionado.",
-    "depends_on": ["bootstrap-tecnico", "validar-registro-fuentes", "seleccionar-fuente-dataset"],
+    "depends_on": [
+      "bootstrap-tecnico",
+      "validar-registro-fuentes",
+      "seleccionar-fuente-dataset"
+    ],
     "status": "not_started",
     "verification": [
       "Ejecutar el recolector para una fuente de prueba.",
@@ -129,7 +143,9 @@
     "area": "datos",
     "title": "Generar metadatos de procedencia",
     "user_visible_behavior": "Cada dataset publicado incluye origen, licencia, fecha y transformaciones.",
-    "depends_on": ["recolector-dataset"],
+    "depends_on": [
+      "recolector-dataset"
+    ],
     "status": "not_started",
     "verification": [
       "Ejecutar el recolector sobre una fuente de prueba.",
@@ -144,7 +160,9 @@
     "area": "datos",
     "title": "Publicar un dataset como fichero estático",
     "user_visible_behavior": "Una versión recolectada queda disponible como recurso descargable y estable.",
-    "depends_on": ["metadatos-procedencia"],
+    "depends_on": [
+      "metadatos-procedencia"
+    ],
     "status": "not_started",
     "verification": [
       "Ejecutar la publicación de una copia de prueba.",
@@ -159,7 +177,10 @@
     "area": "catalogo",
     "title": "Mostrar el listado del catálogo",
     "user_visible_behavior": "Un visitante puede ver los datasets publicados en una lista pública.",
-    "depends_on": ["bootstrap-tecnico", "publicar-dataset-estatico"],
+    "depends_on": [
+      "bootstrap-tecnico",
+      "publicar-dataset-estatico"
+    ],
     "status": "not_started",
     "verification": [
       "Añadir al menos un dataset de prueba.",
@@ -174,7 +195,9 @@
     "area": "catalogo",
     "title": "Descargar un dataset del catálogo",
     "user_visible_behavior": "Un visitante puede descargar el fichero publicado desde el catálogo.",
-    "depends_on": ["catalogo-listado"],
+    "depends_on": [
+      "catalogo-listado"
+    ],
     "status": "not_started",
     "verification": [
       "Abrir una ficha de dataset.",
@@ -189,7 +212,9 @@
     "area": "catalogo",
     "title": "Mostrar los metadatos de un dataset",
     "user_visible_behavior": "Un visitante puede consultar origen, licencia, fecha y transformaciones de un dataset.",
-    "depends_on": ["catalogo-listado"],
+    "depends_on": [
+      "catalogo-listado"
+    ],
     "status": "not_started",
     "verification": [
       "Abrir una ficha de dataset.",
@@ -204,7 +229,10 @@
     "area": "gemelo-digital",
     "title": "Navegar el visor 3D",
     "user_visible_behavior": "Un visitante puede abrir, desplazar y acercar el visor sobre la zona piloto.",
-    "depends_on": ["bootstrap-tecnico", "definir-zona-piloto"],
+    "depends_on": [
+      "bootstrap-tecnico",
+      "definir-zona-piloto"
+    ],
     "status": "not_started",
     "verification": [
       "Abrir el visor en escritorio.",
@@ -219,7 +247,9 @@
     "area": "gemelo-digital",
     "title": "Mostrar contexto PNOA y LiDAR",
     "user_visible_behavior": "El visor muestra las teselas públicas como contexto visual de la zona piloto.",
-    "depends_on": ["visor-navegacion-3d"],
+    "depends_on": [
+      "visor-navegacion-3d"
+    ],
     "status": "not_started",
     "verification": [
       "Cargar las teselas en la zona piloto.",
@@ -234,7 +264,11 @@
     "area": "gemelo-digital",
     "title": "Generar el LOD1 de la zona piloto",
     "user_visible_behavior": "Los edificios piloto se generan como objetos 3D vectoriales con atributos.",
-    "depends_on": ["bootstrap-tecnico", "definir-zona-piloto", "seleccionar-fuente-dataset"],
+    "depends_on": [
+      "bootstrap-tecnico",
+      "definir-zona-piloto",
+      "seleccionar-fuente-dataset"
+    ],
     "status": "not_started",
     "verification": [
       "Procesar una muestra catastral de la zona piloto.",
@@ -249,7 +283,10 @@
     "area": "gemelo-digital",
     "title": "Explorar edificios LOD1",
     "user_visible_behavior": "Un visitante puede seleccionar edificios y leer sus atributos básicos.",
-    "depends_on": ["visor-navegacion-3d", "lod1-catastral"],
+    "depends_on": [
+      "visor-navegacion-3d",
+      "lod1-catastral"
+    ],
     "status": "not_started",
     "verification": [
       "Abrir el visor con el LOD1.",
@@ -264,7 +301,9 @@
     "area": "iot",
     "title": "Seleccionar el feed IoT inicial",
     "user_visible_behavior": "Existe un feed público documentado y permitido para demostrar una instantánea viva.",
-    "depends_on": ["definir-zona-piloto"],
+    "depends_on": [
+      "definir-zona-piloto"
+    ],
     "status": "not_started",
     "verification": [
       "Documentar URL, licencia, límites y frecuencia.",
@@ -279,7 +318,10 @@
     "area": "iot",
     "title": "Generar instantáneas IoT periódicas",
     "user_visible_behavior": "Una tarea publica observaciones recientes como ficheros estáticos sin mantener una base de datos.",
-    "depends_on": ["bootstrap-tecnico", "seleccionar-feed-iot"],
+    "depends_on": [
+      "bootstrap-tecnico",
+      "seleccionar-feed-iot"
+    ],
     "status": "not_started",
     "verification": [
       "Ejecutar la tarea para una observación de prueba.",
@@ -294,7 +336,10 @@
     "area": "gemelo-digital",
     "title": "Mostrar el indicador IoT en el visor",
     "user_visible_behavior": "Un visitante puede ver la última observación IoT dentro de la zona piloto.",
-    "depends_on": ["lod1-interactivo", "instantaneas-iot"],
+    "depends_on": [
+      "lod1-interactivo",
+      "instantaneas-iot"
+    ],
     "status": "not_started",
     "verification": [
       "Publicar una instantánea de prueba.",
@@ -309,7 +354,10 @@
     "area": "operacion",
     "title": "Publicar la página de estado",
     "user_visible_behavior": "Un visitante puede ver la última actualización de cada conjunto y feed.",
-    "depends_on": ["publicar-dataset-estatico", "instantaneas-iot"],
+    "depends_on": [
+      "publicar-dataset-estatico",
+      "instantaneas-iot"
+    ],
     "status": "not_started",
     "verification": [
       "Ejecutar tareas de prueba para datos e IoT.",
@@ -324,7 +372,10 @@
     "area": "operacion",
     "title": "Alertar al mantenedor ante fallos",
     "user_visible_behavior": "El mantenedor recibe una alerta cuando falla el recolector o la generación de instantáneas.",
-    "depends_on": ["instantaneas-iot", "recolector-dataset"],
+    "depends_on": [
+      "instantaneas-iot",
+      "recolector-dataset"
+    ],
     "status": "not_started",
     "verification": [
       "Provocar un fallo controlado del recolector.",
@@ -339,7 +390,10 @@
     "area": "gemelo-digital",
     "title": "Mostrar un dataset abierto en el visor",
     "user_visible_behavior": "El dataset abierto seleccionado se representa como una capa visible sobre la zona piloto.",
-    "depends_on": ["lod1-interactivo", "publicar-dataset-estatico"],
+    "depends_on": [
+      "lod1-interactivo",
+      "publicar-dataset-estatico"
+    ],
     "status": "not_started",
     "verification": [
       "Publicar el dataset piloto.",
@@ -354,7 +408,9 @@
     "area": "laboratorio",
     "title": "Publicar un experimento interactivo",
     "user_visible_behavior": "Un visitante puede abrir una pieza interactiva en el laboratorio de ideas.",
-    "depends_on": ["bootstrap-tecnico"],
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
     "status": "not_started",
     "verification": [
       "Crear un experimento mínimo.",
@@ -369,7 +425,9 @@
     "area": "laboratorio",
     "title": "Publicar la ficha de un experimento",
     "user_visible_behavior": "La ficha explica el propósito, método y resultados del experimento junto a la pieza interactiva.",
-    "depends_on": ["experimento-laboratorio"],
+    "depends_on": [
+      "experimento-laboratorio"
+    ],
     "status": "not_started",
     "verification": [
       "Crear la ficha asociada.",
@@ -384,7 +442,11 @@
     "area": "despliegue",
     "title": "Desplegar la plataforma como sitio estático",
     "user_visible_behavior": "La plataforma completa puede abrirse desde una URL pública.",
-    "depends_on": ["bootstrap-tecnico", "catalogo-listado", "visor-navegacion-3d"],
+    "depends_on": [
+      "bootstrap-tecnico",
+      "catalogo-listado",
+      "visor-navegacion-3d"
+    ],
     "status": "not_started",
     "verification": [
       "Elegir el proveedor de hosting compatible con archivos estáticos.",
@@ -393,5 +455,24 @@
     ],
     "evidence": [],
     "notes": "GitHub Pages es el proveedor inicial elegido y la decisión es revisable; validar sus límites y el flujo de publicación al implementar el despliegue."
+  },
+  {
+    "id": "registro-referencias-gemelos-digitales",
+    "area": "documentacion",
+    "title": "Crear el registro interno de referencias de gemelos digitales urbanos",
+    "user_visible_behavior": "El equipo del proyecto dispone de un documento Markdown versionado para registrar, analizar y comparar plataformas de referencia y trasladar aprendizajes a propuestas de Qurtuba Geohub.",
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Crear docs/resources/digital-twins.md como registro interno y fuente única de información.",
+      "Definir una ficha homogénea para identificar proyectos, URL, ámbito, entidad, funcionalidades, visualización y tecnologías.",
+      "Incluir campos para observaciones, interés para Qurtuba Geohub, propuestas derivadas y estado del análisis.",
+      "Distinguir observaciones verificadas, hipótesis, propuestas y decisiones aprobadas.",
+      "Comprobar que el documento puede ampliarse con nuevas referencias sin duplicar información."
+    ],
+    "evidence": [],
+    "notes": "No crea una página ni una sección pública en la web. El documento es material de trabajo interno del repositorio; las propuestas extraídas no se consideran decisiones aprobadas hasta su validación mediante el flujo SDD y, cuando corresponda, un ADR."
   }
 ]

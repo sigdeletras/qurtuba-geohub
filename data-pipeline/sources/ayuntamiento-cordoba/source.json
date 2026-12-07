@@ -25,7 +25,35 @@
       },
       "check_interval_days": 30,
       "status": "active",
-      "datasets": []
+      "datasets": [
+        {
+          "id": "zonas-carga-descarga-cordoba",
+          "package_id": "26295d6b-02a8-4a77-93a0-8e8f45bd36fb",
+          "package_name": "movilidad-cartografia",
+          "title": "Zonas de carga y descarga",
+          "source_url": "https://datosabiertos.cordoba.es/ckan/dataset/movilidad-cartografia",
+          "resources": [
+            {
+              "id": "zonas-carga-descarga-geojson",
+              "resource_id": "2acd72b7-f921-4cd6-a54a-dd716283c0d6",
+              "name": "Zonas de carga y descarga",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/2acd72b7-f921-4cd6-a54a-dd716283c0d6/download/carga_descarga.json",
+              "format": "GeoJSON",
+              "integration_mode": "external_reference",
+              "attribution": "Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "unknown"
+              },
+              "permissions": {
+                "download": false,
+                "redistribute": false,
+                "transform": false
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

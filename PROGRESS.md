@@ -338,3 +338,16 @@
 - Verificación: contrastados los metadatos de los PR #23, #24 y #25 (todos integrados), el estado de PR abiertos (ninguno) y los 32 identificadores/estados de `feature_list.json`. Se mantienen sin cambios los estados del backlog porque no se ha encontrado evidencia suficiente para aceptar o iniciar otras features. Esta actualización modifica únicamente el registro de progreso.
 - Riesgo conocido: el backlog contiene algunas features documentales con estado `in_progress` pese a que sus documentos ya están integrados; conviene decidir si sus criterios de aceptación exigen tareas adicionales o si procede cerrarlas formalmente en una actualización específica de `feature_list.json`. No se ha inferido el cierre automático.
 - Siguiente paso: priorizar el siguiente corte vertical del catálogo (selección de un dataset municipal con licencia y permisos comprobados, seguido de recolección, procedencia y publicación estática); en paralelo, especificar mediante SDD el buscador transversal y concretar si la guía de diseño y la portada pueden aceptarse con la evidencia actual.
+
+### Sesión 026
+
+- Fecha: 2026-12-07
+- Proveedor de IA: GitHub Copilot (Copilot SDK en VS Code).
+- Modelo: no disponible en los metadatos de esta sesión.
+- Tipo de esfuerzo: no disponible en los metadatos de esta sesión.
+- Objetivo: implementar la selección documental del Issue #28 para `seleccionar-fuente-dataset`.
+- Completado: creada la rama `feat/seleccionar-fuente-dataset`; incorporado al registro municipal el recurso CKAN “Zonas de carga y descarga” (package ID `26295d6b-02a8-4a77-93a0-8e8f45bd36fb`, resource ID `2acd72b7-f921-4cd6-a54a-dd716283c0d6`) como referencia externa. La selección conserva IDs, URL, formato, atribución y modalidad.
+- Criterio de licencia: CKAN declara `license_id=notspecified` y `license_url=null`. El recurso se registra con licencia `unknown` y permisos de descarga, redistribución y transformación en `false`; no se afirma redistribución autorizada ni se habilitan copias locales o derivados.
+- Verificación: `uv run --directory data-pipeline python -m qurtuba_geohub_data.registry` pasó; `uv run --directory data-pipeline pytest` pasó con 17 pruebas; `./init.sh` finalizó correctamente.
+- Riesgo conocido: falta una revisión humana de licencia/reutilización para habilitar descarga o redistribución. La implementación no crea binarios, cambios frontend ni publicaciones.
+- Siguiente paso: ejecutar validación y gates, revisar el diff en PR y solicitar validación independiente antes de pasar la feature de `passing` a `accepted`.

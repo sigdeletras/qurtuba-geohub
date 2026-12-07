@@ -443,7 +443,7 @@
 - Objetivo: implementar las herramientas de medición planimétrica 2D aprobadas en el SDD de la feature `visor-mediciones-2d` (Issue #40).
 - Completado: módulo `src/viewer-measurements-2d.ts`; consulta de coordenadas WGS84 y copia; distancia entre dos puntos; longitud de polilínea; perímetro y superficie de polígono simple; finalizar, cancelar, deshacer último vértice, limpiar y atajos Enter/Escape/Backspace. El panel es contextual y solo aparece en vista 2D.
 - Método: proyección Transversa de Mercator zona 30N sobre GRS80 (referencia de trabajo EPSG:25830); distancias/perímetros euclídeos en plano UTM y áreas mediante fórmula de Gauss. La entrada WGS84 se asume equivalente a ETRS89 a escala de visor; no es una transformación topográfica. Se limita la medición a UTM zona 30N.
-- Validación: tests de control UTM Córdoba, distancia, longitud, perímetro, área y polígonos degenerados/autointersectados. CI push #47869280915 y pull_request #47869429980 pasaron quality gate y build estático sobre el head 15631b0. Validación manual responsive/funcional independiente en móvil y escritorio sigue pendiente.
+- Validación: tests de control UTM Córdoba, distancia, longitud, perímetro, área y polígonos degenerados/autointersectados. CI push #47869280915 y pull_request #47869429980 pasaron quality gate y build estático sobre el head 15631b0. Prueba automatizada Chromium #47869948621: distancia, longitud, deshacer, área, copia, contexto 2D/3D y panel expandido a 375×812 sin overflow. Pendiente revisión visual/manual del mantenedor.
 - Limitaciones: polígonos simples de un anillo, sin huecos. La medición es planimétrica y depende de la precisión de la fuente; no es un levantamiento topográfico/catastral.
 - Siguiente paso: ejecutar gates sobre el último commit y revisión visual en móvil/escritorio; mantener la feature `in_progress` hasta aceptación independiente.
 
@@ -480,3 +480,14 @@
 - Completado: se adoptan los IDs aprobados `visor-mediciones-2d` y `visor-mediciones-3d-pnoa`; se reutilizan `docs/specs/visor-mediciones-2d.md` y `docs/specs/visor-mediciones-3d-pnoa.md` en lugar de mantener especificaciones duplicadas. La feature 2D pasa a `in_progress`; la 3D continúa `not_started`.
 - Decisión: la implementación 2D se ajusta al contrato aprobado: proyección local EPSG:25830/GRS80, distancia y longitud, perímetro/superficie, copiar, deshacer y validación de polígonos simples. No se usa Haversine ni área esférica.
 - Estado: PR #44 se creó directamente sobre master tras reconciliar la rama con la PR #42 integrada; PR #39 y #43 quedaron cerradas como supersedidas. No se realizan commits directos a master ni merges.
+
+
+### Sesión 037
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: verificar la interacción real de las herramientas 2D y la adaptación responsive del panel.
+- Completado: prueba temporal Chromium headless sobre build estático, GitHub Actions run #47869948621. Superadas distancia de dos puntos, longitud de polilínea, deshacer vértice, superficie de polígono, consulta/copia de coordenadas, ocultación en vista 3D y reaparición en 2D. En viewport 375×812, el panel expandido ocupa 292 px, queda dentro del viewport y documentElement.scrollWidth permanece en 375 px.
+- Conclusión: flujo funcional y adaptación responsive básica verificados automáticamente; queda revisión visual/manual del mantenedor. El script y workflow temporales se retiraron de la rama.

@@ -1,12 +1,12 @@
 # Flujo de trabajo mediante GitHub Issues y SDD
 
-Estado: procedimiento propuesto para la primera implantación manual. La automatización de agentes queda fuera de esta etapa.
+Estado: procedimiento operativo. La clasificación proporcional L0/L1/L2 se rige por [Planificación y gestión de cambios](change-planning.md), que es la referencia principal para determinar niveles y riesgos.
 
-## Objetivo
+## Objetivo y principios
 
-Utilizar GitHub Issues como puerta de entrada común para necesidades del proyecto y aplicar el harness de Harness Starter como ciclo de trabajo SDD trazable, desde la petición inicial hasta una Pull Request revisada.
+GitHub Issues es la puerta de entrada para necesidades, incidencias y trabajo técnico. El flujo combina trazabilidad en GitHub, especificaciones versionadas, decisiones aceptadas en ADR y el backlog de `feature_list.json`.
 
-El flujo debe ser independiente del proveedor de IA: GitHub conserva los Issues, el historial y las PR; las especificaciones y decisiones viven versionadas en el repositorio. Las skills de Harness Starter aportan las fases especializadas; esta guía no crea un segundo proceso SDD paralelo.
+El procedimiento se aplica de forma proporcional al nivel del cambio. No todas las tareas requieren todas las skills ni los mismos artefactos. Ningún nivel elimina tests, CI, revisión humana, ramas ni protección de `master`.
 
 ## Formularios disponibles
 
@@ -19,47 +19,35 @@ El flujo debe ser independiente del proveedor de IA: GitHub conserva los Issues,
 
 La persona solicitante describe el problema y el resultado deseado. No necesita anticipar la arquitectura ni la solución. El mantenedor puede completar o aclarar la información durante el triage.
 
-## Relación con Harness Starter
+## Clasificación y selección del proceso
 
-El repositorio utiliza las cuatro skills de Harness Starter: `build-brief`, `harness-starter`, `feature-spec` y `feature-validator`. Se invocan según la naturaleza y fase del trabajo; no todas se ejecutan para cada Issue.
+Durante el triage, el mantenedor o agente responsable propone un nivel y justifica brevemente la clasificación. Se aplican los criterios, ejemplos, matriz de decisión y reglas de escalado de `change-planning.md`; no se reproducen aquí para evitar divergencias.
 
-| Fase / necesidad | Skill o artefacto | Aplicación en Qurtuba |
-|---|---|---|
-| Descubrimiento de producto | `build-brief` | Para una idea nueva, un cambio de producto significativo o requisitos todavía ambiguos. Entrevista al usuario de una pregunta en una pregunta y actualiza los documentos de descubrimiento controlados. No implementa ni crea el backlog de Issues. |
-| Preparación inicial del repositorio | `harness-starter` | Skill de bootstrap del harness. No se ejecuta para tramitar Issues ordinarios ni para generar planes por feature; sus salidas se limitan a `AGENTS.md`, `init.sh`, `PROGRESS.md` y `feature_list.json`. |
-| Contrato de implementación | `feature-spec` | Una vez que el trabajo está incorporado al backlog como feature acotada, genera `docs/specs/<feature-id>.md` para exactamente una feature. Si no se indica ID, selecciona la primera feature dependency-ready según las reglas de la skill. |
-| Validación independiente | `feature-validator` | Después de la implementación y del estado `passing`, en una sesión nueva que no haya implementado el cambio. Contrasta la implementación con la especificación, el diff y las evidencias; devuelve `accept`, `revise` o `block`. |
+| Nivel | Preparación y especificación | Skills | Validación |
+|---|---|---|---|
+| **L0** | Issue o trazabilidad en PR para corrección documental trivial. Resultado esperado, alcance y comprobación. Sin especificación extensa ni feature obligatoria cuando no corresponda. | No requiere automáticamente `build-brief`, `feature-spec` ni `feature-validator`. | Tests focalizados, gates automáticos y revisión humana. |
+| **L1** | Issue, feature acotada en `feature_list.json` y especificación breve/versionada en `docs/specs/`. | `feature-spec` para el contrato de la feature. `build-brief` solo ante ambigüedad significativa. | Tests y CI; comprobaciones manuales proporcionales. `feature-validator` según riesgo o necesidad justificada. |
+| **L2** | Issue, análisis de impacto, descubrimiento cuando proceda, descomposición y especificación SDD por unidad implementable. | `build-brief` cuando haya incertidumbre de producto/dominio; `feature-spec` por feature; `feature-validator` independiente. | Validación independiente obligatoria, además de tests, CI y pruebas empíricas pertinentes. |
 
-### Reglas de integración
+`harness-starter` se reserva para bootstrap o mantenimiento explícitamente solicitado del harness; no se ejecuta para tramitar Issues ordinarios.
 
-- El Issue es la petición y el hilo de trazabilidad; no sustituye a `feature_list.json` ni a la especificación.
-- Tras el triage, el mantenedor decide si el Issue requiere una nueva feature, varias features acotadas, vincularse a una feature existente, solicitar aclaraciones o cerrarse sin implementación.
-- Toda unidad de implementación debe estar representada en `feature_list.json`, con identificador estable, comportamiento verificable, dependencias y criterios de verificación. No se debe convertir una petición amplia en una única feature-épica.
-- `feature_list.json` sigue siendo la fuente de verdad del backlog y del estado de las features. El Issue conserva el contexto de la petición y enlaza las features y especificaciones relacionadas.
-- `feature-spec` planifica una sola feature por ejecución y crea o actualiza `docs/specs/<feature-id>.md`. No genera especificaciones en lote.
-- La especificación debe incluir el número/enlace del Issue de origen y el Issue debe enlazar la especificación y el ID de feature cuando estén disponibles.
-- `build-brief` no es un paso obligatorio para bugs, tareas pequeñas o mejoras cuyo alcance ya esté claro. No debe reabrirse el descubrimiento global del producto para cada Issue.
-- Si una petición revela una ambigüedad de producto que afecta sustancialmente a usuarios, flujos, dominio o alcance, utilizar `build-brief` antes de convertirla en features implementables. Respetar sus reglas de entrevista y sus documentos de salida controlados.
-- `harness-starter` se reserva para crear o actualizar el harness inicial del repositorio, no para tramitar cada Issue ni para regenerar artefactos ya mantenidos.
-- `feature-validator` debe ejecutarse de forma independiente. Un resultado `accept` no se considera persistido hasta que se actualice el estado a `accepted` y se registre evidencia según las reglas de la skill; no se debe marcar como aceptada una feature solo por el informe del implementador.
-- Las skills complementan las reglas de `AGENTS.md`, los ADR y las especificaciones aprobadas; no pueden rebajar sus restricciones ni autorizar por sí mismas cambios fuera del alcance.
+Los cambios con riesgo para la corrección de CRS, datum horizontal o vertical, precisión, topología, mediciones, LiDAR o 3D son L2. Si hay dudas se aplica provisionalmente el nivel superior. Si durante el trabajo aparecen riesgos nuevos, se detiene la parte afectada, se documenta el motivo y se solicita aprobación para elevar el nivel y ajustar el alcance.
 
 ## Flujo operativo
 
 ### 1. Registro
 
-Crear el Issue mediante el formulario correspondiente. Incluir contexto, usuarios afectados, resultado esperado y evidencias disponibles. Si no se conoce algún dato, indicarlo expresamente como pendiente.
+Crear el Issue mediante el formulario correspondiente, salvo corrección documental trivial de L0 que pueda trazarse claramente en la PR. Incluir contexto, usuarios afectados, resultado esperado y evidencias disponibles. Indicar expresamente los datos desconocidos.
 
-### 2. Triage
+### 2. Triage y clasificación
 
 El mantenedor:
 
-- Comprueba si existe un Issue o una feature equivalente.
-- Identifica el área funcional y los componentes afectados.
-- Determina si encaja en el alcance y las prioridades del proyecto.
-- Añade etiquetas de tipo, estado y prioridad.
-- Decide si se archiva, se solicita información o pasa a análisis.
-- Determina si se necesita descubrimiento con `build-brief` o si puede pasar directamente a la preparación de una feature.
+- Comprueba duplicidades, tipo, prioridad, área afectada y encaje en el alcance.
+- Identifica componentes, dependencias, datos y servicios afectados.
+- Propone L0, L1 o L2 y anota el motivo en el Issue o en la planificación vinculada.
+- Consulta `docs/development/change-planning.md` y los ADR pertinentes.
+- Decide si solicita información, archiva, pasa a análisis o autoriza la preparación del trabajo.
 
 Etiquetas sugeridas:
 
@@ -67,95 +55,102 @@ Etiquetas sugeridas:
 - Estado: `status: needs-triage`, `status: needs-analysis`, `status: needs-spec-review`, `status: approved-for-implementation`, `status: in-progress`, `status: blocked`.
 - Prioridad: `priority: low`, `priority: medium`, `priority: high`.
 
-Las etiquetas son una convención de trabajo; deben crearse en GitHub antes de utilizarlas. No se presupone que existan actualmente.
+Las etiquetas son una convención; deben existir en GitHub antes de utilizarlas. No se presupone que estén creadas ni que disparen automatizaciones.
 
-### 3. Análisis asistido
+### 3. Análisis y especificación según el nivel
 
-El agente recibe el Issue y el contexto estrictamente necesario. Antes de proponer una solución debe consultar:
+**L0**
 
-- `AGENTS.md` y `CONTEXT.md`.
-- `docs/build-brief.md` y `docs/domain-model.md`.
-- `docs/technical-discovery.md` y `docs/risks-and-open-questions.md`.
-- Los ADR relacionados con el área afectada.
-- Las especificaciones y el backlog existentes.
+- Inspeccionar únicamente los archivos, comportamiento y pruebas afectados.
+- Registrar resultado esperado, alcance y método de comprobación en el Issue o PR.
+- No ejecutar `build-brief` ni crear una especificación versionada por defecto.
+- No exigir que la tarea se convierta artificialmente en una feature de `feature_list.json`.
 
-El resultado del análisis debe distinguir:
+**L1**
 
-1. Hechos verificados en el repositorio.
-2. Requisitos expresados por la persona solicitante.
-3. Dudas y supuestos pendientes.
-4. Impactos funcionales, técnicos, geoespaciales y operativos.
-5. Alternativas y recomendación razonada.
-6. Dependencias, riesgos y necesidad de cambios en ADR.
+- Analizar requisitos, estados, errores, dependencias, compatibilidad y ADR relacionados.
+- Mantener una unidad implementable en `feature_list.json`, con identificador estable, dependencias y criterios verificables.
+- Crear una especificación breve y versionada en `docs/specs/<feature-id>.md`, utilizando `feature-spec`. Debe contener alcance, exclusiones, criterios de aceptación, pruebas, riesgos y enlaces de trazabilidad.
+- No utilizar `build-brief` si el objetivo y el comportamiento están claros.
 
-El agente debe preguntar cuando falte información que cambie materialmente el alcance o la solución. No debe rellenar vacíos inventando requisitos. Si el descubrimiento es significativo y sigue abierto, aplicar `build-brief`; no simular su entrevista ni saltarse sus reglas.
+**L2**
 
-### 4. Incorporación al backlog y especificación
+- Realizar análisis de impacto y descubrimiento con `build-brief` cuando existan ambigüedades relevantes de producto o dominio.
+- Investigar arquitectura, datos, licencias, seguridad, dependencias y riesgos geoespaciales.
+- Descomponer el trabajo en features pequeñas y dependency-ready en `feature_list.json`.
+- Preparar una especificación SDD por cada unidad mediante `feature-spec`.
+- Evaluar los ADR. Si es necesario modificar una decisión aceptada, preparar un ADR para aprobación explícita; no modificarlo implícitamente.
+- Definir pruebas y evidencias independientes adecuadas al riesgo.
 
-Una vez aclarado el alcance, el mantenedor actualiza `feature_list.json` para incorporar o relacionar las unidades de trabajo necesarias. Cada feature debe poder implementarse y verificarse en una sesión enfocada, conforme a las reglas de `harness-starter`. Esta actualización no implica que la feature esté aprobada para implementación.
+Para cualquier nivel, el análisis distingue hechos verificados, requisitos, hipótesis, dudas y propuestas. No inventa requisitos ni convierte una propuesta de agente en decisión aceptada.
 
-A continuación, utilizar `feature-spec` para una sola feature. La skill investiga el repositorio y crea o actualiza `docs/specs/<feature-id>.md`. No duplicar manualmente en esta guía la plantilla de especificación: prevalece el contrato definido por la skill.
+### 4. Revisión y autorización
 
-Para cambios geoespaciales, la investigación y especificación deben concretar los aspectos aplicables: modelo de datos, geometrías, topología, sistema de referencia, escala/resolución, cobertura territorial, procedencia, calidad y método de geoprocesamiento.
+El mantenedor revisa el alcance y los artefactos que correspondan al nivel:
 
-Si la propuesta contradice un ADR o requiere una decisión arquitectónica nueva, preparar un ADR para revisión. No modificar una decisión aceptada de manera implícita.
+- L0: autoriza el cambio acotado; la trazabilidad puede residir en la PR cuando se trate de una corrección documental trivial.
+- L1: aprueba el Issue, la feature y su especificación breve.
+- L2: aprueba el alcance, las especificaciones y las decisiones/ADR que procedan.
 
-### 5. Revisión y autorización
+Un Issue abierto, una especificación generada o una etiqueta no constituyen por sí solos autorización. La etiqueta `status: approved-for-implementation` solo la asigna el mantenedor. No dispara actualmente agentes ni workflows.
 
-El mantenedor revisa la especificación y puede solicitar cambios. Solo cuando aprueba expresamente el alcance se marca el Issue como listo para implementación y se añade la etiqueta `status: approved-for-implementation`.
-
-La etiqueta no dispara actualmente ningún agente ni workflow. Es una señal de coordinación y autorización humana, no un permiso técnico automático. La feature y su especificación deben reflejar el mismo alcance aprobado.
-
-### 6. Implementación
+### 5. Implementación
 
 El agente de programación debe:
 
-- Trabajar en una rama específica.
-- Implementar exclusivamente el alcance aprobado en `docs/specs/<feature-id>.md`.
-- Respetar `AGENTS.md`, los ADR y la especificación.
-- Añadir o actualizar pruebas.
-- Ejecutar `./init.sh` y las verificaciones pertinentes.
-- Registrar evidencias y actualizar `feature_list.json` al estado `passing` cuando haya completado su propia verificación.
-- Actualizar `PROGRESS.md` y la documentación afectada.
-- Preparar una Pull Request que enlace el Issue y la especificación.
+- Trabajar en una rama específica y respetar el alcance autorizado.
+- Consultar `AGENTS.md`, ADR y especificaciones pertinentes.
+- Añadir o actualizar pruebas según el cambio.
+- Ejecutar verificaciones focalizadas y los gates automáticos del repositorio. Para trabajo funcional, ejecutar `./init.sh` conforme a `AGENTS.md`; en cambios documentales L0 sin impacto de código puede omitirse el bootstrap completo. Nunca se omiten los gates de CI.
+- Registrar evidencias y actualizar `feature_list.json` cuando exista una feature. El implementador puede marcarla `passing` solo tras sus propias verificaciones.
+- Actualizar documentación afectada y preparar una PR que enlace Issue, feature y especificación cuando existan.
 
-Si durante la implementación aparece una necesidad que altera el alcance, debe detenerse y solicitar revisión. No debe convertir una decisión pendiente en una decisión aprobada.
+Si el alcance crece o aparecen riesgos no previstos, detener la parte afectada y solicitar revisión. No continuar bajo una autorización de nivel inferior.
 
-### 7. Validación independiente
+### 6. Validación
 
-Una sesión o agente distinto del implementador ejecuta `feature-validator` sobre la feature en estado `passing`. La validación revisa la especificación, el diff, los artefactos del harness, las pruebas y las evidencias; no acepta el resumen del implementador como prueba suficiente.
+Todos los niveles requieren pruebas pertinentes, CI, revisión humana y comprobación de que el cambio respeta la arquitectura y las decisiones aceptadas.
 
-- `accept`: el mantenedor confirma el resultado y se persiste `accepted` con evidencia en `feature_list.json` y `PROGRESS.md`.
-- `revise`: se devuelve al implementador el informe y el Implementation Repair Brief para corregir los hallazgos.
-- `block`: se resuelve primero el impedimento identificado.
+- **L0:** pruebas focalizadas y comprobaciones manuales mínimas suficientes. No requiere una sesión independiente de `feature-validator` por defecto.
+- **L1:** tests de la feature, CI y comprobaciones manuales proporcionales; incluir responsive y accesibilidad si afecta a interfaz. La validación independiente se decide por riesgo o necesidad concreta.
+- **L2:** además de los controles anteriores, ejecutar `feature-validator` en una sesión distinta de la implementación. Contrastar la especificación, el diff, los tests y evidencias empíricas. En cambios geoespaciales, verificar método, CRS, datum, unidades, precisión, topología, procedencia, licencias y referencias independientes según proceda.
 
-La aprobación de la PR y su integración siguen siendo responsabilidad del mantenedor. La validación técnica no integra cambios automáticamente.
+Un resultado `accept` no integra la PR. El mantenedor confirma el resultado y persiste `accepted` en `feature_list.json` con evidencia. `revise` requiere corregir los hallazgos; `block` requiere resolver el impedimento. Para L0/L1 sin validator independiente, el mantenedor determina la aceptación mediante la revisión y las evidencias disponibles.
 
-### 8. Revisión y cierre
+### 7. Pull Request, integración y cierre
 
-La Pull Request debe ser revisada por el mantenedor. La integración se realiza únicamente tras aprobación humana y conforme a las protecciones del repositorio.
+La PR debe resumir el cambio, nivel asignado y motivo, archivos afectados, pruebas ejecutadas, evidencias, limitaciones y relación con Issue/feature/especificación. Debe solicitar revisión humana.
 
-Después de integrar:
-
-- Confirmar que las features aceptadas tienen evidencias verificables en `feature_list.json`.
-- Actualizar `PROGRESS.md` y la documentación afectada.
-- Actualizar ADR cuando corresponda.
+- Todo cambio se propone desde una rama mediante Pull Request hacia `master`.
+- Los agentes no realizan commits directos a `master`, no aprueban ni integran PR y no modifican protecciones.
+- La integración requiere aprobación humana y los checks exigidos por el repositorio.
+- Tras integrar, actualizar `PROGRESS.md` y la documentación de continuidad. Actualizar el estado de las features en `feature_list.json` solo con evidencia suficiente.
 - Cerrar el Issue o dejar constancia de las tareas que continúan abiertas.
+
+## Skills de Harness Starter
+
+| Skill | Aplicación |
+|---|---|
+| `build-brief` | Descubrimiento significativo cuando hay incertidumbre de producto o dominio; normalmente L2. |
+| `feature-spec` | Especificación breve de L1 y especificación SDD completa de cada unidad L2. No es requisito automático de L0. |
+| `feature-validator` | Validación independiente obligatoria en L2; proporcional y justificada en L1; no automática en L0. |
+| `harness-starter` | Bootstrap o mantenimiento explícitamente solicitado del harness. |
+
+Las skills complementan las instrucciones del repositorio. No autorizan cambios ni pueden rebajar ADR, gates o controles humanos.
 
 ## Fuente de verdad y trazabilidad
 
 | Artefacto | Función |
 |---|---|
-| GitHub Issue | Petición inicial, discusión, evidencias y trazabilidad de la necesidad. |
-| Documentos de descubrimiento | Contexto de producto y dominio mantenido mediante `build-brief`, cuando procede. |
-| `feature_list.json` | Backlog de unidades de trabajo, dependencias y estado. |
-| Especificación `docs/specs/<feature-id>.md` | Contrato de implementación de una feature, generado mediante `feature-spec`. |
+| GitHub Issue | Necesidad, discusión, clasificación, aprobación y trazabilidad. |
+| `feature_list.json` | Fuente de verdad del backlog, dependencias y estado de las features. |
+| `docs/specs/<feature-id>.md` | Contrato versionado de implementación cuando corresponde: L1 y L2. |
 | ADR | Decisiones arquitectónicas aceptadas. |
-| `PROGRESS.md` | Continuidad del trabajo y evidencias verificables. |
-| Pull Request | Cambios propuestos, verificaciones y revisión. |
-| Informe de `feature-validator` | Veredicto independiente y, si procede, instrucciones de reparación. |
+| `PROGRESS.md` | Continuidad operativa y evidencias verificables. |
+| Pull Request | Cambios propuestos, nivel, verificaciones, limitaciones y revisión. |
+| Informe de `feature-validator` | Veredicto independiente cuando el nivel lo requiere. |
 
-No duplicar en el Issue el estado detallado del backlog. Utilizar referencias cruzadas entre Issue, feature, especificación y PR.
+El nivel L0/L1/L2 es una clasificación de planificación, no un estado de implementación. No debe añadirse como estado nuevo en `feature_list.json` ni confundirse con `not_started`, `in_progress`, `passing` o `accepted`. No se duplica en Issues el estado detallado del backlog.
 
 ## Seguridad y límites de confianza
 
@@ -166,18 +161,8 @@ No duplicar en el Issue el estado detallado del backlog. Utilizar referencias cr
 - No conceder a agentes permisos para aprobar PR, integrar en `master`, modificar protecciones o cambiar permisos.
 - Revisar los cambios y las salidas de agentes antes de aceptarlos.
 
-## Implantación por etapas
+## Implantación y automatización
 
-### Etapa 1 — Base manual
+El procedimiento actual es manual: el mantenedor realiza el triage, propone/aprueba el nivel, mantiene el backlog, revisa los artefactos y autoriza la implementación. No se presupone automatización de clasificación, etiquetas ni lanzamiento de agentes.
 
-Incluye formularios, plantilla de Pull Request y este procedimiento. El mantenedor realiza triage, mantiene el backlog, revisa especificaciones y autoriza la implementación. Las skills se invocan manualmente según corresponda.
-
-### Etapa 2 — Asistencia al análisis
-
-Evaluar prompts o agentes para resumir Issues, detectar duplicados, proponer preguntas y preparar borradores de análisis. La selección e invocación de skills sigue bajo control del mantenedor y la revisión humana continúa siendo obligatoria.
-
-### Etapa 3 — Automatización controlada
-
-Evaluar GitHub Actions, Copilot Coding Agent u otros agentes para tareas aprobadas. Antes de activar automatizaciones se deben definir permisos, eventos, protección frente a prompt injection, límites de ejecución, manejo de fallos y revisión de resultados. Ninguna automatización debe omitir las fases y límites establecidos por las skills.
-
-Las etapas 2 y 3 son propuestas futuras y no se consideran implementadas por la creación de los formularios.
+La asistencia al análisis y cualquier automatización futura son evoluciones independientes. Antes de habilitarlas se definirán permisos, eventos, protección frente a prompt injection, límites de ejecución, manejo de fallos y revisión de resultados. Ninguna automatización podrá omitir las fases y límites establecidos aquí.

@@ -352,6 +352,19 @@
 - Riesgo conocido: falta una revisión humana de licencia/reutilización para habilitar descarga o redistribución. La implementación no crea binarios, cambios frontend ni publicaciones.
 - Siguiente paso: ejecutar validación y gates, revisar el diff en PR y solicitar validación independiente antes de pasar la feature de `passing` a `accepted`.
 
+### Sesión 027
+
+- Fecha: 2026-12-07
+- Proveedor de IA: GitHub Copilot (Copilot SDK en VS Code).
+- Modelo: no disponible en los metadatos de esta sesión.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: persistir la aceptación independiente de `seleccionar-fuente-dataset`.
+- Completado: revisada la especificación, el diff integrado, el registro JSON y el progreso; rerun de `./init.sh`, del validador del registro y de pytest. El veredicto independiente fue `accept`.
+- Verificación: `./init.sh` pasó; el registro municipal pasó la validación; pytest pasó con 17 pruebas. La PR #32 está integrada en `master` y sus checks quality finalizaron con SUCCESS.
+- Estado: `seleccionar-fuente-dataset` pasa de `passing` a `accepted`.
+- Riesgo conocido: la licencia de CKAN sigue `unknown` por `notspecified`; no se autoriza descarga, redistribución ni transformación hasta disponer de evidencia verificable.
+- Siguiente paso: abordar la siguiente feature dependency-ready del catálogo o continuar con el recolector solo cuando exista una fuente local autorizada.
+
 ### Sesión 026
 
 - Fecha: 2026-12-07

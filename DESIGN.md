@@ -36,9 +36,13 @@ La dirección visual no se fija todavía porque depende de las referencias del a
 
 Motor MapLibre GL JS + deck.gl (ver `docs/adr/0002-maplibre-deckgl-como-motor-3d.md`).
 
+## Guía de interfaces geoespaciales
+
+Los patrones de interacción, responsive, accesibilidad, rendimiento y criterios para agentes se desarrollan en [Guía de diseño de interfaces geoespaciales web](docs/design/geospatial-viewer-design.md). Esta guía complementa este documento; no fija una identidad visual ni modifica los ADR.
+
 ## Accesibilidad
 
-Propuesta de partida, a confirmar: contraste y navegación por teclado conformes con WCAG 2.1 AA en el catálogo, los paneles y las fichas.
+Objetivo de diseño de referencia: WCAG 2.1 AA, pendiente de concretar los requisitos normativos aplicables a cada superficie. La guía geoespacial define criterios de teclado, foco, alternativas textuales y uso del mapa.
 
 ## Pendiente
 

@@ -733,7 +733,7 @@
       "pnoa-3d-picking-spike",
       "visor-mediciones-2d"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Usar el picking de Tile3DLayer PNOA para consultar la coordenada de intersección.",
       "Mostrar longitud/latitud y el valor Z bruto cuando esté disponible, sin denominarlo cota o altitud.",
@@ -745,8 +745,14 @@
       "Comprobar manualmente el flujo de consulta y sus estados de ausencia de intersección."
     ],
     "evidence": [
-      "Prueba real de picking PNOA en Chromium (run #47866009743) devuelve cinco intersecciones con coordenadas [lon,lat,Z]."
+      "Prueba real de picking PNOA en Chromium (run #47866009743) devuelve cinco intersecciones con coordenadas [lon,lat,Z].",
+      "Prueba automatizada de parsing y formato confirma lon/lat válidos y Z bruto sin etiquetas altimétricas.",
+      "Prueba automatizada confirma que el callback sin intersección limpia el estado y deshabilita la copia.",
+      "Prueba automatizada confirma que Escape cerrado devuelve el foco al control «Consultar».",
+      "`npm run check` pasó con 13 tests, `npm run build` pasó y `./init.sh` pasó.",
+      "Comprobación manual local en Chromium: vista 3D carga teselas PNOA, muestra «Consultar», abre el panel y al volver a 2D oculta la consulta y restaura «Medir».",
+      "Validaciones independientes emitieron hallazgos y se corrigieron el estado sin intersección y el cierre accesible por Escape."
     ],
-    "notes": "Issue #41. Alcance MVP limitado a la consulta puntual de coordenadas devueltas por el picking del servicio PNOA 3D Tiles, según especificación aprobada e integrada en PR #47. Z se muestra como valor bruto sin interpretación métrica. No se realizan investigaciones altimétricas externas ni se reconstruye/muestrea la malla. La implementación de interfaz sigue pendiente; evoluciones adicionales requieren nueva aprobación."
+    "notes": "Issue #41. Alcance MVP limitado a la consulta puntual de coordenadas devueltas por el picking del servicio PNOA 3D Tiles, según especificación aprobada e integrada en PR #47. Z se muestra como valor bruto sin interpretación métrica. No se realizan investigaciones altimétricas externas ni se reconstruye/muestrea la malla. Implementación preparada y verificada como `passing`; permanece pendiente la revisión humana y la aceptación independiente final antes de marcar `accepted`."
   }
 ]

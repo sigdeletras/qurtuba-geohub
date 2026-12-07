@@ -494,3 +494,76 @@ main {
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
+
+.pnoa-coordinate-widget {
+  position: absolute;
+  z-index: 1;
+  top: 4.25rem;
+  left: max(0.75rem, env(safe-area-inset-left));
+  max-width: calc(100% - 1.5rem);
+}
+
+.pnoa-coordinate-widget[hidden],
+.pnoa-coordinate-panel[hidden] {
+  display: none;
+}
+
+.pnoa-coordinate-toggle,
+.pnoa-coordinate-panel button {
+  min-height: 44px;
+  border: 1px solid rgb(29 43 41 / 14%);
+  border-radius: 5px;
+  background: rgb(255 255 255 / 96%);
+  color: var(--color-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.pnoa-coordinate-toggle {
+  min-width: 96px;
+  padding-inline: 0.9rem;
+  box-shadow: 0 2px 8px rgb(25 38 34 / 16%);
+}
+
+.pnoa-coordinate-panel {
+  display: grid;
+  width: min(292px, calc(100vw - 1.5rem));
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+  padding: 0.65rem;
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  background: rgb(255 255 255 / 98%);
+  box-shadow: 0 3px 12px rgb(25 38 34 / 18%);
+}
+
+.pnoa-coordinate-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.pnoa-coordinate-panel button {
+  padding-inline: 0.35rem;
+}
+
+.pnoa-coordinate-panel button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.pnoa-coordinate-toggle:focus-visible,
+.pnoa-coordinate-panel button:focus-visible {
+  outline: 3px solid #d48954;
+  outline-offset: 2px;
+}
+
+.pnoa-coordinate-result {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}

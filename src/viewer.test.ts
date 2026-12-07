@@ -17,6 +17,9 @@ describe("renderViewerLayout", () => {
     const homeLink = root.querySelector(".viewer-home-link");
     const measurementToggle = root.querySelector("#measurement-toggle");
     const measurementPanel = root.querySelector("#measurement-panel");
+    const pnoaCoordinateWidget = root.querySelector("#pnoa-coordinate-widget");
+    const pnoaCoordinateToggle = root.querySelector("#pnoa-coordinate-toggle");
+    const pnoaCoordinatePanel = root.querySelector("#pnoa-coordinate-panel");
 
     expect(map?.getAttribute("aria-label")).toBe("Mapa navegable de Córdoba");
     expect(root.querySelector(".viewer-tools")).not.toBeNull();
@@ -35,5 +38,9 @@ describe("renderViewerLayout", () => {
     expect(measurementPanel?.hasAttribute("hidden")).toBe(true);
     expect(root.querySelectorAll("[data-measure-mode]")).toHaveLength(4);
     expect(root.querySelectorAll("[data-measure-action]")).toHaveLength(5);
+    expect(pnoaCoordinateWidget?.hasAttribute("hidden")).toBe(true);
+    expect(pnoaCoordinateToggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(pnoaCoordinatePanel?.hasAttribute("hidden")).toBe(true);
+    expect(root.querySelectorAll("[data-pnoa-action]")).toHaveLength(2);
   });
 });

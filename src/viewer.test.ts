@@ -7,9 +7,9 @@ describe("renderViewerLayout", () => {
 
     renderViewerLayout(root);
 
-    expect(root.querySelector("#cordoba-map")?.getAttribute("aria-label")).toBe(
-      "Mapa navegable de Córdoba",
-    );
+    expect(
+      root.querySelector("#cordoba-map")?.getAttribute("aria-label"),
+    ).toBe("Mapa navegable de Córdoba");
     expect(root.querySelector(".viewer-tools")).not.toBeNull();
     expect(
       root.querySelector(

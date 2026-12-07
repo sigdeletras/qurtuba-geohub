@@ -85,7 +85,9 @@ def _validate_resource(
 
     if license_status == "verified":
         if not _is_non_empty_string(license_record, "identifier"):
-            errors.append(f"{prefix}.license.identifier es obligatorio si está verificada.")
+            errors.append(
+                f"{prefix}.license.identifier es obligatorio si está verificada."
+            )
         if not _is_http_url(license_record.get("evidence_url")):
             errors.append(
                 f"{prefix}.license.evidence_url debe ser una URL HTTP(S) "
@@ -106,7 +108,9 @@ def _validate_resource(
 
     permissions = record.get("permissions")
     if not isinstance(permissions, dict):
-        errors.append(f"{prefix}.permissions debe declarar download, redistribute y transform.")
+        errors.append(
+            f"{prefix}.permissions debe declarar download, redistribute y transform."
+        )
         permission_record: dict[str, object] = {}
     else:
         permission_record = cast(dict[str, object], permissions)
@@ -128,11 +132,13 @@ def _validate_resource(
                 )
         if not _is_non_empty_string(license_record, "identifier"):
             errors.append(
-                f"{prefix}: una integración local requiere un identificador de licencia."
+                f"{prefix}: una integración local requiere un "
+                "identificador de licencia."
             )
         if not _is_http_url(license_record.get("evidence_url")):
             errors.append(
-                f"{prefix}: una integración local requiere una URL de evidencia de licencia."
+                f"{prefix}: una integración local requiere una URL "
+                "de evidencia de licencia."
             )
 
     if mode == "local_derivative" and permission_record.get("transform") is not True:

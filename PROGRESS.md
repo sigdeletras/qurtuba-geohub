@@ -431,3 +431,16 @@
 - Limitación del proceso: la skill `feature-spec` requerida por el repositorio no estaba disponible en esta sesión. Los documentos se han preparado manualmente por autorización expresa del mantenedor y se identifican como borradores pendientes de revisión; no se presentan como salida de la skill.
 - Estado: ambas features quedan `not_started`; no se ha implementado código ni se ha autorizado su implementación. PR documental pendiente de revisión.
 - Siguiente paso: revisar los dos contratos SDD, confirmar especialmente el método geodésico y el soporte de huecos en polígonos 2D, y aprobar cada Issue/feature para implementación. La feature 3D no puede habilitar mediciones hasta completar la evidencia empírica del Issue #37.
+
+### Sesión 033
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: implantar la clasificación proporcional de cambios L0/L1/L2 en las instrucciones y el procedimiento de desarrollo.
+- Completado: integrada la PR #46 en `master` mediante el merge commit `c90f271c0016dce37f27cf57eba76c90e3ba7f6e`. Actualizados `AGENTS.md`, `docs/development/github-issue-workflow.md`, `docs/development/change-planning.md` y `docs/ai-development.md`. La guía `change-planning.md`, aprobada previamente mediante PR #45, queda establecida como referencia principal de criterios L0/L1/L2; las instrucciones operativas aplican el procedimiento proporcional y remiten a esa guía.
+- Criterios implantados: L0 no exige automáticamente build-brief, especificación extensa ni feature-validator independiente; L1 requiere especificación breve y versionada con validación proporcional; L2 conserva SDD completo y validación independiente. Los riesgos geoespaciales que comprometan CRS, datum, precisión, topología, mediciones, LiDAR o 3D se clasifican como L2. Tests, CI, revisión humana, trabajo en rama y protección de master siguen siendo obligatorios.
+- Verificación: GitHub confirma la PR #46 integrada y que la rama `master` apunta al merge commit indicado. La PR modificó únicamente los cuatro documentos previstos; no se modificaron ADR, `feature_list.json`, CI ni automatizaciones. `PROGRESS.md` se actualiza después de la integración, conforme al procedimiento.
+- Riesgo conocido: no se han añadido automatizaciones para clasificar Issues ni para lanzar skills; el triage y la aplicación de niveles siguen siendo manuales. La CI de la PR no mostró ejecuciones registradas en la comprobación realizada.
+- Siguiente paso: aplicar el procedimiento a los próximos cambios reales y revisar si el flujo es suficientemente claro. La automatización queda fuera de alcance y requerirá una propuesta independiente.

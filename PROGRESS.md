@@ -516,3 +516,16 @@
 - Completado: CI push #47870296278 y pull_request #47870311973 completados con quality gate y build estático correctos sobre el head f45358f. La prueba Chromium #47869948621 también pasó con el panel expandido en móvil 375×812 y sin overflow.
 - Estado: PR #44 abierta contra master, mergeable y sin conflictos. PR #39 y PR #43 cerradas como supersedidas tras integrar la base SDD de PR #42.
 - Pendiente: revisión visual/manual del mantenedor y decisión de merge. La feature 2D permanece in_progress hasta aceptación; las mediciones métricas 3D permanecen bloqueadas por la referencia vertical no verificada.
+
+
+### Sesión 039
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: registrar la integración de la PR #47 y consolidar el alcance aprobado del MVP PNOA 3D.
+- Completado: PR #47 integrada en master (merge commit 99e939854b84e0344e920775f22ad27d48bc450d). La especificación de mediciones 3D queda limitada a la consulta puntual de coordenadas devueltas por el picking de PNOA 3D Tiles. El valor Z se presenta como valor bruto del servicio, sin unidad, datum ni interpretación como altitud.
+- Decisión: no ejecutar investigaciones WCS/MDT/MDS/LiDAR, contraste altimétrico independiente, validación de datum vertical/precisión ni reconstrucción o muestreo de malla para este MVP. Distancia 3D, desnivel métrico, perfil, superficie 3D, pendiente, altura y volumen quedan fuera. Las herramientas 2D no se modifican.
+- Estado: Issue #37 queda resuelto como spike de picking; Issue #41 pasa a ser la tarea de implementación de la consulta de coordenadas en interfaz. La implementación todavía no está realizada.
+- Siguiente paso: implementar la consulta de coordenadas en vista 3D conforme a docs/specs/visor-mediciones-3d-pnoa.md, con tests focalizados y PR independiente.

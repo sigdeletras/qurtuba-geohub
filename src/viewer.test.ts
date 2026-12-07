@@ -12,7 +12,9 @@ describe("renderViewerLayout", () => {
     );
     expect(root.querySelector(".viewer-tools")).not.toBeNull();
     expect(
-      root.querySelector('.view-switch[role="group"][aria-label="Modo de visualización"]'),
+      root.querySelector(
+        '.view-switch[role="group"][aria-label="Modo de visualización"]',
+      ),
     ).not.toBeNull();
     expect(root.querySelector('[data-view="2d"]')?.getAttribute("aria-pressed")).toBe(
       "true",

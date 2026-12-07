@@ -719,9 +719,10 @@
     "evidence": [
       "Issue #40 creado y alcance aprobado por el mantenedor.",
       "Especificación docs/specs/mediciones-2d.md incorporada.",
-      "Implementación inicial en src/viewer-measurements-2d.ts: Haversine, área esférica, perímetro, coordenadas y fuente GeoJSON local."
+      "Implementación inicial en src/viewer-measurements-2d.ts: Haversine, área esférica, perímetro, coordenadas y fuente GeoJSON local.",
+      "CI push #47866171617 y pull_request #47866189337 pasaron quality gate y build estático sobre el commit 5be2796589d8ab6efbb2fa4f1c70e74855abac68."
     ],
-    "notes": "La medición es planimétrica sobre coordenadas lon/lat; no incorpora elevación ni pendiente. Método esférico con radio medio terrestre documentado. Pendiente de CI y validación funcional/visual antes de pasar a passing."
+    "notes": "Implementación inicial integrada en la rama feat/mediciones-2d y PR #43. CI push y pull_request pasan quality gate y build estático. Pendiente inspección manual responsive/funcional y revisión independiente antes de pasar a passing."
   },
   {
     "id": "mediciones-3d",
@@ -744,7 +745,9 @@
       "Activar en la interfaz solo las herramientas con capacidad verificada; documentar las no disponibles.",
       "Ejecutar tests, gates y validación visual."
     ],
-    "evidence": [],
-    "notes": "Bloqueada por la validación empírica del picking PNOA. El tileset es contexto visual, no una entidad semántica ni un MDT. La disponibilidad de cada operación depende de la evidencia espacial/altimétrica."
+    "evidence": [
+      "Especificación condicionada docs/specs/mediciones-3d.md creada; define capacidades candidatas y puertas de validación, sin afirmar disponibilidad ni implementación."
+    ],
+    "notes": "No iniciada. Requiere cerrar Issue #37/#41 con evidencia del tileset real, CRS, unidades, datum vertical, contraste independiente y rendimiento. No habilitar mediciones métricas 3D hasta verificar esas condiciones."
   }
 ]

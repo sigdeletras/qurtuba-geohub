@@ -6,8 +6,8 @@
 - Issue: [#40 — Herramientas de medición 2D en el visor](https://github.com/sigdeletras/qurtuba-geohub/issues/40)
 - area: gemelo-digital
 - depends_on: [`visor-navegacion-3d`]
-- status: not_started
-- estado de especificación: borrador manual para revisión del mantenedor
+- status: in_progress
+- estado de especificación: aprobado por integración de PR #42
 - skill: `feature-spec` no disponible en esta sesión; no se atribuye este documento a esa skill.
 
 ## Objetivo

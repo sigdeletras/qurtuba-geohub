@@ -16,12 +16,12 @@ describe("renderViewerLayout", () => {
         '.view-switch[role="group"][aria-label="Modo de visualización"]',
       ),
     ).not.toBeNull();
-    expect(root.querySelector('[data-view="2d"]')?.getAttribute("aria-pressed")).toBe(
-      "true",
-    );
-    expect(root.querySelector('[data-view="3d"]')?.getAttribute("aria-pressed")).toBe(
-      "false",
-    );
+    expect(
+      root.querySelector('[data-view="2d"]')?.getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      root.querySelector('[data-view="3d"]')?.getAttribute("aria-pressed"),
+    ).toBe("false");
     expect(root.querySelectorAll(".view-button")).toHaveLength(2);
     expect(
       root.querySelector("#viewer-status")?.getAttribute("aria-live"),
@@ -30,6 +30,8 @@ describe("renderViewerLayout", () => {
     expect(root.querySelector(".viewer-eyebrow")).toBeNull();
     expect(root.querySelector(".viewer-hint")).toBeNull();
     expect(root.querySelector(".viewer-credits")).toBeNull();
-    expect(root.querySelector(".viewer-home-link")?.getAttribute("href")).toBe("./");
+    expect(
+      root.querySelector(".viewer-home-link")?.getAttribute("href"),
+    ).toBe("./");
   });
 });

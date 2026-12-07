@@ -148,3 +148,14 @@ El primer corte implementa:
 - Los resultados son planimétricos, dependen de la precisión de la fuente y no sustituyen un levantamiento topográfico, catastral o una medición legal.
 - No se calculan elevaciones ni superficies sobre malla 3D.
 - La feature sigue en `in_progress` hasta superar CI y validación visual/funcional independiente en móvil y escritorio.
+
+### Verificación de interacción y responsive
+
+Prueba automatizada Chromium headless sobre el build estático (run #47869948621):
+
+- Distancia entre dos puntos, longitud de polilínea y cálculo de área: correctos.
+- Deshacer último vértice y copiar coordenadas: correctos.
+- El panel 2D se oculta en vista 3D y reaparece al volver a 2D.
+- Viewport móvil 375×812: panel expandido de 292 px dentro del viewport; `documentElement.scrollWidth=375`, sin desbordamiento horizontal.
+
+La feature sigue `in_progress` hasta revisión visual/manual del mantenedor.

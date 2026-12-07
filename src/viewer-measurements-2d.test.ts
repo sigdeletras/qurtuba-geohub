@@ -11,10 +11,7 @@ import {
 
 describe("2D measurement calculations in ETRS89 / UTM zone 30N", () => {
   it("projects WGS84 coordinates to the local UTM30 grid", () => {
-    const projected = projectToUtm30([
-      -4.778759449264251,
-      37.88664412399723,
-    ]);
+    const projected = projectToUtm30([-4.778759449264251, 37.88664412399723]);
     expect(projected.x).toBeCloseTo(343583.3524, 2);
     expect(projected.y).toBeCloseTo(4194729.3765, 2);
   });

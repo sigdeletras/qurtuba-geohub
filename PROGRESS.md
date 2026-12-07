@@ -443,7 +443,7 @@
 - Objetivo: implementar las herramientas de medición planimétrica 2D aprobadas en el SDD de la feature `visor-mediciones-2d` (Issue #40).
 - Completado: módulo `src/viewer-measurements-2d.ts`; consulta de coordenadas WGS84 y copia; distancia entre dos puntos; longitud de polilínea; perímetro y superficie de polígono simple; finalizar, cancelar, deshacer último vértice, limpiar y atajos Enter/Escape/Backspace. El panel es contextual y solo aparece en vista 2D.
 - Método: proyección Transversa de Mercator zona 30N sobre GRS80 (referencia de trabajo EPSG:25830); distancias/perímetros euclídeos en plano UTM y áreas mediante fórmula de Gauss. La entrada WGS84 se asume equivalente a ETRS89 a escala de visor; no es una transformación topográfica. Se limita la medición a UTM zona 30N.
-- Validación: tests de control UTM Córdoba, distancia, longitud, perímetro, área y polígonos degenerados/autointersectados. CI anterior del primer corte pasó, pero los cambios de UTM30 y las últimas revisiones están pendientes de CI final. Validación manual responsive/funcional también pendiente.
+- Validación: tests de control UTM Córdoba, distancia, longitud, perímetro, área y polígonos degenerados/autointersectados. CI push #47869280915 y pull_request #47869429980 pasaron quality gate y build estático sobre el head 15631b0. Validación manual responsive/funcional independiente en móvil y escritorio sigue pendiente.
 - Limitaciones: polígonos simples de un anillo, sin huecos. La medición es planimétrica y depende de la precisión de la fuente; no es un levantamiento topográfico/catastral.
 - Siguiente paso: ejecutar gates sobre el último commit y revisión visual en móvil/escritorio; mantener la feature `in_progress` hasta aceptación independiente.
 
@@ -479,4 +479,4 @@
 - Objetivo: reconciliar la implementación con la PR #42 integrada, que establece los contratos SDD oficiales de mediciones 2D/3D.
 - Completado: se adoptan los IDs aprobados `visor-mediciones-2d` y `visor-mediciones-3d-pnoa`; se reutilizan `docs/specs/visor-mediciones-2d.md` y `docs/specs/visor-mediciones-3d-pnoa.md` en lugar de mantener especificaciones duplicadas. La feature 2D pasa a `in_progress`; la 3D continúa `not_started`.
 - Decisión: la implementación 2D se ajusta al contrato aprobado: proyección local EPSG:25830/GRS80, distancia y longitud, perímetro/superficie, copiar, deshacer y validación de polígonos simples. No se usa Haversine ni área esférica.
-- Estado: PR #43 se retargeteará a master tras resolver la sincronización con PR #42. No se realizan commits directos a master ni merges.
+- Estado: PR #44 se creó directamente sobre master tras reconciliar la rama con la PR #42 integrada; PR #39 y #43 quedaron cerradas como supersedidas. No se realizan commits directos a master ni merges.

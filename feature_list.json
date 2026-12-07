@@ -675,15 +675,13 @@
     "depends_on": [
       "visor-navegacion-3d"
     ],
-    "status": "in_progress",
+    "status": "accepted",
     "verification": [
-      "Activar picking 3D en la Tile3DLayer PNOA sin introducir interfaz visible.",
-      "Capturar picked, coordinate, object y metadatos de tesela disponibles al hacer clic.",
-      "Determinar CRS, unidades y significado de la componente vertical, o documentar que no se pueden verificar.",
-      "Contrastar una muestra de coordenadas con una referencia independiente cuando sea posible.",
-      "Evaluar rendimiento y no regresión de navegación 2D/3D y carga bajo demanda.",
-      "Ejecutar npm run check, npm run build y ./init.sh, documentando cualquier bloqueo.",
-      "Registrar una conclusión técnica sobre la aptitud de la fuente para consulta de coordenadas o medición."
+      "Activar picking 3D en la Tile3DLayer PNOA sin introducir una interfaz de diagnóstico permanente.",
+      "Capturar picked, coordinate y tipo de objeto devuelto al hacer clic.",
+      "Mostrar la coordenada de intersección como resultado del servicio, sin certificar datum, unidad o precisión de Z.",
+      "Mantener explícito que el objeto interno de tesela no es una entidad semántica de edificio.",
+      "Ejecutar npm run check, npm run build y ./init.sh conforme a los gates del repositorio."
     ],
     "evidence": [
       "Rama spike/pnoa-3d-picking creada desde master tras aprobación del alcance.",
@@ -695,7 +693,7 @@
       "Chromium real browser test run #47866009743: tileset PNOA HTTP 200, asset 3D Tiles 1.1 and five callbacks individuales picked=true sobre pnoa-3d-tiles en Córdoba.",
       "DescribeCoverage WCS 2.0.1: MDT Elevacion25830_5 y MDS mds05 declaran EPSG:25830, ejes x/y en metros y mallas de 5 m / ~5,004 m; rangeType declara unidad W.m-2.Sr-1, inconsistente con elevación."
     ],
-    "notes": "Issue #37. Picking real reproducible verificado, pero no es una funcionalidad de medición. La componente Z no tiene aún unidad/datum vertical ni precisión contrastada; GetCoverage no ha proporcionado todavía una muestra decodificada y georreferenciada válida. Rendimiento y ausencia de intersección pendientes. No habilita mediciones 3D."
+    "notes": "Issue #37. Spike aceptado para el MVP: la prueba Chromium #47866009743 demostró cinco intersecciones reales y coordenadas [lon,lat,Z]. Z se considera valor bruto del servicio, no altitud certificada. Por decisión del mantenedor, WCS/MDT/MDS, contraste independiente, datum vertical, precisión y rendimiento comparativo quedan fuera del MVP."
   },
   {
     "id": "visor-mediciones-2d",
@@ -730,7 +728,7 @@
     "id": "visor-mediciones-3d-pnoa",
     "area": "gemelo-digital",
     "title": "Herramientas contextuales de medición sobre geometría 3D PNOA",
-    "user_visible_behavior": "En vista 3D, el visor ofrece solo las operaciones de consulta y medición cuya intersección, referencia espacial, unidades y método hayan sido contrastados; cada capacidad declara si está disponible, limitada o no disponible.",
+    "user_visible_behavior": "En vista 3D, la persona usuaria consulta las coordenadas de intersección devueltas directamente por el servicio PNOA 3D Tiles; el valor Z se presenta sin atribuirle unidad, datum o precisión topográfica.",
     "depends_on": [
       "visor-navegacion-3d",
       "pnoa-3d-picking-spike",
@@ -738,22 +736,19 @@
     ],
     "status": "not_started",
     "verification": [
-      "Completar Issue #37 con pruebas empíricas del servicio PNOA real antes de habilitar capacidades dependientes de malla.",
-      "Probar picking en distintas superficies, zonas y ángulos de cámara, incluida ausencia de intersección.",
-      "Determinar CRS horizontal, unidades, datum vertical y semántica de Z, o declararlos no verificables.",
-      "Contrastar muestra de coordenadas/cotas con referencia independiente y documentar método, resolución, tolerancia y diferencias.",
-      "Evaluar por separado coordenadas de intersección, distancia 3D, desnivel, perfil longitudinal, superficie sobre malla y pendiente.",
-      "Asignar estado available, limited o unavailable a cada operación, con método y limitaciones visibles.",
-      "No habilitar distancia espacial/desnivel sin referencia vertical compatible; no habilitar perfil/superficie/pendiente sin muestreo o triangulación reproducible.",
-      "No inferir alturas, cubiertas o volúmenes de edificios a partir de teselas PNOA.",
-      "Mostrar capacidades 3D solo en modo 3D y conservar herramientas planimétricas 2D en modo 2D.",
+      "Usar el picking de Tile3DLayer PNOA para consultar la coordenada de intersección.",
+      "Mostrar longitud/latitud y el valor Z bruto cuando esté disponible, sin denominarlo cota o altitud.",
+      "No ofrecer distancia espacial 3D, desnivel métrico, perfil, superficie 3D, pendiente, altura de edificios ni volumen en este MVP.",
+      "No descargar ni contrastar WCS, MDT, MDS, LiDAR u otras fuentes altimétricas externas.",
+      "Mostrar la consulta exclusivamente en vista 3D y cancelar/limpiar el estado al cambiar de vista.",
+      "Conservar sin cambios las herramientas planimétricas 2D existentes.",
       "Añadir tests focalizados y ejecutar npm run check, npm run build y ./init.sh.",
-      "Documentar prueba manual real, responsive y accesibilidad; los mocks no sustituyen validación del servicio."
+      "Comprobar manualmente el flujo de consulta y sus estados de ausencia de intersección."
     ],
     "evidence": [
       "Prueba real de picking PNOA en Chromium (run #47866009743) devuelve cinco intersecciones con coordenadas [lon,lat,Z].",
       "Referencias WCS MDT/MDS oficiales identificadas; metadatos de rango con unidad incoherente W.m-2.Sr-1 y GetCoverage aún sin muestra válida decodificada."
     ],
-    "notes": "Issue #41. No iniciar mediciones métricas 3D hasta verificar CRS/unidades/datum vertical, obtener contraste independiente válido y caracterizar rendimiento. PNOA sigue siendo contexto visual, no entidades semánticas según ADR 0003."
+    "notes": "Issue #41. Alcance MVP limitado por decisión del mantenedor (2026-12-07) a la consulta puntual de coordenadas devueltas por el picking del servicio PNOA 3D Tiles. Z se muestra como valor bruto sin interpretación métrica. No se realizan investigaciones altimétricas externas ni se reconstruye/muestrea la malla. Evoluciones adicionales requieren nueva aprobación."
   }
 ]

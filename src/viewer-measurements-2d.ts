@@ -10,6 +10,7 @@ const GRS80_F = 1 / 298.257222101;
 const GRS80_E2 = GRS80_F * (2 - GRS80_F);
 const GRS80_EP2 = GRS80_E2 / (1 - GRS80_E2);
 // ETRS89 / UTM zone 30N (EPSG:25830), using the GRS80 ellipsoid.
+// MapLibre WGS84 coordinates are treated as ETRS89 at urban visor scale.
 // This transform is intentionally limited to the Córdoba UTM30 working area.
 const UTM30_CENTRAL_MERIDIAN = (-3 * Math.PI) / 180;
 const UTM_SCALE_FACTOR = 0.9996;

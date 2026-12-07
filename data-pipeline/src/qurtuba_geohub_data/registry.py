@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import date
 from pathlib import Path
 from typing import cast
 from urllib.parse import urlparse
@@ -26,11 +27,177 @@ def _is_http_url(value: object) -> bool:
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
 
 
-def validate_registry(payload: object) -> None:
-    """Valida estructura y políticas mínimas del registro curado.
+def _validate_resource(
+    resource: object,
+    prefix: str,
+    resource_ids: set[str],
+    source_resource_ids: set[str],
+    errors: list[str],
+) -> None:
+    if not isinstance(resource, dict):
+        errors.append(f"{prefix} debe ser un objeto.")
+        return
 
-    La validación no certifica licencias. Para cada recurso, la autorización
-    de redistribución deberá comprobarse antes de activar una copia local.
+    record = cast(dict[str, object], resource)
+    for field in ("id", "resource_id", "name", "format", "attribution"):
+        if not _is_non_empty_string(record, field):
+            errors.append(f"{prefix}.{field} es obligatorio.")
+
+    for field, identifiers in (
+        ("id", resource_ids),
+        ("resource_id", source_resource_ids),
+    ):
+        identifier = record.get(field)
+        if isinstance(identifier, str) and identifier.strip():
+            if identifier in identifiers:
+                errors.append(f"{prefix}.{field} está duplicado: {identifier}.")
+            identifiers.add(identifier)
+
+    if not _is_http_url(record.get("url")):
+        errors.append(f"{prefix}.url debe ser una URL HTTP(S) válida.")
+
+    mode = record.get("integration_mode")
+    if mode not in ("external_reference", "local_copy", "local_derivative"):
+        errors.append(
+            f"{prefix}.integration_mode debe ser "
+            "'external_reference', 'local_copy' o 'local_derivative'."
+        )
+
+    if record.get("metadata_publication_allowed") is not True:
+        errors.append(
+            f"{prefix}.metadata_publication_allowed debe ser true para "
+            "incluir el recurso en el catálogo."
+        )
+
+    license_info = record.get("license")
+    if not isinstance(license_info, dict):
+        errors.append(f"{prefix}.license debe ser un objeto con estado explícito.")
+        license_record: dict[str, object] = {}
+    else:
+        license_record = cast(dict[str, object], license_info)
+
+    license_status = license_record.get("status")
+    if license_status not in ("verified", "pending", "restricted", "unknown"):
+        errors.append(
+            f"{prefix}.license.status debe ser 'verified', 'pending', "
+            "'restricted' o 'unknown'."
+        )
+
+    if license_status == "verified":
+        if not _is_non_empty_string(license_record, "identifier"):
+            errors.append(
+                f"{prefix}.license.identifier es obligatorio si está verificada."
+            )
+        if not _is_http_url(license_record.get("evidence_url")):
+            errors.append(
+                f"{prefix}.license.evidence_url debe ser una URL HTTP(S) "
+                "cuando la licencia está verificada."
+            )
+        reviewed_at = license_record.get("reviewed_at")
+        if not isinstance(reviewed_at, str):
+            errors.append(
+                f"{prefix}.license.reviewed_at debe ser una fecha ISO (AAAA-MM-DD)."
+            )
+        else:
+            try:
+                date.fromisoformat(reviewed_at)
+            except ValueError:
+                errors.append(
+                    f"{prefix}.license.reviewed_at debe ser una fecha ISO (AAAA-MM-DD)."
+                )
+
+    permissions = record.get("permissions")
+    if not isinstance(permissions, dict):
+        errors.append(
+            f"{prefix}.permissions debe declarar download, redistribute y transform."
+        )
+        permission_record: dict[str, object] = {}
+    else:
+        permission_record = cast(dict[str, object], permissions)
+
+    for permission in ("download", "redistribute", "transform"):
+        if not isinstance(permission_record.get(permission), bool):
+            errors.append(f"{prefix}.permissions.{permission} debe ser booleano.")
+
+    if mode in ("local_copy", "local_derivative"):
+        if license_status != "verified":
+            errors.append(
+                f"{prefix}: una integración local requiere license.status='verified'."
+            )
+        for permission in ("download", "redistribute"):
+            if permission_record.get(permission) is not True:
+                errors.append(
+                    f"{prefix}: una integración local requiere "
+                    f"permissions.{permission}=true."
+                )
+        if not _is_non_empty_string(license_record, "identifier"):
+            errors.append(
+                f"{prefix}: una integración local requiere un "
+                "identificador de licencia."
+            )
+        if not _is_http_url(license_record.get("evidence_url")):
+            errors.append(
+                f"{prefix}: una integración local requiere una URL "
+                "de evidencia de licencia."
+            )
+
+    if mode == "local_derivative" and permission_record.get("transform") is not True:
+        errors.append(
+            f"{prefix}: una integración derivada requiere permissions.transform=true."
+        )
+
+
+def _validate_dataset(
+    dataset: object,
+    prefix: str,
+    dataset_ids: set[str],
+    package_ids: set[str],
+    resource_ids: set[str],
+    source_resource_ids: set[str],
+    errors: list[str],
+) -> None:
+    if not isinstance(dataset, dict):
+        errors.append(f"{prefix} debe ser un objeto.")
+        return
+
+    record = cast(dict[str, object], dataset)
+    for field in ("id", "package_id", "package_name", "title"):
+        if not _is_non_empty_string(record, field):
+            errors.append(f"{prefix}.{field} es obligatorio.")
+
+    if not _is_http_url(record.get("source_url")):
+        errors.append(f"{prefix}.source_url debe ser una URL HTTP(S) válida.")
+
+    for field, identifiers in (
+        ("id", dataset_ids),
+        ("package_id", package_ids),
+    ):
+        identifier = record.get(field)
+        if isinstance(identifier, str) and identifier.strip():
+            if identifier in identifiers:
+                errors.append(f"{prefix}.{field} está duplicado: {identifier}.")
+            identifiers.add(identifier)
+
+    resources = record.get("resources")
+    if not isinstance(resources, list) or not resources:
+        errors.append(f"{prefix}.resources debe contener al menos un recurso.")
+        return
+
+    for index, resource in enumerate(resources):
+        _validate_resource(
+            resource,
+            f"{prefix}.resources[{index}]",
+            resource_ids,
+            source_resource_ids,
+            errors,
+        )
+
+
+def validate_registry(payload: object) -> None:
+    """Valida la estructura y las reglas de publicación del registro.
+
+    Esta validación comprueba que la evidencia y los permisos estén declarados;
+    no interpreta jurídicamente una licencia ni verifica su contenido remoto.
     """
     errors: list[str] = []
 
@@ -52,7 +219,8 @@ def validate_registry(payload: object) -> None:
             errors.append(f"{prefix} debe ser un objeto.")
             continue
 
-        source_id = item.get("id")
+        source = cast(dict[str, object], item)
+        source_id = source.get("id")
         if not isinstance(source_id, str) or not source_id.strip():
             errors.append(f"{prefix}.id es obligatorio.")
         elif source_id in source_ids:
@@ -61,64 +229,81 @@ def validate_registry(payload: object) -> None:
             source_ids.add(source_id)
 
         for field in ("name", "organization", "catalog_type", "attribution"):
-            if not _is_non_empty_string(item, field):
+            if not _is_non_empty_string(source, field):
                 errors.append(f"{prefix}.{field} es obligatorio.")
 
-        if item.get("catalog_type") != "ckan":
+        if source.get("catalog_type") != "ckan":
             errors.append(f"{prefix}.catalog_type debe ser 'ckan'.")
 
         for field in ("base_url", "api_base_url"):
-            if not _is_http_url(item.get(field)):
+            if not _is_http_url(source.get(field)):
                 errors.append(f"{prefix}.{field} debe ser una URL HTTP(S) válida.")
 
-        policy = item.get("license_policy")
+        policy = source.get("license_policy")
         if not isinstance(policy, dict):
             errors.append(f"{prefix}.license_policy es obligatorio.")
         else:
-            if policy.get("mode") != "per_resource":
+            policy_record = cast(dict[str, object], policy)
+            if policy_record.get("mode") != "per_resource":
                 errors.append(f"{prefix}.license_policy.mode debe ser 'per_resource'.")
-            if policy.get("require_verified_for_local_publication") is not True:
+            if policy_record.get("require_verified_for_local_publication") is not True:
                 errors.append(
                     f"{prefix}.license_policy.require_verified_for_local_publication "
                     "debe ser true."
                 )
-            if policy.get("unknown_license_mode") != "external_reference_only":
+            if policy_record.get("unknown_license_mode") != "external_reference_only":
                 errors.append(
                     f"{prefix}.license_policy.unknown_license_mode debe ser "
                     "'external_reference_only'."
                 )
 
-        discovery = item.get("discovery")
+        discovery = source.get("discovery")
         if not isinstance(discovery, dict):
             errors.append(f"{prefix}.discovery es obligatorio.")
         else:
-            if discovery.get("action") != "package_search":
+            discovery_record = cast(dict[str, object], discovery)
+            if discovery_record.get("action") != "package_search":
                 errors.append(f"{prefix}.discovery.action debe ser 'package_search'.")
-            if discovery.get("selection_mode") != "curated_allowlist":
+            if discovery_record.get("selection_mode") != "curated_allowlist":
                 errors.append(
                     f"{prefix}.discovery.selection_mode debe ser 'curated_allowlist'."
                 )
-            if discovery.get("automatic_publication") is not False:
+            if discovery_record.get("automatic_publication") is not False:
                 errors.append(
                     f"{prefix}.discovery.automatic_publication debe ser false."
                 )
-            query_params = discovery.get("query_params")
+            query_params = discovery_record.get("query_params")
             if not isinstance(query_params, dict) or not _is_non_empty_string(
                 cast(dict[str, object], query_params), "fq"
             ):
                 errors.append(f"{prefix}.discovery.query_params.fq es obligatorio.")
 
-        interval = item.get("check_interval_days")
+        interval = source.get("check_interval_days")
         if not isinstance(interval, int) or isinstance(interval, bool) or interval < 1:
             errors.append(f"{prefix}.check_interval_days debe ser un entero positivo.")
 
-        status = item.get("status")
+        status = source.get("status")
         if not isinstance(status, str) or status not in {"active", "inactive"}:
             errors.append(f"{prefix}.status debe ser 'active' o 'inactive'.")
 
-        datasets = item.get("datasets")
+        datasets = source.get("datasets")
         if not isinstance(datasets, list):
             errors.append(f"{prefix}.datasets debe ser una lista.")
+        else:
+            dataset_ids: set[str] = set()
+            package_ids: set[str] = set()
+            resource_ids: set[str] = set()
+            source_resource_ids: set[str] = set()
+            for dataset_index, dataset in enumerate(datasets):
+                _validate_dataset(
+                    dataset,
+                    f"{prefix}.datasets[{dataset_index}]",
+                    dataset_ids,
+                    package_ids,
+                    resource_ids,
+                    source_resource_ids,
+                    errors,
+                )
 
     if errors:
         raise RegistryValidationError("\n".join(errors))

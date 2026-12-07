@@ -115,14 +115,20 @@
     "depends_on": [
       "registro-fuentes"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Crear casos válidos e inválidos.",
       "Ejecutar el validador sobre el registro.",
       "Comprobar que una entrada sin licencia falla."
     ],
-    "evidence": [],
-    "notes": "Mantiene la política de publicación definida en el dominio."
+    "evidence": [
+      "Rama feat/validar-registro-fuentes creada desde master (b930687810b3b88a2c1c9b877390affb058dedaf).",
+      "Ampliado el validador para comprobar la estructura de datasets y recursos, identificadores Qurtuba y CKAN, URLs, modalidad de integración, atribución, licencia, evidencia y permisos.",
+      "Las reglas impiden copias locales sin licencia verificada y permisos de descarga y redistribución, y derivados sin permiso de transformación.",
+      "Añadidas pruebas para datasets completos e incompletos, licencias ausentes o pendientes, permisos insuficientes, referencias externas, metadatos no publicables y duplicidad de identificadores.",
+      "Añadida docs/specs/validar-registro-fuentes.md con el contrato y sus límites. La verificación automatizada queda pendiente de CI."
+    ],
+    "notes": "En revisión mediante PR. La validación comprueba coherencia estructural y declaraciones de evidencia/permisos; no realiza comprobaciones jurídicas ni consultas remotas. El registro municipal puede seguir con datasets vacío."
   },
   {
     "id": "recolector-dataset",

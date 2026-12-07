@@ -58,7 +58,7 @@ Desde `data-pipeline/`:
 uv run python -m qurtuba_geohub_data.registry
 ```
 
-El comando comprueba la estructura mínima, identificadores únicos, URLs HTTP(S), atribución, política de licencia, configuración de descubrimiento y frecuencia de comprobación.
+El comando comprueba la estructura de fuentes, datasets y recursos, los identificadores únicos, URLs HTTP(S), atribución, modalidades de integración, estado de licencia, evidencia y permisos. El contrato detallado de datasets y recursos se recoge en [validar-registro-fuentes](validar-registro-fuentes.md).
 
 ## Fuera de alcance
 

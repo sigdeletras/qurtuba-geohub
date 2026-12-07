@@ -9,6 +9,7 @@ import type { Tile3DLayer } from "@deck.gl/geo-layers";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./style.css";
 import { PNOA_TILESET_URL, PNOA_WMS_URL } from "./viewer-sources";
+import { createMeasurementTools } from "./viewer-measurements-2d";
 
 export function renderViewerLayout(root: HTMLElement): HTMLDivElement {
   root.innerHTML = `
@@ -23,6 +24,22 @@ export function renderViewerLayout(root: HTMLElement): HTMLDivElement {
           <div class="view-switch" role="group" aria-label="Modo de visualización">
             <button type="button" class="view-button" data-view="2d" aria-pressed="true">2D</button>
             <button type="button" class="view-button" data-view="3d" aria-pressed="false">3D</button>
+          </div>
+          <div class="measurement-widget" id="measurement-widget">
+            <button type="button" class="measurement-toggle" id="measurement-toggle" aria-expanded="false" aria-controls="measurement-panel">Medir</button>
+            <div class="measurement-panel" id="measurement-panel" role="group" aria-label="Herramientas de medición" hidden>
+              <div class="measurement-modes" aria-label="Tipo de medición">
+                <button type="button" data-measure-mode="coordinate">Coordenadas</button>
+                <button type="button" data-measure-mode="line">Distancia</button>
+                <button type="button" data-measure-mode="polygon">Área</button>
+              </div>
+              <div class="measurement-actions">
+                <button type="button" data-measure-action="finish" disabled>Terminar</button>
+                <button type="button" data-measure-action="cancel">Cancelar</button>
+                <button type="button" data-measure-action="clear">Limpiar</button>
+              </div>
+              <p class="measurement-result" id="measurement-result" role="status" aria-live="polite">Selecciona una herramienta para empezar.</p>
+            </div>
           </div>
           <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">
             Cargando ortofotografía PNOA…
@@ -84,6 +101,7 @@ export function renderViewer(root: HTMLElement): void {
     }),
   );
 
+  const measurementTools = createMeasurementTools(map, root);
   let overlay: MapboxOverlay | undefined;
   let pnoaLayer: Tile3DLayer<unknown> | undefined;
   let activeView: "2d" | "3d" = "2d";
@@ -105,12 +123,14 @@ export function renderViewer(root: HTMLElement): void {
     }
 
     if (!is3d) {
+      measurementTools.setEnabled(true);
       overlay?.setProps({ layers: [] });
       map.easeTo({ pitch: 0, bearing: 0, zoom: 12.5 });
       status.textContent = "Ortofotografía PNOA · vista 2D.";
       return;
     }
 
+    measurementTools.setEnabled(false);
     status.textContent = "Cargando teselas 3D PNOA…";
     map.easeTo({ pitch: 55, bearing: -18, zoom: 15.5 });
     try {

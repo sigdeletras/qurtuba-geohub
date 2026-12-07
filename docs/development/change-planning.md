@@ -151,7 +151,7 @@ Al escalar, detener la parte afectada, documentar el motivo en el Issue y solici
 - Registrar pruebas, limitaciones y evidencias reproducibles.
 - Revisión y aprobación humana antes de integrar.
 - Mantener `feature_list.json` como fuente de verdad del estado de las features y evitar duplicar su estado en otros documentos.
-- Actualizar `PROGRESS.md` según las reglas vigentes hasta que se apruebe una política distinta.
+- Actualizar `PROGRESS.md` después de integrar la PR, conforme a las reglas vigentes; no registrar como implantada una política o cambio que siga pendiente de integración.
 
 ## 6. Ficha de planificación de un cambio
 

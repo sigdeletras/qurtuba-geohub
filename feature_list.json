@@ -496,5 +496,25 @@
     ],
     "evidence": [],
     "notes": "No crea una página ni una sección pública en la web. El documento es material de trabajo interno del repositorio; las propuestas extraídas no se consideran decisiones aprobadas hasta su validación mediante el flujo SDD y, cuando corresponda, un ADR."
+  },
+  {
+    "id": "guia-diseno-visores-geoespaciales",
+    "area": "documentacion",
+    "title": "Documentar los patrones de diseño de interfaces geoespaciales",
+    "user_visible_behavior": "Los agentes y el mantenedor disponen de una guía contextualizada para seleccionar patrones de interfaz y verificar responsive, accesibilidad y rendimiento en las features geoespaciales.",
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
+    "status": "in_progress",
+    "verification": [
+      "Crear docs/design/geospatial-viewer-design.md adaptada a la arquitectura, ADR, usuarios y modelo territorial de Qurtuba Geohub.",
+      "Distinguir patrones recomendados, propuestas futuras y decisiones técnicas ya aceptadas.",
+      "Incorporar requisitos responsive, accesibilidad, rendimiento, procedencia y alternativas textuales al mapa.",
+      "Enlazar la guía desde README.md y DESIGN.md e incluir su consulta en AGENTS.md.",
+      "Documentar el patrón propuesto de dashboard territorial 3D con indicadores y dimensión temporal, incluyendo sus límites estáticos, territoriales, responsive y de accesibilidad.",
+      "Validar enlaces internos, consistencia documental y JSON del backlog."
+    ],
+    "evidence": [],
+    "notes": "Documento de referencia para agentes; no implementa componentes ni habilita nuevas dependencias, servicios o cambios arquitectónicos. Su incorporación no implica que los patrones descritos estén implementados."
   }
 ]

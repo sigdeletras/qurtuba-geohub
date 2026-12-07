@@ -44,26 +44,3 @@ jobs:
 
       - name: Build static frontend
         run: npm run build
-
-      - name: Temporary install of Playwright and Chromium
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/mediciones-2d'
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-
-      - name: Temporary start of preview server
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/mediciones-2d'
-        run: |
-          npm run preview -- --host 127.0.0.1 > /tmp/qurtuba-preview.log 2>&1 &
-          for attempt in $(seq 1 30); do
-            if curl --silent --fail http://127.0.0.1:4173/visor.html > /dev/null; then
-              exit 0
-            fi
-            sleep 1
-          done
-          cat /tmp/qurtuba-preview.log
-          exit 1
-
-      - name: Temporary PNOA 3D Tiles picking probe
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/mediciones-2d'
-        run: node scripts/pnoa-picking-browser-check.mjs

@@ -128,3 +128,15 @@ Se consultaron los documentos WCS 2.0.1 de MDT y MDS desde GitHub Actions (Chrom
 - Está en curso una comprobación de `GetCoverage` WCS 2.0.1 usando los ejes x/y y el CRS declarado. No se aceptará ningún valor hasta verificar que el subconjunto devuelto corresponde realmente a la ventana solicitada.
 
 Fuentes de metadatos: [WCS MDT](https://servicios.idee.es/wcs-inspire/mdt) y [WCS MDS](https://wcs-mds.idee.es/mds).
+
+### Detalle espacial de los servicios WCS (2026-12-07)
+
+La operación `DescribeCoverage` se ejecutó correctamente contra ambos servicios WCS 2.0.1:
+
+- `Elevacion25830_5` (MDT): CRS EPSG:25830, ejes `x y`, unidades de ejes `m m`, malla de 5 m y extensión que incluye las coordenadas UTM de Córdoba.
+- `mds05` (MDS): CRS EPSG:25830, ejes `x y`, unidades de ejes `m m`, malla de aproximadamente 5,004 m y extensión que incluye Córdoba.
+- En ambas respuestas, el elemento `swe:Quantity` de `rangeType` declara `W.m-2.Sr-1`, unidad de radiancia que no es coherente con una banda de elevación. Es una inconsistencia de metadatos que requiere aclaración.
+- La operación WCS 2.0.1 `GetCoverage` devolvió HTTP 200 y GeoTIFF para las coberturas MDT y MDS con subset x/y solicitado, pero el fichero no se decodificó en esta prueba. No se extraen ni utilizan valores de elevación todavía.
+- El intento WCS 1.0.0 anterior devolvió una rejilla cuyo origen y tamaño de celda no correspondían al BBOX pedido; sus valores quedan descartados.
+
+La documentación de producto del IGN describe las alturas ortométricas de los MDT. Sin embargo, hasta que el rango de la cobertura WCS y sus valores se contrasten de forma reproducible, no se asigna un datum vertical a `info.coordinate[2]` ni se usa esta respuesta WCS como contraste numérico.

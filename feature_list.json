@@ -719,9 +719,10 @@
       "PR #43 incorpora módulo de medición 2D, control contextual, pruebas geométricas y actualización de especificación.",
       "Cálculos en proyección local UTM zona 30N sobre GRS80; distancia, longitud, perímetro y área; validación de polígonos simples.",
       "CI push #47869280915 y pull_request #47869429980 completados con quality gate y build estático correctos sobre el head 15631b0.",
-      "Chromium browser validation run #47869948621: distance, polyline, undo, polygon area, coordinate copy, 2D/3D contextual visibility and expanded mobile panel passed at 375×812 with no horizontal overflow."
+      "Chromium browser validation run #47869948621: distance, polyline, undo, polygon area, coordinate copy, 2D/3D contextual visibility and expanded mobile panel passed at 375×812 with no horizontal overflow.",
+      "CI push #47870296278 y pull_request #47870311973 completados con quality gate y build estático correctos sobre el head f45358f."
     ],
-    "notes": "Implementación en PR #44. CI quality/build y prueba Chromium funcional/responsive verdes. Pendiente revisión visual/manual del mantenedor antes de marcar passing."
+    "notes": "Implementación en PR #44. CI push/pull_request y prueba Chromium funcional/responsive verdes. Pendiente revisión visual/manual del mantenedor antes de marcar passing."
   },
   {
     "id": "visor-mediciones-3d-pnoa",

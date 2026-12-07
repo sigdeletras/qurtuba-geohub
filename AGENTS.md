@@ -11,6 +11,7 @@ Este repositorio desarrolla `qurtuba-geohub`: una plataforma pública y estátic
 - `docs/technical-discovery.md`: restricciones técnicas.
 - `docs/ai-development.md`: estrategia de desarrollo asistido por IA y reglas de supervisión.
 - `docs/design/geospatial-viewer-design.md`: patrones y requisitos para diseñar interfaces geoespaciales; consultar al trabajar en cualquier feature de visor, mapa, dashboard o visualización territorial.
+- `docs/requirements/buscador-geolocalizador-transversal.md`: requisito funcional del buscador y geolocalizador común; consultar al especificar o implementar búsqueda y localización en visores.
 - `DESIGN.md`: estado y restricciones de la dirección visual del producto.
 - `docs/adr/`: decisiones aceptadas que no deben contradecirse.
 

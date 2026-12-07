@@ -68,6 +68,7 @@ El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.
 - [Riesgos y preguntas abiertas](docs/risks-and-open-questions.md)
 - [Diseño visual y de interfaz](DESIGN.md)
 - [Guía de diseño de interfaces geoespaciales web](docs/design/geospatial-viewer-design.md)
+- [Requisito del buscador y geolocalizador transversal](docs/requirements/buscador-geolocalizador-transversal.md)
 - [Especificación del visor inicial](docs/specs/visor-navegacion-3d.md)
 - [Desarrollo asistido por IA](docs/ai-development.md)
 - [Decisiones de arquitectura (ADR)](docs/adr/)

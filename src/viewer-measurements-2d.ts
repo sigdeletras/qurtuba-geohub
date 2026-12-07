@@ -251,7 +251,9 @@ export function createMeasurementTools(
     }
     currentCoordinates = [];
     mode = nextMode;
-    for (const button of root.querySelectorAll<HTMLButtonElement>("[data-measure-mode]")) {
+    for (const button of root.querySelectorAll<HTMLButtonElement>(
+      "[data-measure-mode]",
+    )) {
       button.setAttribute(
         "aria-pressed",
         String(button.dataset.measureMode === nextMode),

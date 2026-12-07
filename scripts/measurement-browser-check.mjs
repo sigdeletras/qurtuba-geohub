@@ -83,12 +83,17 @@ await mobile.goto("http://127.0.0.1:4173/visor.html", {
 await mobile.waitForSelector("#cordoba-map canvas", { timeout: 30000 });
 await mobile.waitForTimeout(3000);
 const mobileWidget = await mobile.locator("#measurement-widget").boundingBox();
+await mobile.locator("#measurement-toggle").click();
+const mobilePanel = await mobile.locator("#measurement-panel").boundingBox();
 const mobileMetrics = await mobile.evaluate(() => ({
   width: window.innerWidth,
   scrollWidth: document.documentElement.scrollWidth,
 }));
 if (!mobileWidget || mobileWidget.x < 0 || mobileWidget.x + mobileWidget.width > 375) {
-  throw new Error(`Measurement panel overflows mobile viewport: ${JSON.stringify(mobileWidget)}`);
+  throw new Error(`Measurement toggle overflows mobile viewport: ${JSON.stringify(mobileWidget)}`);
+}
+if (!mobilePanel || mobilePanel.x < 0 || mobilePanel.x + mobilePanel.width > 375) {
+  throw new Error(`Expanded measurement panel overflows mobile viewport: ${JSON.stringify(mobilePanel)}`);
 }
 if (mobileMetrics.scrollWidth > mobileMetrics.width) {
   throw new Error(`Horizontal overflow on mobile: ${JSON.stringify(mobileMetrics)}`);
@@ -104,7 +109,7 @@ console.log(
     polygonArea: "passed",
     coordinateCopy: "passed",
     viewContext: "passed",
-    mobile: { widget: mobileWidget, metrics: mobileMetrics },
+    mobile: { widget: mobileWidget, panel: mobilePanel, metrics: mobileMetrics },
   }),
 );
 await browser.close();

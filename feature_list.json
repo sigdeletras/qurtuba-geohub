@@ -239,6 +239,70 @@
     "notes": "Puede depender de decisiones implementadas al generar metadatos."
   },
   {
+    "id": "caracterizacion-recursos",
+    "area": "catalogo",
+    "title": "Caracterizar y clasificar los recursos del catálogo",
+    "user_visible_behavior": "Cada recurso publicado dispone de un perfil técnico, una descripción de su modelo de datos, etiquetas semánticas y resultados de calidad consultables.",
+    "depends_on": [
+      "publicar-dataset-estatico",
+      "metadatos-procedencia"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Generar un perfil reproducible para un recurso vectorial con formato, CRS, geometría, extensión, recuento y esquema de atributos.",
+      "Distinguir metadatos declarados por la fuente de valores observados por el pipeline.",
+      "Asignar etiquetas con vocabulario, identificador de concepto, idioma y método de clasificación.",
+      "Registrar controles de calidad, método, fecha, evidencia y estados no evaluados.",
+      "Publicar el perfil versionado y enlazarlo desde la ficha del recurso.",
+      "Comprobar que solo se analizan recursos cuyo acceso y procesamiento están autorizados."
+    ],
+    "evidence": [],
+    "notes": "Implementar después del primer flujo completo de recolección y publicación. Empezar por vectoriales y tabulares; ampliar progresivamente a ráster, documental y 3D. Clasificación híbrida INSPIRE + GEMET + vocabulario Qurtuba, con revisión humana de asignaciones relevantes. ADR 0008."
+  },
+  {
+    "id": "productos-analiticos-catalogo",
+    "area": "catalogo",
+    "title": "Publicar productos analíticos del catálogo",
+    "user_visible_behavior": "El inventario y los resultados agregados de caracterización están disponibles como recursos descargables, versionados y reproducibles.",
+    "depends_on": [
+      "caracterizacion-recursos"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Generar un inventario normalizado de datasets, recursos y distribuciones.",
+      "Generar estadísticas por fuente, tema, formato y tipo de recurso.",
+      "Publicar perfiles y resultados agregados en JSON y CSV; GeoJSON cuando exista geometría y sea apropiado.",
+      "Incluir fecha de generación, versión, metodología, fuentes, limitaciones y checksum.",
+      "Registrar los productos analíticos como recursos del catálogo y enlazar sus datasets de entrada.",
+      "Verificar reproducibilidad y que una ejecución fallida no sustituye la última publicación válida."
+    ],
+    "evidence": [],
+    "notes": "Los resultados analíticos son recursos de primera clase del catálogo, no solo datos internos del dashboard. Mantener publicación estática. ADR 0008."
+  },
+  {
+    "id": "observatorio-catalogo",
+    "area": "catalogo",
+    "title": "Publicar el observatorio del catálogo",
+    "user_visible_behavior": "Los visitantes pueden explorar estadísticas agregadas del inventario, su clasificación, calidad, cobertura y evolución, y navegar hasta los recursos que sustentan cada indicador.",
+    "depends_on": [
+      "productos-analiticos-catalogo",
+      "catalogo-listado"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Mostrar indicadores generales del inventario y su fecha de corte.",
+      "Mostrar distribuciones por fuente, temática, formato y tipo de recurso.",
+      "Mostrar estado de caracterización y calidad conocida sin presentar desconocidos como conformes.",
+      "Mostrar cobertura territorial cuando los recursos y permisos permitan calcularla.",
+      "Mostrar evolución temporal solo cuando existan capturas comparables.",
+      "Permitir navegar desde cada agrupación o indicador a los recursos subyacentes.",
+      "Ofrecer alternativa tabular/textual accesible a gráficos y mapas.",
+      "Consumir productos analíticos estáticos sin introducir base de datos ni servidor propio."
+    ],
+    "evidence": [],
+    "notes": "Implantar cuando exista un inventario publicado y caracterizado suficiente para que las estadísticas sean significativas. No bloquea el primer corte vertical del catálogo. Consultar guía de diseño geoespacial y ADR 0008."
+  },
+  {
     "id": "visor-navegacion-3d",
     "area": "gemelo-digital",
     "title": "Navegar el visor 2D/3D de Córdoba",

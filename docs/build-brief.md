@@ -81,3 +81,19 @@ Linting, formato, tipos y tests desde el inicio, aplicados con pre-commit y CI e
 ## Diseño visual
 
 El producto tiene interfaz visual. Aún no hay identidad propia; las referencias de inspiración las aportará el autor más adelante. Ver `DESIGN.md`.
+
+
+## Catálogo enriquecido y observatorio
+
+El catálogo de datos abiertos incorpora, además del descubrimiento y descarga, capacidades de caracterización de recursos y explotación estadística del inventario. Se adopta el modelo descrito en ADR 0008 y desarrollado en `docs/specs/catalogo-enriquecido-observatorio.md`.
+
+El alcance funcional comprende:
+
+- **Caracterización por recurso:** análisis del formato, estructura, modelo de datos, atributos, geometría, CRS, extensión, contenido y controles de calidad según el tipo de recurso.
+- **Clasificación semántica híbrida:** referencias INSPIRE cuando correspondan, GEMET y vocabulario temático propio de Qurtuba, con conceptos identificables y revisión de etiquetas relevantes.
+- **Observatorio del catálogo:** estadísticas por fuente, temática, formato y tipo de recurso; estado de caracterización y calidad; cobertura territorial y evolución cuando existan datos suficientes.
+- **Productos analíticos descargables:** inventarios, perfiles, indicadores y estadísticas publicados como recursos estáticos con metodología, procedencia, versión y fecha de generación.
+
+Este alcance forma parte de la evolución del catálogo, pero el observatorio no bloquea el primer corte vertical. La implantación se secuencia después de disponer de recursos recolectados, procedencia y distribuciones estáticas: primero caracterización inicial vectorial/tabular, después productos analíticos y finalmente el panel. Los perfiles de ráster, documental y 3D se incorporarán progresivamente.
+
+La analítica no sustituye los datos originales ni modifica las distribuciones capturadas. Solo se analizarán recursos cuyo acceso y procesamiento estén permitidos. Se mantiene la arquitectura estática, sin base de datos ni servidor propio.

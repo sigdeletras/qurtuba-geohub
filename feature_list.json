@@ -52,30 +52,31 @@
     "notes": "La portada enlaza al visor inicial 2D/3D. No implica que el gemelo digital completo esté terminado y no sustituye a desplegar-estaticos, que cubre la publicación de la plataforma funcional."
   },
   {
-    "id": "definir-zona-piloto",
+    "id": "definir-areas-demostrativas",
     "area": "territorio",
-    "title": "Delimitar la zona piloto",
-    "user_visible_behavior": "La plataforma tiene límites geográficos explícitos para cargar solo el área demostrativa.",
+    "title": "Definir áreas demostrativas y sus capacidades",
+    "user_visible_behavior": "La plataforma registra varias áreas geográficas independientes y documenta qué capacidades funcionales se muestran o se prevén en cada una.",
     "depends_on": [
       "bootstrap-tecnico"
     ],
     "status": "not_started",
     "verification": [
-      "Documentar y registrar los límites de la zona piloto.",
-      "Validar que las coordenadas son consistentes.",
-      "Comprobar mediante una prueba que los datos quedan limitados al área configurada."
+      "Definir y registrar al menos dos áreas demostrativas iniciales, que pueden corresponder a barrios, sectores o ámbitos temáticos distintos.",
+      "Documentar para cada área su identificador, nombre, descripción, geometría, CRS, procedencia y criterios de delimitación.",
+      "Registrar una matriz de capacidades por área que incluya, cuando proceda, LOD1, contexto PNOA/LiDAR, datos abiertos, IoT y análisis territorial.",
+      "Permitir que una capacidad esté asignada a unas áreas y no a otras, sin exigir una cobertura funcional uniforme.",
+      "Validar geometrías, topología básica, CRS y consistencia espacial de cada área de forma independiente.",
+      "Comprobar mediante pruebas que la selección espacial y las capas se limitan al área o áreas configuradas para cada capacidad."
     ],
     "evidence": [],
-    "notes": "Resuelve el bloqueo operativo sobre la zona piloto."
+    "notes": "Sustituye el concepto de zona piloto única. Define el marco territorial y la matriz de capacidades; no implementa todavía la generación de LOD1, la integración de datasets ni los feeds IoT."
   },
   {
     "id": "seleccionar-fuente-dataset",
     "area": "catalogo",
     "title": "Seleccionar la fuente abierta inicial",
     "user_visible_behavior": "Existe una fuente documentada y aprobada para el primer conjunto publicado.",
-    "depends_on": [
-      "definir-zona-piloto"
-    ],
+    "depends_on": [],
     "status": "not_started",
     "verification": [
       "Elegir una fuente oficial de Córdoba.",
@@ -83,7 +84,7 @@
       "Comprobar que la redistribución está autorizada."
     ],
     "evidence": [],
-    "notes": "Resuelve la selección inicial pendiente sin fijar todavía toda la lista del catálogo."
+    "notes": "Resuelve la selección inicial pendiente sin fijar todavía toda la lista del catálogo. La selección de la fuente es municipal y puede realizarse independientemente de las áreas demostrativas; su asociación espacial se resolverá al configurar cada capa."
   },
   {
     "id": "registro-fuentes",
@@ -268,7 +269,8 @@
     "title": "Mostrar contexto PNOA y LiDAR",
     "user_visible_behavior": "El visor muestra las teselas públicas como contexto visual de la zona piloto.",
     "depends_on": [
-      "visor-navegacion-3d"
+      "visor-navegacion-3d",
+      "definir-areas-demostrativas"
     ],
     "status": "not_started",
     "verification": [
@@ -286,7 +288,7 @@
     "user_visible_behavior": "Los edificios piloto se generan como objetos 3D vectoriales con atributos.",
     "depends_on": [
       "bootstrap-tecnico",
-      "definir-zona-piloto",
+      "definir-areas-demostrativas",
       "seleccionar-fuente-dataset"
     ],
     "status": "not_started",
@@ -321,9 +323,7 @@
     "area": "iot",
     "title": "Seleccionar el feed IoT inicial",
     "user_visible_behavior": "Existe un feed público documentado y permitido para demostrar una instantánea viva.",
-    "depends_on": [
-      "definir-zona-piloto"
-    ],
+    "depends_on": [],
     "status": "not_started",
     "verification": [
       "Documentar URL, licencia, límites y frecuencia.",
@@ -331,7 +331,7 @@
       "Registrar si permite consulta directa o solo instantáneas."
     ],
     "evidence": [],
-    "notes": "Resuelve el bloqueo sobre el feed IoT concreto."
+    "notes": "Resuelve la selección del feed sin bloquearse por la delimitación de áreas. Su cobertura y asociación a una o varias áreas se documentarán al configurar la visualización."
   },
   {
     "id": "instantaneas-iot",
@@ -357,8 +357,9 @@
     "title": "Mostrar el indicador IoT en el visor",
     "user_visible_behavior": "Un visitante puede ver la última observación IoT dentro de la zona piloto.",
     "depends_on": [
-      "lod1-interactivo",
-      "instantaneas-iot"
+      "visor-navegacion-3d",
+      "instantaneas-iot",
+      "definir-areas-demostrativas"
     ],
     "status": "not_started",
     "verification": [
@@ -367,7 +368,7 @@
       "Comprobar que el indicador muestra el valor y la fecha esperados."
     ],
     "evidence": [],
-    "notes": "Consulta directa solo si el feed seleccionado permite CORS."
+    "notes": "La visualización del indicador no depende de que exista LOD1: se habilita en las áreas donde el feed tenga cobertura y se haya configurado."
   },
   {
     "id": "pagina-estado",
@@ -411,8 +412,9 @@
     "title": "Mostrar un dataset abierto en el visor",
     "user_visible_behavior": "El dataset abierto seleccionado se representa como una capa visible sobre la zona piloto.",
     "depends_on": [
-      "lod1-interactivo",
-      "publicar-dataset-estatico"
+      "visor-navegacion-3d",
+      "publicar-dataset-estatico",
+      "definir-areas-demostrativas"
     ],
     "status": "not_started",
     "verification": [
@@ -421,7 +423,7 @@
       "Comprobar que los datos coinciden con la zona piloto."
     ],
     "evidence": [],
-    "notes": "Debe reutilizar el fichero publicado, no una copia separada."
+    "notes": "La visualización de datasets no depende de la disponibilidad de LOD1: cada capa se asocia a las áreas donde tenga cobertura y configuración."
   },
   {
     "id": "experimento-laboratorio",

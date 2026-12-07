@@ -4,26 +4,46 @@ Términos definidos en `CONTEXT.md`. Los estados son una propuesta mínima deriv
 
 ## Entidades y relaciones
 
+- **Área demostrativa** (1) → (1) **Geometría de delimitación**: cada área tiene un identificador estable, nombre, descripción, geometría y sistema de referencia declarado.
+- **Área demostrativa** (1) → (N) **Asignación de capacidad**: cada área declara qué funcionalidades están previstas, disponibles o en preparación.
+- **Capacidad funcional** (1) → (N) **Asignación de capacidad**: una misma capacidad puede habilitarse en varias áreas, con distinta configuración y estado.
+- **Área demostrativa** (N) ↔ (N) **Dataset / Distribución / Feed IoT**: los recursos se asocian a las áreas en las que tienen cobertura o aplicación; la asociación no implica que todos los recursos deban estar presentes en todas las áreas.
 - **Fuente de datos** (1) → (N) **Conjunto de datos**: de una fuente se obtienen uno o más conjuntos.
 - **Conjunto de datos** (1) → (N) **Recurso**: un dataset puede contener recursos independientes publicados por el productor.
 - **Recurso** (N) → (1) **Fuente de datos**: cada recurso conserva la referencia a su productor/catálogo original.
 - **Recurso** (1) → (N) **Distribución**: un recurso de origen puede ofrecerse como enlace externo, copia local o mediante distribuciones derivadas.
 - **Distribución** (1) → (N) **Versión de captura/publicación**: las versiones registran la evolución técnica de una distribución sin exigir conservar todos sus binarios.
 - **Conjunto de datos** (1) → (1) **Metadatos de procedencia**: cada conjunto lleva sus datos de procedencia; las distribuciones documentan además sus capturas y transformaciones específicas.
-- **Catálogo** (1) → (N) **Conjunto de datos**: el catálogo lista los conjuntos publicados.
+- **Catálogo** (1) → (N) **Conjunto de datos**: el catálogo lista los conjuntos publicados y mantiene alcance municipal, independiente de las áreas demostrativas.
 - **Feed IoT** (1) → (N) **Instantánea**: cada feed genera instantáneas periódicas.
-- **Capa** (N) → (1) **Conjunto de datos**, **Distribución** o **Instantánea**: una capa representa datos publicados en el visor.
-- **Zona piloto** delimita el 3D y el IoT del MVP.
+- **Capa** (N) → (1) **Conjunto de datos**, **Distribución** o **Instantánea**: una capa representa datos publicados en el visor y puede asociarse a una o varias áreas.
 - **Experimento** (1) → (1) **Ficha**: cada experimento se acompaña de su explicación escrita.
 
 ## Definiciones
 
+- **Área demostrativa:** ámbito geográfico delimitado para organizar y mostrar una combinación concreta de capacidades de Qurtuba. Puede corresponder a un barrio, sector urbano, corredor, espacio público o ámbito temático; no tiene que coincidir con una división administrativa.
+- **Geometría de delimitación:** geometría vectorial que define la extensión de un área, con CRS identificado y procedencia documentada.
+- **Capacidad funcional:** funcionalidad que puede mostrarse en un área, por ejemplo contexto PNOA/LiDAR, edificios LOD1, datasets abiertos, IoT, indicadores o análisis territorial.
+- **Asignación de capacidad:** relación entre un área y una capacidad, con configuración y estado propios. La asignación permite que una capacidad esté disponible en un área y ausente o pendiente en otra.
 - **Fuente:** organismo, portal o servicio que produce o distribuye información.
 - **Dataset:** unidad temática que se describe y descubre en el catálogo de Qurtuba. Puede agrupar varios recursos de origen.
 - **Recurso:** elemento concreto publicado por una fuente (por ejemplo, un fichero GeoJSON o PDF), identificado por el ID original del proveedor cuando exista.
 - **Distribución:** forma concreta de acceso a un recurso desde Qurtuba. Puede ser una referencia externa, una copia fiel autorizada o un producto derivado.
 - **Versión:** registro de una captura o publicación, con fecha, tamaño, checksum y estado. No implica retención indefinida del fichero binario.
 - **Procedencia:** origen, licencia, atribución, fechas de captura y publicación, y transformaciones aplicadas.
+
+## Capacidades territoriales
+
+El catálogo inicial de capacidades contempla, sin implicar que todas estén implementadas ni que deban asignarse a todas las áreas:
+
+- **Contexto 2D/3D:** ortofotografía, teselas PNOA y productos LiDAR.
+- **Edificios LOD1:** edificios derivados de Catastro INSPIRE como objetos interactivos con atributos.
+- **Datos abiertos:** capas temáticas procedentes del catálogo municipal u otras fuentes públicas.
+- **IoT y datos operativos:** sensores y feeds públicos, observaciones e indicadores.
+- **Análisis territorial:** indicadores, consultas y análisis espaciales vinculados al ámbito.
+- **Laboratorio:** experimentos o demostraciones temáticas asociadas a un área cuando tenga sentido.
+
+La disponibilidad se registra por área, no como una lista global que deba replicarse en todos los ámbitos.
 
 ## Fuentes 3D
 
@@ -32,7 +52,13 @@ Dos fuentes con roles distintos (ver ADR 0003):
 - Teselas PNOA/LiDAR: contexto visual.
 - LOD1 generado desde Catastro INSPIRE: capa interactiva y analítica (cada edificio es un objeto con atributos).
 
+Su disponibilidad puede variar por área según cobertura, calidad, condiciones de uso y prioridad de implementación.
+
 ## Ciclo de vida
+
+**Área demostrativa:** propuesta → delimitación y validación geométrica → asignación de capacidades → publicación progresiva. Los cambios de geometría y las capacidades se versionan/documentan; modificar un área no obliga a modificar las demás.
+
+**Capacidad:** identificada en el catálogo de capacidades → asignada a un área con estado y configuración → implementada y validada para esa área → disponible. Una capacidad puede tener estados distintos en áreas diferentes.
 
 **Fuente:** registrada en el registro curado (Git, con URL, licencia, atribución, frecuencia y política de integración) → consultada por el recolector.
 
@@ -47,6 +73,11 @@ Dos fuentes con roles distintos (ver ADR 0003):
 ## Reglas
 
 - Todo lo publicado es público y de solo lectura.
+- Las áreas demostrativas tienen geometrías y configuraciones de capacidades independientes.
+- No se exige que todas las áreas dispongan de todas las capacidades.
+- Una capacidad puede asociarse a varias áreas y mantener una configuración o estado diferente en cada una.
+- Los datasets y feeds se asocian a un área solo cuando su cobertura o ámbito de aplicación lo justifica.
+- El catálogo general de datos abiertos conserva alcance municipal, aunque un dataset concreto pueda mostrarse también en una o varias áreas.
 - No se publica una copia o derivado sin licencia y permiso de redistribución documentados en el registro de fuentes.
 - Una ficha de referencia externa puede publicarse cuando la descripción y el enlace estén permitidos por las condiciones de la fuente.
 - Cada conjunto publicado lleva metadatos de procedencia (origen, licencia, atribución y fechas).

@@ -414,3 +414,17 @@
 - Verificación: CI push #247 (run 47851240757) y CI pull_request #248 (run 47851260611) pasaron quality gate y build, incluyendo lint, formato, tipos, tests frontend y gates Python. Prettier detectó formato pendiente en viewer-3d.ts y en un test preexistente del visor; se corrigieron ambos antes de obtener CI verde. ./init.sh y la prueba real en navegador contra el tileset PNOA siguen pendientes.
 - Riesgo conocido: aún no se ha comprobado si el servicio entrega picking sobre geometría en las zonas cubiertas, ni el CRS, unidades, datum vertical, precisión o impacto de rendimiento. No se afirma que la consulta de cotas sea válida.
 - Siguiente paso: abrir PR en borrador, comprobar CI y ejecutar la prueba real en navegador; documentar resultados y limitaciones antes de cerrar el spike.
+
+
+### Sesión 032
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: sincronizar el registro de progreso con el estado real de las PR recientes y preparar la siguiente evolución de mediciones del visor.
+- Completado: verificados los metadatos de las PR #33, #38 y #34. La PR #33 (selector mínimo 2D/3D) y la PR #38 (spike de picking PNOA) están integradas en master; la PR #34 permanece abierta. El Issue #37 está cerrado. Corregidas las notas y evidencias del backlog para no presentar una PR integrada como aceptación independiente.
+- Evidencia: PR #33 merge commit e31c1fe; PR #38 merge commit 487c54c. CI de la PR #38 pasó en push #251 y pull_request #252. La implementación de picking registra información de interacción, pero no prueba por sí sola CRS, unidades, datum vertical, precisión ni rendimiento sobre el servicio real.
+- Decisión de alcance: las mediciones se dividirán por capacidades. Las herramientas 2D no dependerán de la validación altimétrica PNOA. Las herramientas 3D se habilitarán únicamente cuando la intersección y la referencia espacial/vertical estén verificadas. La interfaz será común y contextual, mostrando solo herramientas compatibles con la vista activa.
+- Riesgo conocido: no se dispone todavía de evidencia de prueba interactiva del tileset PNOA real ni de una referencia independiente para contrastar coordenadas/cotas. No se debe presentar la medición 3D como fiable hasta resolverlo.
+- Siguiente paso: especificar e implementar las mediciones 2D; en paralelo, completar la validación empírica del picking PNOA antes de habilitar mediciones 3D.

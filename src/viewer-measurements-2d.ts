@@ -29,16 +29,10 @@ export function haversineDistance(
     Math.cos(latitude1Radians) *
       Math.cos(latitude2Radians) *
       Math.sin(deltaLongitude / 2) ** 2;
-  return (
-    2 *
-    EARTH_MEAN_RADIUS_METERS *
-    Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  );
+  return 2 * EARTH_MEAN_RADIUS_METERS * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-export function calculateLineLength(
-  coordinates: MeasurementCoordinate[],
-): number {
+export function calculateLineLength(coordinates: MeasurementCoordinate[]): number {
   return coordinates.slice(1).reduce((total, coordinate, index) => {
     return total + haversineDistance(coordinates[index], coordinate);
   }, 0);
@@ -56,9 +50,7 @@ export function calculatePolygonPerimeter(
   );
 }
 
-export function calculatePolygonArea(
-  coordinates: MeasurementCoordinate[],
-): number {
+export function calculatePolygonArea(coordinates: MeasurementCoordinate[]): number {
   if (coordinates.length < 3) {
     return 0;
   }
@@ -95,10 +87,7 @@ export function formatArea(squareMeters: number): string {
 
 type MeasurementFeature = Feature<Geometry, { kind: string }>;
 
-function makeFeature(
-  geometry: Geometry,
-  kind: string,
-): MeasurementFeature {
+function makeFeature(geometry: Geometry, kind: string): MeasurementFeature {
   return { type: "Feature", properties: { kind }, geometry };
 }
 
@@ -110,12 +99,15 @@ export function createMeasurementTools(
   const toggle = root.querySelector<HTMLButtonElement>("#measurement-toggle");
   const panel = root.querySelector<HTMLElement>("#measurement-panel");
   const result = root.querySelector<HTMLElement>("#measurement-result");
-  const finishButton =
-    root.querySelector<HTMLButtonElement>('[data-measure-action="finish"]');
-  const cancelButton =
-    root.querySelector<HTMLButtonElement>('[data-measure-action="cancel"]');
-  const clearButton =
-    root.querySelector<HTMLButtonElement>('[data-measure-action="clear"]');
+  const finishButton = root.querySelector<HTMLButtonElement>(
+    '[data-measure-action="finish"]',
+  );
+  const cancelButton = root.querySelector<HTMLButtonElement>(
+    '[data-measure-action="cancel"]',
+  );
+  const clearButton = root.querySelector<HTMLButtonElement>(
+    '[data-measure-action="clear"]',
+  );
 
   if (
     !widget ||
@@ -156,10 +148,7 @@ export function createMeasurementTools(
     }
     if (mode === "line" && currentCoordinates.length >= 2) {
       currentFeatures.push(
-        makeFeature(
-          { type: "LineString", coordinates: currentCoordinates },
-          "line",
-        ),
+        makeFeature({ type: "LineString", coordinates: currentCoordinates }, "line"),
       );
     }
     if (mode === "polygon" && currentCoordinates.length >= 3) {
@@ -167,9 +156,7 @@ export function createMeasurementTools(
         makeFeature(
           {
             type: "Polygon",
-            coordinates: [
-              [...currentCoordinates, currentCoordinates[0]],
-            ],
+            coordinates: [[...currentCoordinates, currentCoordinates[0]]],
           },
           "polygon",
         ),
@@ -293,9 +280,7 @@ export function createMeasurementTools(
         makeFeature(
           {
             type: "Polygon",
-            coordinates: [
-              [...currentCoordinates, currentCoordinates[0]],
-            ],
+            coordinates: [[...currentCoordinates, currentCoordinates[0]]],
           },
           "polygon",
         ),
@@ -319,10 +304,7 @@ export function createMeasurementTools(
     if (!enabled || !mode) {
       return;
     }
-    const coordinate: MeasurementCoordinate = [
-      event.lngLat.lng,
-      event.lngLat.lat,
-    ];
+    const coordinate: MeasurementCoordinate = [event.lngLat.lng, event.lngLat.lat];
     if (mode === "coordinate") {
       result.textContent = [
         `Longitud: ${formatNumber(coordinate[0], 6)}`,
@@ -365,11 +347,7 @@ export function createMeasurementTools(
   )) {
     button.addEventListener("click", () => {
       const nextMode = button.dataset.measureMode;
-      if (
-        nextMode === "coordinate" ||
-        nextMode === "line" ||
-        nextMode === "polygon"
-      ) {
+      if (nextMode === "coordinate" || nextMode === "line" || nextMode === "polygon") {
         setMode(nextMode);
       }
     });

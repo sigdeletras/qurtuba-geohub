@@ -321,3 +321,16 @@
 - Verificación: revisión documental frente a `AGENTS.md`, `docs/build-brief.md`, `docs/domain-model.md`, `docs/technical-discovery.md`, la guía de diseño geoespacial y los ADR consultados. La feature permanece `not_started`; no se ha implementado código ni se ha declarado validada la viabilidad de consumo de CartoCiudad desde el frontend estático.
 - Riesgo conocido: quedan por verificar endpoints, cobertura, CORS, límites y condiciones de uso de CartoCiudad, además de definir CRS, transformación de coordenadas y contrato de resultados en la futura especificación SDD.
 - Siguiente paso: revisar e integrar este PR; cuando corresponda, elaborar la especificación SDD de `buscador-geolocalizador-transversal` antes de iniciar su implementación.
+
+
+### Sesión 025
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: precisar el ámbito territorial del buscador y geolocalizador transversal.
+- Completado: actualizado GEO-SEARCH-001 para establecer que todas las búsquedas textuales mediante CartoCiudad se restringen al término municipal de Córdoba (España); se aclara que no basta con priorizar resultados municipales y se incorpora la comprobación del filtrado al backlog de la feature.
+- Verificación: revisada la documentación existente en la rama del PR #24 y actualizados el requisito y feature_list.json. La feature continúa not_started; no se ha implementado el filtro ni se ha verificado todavía qué operación de CartoCiudad permite aplicarlo.
+- Riesgo conocido: queda por resolver en la especificación SDD cómo aplicar y validar el ámbito municipal con los servicios disponibles. También deberá decidirse expresamente si la restricción territorial se aplica a la entrada directa de coordenadas o si esta modalidad permite localizar puntos fuera del municipio.
+- Siguiente paso: revisar el cambio en el PR #24; durante la especificación, definir el tratamiento de candidatos ambiguos y de coordenadas fuera del término municipal.

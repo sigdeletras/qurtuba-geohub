@@ -6,8 +6,8 @@
 - Issue: [#40 — Herramientas de medición 2D en el visor](https://github.com/sigdeletras/qurtuba-geohub/issues/40)
 - area: gemelo-digital
 - depends_on: [`visor-navegacion-3d`]
-- status: not_started
-- estado de especificación: borrador manual para revisión del mantenedor
+- status: in_progress
+- estado de especificación: aprobado por integración de PR #42
 - skill: `feature-spec` no disponible en esta sesión; no se atribuye este documento a esa skill.
 
 ## Objetivo
@@ -121,3 +121,30 @@ A concretar al implementar tras revisar el árbol actual:
 ## Resultado esperado
 
 Herramientas 2D operativas, accesibles y reproducibles para consulta de coordenadas, distancia, longitud, perímetro y superficie planimétrica, con unidades y método geoespacial explícitos.
+
+## Implementación en curso (PR #43)
+
+El primer corte implementa:
+
+- Consulta de coordenadas WGS84 y copia al portapapeles.
+- Distancia entre dos puntos (finaliza al segundo clic).
+- Longitud de polilínea con varios vértices.
+- Perímetro y superficie de polígono simple.
+- Finalizar, cancelar, deshacer último vértice, limpiar y atajos Enter/Escape/Backspace.
+- Barra contextual visible solo en 2D; al activar 3D se cancela la digitalización y se oculta el panel.
+
+### Método de cálculo aplicado
+
+- Proyección local Transversa de Mercator, zona 30N, sobre el elipsoide GRS80 (referencia de trabajo ETRS89 / UTM 30N, EPSG:25830).
+- La entrada de MapLibre son coordenadas longitud/latitud WGS84. Se asume equivalencia WGS84–ETRS89 adecuada para medición urbana de visor; no es una transformación geodésica de precisión topográfica.
+- La transformación utiliza la serie de Transversa de Mercator hasta el término de sexto orden. Se limita la operación al ámbito UTM zona 30N (longitud −6° a 0°, latitud 0° a 84°).
+- Distancias y perímetros se calculan como suma de segmentos euclídeos en el plano UTM; áreas mediante fórmula de Gauss (shoelace) sobre coordenadas proyectadas.
+- Los tests incluyen un punto de control en Córdoba contrastado con EPSG:25830, una distancia de control y un polígono de control.
+
+### Limitaciones explícitas
+
+- Solo se admiten polígonos simples de un anillo exterior; no se admiten huecos.
+- Se rechazan geometrías con menos de tres vértices distintos, segmentos consecutivos nulos o autointersecciones.
+- Los resultados son planimétricos, dependen de la precisión de la fuente y no sustituyen un levantamiento topográfico, catastral o una medición legal.
+- No se calculan elevaciones ni superficies sobre malla 3D.
+- La feature sigue en `in_progress` hasta superar CI y validación visual/funcional independiente en móvil y escritorio.

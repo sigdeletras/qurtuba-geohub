@@ -155,7 +155,38 @@ Puede encajar en el Laboratorio de ideas o en piezas editoriales. No debe conver
 
 La arquitectura estática de la v1 no ofrece consultas dinámicas de servidor ni cruces complejos (ADR 0001). Los dashboards iniciales deben trabajar con agregados o distribuciones generadas previamente. No introducir una API, base de datos o motor analítico en tiempo de ejecución sin revisar la arquitectura mediante ADR.
 
-### 4.9 Asistencia conversacional y agentes
+### 4.9 Dashboard territorial 3D con indicadores y dimensión temporal
+
+**Uso:** monitorizar o interpretar un ámbito urbano cuando la forma, la distribución espacial o la evolución temporal de los datos aporten contexto relevante. Es una composición especializada del dashboard con mapa enlazado (4.8) y la vista 3D (4.11), no una plantilla general para todas las áreas.
+
+**Composición de referencia:**
+
+- Mapa 3D como superficie principal, con controles de cámara y navegación discretos.
+- Panel contextual de indicadores agregados, gráficos y filtros temáticos.
+- Navegación por dominios o modos de consulta (por ejemplo, movilidad, edificación o medio ambiente), limitada a las capacidades disponibles en el área.
+- Controles temporales para seleccionar fecha o periodo y, cuando tenga sentido, reproducir una secuencia.
+- Fichas o resaltados contextuales al seleccionar una entidad representada.
+
+**Comportamiento e interacción:**
+
+- Indicadores, gráficos, filtros y mapa comparten un estado de selección coherente; seleccionar una categoría puede actualizar el mapa y los demás indicadores.
+- La selección temporal debe gobernar conjuntamente las vistas que representan el mismo fenómeno: mapa, gráficos, indicadores y objetos 3D.
+- Diferenciar el tiempo del dato (fecha de observación o periodo analizado) del tiempo de escena (por ejemplo, iluminación según hora solar). Son variables distintas y no deben compartir un control si no existe una relación funcional explícita.
+- Mostrar siempre periodo, fecha de actualización, cobertura espacial, unidades y procedencia de los indicadores.
+- Distinguir valores cero, datos ausentes y datos no disponibles; no representar la ausencia como cero.
+- En móvil, convertir el panel de indicadores en una superficie contextual adaptativa o bottom sheet; priorizar el mapa y un panel cada vez, sin superponer controles esenciales.
+
+**Restricciones para Qurtuba Geohub:**
+
+- La arquitectura estática de la v1 requiere que los indicadores y agregados se preparen en el pipeline y se publiquen como ficheros estáticos. El patrón no habilita consultas dinámicas, una API, una base de datos ni un motor analítico en navegador.
+- La geometría, los indicadores y las capas solo se muestran en las áreas donde la capacidad correspondiente esté asignada y su cobertura validada. No se presupone que todas las áreas dispongan de la misma temática.
+- El modo 3D utiliza el stack aceptado MapLibre GL JS + deck.gl (ADR 0002). La referencia visual no justifica incorporar CesiumJS ni sustituir el motor aprobado.
+- La línea temporal solo puede ofrecer periodos para los que existan observaciones o agregados publicados. Las instantáneas periódicas no deben presentarse como histórico continuo ni como tiempo real.
+- En móvil y para accesibilidad, ofrecer una alternativa textual o tabular a los indicadores y a los elementos esenciales del mapa.
+
+Este patrón queda como **propuesta de diseño**. No está implementado ni aprobado como composición predeterminada. Su adopción debe justificarse en una feature SDD concreta, según la capacidad y los datos disponibles en el área demostrativa.
+
+### 4.10 Asistencia conversacional y agentes
 
 **Uso potencial:** preguntas en lenguaje natural que se traducen en navegación, filtros, consulta de datos o análisis.
 
@@ -170,7 +201,7 @@ No es una funcionalidad aprobada ni implementada en la v1. Cualquier propuesta d
 
 Si se investiga, priorizar herramientas acotadas, de solo lectura y con resultados reproducibles. Los flujos de trabajo aprobados y auditables son preferibles a consultas libres generadas por el modelo. Un posible uso de MCP requiere una especificación de seguridad, trazabilidad y límites; no se debe añadir un servidor ni una API a la v1 por anticipado.
 
-### 4.10 Vista 2.5D, 3D y globo
+### 4.11 Vista 2.5D, 3D y globo
 
 **Uso:** contexto vertical, edificios, volumetría, visibilidad o gemelo digital.
 
@@ -193,7 +224,7 @@ No hay una plantilla universal. Como punto de partida:
 | Consultar un lugar o entidad | Mapa + búsqueda + inspector | Atributos completos |
 | Descubrir un área demostrativa | Página del área + mapa + capacidades disponibles | Fuentes y metadatos |
 | Consultar catálogo municipal | Listado + filtros + ficha de dataset | Vista espacial cuando aporte valor |
-| Monitorizar indicadores | Dashboard + mapa enlazado | Tabla de observaciones |
+| Monitorizar indicadores | Dashboard + mapa enlazado | Tabla de observaciones |\n| Monitorizar un ámbito urbano en 3D y en el tiempo | Dashboard territorial 3D + indicadores + controles temporales | Fichas contextuales y alternativa tabular |
 | Explorar libremente | Mapa + capas + tabla | Herramientas expertas |
 | Comunicar un análisis | Scrollytelling + mapa | Datos descargables |
 | Consultar IoT temporal | Indicador/gráfico + mapa + referencia temporal | Histórico y reproducción |
@@ -258,7 +289,7 @@ Cuando se presenten datos, debe quedar claro qué representan, de dónde procede
 | Datos espaciales | Procesamiento en pipeline Python; dependencias geoespaciales según cada feature |
 | Persistencia de v1 | Sin base de datos ni servidor propio (ADR 0001) |
 | IoT | Instantáneas periódicas y consulta directa solo cuando el feed lo permita (ADR 0004) |
-| Comparación, scrollytelling, timeline | Patrones a evaluar por feature; sin librería aprobada |
+| Dashboard territorial 3D | Composición propuesta; agregados estáticos, MapLibre + deck.gl y controles temporales solo si hay datos publicados |\n| Comparación, scrollytelling, timeline | Patrones a evaluar por feature; sin librería aprobada |
 | Asistencia con IA / MCP | Investigación futura; no implementada ni aprobada como capacidad del producto |
 
 Las propuestas de librerías no modifican por sí solas los ADR. Cualquier cambio de motor, arquitectura de publicación o incorporación de servicios dinámicos debe seguir el proceso de decisión del repositorio.

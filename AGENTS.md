@@ -10,7 +10,17 @@ Este repositorio desarrolla `qurtuba-geohub`: una plataforma pública y estátic
 - `docs/risks-and-open-questions.md`: riesgos y decisiones pendientes.
 - `docs/technical-discovery.md`: restricciones técnicas.
 - `docs/ai-development.md`: estrategia de desarrollo asistido por IA y reglas de supervisión.
+- `docs/design/geospatial-viewer-design.md`: patrones y requisitos para diseñar interfaces geoespaciales; consultar al trabajar en cualquier feature de visor, mapa, dashboard o visualización territorial.
+- `DESIGN.md`: estado y restricciones de la dirección visual del producto.
 - `docs/adr/`: decisiones aceptadas que no deben contradecirse.
+
+## Diseño de interfaces geoespaciales
+
+- Antes de diseñar una interfaz, identifica la tarea del usuario y el perfil de uso; no apliques todos los patrones de la guía.
+- Respeta la configuración de capacidades por área demostrativa: no presupongas que todas las áreas ofrecen las mismas capas o funcionalidades.
+- Mantén la arquitectura estática y los motores aprobados por ADR; la guía de diseño no autoriza nuevas dependencias, servicios ni cambios arquitectónicos.
+- Distingue capacidades implementadas, propuestas y pendientes. No presentes patrones descritos en la guía como funcionalidades disponibles.
+- Incluye responsive, accesibilidad y una alternativa textual o tabular al mapa en los criterios de aceptación de las features de interfaz.
 
 ## Flujo de arranque
 

@@ -1,7 +1,7 @@
 # Planificación y gestión de cambios
 
-> **Estado: propuesta pendiente de aprobación del mantenedor.**  
-> Este documento propone una clasificación proporcional del trabajo. No modifica por sí solo `AGENTS.md`, los ADR, las especificaciones aprobadas ni el flujo SDD vigente. Hasta que se aprueben los cambios normativos correspondientes, prevalecen esas instrucciones.
+> **Estado: guía aprobada.**  
+> La clasificación L0/L1/L2 es la referencia normativa para planificar cambios. Su aplicación operativa se concreta en `AGENTS.md` y en [el flujo de GitHub Issues y SDD](github-issue-workflow.md). No modifica los ADR ni autoriza por sí sola cambios fuera del alcance aprobado.
 
 ## 1. Objetivo
 
@@ -50,7 +50,7 @@ Para correcciones o ajustes de alcance pequeño, con solución conocida y riesgo
 6. Preparar PR con resumen, evidencia y posibles efectos secundarios.
 7. Revisión y merge exclusivamente humanos.
 
-No se propone ejecutar `build-brief`, una especificación extensa ni una validación independiente con `feature-validator` por defecto. La exención de la especificación versionada individual y cualquier excepción al flujo actual solo serán aplicables cuando se apruebe su adaptación en `AGENTS.md` y en el procedimiento SDD.
+No se propone ejecutar `build-brief`, una especificación extensa ni una validación independiente con `feature-validator` por defecto. La exención de especificación versionada individual para L0 se aplica conforme a `AGENTS.md` y al procedimiento SDD.
 
 ### L1 — Feature convencional
 
@@ -151,7 +151,7 @@ Al escalar, detener la parte afectada, documentar el motivo en el Issue y solici
 - Registrar pruebas, limitaciones y evidencias reproducibles.
 - Revisión y aprobación humana antes de integrar.
 - Mantener `feature_list.json` como fuente de verdad del estado de las features y evitar duplicar su estado en otros documentos.
-- Actualizar `PROGRESS.md` según las reglas vigentes hasta que se apruebe una política distinta.
+- Actualizar `PROGRESS.md` después de integrar la PR, conforme a las reglas vigentes; no registrar como implantada una política o cambio que siga pendiente de integración.
 
 ## 6. Ficha de planificación de un cambio
 
@@ -234,15 +234,13 @@ Aplicar estas prácticas en todos los niveles:
 
 La reducción de tokens nunca debe obtenerse eliminando comprobaciones necesarias para demostrar corrección, seguridad o calidad geoespacial.
 
-## 9. Implantación propuesta
+## 9. Implantación y mantenimiento
 
-Esta guía no se considera normativa hasta que el mantenedor apruebe su adopción. Se propone implantarla en dos pasos:
+La guía ha sido aprobada mediante la integración de la PR #45. Su aplicación operativa se desarrolla en `AGENTS.md` y `docs/development/github-issue-workflow.md`. Si alguno de esos documentos entra en contradicción con los criterios de clasificación aquí definidos, prevalece esta guía hasta corregir la inconsistencia.
 
-1. **Aprobación del modelo:** revisar los criterios L0/L1/L2 y decidir expresamente qué requisitos del flujo SDD se simplifican para L0 y L1.
-2. **Alineación documental:** actualizar `AGENTS.md` y `docs/development/github-issue-workflow.md` para que las excepciones aprobadas sean coherentes y no existan instrucciones contradictorias.
-
-La automatización de etiquetas, clasificación o lanzamiento de agentes queda fuera de esta propuesta. Primero se validará el procedimiento manual con cambios reales; después se decidirá si conviene automatizar tareas mecánicas.
+La automatización de etiquetas, clasificación o lanzamiento de agentes queda fuera del alcance actual. El procedimiento es manual y cualquier automatización futura requerirá una evaluación y aprobación independientes.
 
 ## 10. Historial de revisión
 
 - 2026-12-07: primera propuesta de clasificación L0/L1/L2 para reducir coste operativo y consumo de contexto sin rebajar los controles de calidad.
+- 2026-12-07: guía aprobada e integrada mediante PR #45; se inicia la alineación de las instrucciones operativas.

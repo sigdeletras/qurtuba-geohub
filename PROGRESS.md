@@ -400,3 +400,17 @@
 - Verificación: revisión de ADR 0002 y 0003, de la implementación actual de src/viewer-3d.ts, de la integración desde src/viewer.ts y de las dependencias declaradas. No se ha ejecutado código ni se afirma que el servicio PNOA real haya sido validado.
 - Riesgo conocido: CRS, unidades, datum vertical, precisión y rendimiento del picking siguen sin comprobarse sobre el servicio efectivo. La skill feature-spec no está disponible en esta sesión; se ha preparado un borrador manual y se declara expresamente para revisión, sin presentarlo como salida de esa skill.
 - Siguiente paso: revisión y aprobación del mantenedor de la especificación; después implementar el diagnóstico en la rama spike/pnoa-3d-picking y ejecutar los gates estándar.
+
+
+### Sesión 031
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: implementar el diagnóstico de picking 3D de las teselas PNOA según la especificación del Issue #37.
+- Completado: en src/viewer-3d.ts se ha activado pickable: '3d' en Tile3DLayer y añadido un callback onClick que registra picked, coordinate, un resumen del objeto seleccionado y los identificadores de viewport/capa. El estado accesible informa de que el diagnóstico se ha registrado. Añadida src/viewer-3d.test.ts para comprobar la configuración de picking y el callback.
+- Restricciones: no se han añadido controles ni interfaz visual; no se han implementado mediciones. La lógica 2D y la carga 3D bajo demanda permanecen sin cambios. No se interpreta el objeto seleccionado como edificio.
+- Verificación: revisión estática del diff y de los tipos esperados de PickingInfo. Pendientes npm run check, npm run build, ./init.sh y prueba real en navegador contra el tileset PNOA.
+- Riesgo conocido: aún no se ha comprobado si el servicio entrega picking sobre geometría en las zonas cubiertas, ni el CRS, unidades, datum vertical, precisión o impacto de rendimiento. No se afirma que la consulta de cotas sea válida.
+- Siguiente paso: abrir PR en borrador, comprobar CI y ejecutar la prueba real en navegador; documentar resultados y limitaciones antes de cerrar el spike.

@@ -1,3 +1,4 @@
+// Temporary browser integration probe for the 2D measurement UI.
 import { chromium } from "playwright";
 
 const browser = await chromium.launch({ headless: true });

@@ -256,3 +256,16 @@
 - Verificación: el log del job identificó cuatro líneas demasiado largas en `registry.py` y una en `test_registry.py`; el hook `python-format` rechazó ambos archivos. La nueva ejecución de CI queda pendiente tras actualizar el PR.
 - Riesgo conocido: ninguno funcional asociado a esta corrección de estilo.
 - Siguiente paso: comprobar que todos los gates de CI del PR #20 finalizan correctamente antes de su revisión funcional.
+
+
+### Sesión 020
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: cerrar formalmente la feature `validar-registro-fuentes` tras integrar el PR #20.
+- Completado: verificado que el PR #20 está integrado en `master` mediante el merge commit `f232339d14daaa47f20b0837051c80f09f3dacbe`. Actualizados el estado de la feature y su especificación para reflejar su aceptación.
+- Verificación: los checks `quality`, `build` y `deploy` finalizaron correctamente sobre el commit integrado (ejecución 47752898378; despliegue 47752898553).
+- Riesgo conocido: la validación comprueba la estructura y coherencia de las declaraciones; no verifica remotamente la evidencia ni sustituye la revisión jurídica de cada licencia. El registro municipal sigue sin datasets seleccionados.
+- Siguiente paso: abordar `definir-zona-piloto`, respetando la preferencia del proyecto por avanzar mediante áreas o barrios diferenciados sin asumir que toda la plataforma debe limitarse a una única zona.

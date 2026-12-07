@@ -1,6 +1,6 @@
 # Especificación: validación de entradas del registro de fuentes
 
-Estado: implementación en revisión mediante PR.  
+Estado: implementada y aceptada tras integración del PR #20.  
 Feature: `validar-registro-fuentes`.  
 Relacionado con: ADR 0005, `docs/specs/registro-fuentes.md` y `docs/specs/catalogo-integracion-hibrida-municipal.md`.
 
@@ -83,5 +83,5 @@ La selección de datasets y recursos continúa siendo una allowlist curada en Gi
 - [x] Detectar identificadores duplicados y recursos incompletos.
 - [x] Mantener válido el registro actual sin datasets seleccionados.
 - [x] Cubrir escenarios válidos e inválidos mediante pruebas automatizadas.
-- [ ] Ejecutar los gates completos del repositorio y revisar el resultado de CI.
+- [x] Ejecutar los gates completos del repositorio y revisar el resultado de CI (checks `quality`, `build` y `deploy` satisfactorios tras la integración del PR #20).
 

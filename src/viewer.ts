@@ -29,9 +29,9 @@ export function renderViewerLayout(root: HTMLElement): HTMLDivElement {
             <button type="button" class="measurement-toggle" id="measurement-toggle" aria-expanded="false" aria-controls="measurement-panel">Medir</button>
             <div class="measurement-panel" id="measurement-panel" role="group" aria-label="Herramientas de medición" hidden>
               <div class="measurement-modes" aria-label="Tipo de medición">
-                <button type="button" data-measure-mode="coordinate">Coordenadas</button>
-                <button type="button" data-measure-mode="line">Distancia</button>
-                <button type="button" data-measure-mode="polygon">Área</button>
+                <button type="button" data-measure-mode="coordinate" aria-pressed="false">Coordenadas</button>
+                <button type="button" data-measure-mode="line" aria-pressed="false">Distancia</button>
+                <button type="button" data-measure-mode="polygon" aria-pressed="false">Área</button>
               </div>
               <div class="measurement-actions">
                 <button type="button" data-measure-action="finish" disabled>Terminar</button>

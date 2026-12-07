@@ -8,7 +8,7 @@
 - area: gemelo-digital
 - depends_on: [`visor-navegacion-3d`, `pnoa-3d-picking-spike`, `visor-mediciones-2d`]
 - status: not_started
-- estado de especificación: borrador manual para revisión del mantenedor
+- estado de especificación: aprobado por integración de PR #42
 - skill: `feature-spec` no disponible en esta sesión; no se atribuye este documento a esa skill.
 
 ## Objetivo

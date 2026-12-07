@@ -42,6 +42,19 @@ Antes de implementar cualquier herramienta deben quedar documentados:
 
 Si no se puede determinar la referencia vertical, se podrá estudiar una consulta de posición de superficie en el espacio de coordenadas nativo, pero no se publicarán desniveles ni distancias 3D en metros como magnitudes fiables.
 
+### Fuentes oficiales de contraste altimétrico
+
+La validación no debe limitarse a comparar el picking con el MDT, porque una intersección puede caer sobre una cubierta, vegetación u otro elemento elevado:
+
+- **MDT05 del IGN/SCNE:** WCS `https://servicios.idee.es/wcs-inspire/mdt`, cobertura `Elevacion25830_5` (ETRS89 / UTM 30N) o `Elevacion4258_5` (ETRS89 geográfico). Paso de malla de 5 m. La documentación oficial del producto describe alturas ortométricas. Útil para contrastar puntos de terreno, no cubiertas.
+- **MDS05 del IGN/SCNE:** WCS `https://wcs-mds.idee.es/mds`, cobertura `mds05` (5 m); el servicio declara también coberturas normalizadas de 2,5 m (`mdsn_v025`, `mdsn_e025`). Representa superficie con objetos, por lo que es una referencia más apropiada para intersecciones sobre edificios/vegetación. Su datum vertical y semántica exacta deben confirmarse en DescribeCoverage/metadatos antes de comparar cotas.
+- La cobertura de tercera campaña MDS50cm/MDT50cm puede ofrecer mayor resolución donde esté publicada; la disponibilidad territorial y el estado de clasificación deben verificarse para Córdoba.
+
+Metadatos y acceso oficial:
+- [WCS MDT España — metadatos IDEE](https://www.idee.es/csw-codsi-idee/srv/api/records/spaignwcs_mdt)
+- [Productos PNOA-LiDAR](https://pnoa.ign.es/web/portal/pnoa-lidar/productos-a-descarga)
+- [Centro de descargas CNIG — modelos digitales de elevaciones](https://centrodedescargas.cnig.es/CentroDescargas/modelos-digitales-elevaciones)
+
 ## Modelo de cálculo propuesto
 
 - Separar explícitamente distancia horizontal, diferencia vertical y distancia espacial.

@@ -101,7 +101,7 @@ Una feature solo está terminada cuando:
 - el repositorio sigue arrancando con `./init.sh`;
 - se actualiza la documentación afectada.
 
-Antes de terminar una sesión, actualiza `PROGRESS.md` y `feature_list.json`, registra riesgos o bloqueos y deja una siguiente feature claramente identificable.
+Antes de terminar una sesión de implementación, actualiza `PROGRESS.md` y `feature_list.json`, registra riesgos o bloqueos y deja una siguiente feature claramente identificable. En cambios de procedimiento o documentación normativa, refleja su implantación en `PROGRESS.md` únicamente después de integrar la PR correspondiente.
 
 ## Gestión del trabajo mediante GitHub Issues
 

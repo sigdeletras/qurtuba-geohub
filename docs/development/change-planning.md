@@ -1,7 +1,7 @@
 # Planificación y gestión de cambios
 
-> **Estado: propuesta pendiente de aprobación del mantenedor.**  
-> Este documento propone una clasificación proporcional del trabajo. No modifica por sí solo `AGENTS.md`, los ADR, las especificaciones aprobadas ni el flujo SDD vigente. Hasta que se aprueben los cambios normativos correspondientes, prevalecen esas instrucciones.
+> **Estado: guía aprobada.**  
+> La clasificación L0/L1/L2 es la referencia normativa para planificar cambios. Su aplicación operativa se concreta en `AGENTS.md` y en [el flujo de GitHub Issues y SDD](github-issue-workflow.md). No modifica los ADR ni autoriza por sí sola cambios fuera del alcance aprobado.
 
 ## 1. Objetivo
 

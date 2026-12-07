@@ -696,9 +696,11 @@
       "CI push #251 y pull_request #252 finalizaron correctamente (quality gate y build).",
       "Pendiente: prueba interactiva sobre el tileset PNOA real, contraste independiente de coordenadas y cotas y observación del impacto de rendimiento; la implementación diagnóstica no demuestra precisión métrica.",
       "Prueba Chromium real en GitHub Actions run #47866009743: tileset HTTP 200, asset 3D Tiles 1.1 y cinco callbacks individuales con picked=true sobre la capa pnoa-3d-tiles.",
-      "Las coordenadas de info.coordinate se presentan como [lon, lat, Z] (ejemplos documentados en docs/specs/pnoa-3d-picking-spike.md); el significado vertical sigue sin validación independiente."
+      "Las coordenadas de info.coordinate se presentan como [lon, lat, Z] (ejemplos documentados en docs/specs/pnoa-3d-picking-spike.md); el significado vertical sigue sin validación independiente.",
+      "DescribeCoverage WCS 2.0.1: MDT Elevacion25830_5 y MDS mds05 declaran EPSG:25830, ejes x/y en metros y mallas de 5 m / 5,004 m; ambas extensiones incluyen Córdoba.",
+      "Se detectó una inconsistencia en rangeType: swe:uom W.m-2.Sr-1 (radiancia), no coherente con elevación. GetCoverage WCS 2.0 devolvió GeoTIFF HTTP 200, pero no se decodificó; no se usan valores como contraste."
     ],
-    "notes": "Picking reproducible verificado sobre el tileset PNOA real en Córdoba. La feature sigue in_progress: CRS/unidades/datum vertical de Z, contraste con referencia independiente, prueba sin intersección y rendimiento siguen pendientes. No habilitar mediciones métricas 3D."
+    "notes": "Picking real reproducible en Chromium; cinco selecciones sobre PNOA. Se han identificado WCS MDT/MDS oficiales para contraste, pero la metadata rangeType declara unidad de radiancia y la muestra GetCoverage aún no está decodificada. CRS/unidades/datum vertical de Z, contraste independiente, ausencia de intersección y rendimiento siguen pendientes."
   },
   {
     "id": "mediciones-2d",

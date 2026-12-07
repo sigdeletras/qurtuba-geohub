@@ -8,7 +8,7 @@
 - area: gemelo-digital
 - depends_on: [`visor-navegacion-3d`, `pnoa-3d-picking-spike`, `visor-mediciones-2d`]
 - status: not_started
-- estado de especificación: borrador manual para revisión del mantenedor
+- estado de especificación: aprobado por integración de PR #42
 - skill: `feature-spec` no disponible en esta sesión; no se atribuye este documento a esa skill.
 
 ## Objetivo
@@ -123,3 +123,28 @@ A concretar al implementar:
 ## Resultado esperado
 
 Un conjunto de herramientas 3D contextual que habilita únicamente las operaciones demostradas por la evidencia del PNOA. Si el servicio no proporciona geometría y referencia suficientes, la interfaz informa de la limitación y mantiene deshabilitadas las mediciones no fiables, sin bloquear las herramientas 2D.
+
+## Evidencia empírica posterior al borrador (2026-12-07)
+
+### Picking PNOA real
+
+Prueba temporal con Chromium headless sobre el visor construido y servido localmente:
+
+- GitHub Actions run [#47866009743](https://github.com/sigdeletras/qurtuba-geohub/actions/runs/47866009743).
+- Tileset `https://servicios3d.idee.es/pnoa-ma/json/tileset.json`: HTTP 200, `application/json`, `asset.version=1.1`.
+- Cinco callbacks individuales de picking registraron `picked: true` sobre `pnoa-3d-tiles`.
+- `info.coordinate` devolvió longitud/latitud/Z; ejemplos: `[-4.7787594493, 37.8866441240, 127.374683]` y `[-4.7801371401, 37.8865231620, 134.412355]`.
+- El objeto seleccionado aparece como tipo interno `MN`; no se interpreta como edificio ni como entidad semántica.
+- La prueba demuestra picking sobre la malla real, no precisión altimétrica ni semántica del objeto.
+
+### Referencias oficiales MDT/MDS
+
+- WCS MDT `Elevacion25830_5`: DescribeCoverage 2.0.1 declara EPSG:25830, ejes x/y en metros, malla 5 m y extensión que cubre Córdoba.
+- WCS MDS `mds05`: EPSG:25830, ejes x/y en metros, malla aproximada 5,004 m y extensión que cubre Córdoba.
+- Ambas respuestas declaran en `rangeType/swe:Quantity` la unidad `W.m-2.Sr-1` (radiancia), inconsistente con una banda de elevación. Debe aclararse antes de utilizar esos valores como referencia vertical.
+- GetCoverage WCS 2.0.1 devolvió GeoTIFF HTTP 200 para MDT/MDS, pero la muestra no se ha decodificado ni contrastado. Un intento WCS 1.0 devolvió una rejilla cuyo origen y tamaño de celda no correspondían al BBOX solicitado; esos valores se descartan.
+- La documentación de producto del IGN describe alturas ortométricas de los MDT, pero no se asigna por ello un datum vertical a `info.coordinate[2]`.
+
+### Estado actualizado
+
+El picking real está demostrado. La referencia vertical y la precisión de Z siguen sin verificar; no se han medido sistemáticamente rendimiento ni ausencia de intersección. Por tanto, distancia 3D, desnivel, perfil, superficie y pendiente permanecen `unavailable` hasta completar el contraste independiente. La feature continúa `not_started`; el spike de picking sigue `in_progress`.

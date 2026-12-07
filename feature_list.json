@@ -691,9 +691,11 @@
       "src/viewer-3d.test.ts comprueba la configuración de picking y la existencia del callback diagnóstico.",
       "CI push #247 (run 47851240757) pasó quality gate y build sobre el commit 53281c46.",
       "CI pull_request #248 (run 47851260611) pasó quality gate y build sobre el commit 53281c46.",
-      "El gate Python (lint, formato, tipos y tests) pasó en ambas ejecuciones CI."
+      "El gate Python (lint, formato, tipos y tests) pasó en ambas ejecuciones CI.",
+      "Chromium real browser test run #47866009743: tileset PNOA HTTP 200, asset 3D Tiles 1.1 and five callbacks individuales picked=true sobre pnoa-3d-tiles en Córdoba.",
+      "DescribeCoverage WCS 2.0.1: MDT Elevacion25830_5 y MDS mds05 declaran EPSG:25830, ejes x/y en metros y mallas de 5 m / ~5,004 m; rangeType declara unidad W.m-2.Sr-1, inconsistente con elevación."
     ],
-    "notes": "Issue #37. Spike diagnóstico, no funcionalidad de usuario. No convierte las teselas en objetos semánticos ni habilita mediciones métricas sin validar CRS, unidades, precisión y referencia altimétrica. La especificación está pendiente de revisión/aprobación del mantenedor."
+    "notes": "Issue #37. Picking real reproducible verificado, pero no es una funcionalidad de medición. La componente Z no tiene aún unidad/datum vertical ni precisión contrastada; GetCoverage no ha proporcionado todavía una muestra decodificada y georreferenciada válida. Rendimiento y ausencia de intersección pendientes. No habilita mediciones 3D."
   },
   {
     "id": "visor-mediciones-2d",
@@ -703,7 +705,7 @@
     "depends_on": [
       "visor-navegacion-3d"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Consultar coordenadas WGS84 al hacer clic/tap y ofrecer lectura y copia accesibles.",
       "Medir distancia entre dos puntos y longitud de polilíneas.",
@@ -715,8 +717,14 @@
       "Añadir tests unitarios para cálculos y geometrías degeneradas; ejecutar npm run check, npm run build y ./init.sh.",
       "Realizar prueba manual en móvil, tablet y escritorio."
     ],
-    "evidence": [],
-    "notes": "Issue #40. Especificación manual docs/specs/visor-mediciones-2d.md, pendiente de revisión/aprobación. Define el contrato compartido de herramienta/resultado para la extensión 3D. No incorpora elevación ni medición sobre malla."
+    "evidence": [
+      "PR #43 incorpora módulo de medición 2D, control contextual, pruebas geométricas y actualización de especificación.",
+      "Cálculos en proyección local UTM zona 30N sobre GRS80; distancia, longitud, perímetro y área; validación de polígonos simples.",
+      "CI push #47869280915 y pull_request #47869429980 completados con quality gate y build estático correctos sobre el head 15631b0.",
+      "Chromium browser validation run #47869948621: distance, polyline, undo, polygon area, coordinate copy, 2D/3D contextual visibility and expanded mobile panel passed at 375×812 with no horizontal overflow.",
+      "CI push #47870296278 y pull_request #47870311973 completados con quality gate y build estático correctos sobre el head f45358f."
+    ],
+    "notes": "Implementación en PR #44. CI push/pull_request y prueba Chromium funcional/responsive verdes. Pendiente revisión visual/manual del mantenedor antes de marcar passing."
   },
   {
     "id": "visor-mediciones-3d-pnoa",
@@ -742,7 +750,10 @@
       "Añadir tests focalizados y ejecutar npm run check, npm run build y ./init.sh.",
       "Documentar prueba manual real, responsive y accesibilidad; los mocks no sustituyen validación del servicio."
     ],
-    "evidence": [],
-    "notes": "Issue #41, dependiente de la validación técnica del Issue #37 y del contrato compartido de la feature 2D. Especificación manual docs/specs/visor-mediciones-3d-pnoa.md, pendiente de revisión/aprobación. PNOA sigue siendo contexto visual según ADR 0003, no una fuente de entidades semánticas."
+    "evidence": [
+      "Prueba real de picking PNOA en Chromium (run #47866009743) devuelve cinco intersecciones con coordenadas [lon,lat,Z].",
+      "Referencias WCS MDT/MDS oficiales identificadas; metadatos de rango con unidad incoherente W.m-2.Sr-1 y GetCoverage aún sin muestra válida decodificada."
+    ],
+    "notes": "Issue #41. No iniciar mediciones métricas 3D hasta verificar CRS/unidades/datum vertical, obtener contraste independiente válido y caracterizar rendimiento. PNOA sigue siendo contexto visual, no entidades semánticas según ADR 0003."
   }
 ]

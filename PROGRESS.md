@@ -445,15 +445,74 @@
 - Estado: ambas features quedan `not_started`; no se ha implementado código ni se ha autorizado su implementación. PR documental pendiente de revisión.
 - Siguiente paso: revisar los dos contratos SDD, confirmar especialmente el método geodésico y el soporte de huecos en polígonos 2D, y aprobar cada Issue/feature para implementación. La feature 3D no puede habilitar mediciones hasta completar la evidencia empírica del Issue #37.
 
+
+
 ### Sesión 033
 
 - Fecha: 2026-12-07
 - Proveedor de IA: ChatGPT.
 - Modelo: GPT-6.
 - Tipo de esfuerzo: no disponible.
-- Objetivo: implantar la clasificación proporcional de cambios L0/L1/L2 en las instrucciones y el procedimiento de desarrollo.
-- Completado: integrada la PR #46 en `master` mediante el merge commit `c90f271c0016dce37f27cf57eba76c90e3ba7f6e`. Actualizados `AGENTS.md`, `docs/development/github-issue-workflow.md`, `docs/development/change-planning.md` y `docs/ai-development.md`. La guía `change-planning.md`, aprobada previamente mediante PR #45, queda establecida como referencia principal de criterios L0/L1/L2; las instrucciones operativas aplican el procedimiento proporcional y remiten a esa guía.
-- Criterios implantados: L0 no exige automáticamente build-brief, especificación extensa ni feature-validator independiente; L1 requiere especificación breve y versionada con validación proporcional; L2 conserva SDD completo y validación independiente. Los riesgos geoespaciales que comprometan CRS, datum, precisión, topología, mediciones, LiDAR o 3D se clasifican como L2. Tests, CI, revisión humana, trabajo en rama y protección de master siguen siendo obligatorios.
-- Verificación: GitHub confirma la PR #46 integrada y que la rama `master` apunta al merge commit indicado. La PR modificó únicamente los cuatro documentos previstos; no se modificaron ADR, `feature_list.json`, CI ni automatizaciones. `PROGRESS.md` se actualiza después de la integración, conforme al procedimiento.
-- Riesgo conocido: no se han añadido automatizaciones para clasificar Issues ni para lanzar skills; el triage y la aplicación de niveles siguen siendo manuales. La CI de la PR no mostró ejecuciones registradas en la comprobación realizada.
-- Siguiente paso: aplicar el procedimiento a los próximos cambios reales y revisar si el flujo es suficientemente claro. La automatización queda fuera de alcance y requerirá una propuesta independiente.
+- Objetivo: implementar las herramientas de medición planimétrica 2D aprobadas en el SDD de la feature `visor-mediciones-2d` (Issue #40).
+- Completado: módulo `src/viewer-measurements-2d.ts`; consulta de coordenadas WGS84 y copia; distancia entre dos puntos; longitud de polilínea; perímetro y superficie de polígono simple; finalizar, cancelar, deshacer último vértice, limpiar y atajos Enter/Escape/Backspace. El panel es contextual y solo aparece en vista 2D.
+- Método: proyección Transversa de Mercator zona 30N sobre GRS80 (referencia de trabajo EPSG:25830); distancias/perímetros euclídeos en plano UTM y áreas mediante fórmula de Gauss. La entrada WGS84 se asume equivalente a ETRS89 a escala de visor; no es una transformación topográfica. Se limita la medición a UTM zona 30N.
+- Validación: tests de control UTM Córdoba, distancia, longitud, perímetro, área y polígonos degenerados/autointersectados. CI push #47869280915 y pull_request #47869429980 pasaron quality gate y build estático sobre el head 15631b0. Prueba automatizada Chromium #47869948621: distancia, longitud, deshacer, área, copia, contexto 2D/3D y panel expandido a 375×812 sin overflow. Pendiente revisión visual/manual del mantenedor.
+- Limitaciones: polígonos simples de un anillo, sin huecos. La medición es planimétrica y depende de la precisión de la fuente; no es un levantamiento topográfico/catastral.
+- Siguiente paso: ejecutar gates sobre el último commit y revisión visual en móvil/escritorio; mantener la feature `in_progress` hasta aceptación independiente.
+
+### Sesión 034
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: validar el picking PNOA sobre el servicio real, según Issue #37.
+- Completado: prueba temporal en Chromium headless, GitHub Actions run #47866009743. El tileset respondió HTTP 200 y declara 3D Tiles 1.1. Cinco callbacks individuales registraron `picked: true` sobre `pnoa-3d-tiles` en Córdoba. `info.coordinate` devolvió longitud/latitud/Z y el objeto interno apareció como tipo `MN`.
+- Conclusión: picking real demostrado, no precisión ni semántica. El objeto `MN` no se interpreta como edificio ni como entidad semántica.
+- Riesgo: el resumen de contadores del script temporal tuvo una condición de carrera asíncrona; se consideran evidencia los cinco registros individuales de consola.
+- Siguiente paso: contrastar Z con referencias oficiales y medir rendimiento/ausencia de intersección.
+
+### Sesión 035
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: investigar referencias oficiales para validar la componente Z del picking.
+- Completado: consultados los WCS 2.0.1 del IGN/SCNE. MDT `Elevacion25830_5` y MDS `mds05` declaran EPSG:25830, ejes x/y en metros, resoluciones de 5 m y ~5,004 m y extensiones que cubren Córdoba. GetCoverage WCS 2.0.1 devolvió GeoTIFF HTTP 200.
+- Hallazgo: el metadato `rangeType/swe:Quantity` de ambas coberturas declara `W.m-2.Sr-1` (radiancia), incoherente con elevación. El GeoTIFF no se decodificó ni contrastó. Un intento WCS 1.0 devolvió una rejilla cuyo origen y tamaño de celda no correspondían al BBOX; sus valores se descartan.
+- Decisión: no atribuir datum vertical ni unidad a `info.coordinate[2]`; mantener Issue #37 abierto y no habilitar mediciones métricas 3D. Las mediciones 3D permanecen bloqueadas hasta resolver referencia vertical, precisión y rendimiento.
+
+### Sesión 036
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: reconciliar la implementación con la PR #42 integrada, que establece los contratos SDD oficiales de mediciones 2D/3D.
+- Completado: se adoptan los IDs aprobados `visor-mediciones-2d` y `visor-mediciones-3d-pnoa`; se reutilizan `docs/specs/visor-mediciones-2d.md` y `docs/specs/visor-mediciones-3d-pnoa.md` en lugar de mantener especificaciones duplicadas. La feature 2D pasa a `in_progress`; la 3D continúa `not_started`.
+- Decisión: la implementación 2D se ajusta al contrato aprobado: proyección local EPSG:25830/GRS80, distancia y longitud, perímetro/superficie, copiar, deshacer y validación de polígonos simples. No se usa Haversine ni área esférica.
+- Estado: PR #44 se creó directamente sobre master tras reconciliar la rama con la PR #42 integrada; PR #39 y #43 quedaron cerradas como supersedidas. No se realizan commits directos a master ni merges.
+
+
+### Sesión 037
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: verificar la interacción real de las herramientas 2D y la adaptación responsive del panel.
+- Completado: prueba temporal Chromium headless sobre build estático, GitHub Actions run #47869948621. Superadas distancia de dos puntos, longitud de polilínea, deshacer vértice, superficie de polígono, consulta/copia de coordenadas, ocultación en vista 3D y reaparición en 2D. En viewport 375×812, el panel expandido ocupa 292 px, queda dentro del viewport y documentElement.scrollWidth permanece en 375 px.
+- Conclusión: flujo funcional y adaptación responsive básica verificados automáticamente; queda revisión visual/manual del mantenedor. El script y workflow temporales se retiraron de la rama.
+
+
+### Sesión 038
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: cerrar la verificación CI de la implementación 2D en la rama basada en master.
+- Completado: CI push #47870296278 y pull_request #47870311973 completados con quality gate y build estático correctos sobre el head f45358f. La prueba Chromium #47869948621 también pasó con el panel expandido en móvil 375×812 y sin overflow.
+- Estado: PR #44 abierta contra master, mergeable y sin conflictos. PR #39 y PR #43 cerradas como supersedidas tras integrar la base SDD de PR #42.
+- Pendiente: revisión visual/manual del mantenedor y decisión de merge. La feature 2D permanece in_progress hasta aceptación; las mediciones métricas 3D permanecen bloqueadas por la referencia vertical no verificada.

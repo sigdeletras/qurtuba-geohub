@@ -405,3 +405,92 @@ main {
     transition-duration: 0.01ms !important;
   }
 }
+
+.measurement-widget {
+  position: absolute;
+  z-index: 1;
+  top: 4.25rem;
+  left: max(0.75rem, env(safe-area-inset-left));
+  max-width: calc(100% - 1.5rem);
+}
+
+.measurement-widget[hidden],
+.measurement-panel[hidden] {
+  display: none;
+}
+
+.measurement-toggle,
+.measurement-panel button {
+  min-height: 44px;
+  border: 1px solid rgb(29 43 41 / 14%);
+  border-radius: 5px;
+  background: rgb(255 255 255 / 96%);
+  color: var(--color-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.measurement-toggle {
+  min-width: 76px;
+  padding-inline: 0.9rem;
+  box-shadow: 0 2px 8px rgb(25 38 34 / 16%);
+}
+
+.measurement-panel {
+  display: grid;
+  width: min(292px, calc(100vw - 1.5rem));
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+  padding: 0.65rem;
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  background: rgb(255 255 255 / 98%);
+  box-shadow: 0 3px 12px rgb(25 38 34 / 18%);
+}
+
+.measurement-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.measurement-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.measurement-copy {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.measurement-copy button {
+  min-width: 100px;
+}
+
+.measurement-panel button {
+  min-width: 0;
+  padding-inline: 0.35rem;
+}
+
+.measurement-panel button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.measurement-panel button:focus-visible,
+.measurement-toggle:focus-visible {
+  outline: 3px solid #d48954;
+  outline-offset: 2px;
+}
+
+.measurement-result {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}

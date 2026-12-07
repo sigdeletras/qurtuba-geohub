@@ -19,6 +19,7 @@
       "`npm run build` pasó y generó `dist/`.",
       "Ruff, mypy y pytest pasaron; pytest ejecutó 1 test de humo.",
       "`uv run --directory data-pipeline pre-commit run --all-files` pasó.",
+      "El hook `frontend-format` aplica Prettier a los archivos frontend preparados para commit antes de `frontend-quality`; CI omite solo el autofix y conserva las comprobaciones.",
       "`./init.sh` pasó en Git Bash; la prueba con `uv` ausente devolvió error explícito.",
       "GitHub Actions CI pasó para el commit `578a611` (push; ejecución 47683876854).",
       "El feature-validator emitió `accept`; el PR #4 se integró en `master`.",

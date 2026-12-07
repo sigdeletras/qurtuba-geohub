@@ -278,7 +278,12 @@ export function createMeasurementTools(
           "line",
         ),
       );
-      result.textContent = `Distancia: ${formatDistance(length)} · ${currentCoordinates.length} vértices.`;
+      result.textContent = [
+        "Distancia:",
+        formatDistance(length),
+        "·",
+        `${currentCoordinates.length} vértices.`,
+      ].join(" ");
     } else if (mode === "polygon" && currentCoordinates.length >= 3) {
       const area = calculatePolygonArea(currentCoordinates);
       const perimeter = calculatePolygonPerimeter(currentCoordinates);
@@ -293,7 +298,14 @@ export function createMeasurementTools(
           "polygon",
         ),
       );
-      result.textContent = `Superficie: ${formatArea(area)} · perímetro: ${formatDistance(perimeter)} · ${currentCoordinates.length} vértices.`;
+      result.textContent = [
+        "Superficie:",
+        formatArea(area),
+        "· perímetro:",
+        formatDistance(perimeter),
+        "·",
+        `${currentCoordinates.length} vértices.`,
+      ].join(" ");
     } else {
       result.textContent = "La geometría no tiene suficientes vértices.";
       return;
@@ -310,7 +322,11 @@ export function createMeasurementTools(
       event.lngLat.lat,
     ];
     if (mode === "coordinate") {
-      result.textContent = `Longitud: ${formatNumber(coordinate[0], 6)} · Latitud: ${formatNumber(coordinate[1], 6)} (WGS84).`;
+      result.textContent = [
+        `Longitud: ${formatNumber(coordinate[0], 6)}`,
+        "·",
+        `Latitud: ${formatNumber(coordinate[1], 6)} (WGS84).`,
+      ].join(" ");
       completedFeatures.push(
         makeFeature({ type: "Point", coordinates: coordinate }, "coordinate"),
       );

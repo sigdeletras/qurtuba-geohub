@@ -269,7 +269,8 @@
     "title": "Mostrar contexto PNOA y LiDAR",
     "user_visible_behavior": "El visor muestra las teselas públicas como contexto visual de la zona piloto.",
     "depends_on": [
-      "visor-navegacion-3d"
+      "visor-navegacion-3d",
+      "definir-areas-demostrativas"
     ],
     "status": "not_started",
     "verification": [
@@ -357,7 +358,8 @@
     "user_visible_behavior": "Un visitante puede ver la última observación IoT dentro de la zona piloto.",
     "depends_on": [
       "visor-navegacion-3d",
-      "instantaneas-iot"
+      "instantaneas-iot",
+      "definir-areas-demostrativas"
     ],
     "status": "not_started",
     "verification": [
@@ -411,7 +413,8 @@
     "user_visible_behavior": "El dataset abierto seleccionado se representa como una capa visible sobre la zona piloto.",
     "depends_on": [
       "visor-navegacion-3d",
-      "publicar-dataset-estatico"
+      "publicar-dataset-estatico",
+      "definir-areas-demostrativas"
     ],
     "status": "not_started",
     "verification": [

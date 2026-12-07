@@ -392,7 +392,6 @@ main {
   .viewer-header {
     min-height: 54px;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {

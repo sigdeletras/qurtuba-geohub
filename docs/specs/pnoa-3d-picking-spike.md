@@ -116,3 +116,15 @@ Prueba temporal ejecutada en GitHub Actions con Chromium headless sobre el visor
 **Picking real demostrado** sobre el tileset PNOA en Córdoba. La API devuelve una posición geográfica con componente Z y un objeto interno de tesela de tipo `MN`. No se interpreta ese objeto como edificio ni como entidad semántica.
 
 **No demostrado todavía:** datum vertical, unidades y exactitud de Z frente a una referencia independiente; error altimétrico; comportamiento en ausencia de intersección; comparación de rendimiento con picking desactivado. El spike continúa `in_progress` y no habilita por sí solo mediciones 3D.
+
+### Referencias altimétricas oficiales investigadas
+
+Se consultaron los documentos WCS 2.0.1 de MDT y MDS desde GitHub Actions (Chromium probe y WCS metadata probe):
+
+- MDT: cobertura `Elevacion25830_5`, CRS `EPSG:25830`, ejes x/y en metros, malla de 5 m y extensión que incluye Córdoba.
+- MDS: cobertura `mds05`, CRS `EPSG:25830`, ejes x/y en metros y malla aproximada de 5,004 m; la extensión también incluye Córdoba.
+- La descripción de rango de ambas coberturas declara `swe:uom code="W.m-2.Sr-1"`, unidad de radiancia que no es coherente con una banda de elevación. Esta inconsistencia debe aclararse antes de usar sus valores como referencia vertical.
+- El primer intento de `GetCoverage` WCS 1.0.0 devolvió una matriz 1×1 cuyo origen y tamaño de celda no correspondían al BBOX solicitado. Por tanto, los valores devueltos no se consideran muestras espaciales válidas y se excluyen del contraste.
+- Está en curso una comprobación de `GetCoverage` WCS 2.0.1 usando los ejes x/y y el CRS declarado. No se aceptará ningún valor hasta verificar que el subconjunto devuelto corresponde realmente a la ventana solicitada.
+
+Fuentes de metadatos: [WCS MDT](https://servicios.idee.es/wcs-inspire/mdt) y [WCS MDS](https://wcs-mds.idee.es/mds).

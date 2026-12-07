@@ -516,5 +516,28 @@
     ],
     "evidence": [],
     "notes": "Documento de referencia para agentes; no implementa componentes ni habilita nuevas dependencias, servicios o cambios arquitectónicos. Su incorporación no implica que los patrones descritos estén implementados."
+  },
+  {
+    "id": "buscador-geolocalizador-transversal",
+    "area": "gemelo-digital",
+    "title": "Incorporar el buscador y geolocalizador transversal",
+    "user_visible_behavior": "Una persona visitante puede buscar direcciones y entidades territoriales exclusivamente dentro del término municipal de Córdoba mediante CartoCiudad o localizar directamente un punto mediante coordenadas X/Y desde cualquiera de los visores.",
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Aprobar una especificación SDD que concrete operaciones y restricciones vigentes de CartoCiudad, contrato normalizado, CRS, estados de interfaz y criterios de aceptación.",
+      "Comprobar que ninguna búsqueda textual devuelve candidatos situados fuera del término municipal de Córdoba, incluso ante topónimos homónimos o resultados ambiguos.",
+      "Verificar que las búsquedas textuales cubren las categorías acordadas y documentar las limitaciones de cobertura del proveedor.",
+      "Permitir introducir coordenadas X/Y con orden de ejes y CRS explícitos, validando la entrada y transformándola cuando la especificación lo requiera.",
+      "Integrar una única implementación reutilizable en los visores, sin duplicar la lógica de consulta ni acoplarlos a los formatos del proveedor.",
+      "Centrar el mapa y representar el resultado con una escala adecuada a su geometría.",
+      "Cubrir estados de carga, resultados, ausencia de resultados, errores y entradas inválidas.",
+      "Verificar teclado, accesibilidad, responsive y alternativa de interacción sin ratón.",
+      "Ejecutar pruebas unitarias y de integración con respuestas controladas, además de los gates estándar del repositorio."
+    ],
+    "evidence": [],
+    "notes": "El ámbito de todas las búsquedas textuales queda restringido al término municipal de Córdoba (España); no es una mera preferencia de ordenación. La búsqueda directa por coordenadas se mantiene como modalidad independiente y su restricción territorial deberá concretarse en la especificación (validación/rechazo de puntos fuera del municipio frente a localización libre)."
   }
 ]

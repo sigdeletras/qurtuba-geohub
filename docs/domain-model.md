@@ -84,3 +84,41 @@ Su disponibilidad puede variar por área según cobertura, calidad, condiciones 
 - Cada distribución local registra captura, checksum, validación y transformaciones.
 - La fecha de modificación de la ficha del catálogo no se considera necesariamente fecha de actualización del fichero.
 - Los fallos de actualización no borran ni sustituyen la última versión válida.
+
+
+## Caracterización, clasificación y analítica del catálogo
+
+Se amplía el modelo de catálogo mediante tres entidades relacionadas:
+
+- **Perfil de recurso:** resultado versionado del análisis de una distribución concreta. Registra formato detectado, esquema, tipos de campo, geometría, CRS, extensión, métricas descriptivas, controles ejecutados, advertencias, limitaciones, fecha y versión del pipeline. Distingue valores declarados por la fuente de valores observados por Qurtuba.
+- **Asignación semántica:** relación entre un recurso/dataset y un concepto de un vocabulario. Registra vocabulario, URI o identificador, etiqueta, idioma, tipo de correspondencia, método de asignación, confianza cuando proceda y estado de revisión. Un recurso puede tener varias asignaciones.
+- **Producto analítico:** recurso derivado que contiene inventarios, estadísticas, perfiles agregados, indicadores o coberturas. Registra sus fuentes de entrada, metodología, fecha de generación, versión, limitaciones, procedencia y distribución publicada.
+
+Relaciones:
+
+- **Recurso / Distribución** (1) → (N) **Perfil de recurso**: cada perfil identifica exactamente la distribución y versión analizada.
+- **Dataset / Recurso** (N) ↔ (N) **Concepto de vocabulario** mediante **Asignación semántica**.
+- **Producto analítico** (N) ↔ (N) **Dataset / Recurso / Distribución** mediante referencias de procedencia.
+- **Catálogo** (1) → (N) **Producto analítico**: los productos generados se descubren y descargan como recursos de primera clase.
+
+Los perfiles y productos son artefactos estáticos versionados, no entidades persistidas en una base de datos. El pipeline los genera y el frontend los consume.
+
+## Ciclo de vida analítico
+
+**Perfil:** distribución publicada y autorizada → análisis específico por formato → controles y métricas → revisión cuando corresponda → perfil versionado publicado.
+
+**Clasificación:** conceptos de INSPIRE, GEMET o vocabulario Qurtuba → propuesta de correspondencia → revisión/aceptación → etiquetas visibles en la ficha y agregaciones.
+
+**Producto analítico:** selección de perfiles y recursos de entrada → cálculo reproducible → validación de resultados → publicación estática con metodología y procedencia → actualización del observatorio.
+
+Los resultados desconocidos o no evaluados se conservan como tales. No se infiere calidad a partir de ausencia de errores ni se declara conformidad normativa sin método y evidencia.
+
+## Principios de calidad y clasificación
+
+- INSPIRE se utiliza cuando exista correspondencia temática adecuada; no es una taxonomía obligatoria para todos los recursos.
+- GEMET y el vocabulario Qurtuba complementan la clasificación.
+- Las etiquetas automáticas son sugerencias hasta su revisión cuando condicionen indicadores o navegación principal.
+- ISO 19157 sirve como marco de dimensiones de calidad cuando sea aplicable; cada evaluación declara método, ámbito, unidad, fecha y evidencia.
+- No se publica una puntuación universal opaca que mezcle dimensiones no comparables.
+- El análisis respeta las licencias y permisos de acceso, almacenamiento y procesamiento de cada recurso.
+- La cobertura territorial del catálogo es una métrica de disponibilidad de información, no una medida directa de calidad o suficiencia del territorio.

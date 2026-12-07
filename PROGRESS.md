@@ -386,3 +386,17 @@
 - Verificación: `./init.sh` pasó; `pre-commit validate-config` pasó; el gate completo pasó con `SKIP=frontend-format`; una prueba con un archivo TypeScript temporal confirmó que Prettier lo corrige automáticamente y el hook detecta la modificación. El archivo temporal se eliminó.
 - Riesgo conocido: cuando el hook modifica un archivo, el commit se detiene; hay que volver a preparar el archivo y repetir el commit. Si se omite el hook, CI sigue rechazando formato incorrecto.
 - Siguiente paso: revisar los cambios y proponerlos mediante Pull Request.
+
+
+### Sesión 030
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: preparar el contrato SDD del spike de picking y consulta de coordenadas sobre PNOA 3D Tiles (Issue #37).
+- Completado: creada la especificación docs/specs/pnoa-3d-picking-spike.md y registrada la feature pnoa-3d-picking-spike en feature_list.json, dependiente de visor-navegacion-3d. Se mantiene en not_started mientras la especificación espera revisión y aprobación.
+- Decisiones y límites: el experimento se limita a diagnóstico de picking en Tile3DLayer; no incorpora interfaz ni herramientas de medición. Se mantiene la distinción del ADR 0003 entre teselas de contexto visual y LOD1 semántico/analítico.
+- Verificación: revisión de ADR 0002 y 0003, de la implementación actual de src/viewer-3d.ts, de la integración desde src/viewer.ts y de las dependencias declaradas. No se ha ejecutado código ni se afirma que el servicio PNOA real haya sido validado.
+- Riesgo conocido: CRS, unidades, datum vertical, precisión y rendimiento del picking siguen sin comprobarse sobre el servicio efectivo. La skill feature-spec no está disponible en esta sesión; se ha preparado un borrador manual y se declara expresamente para revisión, sin presentarlo como salida de esa skill.
+- Siguiente paso: revisión y aprobación del mantenedor de la especificación; después implementar el diagnóstico en la rama spike/pnoa-3d-picking y ejecutar los gates estándar.

@@ -31,8 +31,9 @@ La introducción de coordenadas será una modalidad directa del componente y no 
 - Permitirá buscar direcciones, vías y números de portal, así como nombres de municipios, localidades y barrios.
 - Presentará los candidatos de forma diferenciada y comprensible, indicando el tipo de entidad cuando el proveedor aporte esa información.
 - Permitirá seleccionar un candidato para localizarlo en el visor.
-- El ámbito territorial preferente será Córdoba cuando proceda, sin convertirlo en una restricción que impida búsquedas en otros territorios.
+- **Ámbito territorial obligatorio:** todas las búsquedas textuales se limitarán al término municipal de Córdoba (España). El buscador no deberá devolver resultados de otros municipios, aunque CartoCiudad los incluya entre sus candidatos. La futura especificación deberá determinar cómo aplicar y verificar este filtro con las operaciones disponibles del proveedor; no basta con dar prioridad a Córdoba en la ordenación.
 - La cobertura real de cada tipo de entidad y la semántica de los servicios de CartoCiudad deberán comprobarse durante la especificación.
+- Los resultados deberán quedar filtrados espacial o administrativamente al término municipal de Córdoba; si el proveedor no permite imponer el ámbito en la consulta, la especificación deberá definir un filtrado posterior verificable y compatible con la geometría/atributos disponibles.
 
 No se presupone que todas las categorías tengan idéntica cobertura, precisión o capacidad de autocompletado.
 
@@ -129,7 +130,7 @@ No se fijan en esta fase umbrales numéricos de latencia, límites de resultados
 2. Cobertura efectiva para direcciones, portales, vías, municipios, localidades y barrios.
 3. Condiciones de uso, atribución, disponibilidad, CORS y posibles restricciones de consulta del servicio.
 4. Estrategia de autocompletado, debounce, cancelación de peticiones obsoletas, ordenación y presentación de candidatos.
-5. Criterio de priorización territorial para Córdoba y tratamiento de resultados homónimos.
+5. Mecanismo para restringir todas las búsquedas al término municipal de Córdoba (España), incluyendo la identificación de resultados fronterizos, homónimos o sin municipio inequívoco y el tratamiento de candidatos que no puedan adscribirse con seguridad al término municipal.
 6. Sintaxis de coordenadas X/Y, separadores admitidos, orden de ejes, CRS seleccionable o predeterminado y validación de rangos.
 7. Necesidad y mecanismo de transformación de coordenadas entre el CRS de entrada, el del proveedor y el del mapa.
 8. Estructura exacta del resultado normalizado y tratamiento de geometrías puntuales, lineales y poligonales.

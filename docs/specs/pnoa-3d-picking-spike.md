@@ -84,7 +84,8 @@ No se prevén cambios en src/viewer.ts, estilos ni componentes de interfaz salvo
 - [ ] Se documentan CRS, unidades y significado de la coordenada vertical, o se declara explícitamente que no se han podido verificar.
 - [ ] Se contrasta una muestra con una referencia independiente o se justifica por qué no ha sido posible.
 - [ ] Se evalúa el impacto de rendimiento y la no regresión de 2D/3D.
-- [ ] Pasan npm run check, npm run build y ./init.sh, o se documentan de forma precisa los bloqueos.
+- [x] Pasan npm run check y npm run build en CI (runs #247 y #248).
+- [ ] Pasa ./init.sh en el entorno local, o se documenta el bloqueo.
 - [ ] La conclusión distingue capacidades demostradas, limitaciones y recomendaciones para futuras herramientas.
 
 ## Resultado esperado

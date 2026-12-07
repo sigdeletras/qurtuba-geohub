@@ -4,16 +4,18 @@ Este repositorio desarrolla `qurtuba-geohub`: una plataforma pública y estátic
 
 ## Leer primero
 
+La consulta documental debe ser proporcional al nivel y al ámbito; esta lista no implica releer todos los documentos en cada tarea.
+
 - `CONTEXT.md`: vocabulario estable del dominio.
-- `docs/build-brief.md`: objetivos, MVP y criterios de éxito.
-- `docs/domain-model.md`: entidades, relaciones y ciclos de vida.
-- `docs/risks-and-open-questions.md`: riesgos y decisiones pendientes.
-- `docs/technical-discovery.md`: restricciones técnicas.
+- `docs/development/change-planning.md`: referencia principal para clasificar el cambio.
 - `docs/ai-development.md`: estrategia de desarrollo asistido por IA y reglas de supervisión.
-- `docs/design/geospatial-viewer-design.md`: patrones y requisitos para diseñar interfaces geoespaciales; consultar al trabajar en cualquier feature de visor, mapa, dashboard o visualización territorial.
-- `docs/requirements/buscador-geolocalizador-transversal.md`: requisito funcional del buscador y geolocalizador común; consultar al especificar o implementar búsqueda y localización en visores.
-- `DESIGN.md`: estado y restricciones de la dirección visual del producto.
-- `docs/adr/`: decisiones aceptadas que no deben contradecirse.
+- `docs/adr/`: consultar las decisiones aceptadas relacionadas con el área afectada.
+- `docs/build-brief.md`: objetivos, MVP y criterios de éxito; especialmente para descubrimiento L2 o ambigüedad de producto.
+- `docs/domain-model.md`: cuando se afecten entidades, relaciones o ciclos de vida.
+- `docs/risks-and-open-questions.md` y `docs/technical-discovery.md`: cuando el cambio afecte a restricciones o riesgos técnicos/de dominio.
+- `docs/design/geospatial-viewer-design.md`: consultar al trabajar en cualquier feature de visor, mapa, dashboard o visualización territorial.
+- `docs/requirements/buscador-geolocalizador-transversal.md`: consultar al especificar o implementar búsqueda y localización en visores.
+- `DESIGN.md`: consultar al modificar la dirección visual del producto.
 
 ## Diseño de interfaces geoespaciales
 
@@ -25,10 +27,11 @@ Este repositorio desarrolla `qurtuba-geohub`: una plataforma pública y estátic
 
 ## Flujo de arranque
 
-1. Confirma la raíz del repositorio y lee `PROGRESS.md`.
-2. Lee `feature_list.json` y elige la primera feature pendiente cuya dependencia ya esté `accepted`.
-3. Ejecuta `./init.sh`.
-4. Si falla una verificación base, corrige esa base antes de continuar con trabajo funcional.
+1. Confirma la raíz del repositorio y determina el nivel del cambio.
+2. Consulta `PROGRESS.md` y `feature_list.json` cuando la tarea afecte al backlog, a una feature o a la continuidad del proyecto; para L0 acotado no es necesario leerlos íntegramente.
+3. Para seleccionar una feature nueva, elige la primera pendiente cuyas dependencias estén `accepted`.
+4. Antes de implementar cambios funcionales, ejecuta `./init.sh`. Un cambio L0 exclusivamente documental puede omitir el bootstrap completo, pero debe superar CI y las comprobaciones pertinentes.
+5. Si falla una verificación base, corrige esa base antes de continuar con trabajo funcional.
 
 ## Desarrollo mediante IA agéntica
 
@@ -62,7 +65,7 @@ Ningún nivel elimina los tests, los gates de pre-commit/CI, la revisión humana
 
 ## Reglas de trabajo
 
-- Trabaja en una sola feature por sesión.
+- Trabaja en una sola unidad de cambio por sesión (feature o tarea L0).
 - No marques una feature como completa solo porque exista código nuevo.
 - Mantén los cambios dentro del alcance de la feature seleccionada.
 - No cambies silenciosamente las reglas de verificación.
@@ -101,7 +104,7 @@ Una feature solo está terminada cuando:
 - el repositorio sigue arrancando con `./init.sh`;
 - se actualiza la documentación afectada.
 
-Antes de terminar una sesión de implementación, actualiza `PROGRESS.md` y `feature_list.json`, registra riesgos o bloqueos y deja una siguiente feature claramente identificable. En cambios de procedimiento o documentación normativa, refleja su implantación en `PROGRESS.md` únicamente después de integrar la PR correspondiente.
+Antes de terminar una sesión de implementación, actualiza `PROGRESS.md` y, cuando exista una feature afectada, `feature_list.json`; registra riesgos o bloqueos y deja una siguiente tarea claramente identificable. En cambios de procedimiento o documentación normativa, refleja su implantación en `PROGRESS.md` únicamente después de integrar la PR correspondiente.
 
 ## Gestión del trabajo mediante GitHub Issues
 

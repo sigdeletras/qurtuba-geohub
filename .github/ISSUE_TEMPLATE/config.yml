@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Consultas y discusión general
+    url: https://github.com/sigdeletras/qurtuba-geohub/discussions
+    about: Para preguntas o conversaciones que no requieran registrar una tarea.

@@ -521,13 +521,14 @@
     "id": "buscador-geolocalizador-transversal",
     "area": "gemelo-digital",
     "title": "Incorporar el buscador y geolocalizador transversal",
-    "user_visible_behavior": "Una persona visitante puede buscar direcciones y entidades territoriales mediante CartoCiudad o localizar directamente un punto mediante coordenadas X/Y desde cualquiera de los visores.",
+    "user_visible_behavior": "Una persona visitante puede buscar direcciones y entidades territoriales exclusivamente dentro del término municipal de Córdoba mediante CartoCiudad o localizar directamente un punto mediante coordenadas X/Y desde cualquiera de los visores.",
     "depends_on": [
       "bootstrap-tecnico"
     ],
     "status": "not_started",
     "verification": [
       "Aprobar una especificación SDD que concrete operaciones y restricciones vigentes de CartoCiudad, contrato normalizado, CRS, estados de interfaz y criterios de aceptación.",
+      "Comprobar que ninguna búsqueda textual devuelve candidatos situados fuera del término municipal de Córdoba, incluso ante topónimos homónimos o resultados ambiguos.",
       "Verificar que las búsquedas textuales cubren las categorías acordadas y documentar las limitaciones de cobertura del proveedor.",
       "Permitir introducir coordenadas X/Y con orden de ejes y CRS explícitos, validando la entrada y transformándola cuando la especificación lo requiera.",
       "Integrar una única implementación reutilizable en los visores, sin duplicar la lógica de consulta ni acoplarlos a los formatos del proveedor.",
@@ -537,6 +538,6 @@
       "Ejecutar pruebas unitarias y de integración con respuestas controladas, además de los gates estándar del repositorio."
     ],
     "evidence": [],
-    "notes": "El requisito funcional está documentado en docs/requirements/buscador-geolocalizador-transversal.md. CartoCiudad es el proveedor prioritario de búsqueda textual; las coordenadas se resuelven directamente. La referencia catastral queda fuera del alcance. La especificación SDD debe realizarse antes de implementar. No se presupone que el visor inicial ya incorpore esta capacidad ni se autoriza un backend o proxy contrario a los ADR vigentes."
+    "notes": "El ámbito de todas las búsquedas textuales queda restringido al término municipal de Córdoba (España); no es una mera preferencia de ordenación. La búsqueda directa por coordenadas se mantiene como modalidad independiente y su restricción territorial deberá concretarse en la especificación (validación/rechazo de puntos fuera del municipio frente a localización libre)."
   }
 ]

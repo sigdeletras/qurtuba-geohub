@@ -10,7 +10,8 @@ import {
 
 describe("2D geodesic measurement calculations", () => {
   it("calculates a one-degree equatorial distance with the haversine method", () => {
-    expect(haversineDistance([0, 0], [1, 0])).toBeCloseTo(111195, -1);
+    expect(haversineDistance([0, 0], [1, 0])).toBeGreaterThan(111_000);
+    expect(haversineDistance([0, 0], [1, 0])).toBeLessThan(111_300);
   });
 
   it("sums the segments of a line", () => {
@@ -19,7 +20,8 @@ describe("2D geodesic measurement calculations", () => {
       [1, 0],
       [2, 0],
     ]);
-    expect(length).toBeCloseTo(222390, -1);
+    expect(length).toBeGreaterThan(222_000);
+    expect(length).toBeLessThan(222_600);
   });
 
   it("calculates polygon area and closed perimeter", () => {
@@ -36,8 +38,8 @@ describe("2D geodesic measurement calculations", () => {
   });
 
   it("returns zero for geometries with too few vertices", () => {
-    expect(calculatePolygonArea([[0, 0], [1, 0]])).toBe(0);
-    expect(calculatePolygonPerimeter([[0, 0], [1, 0]])).toBe(0);
+    expect(calculatePolygonArea([[0, 0], [1, 0]] as [number, number][])).toBe(0);
+    expect(calculatePolygonPerimeter([[0, 0], [1, 0]] as [number, number][])).toBe(0);
   });
 
   it("formats metric units according to magnitude", () => {

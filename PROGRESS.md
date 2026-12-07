@@ -428,3 +428,16 @@
 - Decisión de alcance: las mediciones se dividirán por capacidades. Las herramientas 2D no dependerán de la validación altimétrica PNOA. Las herramientas 3D se habilitarán únicamente cuando la intersección y la referencia espacial/vertical estén verificadas. La interfaz será común y contextual, mostrando solo herramientas compatibles con la vista activa.
 - Riesgo conocido: no se dispone todavía de evidencia de prueba interactiva del tileset PNOA real ni de una referencia independiente para contrastar coordenadas/cotas. No se debe presentar la medición 3D como fiable hasta resolverlo.
 - Siguiente paso: especificar e implementar las mediciones 2D; en paralelo, completar la validación empírica del picking PNOA antes de habilitar mediciones 3D.
+
+### Sesión 033
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: implementar el primer corte vertical de mediciones 2D del visor (Issue #40).
+- Completado: creada la especificación `docs/specs/mediciones-2d.md`; añadida la feature `mediciones-2d` al backlog y registrada la feature futura `mediciones-3d` con dependencia explícita de la validación del picking PNOA. Añadido un módulo inicial de cálculos planimétricos geodésicos y digitalización GeoJSON local; incorporado un control contextual que se oculta al activar la vista 3D.
+- Alcance implementado inicialmente: consulta de coordenadas, longitud de líneas, perímetro y superficie de polígonos; acciones finalizar, cancelar y limpiar; cálculos Haversine y área esférica, sin usar unidades Web Mercator.
+- Verificación: tests geométricos y de estructura añadidos; pendientes de ejecutar `npm run check`, `npm run build`, `./init.sh` y la comprobación manual responsive/funcional. No se marca la feature como `passing`.
+- Riesgo conocido: el código debe superar TypeScript/Prettier/CI y requiere validación interactiva en el navegador; el cálculo esférico debe revisarse frente a los requisitos de precisión del ámbito municipal. No representa mediciones 3D ni topográficas.
+- Siguiente paso: ejecutar gates y corregir cualquier fallo; después validar la experiencia en móvil/escritorio. Mantener el Issue #37 abierto hasta completar la prueba PNOA real.

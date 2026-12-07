@@ -1,4 +1,4 @@
-import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
 
 export type MeasurementCoordinate = [number, number];
 export type MeasurementMode = "coordinate" | "line" | "polygon";
@@ -292,7 +292,7 @@ export function createMeasurementTools(
     resetDrawing();
   };
 
-  const handleMapClick = (event: maplibregl.MapMouseEvent): void => {
+  const handleMapClick = (event: MapMouseEvent): void => {
     if (!enabled || !mode) {
       return;
     }

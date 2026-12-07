@@ -375,3 +375,14 @@
 - Decisión de diseño revisada: sustituir la tarjeta informativa por dos botones flotantes 2D/3D sobre el mapa; retirar título, eyebrow, ayuda y créditos propios; mantener el estado accesible visualmente oculto; mostrar las atribuciones de PNOA 2D y teselas 3D mediante un único control nativo de atribución de MapLibre. El control se posiciona arriba a la izquierda y se adapta a safe areas; los controles de navegación de MapLibre permanecen arriba a la derecha.
 - Cambios preparados en `feat/visor-selector-2d-3d`: `src/viewer.ts`, `src/style.css` y `src/viewer.test.ts`. Especificación y backlog actualizados al nuevo alcance.
 - Verificación pendiente: CI, build, init.sh, inspección visual en 320, 375, 768 px y escritorio, atribuciones 2D/3D, teclado y áreas táctiles. No se marca la feature como `passing` y no se integra en master.
+### Sesión 029
+
+- Fecha: 2026-12-07
+- Proveedor de IA: GitHub Copilot (Copilot SDK en VS Code).
+- Modelo: no disponible en los metadatos de esta sesión.
+- Tipo de esfuerzo: no disponible en los metadatos de esta sesión.
+- Objetivo: prevenir fallos de formato frontend aplicando Prettier automáticamente antes del gate local.
+- Completado: añadido `frontend-format` para archivos frontend preparados para commit, antes de `frontend-quality`; CI omite solo el hook autofix para mantener sus comprobaciones no mutantes. Actualizada la documentación de calidad.
+- Verificación: `./init.sh` pasó; `pre-commit validate-config` pasó; el gate completo pasó con `SKIP=frontend-format`; una prueba con un archivo TypeScript temporal confirmó que Prettier lo corrige automáticamente y el hook detecta la modificación. El archivo temporal se eliminó.
+- Riesgo conocido: cuando el hook modifica un archivo, el commit se detiene; hay que volver a preparar el archivo y repetir el commit. Si se omite el hook, CI sigue rechazando formato incorrecto.
+- Siguiente paso: revisar los cambios y proponerlos mediante Pull Request.

@@ -1,3 +1,4 @@
+import type { Feature, Geometry } from "geojson";
 import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
 
 export type MeasurementCoordinate = [number, number];
@@ -92,13 +93,10 @@ export function formatArea(squareMeters: number): string {
     : `${formatNumber(squareMeters, 1)} m²`;
 }
 
-type MeasurementFeature = GeoJSON.Feature<
-  GeoJSON.Geometry,
-  { kind: string }
->;
+type MeasurementFeature = Feature<Geometry, { kind: string }>;
 
 function makeFeature(
-  geometry: GeoJSON.Geometry,
+  geometry: Geometry,
   kind: string,
 ): MeasurementFeature {
   return { type: "Feature", properties: { kind }, geometry };
@@ -236,6 +234,9 @@ export function createMeasurementTools(
   const resetDrawing = (): void => {
     currentCoordinates = [];
     mode = null;
+    for (const button of root.querySelectorAll<HTMLButtonElement>("[data-measure-mode]")) {
+      button.setAttribute("aria-pressed", "false");
+    }
     map.doubleClickZoom.enable();
     map.getCanvas().style.cursor = "";
     finishButton.disabled = true;
@@ -248,6 +249,9 @@ export function createMeasurementTools(
     }
     currentCoordinates = [];
     mode = nextMode;
+    for (const button of root.querySelectorAll<HTMLButtonElement>("[data-measure-mode]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.measureMode === nextMode));
+    }
     finishButton.disabled = nextMode === "coordinate";
     map.doubleClickZoom.disable();
     map.getCanvas().style.cursor = "crosshair";

@@ -224,7 +224,8 @@ No hay una plantilla universal. Como punto de partida:
 | Consultar un lugar o entidad | Mapa + búsqueda + inspector | Atributos completos |
 | Descubrir un área demostrativa | Página del área + mapa + capacidades disponibles | Fuentes y metadatos |
 | Consultar catálogo municipal | Listado + filtros + ficha de dataset | Vista espacial cuando aporte valor |
-| Monitorizar indicadores | Dashboard + mapa enlazado | Tabla de observaciones |\n| Monitorizar un ámbito urbano en 3D y en el tiempo | Dashboard territorial 3D + indicadores + controles temporales | Fichas contextuales y alternativa tabular |
+| Monitorizar indicadores | Dashboard + mapa enlazado | Tabla de observaciones |
+| Monitorizar un ámbito urbano en 3D y en el tiempo | Dashboard territorial 3D + indicadores + controles temporales | Fichas contextuales y alternativa tabular |
 | Explorar libremente | Mapa + capas + tabla | Herramientas expertas |
 | Comunicar un análisis | Scrollytelling + mapa | Datos descargables |
 | Consultar IoT temporal | Indicador/gráfico + mapa + referencia temporal | Histórico y reproducción |
@@ -289,7 +290,8 @@ Cuando se presenten datos, debe quedar claro qué representan, de dónde procede
 | Datos espaciales | Procesamiento en pipeline Python; dependencias geoespaciales según cada feature |
 | Persistencia de v1 | Sin base de datos ni servidor propio (ADR 0001) |
 | IoT | Instantáneas periódicas y consulta directa solo cuando el feed lo permita (ADR 0004) |
-| Dashboard territorial 3D | Composición propuesta; agregados estáticos, MapLibre + deck.gl y controles temporales solo si hay datos publicados |\n| Comparación, scrollytelling, timeline | Patrones a evaluar por feature; sin librería aprobada |
+| Dashboard territorial 3D | Composición propuesta; agregados estáticos, MapLibre + deck.gl y controles temporales solo si hay datos publicados |
+| Comparación, scrollytelling, timeline | Patrones a evaluar por feature; sin librería aprobada |
 | Asistencia con IA / MCP | Investigación futura; no implementada ni aprobada como capacidad del producto |
 
 Las propuestas de librerías no modifican por sí solas los ADR. Cualquier cambio de motor, arquitectura de publicación o incorporación de servicios dinámicos debe seguir el proceso de decisión del repositorio.

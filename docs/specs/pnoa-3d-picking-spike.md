@@ -5,7 +5,7 @@
 - id: pnoa-3d-picking-spike
 - area: gemelo-digital
 - depends_on: visor-navegacion-3d
-- status: not_started
+- status: in_progress
 - Issue: [#37 — Validar picking y consulta de coordenadas sobre PNOA 3D Tiles](https://github.com/sigdeletras/qurtuba-geohub/issues/37)
 - Rama de trabajo: spike/pnoa-3d-picking
 

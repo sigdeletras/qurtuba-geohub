@@ -78,7 +78,7 @@
     "title": "Seleccionar la fuente abierta inicial",
     "user_visible_behavior": "Existe una fuente documentada y aprobada para el primer conjunto publicado.",
     "depends_on": [],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Elegir una fuente oficial de Córdoba.",
       "Registrar URL, licencia, atribución y frecuencia.",
@@ -89,9 +89,11 @@
       "Se registró en source.json como referencia externa con atribución al Ayuntamiento de Córdoba.",
       "CKAN declara license_id=notspecified y license_url=null; no se declara redistribución, descarga ni transformación autorizada.",
       "La selección no inicia descarga, transformación ni publicación automática.",
-      "El registro JSON pasó la validación del validador; pytest pasó con 17 pruebas y ./init.sh finalizó correctamente."
+      "El registro JSON pasó la validación del validador; pytest pasó con 17 pruebas y ./init.sh finalizó correctamente.",
+      "Feature-validator independiente emitió verdict accept el 2026-12-07: el alcance, los escenarios de aceptación, el modo external_reference, los permisos desactivados y la documentación son consistentes.",
+      "PR #32 integrada en master; CI quality de la PR finalizó con SUCCESS."
     ],
-    "notes": "Feature en verificación propia como seleccionada y documentada. Permanece pendiente de validación independiente para pasar a accepted. La redistribución no está autorizada por el paquete observado; solo se permite considerar una referencia externa hasta verificar una licencia específica."
+    "notes": "Feature aceptada tras validación independiente y integración de PR #32. La redistribución no está autorizada por el paquete observado; solo se mantiene una referencia externa hasta verificar una licencia específica."
   },
   {
     "id": "registro-fuentes",

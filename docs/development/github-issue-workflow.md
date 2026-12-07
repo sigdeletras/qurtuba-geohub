@@ -101,7 +101,7 @@ El agente de programación debe:
 - Trabajar en una rama específica y respetar el alcance autorizado.
 - Consultar `AGENTS.md`, ADR y especificaciones pertinentes.
 - Añadir o actualizar pruebas según el cambio.
-- Ejecutar verificaciones focalizadas y los gates automáticos del repositorio. `./init.sh` se ejecuta conforme a las instrucciones del repositorio y cuando el cambio o el entorno lo requieran; nunca se omiten los gates de CI.
+- Ejecutar verificaciones focalizadas y los gates automáticos del repositorio. Para trabajo funcional, ejecutar `./init.sh` conforme a `AGENTS.md`; en cambios documentales L0 sin impacto de código puede omitirse el bootstrap completo. Nunca se omiten los gates de CI.
 - Registrar evidencias y actualizar `feature_list.json` cuando exista una feature. El implementador puede marcarla `passing` solo tras sus propias verificaciones.
 - Actualizar documentación afectada y preparar una PR que enlace Issue, feature y especificación cuando existan.
 

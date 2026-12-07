@@ -32,8 +32,7 @@ export function createPnoa3DLayer(
         layerId: info.layer?.id,
       });
       if (isActive()) {
-        status.textContent =
-          "Picking PNOA 3D registrado en consola de desarrollo.";
+        status.textContent = "Picking PNOA 3D registrado en consola de desarrollo.";
       }
     },
     onTileLoad: () => {

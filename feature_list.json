@@ -349,13 +349,13 @@
       "Ejecutar npm run check, npm run build y ./init.sh."
     ],
     "evidence": [
-      "Rama `feat/visor-selector-2d-3d` creada desde `master` tras integrar la especificación aprobada en PR #30.",
-      "En `src/viewer.ts`, el título y el grupo de botones 2D/3D se agrupan en `.viewer-panel-heading`; se conservan los botones nativos, `data-view`, `aria-pressed` y los listeners existentes.",
-      "En `src/style.css`, la cabecera usa Flexbox con wrapping y el selector pasa a ancho intrínseco; los botones tienen un mínimo de 44 × 44 CSS px.",
-      "En `src/viewer.test.ts`, se añaden aserciones para la estructura de cabecera y la presencia del grupo accesible.",
-      "No se han modificado la lógica de `setView`, MapLibre, la importación dinámica de `viewer-3d`, las fuentes PNOA ni los ADR.",
-      "Pendiente ejecutar `./init.sh`, `npm run check`, `npm run build` e inspección visual responsive: el entorno de trabajo no pudo clonar GitHub por fallo de resolución DNS (`Could not resolve host: github.com`).",
-      "Revisión del alcance tras la captura del visor: se descarta la tarjeta con cabecera; se adopta un selector flotante mínimo y se delegan atribuciones en AttributionControl nativo de MapLibre."
+      "El alcance de la feature se revisó tras feedback visual: la tarjeta informativa se sustituye por un control flotante mínimo con dos botones 2D/3D.",
+      "src/viewer.ts elimina eyebrow, título, panel, instrucciones y créditos propios; conserva los dos botones nativos, aria-pressed, listeners y estado accesible role=status/aria-live.",
+      "src/viewer.ts configura un único AttributionControl de MapLibre, desactivando el control automático por defecto e incorporando la atribución de teselas 3D PNOA mediante customAttribution; la atribución del WMS se mantiene declarada en la fuente raster.",
+      "src/style.css elimina los estilos de la tarjeta y posiciona el selector arriba a la izquierda con safe-area insets y botones de al menos 44 × 44 CSS px.",
+      "src/viewer.test.ts verifica el grupo accesible, los dos botones, el estado inicial y la ausencia del panel, instrucciones y créditos duplicados.",
+      "La lógica setView, el WMS PNOA, la importación dinámica de viewer-3d, las transiciones de cámara y el ADR 0002 se mantienen sin cambios.",
+      "Pendiente: npm run check, npm run build, ./init.sh y validación visual responsive y de atribuciones; no se ha marcado passing."
     ],
     "notes": "Alcance revisado tras feedback visual del usuario. La PR #31 se mantiene en la misma rama y no debe integrarse hasta completar CI y validación visual responsive."
   },

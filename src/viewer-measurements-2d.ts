@@ -1,4 +1,3 @@
-import type { Feature, Geometry } from "geojson";
 import type {
   GeoJSONSource,
   Map as MapLibreMap,
@@ -15,9 +14,9 @@ export type MeasurementMode =
 type ProjectedCoordinate = { x: number; y: number };
 
 const WGS84_A = 6_378_137;
-const WGS84_F = 1 / 298.257223563;
-const WGS84_E2 = WGS84_F * (2 - WGS84_F);
-const WGS84_EP2 = WGS84_E2 / (1 - WGS84_E2);
+const GRS80_F = 1 / 298.257222101;
+const GRS80_E2 = GRS80_F * (2 - GRS80_F);
+const GRS80_EP2 = GRS80_E2 / (1 - GRS80_E2);
 const UTM30_CENTRAL_MERIDIAN = (-3 * Math.PI) / 180;
 const UTM_SCALE_FACTOR = 0.9996;
 const SOURCE_ID = "measurement-2d";
@@ -29,6 +28,9 @@ export function projectToUtm30(
   coordinate: MeasurementCoordinate,
 ): ProjectedCoordinate {
   const [longitude, latitude] = coordinate;
+  if (longitude < -6 || longitude > 0 || latitude < 0 || latitude > 84) {
+    throw new RangeError("La medición planimétrica está limitada a UTM zona 30N.");
+  }
   const latitudeRadians = (latitude * Math.PI) / 180;
   const longitudeRadians = (longitude * Math.PI) / 180;
   const sinLatitude = Math.sin(latitudeRadians);
@@ -36,19 +38,19 @@ export function projectToUtm30(
   const tanLatitude = Math.tan(latitudeRadians);
   const radius =
     WGS84_A /
-    Math.sqrt(1 - WGS84_E2 * sinLatitude * sinLatitude);
+    Math.sqrt(1 - GRS80_E2 * sinLatitude * sinLatitude);
   const tangentSquared = tanLatitude * tanLatitude;
-  const cosineTerm = WGS84_EP2 * cosLatitude * cosLatitude;
+  const cosineTerm = GRS80_EP2 * cosLatitude * cosLatitude;
   const deltaLongitude =
     cosLatitude * (longitudeRadians - UTM30_CENTRAL_MERIDIAN);
-  const e4 = WGS84_E2 * WGS84_E2;
-  const e6 = e4 * WGS84_E2;
+  const e4 = GRS80_E2 * GRS80_E2;
+  const e6 = e4 * GRS80_E2;
 
   const meridianArc =
     WGS84_A *
-    ((1 - WGS84_E2 / 4 - (3 * e4) / 64 - (5 * e6) / 256) *
+    ((1 - GRS80_E2 / 4 - (3 * e4) / 64 - (5 * e6) / 256) *
       latitudeRadians -
-      ((3 * WGS84_E2) / 8 + (3 * e4) / 32 + (45 * e6) / 1024) *
+      ((3 * GRS80_E2) / 8 + (3 * e4) / 32 + (45 * e6) / 1024) *
         Math.sin(2 * latitudeRadians) +
       ((15 * e4) / 256 + (45 * e6) / 1024) *
         Math.sin(4 * latitudeRadians) -
@@ -64,7 +66,7 @@ export function projectToUtm30(
           18 * tangentSquared +
           tangentSquared ** 2 +
           72 * cosineTerm -
-          58 * WGS84_EP2) *
+          58 * GRS80_EP2) *
           deltaLongitude ** 5) /
           120);
 
@@ -84,7 +86,7 @@ export function projectToUtm30(
             58 * tangentSquared +
             tangentSquared ** 2 +
             600 * cosineTerm -
-            330 * WGS84_EP2) *
+            330 * GRS80_EP2) *
             deltaLongitude ** 6) /
             720));
 
@@ -269,10 +271,19 @@ function formatVertices(coordinates: MeasurementCoordinate[]): string {
     .join("; ");
 }
 
-type MeasurementFeature = Feature<Geometry, { kind: string }>;
+type MeasurementGeometry =
+  | { type: "Point"; coordinates: MeasurementCoordinate }
+  | { type: "LineString"; coordinates: MeasurementCoordinate[] }
+  | { type: "Polygon"; coordinates: MeasurementCoordinate[][] };
+
+type MeasurementFeature = {
+  type: "Feature";
+  properties: { kind: string };
+  geometry: MeasurementGeometry;
+};
 
 function makeFeature(
-  geometry: Geometry,
+  geometry: MeasurementGeometry,
   kind: string,
 ): MeasurementFeature {
   return { type: "Feature", properties: { kind }, geometry };

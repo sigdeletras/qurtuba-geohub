@@ -1,7 +1,6 @@
 name: Tarea técnica
 description: Registrar mantenimiento, refactorización, deuda técnica o infraestructura.
 title: "[Técnica]: "
-labels: ["documentation"]
 body:
   - type: textarea
     id: problem

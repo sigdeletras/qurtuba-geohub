@@ -38,8 +38,12 @@ describe("2D geodesic measurement calculations", () => {
   });
 
   it("returns zero for geometries with too few vertices", () => {
-    expect(calculatePolygonArea([[0, 0], [1, 0]] as [number, number][])).toBe(0);
-    expect(calculatePolygonPerimeter([[0, 0], [1, 0]] as [number, number][])).toBe(0);
+    const twoPoints: [number, number][] = [
+      [0, 0],
+      [1, 0],
+    ];
+    expect(calculatePolygonArea(twoPoints)).toBe(0);
+    expect(calculatePolygonPerimeter(twoPoints)).toBe(0);
   });
 
   it("formats metric units according to magnitude", () => {

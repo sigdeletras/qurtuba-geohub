@@ -491,3 +491,15 @@
 - Objetivo: verificar la interacción real de las herramientas 2D y la adaptación responsive del panel.
 - Completado: prueba temporal Chromium headless sobre build estático, GitHub Actions run #47869948621. Superadas distancia de dos puntos, longitud de polilínea, deshacer vértice, superficie de polígono, consulta/copia de coordenadas, ocultación en vista 3D y reaparición en 2D. En viewport 375×812, el panel expandido ocupa 292 px, queda dentro del viewport y documentElement.scrollWidth permanece en 375 px.
 - Conclusión: flujo funcional y adaptación responsive básica verificados automáticamente; queda revisión visual/manual del mantenedor. El script y workflow temporales se retiraron de la rama.
+
+
+### Sesión 038
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: cerrar la verificación CI de la implementación 2D en la rama basada en master.
+- Completado: CI push #47870296278 y pull_request #47870311973 completados con quality gate y build estático correctos sobre el head f45358f. La prueba Chromium #47869948621 también pasó con el panel expandido en móvil 375×812 y sin overflow.
+- Estado: PR #44 abierta contra master, mergeable y sin conflictos. PR #39 y PR #43 cerradas como supersedidas tras integrar la base SDD de PR #42.
+- Pendiente: revisión visual/manual del mantenedor y decisión de merge. La feature 2D permanece in_progress hasta aceptación; las mediciones métricas 3D permanecen bloqueadas por la referencia vertical no verificada.

@@ -234,7 +234,9 @@ export function createMeasurementTools(
   const resetDrawing = (): void => {
     currentCoordinates = [];
     mode = null;
-    for (const button of root.querySelectorAll<HTMLButtonElement>("[data-measure-mode]")) {
+    for (const button of root.querySelectorAll<HTMLButtonElement>(
+      "[data-measure-mode]",
+    )) {
       button.setAttribute("aria-pressed", "false");
     }
     map.doubleClickZoom.enable();
@@ -250,7 +252,10 @@ export function createMeasurementTools(
     currentCoordinates = [];
     mode = nextMode;
     for (const button of root.querySelectorAll<HTMLButtonElement>("[data-measure-mode]")) {
-      button.setAttribute("aria-pressed", String(button.dataset.measureMode === nextMode));
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.measureMode === nextMode),
+      );
     }
     finishButton.disabled = nextMode === "coordinate";
     map.doubleClickZoom.disable();

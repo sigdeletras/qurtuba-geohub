@@ -1,6 +1,11 @@
 repos:
   - repo: local
     hooks:
+      - id: frontend-format
+        name: Format frontend files
+        entry: npx prettier --write
+        language: system
+        files: '^(src/.*\.(ts|css)|index\.html|visor\.html|vite\.config\.ts|tsconfig(\.node)?\.json|eslint\.config\.js|package\.json|\.prettierrc\.json|\.pre-commit-config\.yaml|\.github/workflows/[^/]+\.yml)$'
       - id: frontend-quality
         name: Frontend lint, format, types and tests
         entry: npm run check

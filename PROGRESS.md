@@ -363,3 +363,15 @@
 - Verificación: revisión estática de los cambios y actualización del backlog a `in_progress`. No se pudieron ejecutar `./init.sh`, `npm run check` ni `npm run build`: el entorno no pudo clonar el repositorio por fallo DNS (`Could not resolve host: github.com`). La inspección visual en escritorio, tablet y móvil también queda pendiente.
 - Riesgo conocido: el código todavía no dispone de evidencia de ejecución local ni de comprobación visual. No marcar como `passing` hasta que CI y la inspección responsive confirmen los criterios de aceptación.
 - Siguiente paso: revisar la PR y comprobar los gates de CI; completar la inspección visual en los tamaños previstos antes de solicitar validación independiente mediante `feature-validator`.
+
+### Sesión 028
+
+- Fecha: 2026-12-07
+- Proveedor de IA: GitHub Copilot (Copilot SDK en VS Code).
+- Modelo: no disponible en los metadatos de esta sesión.
+- Tipo de esfuerzo: no disponible en los metadatos de esta sesión.
+- Objetivo: prevenir fallos de formato frontend aplicando Prettier automáticamente antes del gate local.
+- Completado: añadido `frontend-format` para archivos frontend preparados para commit, antes de `frontend-quality`; CI omite solo el hook autofix para mantener sus comprobaciones no mutantes. Actualizada la documentación de calidad.
+- Verificación: `./init.sh` pasó; `pre-commit validate-config` pasó; el gate completo pasó con `SKIP=frontend-format`; una prueba con un archivo TypeScript temporal confirmó que Prettier lo corrige automáticamente y el hook detecta la modificación. El archivo temporal se eliminó.
+- Riesgo conocido: cuando el hook modifica un archivo, el commit se detiene; hay que volver a preparar el archivo y repetir el commit. Si se omite el hook, CI sigue rechazando formato incorrecto.
+- Siguiente paso: revisar los cambios y proponerlos mediante Pull Request.

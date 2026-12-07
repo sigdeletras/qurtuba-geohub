@@ -67,8 +67,8 @@ El ADR 0006 exige linting, formato, comprobación de tipos y tests desde el inic
 - Runtime de tareas de datos: Python 3.12 o posterior, con dependencias gestionadas por uv.
 - Frontend: `npm run check` ejecuta lint, formato, tipos y tests; `npm run build` también valida tipos antes de generar `dist/`.
 - Python: `uv run --directory data-pipeline ruff check src tests`, `uv run --directory data-pipeline ruff format --check src tests`, `uv run --directory data-pipeline mypy src` y `uv run --directory data-pipeline pytest`.
-- Pre-commit: `uv run --directory data-pipeline pre-commit run --all-files`.
-- CI: GitHub Actions ejecuta los mismos checks y la compilación en cada push y pull request.
+- Pre-commit: `uv run --directory data-pipeline pre-commit run --all-files`. El hook `frontend-format` aplica Prettier a los archivos frontend preparados para commit antes de `frontend-quality`; si los modifica, hay que volver a prepararlos y repetir el commit.
+- CI: GitHub Actions ejecuta los checks y la compilación en cada push y pull request. Omite solo el hook autofix `frontend-format` para que la CI no modifique archivos y `npm run check` informe de los errores de formato.
 - `./init.sh` instala desde los lockfiles, instala el hook de pre-commit y ejecuta los checks y el build. No inicia servidores; necesita Node.js 24+, npm, uv y acceso a los registros de paquetes.
 
 El bootstrap técnico mantiene estos comandos actualizados. Las features posteriores deben ejecutar `./init.sh` antes de implementar cambios.

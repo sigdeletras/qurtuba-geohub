@@ -38,6 +38,8 @@ jobs:
         run: uv sync --locked --directory data-pipeline
 
       - name: Run pre-commit quality gate
+        env:
+          SKIP: frontend-format
         run: uv run --directory data-pipeline pre-commit run --all-files
 
       - name: Build static frontend

@@ -323,3 +323,18 @@
 - Verificación: JSON del backlog parseado y nuevas dependencias referencian features existentes. Documentación pendiente de revisión y CI en PR. No se ha implementado código funcional del pipeline ni del dashboard.
 - Riesgo conocido: vocabulario Qurtuba, perfiles por formato, métricas/umbrales de calidad y frecuencia de actualización analítica requieren especificaciones posteriores.
 - Siguiente paso: revisar e integrar este PR; continuar el flujo base del catálogo y, cuando haya un primer recurso publicado, abordar la caracterización inicial.
+
+
+### Sesión 025
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: revisar el estado real del repositorio, contrastar el backlog de features con los PR integrados y actualizar este registro de progreso.
+- Completado: verificado que los PR #23, #24 y #25 están integrados en `master`. El PR #23 incorpora la guía de diseño de visores; el PR #24 documenta GEO-SEARCH-001 (CartoCiudad como proveedor textual prioritario, búsquedas restringidas al término municipal de Córdoba y entrada de coordenadas, sin búsqueda por referencia catastral); el PR #25 incorpora ADR 0008 y la especificación del catálogo enriquecido, caracterización, productos analíticos y observatorio. No hay PR abiertos en el repositorio en el momento de la revisión.
+- Estado del backlog: `feature_list.json` contiene 32 features: 3 `accepted`, 3 `in_progress` y 26 `not_started`. Aceptadas: `bootstrap-tecnico`, `registro-fuentes` y `validar-registro-fuentes`. En curso: `portada-publica-inicial`, `visor-navegacion-3d` y `guia-diseno-visores-geoespaciales`. El resto permanecen pendientes; la documentación de una feature no equivale a su implementación ni cambia por sí sola su estado.
+- Observaciones: el visor ya tiene evidencias de navegación 2D/3D y corrección de visibilidad integradas (PR #14), pero conserva estado `in_progress` hasta completar su verificación independiente. La guía de diseño está integrada como documentación, pero su feature también sigue `in_progress` según el backlog. El buscador transversal está documentado como requisito, pero aún no tiene especificación SDD ni implementación. Las tres features nuevas del catálogo enriquecido (`caracterizacion-recursos`, `productos-analiticos-catalogo` y `observatorio-catalogo`) siguen `not_started`, de acuerdo con su secuencia de implantación. `flujo-issues-sdd` figura en el backlog como pendiente y no se ha implantado el flujo de trabajo mediante GitHub Issues.
+- Verificación: contrastados los metadatos de los PR #23, #24 y #25 (todos integrados), el estado de PR abiertos (ninguno) y los 32 identificadores/estados de `feature_list.json`. Se mantienen sin cambios los estados del backlog porque no se ha encontrado evidencia suficiente para aceptar o iniciar otras features. Esta actualización modifica únicamente el registro de progreso.
+- Riesgo conocido: el backlog contiene algunas features documentales con estado `in_progress` pese a que sus documentos ya están integrados; conviene decidir si sus criterios de aceptación exigen tareas adicionales o si procede cerrarlas formalmente en una actualización específica de `feature_list.json`. No se ha inferido el cierre automático.
+- Siguiente paso: priorizar el siguiente corte vertical del catálogo (selección de un dataset municipal con licencia y permisos comprobados, seguido de recolección, procedencia y publicación estática); en paralelo, especificar mediante SDD el buscador transversal y concretar si la guía de diseño y la portada pueden aceptarse con la evidencia actual.

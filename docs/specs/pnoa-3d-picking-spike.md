@@ -97,3 +97,22 @@ Un informe reproducible que concluya una de estas opciones:
 - **No apto para medición**, si la API o el servicio no proporcionan referencias espaciales/altimétricas verificables.
 
 En ningún caso el resultado implica que las teselas PNOA proporcionen atributos semánticos de edificios ni sustituye al LOD1.
+
+## Resultados de validación en navegador (2026-12-07)
+
+Prueba temporal ejecutada en GitHub Actions con Chromium headless sobre el visor construido y servido localmente:
+
+- Run: [47866009743](https://github.com/sigdeletras/qurtuba-geohub/actions/runs/47866009743).
+- Tileset: HTTP 200, `application/json`, `asset.version=1.1`.
+- `geometricError` de raíz: 294125.59375.
+- Primer contenido hijo declarado: `../AND_2025_04003_ADR/tileset.json`.
+- El bounding volume raíz se expresa como una caja con coordenadas de magnitud ECEF; no se ha determinado con ello el datum vertical de las coordenadas de superficie.
+- Se registraron cinco mensajes individuales del callback con `picked: true`, `viewportId: mapbox` y `layerId: pnoa-3d-tiles`.
+- Las coordenadas de ejemplo devueltas por `info.coordinate` son longitud/latitud/Z, por ejemplo `[-4.7787594493, 37.8866441240, 127.374683]` y `[-4.7801371401, 37.8865231620, 134.412355]`.
+- El resumen de contadores del script tuvo una condición de carrera con callbacks asíncronos; la evidencia válida son los cinco registros individuales de `PNOA_PICK`, no el contador agregado.
+
+### Conclusión parcial
+
+**Picking real demostrado** sobre el tileset PNOA en Córdoba. La API devuelve una posición geográfica con componente Z y un objeto interno de tesela de tipo `MN`. No se interpreta ese objeto como edificio ni como entidad semántica.
+
+**No demostrado todavía:** datum vertical, unidades y exactitud de Z frente a una referencia independiente; error altimétrico; comportamiento en ausencia de intersección; comparación de rendimiento con picking desactivado. El spike continúa `in_progress` y no habilita por sí solo mediciones 3D.

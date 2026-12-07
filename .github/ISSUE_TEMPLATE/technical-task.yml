@@ -1,0 +1,39 @@
+name: Tarea técnica
+description: Registrar mantenimiento, refactorización, deuda técnica o infraestructura.
+title: "[Técnica]: "
+labels: ["documentation"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Necesidad técnica
+      description: Describe el problema, deuda o mantenimiento que motiva la tarea.
+    validations:
+      required: true
+  - type: textarea
+    id: components
+    attributes:
+      label: Componentes afectados
+      description: Módulos, procesos, infraestructura, dependencias o documentación implicados.
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objetivo y resultado esperado
+      description: Qué debería quedar resuelto.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Restricciones y decisiones relacionadas
+      description: ADR, arquitectura, compatibilidad, licencias, seguridad o rendimiento que deban respetarse.
+  - type: textarea
+    id: risks
+    attributes:
+      label: Riesgos y dependencias
+      description: Posibles efectos colaterales y trabajos previos necesarios.
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verificaciones
+      description: Pruebas, métricas o comprobaciones necesarias para dar la tarea por terminada.

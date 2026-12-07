@@ -64,10 +64,7 @@ export function projectToUtm30(coordinate: MeasurementCoordinate): ProjectedCoor
       radius *
         tanLatitude *
         (deltaLongitude ** 2 / 2 +
-          ((5 -
-            tangentSquared +
-            9 * cosineTerm +
-            4 * cosineTerm ** 2) *
+          ((5 - tangentSquared + 9 * cosineTerm + 4 * cosineTerm ** 2) *
             deltaLongitude ** 4) /
             24 +
           ((61 -

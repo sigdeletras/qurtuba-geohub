@@ -697,5 +697,54 @@
       "Pendiente: prueba interactiva sobre el tileset PNOA real, contraste independiente de coordenadas y cotas y observación del impacto de rendimiento; la implementación diagnóstica no demuestra precisión métrica."
     ],
     "notes": "Issue #37 cerrado y PR #38 integrada en master. El código habilita el diagnóstico pickable: '3d' sobre Tile3DLayer PNOA y registra coordenadas/objeto en consola. La integración y CI están verificadas; el spike no está técnicamente aceptado hasta probar el servicio real en navegador, contrastar CRS/unidades/referencia vertical y evaluar rendimiento. No habilita mediciones ni convierte las teselas en entidades semánticas."
+  },
+  {
+    "id": "mediciones-2d",
+    "area": "gemelo-digital",
+    "title": "Medir coordenadas, distancias y superficies en 2D",
+    "user_visible_behavior": "En vista 2D, una persona puede consultar coordenadas, digitalizar líneas y polígonos y obtener longitudes, perímetros y superficies.",
+    "depends_on": [
+      "visor-navegacion-3d"
+    ],
+    "status": "in_progress",
+    "verification": [
+      "Consultar coordenadas geográficas WGS84 al seleccionar una posición.",
+      "Digitalizar líneas y calcular su longitud en metros.",
+      "Digitalizar polígonos y calcular perímetro y superficie con unidades métricas.",
+      "Finalizar, cancelar y limpiar mediciones sin interferir con la navegación normal.",
+      "Mostrar el control solo en vista 2D y ocultarlo/cancelar el dibujo al activar 3D.",
+      "Verificar responsive, teclado, foco, anuncios accesibles y alternativa textual.",
+      "Ejecutar pruebas geométricas y gates estándar."
+    ],
+    "evidence": [
+      "Issue #40 creado y alcance aprobado por el mantenedor.",
+      "Especificación docs/specs/mediciones-2d.md incorporada.",
+      "Implementación inicial en src/viewer-measurements-2d.ts: Haversine, área esférica, perímetro, coordenadas y fuente GeoJSON local."
+    ],
+    "notes": "La medición es planimétrica sobre coordenadas lon/lat; no incorpora elevación ni pendiente. Método esférico con radio medio terrestre documentado. Pendiente de CI y validación funcional/visual antes de pasar a passing."
+  },
+  {
+    "id": "mediciones-3d",
+    "area": "gemelo-digital",
+    "title": "Medir distancias, desniveles, perfiles y superficies en 3D",
+    "user_visible_behavior": "En vista 3D, una persona puede utilizar únicamente las herramientas cuya intersección sobre la geometría y referencia espacial/vertical hayan sido verificadas.",
+    "depends_on": [
+      "visor-navegacion-3d",
+      "pnoa-3d-picking-spike"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Validar picking sobre el tileset PNOA real y contrastar coordenadas con referencia independiente.",
+      "Determinar CRS, unidades, datum vertical, precisión y cobertura.",
+      "Evaluar distancia espacial 3D y separar distancia horizontal de desnivel.",
+      "Evaluar perfiles longitudinales y muestreo sobre la malla.",
+      "Evaluar superficie de polígonos sobre la malla frente a su proyección horizontal.",
+      "Evaluar pendiente local/media solo si la geometría y referencia permiten un cálculo reproducible.",
+      "No inferir altura de edificios, cubiertas o volumen a partir de metadatos de tesela.",
+      "Activar en la interfaz solo las herramientas con capacidad verificada; documentar las no disponibles.",
+      "Ejecutar tests, gates y validación visual."
+    ],
+    "evidence": [],
+    "notes": "Bloqueada por la validación empírica del picking PNOA. El tileset es contexto visual, no una entidad semántica ni un MDT. La disponibilidad de cada operación depende de la evidencia espacial/altimétrica."
   }
 ]

@@ -114,9 +114,7 @@ export function renderViewer(root: HTMLElement): void {
     status.textContent = "Cargando teselas 3D PNOA…";
     map.easeTo({ pitch: 55, bearing: -18, zoom: 15.5 });
     try {
-      const { createPnoa3DLayer, createPnoa3DOverlay } = await import(
-        "./viewer-3d"
-      );
+      const { createPnoa3DLayer, createPnoa3DOverlay } = await import("./viewer-3d");
       if (activeView !== "3d") {
         return;
       }

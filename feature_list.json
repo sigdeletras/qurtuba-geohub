@@ -675,7 +675,7 @@
     "depends_on": [
       "visor-navegacion-3d"
     ],
-    "status": "accepted",
+    "status": "in_progress",
     "verification": [
       "Activar picking 3D en la Tile3DLayer PNOA sin introducir una interfaz de diagnóstico permanente.",
       "Capturar picked, coordinate y tipo de objeto devuelto al hacer clic.",

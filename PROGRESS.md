@@ -282,3 +282,16 @@
 - Verificación: revisión cruzada de build brief, modelo de dominio, ADR 0001-0003, descubrimiento técnico, riesgos y dependencias del backlog; validación sintáctica del JSON y consistencia de identificadores/dependencias comprobadas en esta sesión.
 - Riesgo conocido: las áreas iniciales, sus geometrías y la matriz concreta de capacidades siguen pendientes de selección. Este cambio documental no crea delimitaciones ni implementa capas.
 - Siguiente paso: revisar e integrar este PR; después concretar la especificación de definir-areas-demostrativas y seleccionar las primeras áreas.
+
+
+### Sesión 022
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: adaptar e incorporar una guía de diseño de interfaces geoespaciales web para Qurtuba Geohub.
+- Completado: creada `docs/design/geospatial-viewer-design.md` con patrones de interfaz, criterios responsive, accesibilidad, rendimiento y límites tecnológicos contextualizados al proyecto. Enlazada desde `README.md` y `DESIGN.md`; añadidas instrucciones de consulta en `AGENTS.md`; registrada la feature `guia-diseno-visores-geoespaciales` en el backlog.
+- Verificación: revisión documental contra `docs/build-brief.md`, `docs/domain-model.md`, `docs/technical-discovery.md`, `DESIGN.md`, especificación del visor y ADR 0001-0007. Pendiente validar enlaces, JSON y CI en la rama/PR.
+- Riesgo conocido: la guía define criterios y patrones, pero no implementa componentes ni cambia decisiones de arquitectura. Los requisitos normativos de accesibilidad y las necesidades de cada feature deben concretarse en sus especificaciones.
+- Siguiente paso: revisar el PR y ejecutar los gates documentales y de CI antes de integrar.

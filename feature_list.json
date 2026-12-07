@@ -717,9 +717,10 @@
     ],
     "evidence": [
       "PR #43 incorpora módulo de medición 2D, control contextual, pruebas geométricas y actualización de especificación.",
-      "Cálculos en proyección local UTM zona 30N sobre GRS80; distancia, longitud, perímetro y área; validación de polígonos simples."
+      "Cálculos en proyección local UTM zona 30N sobre GRS80; distancia, longitud, perímetro y área; validación de polígonos simples.",
+      "CI push #47869280915 y pull_request #47869429980 completados con quality gate y build estático correctos sobre el head 15631b0."
     ],
-    "notes": "Implementación en PR #43. Incluye coordenadas WGS84/copiar, distancia de dos puntos, longitud de polilínea, perímetro/superficie, finalizar, cancelar, deshacer y limpiar. Pendiente CI final y validación visual/funcional independiente en móvil y escritorio. No incluye huecos en polígonos ni mediciones 3D."
+    "notes": "Implementación en PR #44. CI push y pull_request verdes; tests de proyección UTM30, distancias, áreas y polígonos inválidos. Pendiente inspección visual/funcional independiente en móvil y escritorio antes de marcar passing."
   },
   {
     "id": "visor-mediciones-3d-pnoa",

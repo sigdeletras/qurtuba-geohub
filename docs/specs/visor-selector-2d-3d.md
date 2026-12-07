@@ -1,212 +1,117 @@
-# Especificación: selector compacto de vista 2D/3D del visor
+# Especificación: control mínimo de visualización 2D/3D
 
 ## Feature de origen
 
 - `id`: `visor-selector-2d-3d`
 - `area`: `gemelo-digital`
-- `depends_on`: `bootstrap-tecnico`
-- `status`: `not_started`
-- `source`: `feature_list.json`
-- Issue de origen: [#29 — Compactar el selector 2D/3D de la tarjeta del visor](https://github.com/sigdeletras/qurtuba-geohub/issues/29)
+- `depends_on`: [`bootstrap-tecnico`, `visor-navegacion-3d`]
+- `status`: `in_progress`
+- Issue: [#29 — Simplificar el control de visualización 2D/3D](https://github.com/sigdeletras/qurtuba-geohub/issues/29)
+- PR: [#31](https://github.com/sigdeletras/qurtuba-geohub/pull/31)
 
 ## Objetivo
 
-Reducir el peso visual y la ocupación vertical del selector de vista 2D/3D en la tarjeta «Explora la ciudad». El selector pasará de ocupar una fila completa a integrarse, en la misma cabecera, junto al título de la tarjeta. El control conservará una apariencia segmentada y compacta, con identificación inequívoca del modo activo.
+Convertir el cambio de vista 2D/3D en un control flotante mínimo, independiente del contenido de Córdoba y reutilizable en otros visores. El mapa debe ocupar toda la superficie disponible; la interfaz propia de esta herramienta se limita a dos botones compactos, 2D y 3D.
 
-La mejora es exclusivamente de presentación e interacción del control. Debe conservar sin cambios las fuentes cartográficas, el comportamiento de cámara, la carga diferida de deck.gl y los estados de carga y error existentes.
-
-## Fuera de alcance
-
-- Añadir capas, fuentes de datos, herramientas SIG o capacidades de consulta.
-- Cambiar MapLibre GL JS, deck.gl, sus versiones o su configuración.
-- Alterar la cámara, el zoom, el pitch, el bearing o la navegación al cambiar de modo.
-- Cambiar la estrategia de carga bajo demanda de la vista 3D.
-- Rediseñar el panel completo, la cabecera global, los controles de navegación o las atribuciones.
-- Definir una identidad visual definitiva, nuevos tokens globales o nuevas dependencias.
-- Añadir una alternativa textual completa al contenido cartográfico: esta feature no incorpora ni modifica información geográfica. Se mantienen el nombre accesible del mapa, el estado textual del visor y las atribuciones actuales.
+Se elimina la tarjeta informativa. El título, eyebrow, instrucciones y créditos duplicados no forman parte del control. Las atribuciones se presentan mediante el control nativo de atribución de MapLibre, incorporando también la referencia a las teselas 3D PNOA.
 
 ## Job Story
 
-Cuando exploro Córdoba en el visor,
-quiero cambiar entre 2D y 3D desde un control compacto situado junto al título,
-para dedicar menos espacio de la tarjeta a los controles y más superficie visual al mapa, sin perder claridad sobre el modo activo.
+Cuando utilizo un visor geográfico, quiero cambiar entre 2D y 3D mediante dos botones discretos superpuestos al mapa, para disponer de la máxima superficie de visualización y mantener una herramienta reutilizable en distintas aplicaciones.
 
-## Usuarios y permisos
+## Alcance
 
-- Visitante público: puede seleccionar la vista 2D o 3D. No requiere autenticación ni introduce permisos o persistencia de preferencias.
+- Sustituir la tarjeta informativa por un control flotante con dos botones: 2D y 3D.
+- Mantener botones HTML nativos, estado activo mediante `aria-pressed`, etiqueta accesible del grupo y foco visible.
+- Mantener un área táctil mínima de 44 × 44 CSS px por botón.
+- Mantener el mapa a tamaño completo, sin reservar espacio para paneles.
+- Colocar el control arriba a la izquierda, respetando las áreas seguras del dispositivo.
+- Evitar solapamientos con los controles de navegación de MapLibre, arriba a la derecha.
+- Eliminar instrucciones y créditos propios redundantes.
+- Usar el control nativo de atribución de MapLibre para las atribuciones del WMS PNOA y las teselas 3D PNOA.
+- Mantener una región de estado accesible para carga y errores, visualmente oculta.
+- Mantener el control independiente del branding, títulos y contenidos específicos de Córdoba.
+
+## Fuera de alcance
+
+- Incorporar mediciones, distancias, dibujo, selección o herramientas de análisis; serán features posteriores.
+- Rediseñar la cabecera global o la navegación del sitio.
+- Cambiar MapLibre GL JS, deck.gl, sus versiones o el ADR 0002.
+- Cambiar fuentes cartográficas, cámara, zoom, pitch, bearing o estrategia de carga bajo demanda 3D.
+- Añadir frameworks, dependencias o persistencia de preferencias.
+- Ocultar o eliminar atribuciones obligatorias de las fuentes.
 
 ## Escenarios de aceptación
 
-### Escenario 1: cabecera compacta en escritorio
+### 1. Control mínimo
 
-Dado que una persona abre el visor en una ventana de escritorio,
-cuando se representa la tarjeta «Explora la ciudad»,
-entonces el título y el selector 2D/3D aparecen en una misma fila si existe espacio suficiente, y el selector ocupa únicamente el ancho necesario para sus dos opciones.
+Dado que se carga el visor, cuando aparece el mapa, entonces la interfaz específica del modo muestra únicamente dos botones compactos, 2D y 3D, sin tarjeta, título, textos de ayuda ni créditos propios.
 
-### Escenario 2: adaptación a espacio reducido
+### 2. Mapa como superficie principal
 
-Dado que la tarjeta se muestra en un viewport estrecho o con zoom de navegador,
-cuando el título y el selector no caben juntos,
-entonces la composición puede reorganizarse o permitir que el selector pase a la siguiente línea sin solapamientos, recortes ni desbordamiento horizontal.
+Dado que se abre el visor, cuando se representa el área cartográfica, entonces el mapa ocupa toda la superficie disponible bajo la cabecera global y el control no reserva espacio en el layout.
 
-### Escenario 3: selección accesible del modo
+### 3. Responsive
 
-Dado que el visor está en 2D,
-cuando la persona activa 3D,
-entonces el botón 3D pasa a comunicar el estado seleccionado mediante `aria-pressed` y el tratamiento visual existente, el botón 2D deja de estar seleccionado y el foco de teclado sigue siendo visible.
+Dado que se utiliza el visor en anchos de 320, 375, 768 px o escritorio, cuando se adapta la interfaz, entonces el control mantiene sus dos botones, no excede el ancho disponible ni provoca scroll horizontal y respeta las áreas seguras. No se solapa con la navegación de MapLibre.
 
-### Escenario 4: comportamiento cartográfico conservado
+### 4. Accesibilidad
 
-Dado que el visor está en cualquiera de los dos modos,
-cuando la persona cambia entre 2D y 3D,
-entonces se mantienen el WMS PNOA en 2D, la carga bajo demanda de las teselas 3D PNOA y las transiciones de cámara actuales, sin inicializar el módulo 3D al cargar inicialmente el visor.
+Dado que se navega mediante teclado o tecnología de asistencia, cuando se llega al selector, entonces el grupo tiene nombre accesible, los botones conservan nombres 2D/3D, el modo activo se expresa con `aria-pressed` y el foco es visible. Cada botón mantiene al menos 44 × 44 CSS px.
 
-### Escenario 5: estado textual coherente
+### 5. Atribuciones
 
-Dado que la persona cambia de modo o se produce una carga/error,
-cuando el visor actualiza su estado,
-entonces el texto existente comunica el modo, la carga o el error correspondiente mediante la región `role="status"` y `aria-live="polite"`.
+Dado que se muestran datos PNOA 2D y teselas 3D PNOA, cuando se visualiza el mapa, entonces las atribuciones de ambas fuentes están disponibles mediante el control nativo de atribución de MapLibre, con enlaces a la procedencia correspondiente. No se duplica la atribución en un panel propio.
 
-## Investigación del repositorio
+### 6. Estados y carga
 
-### Archivos inspeccionados
+Dado que cambia el modo o se produce una carga/error, cuando el visor actualiza su estado, entonces la región `role="status"` y `aria-live="polite"` anuncia el mensaje sin introducir un bloque visual permanente.
 
-- `AGENTS.md` — reglas de trabajo, calidad, accesibilidad y diseño geoespacial.
-- `feature_list.json` — backlog y estado de la feature de visor existente.
-- `PROGRESS.md` — evidencias y situación verificable del visor.
-- `DESIGN.md` — dirección visual provisional y composición del visor implementado.
-- `docs/design/geospatial-viewer-design.md` — paneles compactos, progressive disclosure, responsive, objetivos táctiles y accesibilidad.
-- `docs/specs/visor-navegacion-3d.md` — contrato funcional y técnico del visor existente.
-- `docs/adr/0002-maplibre-deckgl-como-motor-3d.md` — motores aprobados.
-- `src/viewer.ts` — estructura DOM del panel, botones, estado y lógica de cambio 2D/3D.
-- `src/style.css` — estilos del panel y del selector, breakpoints y foco visible.
-- `src/viewer.test.ts` — prueba DOM de controles accesibles y atribuciones.
-- `src/viewer-3d.ts` — carga de teselas 3D y actualización del estado.
-- `package.json` — comandos disponibles: `npm run check` y `npm run build`.
+### 7. Comportamiento cartográfico conservado
 
-### Patrones existentes que deben conservarse
+Dado que se alterna entre 2D y 3D, cuando se activa cualquiera de los modos, entonces se mantienen el WMS PNOA 2D, la carga bajo demanda de las teselas 3D, las transiciones de cámara y el stack MapLibre + deck.gl.
 
-- Vite + TypeScript sin framework.
-- Panel flotante compacto sobre un mapa a pantalla completa.
-- Tokens CSS provisionales definidos en `:root`; no crear una paleta nueva.
-- Botones nativos con `aria-pressed` dentro de un grupo etiquetado.
-- Foco visible mediante `:focus-visible`.
-- Estado dinámico anunciado mediante `role="status"` y `aria-live="polite"`.
-- MapLibre GL JS + deck.gl según ADR 0002.
-- Importación dinámica de `./viewer-3d` al activar 3D.
+## Diseño responsive y posicionamiento
 
-### Estado y límites observados
+- Control flotante en la esquina superior izquierda del área de mapa.
+- Contenedor de ancho intrínseco, sin ancho ni alto fijo.
+- Separación respecto al borde mediante `max()` y `env(safe-area-inset-*)`.
+- Navegación MapLibre arriba a la derecha; atribución y escala en posiciones nativas de MapLibre.
+- No añadir paneles, overlays opacos de gran tamaño ni texto explicativo permanente.
+- Validar al menos 320 × 568, 375 × 667, 768 × 1024 y escritorio.
+- Confirmar que no existe scroll horizontal y que los controles mantienen dimensiones táctiles.
 
-- El panel contiene actualmente eyebrow, `h1`, selector, estado, ayuda y atribuciones.
-- `.view-switch` usa una cuadrícula de dos columnas y ocupa el ancho disponible; tiene margen superior propio.
-- Los botones tienen actualmente `min-height: 40px`, por debajo de la referencia de 44 × 44 CSS px indicada en la guía.
-- El test DOM comprueba el estado inicial de `aria-pressed`, la etiqueta del mapa, la atribución y el enlace de retorno.
-- No se ha identificado un comando E2E persistente en los scripts de `package.json`; la verificación visual responsive se hará manualmente.
-- La feature `visor-navegacion-3d` permanece `in_progress`. Esta mejora no cambia ni presupone su aceptación.
+## Investigación y decisiones del repositorio
 
-## Enfoque técnico
+- `docs/design/geospatial-viewer-design.md`: establece diseño mobile-first, priorizar el mapa, evitar paneles permanentes que lo oculten, controles táctiles de referencia de 44 × 44 CSS px y adaptación al ancho disponible.
+- `docs/adr/0002-maplibre-deckgl-como-motor-3d.md`: mantiene MapLibre GL JS + deck.gl como motor aceptado.
+- `src/viewer.ts`: el mapa incorpora navegación y escala de MapLibre; el estilo del WMS PNOA declara atribución.
+- `src/viewer-3d.ts`: carga teselas 3D PNOA bajo demanda; su atribución debe seguir visible.
+- La atribución nativa se configura explícitamente con `AttributionControl` y `customAttribution` para incluir el origen 3D.
 
-1. Agrupar el `h1` y el selector existente en un contenedor de cabecera propio, manteniendo el eyebrow encima y el estado, ayuda y créditos debajo.
-2. Presentar ese contenedor con Flexbox o Grid, alineación vertical centrada, separación compacta y capacidad de adaptación cuando el ancho disponible no permita mantener ambos elementos en una fila.
-3. Convertir `.view-switch` en un control segmentado de ancho intrínseco, conservando las dos columnas, el fondo neutro y el estado activo verde ya definidos.
-4. Aumentar el área interactiva de cada botón hasta al menos 44 × 44 CSS px. No reducir el tamaño táctil para conseguir el aspecto compacto; la reducción debe proceder del ancho sobrante y del margen vertical.
-5. Conservar los atributos `data-view`, `aria-pressed`, el nombre accesible del grupo, los listeners y la función `setView`.
-6. Mantener el estado textual existente para vista 2D, carga 3D, carga correcta y errores. No añadir una segunda fuente de estado ni duplicar mensajes.
-7. Actualizar el test DOM para verificar la nueva estructura y los atributos semánticos. La comprobación de dimensiones y composición responsive requiere inspección visual en navegador.
+## Cambios técnicos
 
-## Cambios esperados
+- `src/viewer.ts`: sustituir el panel por `.viewer-tools`; ocultar visualmente pero mantener accesible la región de estado; configurar un único `AttributionControl` nativo con atribución adicional de teselas 3D.
+- `src/style.css`: eliminar estilos del panel, textos y créditos; definir el control flotante mínimo, foco visible, dimensiones táctiles y posicionamiento responsive con áreas seguras.
+- `src/viewer.test.ts`: verificar los dos botones, estado accesible, ausencia del panel y ausencia de contenidos redundantes.
+- `feature_list.json` y `PROGRESS.md`: reflejar el alcance revisado y el estado real de validación.
 
-- `src/viewer.ts` — modificar la estructura del panel para agrupar título y selector en la misma cabecera; conservar etiquetas, atributos y comportamiento.
-- `src/style.css` — ajustar la distribución de cabecera y selector; garantizar tamaño táctil, foco, estado activo y adaptación al ancho disponible.
-- `src/viewer.test.ts` — ampliar la prueba de estructura y accesibilidad del control.
-- `feature_list.json` — mantener la feature y registrar evidencias solo después de implementar y verificar; no marcarla como `passing` en la fase de especificación.
+## Verificación
 
-## Impacto visual
+Automatizada:
+- `npm run check`
+- `npm run build`
+- `./init.sh`
+- Test DOM: dos botones, grupo etiquetado, estado inicial, región viva y ausencia del panel, ayuda y créditos propios.
 
-- UI involucrada: sí.
-- Fuente de diseño: `DESIGN.md` y `docs/design/geospatial-viewer-design.md`.
-- Pantalla afectada: panel «Explora la ciudad» del visor `visor.html`.
-- Estado inicial: 2D seleccionado.
-- Estado alternativo: 3D seleccionado.
-- Estados transitorios: carga 3D y error de carga, con los mensajes actuales.
-- Responsive: escritorio, tablet y móvil; el encabezado debe compartir fila cuando quepa y reorganizarse sin desbordamiento cuando no.
-- Accesibilidad: botones nativos, teclado, foco visible, `aria-pressed`, región de estado anunciada y objetivos táctiles de al menos 44 × 44 CSS px.
-- Alternativa textual: los nombres 2D/3D y el estado textual describen el modo y la fuente activa; no se añade contenido geográfico nuevo que requiera una tabla alternativa.
-- Nuevo artefacto visual: no necesario. La mejora se resuelve con los patrones y tokens existentes.
+Manual:
+- 320, 375, 768 px y escritorio.
+- Comprobar control arriba a la izquierda, navegación arriba a la derecha y atribución nativa.
+- Comprobar que atribuciones PNOA 2D y teselas 3D aparecen una sola vez y sus enlaces funcionan.
+- Teclado: foco visible y activación de ambos botones.
+- Comprobar 2D → 3D → 2D, carga diferida y mensajes de error.
+- Confirmar ausencia de scroll horizontal y solapamiento con escala, atribución y controles de cámara.
 
-## Impacto en documentación duradera
+## No aceptación
 
-- `ARCHITECTURE.md`: no necesario — no cambian límites, capas ni dependencias.
-- `CONSTRAINTS.md`: no necesario — no se introduce una nueva regla transversal.
-- `AGENTS.md`: no necesario — no cambian el flujo de agentes ni las reglas generales.
-- `DESIGN.md`: no necesario — el ajuste es una variación menor del panel y no establece una dirección visual nueva.
-- `docs/design/geospatial-viewer-design.md`: no necesario — la implementación aplica criterios ya documentados, sin modificar la guía.
-- `docs/specs/visor-navegacion-3d.md`: no modificar — el comportamiento cartográfico del visor no cambia.
-
-## Plan de implementación
-
-1. Revisar la rama de trabajo y ejecutar `./init.sh` antes de modificar código, según `AGENTS.md`.
-2. Modificar la estructura de cabecera en `renderViewerLayout`, sin tocar la lógica de inicialización del mapa ni `setView`.
-3. Ajustar los estilos del encabezado y del selector con los tokens existentes; permitir wrapping en espacios estrechos.
-4. Actualizar la prueba DOM para la estructura de cabecera, el grupo y los estados iniciales.
-5. Ejecutar `npm run check`, `npm run build` y `./init.sh`.
-6. Inspeccionar manualmente el visor en escritorio, tablet y móvil; comprobar teclado, foco, tamaño táctil, ausencia de solapamientos y cambios 2D/3D.
-7. Registrar evidencias y preparar una PR que cierre o enlace el Issue #29, sin integrar cambios.
-
-## Tareas de implementación
-
-- [ ] Ejecutar `./init.sh` y confirmar que la base pasa antes de implementar.
-- [ ] Agrupar título y selector en una cabecera flexible dentro del panel.
-- [ ] Convertir el selector en un control segmentado compacto de ancho intrínseco.
-- [ ] Garantizar botones de al menos 44 × 44 CSS px y mantener foco visible.
-- [ ] Adaptar el layout a espacios estrechos sin solapamientos ni scroll horizontal.
-- [ ] Ampliar `src/viewer.test.ts` para comprobar estructura y semántica del selector.
-- [ ] Ejecutar los gates y el build estándar.
-- [ ] Verificar visualmente los estados 2D, 3D, carga y error en móvil, tablet y escritorio.
-- [ ] Actualizar evidencias de la feature y el registro de progreso al finalizar la implementación.
-
-## Plan de verificación
-
-### Automatizada
-
-- `npm run check` — ESLint, Prettier, TypeScript y Vitest deben finalizar correctamente.
-- `npm run build` — debe generar las entradas estáticas existentes sin errores.
-- `./init.sh` — debe completar el gate estándar del repositorio.
-- Test focalizado: el DOM contiene el título y el selector en el mismo contenedor de cabecera; los botones conservan `data-view`, `aria-pressed` y el grupo etiquetado.
-- Test focalizado: el mapa conserva su etiqueta accesible y la región de estado permanece disponible.
-
-### Manual
-
-- Escritorio: título y selector alineados en una fila; control de ancho reducido; tarjeta sin aumento innecesario de altura.
-- Tablet: comprobar que la cabecera conserva una distribución legible.
-- Móvil (incluido 375 px): sin solapamientos ni desbordamiento horizontal; el selector puede pasar a otra línea si el espacio no es suficiente.
-- Teclado: recorrer ambos botones, activar con Enter/Espacio y comprobar foco visible.
-- Táctil: cada botón dispone de al menos 44 × 44 CSS px.
-- Funcional: cambiar repetidamente 2D → 3D → 2D; comprobar que no se altera la carga diferida ni la cámara existente.
-- Errores: comprobar que los mensajes de carga/error siguen visibles y no quedan ocultos por la cabecera.
-- Movimiento reducido: no añadir animaciones nuevas; respetar la regla global existente.
-
-No hay un runner E2E persistente configurado en `package.json`; no se prescribe incorporar uno para esta mejora acotada. La inspección visual manual cubre los criterios de composición responsive.
-
-## Evidencias que se deben registrar
-
-- Salida de `npm run check`, `npm run build` y `./init.sh`.
-- Resultado del test focalizado de `src/viewer.test.ts`.
-- Capturas o registro de inspección en escritorio, tablet y móvil.
-- Comprobación manual de teclado, foco y dimensiones táctiles.
-- Confirmación de que la carga 3D sigue siendo bajo demanda y el cambio de vista no altera la navegación.
-
-## Lista de validación independiente
-
-- [ ] El cambio se limita al selector y la cabecera de la tarjeta del visor.
-- [ ] El título y el selector comparten fila cuando el espacio lo permite.
-- [ ] El selector ocupa solo el ancho necesario para las dos opciones.
-- [ ] Los botones tienen un área táctil de al menos 44 × 44 CSS px.
-- [ ] El estado activo se comunica visualmente y mediante `aria-pressed`.
-- [ ] La navegación por teclado y el foco visible funcionan.
-- [ ] El texto de estado conserva su función y anuncia los cambios relevantes.
-- [ ] El layout responde en móvil, tablet y escritorio sin desbordamientos.
-- [ ] El comportamiento cartográfico y la carga 3D bajo demanda no cambian.
-- [ ] No se añaden dependencias ni se modifican ADR.
-- [ ] Los gates definidos en `AGENTS.md` pasan y existe evidencia de verificación.
-- [ ] `feature_list.json` y `PROGRESS.md` reflejan el estado real, sin marcar aceptación prematuramente.
+No se marcará como `passing` hasta que CI supere todos los gates y se aporte evidencia de inspección visual responsive y de atribuciones 2D/3D. No se modifica ningún ADR.

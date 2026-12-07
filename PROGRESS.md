@@ -364,7 +364,18 @@
 - Riesgo conocido: el código todavía no dispone de evidencia de ejecución local ni de comprobación visual. No marcar como `passing` hasta que CI y la inspección responsive confirmen los criterios de aceptación.
 - Siguiente paso: revisar la PR y comprobar los gates de CI; completar la inspección visual en los tamaños previstos antes de solicitar validación independiente mediante `feature-validator`.
 
+
 ### Sesión 028
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: revisar el alcance de la feature `visor-selector-2d-3d` tras comprobar que la tarjeta seguía ocupando demasiado espacio y no respondía al objetivo de reutilización minimalista.
+- Decisión de diseño revisada: sustituir la tarjeta informativa por dos botones flotantes 2D/3D sobre el mapa; retirar título, eyebrow, ayuda y créditos propios; mantener el estado accesible visualmente oculto; mostrar las atribuciones de PNOA 2D y teselas 3D mediante un único control nativo de atribución de MapLibre. El control se posiciona arriba a la izquierda y se adapta a safe areas; los controles de navegación de MapLibre permanecen arriba a la derecha.
+- Cambios preparados en `feat/visor-selector-2d-3d`: `src/viewer.ts`, `src/style.css` y `src/viewer.test.ts`. Especificación y backlog actualizados al nuevo alcance.
+- Verificación pendiente: CI, build, init.sh, inspección visual en 320, 375, 768 px y escritorio, atribuciones 2D/3D, teclado y áreas táctiles. No se marca la feature como `passing` y no se integra en master.
+### Sesión 029
 
 - Fecha: 2026-12-07
 - Proveedor de IA: GitHub Copilot (Copilot SDK en VS Code).

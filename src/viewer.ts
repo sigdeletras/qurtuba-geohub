@@ -1,4 +1,9 @@
-import { Map as MapLibreMap, NavigationControl, ScaleControl } from "maplibre-gl";
+import {
+  AttributionControl,
+  Map as MapLibreMap,
+  NavigationControl,
+  ScaleControl,
+} from "maplibre-gl";
 import type { MapboxOverlay } from "@deck.gl/mapbox";
 import type { Tile3DLayer } from "@deck.gl/geo-layers";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -14,24 +19,15 @@ export function renderViewerLayout(root: HTMLElement): HTMLDivElement {
       </header>
       <section class="viewer-map-area" aria-label="Visor geográfico de Córdoba">
         <div class="viewer-map" id="cordoba-map" aria-label="Mapa navegable de Córdoba"></div>
-        <aside class="viewer-panel" aria-label="Controles del visor">
-          <p class="viewer-eyebrow">Córdoba · Andalucía</p>
-          <div class="viewer-panel-heading">
-            <h1>Explora la ciudad</h1>
-            <div class="view-switch" role="group" aria-label="Modo de visualización">
-              <button type="button" class="view-button" data-view="2d" aria-pressed="true">2D</button>
-              <button type="button" class="view-button" data-view="3d" aria-pressed="false">3D</button>
-            </div>
+        <div class="viewer-tools" aria-label="Herramientas de visualización">
+          <div class="view-switch" role="group" aria-label="Modo de visualización">
+            <button type="button" class="view-button" data-view="2d" aria-pressed="true">2D</button>
+            <button type="button" class="view-button" data-view="3d" aria-pressed="false">3D</button>
           </div>
-          <p class="viewer-status" id="viewer-status" role="status" aria-live="polite">
+          <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">
             Cargando ortofotografía PNOA…
           </p>
-          <p class="viewer-hint">Arrastra para desplazarte; usa la rueda para acercar o alejar.</p>
-          <div class="viewer-credits">
-            <span>Ortofotografía PNOA · <a href="https://www.ign.es/wms-inspire/pnoa-ma" target="_blank" rel="noreferrer">IGN</a> · CC BY 4.0 <a href="https://www.scne.es/" target="_blank" rel="noreferrer">SCNE</a></span>
-            <span><a href="${PNOA_TILESET_URL}" target="_blank" rel="noreferrer">Teselas 3D PNOA · IDEE</a></span>
-          </div>
-        </aside>
+        </div>
       </section>
     </main>
   `;
@@ -57,6 +53,7 @@ export function renderViewer(root: HTMLElement): void {
     container: mapContainer,
     center: [-4.7794, 37.8882],
     zoom: 12.5,
+    attributionControl: false,
     style: {
       version: 8,
       sources: {
@@ -80,6 +77,12 @@ export function renderViewer(root: HTMLElement): void {
 
   map.addControl(new NavigationControl({ visualizePitch: true }));
   map.addControl(new ScaleControl({ unit: "metric" }));
+  map.addControl(
+    new AttributionControl({
+      compact: true,
+      customAttribution: `<a href="${PNOA_TILESET_URL}" target="_blank" rel="noreferrer">Teselas 3D PNOA · IDEE</a>`,
+    }),
+  );
 
   let overlay: MapboxOverlay | undefined;
   let pnoaLayer: Tile3DLayer<unknown> | undefined;

@@ -337,30 +337,34 @@
   {
     "id": "visor-selector-2d-3d",
     "area": "gemelo-digital",
-    "title": "Compactar el selector de vista 2D/3D del visor",
-    "user_visible_behavior": "Una persona visitante puede cambiar entre las vistas 2D y 3D desde un selector segmentado compacto integrado en la cabecera de la tarjeta del visor, con el modo activo identificado visual y semánticamente.",
+    "title": "Control mínimo y responsive de visualización 2D/3D",
+    "user_visible_behavior": "Una persona visitante alterna entre las vistas 2D y 3D mediante dos botones compactos flotantes sobre el mapa, sin panel informativo ni créditos duplicados; las atribuciones se muestran en el control nativo de MapLibre.",
     "depends_on": [
-      "bootstrap-tecnico"
+      "bootstrap-tecnico",
+      "visor-navegacion-3d"
     ],
     "status": "in_progress",
     "verification": [
-      "Mostrar el título de la tarjeta y el selector 2D/3D en una misma fila cuando el ancho disponible lo permita, adaptando la composición sin solapamientos en pantallas estrechas.",
-      "Reducir el selector al ancho necesario para sus dos opciones y mantener objetivos táctiles de al menos 44 × 44 CSS px.",
-      "Comunicar el modo seleccionado mediante el estilo visual y aria-pressed, manteniendo el nombre accesible de cada botón y el foco visible.",
-      "Actualizar el estado textual del visor según el modo y los estados de carga o error existentes.",
-      "Comprobar que el cambio de vista conserva el WMS PNOA 2D, la carga bajo demanda de las teselas 3D y el comportamiento de cámara actual.",
-      "Verificar el diseño en móvil, tablet y escritorio, incluida la ausencia de desbordamiento horizontal.",
-      "Ejecutar npm run check y npm run build sin introducir dependencias ni modificar ADR."
+      "Mostrar únicamente dos botones compactos 2D y 3D como interfaz propia del modo, sin tarjeta, título, instrucciones ni créditos redundantes.",
+      "El mapa ocupa toda la superficie disponible y el control flotante no reserva espacio en el layout.",
+      "Ubicar el selector arriba a la izquierda, respetando safe areas y sin solaparse con los controles MapLibre arriba a la derecha.",
+      "Mantener botones nativos con nombre accesible, aria-pressed, foco visible y objetivos táctiles mínimos de 44 × 44 CSS px.",
+      "Mostrar las atribuciones PNOA 2D y teselas 3D PNOA en un único control nativo AttributionControl de MapLibre.",
+      "Mantener la región role=status y aria-live=polite para carga y errores, sin bloque visual permanente.",
+      "Verificar 320, 375, 768 px y escritorio sin scroll horizontal ni solapamientos.",
+      "Comprobar que WMS PNOA, carga bajo demanda 3D y transiciones de cámara no cambian.",
+      "Ejecutar npm run check, npm run build y ./init.sh."
     ],
     "evidence": [
-      "Rama `feat/visor-selector-2d-3d` creada desde `master` tras integrar la especificación aprobada en PR #30.",
-      "En `src/viewer.ts`, el título y el grupo de botones 2D/3D se agrupan en `.viewer-panel-heading`; se conservan los botones nativos, `data-view`, `aria-pressed` y los listeners existentes.",
-      "En `src/style.css`, la cabecera usa Flexbox con wrapping y el selector pasa a ancho intrínseco; los botones tienen un mínimo de 44 × 44 CSS px.",
-      "En `src/viewer.test.ts`, se añaden aserciones para la estructura de cabecera y la presencia del grupo accesible.",
-      "No se han modificado la lógica de `setView`, MapLibre, la importación dinámica de `viewer-3d`, las fuentes PNOA ni los ADR.",
-      "Pendiente ejecutar `./init.sh`, `npm run check`, `npm run build` e inspección visual responsive: el entorno de trabajo no pudo clonar GitHub por fallo de resolución DNS (`Could not resolve host: github.com`)."
+      "El alcance de la feature se revisó tras feedback visual: la tarjeta informativa se sustituye por un control flotante mínimo con dos botones 2D/3D.",
+      "src/viewer.ts elimina eyebrow, título, panel, instrucciones y créditos propios; conserva los dos botones nativos, aria-pressed, listeners y estado accesible role=status/aria-live.",
+      "src/viewer.ts configura un único AttributionControl de MapLibre, desactivando el control automático por defecto e incorporando la atribución de teselas 3D PNOA mediante customAttribution; la atribución del WMS se mantiene declarada en la fuente raster.",
+      "src/style.css elimina los estilos de la tarjeta y posiciona el selector arriba a la izquierda con safe-area insets y botones de al menos 44 × 44 CSS px.",
+      "src/viewer.test.ts verifica el grupo accesible, los dos botones, el estado inicial y la ausencia del panel, instrucciones y créditos duplicados.",
+      "La lógica setView, el WMS PNOA, la importación dinámica de viewer-3d, las transiciones de cámara y el ADR 0002 se mantienen sin cambios.",
+      "Pendiente: npm run check, npm run build, ./init.sh y validación visual responsive y de atribuciones; no se ha marcado passing."
     ],
-    "notes": "Implementación en curso en la rama feat/visor-selector-2d-3d vinculada al Issue #29. No marcar passing hasta ejecutar los gates y completar la verificación visual descrita en la especificación."
+    "notes": "Alcance revisado tras feedback visual del usuario. La PR #31 se mantiene en la misma rama y no debe integrarse hasta completar CI y validación visual responsive."
   },
   {
     "id": "teselas-pnoa-lidar",

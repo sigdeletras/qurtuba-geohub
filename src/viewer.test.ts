@@ -23,7 +23,9 @@ describe("renderViewerLayout", () => {
       "false",
     );
     expect(root.querySelectorAll(".view-button")).toHaveLength(2);
-    expect(root.querySelector("#viewer-status")?.getAttribute("aria-live")).toBe("polite");
+    expect(
+      root.querySelector("#viewer-status")?.getAttribute("aria-live"),
+    ).toBe("polite");
     expect(root.querySelector(".viewer-panel")).toBeNull();
     expect(root.querySelector(".viewer-eyebrow")).toBeNull();
     expect(root.querySelector(".viewer-hint")).toBeNull();

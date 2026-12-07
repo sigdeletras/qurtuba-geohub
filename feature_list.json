@@ -115,7 +115,7 @@
     "depends_on": [
       "registro-fuentes"
     ],
-    "status": "in_progress",
+    "status": "accepted",
     "verification": [
       "Crear casos válidos e inválidos.",
       "Ejecutar el validador sobre el registro.",
@@ -126,9 +126,11 @@
       "Ampliado el validador para comprobar la estructura de datasets y recursos, identificadores Qurtuba y CKAN, URLs, modalidad de integración, atribución, licencia, evidencia y permisos.",
       "Las reglas impiden copias locales sin licencia verificada y permisos de descarga y redistribución, y derivados sin permiso de transformación.",
       "Añadidas pruebas para datasets completos e incompletos, licencias ausentes o pendientes, permisos insuficientes, referencias externas, metadatos no publicables y duplicidad de identificadores.",
-      "Añadida docs/specs/validar-registro-fuentes.md con el contrato y sus límites. La verificación automatizada queda pendiente de CI."
+      "Añadida docs/specs/validar-registro-fuentes.md con el contrato y sus límites. La verificación automatizada queda pendiente de CI.",
+      "PR #20 integrado en master mediante merge commit f232339d14daaa47f20b0837051c80f09f3dacbe.",
+      "Los checks quality, build y deploy de GitHub Actions finalizaron correctamente sobre el commit integrado (ejecución 47752898378; deploy 47752898553)."
     ],
-    "notes": "En revisión mediante PR. La validación comprueba coherencia estructural y declaraciones de evidencia/permisos; no realiza comprobaciones jurídicas ni consultas remotas. El registro municipal puede seguir con datasets vacío."
+    "notes": "Feature aceptada tras integración del PR #20 y CI satisfactoria. La validación es estructural y no sustituye la revisión jurídica ni verifica remotamente la evidencia. El registro municipal puede permanecer sin datasets seleccionados."
   },
   {
     "id": "recolector-dataset",

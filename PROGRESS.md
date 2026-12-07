@@ -338,3 +338,16 @@
 - Verificación: contrastados los metadatos de los PR #23, #24 y #25 (todos integrados), el estado de PR abiertos (ninguno) y los 32 identificadores/estados de `feature_list.json`. Se mantienen sin cambios los estados del backlog porque no se ha encontrado evidencia suficiente para aceptar o iniciar otras features. Esta actualización modifica únicamente el registro de progreso.
 - Riesgo conocido: el backlog contiene algunas features documentales con estado `in_progress` pese a que sus documentos ya están integrados; conviene decidir si sus criterios de aceptación exigen tareas adicionales o si procede cerrarlas formalmente en una actualización específica de `feature_list.json`. No se ha inferido el cierre automático.
 - Siguiente paso: priorizar el siguiente corte vertical del catálogo (selección de un dataset municipal con licencia y permisos comprobados, seguido de recolección, procedencia y publicación estática); en paralelo, especificar mediante SDD el buscador transversal y concretar si la guía de diseño y la portada pueden aceptarse con la evidencia actual.
+
+
+### Sesión 026
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: implementar la mejora aprobada del selector compacto 2D/3D (Issue #29, feature `visor-selector-2d-3d`).
+- Completado: creada la rama `feat/visor-selector-2d-3d`; agrupados el título y el selector en `.viewer-panel-heading`; aplicado un control segmentado de ancho intrínseco con adaptación mediante wrapping y botones de al menos 44 × 44 CSS px; ampliada la prueba DOM para comprobar la estructura y el grupo accesible. Se mantiene intacta la lógica de cambio de vista y la carga 3D bajo demanda.
+- Verificación: revisión estática de los cambios y actualización del backlog a `in_progress`. No se pudieron ejecutar `./init.sh`, `npm run check` ni `npm run build`: el entorno no pudo clonar el repositorio por fallo DNS (`Could not resolve host: github.com`). La inspección visual en escritorio, tablet y móvil también queda pendiente.
+- Riesgo conocido: el código todavía no dispone de evidencia de ejecución local ni de comprobación visual. No marcar como `passing` hasta que CI y la inspección responsive confirmen los criterios de aceptación.
+- Siguiente paso: revisar la PR y comprobar los gates de CI; completar la inspección visual en los tamaños previstos antes de solicitar validación independiente mediante `feature-validator`.

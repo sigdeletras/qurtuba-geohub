@@ -308,3 +308,18 @@
 - Verificación: cambios aplicados en la rama del PR #23; JSON de `feature_list.json` parseado correctamente. Pendiente revisión del diff, validación de enlaces y CI.
 - Riesgo conocido: el patrón es una propuesta de diseño, no una funcionalidad implementada ni una decisión arquitectónica. Los dashboards de la v1 deben usar agregados estáticos; la disponibilidad depende de capacidades asignadas y datos publicados por área.
 - Siguiente paso: revisar el diff actualizado y comprobar los gates de CI del PR #23 antes de integrar.
+
+
+### Sesión 024
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: documentar la decisión de ampliar el catálogo municipal con caracterización técnica y semántica, evaluación de calidad y un observatorio con productos analíticos descargables.
+- Completado: creado el ADR 0008 y la especificación `docs/specs/catalogo-enriquecido-observatorio.md`; incorporado el alcance al `docs/build-brief.md`; ampliado `docs/domain-model.md` con Perfil de recurso, Asignación semántica y Producto analítico; añadidas al backlog las features `caracterizacion-recursos`, `productos-analiticos-catalogo` y `observatorio-catalogo` con dependencias y criterios de aceptación.
+- Decisión: clasificación híbrida INSPIRE + GEMET + vocabulario Qurtuba; caracterización progresiva por formato; panel y productos analíticos descargables. Se mantiene la arquitectura estática y las restricciones de licencia del ADR 0005.
+- Evaluación temporal: después del primer flujo completo de selección, recolección autorizada, procedencia y publicación estática. La caracterización vectorial/tabular será la primera ampliación; los productos analíticos vendrán después y el observatorio se implementará cuando exista inventario caracterizado suficiente. No bloquea el primer dataset ni el primer listado público del catálogo.
+- Verificación: JSON del backlog parseado y nuevas dependencias referencian features existentes. Documentación pendiente de revisión y CI en PR. No se ha implementado código funcional del pipeline ni del dashboard.
+- Riesgo conocido: vocabulario Qurtuba, perfiles por formato, métricas/umbrales de calidad y frecuencia de actualización analítica requieren especificaciones posteriores.
+- Siguiente paso: revisar e integrar este PR; continuar el flujo base del catálogo y, cuando haya un primer recurso publicado, abordar la caracterización inicial.

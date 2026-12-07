@@ -17,6 +17,7 @@ const WGS84_A = 6_378_137;
 const GRS80_F = 1 / 298.257222101;
 const GRS80_E2 = GRS80_F * (2 - GRS80_F);
 const GRS80_EP2 = GRS80_E2 / (1 - GRS80_E2);
+// ETRS89 / UTM zone 30N (EPSG:25830), using the GRS80 ellipsoid.
 const UTM30_CENTRAL_MERIDIAN = (-3 * Math.PI) / 180;
 const UTM_SCALE_FACTOR = 0.9996;
 const SOURCE_ID = "measurement-2d";
@@ -554,6 +555,13 @@ export function createMeasurementTools(
         makeFeature({ type: "Point", coordinates: coordinate }, "coordinate"),
       );
       resetDrawing();
+      return;
+    }
+    try {
+      projectToUtm30(coordinate);
+    } catch {
+      result.textContent =
+        "Las mediciones métricas están limitadas al ámbito UTM zona 30N.";
       return;
     }
     currentCoordinates.push(coordinate);

@@ -15,6 +15,8 @@ describe("renderViewerLayout", () => {
     const button3d = root.querySelector('[data-view="3d"]');
     const status = root.querySelector("#viewer-status");
     const homeLink = root.querySelector(".viewer-home-link");
+    const measurementToggle = root.querySelector("#measurement-toggle");
+    const measurementPanel = root.querySelector("#measurement-panel");
 
     expect(map?.getAttribute("aria-label")).toBe("Mapa navegable de Córdoba");
     expect(root.querySelector(".viewer-tools")).not.toBeNull();
@@ -28,5 +30,9 @@ describe("renderViewerLayout", () => {
     expect(root.querySelector(".viewer-hint")).toBeNull();
     expect(root.querySelector(".viewer-credits")).toBeNull();
     expect(homeLink?.getAttribute("href")).toBe("./");
+    expect(measurementToggle?.textContent).toBe("Medir");
+    expect(measurementToggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(measurementPanel?.hasAttribute("hidden")).toBe(true);
+    expect(root.querySelectorAll("[data-measure-mode]")).toHaveLength(3);
   });
 });

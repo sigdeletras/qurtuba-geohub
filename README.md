@@ -71,6 +71,7 @@ El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.
 - [Requisito del buscador y geolocalizador transversal](docs/requirements/buscador-geolocalizador-transversal.md)
 - [Especificación del visor inicial](docs/specs/visor-navegacion-3d.md)
 - [Desarrollo asistido por IA](docs/ai-development.md)
+- [Flujo de trabajo mediante GitHub Issues y SDD](docs/development/github-issue-workflow.md)
 - [Decisiones de arquitectura (ADR)](docs/adr/)
 - [Instrucciones para agentes](AGENTS.md)
 - [Registro de progreso](PROGRESS.md)

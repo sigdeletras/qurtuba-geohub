@@ -516,5 +516,27 @@
     ],
     "evidence": [],
     "notes": "Documento de referencia para agentes; no implementa componentes ni habilita nuevas dependencias, servicios o cambios arquitectónicos. Su incorporación no implica que los patrones descritos estén implementados."
+  },
+  {
+    "id": "buscador-geolocalizador-transversal",
+    "area": "gemelo-digital",
+    "title": "Incorporar el buscador y geolocalizador transversal",
+    "user_visible_behavior": "Una persona visitante puede buscar direcciones y entidades territoriales mediante CartoCiudad o localizar directamente un punto mediante coordenadas X/Y desde cualquiera de los visores.",
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Aprobar una especificación SDD que concrete operaciones y restricciones vigentes de CartoCiudad, contrato normalizado, CRS, estados de interfaz y criterios de aceptación.",
+      "Verificar que las búsquedas textuales cubren las categorías acordadas y documentar las limitaciones de cobertura del proveedor.",
+      "Permitir introducir coordenadas X/Y con orden de ejes y CRS explícitos, validando la entrada y transformándola cuando la especificación lo requiera.",
+      "Integrar una única implementación reutilizable en los visores, sin duplicar la lógica de consulta ni acoplarlos a los formatos del proveedor.",
+      "Centrar el mapa y representar el resultado con una escala adecuada a su geometría.",
+      "Cubrir estados de carga, resultados, ausencia de resultados, errores y entradas inválidas.",
+      "Verificar teclado, accesibilidad, responsive y alternativa de interacción sin ratón.",
+      "Ejecutar pruebas unitarias y de integración con respuestas controladas, además de los gates estándar del repositorio."
+    ],
+    "evidence": [],
+    "notes": "El requisito funcional está documentado en docs/requirements/buscador-geolocalizador-transversal.md. CartoCiudad es el proveedor prioritario de búsqueda textual; las coordenadas se resuelven directamente. La referencia catastral queda fuera del alcance. La especificación SDD debe realizarse antes de implementar. No se presupone que el visor inicial ya incorpore esta capacidad ni se autoriza un backend o proxy contrario a los ADR vigentes."
   }
 ]

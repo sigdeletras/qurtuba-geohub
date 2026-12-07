@@ -1,102 +1,95 @@
-// Temporary probe of official WCS metadata for PNOA height-reference assessment.
-const services = [
+// Temporary probe of official WCS metadata and elevation samples.
+const samples = [
   {
-    name: "MDT-WCS-2.0",
-    url: "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCapabilities",
+    id: "p1",
+    longitude: -4.778759449264251,
+    latitude: 37.88664412399723,
+    meshZ: 127.37468302898559,
   },
   {
-    name: "MDT-WCS-1.0",
-    url: "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=1.0.0&request=GetCapabilities",
+    id: "p2",
+    longitude: -4.780137140117291,
+    latitude: 37.8865231619514,
+    meshZ: 134.41235504735087,
   },
   {
-    name: "MDS-WCS-2.0",
-    url: "https://wcs-mds.idee.es/mds?service=WCS&version=2.0.1&request=GetCapabilities",
+    id: "p3",
+    longitude: -4.777569774884352,
+    latitude: 37.88723913169472,
+    meshZ: 130.26660895445238,
   },
   {
-    name: "MDS-WCS-1.0",
-    url: "https://wcs-mds.idee.es/mds?service=WCS&version=1.0.0&request=GetCapabilities",
+    id: "p4",
+    longitude: -4.778843400998394,
+    latitude: 37.88527918587031,
+    meshZ: 140.3998020421177,
+  },
+  {
+    id: "p5",
+    longitude: -4.777706407789445,
+    latitude: 37.885670959680304,
+    meshZ: 132.10691532764312,
   },
 ];
 
-for (const service of services) {
-  try {
-    const response = await fetch(service.url, {
-      signal: AbortSignal.timeout(20000),
-    });
-    const body = await response.text();
-    const ids = [...body.matchAll(/CoverageId[^>]*>([^<]+)/gi)].map(
-      (match) => match[1],
-    );
-    const names = [...body.matchAll(/<[^>]*name[^>]*>([^<]+)/gi)]
-      .map((match) => match[1])
-      .filter((name) => /elev|mdt|mds|superficie/i.test(name))
-      .slice(0, 40);
-    const coverageSnippets = body
-      .split(/(?=<[^>]*CoverageSummary)/i)
-      .filter((part) => /CoverageSummary/i.test(part))
-      .slice(0, 10)
-      .map((part) => part.slice(0, 500));
-    console.log(
-      "WCS_CAPABILITIES",
-      JSON.stringify({
-        name: service.name,
-        status: response.status,
-        contentType: response.headers.get("content-type"),
-        coverageIds: ids.slice(0, 50),
-        matchingNames: names,
-        coverageSnippets,
-      }),
-    );
-  } catch (error) {
-    console.log(
-      "WCS_ERROR",
-      service.name,
-      error instanceof Error ? error.message : String(error),
-    );
-  }
-}
+const references = [
+  {
+    name: "MDT05",
+    baseUrl: "https://servicios.idee.es/wcs-inspire/mdt",
+    coverage: "Elevacion4258_5",
+  },
+  {
+    name: "MDS05",
+    baseUrl: "https://wcs-mds.idee.es/mds",
+    coverage: "mds05",
+  },
+];
 
-const sample = {
-  longitude: -4.778759449264251,
-  latitude: 37.88664412399723,
-  meshZ: 127.37468302898559,
-};
-const delta = 0.00005;
-const params = new URLSearchParams({
-  service: "WCS",
-  request: "GetCoverage",
-  version: "1.0.0",
-  coverage: "Elevacion4258_5",
-  bbox: [
-    sample.longitude - delta,
-    sample.latitude - delta,
-    sample.longitude + delta,
-    sample.latitude + delta,
-  ].join(","),
-  crs: "EPSG:4258",
-  format: "ArcGrid",
-  width: "1",
-  height: "1",
-  interpolationMethod: "bilinear",
-});
-try {
-  const response = await fetch(
-    `https://servicios.idee.es/wcs-inspire/mdt?${params}`,
-    { signal: AbortSignal.timeout(20000) },
-  );
-  const body = await response.text();
-  console.log(
-    "MDT_REFERENCE_SAMPLE",
-    JSON.stringify({
-      status: response.status,
-      contentType: response.headers.get("content-type"),
-      sample,
-      body: body.slice(0, 2000),
-    }),
-  );
-} catch (error) {
-  console.log(
-    "MDT_REFERENCE_ERROR",
-    error instanceof Error ? error.message : String(error),
-  );
+for (const sample of samples) {
+  for (const reference of references) {
+    const delta = 0.00005;
+    const params = new URLSearchParams({
+      service: "WCS",
+      request: "GetCoverage",
+      version: "1.0.0",
+      coverage: reference.coverage,
+      bbox: [
+        sample.longitude - delta,
+        sample.latitude - delta,
+        sample.longitude + delta,
+        sample.latitude + delta,
+      ].join(","),
+      crs: "EPSG:4258",
+      format: "ArcGrid",
+      width: "1",
+      height: "1",
+      interpolationMethod: "bilinear",
+    });
+
+    try {
+      const response = await fetch(
+        `${reference.baseUrl}?${params}`,
+        { signal: AbortSignal.timeout(20000) },
+      );
+      const body = await response.text();
+      console.log(
+        "ELEVATION_REFERENCE",
+        JSON.stringify({
+          point: sample.id,
+          reference: reference.name,
+          status: response.status,
+          contentType: response.headers.get("content-type"),
+          meshZ: sample.meshZ,
+          body: body.slice(0, 1000),
+        }),
+      );
+    } catch (error) {
+      console.log(
+        "ELEVATION_REFERENCE_ERROR",
+        sample.id,
+        reference.name,
+        error instanceof Error ? error.message : String(error),
+      );
+    }
+  }
 }

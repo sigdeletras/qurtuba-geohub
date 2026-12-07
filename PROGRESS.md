@@ -455,3 +455,16 @@
 - Conclusión: picking real demostrado en la zona de prueba de Córdoba. No se ha demostrado el datum vertical ni la exactitud de Z, ni se ha contrastado aún con una referencia altimétrica independiente. Tampoco se ha medido el coste frente a picking desactivado ni se ha probado sistemáticamente la ausencia de intersección.
 - Decisión: mantener `pnoa-3d-picking-spike` en `in_progress` y no habilitar mediciones métricas 3D hasta validar referencia vertical y precisión.
 - Siguiente paso: contrastar las coordenadas de superficie con productos altimétricos oficiales de referencia y completar la evaluación de rendimiento/no-intersección.
+
+
+### Sesión 035
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: identificar referencias oficiales de elevación para contrastar la componente Z del picking PNOA.
+- Completado: consultadas las capacidades y descripciones WCS 2.0.1 del IGN/SCNE para MDT `Elevacion25830_5` y MDS `mds05`. Ambas declaran EPSG:25830, ejes x/y en metros, resoluciones de 5 m y ~5,004 m respectivamente, y extensiones que cubren Córdoba. GetCoverage WCS 2.0 devolvió GeoTIFF HTTP 200 para ambas coberturas.
+- Hallazgo: el metadato `rangeType/swe:Quantity` de ambas coberturas declara `W.m-2.Sr-1`, unidad de radiancia, no coherente con elevación. El GeoTIFF de GetCoverage no se decodificó en esta prueba. Un intento WCS 1.0 devolvió una rejilla cuya extensión no correspondía al BBOX solicitado; esos valores se descartan.
+- Decisión: no utilizar las muestras devueltas por WCS 1.0 ni atribuir datum vertical a `info.coordinate[2]`. Mantener el picking como demostrado y la medición 3D bloqueada hasta decodificar una cobertura con extensión verificada y aclarar la unidad/rango vertical.
+- Referencias: `docs/specs/pnoa-3d-picking-spike.md`, `docs/specs/mediciones-3d.md`.

@@ -98,45 +98,23 @@ Un informe reproducible que concluya una de estas opciones:
 
 En ningún caso el resultado implica que las teselas PNOA proporcionen atributos semánticos de edificios ni sustituye al LOD1.
 
-## Resultados de validación en navegador (2026-12-07)
+## Resultados de validación real en navegador (2026-12-07)
 
-Prueba temporal ejecutada en GitHub Actions con Chromium headless sobre el visor construido y servido localmente:
+- Prueba temporal con Chromium headless: [GitHub Actions run #47866009743](https://github.com/sigdeletras/qurtuba-geohub/actions/runs/47866009743).
+- Tileset `https://servicios3d.idee.es/pnoa-ma/json/tileset.json`: HTTP 200, `application/json`, `asset.version=1.1`.
+- Cinco callbacks individuales de picking registraron `picked: true` sobre la capa `pnoa-3d-tiles`.
+- `info.coordinate` devolvió longitud/latitud/Z; ejemplos: `[-4.7787594493, 37.8866441240, 127.374683]` y `[-4.7801371401, 37.8865231620, 134.412355]`.
+- El objeto seleccionado aparece como tipo interno `MN`; no se interpreta como edificio ni como entidad semántica.
+- La prueba demuestra picking real, no precisión altimétrica ni semántica del objeto.
 
-- Run: [47866009743](https://github.com/sigdeletras/qurtuba-geohub/actions/runs/47866009743).
-- Tileset: HTTP 200, `application/json`, `asset.version=1.1`.
-- `geometricError` de raíz: 294125.59375.
-- Primer contenido hijo declarado: `../AND_2025_04003_ADR/tileset.json`.
-- El bounding volume raíz se expresa como una caja con coordenadas de magnitud ECEF; no se ha determinado con ello el datum vertical de las coordenadas de superficie.
-- Se registraron cinco mensajes individuales del callback con `picked: true`, `viewportId: mapbox` y `layerId: pnoa-3d-tiles`.
-- Las coordenadas de ejemplo devueltas por `info.coordinate` son longitud/latitud/Z, por ejemplo `[-4.7787594493, 37.8866441240, 127.374683]` y `[-4.7801371401, 37.8865231620, 134.412355]`.
-- El resumen de contadores del script tuvo una condición de carrera con callbacks asíncronos; la evidencia válida son los cinco registros individuales de `PNOA_PICK`, no el contador agregado.
+## Referencias oficiales MDT/MDS investigadas
 
-### Conclusión parcial
+- WCS MDT `Elevacion25830_5`: DescribeCoverage 2.0.1 declara EPSG:25830, ejes x/y en metros, malla 5 m y extensión que cubre Córdoba.
+- WCS MDS `mds05`: EPSG:25830, ejes x/y en metros, malla aproximada 5,004 m y extensión que cubre Córdoba.
+- Ambas respuestas declaran en `rangeType/swe:Quantity` la unidad `W.m-2.Sr-1` (radiancia), inconsistente con una banda de elevación. Debe aclararse antes de utilizar esos valores como referencia vertical.
+- GetCoverage WCS 2.0.1 devolvió GeoTIFF HTTP 200 para MDT/MDS, pero la muestra no se ha decodificado ni contrastado. Un intento WCS 1.0 devolvió una rejilla cuyo origen y tamaño de celda no correspondían al BBOX solicitado; esos valores se descartan.
+- La documentación de producto del IGN describe alturas ortométricas de los MDT, pero no se asigna por ello un datum vertical a `info.coordinate[2]`.
 
-**Picking real demostrado** sobre el tileset PNOA en Córdoba. La API devuelve una posición geográfica con componente Z y un objeto interno de tesela de tipo `MN`. No se interpreta ese objeto como edificio ni como entidad semántica.
+## Conclusión
 
-**No demostrado todavía:** datum vertical, unidades y exactitud de Z frente a una referencia independiente; error altimétrico; comportamiento en ausencia de intersección; comparación de rendimiento con picking desactivado. El spike continúa `in_progress` y no habilita por sí solo mediciones 3D.
-
-### Referencias altimétricas oficiales investigadas
-
-Se consultaron los documentos WCS 2.0.1 de MDT y MDS desde GitHub Actions (Chromium probe y WCS metadata probe):
-
-- MDT: cobertura `Elevacion25830_5`, CRS `EPSG:25830`, ejes x/y en metros, malla de 5 m y extensión que incluye Córdoba.
-- MDS: cobertura `mds05`, CRS `EPSG:25830`, ejes x/y en metros y malla aproximada de 5,004 m; la extensión también incluye Córdoba.
-- La descripción de rango de ambas coberturas declara `swe:uom code="W.m-2.Sr-1"`, unidad de radiancia que no es coherente con una banda de elevación. Esta inconsistencia debe aclararse antes de usar sus valores como referencia vertical.
-- El primer intento de `GetCoverage` WCS 1.0.0 devolvió una matriz 1×1 cuyo origen y tamaño de celda no correspondían al BBOX solicitado. Por tanto, los valores devueltos no se consideran muestras espaciales válidas y se excluyen del contraste.
-- Está en curso una comprobación de `GetCoverage` WCS 2.0.1 usando los ejes x/y y el CRS declarado. No se aceptará ningún valor hasta verificar que el subconjunto devuelto corresponde realmente a la ventana solicitada.
-
-Fuentes de metadatos: [WCS MDT](https://servicios.idee.es/wcs-inspire/mdt) y [WCS MDS](https://wcs-mds.idee.es/mds).
-
-### Detalle espacial de los servicios WCS (2026-12-07)
-
-La operación `DescribeCoverage` se ejecutó correctamente contra ambos servicios WCS 2.0.1:
-
-- `Elevacion25830_5` (MDT): CRS EPSG:25830, ejes `x y`, unidades de ejes `m m`, malla de 5 m y extensión que incluye las coordenadas UTM de Córdoba.
-- `mds05` (MDS): CRS EPSG:25830, ejes `x y`, unidades de ejes `m m`, malla de aproximadamente 5,004 m y extensión que incluye Córdoba.
-- En ambas respuestas, el elemento `swe:Quantity` de `rangeType` declara `W.m-2.Sr-1`, unidad de radiancia que no es coherente con una banda de elevación. Es una inconsistencia de metadatos que requiere aclaración.
-- La operación WCS 2.0.1 `GetCoverage` devolvió HTTP 200 y GeoTIFF para las coberturas MDT y MDS con subset x/y solicitado, pero el fichero no se decodificó en esta prueba. No se extraen ni utilizan valores de elevación todavía.
-- El intento WCS 1.0.0 anterior devolvió una rejilla cuyo origen y tamaño de celda no correspondían al BBOX pedido; sus valores quedan descartados.
-
-La documentación de producto del IGN describe las alturas ortométricas de los MDT. Sin embargo, hasta que el rango de la cobertura WCS y sus valores se contrasten de forma reproducible, no se asigna un datum vertical a `info.coordinate[2]` ni se usa esta respuesta WCS como contraste numérico.
+El picking real está demostrado. La referencia vertical y la precisión de Z siguen sin verificar; tampoco se han medido sistemáticamente rendimiento ni ausencia de intersección. El spike permanece `in_progress`; no habilita por sí solo mediciones métricas 3D.

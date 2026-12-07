@@ -33,6 +33,7 @@ describe("renderViewerLayout", () => {
     expect(measurementToggle?.textContent).toBe("Medir");
     expect(measurementToggle?.getAttribute("aria-expanded")).toBe("false");
     expect(measurementPanel?.hasAttribute("hidden")).toBe(true);
-    expect(root.querySelectorAll("[data-measure-mode]")).toHaveLength(3);
+    expect(root.querySelectorAll("[data-measure-mode]")).toHaveLength(4);
+    expect(root.querySelectorAll("[data-measure-action]")).toHaveLength(5);
   });
 });

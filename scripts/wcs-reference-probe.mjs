@@ -1,33 +1,33 @@
-// Temporary probe of official WCS metadata and elevation samples.
+// Temporary probe of official WCS elevation values in ETRS89 / UTM zone 30N.
 const samples = [
   {
     id: "p1",
-    longitude: -4.778759449264251,
-    latitude: 37.88664412399723,
+    x: 343583.3524246244,
+    y: 4194729.376503862,
     meshZ: 127.37468302898559,
   },
   {
     id: "p2",
-    longitude: -4.780137140117291,
-    latitude: 37.8865231619514,
+    x: 343461.93822156277,
+    y: 4194718.265674612,
     meshZ: 134.41235504735087,
   },
   {
     id: "p3",
-    longitude: -4.777569774884352,
-    latitude: 37.88723913169472,
+    x: 343689.23404682707,
+    y: 4194793.405846189,
     meshZ: 130.26660895445238,
   },
   {
     id: "p4",
-    longitude: -4.778843400998394,
-    latitude: 37.88527918587031,
+    x: 343573.08091515873,
+    y: 4194578.059412501,
     meshZ: 140.3998020421177,
   },
   {
     id: "p5",
-    longitude: -4.777706407789445,
-    latitude: 37.885670959680304,
+    x: 343673.90169677,
+    y: 4194619.625494973,
     meshZ: 132.10691532764312,
   },
 ];
@@ -36,7 +36,7 @@ const references = [
   {
     name: "MDT05",
     baseUrl: "https://servicios.idee.es/wcs-inspire/mdt",
-    coverage: "Elevacion4258_5",
+    coverage: "Elevacion25830_5",
   },
   {
     name: "MDS05",
@@ -47,19 +47,19 @@ const references = [
 
 for (const sample of samples) {
   for (const reference of references) {
-    const delta = 0.00005;
+    const delta = 2.5;
     const params = new URLSearchParams({
       service: "WCS",
       request: "GetCoverage",
       version: "1.0.0",
       coverage: reference.coverage,
       bbox: [
-        sample.longitude - delta,
-        sample.latitude - delta,
-        sample.longitude + delta,
-        sample.latitude + delta,
+        sample.x - delta,
+        sample.y - delta,
+        sample.x + delta,
+        sample.y + delta,
       ].join(","),
-      crs: "EPSG:4258",
+      crs: "EPSG:25830",
       format: "ArcGrid",
       width: "1",
       height: "1",
@@ -79,6 +79,8 @@ for (const sample of samples) {
           reference: reference.name,
           status: response.status,
           contentType: response.headers.get("content-type"),
+          x: sample.x,
+          y: sample.y,
           meshZ: sample.meshZ,
           body: body.slice(0, 1000),
         }),

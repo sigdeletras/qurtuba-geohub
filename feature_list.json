@@ -362,9 +362,11 @@
       "src/style.css elimina los estilos de la tarjeta y posiciona el selector arriba a la izquierda con safe-area insets y botones de al menos 44 × 44 CSS px.",
       "src/viewer.test.ts verifica el grupo accesible, los dos botones, el estado inicial y la ausencia del panel, instrucciones y créditos duplicados.",
       "La lógica setView, el WMS PNOA, la importación dinámica de viewer-3d, las transiciones de cámara y el ADR 0002 se mantienen sin cambios.",
-      "Pendiente: npm run check, npm run build, ./init.sh y validación visual responsive y de atribuciones; no se ha marcado passing."
+      "Pendiente: npm run check, npm run build, ./init.sh y validación visual responsive y de atribuciones; no se ha marcado passing.",
+      "PR #33 integrada en master el 2026-12-07; el diff elimina la tarjeta informativa y mantiene únicamente los controles flotantes 2D/3D y la atribución nativa de MapLibre.",
+      "La especificación y el backlog deben conservar el estado no aceptado hasta completar la validación independiente y registrar sus evidencias."
     ],
-    "notes": "Alcance revisado tras feedback visual del usuario. La PR #31 se mantiene en la misma rama y no debe integrarse hasta completar CI y validación visual responsive."
+    "notes": "La implementación compacta fue integrada mediante PR #33 (merge commit e31c1fe). La aceptación funcional independiente sigue pendiente; no se debe confundir integración con validación de todos los criterios responsive, accesibilidad y atribución."
   },
   {
     "id": "teselas-pnoa-lidar",
@@ -689,8 +691,11 @@
       "src/viewer-3d.test.ts comprueba la configuración de picking y la existencia del callback diagnóstico.",
       "CI push #247 (run 47851240757) pasó quality gate y build sobre el commit 53281c46.",
       "CI pull_request #248 (run 47851260611) pasó quality gate y build sobre el commit 53281c46.",
-      "El gate Python (lint, formato, tipos y tests) pasó en ambas ejecuciones CI."
+      "El gate Python (lint, formato, tipos y tests) pasó en ambas ejecuciones CI.",
+      "PR #38 integrada en master el 2026-12-07 (merge commit 487c54ce); Issue #37 cerrado como completado.",
+      "CI push #251 y pull_request #252 finalizaron correctamente (quality gate y build).",
+      "Pendiente: prueba interactiva sobre el tileset PNOA real, contraste independiente de coordenadas y cotas y observación del impacto de rendimiento; la implementación diagnóstica no demuestra precisión métrica."
     ],
-    "notes": "Issue #37. Spike diagnóstico, no funcionalidad de usuario. No convierte las teselas en objetos semánticos ni habilita mediciones métricas sin validar CRS, unidades, precisión y referencia altimétrica. La especificación está pendiente de revisión/aprobación del mantenedor."
+    "notes": "Issue #37 cerrado y PR #38 integrada en master. El código habilita el diagnóstico pickable: '3d' sobre Tile3DLayer PNOA y registra coordenadas/objeto en consola. La integración y CI están verificadas; el spike no está técnicamente aceptado hasta probar el servicio real en navegador, contrastar CRS/unidades/referencia vertical y evaluar rendimiento. No habilita mediciones ni convierte las teselas en entidades semánticas."
   }
 ]

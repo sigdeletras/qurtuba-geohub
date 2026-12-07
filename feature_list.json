@@ -511,6 +511,7 @@
       "Distinguir patrones recomendados, propuestas futuras y decisiones técnicas ya aceptadas.",
       "Incorporar requisitos responsive, accesibilidad, rendimiento, procedencia y alternativas textuales al mapa.",
       "Enlazar la guía desde README.md y DESIGN.md e incluir su consulta en AGENTS.md.",
+      "Documentar el patrón propuesto de dashboard territorial 3D con indicadores y dimensión temporal, incluyendo sus límites estáticos, territoriales, responsive y de accesibilidad.",
       "Validar enlaces internos, consistencia documental y JSON del backlog."
     ],
     "evidence": [],

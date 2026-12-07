@@ -269,3 +269,16 @@
 - Verificación: los checks `quality`, `build` y `deploy` finalizaron correctamente sobre el commit integrado (ejecución 47752898378; despliegue 47752898553).
 - Riesgo conocido: la validación comprueba la estructura y coherencia de las declaraciones; no verifica remotamente la evidencia ni sustituye la revisión jurídica de cada licencia. El registro municipal sigue sin datasets seleccionados.
 - Siguiente paso: abordar `definir-zona-piloto`, respetando la preferencia del proyecto por avanzar mediante áreas o barrios diferenciados sin asumir que toda la plataforma debe limitarse a una única zona.
+
+
+### Sesión 021
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: revisar el modelo territorial antes de implementar la delimitación geográfica.
+- Completado: sustituido el planteamiento de zona piloto única por áreas demostrativas independientes; documentadas las entidades Área demostrativa, Geometría, Capacidad funcional y Asignación de capacidad; actualizado el build brief y el backlog para permitir combinaciones funcionales distintas por área. Se desacoplaron la selección de fuentes de datos y feeds de la delimitación territorial, y se eliminaron dependencias innecesarias de LOD1 para mostrar datasets e indicadores IoT.
+- Verificación: revisión cruzada de build brief, modelo de dominio, ADR 0001-0003, descubrimiento técnico, riesgos y dependencias del backlog; validación sintáctica del JSON y consistencia de identificadores/dependencias comprobadas en esta sesión.
+- Riesgo conocido: las áreas iniciales, sus geometrías y la matriz concreta de capacidades siguen pendientes de selección. Este cambio documental no crea delimitaciones ni implementa capas.
+- Siguiente paso: revisar e integrar este PR; después concretar la especificación de definir-areas-demostrativas y seleccionar las primeras áreas.

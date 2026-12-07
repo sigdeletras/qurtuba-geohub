@@ -673,7 +673,7 @@
     "depends_on": [
       "visor-navegacion-3d"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Activar picking 3D en la Tile3DLayer PNOA sin introducir interfaz visible.",
       "Capturar picked, coordinate, object y metadatos de tesela disponibles al hacer clic.",
@@ -683,7 +683,11 @@
       "Ejecutar npm run check, npm run build y ./init.sh, documentando cualquier bloqueo.",
       "Registrar una conclusión técnica sobre la aptitud de la fuente para consulta de coordenadas o medición."
     ],
-    "evidence": [],
+    "evidence": [
+      "Rama spike/pnoa-3d-picking creada desde master tras aprobación del alcance.",
+      "src/viewer-3d.ts activa pickable: '3d' en Tile3DLayer y registra picked, coordinate, tipo/claves del objeto, viewport y layer al hacer clic.",
+      "src/viewer-3d.test.ts comprueba la configuración de picking y la existencia del callback diagnóstico."
+    ],
     "notes": "Issue #37. Spike diagnóstico, no funcionalidad de usuario. No convierte las teselas en objetos semánticos ni habilita mediciones métricas sin validar CRS, unidades, precisión y referencia altimétrica. La especificación está pendiente de revisión/aprobación del mantenedor."
   }
 ]

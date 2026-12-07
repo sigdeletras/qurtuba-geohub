@@ -1,0 +1,55 @@
+name: Bug o incidencia
+description: Informar de un comportamiento incorrecto o una regresión.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: Comportamiento observado
+      description: ¿Qué sucede?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado
+      description: ¿Qué debería suceder?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Abrir...
+        2. Seleccionar...
+        3. Observar...
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Frecuencia
+      options:
+        - Siempre
+        - Intermitente
+        - Una sola vez
+        - No lo sé
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno
+      description: Navegador, sistema operativo, versión, dispositivo o entorno de ejecución.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidencias y mensajes de error
+      description: Logs, capturas, URLs o datos mínimos para reproducir. No adjuntes credenciales ni datos sensibles.
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impacto
+      description: Usuarios, procesos o datos afectados y posible pérdida o alteración de información.

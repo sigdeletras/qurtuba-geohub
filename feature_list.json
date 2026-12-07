@@ -603,5 +603,27 @@
     ],
     "evidence": [],
     "notes": "El ámbito de todas las búsquedas textuales queda restringido al término municipal de Córdoba (España); no es una mera preferencia de ordenación. La búsqueda directa por coordenadas se mantiene como modalidad independiente y su restricción territorial deberá concretarse en la especificación (validación/rechazo de puntos fuera del municipio frente a localización libre)."
+  },
+  {
+    "id": "flujo-issues-sdd",
+    "area": "desarrollo",
+    "title": "Implantar el flujo SDD de trabajo mediante GitHub Issues",
+    "user_visible_behavior": "El mantenedor puede registrar funcionalidades, mejoras, bugs y tareas técnicas mediante formularios homogéneos de GitHub Issues y seguir un procedimiento documentado desde el triage hasta la Pull Request, con aprobación humana antes de implementar.",
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Crear formularios GitHub Issue Forms independientes para nueva funcionalidad, mejora/evolución, bug y tarea técnica.",
+      "Configurar la selección de formularios y la opción de consulta/discusión en .github/ISSUE_TEMPLATE/config.yml.",
+      "Incorporar una plantilla de Pull Request que relacione Issue, especificación, criterios de aceptación, pruebas y riesgos.",
+      "Documentar el ciclo Issue, triage, análisis, especificación, aprobación, implementación, revisión y cierre.",
+      "Documentar la separación de responsabilidades entre Issue, especificación Markdown, ADR, feature_list.json, PROGRESS.md y Pull Request.",
+      "Actualizar docs/ai-development.md y AGENTS.md con el flujo, las reglas de supervisión y las restricciones para agentes.",
+      "Verificar la sintaxis YAML de los formularios y que las rutas y enlaces documentales sean correctos.",
+      "Comprobar que no se habilitan automatizaciones que lancen agentes o concedan permisos de escritura sin una decisión posterior."
+    ],
+    "evidence": [],
+    "notes": "Primera etapa manual y supervisada. No automatiza el lanzamiento de agentes ni sustituye feature_list.json como fuente de verdad del backlog. Las etapas posteriores de asistencia al análisis y automatización requieren evaluación y aprobación separadas."
   }
 ]

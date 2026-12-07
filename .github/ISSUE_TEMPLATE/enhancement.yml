@@ -1,0 +1,45 @@
+name: Mejora o evolución
+description: Modificar o ampliar una funcionalidad existente.
+title: "[Mejora]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: current
+    attributes:
+      label: Funcionalidad actual
+      description: Identifica la funcionalidad y describe su comportamiento actual.
+    validations:
+      required: true
+  - type: textarea
+    id: limitation
+    attributes:
+      label: Limitación o problema
+      description: ¿Qué no funciona como se necesita o qué oportunidad de mejora existe?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Cambio esperado
+      description: Describe el comportamiento deseado, sin necesidad de definir la solución técnica.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Usuarios e impacto
+      description: Usuarios afectados, frecuencia e importancia.
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibilidad y posibles regresiones
+      description: Capas, formatos, APIs, visores, procesos o usuarios que podrían verse afectados.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Condiciones de aceptación
+      description: Cómo verificar el resultado.
+  - type: textarea
+    id: references
+    attributes:
+      label: Referencias y contexto adicional

@@ -1,0 +1,49 @@
+name: Nueva funcionalidad
+description: Proponer una capacidad nueva para Qurtuba Geohub.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe la necesidad y el resultado que se quiere conseguir. No es necesario proponer una solución técnica.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema o necesidad
+      description: ¿Qué necesidad no está cubierta actualmente?
+      placeholder: Como visitante/usuario...
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Resultado esperado
+      description: ¿Qué debería poder hacer el usuario cuando exista esta funcionalidad?
+    validations:
+      required: true
+  - type: textarea
+    id: users
+    attributes:
+      label: Usuarios y casos de uso
+      description: Perfiles afectados y situaciones en las que se utilizaría.
+  - type: textarea
+    id: scope
+    attributes:
+      label: Alcance conocido y exclusiones
+      description: Qué debería incluir y qué conviene dejar fuera, si se conoce.
+  - type: textarea
+    id: data
+    attributes:
+      label: Datos y fuentes
+      description: Fuentes, servicios, formatos, licencias, cobertura territorial, CRS o precisión relevantes. Indica si son hipótesis.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Condiciones de aceptación
+      description: ¿Cómo comprobaríamos que la funcionalidad cumple su objetivo?
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto adicional y referencias
+      description: Enlaces, capturas, ejemplos o funcionalidades relacionadas.

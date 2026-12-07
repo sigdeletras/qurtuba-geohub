@@ -692,5 +692,55 @@
       "El gate Python (lint, formato, tipos y tests) pasó en ambas ejecuciones CI."
     ],
     "notes": "Issue #37. Spike diagnóstico, no funcionalidad de usuario. No convierte las teselas en objetos semánticos ni habilita mediciones métricas sin validar CRS, unidades, precisión y referencia altimétrica. La especificación está pendiente de revisión/aprobación del mantenedor."
+  },
+  {
+    "id": "visor-mediciones-2d",
+    "area": "gemelo-digital",
+    "title": "Herramientas contextuales de medición planimétrica 2D",
+    "user_visible_behavior": "En vista 2D, la persona usuaria consulta coordenadas y dibuja puntos, líneas y polígonos para medir distancias, longitudes, perímetros y superficies con unidades y resultados accesibles.",
+    "depends_on": [
+      "visor-navegacion-3d"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Consultar coordenadas WGS84 al hacer clic/tap y ofrecer lectura y copia accesibles.",
+      "Medir distancia entre dos puntos y longitud de polilíneas.",
+      "Medir perímetro y superficie de polígonos válidos con método geodésico o proyección local adecuada, nunca áreas Web Mercator sin corrección.",
+      "Permitir finalizar, cancelar, deshacer último vértice y limpiar.",
+      "Gestionar estados y eventos sin interferir con pan/zoom fuera de la herramienta activa.",
+      "Mostrar las herramientas solo en vista 2D y limpiar/cancelar la interacción al cambiar de vista.",
+      "Verificar responsive, teclado, foco, anuncios accesibles y alternativa textual/tabular.",
+      "Añadir tests unitarios para cálculos y geometrías degeneradas; ejecutar npm run check, npm run build y ./init.sh.",
+      "Realizar prueba manual en móvil, tablet y escritorio."
+    ],
+    "evidence": [],
+    "notes": "Issue #40. Especificación manual docs/specs/visor-mediciones-2d.md, pendiente de revisión/aprobación. Define el contrato compartido de herramienta/resultado para la extensión 3D. No incorpora elevación ni medición sobre malla."
+  },
+  {
+    "id": "visor-mediciones-3d-pnoa",
+    "area": "gemelo-digital",
+    "title": "Herramientas contextuales de medición sobre geometría 3D PNOA",
+    "user_visible_behavior": "En vista 3D, el visor ofrece solo las operaciones de consulta y medición cuya intersección, referencia espacial, unidades y método hayan sido contrastados; cada capacidad declara si está disponible, limitada o no disponible.",
+    "depends_on": [
+      "visor-navegacion-3d",
+      "pnoa-3d-picking-spike",
+      "visor-mediciones-2d"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Completar Issue #37 con pruebas empíricas del servicio PNOA real antes de habilitar capacidades dependientes de malla.",
+      "Probar picking en distintas superficies, zonas y ángulos de cámara, incluida ausencia de intersección.",
+      "Determinar CRS horizontal, unidades, datum vertical y semántica de Z, o declararlos no verificables.",
+      "Contrastar muestra de coordenadas/cotas con referencia independiente y documentar método, resolución, tolerancia y diferencias.",
+      "Evaluar por separado coordenadas de intersección, distancia 3D, desnivel, perfil longitudinal, superficie sobre malla y pendiente.",
+      "Asignar estado available, limited o unavailable a cada operación, con método y limitaciones visibles.",
+      "No habilitar distancia espacial/desnivel sin referencia vertical compatible; no habilitar perfil/superficie/pendiente sin muestreo o triangulación reproducible.",
+      "No inferir alturas, cubiertas o volúmenes de edificios a partir de teselas PNOA.",
+      "Mostrar capacidades 3D solo en modo 3D y conservar herramientas planimétricas 2D en modo 2D.",
+      "Añadir tests focalizados y ejecutar npm run check, npm run build y ./init.sh.",
+      "Documentar prueba manual real, responsive y accesibilidad; los mocks no sustituyen validación del servicio."
+    ],
+    "evidence": [],
+    "notes": "Issue #41, dependiente de la validación técnica del Issue #37 y del contrato compartido de la feature 2D. Especificación manual docs/specs/visor-mediciones-3d-pnoa.md, pendiente de revisión/aprobación. PNOA sigue siendo contexto visual según ADR 0003, no una fuente de entidades semánticas."
   }
 ]

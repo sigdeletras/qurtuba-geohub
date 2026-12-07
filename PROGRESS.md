@@ -414,3 +414,20 @@
 - Verificación: CI push #247 (run 47851240757) y CI pull_request #248 (run 47851260611) pasaron quality gate y build, incluyendo lint, formato, tipos, tests frontend y gates Python. Prettier detectó formato pendiente en viewer-3d.ts y en un test preexistente del visor; se corrigieron ambos antes de obtener CI verde. ./init.sh y la prueba real en navegador contra el tileset PNOA siguen pendientes.
 - Riesgo conocido: aún no se ha comprobado si el servicio entrega picking sobre geometría en las zonas cubiertas, ni el CRS, unidades, datum vertical, precisión o impacto de rendimiento. No se afirma que la consulta de cotas sea válida.
 - Siguiente paso: abrir PR en borrador, comprobar CI y ejecutar la prueba real en navegador; documentar resultados y limitaciones antes de cerrar el spike.
+
+
+### Sesión 032
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: preparar las especificaciones SDD de las herramientas de medición 2D y 3D del visor, tras autorización expresa del mantenedor.
+- Completado: creadas `docs/specs/visor-mediciones-2d.md` (Issue #40) y `docs/specs/visor-mediciones-3d-pnoa.md` (Issue #41); registradas las features `visor-mediciones-2d` y `visor-mediciones-3d-pnoa` en `feature_list.json`. Rama documental: `docs/visor-measurement-specs`.
+- Alcance 2D: consulta de coordenadas WGS84, distancia entre puntos, longitud de líneas, perímetro y superficie planimétrica; dibujo con finalizar/cancelar/deshacer/limpiar; cálculo geodésico o proyección local adecuada, sin tratar Web Mercator como plano métrico.
+- Alcance 3D: coordenadas de intersección, distancia 3D, desnivel, perfil longitudinal, superficie sobre malla y pendiente. Cada operación declara `available`, `limited` o `unavailable`; no se habilita ninguna medición métrica sin verificar CRS, unidades, datum vertical, método y contraste independiente.
+- Decisiones respetadas: ADR 0002 (MapLibre + deck.gl) y ADR 0003 (PNOA como contexto visual; LOD1 como objeto analítico). No se propone backend, base de datos, motor alternativo ni nuevas dependencias aprobadas.
+- Verificación documental: consultados AGENTS.md, CONTEXT.md, build brief, modelo de dominio, riesgos, descubrimiento técnico, guía de diseño geoespacial, flujo SDD, DESIGN.md, especificación del visor, ADR 0002/0003, código actual y Issues #37, #40 y #41.
+- Limitación del proceso: la skill `feature-spec` requerida por el repositorio no estaba disponible en esta sesión. Los documentos se han preparado manualmente por autorización expresa del mantenedor y se identifican como borradores pendientes de revisión; no se presentan como salida de la skill.
+- Estado: ambas features quedan `not_started`; no se ha implementado código ni se ha autorizado su implementación. PR documental pendiente de revisión.
+- Siguiente paso: revisar los dos contratos SDD, confirmar especialmente el método geodésico y el soporte de huecos en polígonos 2D, y aprobar cada Issue/feature para implementación. La feature 3D no puede habilitar mediciones hasta completar la evidencia empírica del Issue #37.

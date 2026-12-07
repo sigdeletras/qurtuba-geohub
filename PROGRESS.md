@@ -295,3 +295,16 @@
 - Verificación: revisión documental contra `docs/build-brief.md`, `docs/domain-model.md`, `docs/technical-discovery.md`, `DESIGN.md`, especificación del visor y ADR 0001-0007. Pendiente validar enlaces, JSON y CI en la rama/PR.
 - Riesgo conocido: la guía define criterios y patrones, pero no implementa componentes ni cambia decisiones de arquitectura. Los requisitos normativos de accesibilidad y las necesidades de cada feature deben concretarse en sus especificaciones.
 - Siguiente paso: revisar el PR y ejecutar los gates documentales y de CI antes de integrar.
+
+
+### Sesión 023
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: incorporar a la guía de diseño el patrón de dashboard territorial 3D con indicadores y dimensión temporal, a partir de la referencia visual analizada.
+- Completado: ampliada la sección de patrones con una composición 3D especializada que combina mapa dominante, panel de indicadores, navegación temática y controles temporales. Se distingue explícitamente el tiempo del dato del tiempo de escena; se documentan sincronización de estado, adaptación móvil, accesibilidad, procedencia y restricciones de cobertura por área. Actualizados los criterios de verificación de la feature documental.
+- Verificación: cambios aplicados en la rama del PR #23; JSON de `feature_list.json` parseado correctamente. Pendiente revisión del diff, validación de enlaces y CI.
+- Riesgo conocido: el patrón es una propuesta de diseño, no una funcionalidad implementada ni una decisión arquitectónica. Los dashboards de la v1 deben usar agregados estáticos; la disponibilidad depende de capacidades asignadas y datos publicados por área.
+- Siguiente paso: revisar el diff actualizado y comprobar los gates de CI del PR #23 antes de integrar.

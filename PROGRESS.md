@@ -12,6 +12,18 @@
 
 ## Registro de sesiones
 
+### Sesión 040
+
+- Fecha: 2026-12-07
+- Proveedor de IA: GitHub Copilot (Copilot SDK en VS Code).
+- Modelo: no disponible en los metadatos de esta sesión.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: Implementar la consulta puntual de coordenadas PNOA 3D.
+- Completado: se añadió un control exclusivo de vista 3D que lee `info.coordinate`, muestra longitud, latitud y el Z bruto devuelto por PNOA sin unidad ni datum, permite copiar y limpiar, y cancela el estado al volver a 2D.
+- Verificación: `npm run check` pasó con 12 tests; `npm run build` pasó; `./init.sh` pasó; comprobación manual local en Chromium confirmó carga 3D, aparición del control y ocultación al volver a 2D.
+- Riesgo conocido: la validación independiente inicial pidió endurecer el estado sin intersección; se corrigió y añadió cobertura focalizada. Falta la revalidación independiente final y la aceptación humana/PR.
+- Siguiente paso: ejecutar la revalidación independiente, mantener la feature en `passing` hasta el veredicto independiente y preparar la PR hacia `master`.
+
 ### Sesión 001
 
 - Fecha: 2026-12-06
@@ -217,7 +229,6 @@
 - Riesgo conocido: ninguno pendiente asociado a este fallo de CI. La sesión 015 del registro de fuentes continúa siendo el punto de partida para la siguiente fase del catálogo híbrido.
 - Siguiente paso: continuar la feature `registro-fuentes` con la consulta de descubrimiento CKAN, manteniendo la selección curada y sin habilitar descargas ni publicación automática.
 
-
 ### Sesión 017
 
 - Fecha: 2026-12-07
@@ -229,7 +240,6 @@
 - Verificación: PR #17 integrado; CI #81 y Deploy to GitHub Pages #12 finalizaron correctamente. La CI #81 valida el estado integrado del repositorio con los gates configurados.
 - Riesgo conocido: no se han seleccionado datasets ni recursos concretos del portal; sus licencias y permisos siguen pendientes de comprobación individual. La consulta `package_search` está declarada en el registro, pero todavía no está implementada.
 - Siguiente paso: abordar `validar-registro-fuentes`, revisando el contrato para asegurar que la estructura del registro impide configuraciones inseguras o incompletas sin confundir la declaración de política con una verificación legal de licencias.
-
 
 ### Sesión 018
 
@@ -244,7 +254,6 @@
 - Riesgo conocido: la comprobación es estructural y de coherencia de las declaraciones; no verifica remotamente la evidencia ni sustituye la revisión jurídica de cada licencia. El registro municipal continúa sin datasets seleccionados, lo cual sigue siendo válido.
 - Siguiente paso: revisar los resultados de CI del PR y corregir cualquier fallo antes de solicitar revisión funcional.
 
-
 ### Sesión 019
 
 - Fecha: 2026-12-07
@@ -256,7 +265,6 @@
 - Verificación: el log del job identificó cuatro líneas demasiado largas en `registry.py` y una en `test_registry.py`; el hook `python-format` rechazó ambos archivos. La nueva ejecución de CI queda pendiente tras actualizar el PR.
 - Riesgo conocido: ninguno funcional asociado a esta corrección de estilo.
 - Siguiente paso: comprobar que todos los gates de CI del PR #20 finalizan correctamente antes de su revisión funcional.
-
 
 ### Sesión 020
 
@@ -270,7 +278,6 @@
 - Riesgo conocido: la validación comprueba la estructura y coherencia de las declaraciones; no verifica remotamente la evidencia ni sustituye la revisión jurídica de cada licencia. El registro municipal sigue sin datasets seleccionados.
 - Siguiente paso: abordar `definir-zona-piloto`, respetando la preferencia del proyecto por avanzar mediante áreas o barrios diferenciados sin asumir que toda la plataforma debe limitarse a una única zona.
 
-
 ### Sesión 021
 
 - Fecha: 2026-12-07
@@ -282,7 +289,6 @@
 - Verificación: revisión cruzada de build brief, modelo de dominio, ADR 0001-0003, descubrimiento técnico, riesgos y dependencias del backlog; validación sintáctica del JSON y consistencia de identificadores/dependencias comprobadas en esta sesión.
 - Riesgo conocido: las áreas iniciales, sus geometrías y la matriz concreta de capacidades siguen pendientes de selección. Este cambio documental no crea delimitaciones ni implementa capas.
 - Siguiente paso: revisar e integrar este PR; después concretar la especificación de definir-areas-demostrativas y seleccionar las primeras áreas.
-
 
 ### Sesión 022
 
@@ -296,7 +302,6 @@
 - Riesgo conocido: la guía define criterios y patrones, pero no implementa componentes ni cambia decisiones de arquitectura. Los requisitos normativos de accesibilidad y las necesidades de cada feature deben concretarse en sus especificaciones.
 - Siguiente paso: revisar el PR y ejecutar los gates documentales y de CI antes de integrar.
 
-
 ### Sesión 023
 
 - Fecha: 2026-12-07
@@ -308,7 +313,6 @@
 - Verificación: cambios aplicados en la rama del PR #23; JSON de `feature_list.json` parseado correctamente. Pendiente revisión del diff, validación de enlaces y CI.
 - Riesgo conocido: el patrón es una propuesta de diseño, no una funcionalidad implementada ni una decisión arquitectónica. Los dashboards de la v1 deben usar agregados estáticos; la disponibilidad depende de capacidades asignadas y datos publicados por área.
 - Siguiente paso: revisar el diff actualizado y comprobar los gates de CI del PR #23 antes de integrar.
-
 
 ### Sesión 024
 
@@ -323,7 +327,6 @@
 - Verificación: JSON del backlog parseado y nuevas dependencias referencian features existentes. Documentación pendiente de revisión y CI en PR. No se ha implementado código funcional del pipeline ni del dashboard.
 - Riesgo conocido: vocabulario Qurtuba, perfiles por formato, métricas/umbrales de calidad y frecuencia de actualización analítica requieren especificaciones posteriores.
 - Siguiente paso: revisar e integrar este PR; continuar el flujo base del catálogo y, cuando haya un primer recurso publicado, abordar la caracterización inicial.
-
 
 ### Sesión 025
 
@@ -377,7 +380,6 @@
 - Riesgo conocido: el código todavía no dispone de evidencia de ejecución local ni de comprobación visual. No marcar como `passing` hasta que CI y la inspección responsive confirmen los criterios de aceptación.
 - Siguiente paso: revisar la PR y comprobar los gates de CI; completar la inspección visual en los tamaños previstos antes de solicitar validación independiente mediante `feature-validator`.
 
-
 ### Sesión 028
 
 - Fecha: 2026-12-07
@@ -388,6 +390,7 @@
 - Decisión de diseño revisada: sustituir la tarjeta informativa por dos botones flotantes 2D/3D sobre el mapa; retirar título, eyebrow, ayuda y créditos propios; mantener el estado accesible visualmente oculto; mostrar las atribuciones de PNOA 2D y teselas 3D mediante un único control nativo de atribución de MapLibre. El control se posiciona arriba a la izquierda y se adapta a safe areas; los controles de navegación de MapLibre permanecen arriba a la derecha.
 - Cambios preparados en `feat/visor-selector-2d-3d`: `src/viewer.ts`, `src/style.css` y `src/viewer.test.ts`. Especificación y backlog actualizados al nuevo alcance.
 - Verificación pendiente: CI, build, init.sh, inspección visual en 320, 375, 768 px y escritorio, atribuciones 2D/3D, teclado y áreas táctiles. No se marca la feature como `passing` y no se integra en master.
+
 ### Sesión 029
 
 - Fecha: 2026-12-07
@@ -399,7 +402,6 @@
 - Verificación: `./init.sh` pasó; `pre-commit validate-config` pasó; el gate completo pasó con `SKIP=frontend-format`; una prueba con un archivo TypeScript temporal confirmó que Prettier lo corrige automáticamente y el hook detecta la modificación. El archivo temporal se eliminó.
 - Riesgo conocido: cuando el hook modifica un archivo, el commit se detiene; hay que volver a preparar el archivo y repetir el commit. Si se omite el hook, CI sigue rechazando formato incorrecto.
 - Siguiente paso: revisar los cambios y proponerlos mediante Pull Request.
-
 
 ### Sesión 030
 
@@ -414,7 +416,6 @@
 - Riesgo conocido: CRS, unidades, datum vertical, precisión y rendimiento del picking siguen sin comprobarse sobre el servicio efectivo. La skill feature-spec no está disponible en esta sesión; se ha preparado un borrador manual y se declara expresamente para revisión, sin presentarlo como salida de esa skill.
 - Siguiente paso: revisión y aprobación del mantenedor de la especificación; después implementar el diagnóstico en la rama spike/pnoa-3d-picking y ejecutar los gates estándar.
 
-
 ### Sesión 031
 
 - Fecha: 2026-12-07
@@ -427,7 +428,6 @@
 - Verificación: CI push #247 (run 47851240757) y CI pull_request #248 (run 47851260611) pasaron quality gate y build, incluyendo lint, formato, tipos, tests frontend y gates Python. Prettier detectó formato pendiente en viewer-3d.ts y en un test preexistente del visor; se corrigieron ambos antes de obtener CI verde. ./init.sh y la prueba real en navegador contra el tileset PNOA siguen pendientes.
 - Riesgo conocido: aún no se ha comprobado si el servicio entrega picking sobre geometría en las zonas cubiertas, ni el CRS, unidades, datum vertical, precisión o impacto de rendimiento. No se afirma que la consulta de cotas sea válida.
 - Siguiente paso: abrir PR en borrador, comprobar CI y ejecutar la prueba real en navegador; documentar resultados y limitaciones antes de cerrar el spike.
-
 
 ### Sesión 032
 
@@ -444,8 +444,6 @@
 - Limitación del proceso: la skill `feature-spec` requerida por el repositorio no estaba disponible en esta sesión. Los documentos se han preparado manualmente por autorización expresa del mantenedor y se identifican como borradores pendientes de revisión; no se presentan como salida de la skill.
 - Estado: ambas features quedan `not_started`; no se ha implementado código ni se ha autorizado su implementación. PR documental pendiente de revisión.
 - Siguiente paso: revisar los dos contratos SDD, confirmar especialmente el método geodésico y el soporte de huecos en polígonos 2D, y aprobar cada Issue/feature para implementación. La feature 3D no puede habilitar mediciones hasta completar la evidencia empírica del Issue #37.
-
-
 
 ### Sesión 033
 
@@ -494,7 +492,6 @@
 - Decisión: la implementación 2D se ajusta al contrato aprobado: proyección local EPSG:25830/GRS80, distancia y longitud, perímetro/superficie, copiar, deshacer y validación de polígonos simples. No se usa Haversine ni área esférica.
 - Estado: PR #44 se creó directamente sobre master tras reconciliar la rama con la PR #42 integrada; PR #39 y #43 quedaron cerradas como supersedidas. No se realizan commits directos a master ni merges.
 
-
 ### Sesión 037
 
 - Fecha: 2026-12-07
@@ -504,7 +501,6 @@
 - Objetivo: verificar la interacción real de las herramientas 2D y la adaptación responsive del panel.
 - Completado: prueba temporal Chromium headless sobre build estático, GitHub Actions run #47869948621. Superadas distancia de dos puntos, longitud de polilínea, deshacer vértice, superficie de polígono, consulta/copia de coordenadas, ocultación en vista 3D y reaparición en 2D. En viewport 375×812, el panel expandido ocupa 292 px, queda dentro del viewport y documentElement.scrollWidth permanece en 375 px.
 - Conclusión: flujo funcional y adaptación responsive básica verificados automáticamente; queda revisión visual/manual del mantenedor. El script y workflow temporales se retiraron de la rama.
-
 
 ### Sesión 038
 
@@ -516,7 +512,6 @@
 - Completado: CI push #47870296278 y pull_request #47870311973 completados con quality gate y build estático correctos sobre el head f45358f. La prueba Chromium #47869948621 también pasó con el panel expandido en móvil 375×812 y sin overflow.
 - Estado: PR #44 abierta contra master, mergeable y sin conflictos. PR #39 y PR #43 cerradas como supersedidas tras integrar la base SDD de PR #42.
 - Pendiente: revisión visual/manual del mantenedor y decisión de merge. La feature 2D permanece in_progress hasta aceptación; las mediciones métricas 3D permanecen bloqueadas por la referencia vertical no verificada.
-
 
 ### Sesión 039
 

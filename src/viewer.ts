@@ -46,6 +46,16 @@ export function renderViewerLayout(root: HTMLElement): HTMLDivElement {
               <p class="measurement-result" id="measurement-result" role="status" aria-live="polite">Selecciona una herramienta para empezar.</p>
             </div>
           </div>
+          <div class="pnoa-coordinate-widget" id="pnoa-coordinate-widget" hidden>
+            <button type="button" class="pnoa-coordinate-toggle" id="pnoa-coordinate-toggle" aria-expanded="false" aria-controls="pnoa-coordinate-panel">Consultar</button>
+            <div class="pnoa-coordinate-panel" id="pnoa-coordinate-panel" role="group" aria-label="Consulta de coordenadas PNOA 3D" hidden>
+              <div class="pnoa-coordinate-actions">
+                <button type="button" data-pnoa-action="copy" disabled>Copiar</button>
+                <button type="button" data-pnoa-action="clear">Limpiar</button>
+              </div>
+              <p class="pnoa-coordinate-result" id="pnoa-coordinate-result" role="status" aria-live="polite">Haz clic en el terreno 3D para consultar una intersección.</p>
+            </div>
+          </div>
           <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">
             Cargando ortofotografía PNOA…
           </p>
@@ -109,6 +119,13 @@ export function renderViewer(root: HTMLElement): void {
   const measurementTools = createMeasurementTools(map, root);
   let overlay: MapboxOverlay | undefined;
   let pnoaLayer: Tile3DLayer<unknown> | undefined;
+  let pnoaCoordinateTools:
+    | {
+        setEnabled: (enabled: boolean) => void;
+        showCoordinate: (coordinate: unknown) => void;
+        clearNoIntersection: () => void;
+      }
+    | undefined;
   let activeView: "2d" | "3d" = "2d";
 
   map.on("load", () => {
@@ -129,6 +146,7 @@ export function renderViewer(root: HTMLElement): void {
 
     if (!is3d) {
       measurementTools.setEnabled(true);
+      pnoaCoordinateTools?.setEnabled(false);
       overlay?.setProps({ layers: [] });
       map.easeTo({ pitch: 0, bearing: 0, zoom: 12.5 });
       status.textContent = "Ortofotografía PNOA · vista 2D.";
@@ -136,6 +154,14 @@ export function renderViewer(root: HTMLElement): void {
     }
 
     measurementTools.setEnabled(false);
+    if (!pnoaCoordinateTools) {
+      const { createPnoa3DCoordinateTools } = await import("./viewer-3d");
+      if (activeView !== "3d") {
+        return;
+      }
+      pnoaCoordinateTools = createPnoa3DCoordinateTools(root);
+    }
+    pnoaCoordinateTools.setEnabled(true);
     status.textContent = "Cargando teselas 3D PNOA…";
     map.easeTo({ pitch: 55, bearing: -18, zoom: 15.5 });
     try {
@@ -144,7 +170,12 @@ export function renderViewer(root: HTMLElement): void {
         return;
       }
       overlay ??= createPnoa3DOverlay();
-      pnoaLayer ??= createPnoa3DLayer(status, () => activeView === "3d");
+      pnoaLayer ??= createPnoa3DLayer(
+        status,
+        () => activeView === "3d",
+        (coordinate) => pnoaCoordinateTools?.showCoordinate(coordinate),
+        () => pnoaCoordinateTools?.clearNoIntersection(),
+      );
       if (!map.hasControl(overlay)) {
         map.addControl(overlay);
       }

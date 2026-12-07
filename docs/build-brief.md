@@ -1,6 +1,6 @@
 # Build brief: qurtuba-geohub
 
-Estado: discovery cerrado; implementación de bootstrap iniciada. Fecha: 2026-12-06.
+Estado: discovery cerrado; implementación de bootstrap iniciada. Fecha: 2026-12-07.
 Vocabulario en `CONTEXT.md`. Decisiones difíciles de revertir en `docs/adr/`. Restricciones técnicas en `docs/technical-discovery.md`. Dudas abiertas en `docs/risks-and-open-questions.md`.
 
 ## Problema
@@ -26,7 +26,7 @@ Una plataforma personal y pública, de solo lectura, que cubre ese hueco y sirve
 ## Objetivos
 
 - Ofrecer un catálogo de datos abiertos de Córdoba amplio, con fuentes oficiales y procedencia verificable.
-- Demostrar un gemelo digital vivo (3D más datos vivos) sobre una zona piloto.
+- Demostrar capacidades de gemelo digital urbano en varias áreas de Córdoba, asignando a cada una las funcionalidades pertinentes y permitiendo que evolucionen de forma independiente.
 - Exponer públicamente recursos e ideas de desarrollo en el laboratorio de ideas.
 
 ## No-metas de la v1
@@ -38,24 +38,35 @@ Una plataforma personal y pública, de solo lectura, que cubre ese hueco y sirve
 
 ## MVP
 
-Corte vertical: una zona piloto pequeña con el flujo completo, más el catálogo.
+Corte vertical distribuido en varias áreas demostrativas, más el catálogo. Cada área tendrá una delimitación geográfica y una selección explícita de capacidades; no se exige que todas las áreas incluyan todas las funcionalidades.
 
-- 3D de la zona piloto: teselas PNOA/LiDAR como contexto visual y LOD1 generado desde Catastro INSPIRE como capa interactiva y analítica.
-- Un dataset abierto visible en el visor.
-- Un feed IoT público mostrado mediante instantáneas periódicas (consulta directa solo donde el feed lo permita).
+- Áreas diferenciadas de Córdoba (barrios, sectores o ámbitos temáticos) con límites geográficos propios.
+- Capacidades asignables por área: contexto PNOA/LiDAR, edificios LOD1 desde Catastro INSPIRE, datasets abiertos, feeds IoT e indicadores, y análisis territorial.
+- Las capacidades se incorporan de forma incremental y pueden tener distinto estado de disponibilidad en cada área.
+- Un dataset abierto visible en el visor y un feed IoT público mostrado mediante instantáneas periódicas (consulta directa solo donde el feed lo permita), asociados únicamente a las áreas donde tengan cobertura y sentido.
 - Una ficha del laboratorio de ideas.
 - Catálogo de datos abiertos amplio, con muchas fuentes oficiales ya en la v1, descargable y con metadatos de procedencia. Su alcance exacto (lista inicial de fuentes) está pendiente.
 
 ## Criterios de éxito
 
-1. La zona piloto se puede navegar en 3D desde una URL pública.
-2. El dataset abierto y el indicador IoT se actualizan solos, sin intervención manual, durante un periodo definido (duración pendiente de fijar).
-3. El pipeline es reproducible desde cero con un comando y el CI pasa en verde.
-4. La ficha del laboratorio de ideas está publicada y difundida (LinkedIn, comunidad SIG).
+1. Al menos dos áreas demostrativas tienen límites geográficos explícitos y pueden consultarse desde una URL pública.
+2. Cada área tiene documentada su propia matriz de capacidades, sin exigir paridad funcional entre áreas.
+3. Las capas, datasets e indicadores se muestran únicamente en las áreas para las que se han configurado y cuya cobertura se ha validado; sus actualizaciones son automáticas cuando corresponda.
+4. El pipeline es reproducible desde cero con un comando y el CI pasa en verde.
+5. La ficha del laboratorio de ideas está publicada y difundida (LinkedIn, comunidad SIG).
+
+## Principios de organización territorial
+
+- El área demostrativa es la unidad geográfica de organización y publicación de las experiencias territoriales; no equivale necesariamente a un barrio administrativo.
+- La geometría y la configuración funcional de cada área se gestionan por separado.
+- La disponibilidad de una capacidad se declara por área y puede evolucionar sin modificar las demás.
+- Una capacidad puede compartirse entre varias áreas, y un área puede combinar varias capacidades.
+- La ausencia de una capacidad en un área es válida y no constituye una carencia del producto.
+- El catálogo general de datos abiertos mantiene un alcance municipal y no queda limitado por las áreas demostrativas.
 
 ## Validación del MVP
 
-Los cuatro criterios anteriores. La comprobación continua de frescura de los datos se apoya en la página de estado pública (ver Operación).
+Los criterios anteriores. La comprobación continua de frescura de los datos se apoya en la página de estado pública (ver Operación).
 
 ## Calidad de código
 

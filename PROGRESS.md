@@ -441,3 +441,17 @@
 - Verificación: CI push #47866171617 y pull_request #47866189337 pasaron quality gate y build estático; tests geométricos y de estructura incluidos. Pendiente comprobación manual responsive/funcional y revisión independiente. No se marca la feature como `passing`.
 - Riesgo conocido: la medición requiere validación interactiva responsive; el cálculo esférico se ha documentado para mediciones rápidas de ámbito municipal, no como levantamiento topográfico. No representa mediciones 3D ni topográficas.
 - Siguiente paso: ejecutar gates y corregir cualquier fallo; después validar la experiencia en móvil/escritorio. Mantener el Issue #37 abierto hasta completar la prueba PNOA real.
+
+
+### Sesión 034
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: ejecutar una prueba de navegador real del picking sobre el servicio PNOA 3D Tiles y registrar la evidencia.
+- Completado: ejecutada una prueba temporal en Chromium headless mediante GitHub Actions run #47866009743. El tileset respondió HTTP 200 y declaró 3D Tiles 1.1; se registraron cinco callbacks individuales con `picked: true` sobre la capa `pnoa-3d-tiles`. `info.coordinate` devolvió longitud, latitud y componente Z; el objeto seleccionado se identificó como tipo interno `MN`.
+- Evidencia: resultados y muestras documentados en `docs/specs/pnoa-3d-picking-spike.md`. El resumen de contadores del script temporal tuvo una condición de carrera asíncrona; se consideran evidencia los cinco registros individuales de consola.
+- Conclusión: picking real demostrado en la zona de prueba de Córdoba. No se ha demostrado el datum vertical ni la exactitud de Z, ni se ha contrastado aún con una referencia altimétrica independiente. Tampoco se ha medido el coste frente a picking desactivado ni se ha probado sistemáticamente la ausencia de intersección.
+- Decisión: mantener `pnoa-3d-picking-spike` en `in_progress` y no habilitar mediciones métricas 3D hasta validar referencia vertical y precisión.
+- Siguiente paso: contrastar las coordenadas de superficie con productos altimétricos oficiales de referencia y completar la evaluación de rendimiento/no-intersección.

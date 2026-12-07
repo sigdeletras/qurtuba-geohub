@@ -675,7 +675,7 @@
     "depends_on": [
       "visor-navegacion-3d"
     ],
-    "status": "in_progress",
+    "status": "accepted",
     "verification": [
       "Activar picking 3D en la Tile3DLayer PNOA sin introducir una interfaz de diagnóstico permanente.",
       "Capturar picked, coordinate y tipo de objeto devuelto al hacer clic.",
@@ -690,10 +690,9 @@
       "CI push #247 (run 47851240757) pasó quality gate y build sobre el commit 53281c46.",
       "CI pull_request #248 (run 47851260611) pasó quality gate y build sobre el commit 53281c46.",
       "El gate Python (lint, formato, tipos y tests) pasó en ambas ejecuciones CI.",
-      "Chromium real browser test run #47866009743: tileset PNOA HTTP 200, asset 3D Tiles 1.1 and five callbacks individuales picked=true sobre pnoa-3d-tiles en Córdoba.",
-      "DescribeCoverage WCS 2.0.1: MDT Elevacion25830_5 y MDS mds05 declaran EPSG:25830, ejes x/y en metros y mallas de 5 m / ~5,004 m; rangeType declara unidad W.m-2.Sr-1, inconsistente con elevación."
+      "Chromium real browser test run #47866009743: tileset PNOA HTTP 200, asset 3D Tiles 1.1 and five callbacks individuales picked=true sobre pnoa-3d-tiles en Córdoba."
     ],
-    "notes": "Issue #37. Spike aceptado para el MVP: la prueba Chromium #47866009743 demostró cinco intersecciones reales y coordenadas [lon,lat,Z]. Z se considera valor bruto del servicio, no altitud certificada. Por decisión del mantenedor, WCS/MDT/MDS, contraste independiente, datum vertical, precisión y rendimiento comparativo quedan fuera del MVP."
+    "notes": "Issue #37 cerrado como spike aceptado para el MVP. La prueba Chromium #47866009743 demostró cinco intersecciones reales y coordenadas [lon,lat,Z]. Z se considera valor bruto del servicio, no altitud certificada. La PR #47 integró el alcance acordado: WCS/MDT/MDS, contraste independiente, datum vertical, precisión y rendimiento comparativo quedan fuera del MVP."
   },
   {
     "id": "visor-mediciones-2d",
@@ -746,9 +745,8 @@
       "Comprobar manualmente el flujo de consulta y sus estados de ausencia de intersección."
     ],
     "evidence": [
-      "Prueba real de picking PNOA en Chromium (run #47866009743) devuelve cinco intersecciones con coordenadas [lon,lat,Z].",
-      "Referencias WCS MDT/MDS oficiales identificadas; metadatos de rango con unidad incoherente W.m-2.Sr-1 y GetCoverage aún sin muestra válida decodificada."
+      "Prueba real de picking PNOA en Chromium (run #47866009743) devuelve cinco intersecciones con coordenadas [lon,lat,Z]."
     ],
-    "notes": "Issue #41. Alcance MVP limitado por decisión del mantenedor (2026-12-07) a la consulta puntual de coordenadas devueltas por el picking del servicio PNOA 3D Tiles. Z se muestra como valor bruto sin interpretación métrica. No se realizan investigaciones altimétricas externas ni se reconstruye/muestrea la malla. Evoluciones adicionales requieren nueva aprobación."
+    "notes": "Issue #41. Alcance MVP limitado a la consulta puntual de coordenadas devueltas por el picking del servicio PNOA 3D Tiles, según especificación aprobada e integrada en PR #47. Z se muestra como valor bruto sin interpretación métrica. No se realizan investigaciones altimétricas externas ni se reconstruye/muestrea la malla. La implementación de interfaz sigue pendiente; evoluciones adicionales requieren nueva aprobación."
   }
 ]

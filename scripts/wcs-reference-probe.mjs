@@ -1,3 +1,4 @@
+// Temporary probe of official WCS metadata for PNOA height-reference assessment.
 const services = [
   {
     name: "MDT",

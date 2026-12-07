@@ -335,7 +335,7 @@
     "depends_on": [
       "bootstrap-tecnico"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Mostrar el título de la tarjeta y el selector 2D/3D en una misma fila cuando el ancho disponible lo permita, adaptando la composición sin solapamientos en pantallas estrechas.",
       "Reducir el selector al ancho necesario para sus dos opciones y mantener objetivos táctiles de al menos 44 × 44 CSS px.",
@@ -345,8 +345,15 @@
       "Verificar el diseño en móvil, tablet y escritorio, incluida la ausencia de desbordamiento horizontal.",
       "Ejecutar npm run check y npm run build sin introducir dependencias ni modificar ADR."
     ],
-    "evidence": [],
-    "notes": "Mejora visual acotada vinculada al Issue #29. Actúa sobre la interfaz ya implementada en visor-navegacion-3d; no amplía las capacidades cartográficas ni cambia el estado de aceptación de esa feature. La dependencia registrada es la base técnica aceptada; la implementación objetivo existe aunque visor-navegacion-3d continúe in_progress."
+    "evidence": [
+      "Rama `feat/visor-selector-2d-3d` creada desde `master` tras integrar la especificación aprobada en PR #30.",
+      "En `src/viewer.ts`, el título y el grupo de botones 2D/3D se agrupan en `.viewer-panel-heading`; se conservan los botones nativos, `data-view`, `aria-pressed` y los listeners existentes.",
+      "En `src/style.css`, la cabecera usa Flexbox con wrapping y el selector pasa a ancho intrínseco; los botones tienen un mínimo de 44 × 44 CSS px.",
+      "En `src/viewer.test.ts`, se añaden aserciones para la estructura de cabecera y la presencia del grupo accesible.",
+      "No se han modificado la lógica de `setView`, MapLibre, la importación dinámica de `viewer-3d`, las fuentes PNOA ni los ADR.",
+      "Pendiente ejecutar `./init.sh`, `npm run check`, `npm run build` e inspección visual responsive: el entorno de trabajo no pudo clonar GitHub por fallo de resolución DNS (`Could not resolve host: github.com`)."
+    ],
+    "notes": "Implementación en curso en la rama feat/visor-selector-2d-3d vinculada al Issue #29. No marcar passing hasta ejecutar los gates y completar la verificación visual descrita en la especificación."
   },
   {
     "id": "teselas-pnoa-lidar",

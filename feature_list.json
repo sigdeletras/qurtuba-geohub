@@ -694,9 +694,11 @@
       "El gate Python (lint, formato, tipos y tests) pasó en ambas ejecuciones CI.",
       "PR #38 integrada en master el 2026-12-07 (merge commit 487c54ce); Issue #37 cerrado como completado.",
       "CI push #251 y pull_request #252 finalizaron correctamente (quality gate y build).",
-      "Pendiente: prueba interactiva sobre el tileset PNOA real, contraste independiente de coordenadas y cotas y observación del impacto de rendimiento; la implementación diagnóstica no demuestra precisión métrica."
+      "Pendiente: prueba interactiva sobre el tileset PNOA real, contraste independiente de coordenadas y cotas y observación del impacto de rendimiento; la implementación diagnóstica no demuestra precisión métrica.",
+      "Prueba Chromium real en GitHub Actions run #47866009743: tileset HTTP 200, asset 3D Tiles 1.1 y cinco callbacks individuales con picked=true sobre la capa pnoa-3d-tiles.",
+      "Las coordenadas de info.coordinate se presentan como [lon, lat, Z] (ejemplos documentados en docs/specs/pnoa-3d-picking-spike.md); el significado vertical sigue sin validación independiente."
     ],
-    "notes": "Issue #37 cerrado y PR #38 integrada en master. El código habilita el diagnóstico pickable: '3d' sobre Tile3DLayer PNOA y registra coordenadas/objeto en consola. La integración y CI están verificadas; el spike no está técnicamente aceptado hasta probar el servicio real en navegador, contrastar CRS/unidades/referencia vertical y evaluar rendimiento. No habilita mediciones ni convierte las teselas en entidades semánticas."
+    "notes": "Picking reproducible verificado sobre el tileset PNOA real en Córdoba. La feature sigue in_progress: CRS/unidades/datum vertical de Z, contraste con referencia independiente, prueba sin intersección y rendimiento siguen pendientes. No habilitar mediciones métricas 3D."
   },
   {
     "id": "mediciones-2d",

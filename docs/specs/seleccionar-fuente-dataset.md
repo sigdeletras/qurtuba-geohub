@@ -5,7 +5,7 @@
 - `id`: `seleccionar-fuente-dataset`
 - `area`: `catalogo`
 - `depends_on`: ninguna
-- `status`: `passing`
+- `status`: `accepted`
 - `source`: `feature_list.json`
 - `issue`: [sigdeletras/qurtuba-geohub#28](https://github.com/sigdeletras/qurtuba-geohub/issues/28)
 - `selected_resource`: `2acd72b7-f921-4cd6-a54a-dd716283c0d6`

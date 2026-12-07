@@ -55,3 +55,48 @@ for (const service of services) {
     );
   }
 }
+
+const sample = {
+  longitude: -4.778759449264251,
+  latitude: 37.88664412399723,
+  meshZ: 127.37468302898559,
+};
+const delta = 0.00005;
+const params = new URLSearchParams({
+  service: "WCS",
+  request: "GetCoverage",
+  version: "1.0.0",
+  coverage: "Elevacion4258_5",
+  bbox: [
+    sample.longitude - delta,
+    sample.latitude - delta,
+    sample.longitude + delta,
+    sample.latitude + delta,
+  ].join(","),
+  crs: "EPSG:4258",
+  format: "ArcGrid",
+  width: "1",
+  height: "1",
+  interpolationMethod: "bilinear",
+});
+try {
+  const response = await fetch(
+    `https://servicios.idee.es/wcs-inspire/mdt?${params}`,
+    { signal: AbortSignal.timeout(20000) },
+  );
+  const body = await response.text();
+  console.log(
+    "MDT_REFERENCE_SAMPLE",
+    JSON.stringify({
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+      sample,
+      body: body.slice(0, 2000),
+    }),
+  );
+} catch (error) {
+  console.log(
+    "MDT_REFERENCE_ERROR",
+    error instanceof Error ? error.message : String(error),
+  );
+}

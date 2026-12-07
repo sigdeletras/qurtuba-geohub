@@ -16,10 +16,12 @@ export function renderViewerLayout(root: HTMLElement): HTMLDivElement {
         <div class="viewer-map" id="cordoba-map" aria-label="Mapa navegable de Córdoba"></div>
         <aside class="viewer-panel" aria-label="Controles del visor">
           <p class="viewer-eyebrow">Córdoba · Andalucía</p>
-          <h1>Explora la ciudad</h1>
-          <div class="view-switch" role="group" aria-label="Modo de visualización">
-            <button type="button" class="view-button" data-view="2d" aria-pressed="true">2D</button>
-            <button type="button" class="view-button" data-view="3d" aria-pressed="false">3D</button>
+          <div class="viewer-panel-heading">
+            <h1>Explora la ciudad</h1>
+            <div class="view-switch" role="group" aria-label="Modo de visualización">
+              <button type="button" class="view-button" data-view="2d" aria-pressed="true">2D</button>
+              <button type="button" class="view-button" data-view="3d" aria-pressed="false">3D</button>
+            </div>
           </div>
           <p class="viewer-status" id="viewer-status" role="status" aria-live="polite">
             Cargando ortofotografía PNOA…

@@ -334,6 +334,34 @@
     "notes": "Usa MapLibre GL JS y deck.gl según ADR 0002. La cámara inicial no delimita ni sustituye la feature pendiente definir-zona-piloto; no se restringe la navegación a un polígono. Vite avisa de chunks grandes, por lo que la capa deck.gl se carga bajo demanda y el peso del visor queda como riesgo de rendimiento."
   },
   {
+    "id": "visor-selector-2d-3d",
+    "area": "gemelo-digital",
+    "title": "Compactar el selector de vista 2D/3D del visor",
+    "user_visible_behavior": "Una persona visitante puede cambiar entre las vistas 2D y 3D desde un selector segmentado compacto integrado en la cabecera de la tarjeta del visor, con el modo activo identificado visual y semánticamente.",
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
+    "status": "in_progress",
+    "verification": [
+      "Mostrar el título de la tarjeta y el selector 2D/3D en una misma fila cuando el ancho disponible lo permita, adaptando la composición sin solapamientos en pantallas estrechas.",
+      "Reducir el selector al ancho necesario para sus dos opciones y mantener objetivos táctiles de al menos 44 × 44 CSS px.",
+      "Comunicar el modo seleccionado mediante el estilo visual y aria-pressed, manteniendo el nombre accesible de cada botón y el foco visible.",
+      "Actualizar el estado textual del visor según el modo y los estados de carga o error existentes.",
+      "Comprobar que el cambio de vista conserva el WMS PNOA 2D, la carga bajo demanda de las teselas 3D y el comportamiento de cámara actual.",
+      "Verificar el diseño en móvil, tablet y escritorio, incluida la ausencia de desbordamiento horizontal.",
+      "Ejecutar npm run check y npm run build sin introducir dependencias ni modificar ADR."
+    ],
+    "evidence": [
+      "Rama `feat/visor-selector-2d-3d` creada desde `master` tras integrar la especificación aprobada en PR #30.",
+      "En `src/viewer.ts`, el título y el grupo de botones 2D/3D se agrupan en `.viewer-panel-heading`; se conservan los botones nativos, `data-view`, `aria-pressed` y los listeners existentes.",
+      "En `src/style.css`, la cabecera usa Flexbox con wrapping y el selector pasa a ancho intrínseco; los botones tienen un mínimo de 44 × 44 CSS px.",
+      "En `src/viewer.test.ts`, se añaden aserciones para la estructura de cabecera y la presencia del grupo accesible.",
+      "No se han modificado la lógica de `setView`, MapLibre, la importación dinámica de `viewer-3d`, las fuentes PNOA ni los ADR.",
+      "Pendiente ejecutar `./init.sh`, `npm run check`, `npm run build` e inspección visual responsive: el entorno de trabajo no pudo clonar GitHub por fallo de resolución DNS (`Could not resolve host: github.com`)."
+    ],
+    "notes": "Implementación en curso en la rama feat/visor-selector-2d-3d vinculada al Issue #29. No marcar passing hasta ejecutar los gates y completar la verificación visual descrita en la especificación."
+  },
+  {
     "id": "teselas-pnoa-lidar",
     "area": "gemelo-digital",
     "title": "Mostrar contexto PNOA y LiDAR",

@@ -16,6 +16,12 @@ describe("renderViewerLayout", () => {
     expect(root.querySelector('[data-view="3d"]')?.getAttribute("aria-pressed")).toBe(
       "false",
     );
+    const heading = root.querySelector(".viewer-panel-heading");
+    expect(heading?.querySelector("h1")?.textContent).toBe("Explora la ciudad");
+    expect(
+      heading?.querySelector('[role="group"][aria-label="Modo de visualización"]'),
+    ).not.toBeNull();
+    expect(heading?.querySelectorAll(".view-button")).toHaveLength(2);
     expect(root.querySelector(".viewer-credits")?.textContent).toContain(
       "Ortofotografía PNOA",
     );

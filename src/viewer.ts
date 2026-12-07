@@ -30,13 +30,18 @@ export function renderViewerLayout(root: HTMLElement): HTMLDivElement {
             <div class="measurement-panel" id="measurement-panel" role="group" aria-label="Herramientas de medición" hidden>
               <div class="measurement-modes" aria-label="Tipo de medición">
                 <button type="button" data-measure-mode="coordinate" aria-pressed="false">Coordenadas</button>
-                <button type="button" data-measure-mode="line" aria-pressed="false">Distancia</button>
+                <button type="button" data-measure-mode="distance" aria-pressed="false">Distancia</button>
+                <button type="button" data-measure-mode="line" aria-pressed="false">Longitud</button>
                 <button type="button" data-measure-mode="polygon" aria-pressed="false">Área</button>
               </div>
               <div class="measurement-actions">
                 <button type="button" data-measure-action="finish" disabled>Terminar</button>
+                <button type="button" data-measure-action="undo" disabled>Deshacer</button>
                 <button type="button" data-measure-action="cancel">Cancelar</button>
                 <button type="button" data-measure-action="clear">Limpiar</button>
+              </div>
+              <div class="measurement-copy">
+                <button type="button" data-measure-action="copy" disabled>Copiar coord.</button>
               </div>
               <p class="measurement-result" id="measurement-result" role="status" aria-live="polite">Selecciona una herramienta para empezar.</p>
             </div>

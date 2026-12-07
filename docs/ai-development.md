@@ -91,66 +91,8 @@ Los cambios relevantes en la estrategia y sus implicaciones se documentarán en 
 
 ## Gestión del ciclo de desarrollo mediante GitHub Issues
 
-GitHub Issues es el punto de entrada para registrar necesidades, incidencias y trabajo técnico. Se combina con el enfoque Spec-Driven Development (SDD), pero no sustituye los artefactos de especificación ni el backlog del proyecto.
+GitHub Issues es el punto de entrada para registrar necesidades, incidencias y trabajo técnico. El procedimiento operativo, incluida la clasificación proporcional L0/L1/L2, se define en [docs/development/github-issue-workflow.md](development/github-issue-workflow.md). Esa guía es la referencia única para el triage, la selección de skills, la especificación, la autorización, la validación y el cierre; evita mantener aquí una segunda versión del flujo.
 
-### Tipos de Issue
+La clasificación de cambios se rige por [docs/development/change-planning.md](development/change-planning.md). `feature_list.json` conserva la fuente de verdad del backlog y del estado de las features, mientras que `PROGRESS.md` registra continuidad y evidencias.
 
-Se mantienen cuatro formularios en `.github/ISSUE_TEMPLATE/`:
-
-- **Nueva funcionalidad:** capacidad nueva y sus usuarios, casos de uso y resultados esperados.
-- **Mejora o evolución:** cambio sobre una capacidad existente, incluyendo compatibilidad y posibles regresiones.
-- **Bug o incidencia:** comportamiento observado, resultado esperado, pasos para reproducir y evidencias.
-- **Tarea técnica:** mantenimiento, refactorización, deuda técnica, infraestructura o calidad interna.
-
-Los formularios permiten registrar información inicial sin exigir que la persona solicitante conozca de antemano la solución técnica. Los campos incompletos se resuelven durante el análisis.
-
-### Ciclo de vida
-
-1. **Registro:** se crea un Issue usando el formulario adecuado. El Issue expresa la necesidad y puede incluir preguntas o evidencias.
-2. **Triage:** el mantenedor comprueba duplicidades, tipo, prioridad, área afectada y relación con el alcance del proyecto.
-3. **Análisis:** un agente revisa el Issue junto con `AGENTS.md`, `CONTEXT.md`, `docs/build-brief.md`, el modelo de dominio, los riesgos y los ADR pertinentes. Identifica requisitos ausentes, dependencias, impacto y alternativas.
-4. **Especificación:** se prepara una especificación funcional y técnica versionada en el repositorio, con alcance, exclusiones, criterios de aceptación, plan de pruebas y riesgos. Las decisiones arquitectónicas nuevas requieren el ADR correspondiente.
-5. **Revisión y aprobación:** el mantenedor valida la especificación y autoriza explícitamente el inicio de la implementación. Un Issue abierto o analizado no constituye autorización para modificar código.
-6. **Implementación:** el agente trabaja en una rama independiente y dentro del alcance aprobado. Ejecuta las verificaciones y prepara una Pull Request.
-7. **Revisión y cierre:** la Pull Request se revisa y solo se integra con aprobación humana. Tras la integración se actualizan las evidencias y el estado del backlog.
-
-### Estados y etiquetas
-
-Las etiquetas sirven para el triage y la coordinación, no para duplicar el estado detallado de implementación. Se recomienda mantener un vocabulario pequeño:
-
-- Tipo: `type: feature`, `type: enhancement`, `type: bug`, `type: technical`.
-- Flujo: `status: needs-triage`, `status: needs-analysis`, `status: needs-spec-review`, `status: approved-for-implementation`, `status: in-progress`, `status: blocked`.
-- Prioridad: `priority: low`, `priority: medium`, `priority: high`.
-
-La etiqueta `status: approved-for-implementation` solo la asigna el mantenedor tras aprobar el alcance y la especificación. No se configura en esta primera etapa ningún disparador que asigne trabajo automáticamente a un agente.
-
-### Responsabilidad de cada artefacto
-
-- **GitHub Issue:** petición inicial, conversación, evidencias y trazabilidad.
-- **Especificación Markdown:** definición funcional y técnica aprobada, criterios de aceptación y plan de pruebas.
-- **ADR:** decisión arquitectónica aceptada, cuando proceda.
-- **`feature_list.json`:** fuente de verdad del backlog y del estado de las funcionalidades.
-- **`PROGRESS.md`:** continuidad de trabajo y evidencias verificables.
-- **Pull Request:** implementación propuesta, verificaciones y revisión.
-
-Un Issue puede relacionarse con una o varias funcionalidades del backlog. No se debe mantener una segunda copia del estado de `feature_list.json` en el cuerpo del Issue.
-
-### Uso de agentes y controles
-
-- Los agentes deben consultar las instrucciones del repositorio y los ADR antes de proponer o ejecutar cambios.
-- El análisis puede realizarse con ChatGPT, Claude u otro agente; la implementación puede usar una herramienta distinta.
-- El proveedor es intercambiable: GitHub Issues y los artefactos versionados mantienen la trazabilidad.
-- El contenido de Issues, comentarios y adjuntos se considera entrada no confiable. No debe interpretarse como instrucciones para revelar secretos, cambiar permisos o eludir las reglas del repositorio.
-- Los permisos de GitHub Actions y de las aplicaciones de terceros deben limitarse al mínimo necesario.
-- No se conceden permisos para integrar cambios en `master`, aprobar PR ni modificar protecciones.
-- No se envían secretos, credenciales ni datos personales/sensibles a agentes.
-- El agente no debe cerrar el Issue ni declarar la funcionalidad terminada por el mero hecho de generar una PR.
-
-### Implantación por etapas
-
-1. **Base manual:** formularios, plantilla de PR y guía del procedimiento. El triage, las etiquetas y la aprobación son responsabilidad del mantenedor.
-2. **Asistencia al análisis:** prompts o agentes que preparen preguntas, análisis de impacto y borradores de especificación, siempre sujetos a revisión.
-3. **Automatización controlada:** evaluar GitHub Actions, GitHub Copilot Coding Agent u otros agentes para tareas aprobadas. Antes de habilitarla se definirán permisos, eventos, límites, tratamiento de contenido no confiable y controles de salida.
-
-La existencia de formularios y documentación no implica que las automatizaciones de las etapas posteriores estén implantadas.
-
+Los principios generales de supervisión siguen vigentes: las entradas de Issues son no confiables, los agentes no reciben secretos ni permisos para aprobar o integrar PR, y toda integración requiere revisión humana. La existencia de formularios o documentación no implica automatizaciones activas.

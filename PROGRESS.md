@@ -431,3 +431,52 @@
 - Limitación del proceso: la skill `feature-spec` requerida por el repositorio no estaba disponible en esta sesión. Los documentos se han preparado manualmente por autorización expresa del mantenedor y se identifican como borradores pendientes de revisión; no se presentan como salida de la skill.
 - Estado: ambas features quedan `not_started`; no se ha implementado código ni se ha autorizado su implementación. PR documental pendiente de revisión.
 - Siguiente paso: revisar los dos contratos SDD, confirmar especialmente el método geodésico y el soporte de huecos en polígonos 2D, y aprobar cada Issue/feature para implementación. La feature 3D no puede habilitar mediciones hasta completar la evidencia empírica del Issue #37.
+
+
+
+### Sesión 033
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: implementar las herramientas de medición planimétrica 2D aprobadas en el SDD de la feature `visor-mediciones-2d` (Issue #40).
+- Completado: módulo `src/viewer-measurements-2d.ts`; consulta de coordenadas WGS84 y copia; distancia entre dos puntos; longitud de polilínea; perímetro y superficie de polígono simple; finalizar, cancelar, deshacer último vértice, limpiar y atajos Enter/Escape/Backspace. El panel es contextual y solo aparece en vista 2D.
+- Método: proyección Transversa de Mercator zona 30N sobre GRS80 (referencia de trabajo EPSG:25830); distancias/perímetros euclídeos en plano UTM y áreas mediante fórmula de Gauss. La entrada WGS84 se asume equivalente a ETRS89 a escala de visor; no es una transformación topográfica. Se limita la medición a UTM zona 30N.
+- Validación: tests de control UTM Córdoba, distancia, longitud, perímetro, área y polígonos degenerados/autointersectados. CI anterior del primer corte pasó, pero los cambios de UTM30 y las últimas revisiones están pendientes de CI final. Validación manual responsive/funcional también pendiente.
+- Limitaciones: polígonos simples de un anillo, sin huecos. La medición es planimétrica y depende de la precisión de la fuente; no es un levantamiento topográfico/catastral.
+- Siguiente paso: ejecutar gates sobre el último commit y revisión visual en móvil/escritorio; mantener la feature `in_progress` hasta aceptación independiente.
+
+### Sesión 034
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: validar el picking PNOA sobre el servicio real, según Issue #37.
+- Completado: prueba temporal en Chromium headless, GitHub Actions run #47866009743. El tileset respondió HTTP 200 y declara 3D Tiles 1.1. Cinco callbacks individuales registraron `picked: true` sobre `pnoa-3d-tiles` en Córdoba. `info.coordinate` devolvió longitud/latitud/Z y el objeto interno apareció como tipo `MN`.
+- Conclusión: picking real demostrado, no precisión ni semántica. El objeto `MN` no se interpreta como edificio ni como entidad semántica.
+- Riesgo: el resumen de contadores del script temporal tuvo una condición de carrera asíncrona; se consideran evidencia los cinco registros individuales de consola.
+- Siguiente paso: contrastar Z con referencias oficiales y medir rendimiento/ausencia de intersección.
+
+### Sesión 035
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: investigar referencias oficiales para validar la componente Z del picking.
+- Completado: consultados los WCS 2.0.1 del IGN/SCNE. MDT `Elevacion25830_5` y MDS `mds05` declaran EPSG:25830, ejes x/y en metros, resoluciones de 5 m y ~5,004 m y extensiones que cubren Córdoba. GetCoverage WCS 2.0.1 devolvió GeoTIFF HTTP 200.
+- Hallazgo: el metadato `rangeType/swe:Quantity` de ambas coberturas declara `W.m-2.Sr-1` (radiancia), incoherente con elevación. El GeoTIFF no se decodificó ni contrastó. Un intento WCS 1.0 devolvió una rejilla cuyo origen y tamaño de celda no correspondían al BBOX; sus valores se descartan.
+- Decisión: no atribuir datum vertical ni unidad a `info.coordinate[2]`; mantener Issue #37 abierto y no habilitar mediciones métricas 3D. Las mediciones 3D permanecen bloqueadas hasta resolver referencia vertical, precisión y rendimiento.
+
+### Sesión 036
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: reconciliar la implementación con la PR #42 integrada, que establece los contratos SDD oficiales de mediciones 2D/3D.
+- Completado: se adoptan los IDs aprobados `visor-mediciones-2d` y `visor-mediciones-3d-pnoa`; se reutilizan `docs/specs/visor-mediciones-2d.md` y `docs/specs/visor-mediciones-3d-pnoa.md` en lugar de mantener especificaciones duplicadas. La feature 2D pasa a `in_progress`; la 3D continúa `not_started`.
+- Decisión: la implementación 2D se ajusta al contrato aprobado: proyección local EPSG:25830/GRS80, distancia y longitud, perímetro/superficie, copiar, deshacer y validación de polígonos simples. No se usa Haversine ni área esférica.
+- Estado: PR #43 se retargeteará a master tras resolver la sincronización con PR #42. No se realizan commits directos a master ni merges.

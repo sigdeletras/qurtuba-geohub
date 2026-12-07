@@ -9,6 +9,32 @@ export function createPnoa3DLayer(
   return new Tile3DLayer({
     id: "pnoa-3d-tiles",
     data: PNOA_TILESET_URL,
+    pickable: "3d",
+    onClick: (info) => {
+      if (!info.picked) {
+        return;
+      }
+
+      const pickedObject = info.object;
+      const objectSummary =
+        pickedObject && typeof pickedObject === "object"
+          ? {
+              type: pickedObject.constructor?.name ?? "object",
+              keys: Object.keys(pickedObject).slice(0, 20),
+            }
+          : pickedObject;
+
+      console.info("Diagnóstico de picking PNOA 3D", {
+        picked: info.picked,
+        coordinate: info.coordinate,
+        object: objectSummary,
+        viewportId: info.viewport?.id,
+        layerId: info.layer?.id,
+      });
+      if (isActive()) {
+        status.textContent = "Picking PNOA 3D registrado en consola de desarrollo.";
+      }
+    },
     onTileLoad: () => {
       if (isActive()) {
         status.textContent = "Teselas 3D PNOA cargadas.";

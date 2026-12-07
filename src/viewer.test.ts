@@ -7,31 +7,26 @@ describe("renderViewerLayout", () => {
 
     renderViewerLayout(root);
 
-    expect(root.querySelector("#cordoba-map")?.getAttribute("aria-label")).toBe(
-      "Mapa navegable de Córdoba",
+    const map = root.querySelector("#cordoba-map");
+    const viewSwitch = root.querySelector(
+      '.view-switch[role="group"][aria-label="Modo de visualización"]',
     );
+    const button2d = root.querySelector('[data-view="2d"]');
+    const button3d = root.querySelector('[data-view="3d"]');
+    const status = root.querySelector("#viewer-status");
+    const homeLink = root.querySelector(".viewer-home-link");
+
+    expect(map?.getAttribute("aria-label")).toBe("Mapa navegable de Córdoba");
     expect(root.querySelector(".viewer-tools")).not.toBeNull();
-    expect(
-      root.querySelector(
-        '.view-switch[role="group"][aria-label="Modo de visualización"]',
-      ),
-    ).not.toBeNull();
-    expect(
-      root.querySelector('[data-view="2d"]')?.getAttribute("aria-pressed"),
-    ).toBe("true");
-    expect(
-      root.querySelector('[data-view="3d"]')?.getAttribute("aria-pressed"),
-    ).toBe("false");
+    expect(viewSwitch).not.toBeNull();
+    expect(button2d?.getAttribute("aria-pressed")).toBe("true");
+    expect(button3d?.getAttribute("aria-pressed")).toBe("false");
     expect(root.querySelectorAll(".view-button")).toHaveLength(2);
-    expect(
-      root.querySelector("#viewer-status")?.getAttribute("aria-live"),
-    ).toBe("polite");
+    expect(status?.getAttribute("aria-live")).toBe("polite");
     expect(root.querySelector(".viewer-panel")).toBeNull();
     expect(root.querySelector(".viewer-eyebrow")).toBeNull();
     expect(root.querySelector(".viewer-hint")).toBeNull();
     expect(root.querySelector(".viewer-credits")).toBeNull();
-    expect(
-      root.querySelector(".viewer-home-link")?.getAttribute("href"),
-    ).toBe("./");
+    expect(homeLink?.getAttribute("href")).toBe("./");
   });
 });

@@ -386,3 +386,31 @@
 - Verificación: `./init.sh` pasó; `pre-commit validate-config` pasó; el gate completo pasó con `SKIP=frontend-format`; una prueba con un archivo TypeScript temporal confirmó que Prettier lo corrige automáticamente y el hook detecta la modificación. El archivo temporal se eliminó.
 - Riesgo conocido: cuando el hook modifica un archivo, el commit se detiene; hay que volver a preparar el archivo y repetir el commit. Si se omite el hook, CI sigue rechazando formato incorrecto.
 - Siguiente paso: revisar los cambios y proponerlos mediante Pull Request.
+
+
+### Sesión 030
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: preparar el contrato SDD del spike de picking y consulta de coordenadas sobre PNOA 3D Tiles (Issue #37).
+- Completado: creada la especificación docs/specs/pnoa-3d-picking-spike.md y registrada la feature pnoa-3d-picking-spike en feature_list.json, dependiente de visor-navegacion-3d. Se mantiene en not_started mientras la especificación espera revisión y aprobación.
+- Decisiones y límites: el experimento se limita a diagnóstico de picking en Tile3DLayer; no incorpora interfaz ni herramientas de medición. Se mantiene la distinción del ADR 0003 entre teselas de contexto visual y LOD1 semántico/analítico.
+- Verificación: revisión de ADR 0002 y 0003, de la implementación actual de src/viewer-3d.ts, de la integración desde src/viewer.ts y de las dependencias declaradas. No se ha ejecutado código ni se afirma que el servicio PNOA real haya sido validado.
+- Riesgo conocido: CRS, unidades, datum vertical, precisión y rendimiento del picking siguen sin comprobarse sobre el servicio efectivo. La skill feature-spec no está disponible en esta sesión; se ha preparado un borrador manual y se declara expresamente para revisión, sin presentarlo como salida de esa skill.
+- Siguiente paso: revisión y aprobación del mantenedor de la especificación; después implementar el diagnóstico en la rama spike/pnoa-3d-picking y ejecutar los gates estándar.
+
+
+### Sesión 031
+
+- Fecha: 2026-12-07
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: implementar el diagnóstico de picking 3D de las teselas PNOA según la especificación del Issue #37.
+- Completado: en src/viewer-3d.ts se ha activado pickable: '3d' en Tile3DLayer y añadido un callback onClick que registra picked, coordinate, un resumen del objeto seleccionado y los identificadores de viewport/capa. El estado accesible informa de que el diagnóstico se ha registrado. Añadida src/viewer-3d.test.ts para comprobar la configuración de picking y el callback.
+- Restricciones: no se han añadido controles ni interfaz visual; no se han implementado mediciones. La lógica 2D y la carga 3D bajo demanda permanecen sin cambios. No se interpreta el objeto seleccionado como edificio.
+- Verificación: CI push #247 (run 47851240757) y CI pull_request #248 (run 47851260611) pasaron quality gate y build, incluyendo lint, formato, tipos, tests frontend y gates Python. Prettier detectó formato pendiente en viewer-3d.ts y en un test preexistente del visor; se corrigieron ambos antes de obtener CI verde. ./init.sh y la prueba real en navegador contra el tileset PNOA siguen pendientes.
+- Riesgo conocido: aún no se ha comprobado si el servicio entrega picking sobre geometría en las zonas cubiertas, ni el CRS, unidades, datum vertical, precisión o impacto de rendimiento. No se afirma que la consulta de cotas sea válida.
+- Siguiente paso: abrir PR en borrador, comprobar CI y ejecutar la prueba real en navegador; documentar resultados y limitaciones antes de cerrar el spike.

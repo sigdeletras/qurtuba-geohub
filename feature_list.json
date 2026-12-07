@@ -664,5 +664,33 @@
     ],
     "evidence": [],
     "notes": "Primera etapa manual y supervisada. No automatiza el lanzamiento de agentes ni sustituye feature_list.json como fuente de verdad del backlog. Las etapas posteriores de asistencia al análisis y automatización requieren evaluación y aprobación separadas."
+  },
+  {
+    "id": "pnoa-3d-picking-spike",
+    "area": "gemelo-digital",
+    "title": "Validar picking y coordenadas sobre PNOA 3D Tiles",
+    "user_visible_behavior": "El equipo dispone de evidencia técnica para decidir si las teselas PNOA 3D permiten consultar coordenadas de intersección y qué limitaciones espaciales y altimétricas presenta esa consulta.",
+    "depends_on": [
+      "visor-navegacion-3d"
+    ],
+    "status": "in_progress",
+    "verification": [
+      "Activar picking 3D en la Tile3DLayer PNOA sin introducir interfaz visible.",
+      "Capturar picked, coordinate, object y metadatos de tesela disponibles al hacer clic.",
+      "Determinar CRS, unidades y significado de la componente vertical, o documentar que no se pueden verificar.",
+      "Contrastar una muestra de coordenadas con una referencia independiente cuando sea posible.",
+      "Evaluar rendimiento y no regresión de navegación 2D/3D y carga bajo demanda.",
+      "Ejecutar npm run check, npm run build y ./init.sh, documentando cualquier bloqueo.",
+      "Registrar una conclusión técnica sobre la aptitud de la fuente para consulta de coordenadas o medición."
+    ],
+    "evidence": [
+      "Rama spike/pnoa-3d-picking creada desde master tras aprobación del alcance.",
+      "src/viewer-3d.ts activa pickable: '3d' en Tile3DLayer y registra picked, coordinate, tipo/claves del objeto, viewport y layer al hacer clic.",
+      "src/viewer-3d.test.ts comprueba la configuración de picking y la existencia del callback diagnóstico.",
+      "CI push #247 (run 47851240757) pasó quality gate y build sobre el commit 53281c46.",
+      "CI pull_request #248 (run 47851260611) pasó quality gate y build sobre el commit 53281c46.",
+      "El gate Python (lint, formato, tipos y tests) pasó en ambas ejecuciones CI."
+    ],
+    "notes": "Issue #37. Spike diagnóstico, no funcionalidad de usuario. No convierte las teselas en objetos semánticos ni habilita mediciones métricas sin validar CRS, unidades, precisión y referencia altimétrica. La especificación está pendiente de revisión/aprobación del mantenedor."
   }
 ]

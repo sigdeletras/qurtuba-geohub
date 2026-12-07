@@ -85,6 +85,15 @@ export function formatArea(squareMeters: number): string {
     : `${formatNumber(squareMeters, 1)} m²`;
 }
 
+function formatVertices(coordinates: MeasurementCoordinate[]): string {
+  return coordinates
+    .map(
+      ([longitude, latitude]) =>
+        `${formatNumber(longitude, 6)}, ${formatNumber(latitude, 6)}`,
+    )
+    .join("; ");
+}
+
 type MeasurementFeature = Feature<Geometry, { kind: string }>;
 
 function makeFeature(geometry: Geometry, kind: string): MeasurementFeature {
@@ -246,7 +255,7 @@ export function createMeasurementTools(
         String(button.dataset.measureMode === nextMode),
       );
     }
-    finishButton.disabled = nextMode === "coordinate";
+    finishButton.disabled = true;
     map.doubleClickZoom.disable();
     map.getCanvas().style.cursor = "crosshair";
     result.textContent =
@@ -268,11 +277,9 @@ export function createMeasurementTools(
         ),
       );
       result.textContent = [
-        "Distancia:",
-        formatDistance(length),
-        "·",
-        `${currentCoordinates.length} vértices.`,
-      ].join(" ");
+        `Distancia: ${formatDistance(length)}`,
+        `Vértices: ${formatVertices(currentCoordinates)}.`,
+      ].join(" · ");
     } else if (mode === "polygon" && currentCoordinates.length >= 3) {
       const area = calculatePolygonArea(currentCoordinates);
       const perimeter = calculatePolygonPerimeter(currentCoordinates);
@@ -286,13 +293,10 @@ export function createMeasurementTools(
         ),
       );
       result.textContent = [
-        "Superficie:",
-        formatArea(area),
-        "· perímetro:",
-        formatDistance(perimeter),
-        "·",
-        `${currentCoordinates.length} vértices.`,
-      ].join(" ");
+        `Superficie: ${formatArea(area)}`,
+        `Perímetro: ${formatDistance(perimeter)}`,
+        `Vértices: ${formatVertices(currentCoordinates)}.`,
+      ].join(" · ");
     } else {
       result.textContent = "La geometría no tiene suficientes vértices.";
       return;

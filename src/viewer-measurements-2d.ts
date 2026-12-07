@@ -1,40 +1,115 @@
 import type { Feature, Geometry } from "geojson";
-import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
+import type {
+  GeoJSONSource,
+  Map as MapLibreMap,
+  MapMouseEvent,
+} from "maplibre-gl";
 
 export type MeasurementCoordinate = [number, number];
-export type MeasurementMode = "coordinate" | "line" | "polygon";
+export type MeasurementMode =
+  | "coordinate"
+  | "distance"
+  | "line"
+  | "polygon";
 
-const EARTH_MEAN_RADIUS_METERS = 6_371_008.8;
+type ProjectedCoordinate = { x: number; y: number };
+
+const WGS84_A = 6_378_137;
+const WGS84_F = 1 / 298.257223563;
+const WGS84_E2 = WGS84_F * (2 - WGS84_F);
+const WGS84_EP2 = WGS84_E2 / (1 - WGS84_E2);
+const UTM30_CENTRAL_MERIDIAN = (-3 * Math.PI) / 180;
+const UTM_SCALE_FACTOR = 0.9996;
 const SOURCE_ID = "measurement-2d";
 const LINE_LAYER_ID = "measurement-2d-line";
 const FILL_LAYER_ID = "measurement-2d-fill";
 const POINT_LAYER_ID = "measurement-2d-point";
 
-function radians(degrees: number): number {
-  return (degrees * Math.PI) / 180;
+export function projectToUtm30(
+  coordinate: MeasurementCoordinate,
+): ProjectedCoordinate {
+  const [longitude, latitude] = coordinate;
+  const latitudeRadians = (latitude * Math.PI) / 180;
+  const longitudeRadians = (longitude * Math.PI) / 180;
+  const sinLatitude = Math.sin(latitudeRadians);
+  const cosLatitude = Math.cos(latitudeRadians);
+  const tanLatitude = Math.tan(latitudeRadians);
+  const radius =
+    WGS84_A /
+    Math.sqrt(1 - WGS84_E2 * sinLatitude * sinLatitude);
+  const tangentSquared = tanLatitude * tanLatitude;
+  const cosineTerm = WGS84_EP2 * cosLatitude * cosLatitude;
+  const deltaLongitude =
+    cosLatitude * (longitudeRadians - UTM30_CENTRAL_MERIDIAN);
+  const e4 = WGS84_E2 * WGS84_E2;
+  const e6 = e4 * WGS84_E2;
+
+  const meridianArc =
+    WGS84_A *
+    ((1 - WGS84_E2 / 4 - (3 * e4) / 64 - (5 * e6) / 256) *
+      latitudeRadians -
+      ((3 * WGS84_E2) / 8 + (3 * e4) / 32 + (45 * e6) / 1024) *
+        Math.sin(2 * latitudeRadians) +
+      ((15 * e4) / 256 + (45 * e6) / 1024) *
+        Math.sin(4 * latitudeRadians) -
+      ((35 * e6) / 3072) * Math.sin(6 * latitudeRadians));
+
+  const x =
+    500_000 +
+    UTM_SCALE_FACTOR *
+      radius *
+      (deltaLongitude +
+        ((1 - tangentSquared + cosineTerm) * deltaLongitude ** 3) / 6 +
+        ((5 -
+          18 * tangentSquared +
+          tangentSquared ** 2 +
+          72 * cosineTerm -
+          58 * WGS84_EP2) *
+          deltaLongitude ** 5) /
+          120);
+
+  const y =
+    UTM_SCALE_FACTOR *
+    (meridianArc +
+      radius *
+        tanLatitude *
+        (deltaLongitude ** 2 / 2 +
+          ((5 -
+            tangentSquared +
+            9 * cosineTerm +
+            4 * cosineTerm ** 2) *
+            deltaLongitude ** 4) /
+            24 +
+          ((61 -
+            58 * tangentSquared +
+            tangentSquared ** 2 +
+            600 * cosineTerm -
+            330 * WGS84_EP2) *
+            deltaLongitude ** 6) /
+            720));
+
+  return { x, y };
 }
 
-export function haversineDistance(
-  start: MeasurementCoordinate,
-  end: MeasurementCoordinate,
+function planarDistance(
+  start: ProjectedCoordinate,
+  end: ProjectedCoordinate,
 ): number {
-  const [longitude1, latitude1] = start;
-  const [longitude2, latitude2] = end;
-  const deltaLatitude = radians(latitude2 - latitude1);
-  const deltaLongitude = radians(longitude2 - longitude1);
-  const latitude1Radians = radians(latitude1);
-  const latitude2Radians = radians(latitude2);
-  const a =
-    Math.sin(deltaLatitude / 2) ** 2 +
-    Math.cos(latitude1Radians) *
-      Math.cos(latitude2Radians) *
-      Math.sin(deltaLongitude / 2) ** 2;
-  return 2 * EARTH_MEAN_RADIUS_METERS * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.hypot(end.x - start.x, end.y - start.y);
 }
 
-export function calculateLineLength(coordinates: MeasurementCoordinate[]): number {
-  return coordinates.slice(1).reduce((total, coordinate, index) => {
-    return total + haversineDistance(coordinates[index], coordinate);
+function projectCoordinates(
+  coordinates: MeasurementCoordinate[],
+): ProjectedCoordinate[] {
+  return coordinates.map(projectToUtm30);
+}
+
+export function calculateLineLength(
+  coordinates: MeasurementCoordinate[],
+): number {
+  const projected = projectCoordinates(coordinates);
+  return projected.slice(1).reduce((total, coordinate, index) => {
+    return total + planarDistance(projected[index], coordinate);
   }, 0);
 }
 
@@ -44,27 +119,127 @@ export function calculatePolygonPerimeter(
   if (coordinates.length < 3) {
     return 0;
   }
+  const projected = projectCoordinates(coordinates);
   return (
     calculateLineLength(coordinates) +
-    haversineDistance(coordinates[coordinates.length - 1], coordinates[0])
+    planarDistance(projected[projected.length - 1], projected[0])
   );
 }
 
-export function calculatePolygonArea(coordinates: MeasurementCoordinate[]): number {
+export function calculatePolygonArea(
+  coordinates: MeasurementCoordinate[],
+): number {
   if (coordinates.length < 3) {
     return 0;
   }
+  const projected = projectCoordinates(coordinates);
+  let twiceArea = 0;
+  for (let index = 0; index < projected.length; index += 1) {
+    const current = projected[index];
+    const next = projected[(index + 1) % projected.length];
+    twiceArea += current.x * next.y - next.x * current.y;
+  }
+  return Math.abs(twiceArea) / 2;
+}
 
-  let sum = 0;
-  for (let index = 0; index < coordinates.length; index += 1) {
-    const current = coordinates[index];
-    const next = coordinates[(index + 1) % coordinates.length];
-    sum +=
-      radians(next[0] - current[0]) *
-      (2 + Math.sin(radians(current[1])) + Math.sin(radians(next[1])));
+function orientation(
+  a: ProjectedCoordinate,
+  b: ProjectedCoordinate,
+  c: ProjectedCoordinate,
+): number {
+  return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+function onSegment(
+  a: ProjectedCoordinate,
+  b: ProjectedCoordinate,
+  point: ProjectedCoordinate,
+): boolean {
+  const epsilon = 0.001;
+  return (
+    point.x >= Math.min(a.x, b.x) - epsilon &&
+    point.x <= Math.max(a.x, b.x) + epsilon &&
+    point.y >= Math.min(a.y, b.y) - epsilon &&
+    point.y <= Math.max(a.y, b.y) + epsilon
+  );
+}
+
+function segmentsIntersect(
+  a: ProjectedCoordinate,
+  b: ProjectedCoordinate,
+  c: ProjectedCoordinate,
+  d: ProjectedCoordinate,
+): boolean {
+  const epsilon = 0.001;
+  const first = orientation(a, b, c);
+  const second = orientation(a, b, d);
+  const third = orientation(c, d, a);
+  const fourth = orientation(c, d, b);
+
+  if (first * second < 0 && third * fourth < 0) {
+    return true;
+  }
+  return (
+    (Math.abs(first) <= epsilon && onSegment(a, b, c)) ||
+    (Math.abs(second) <= epsilon && onSegment(a, b, d)) ||
+    (Math.abs(third) <= epsilon && onSegment(c, d, a)) ||
+    (Math.abs(fourth) <= epsilon && onSegment(c, d, b))
+  );
+}
+
+export function isValidSimplePolygon(
+  coordinates: MeasurementCoordinate[],
+): boolean {
+  if (coordinates.length < 3) {
+    return false;
   }
 
-  return Math.abs((sum * EARTH_MEAN_RADIUS_METERS ** 2) / 2);
+  const projected = projectCoordinates(coordinates);
+  const distinct = new Set(
+    projected.map(
+      ({ x, y }) => `${x.toFixed(3)},${y.toFixed(3)}`,
+    ),
+  );
+  if (distinct.size < 3) {
+    return false;
+  }
+
+  for (let index = 0; index < projected.length; index += 1) {
+    const next = (index + 1) % projected.length;
+    if (planarDistance(projected[index], projected[next]) < 0.001) {
+      return false;
+    }
+  }
+
+  for (let first = 0; first < projected.length; first += 1) {
+    const firstNext = (first + 1) % projected.length;
+    for (
+      let second = first + 1;
+      second < projected.length;
+      second += 1
+    ) {
+      const secondNext = (second + 1) % projected.length;
+      if (
+        first === second ||
+        firstNext === second ||
+        secondNext === first
+      ) {
+        continue;
+      }
+      if (
+        segmentsIntersect(
+          projected[first],
+          projected[firstNext],
+          projected[second],
+          projected[secondNext],
+        )
+      ) {
+        return false;
+      }
+    }
+  }
+
+  return calculatePolygonArea(coordinates) > 0.01;
 }
 
 function formatNumber(value: number, maximumFractionDigits = 1): string {
@@ -96,7 +271,10 @@ function formatVertices(coordinates: MeasurementCoordinate[]): string {
 
 type MeasurementFeature = Feature<Geometry, { kind: string }>;
 
-function makeFeature(geometry: Geometry, kind: string): MeasurementFeature {
+function makeFeature(
+  geometry: Geometry,
+  kind: string,
+): MeasurementFeature {
   return { type: "Feature", properties: { kind }, geometry };
 }
 
@@ -111,11 +289,17 @@ export function createMeasurementTools(
   const finishButton = root.querySelector<HTMLButtonElement>(
     '[data-measure-action="finish"]',
   );
+  const undoButton = root.querySelector<HTMLButtonElement>(
+    '[data-measure-action="undo"]',
+  );
   const cancelButton = root.querySelector<HTMLButtonElement>(
     '[data-measure-action="cancel"]',
   );
   const clearButton = root.querySelector<HTMLButtonElement>(
     '[data-measure-action="clear"]',
+  );
+  const copyButton = root.querySelector<HTMLButtonElement>(
+    '[data-measure-action="copy"]',
   );
 
   if (
@@ -124,8 +308,10 @@ export function createMeasurementTools(
     !panel ||
     !result ||
     !finishButton ||
+    !undoButton ||
     !cancelButton ||
-    !clearButton
+    !clearButton ||
+    !copyButton
   ) {
     throw new Error("No se encontró el control de mediciones 2D.");
   }
@@ -134,6 +320,7 @@ export function createMeasurementTools(
   let mode: MeasurementMode | null = null;
   let currentCoordinates: MeasurementCoordinate[] = [];
   let completedFeatures: MeasurementFeature[] = [];
+  let lastCoordinate: MeasurementCoordinate | null = null;
 
   const updateSource = (): void => {
     const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
@@ -146,18 +333,21 @@ export function createMeasurementTools(
       currentFeatures.push(
         ...currentCoordinates.map((coordinate) =>
           makeFeature(
-            {
-              type: "Point",
-              coordinates: coordinate,
-            },
+            { type: "Point", coordinates: coordinate },
             "vertex",
           ),
         ),
       );
     }
-    if (mode === "line" && currentCoordinates.length >= 2) {
+    if (
+      (mode === "line" || mode === "distance") &&
+      currentCoordinates.length >= 2
+    ) {
       currentFeatures.push(
-        makeFeature({ type: "LineString", coordinates: currentCoordinates }, "line"),
+        makeFeature(
+          { type: "LineString", coordinates: currentCoordinates },
+          "line",
+        ),
       );
     }
     if (mode === "polygon" && currentCoordinates.length >= 3) {
@@ -227,6 +417,16 @@ export function createMeasurementTools(
     updateSource();
   };
 
+  const updateFinishState = (): void => {
+    finishButton.disabled =
+      !mode ||
+      mode === "coordinate" ||
+      (mode === "line" && currentCoordinates.length < 2) ||
+      (mode === "polygon" && currentCoordinates.length < 3) ||
+      mode === "distance";
+    undoButton.disabled = currentCoordinates.length === 0;
+  };
+
   const resetDrawing = (): void => {
     currentCoordinates = [];
     mode = null;
@@ -237,7 +437,7 @@ export function createMeasurementTools(
     }
     map.doubleClickZoom.enable();
     map.getCanvas().style.cursor = "";
-    finishButton.disabled = true;
+    updateFinishState();
     updateSource();
   };
 
@@ -255,20 +455,31 @@ export function createMeasurementTools(
         String(button.dataset.measureMode === nextMode),
       );
     }
-    finishButton.disabled = true;
     map.doubleClickZoom.disable();
     map.getCanvas().style.cursor = "crosshair";
+    updateFinishState();
     result.textContent =
       nextMode === "coordinate"
-        ? "Selecciona un punto del mapa para consultar sus coordenadas."
-        : nextMode === "line"
-          ? "Selecciona al menos dos vértices y pulsa Terminar."
-          : "Selecciona al menos tres vértices y pulsa Terminar.";
+        ? "Selecciona un punto para consultar sus coordenadas WGS84."
+        : nextMode === "distance"
+          ? "Selecciona dos puntos para medir la distancia."
+          : nextMode === "line"
+            ? "Añade dos o más vértices y pulsa Terminar."
+            : "Añade al menos tres vértices y pulsa Terminar.";
     updateSource();
   };
 
   const finish = (): void => {
-    if (mode === "line" && currentCoordinates.length >= 2) {
+    if (mode === "distance" && currentCoordinates.length === 2) {
+      const distance = calculateLineLength(currentCoordinates);
+      completedFeatures.push(
+        makeFeature(
+          { type: "LineString", coordinates: [...currentCoordinates] },
+          "distance",
+        ),
+      );
+      result.textContent = `Distancia: ${formatDistance(distance)} · Vértices: ${formatVertices(currentCoordinates)}.`;
+    } else if (mode === "line" && currentCoordinates.length >= 2) {
       const length = calculateLineLength(currentCoordinates);
       completedFeatures.push(
         makeFeature(
@@ -276,11 +487,13 @@ export function createMeasurementTools(
           "line",
         ),
       );
-      result.textContent = [
-        `Distancia: ${formatDistance(length)}`,
-        `Vértices: ${formatVertices(currentCoordinates)}.`,
-      ].join(" · ");
+      result.textContent = `Longitud: ${formatDistance(length)} · Vértices: ${formatVertices(currentCoordinates)}.`;
     } else if (mode === "polygon" && currentCoordinates.length >= 3) {
+      if (!isValidSimplePolygon(currentCoordinates)) {
+        result.textContent =
+          "Polígono no válido: revisa vértices repetidos o cruces entre lados.";
+        return;
+      }
       const area = calculatePolygonArea(currentCoordinates);
       const perimeter = calculatePolygonPerimeter(currentCoordinates);
       completedFeatures.push(
@@ -304,17 +517,28 @@ export function createMeasurementTools(
     resetDrawing();
   };
 
+  const undo = (): void => {
+    if (!mode || currentCoordinates.length === 0) {
+      return;
+    }
+    currentCoordinates.pop();
+    updateFinishState();
+    updateSource();
+    result.textContent = `Último vértice eliminado. ${currentCoordinates.length} vértices restantes.`;
+  };
+
   const handleMapClick = (event: MapMouseEvent): void => {
     if (!enabled || !mode) {
       return;
     }
-    const coordinate: MeasurementCoordinate = [event.lngLat.lng, event.lngLat.lat];
+    const coordinate: MeasurementCoordinate = [
+      event.lngLat.lng,
+      event.lngLat.lat,
+    ];
     if (mode === "coordinate") {
-      result.textContent = [
-        `Longitud: ${formatNumber(coordinate[0], 6)}`,
-        "·",
-        `Latitud: ${formatNumber(coordinate[1], 6)} (WGS84).`,
-      ].join(" ");
+      lastCoordinate = coordinate;
+      copyButton.disabled = false;
+      result.textContent = `Longitud: ${formatNumber(coordinate[0], 6)} · Latitud: ${formatNumber(coordinate[1], 6)} (WGS84).`;
       completedFeatures.push(
         makeFeature({ type: "Point", coordinates: coordinate }, "coordinate"),
       );
@@ -322,17 +546,27 @@ export function createMeasurementTools(
       return;
     }
     currentCoordinates.push(coordinate);
-    finishButton.disabled =
-      (mode === "line" && currentCoordinates.length < 2) ||
-      (mode === "polygon" && currentCoordinates.length < 3);
-    result.textContent = `${currentCoordinates.length} vértices añadidos.`;
+    updateFinishState();
     updateSource();
+    if (mode === "distance" && currentCoordinates.length === 2) {
+      finish();
+      return;
+    }
+    result.textContent = `${currentCoordinates.length} vértices añadidos.`;
   };
 
   const handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.key === "Escape" && mode) {
+    if (!mode) {
+      return;
+    }
+    if (event.key === "Escape") {
       resetDrawing();
       result.textContent = "Medición cancelada.";
+    } else if (event.key === "Backspace") {
+      event.preventDefault();
+      undo();
+    } else if (event.key === "Enter" && !finishButton.disabled) {
+      finish();
     }
   };
 
@@ -351,13 +585,19 @@ export function createMeasurementTools(
   )) {
     button.addEventListener("click", () => {
       const nextMode = button.dataset.measureMode;
-      if (nextMode === "coordinate" || nextMode === "line" || nextMode === "polygon") {
+      if (
+        nextMode === "coordinate" ||
+        nextMode === "distance" ||
+        nextMode === "line" ||
+        nextMode === "polygon"
+      ) {
         setMode(nextMode);
       }
     });
   }
 
   finishButton.addEventListener("click", finish);
+  undoButton.addEventListener("click", undo);
   cancelButton.addEventListener("click", () => {
     resetDrawing();
     result.textContent = "Medición cancelada.";
@@ -365,9 +605,31 @@ export function createMeasurementTools(
   clearButton.addEventListener("click", () => {
     resetDrawing();
     completedFeatures = [];
+    lastCoordinate = null;
+    copyButton.disabled = true;
     updateSource();
     result.textContent = "Mediciones eliminadas.";
   });
+  copyButton.addEventListener("click", () => {
+    if (!lastCoordinate) {
+      return;
+    }
+    const text = `${lastCoordinate[0]}, ${lastCoordinate[1]}`;
+    if (!navigator.clipboard?.writeText) {
+      result.textContent = "El portapapeles no está disponible en este contexto.";
+      return;
+    }
+    void navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        result.textContent = "Coordenadas copiadas al portapapeles.";
+      })
+      .catch(() => {
+        result.textContent = "No se pudieron copiar las coordenadas.";
+      });
+  });
+
+  updateFinishState();
 
   return {
     setEnabled: (nextEnabled: boolean): void => {

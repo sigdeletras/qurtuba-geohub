@@ -15,6 +15,22 @@ class RegistryValidationError(ValueError):
     """El registro de fuentes no cumple el contrato mínimo."""
 
 
+LICENSE_STATUSES = {
+    "verified",
+    "pending",
+    "restricted",
+    "unknown",
+    "verified_by_general_terms",
+}
+LICENSE_POLICY_MODES = {"per_resource", "general_terms"}
+EXCLUSION_CODES = {
+    "personal_data",
+    "third_party_rights",
+    "logos_and_coats_of_arms",
+    "other",
+}
+
+
 def _is_non_empty_string(record: dict[str, object], key: str) -> bool:
     value = record.get(key)
     return isinstance(value, str) and bool(value.strip())
@@ -27,9 +43,37 @@ def _is_http_url(value: object) -> bool:
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
 
 
+def _is_iso_date(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _validate_general_license(
+    general_license: dict[str, object],
+    prefix: str,
+    errors: list[str],
+) -> None:
+    for field in ("identifier", "name", "attribution", "conditions"):
+        if not _is_non_empty_string(general_license, field):
+            errors.append(f"{prefix}.{field} es obligatorio.")
+    if not _is_http_url(general_license.get("evidence_url")):
+        errors.append(f"{prefix}.evidence_url debe ser una URL HTTP(S) válida.")
+    if not _is_iso_date(general_license.get("evidence_checked_at")):
+        errors.append(
+            f"{prefix}.evidence_checked_at debe ser una fecha ISO (AAAA-MM-DD)."
+        )
+
+
 def _validate_resource(
     resource: object,
     prefix: str,
+    source_mode: object,
+    general_license: dict[str, object] | None,
     resource_ids: set[str],
     source_resource_ids: set[str],
     errors: list[str],
@@ -77,10 +121,10 @@ def _validate_resource(
         license_record = cast(dict[str, object], license_info)
 
     license_status = license_record.get("status")
-    if license_status not in ("verified", "pending", "restricted", "unknown"):
+    if license_status not in LICENSE_STATUSES:
         errors.append(
             f"{prefix}.license.status debe ser 'verified', 'pending', "
-            "'restricted' o 'unknown'."
+            "'restricted', 'unknown' o 'verified_by_general_terms'."
         )
 
     if license_status == "verified":
@@ -93,17 +137,39 @@ def _validate_resource(
                 f"{prefix}.license.evidence_url debe ser una URL HTTP(S) "
                 "cuando la licencia está verificada."
             )
-        reviewed_at = license_record.get("reviewed_at")
-        if not isinstance(reviewed_at, str):
+        if not _is_iso_date(license_record.get("reviewed_at")):
             errors.append(
                 f"{prefix}.license.reviewed_at debe ser una fecha ISO (AAAA-MM-DD)."
             )
+
+    if license_status == "verified_by_general_terms":
+        if source_mode != "general_terms":
+            errors.append(
+                f"{prefix}.license.status 'verified_by_general_terms' requiere "
+                "license_policy.mode='general_terms'."
+            )
+        elif general_license is None:
+            errors.append(
+                f"{prefix}.license.status 'verified_by_general_terms' requiere "
+                "license_policy.general_license completo."
+            )
         else:
-            try:
-                date.fromisoformat(reviewed_at)
-            except ValueError:
+            for field in ("identifier", "evidence_url", "reviewed_at"):
+                if field in license_record:
+                    errors.append(
+                        f"{prefix}.license.{field} no debe declararse: la evidencia "
+                        "se define en license_policy.general_license."
+                    )
+            general_attribution = general_license.get("attribution")
+            resource_attribution = record.get("attribution")
+            if (
+                isinstance(general_attribution, str)
+                and isinstance(resource_attribution, str)
+                and resource_attribution != general_attribution
+            ):
                 errors.append(
-                    f"{prefix}.license.reviewed_at debe ser una fecha ISO (AAAA-MM-DD)."
+                    f"{prefix}.attribution debe coincidir con "
+                    "license_policy.general_license.attribution."
                 )
 
     permissions = record.get("permissions")
@@ -119,10 +185,36 @@ def _validate_resource(
         if not isinstance(permission_record.get(permission), bool):
             errors.append(f"{prefix}.permissions.{permission} debe ser booleano.")
 
-    if mode in ("local_copy", "local_derivative"):
-        if license_status != "verified":
+    exclusion = license_record.get("exclusion")
+    if exclusion is not None:
+        if not isinstance(exclusion, str) or exclusion not in EXCLUSION_CODES:
             errors.append(
-                f"{prefix}: una integración local requiere license.status='verified'."
+                f"{prefix}.license.exclusion debe ser 'personal_data', "
+                "'third_party_rights', 'logos_and_coats_of_arms' u 'other'."
+            )
+        else:
+            if not _is_non_empty_string(license_record, "exclusion_reason"):
+                errors.append(
+                    f"{prefix}.license.exclusion_reason es obligatorio cuando "
+                    "existe una exclusión."
+                )
+            if mode != "external_reference":
+                errors.append(
+                    f"{prefix}: una exclusión requiere "
+                    "integration_mode='external_reference'."
+                )
+            for permission in ("download", "redistribute", "transform"):
+                if permission_record.get(permission) is not False:
+                    errors.append(
+                        f"{prefix}: una exclusión requiere "
+                        f"permissions.{permission}=false."
+                    )
+
+    if mode in ("local_copy", "local_derivative"):
+        if license_status not in ("verified", "verified_by_general_terms"):
+            errors.append(
+                f"{prefix}: una integración local requiere license.status='verified' "
+                "o 'verified_by_general_terms'."
             )
         for permission in ("download", "redistribute"):
             if permission_record.get(permission) is not True:
@@ -130,16 +222,17 @@ def _validate_resource(
                     f"{prefix}: una integración local requiere "
                     f"permissions.{permission}=true."
                 )
-        if not _is_non_empty_string(license_record, "identifier"):
-            errors.append(
-                f"{prefix}: una integración local requiere un "
-                "identificador de licencia."
-            )
-        if not _is_http_url(license_record.get("evidence_url")):
-            errors.append(
-                f"{prefix}: una integración local requiere una URL "
-                "de evidencia de licencia."
-            )
+        if license_status == "verified":
+            if not _is_non_empty_string(license_record, "identifier"):
+                errors.append(
+                    f"{prefix}: una integración local requiere un "
+                    "identificador de licencia."
+                )
+            if not _is_http_url(license_record.get("evidence_url")):
+                errors.append(
+                    f"{prefix}: una integración local requiere una URL "
+                    "de evidencia de licencia."
+                )
 
     if mode == "local_derivative" and permission_record.get("transform") is not True:
         errors.append(
@@ -150,6 +243,8 @@ def _validate_resource(
 def _validate_dataset(
     dataset: object,
     prefix: str,
+    source_mode: object,
+    general_license: dict[str, object] | None,
     dataset_ids: set[str],
     package_ids: set[str],
     resource_ids: set[str],
@@ -187,6 +282,8 @@ def _validate_dataset(
         _validate_resource(
             resource,
             f"{prefix}.resources[{index}]",
+            source_mode,
+            general_license,
             resource_ids,
             source_resource_ids,
             errors,
@@ -240,12 +337,18 @@ def validate_registry(payload: object) -> None:
                 errors.append(f"{prefix}.{field} debe ser una URL HTTP(S) válida.")
 
         policy = source.get("license_policy")
+        source_mode: object = None
+        general_license: dict[str, object] | None = None
         if not isinstance(policy, dict):
             errors.append(f"{prefix}.license_policy es obligatorio.")
         else:
             policy_record = cast(dict[str, object], policy)
-            if policy_record.get("mode") != "per_resource":
-                errors.append(f"{prefix}.license_policy.mode debe ser 'per_resource'.")
+            source_mode = policy_record.get("mode")
+            if source_mode not in LICENSE_POLICY_MODES:
+                errors.append(
+                    f"{prefix}.license_policy.mode debe ser 'per_resource' "
+                    "o 'general_terms'."
+                )
             if policy_record.get("require_verified_for_local_publication") is not True:
                 errors.append(
                     f"{prefix}.license_policy.require_verified_for_local_publication "
@@ -255,6 +358,25 @@ def validate_registry(payload: object) -> None:
                 errors.append(
                     f"{prefix}.license_policy.unknown_license_mode debe ser "
                     "'external_reference_only'."
+                )
+            declared_general_license = policy_record.get("general_license")
+            if source_mode == "general_terms":
+                if not isinstance(declared_general_license, dict):
+                    errors.append(
+                        f"{prefix}.license_policy.general_license es obligatorio "
+                        "cuando mode='general_terms'."
+                    )
+                else:
+                    general_license = cast(dict[str, object], declared_general_license)
+                    _validate_general_license(
+                        general_license,
+                        f"{prefix}.license_policy.general_license",
+                        errors,
+                    )
+            elif "general_license" in policy_record:
+                errors.append(
+                    f"{prefix}.license_policy.general_license solo se admite "
+                    "cuando mode='general_terms'."
                 )
 
         discovery = source.get("discovery")
@@ -298,6 +420,8 @@ def validate_registry(payload: object) -> None:
                 _validate_dataset(
                     dataset,
                     f"{prefix}.datasets[{dataset_index}]",
+                    source_mode,
+                    general_license,
                     dataset_ids,
                     package_ids,
                     resource_ids,

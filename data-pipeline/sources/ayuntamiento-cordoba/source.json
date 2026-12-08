@@ -10,9 +10,17 @@
       "api_base_url": "https://datosabiertos.cordoba.es/ckan/api/3/action",
       "attribution": "Ayuntamiento de Córdoba",
       "license_policy": {
-        "mode": "per_resource",
+        "mode": "general_terms",
         "require_verified_for_local_publication": true,
-        "unknown_license_mode": "external_reference_only"
+        "unknown_license_mode": "external_reference_only",
+        "general_license": {
+          "identifier": "CC-BY-3.0",
+          "name": "Creative Commons Atribución 3.0",
+          "evidence_url": "https://www.cordoba.es/aviso-legal",
+          "evidence_checked_at": "2026-12-08",
+          "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+          "conditions": "Citar la fuente, mantener la misma obligación en los derivados, no desnaturalizar la información y no reproducir logotipos, escudos, símbolos ni marcas sin autorización."
+        }
       },
       "discovery": {
         "action": "package_search",
@@ -40,15 +48,15 @@
               "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/2acd72b7-f921-4cd6-a54a-dd716283c0d6/download/carga_descarga.json",
               "format": "GeoJSON",
               "integration_mode": "external_reference",
-              "attribution": "Ayuntamiento de Córdoba",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
               "metadata_publication_allowed": true,
               "license": {
-                "status": "unknown"
+                "status": "verified_by_general_terms"
               },
               "permissions": {
-                "download": false,
-                "redistribute": false,
-                "transform": false
+                "download": true,
+                "redistribute": true,
+                "transform": true
               }
             }
           ]

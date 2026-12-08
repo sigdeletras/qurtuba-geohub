@@ -37,10 +37,12 @@ Los identificadores Qurtuba y los identificadores originales se validan por sepa
 
 El objeto `license` declara:
 
-- `status`: `verified`, `pending`, `restricted` o `unknown`.
+- `status`: `verified`, `pending`, `restricted`, `unknown` o `verified_by_general_terms`.
 - `identifier`: identificador o nombre de licencia cuando esté verificada.
 - `evidence_url`: URL de la evidencia consultada cuando esté verificada.
 - `reviewed_at`: fecha de revisión en formato ISO `AAAA-MM-DD` cuando esté verificada.
+
+El estado `verified_by_general_terms` se admite solo cuando la fuente declara `license_policy.mode: "general_terms"` con una `general_license` completa. La evidencia, el identificador y la fecha se resuelven desde la política de la fuente y no se duplican en el recurso. El recurso debe repetir la atribución literal de la fuente. Puede declarar una `exclusion` (`personal_data`, `third_party_rights`, `logos_and_coats_of_arms` u `other`) con su `exclusion_reason`; en ese caso la modalidad debe ser `external_reference` y los tres permisos deben ser `false`. El contrato completo se detalla en [licencia-ckan-municipal](licencia-ckan-municipal.md).
 
 El objeto `permissions` declara tres booleanos obligatorios:
 

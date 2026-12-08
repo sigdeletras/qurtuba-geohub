@@ -1,0 +1,433 @@
+export type Vista = "2d" | "3d";
+export type TipoHerramienta = "vista" | "operacion";
+export type GrupoHerramienta = "medicion-2d" | "pnoa-3d";
+export type EstadoAplicacion = "disponible" | "en-preparacion" | "despublicada";
+
+export type Herramienta = {
+  id: string;
+  tipo: TipoHerramienta;
+  vistas: Vista[];
+  etiqueta: string;
+  nombreAccesible: string;
+  grupo?: GrupoHerramienta;
+};
+
+export type ConfiguracionVista = {
+  centro?: [number, number];
+  zoom?: number;
+  pitch?: number;
+  bearing?: number;
+  zoomMin?: number;
+  zoomMax?: number;
+};
+
+export type Ambito = { tipo: "municipal" };
+
+export type ContenidoFicha = {
+  quePermite: string;
+  comoSeUsa: string[];
+  alcance: string[];
+  datos: string[];
+  limitaciones: string[];
+};
+
+export type Aplicacion = {
+  id: string;
+  nombre: string;
+  tarea: string;
+  resumen: string;
+  estado: EstadoAplicacion;
+  herramientas: string[];
+  vistaInicial: Vista;
+  vistas: Partial<Record<Vista, ConfiguracionVista>>;
+  ambito: Ambito;
+  contenidoFicha: ContenidoFicha;
+};
+
+export type EstadoVisor = {
+  aplicacion: Aplicacion | null;
+  vista: Vista;
+  mensaje: string | null;
+};
+
+export const ORDEN_GRUPOS: GrupoHerramienta[] = ["medicion-2d", "pnoa-3d"];
+
+export const HERRAMIENTAS: Herramienta[] = [
+  {
+    id: "vista-2d",
+    tipo: "vista",
+    vistas: ["2d"],
+    etiqueta: "2D",
+    nombreAccesible: "Vista 2D",
+  },
+  {
+    id: "vista-3d",
+    tipo: "vista",
+    vistas: ["3d"],
+    etiqueta: "3D",
+    nombreAccesible: "Vista 3D",
+  },
+  {
+    id: "coordinate",
+    tipo: "operacion",
+    vistas: ["2d"],
+    etiqueta: "Coord.",
+    nombreAccesible: "Consultar coordenadas",
+    grupo: "medicion-2d",
+  },
+  {
+    id: "distance",
+    tipo: "operacion",
+    vistas: ["2d"],
+    etiqueta: "Dist.",
+    nombreAccesible: "Medir distancia",
+    grupo: "medicion-2d",
+  },
+  {
+    id: "line",
+    tipo: "operacion",
+    vistas: ["2d"],
+    etiqueta: "Long.",
+    nombreAccesible: "Medir longitud",
+    grupo: "medicion-2d",
+  },
+  {
+    id: "polygon",
+    tipo: "operacion",
+    vistas: ["2d"],
+    etiqueta: "Área",
+    nombreAccesible: "Medir área",
+    grupo: "medicion-2d",
+  },
+  {
+    id: "pnoa-coordinate",
+    tipo: "operacion",
+    vistas: ["3d"],
+    etiqueta: "Consulta",
+    nombreAccesible: "Consultar coordenadas PNOA 3D",
+    grupo: "pnoa-3d",
+  },
+];
+
+export const SHELL_CONFIG: Record<Vista, ConfiguracionVista> = {
+  "2d": {
+    centro: [-4.7794, 37.8882],
+    zoom: 12.5,
+    pitch: 0,
+    bearing: 0,
+  },
+  "3d": {
+    centro: [-4.7794, 37.8882],
+    zoom: 15.5,
+    pitch: 55,
+    bearing: -18,
+  },
+};
+
+export const MEDICIONES: Aplicacion = {
+  id: "mediciones",
+  nombre: "Mediciones",
+  tarea: "Consultar coordenadas y medir sobre el mapa.",
+  resumen:
+    "Consulta coordenadas, distancias, longitudes y superficies sobre la ortofotografía 2D de Córdoba, y consulta coordenadas de intersección sobre las teselas 3D del PNOA.",
+  estado: "disponible",
+  herramientas: [
+    "vista-2d",
+    "vista-3d",
+    "coordinate",
+    "distance",
+    "line",
+    "polygon",
+    "pnoa-coordinate",
+  ],
+  vistaInicial: "2d",
+  vistas: {
+    "2d": {
+      centro: [-4.7794, 37.8882],
+      zoom: 12.5,
+      pitch: 0,
+      bearing: 0,
+    },
+    "3d": {
+      centro: [-4.7794, 37.8882],
+      zoom: 15.5,
+      pitch: 55,
+      bearing: -18,
+    },
+  },
+  ambito: { tipo: "municipal" },
+  contenidoFicha: {
+    quePermite:
+      "Consultar coordenadas y medir distancias, longitudes, perímetros y superficies sobre la ortofotografía 2D de Córdoba. En 3D permite consultar la coordenada de intersección sobre las teselas PNOA.",
+    comoSeUsa: [
+      "Elige la vista 2D o 3D en la botonera del visor.",
+      "En 2D, activa coordenadas, distancia, longitud o área y añade puntos sobre el mapa.",
+      "Usa Terminar para cerrar una medición, Deshacer para retirar el último punto y Limpiar para empezar de nuevo.",
+      "Copia el resultado desde el panel contextual si necesitas reutilizarlo.",
+      "En 3D, activa Consulta y haz clic sobre el terreno para obtener la coordenada de intersección.",
+    ],
+    alcance: [
+      "Ámbito municipal de Córdoba; no se limita la navegación a un barrio o área demostrativa.",
+      "Las mediciones 2D usan una proyección local ETRS89 / UTM 30N (EPSG:25830) adaptada al entorno urbano de Córdoba.",
+      "La vista 3D se limita a la consulta de coordenadas sobre teselas PNOA; no incluye mediciones métricas en 3D.",
+    ],
+    datos: [
+      "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE.",
+      "Teselas 3D PNOA publicadas por IDEE.",
+    ],
+    limitaciones: [
+      "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen.",
+      "El valor Z devuelto por PNOA 3D se muestra como valor bruto del servicio; no se etiqueta como altitud ni se usa para mediciones verticales.",
+      "Los resultados no se guardan al recargar la página ni al cambiar de aplicación.",
+      "Los resultados son orientativos y no sustituyen a un levantamiento topográfico ni a datos oficiales.",
+    ],
+  },
+};
+
+export const APLICACIONES: Aplicacion[] = [MEDICIONES];
+
+export function getHerramienta(id: string): Herramienta | undefined {
+  return HERRAMIENTAS.find((herramienta) => herramienta.id === id);
+}
+
+export function getAplicacion(id: string): Aplicacion | undefined {
+  return APLICACIONES.find((aplicacion) => aplicacion.id === id);
+}
+
+export function getAplicacionesDisponibles(
+  aplicaciones: Aplicacion[] = APLICACIONES,
+): Aplicacion[] {
+  return aplicaciones.filter((aplicacion) => aplicacion.estado === "disponible");
+}
+
+export function getHerramientasDeAplicacion(aplicacion: Aplicacion): Herramienta[] {
+  return aplicacion.herramientas
+    .map((id) => getHerramienta(id))
+    .filter((herramienta): herramienta is Herramienta => Boolean(herramienta));
+}
+
+export function getVistasDeAplicacion(aplicacion: Aplicacion): Vista[] {
+  return (["2d", "3d"] as Vista[]).filter((vista) => vista in aplicacion.vistas);
+}
+
+export function getGruposDeAplicacion(aplicacion: Aplicacion): GrupoHerramienta[] {
+  const grupos = new Set(
+    getHerramientasDeAplicacion(aplicacion)
+      .map((herramienta) => herramienta.grupo)
+      .filter((grupo): grupo is GrupoHerramienta => Boolean(grupo)),
+  );
+  return ORDEN_GRUPOS.filter((grupo) => grupos.has(grupo));
+}
+
+export function configEfectiva(
+  aplicacion: Aplicacion | null,
+  vista: Vista,
+): ConfiguracionVista & { centro: [number, number]; zoom: number } {
+  const base = SHELL_CONFIG[vista];
+  const propia = aplicacion?.vistas[vista] ?? {};
+  return {
+    ...base,
+    ...propia,
+    centro: propia.centro ?? base.centro ?? [-4.7794, 37.8882],
+    zoom: propia.zoom ?? base.zoom ?? 12.5,
+  };
+}
+
+function configuracionValida(config: ConfiguracionVista | undefined): boolean {
+  if (!config) {
+    return false;
+  }
+  if (config.centro) {
+    const [longitude, latitude] = config.centro;
+    if (
+      !Number.isFinite(longitude) ||
+      !Number.isFinite(latitude) ||
+      longitude < -180 ||
+      longitude > 180 ||
+      latitude < -90 ||
+      latitude > 90
+    ) {
+      return false;
+    }
+  }
+  for (const value of [config.zoom, config.zoomMin, config.zoomMax]) {
+    if (value !== undefined && (!Number.isFinite(value) || value < 0 || value > 24)) {
+      return false;
+    }
+  }
+  if (
+    config.zoomMin !== undefined &&
+    config.zoomMax !== undefined &&
+    config.zoomMin > config.zoomMax
+  ) {
+    return false;
+  }
+  if (config.zoom !== undefined) {
+    if (config.zoomMin !== undefined && config.zoom < config.zoomMin) {
+      return false;
+    }
+    if (config.zoomMax !== undefined && config.zoom > config.zoomMax) {
+      return false;
+    }
+  }
+  if (
+    config.pitch !== undefined &&
+    (!Number.isFinite(config.pitch) || config.pitch < 0 || config.pitch > 85)
+  ) {
+    return false;
+  }
+  if (
+    config.bearing !== undefined &&
+    (!Number.isFinite(config.bearing) || config.bearing < -180 || config.bearing > 180)
+  ) {
+    return false;
+  }
+  return true;
+}
+
+export function validarAplicaciones(
+  aplicaciones: Aplicacion[] = APLICACIONES,
+  herramientas: Herramienta[] = HERRAMIENTAS,
+): string[] {
+  const errores: string[] = [];
+  const herramientaPorId = new Map<string, Herramienta>();
+
+  for (const herramienta of herramientas) {
+    if (herramientaPorId.has(herramienta.id)) {
+      errores.push(`Herramienta duplicada: ${herramienta.id}.`);
+    }
+    herramientaPorId.set(herramienta.id, herramienta);
+  }
+
+  const ids = new Set<string>();
+  for (const aplicacion of aplicaciones) {
+    if (ids.has(aplicacion.id)) {
+      errores.push(`Aplicación duplicada: ${aplicacion.id}.`);
+    }
+    ids.add(aplicacion.id);
+
+    const vistas = getVistasDeAplicacion(aplicacion);
+    if (vistas.length === 0) {
+      errores.push(`La aplicación ${aplicacion.id} no declara ninguna vista.`);
+    }
+    if (!vistas.includes(aplicacion.vistaInicial)) {
+      errores.push(
+        `La vista inicial de ${aplicacion.id} no está declarada entre sus vistas.`,
+      );
+    }
+
+    for (const vista of vistas) {
+      if (!aplicacion.herramientas.includes(`vista-${vista}`)) {
+        errores.push(
+          `La aplicación ${aplicacion.id} no declara la herramienta vista-${vista}.`,
+        );
+      }
+      if (!configuracionValida(aplicacion.vistas[vista])) {
+        errores.push(
+          `La configuración de la vista ${vista} de ${aplicacion.id} no es válida.`,
+        );
+      }
+    }
+
+    const herramientasAplicacion = aplicacion.herramientas
+      .map((id) => herramientaPorId.get(id))
+      .filter((herramienta): herramienta is Herramienta => Boolean(herramienta));
+
+    for (const id of aplicacion.herramientas) {
+      if (!herramientaPorId.has(id)) {
+        errores.push(
+          `La aplicación ${aplicacion.id} usa una herramienta inexistente: ${id}.`,
+        );
+      }
+    }
+
+    if (
+      !herramientasAplicacion.some((herramienta) => herramienta.tipo === "operacion")
+    ) {
+      errores.push(
+        `La aplicación ${aplicacion.id} necesita al menos una herramienta de operación.`,
+      );
+    }
+
+    for (const herramienta of herramientasAplicacion) {
+      if (!herramienta.vistas.some((vista) => vistas.includes(vista))) {
+        errores.push(
+          `La herramienta ${herramienta.id} no es compatible con las vistas de ${aplicacion.id}.`,
+        );
+      }
+      if (herramienta.tipo === "operacion" && !herramienta.grupo) {
+        errores.push(
+          `La herramienta de operación ${herramienta.id} no declara un grupo.`,
+        );
+      }
+    }
+
+    if (aplicacion.ambito.tipo !== "municipal") {
+      errores.push(
+        `El ámbito de ${aplicacion.id} no está soportado en esta entrega; solo se admite el ámbito municipal.`,
+      );
+    }
+
+    if (!aplicacion.contenidoFicha.quePermite.trim()) {
+      errores.push(
+        `La ficha de ${aplicacion.id} no explica qué permite la aplicación.`,
+      );
+    }
+  }
+
+  return errores;
+}
+
+function normalizarVista(value: string | null): Vista | null {
+  return value === "2d" || value === "3d" ? value : null;
+}
+
+export function resolverEstadoVisor(search: string): EstadoVisor {
+  const params = new URLSearchParams(search);
+  const aplicacionId = params.get("app");
+  const vistaSolicitada = normalizarVista(params.get("view"));
+
+  if (!aplicacionId) {
+    return {
+      aplicacion: null,
+      vista: vistaSolicitada ?? "2d",
+      mensaje: null,
+    };
+  }
+
+  const aplicacion = getAplicacion(aplicacionId);
+  if (!aplicacion || aplicacion.estado !== "disponible") {
+    return {
+      aplicacion: null,
+      vista: vistaSolicitada ?? "2d",
+      mensaje:
+        "La aplicación solicitada no está disponible. Se muestra el modo Explorar.",
+    };
+  }
+
+  if (!vistaSolicitada) {
+    return { aplicacion, vista: aplicacion.vistaInicial, mensaje: null };
+  }
+
+  if (!getVistasDeAplicacion(aplicacion).includes(vistaSolicitada)) {
+    return {
+      aplicacion,
+      vista: aplicacion.vistaInicial,
+      mensaje: `La vista ${vistaSolicitada.toUpperCase()} no está disponible en ${aplicacion.nombre}. Se muestra la vista ${aplicacion.vistaInicial.toUpperCase()}.`,
+    };
+  }
+
+  return { aplicacion, vista: vistaSolicitada, mensaje: null };
+}
+
+export function construirUrlVisor(aplicacion: Aplicacion | null, vista: Vista): string {
+  const params = new URLSearchParams();
+  if (aplicacion) {
+    params.set("app", aplicacion.id);
+  }
+  if (aplicacion || vista !== "2d") {
+    params.set("view", vista);
+  }
+  const query = params.toString();
+  return query ? `./visor.html?${query}` : "./visor.html";
+}

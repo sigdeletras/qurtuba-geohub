@@ -816,7 +816,7 @@
       "Registro declarativo en src/apps.ts con validación de vistas, herramientas, zoom y ámbito municipal; pruebas en src/apps.test.ts.",
       "Visor con estado Explorar y aplicación Mediciones, selector condicional, URL ?app=&view=, configuración por vista y módulos bajo demanda; pruebas en src/viewer.test.ts.",
       "Ficha en ficha.html y src/ficha.ts, y sección de aplicaciones en la portada; pruebas en src/ficha.test.ts y src/app.test.ts.",
-      "npm run check pasó con 33 tests; npm run build y ./init.sh pasaron. CI push de la PR #55 en verde (run 48035147903).",
+      "npm run check pasó con 33 tests; npm run build y ./init.sh pasaron. CI de la PR #55 en verde.",
       "Verificación con CDP en Chromium a 320, 375 y 768 px: scrollWidth igual a clientWidth en portada, Explorar, Mediciones y ficha; Lighthouse de accesibilidad 1.0 en portada y ficha.",
       "Flujo manual: Explorar sin herramientas; Mediciones 2D y 3D; conmutación 2D/3D; aplicación inexistente vuelve a Explorar con mensaje; ficha válida y ficha no encontrada.",
       "PR #55 abierta hacia master; depende de la integración previa de la PR #54."

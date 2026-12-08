@@ -1,6 +1,6 @@
 # ADR 0009: licencia de los datos abiertos del CKAN municipal
 
-- Estado: propuesto para aprobación
+- Estado: aceptado por el mantenedor el 2026-12-08 (PR #59, merge `aa7aeee`)
 - Fecha: 2026-12-08
 - Contexto: ADR 0001, ADR 0005 y ADR 0008
 - Alcance: catálogo de datos abiertos y pipeline de datos

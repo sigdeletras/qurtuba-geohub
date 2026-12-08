@@ -9,10 +9,24 @@
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
 - Decisión de licencia: ADR 0009 aceptado el 2026-12-08 (PR #59, merge `aa7aeee`); los recursos del CKAN municipal se catalogan bajo CC BY 3.0 del aviso legal, con atribución, copia local curada y exclusiones.
+- Feature preparada y aprobada: `licencia-ckan-municipal` registrada en `feature_list.json` y especificada en `docs/specs/licencia-ckan-municipal.md` (PR #62, Issue #58); aprobadas la evidencia única en la fuente y el aplazamiento de la ficha a `catalogo-metadatos`; pendiente de integración e implementación.
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
 - Última verificación de código: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha.
 
 ## Registro de sesiones
+
+### Sesión 050
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: registrar la feature L2 `licencia-ckan-municipal` y especificar la aplicación de la licencia general CC BY 3.0 del CKAN municipal.
+- Completado: añadida la feature a `feature_list.json` con dependencias `registro-fuentes` y `validar-registro-fuentes`; redactada `docs/specs/licencia-ckan-municipal.md` con el contrato `general_terms`, el estado `verified_by_general_terms`, los campos de evidencia, las exclusiones, la resolución de la licencia efectiva, la migración del registro, las pruebas y los riesgos; añadida la excepción de la fuente municipal a `docs/specs/registro-fuentes.md`. No se ha modificado código, registro ni validador.
+- Decisión del mantenedor: aprobadas la declaración única de la evidencia en la fuente y el aplazamiento de la representación pública de la licencia a `catalogo-metadatos`.
+- Verificación: `feature_list.json` es JSON válido; `git diff --check` sin errores; hooks de pre-commit completos en verde; rama rebasada sobre `master` (`e6ba99d`) con el conflicto de `PROGRESS.md` resuelto y la sesión renumerada para no chocar con las sesiones 047 a 049 del visor.
+- Riesgo conocido: la extensión del aviso legal a todos los ficheros del catálogo requiere revisión jurídica; no se ha localizado la página específica de términos del catálogo. La representación pública de la licencia queda para `catalogo-metadatos`.
+- Siguiente paso: integrar el PR #62 y después implementar en una rama propia el registro, el validador, la resolución de licencia y las pruebas, con validación independiente L2 antes de marcar `accepted`.
 
 ### Sesión 049
 

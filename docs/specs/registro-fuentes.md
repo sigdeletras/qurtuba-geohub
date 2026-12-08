@@ -50,6 +50,8 @@ La licencia se comprueba por recurso, no se hereda de forma automática desde el
 
 La validación del registro comprueba que la política esté declarada; no certifica por sí misma la legalidad de un recurso ni sustituye la revisión de sus condiciones.
 
+El ADR 0009 establece una excepción para la fuente CKAN del Ayuntamiento de Córdoba: la licencia general CC BY 3.0 del aviso legal del portal se aplica a los recursos no excluidos mediante el estado `verified_by_general_terms`. No se infiere del campo de licencia del dataset, que permanece sin declarar. El contrato se detalla en [licencia-ckan-municipal](licencia-ckan-municipal.md).
+
 ## Validación
 
 Desde `data-pipeline/`:

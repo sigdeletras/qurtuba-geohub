@@ -44,6 +44,8 @@ El propósito del análisis es identificar aprendizajes y oportunidades que pued
 | [Gemelo Digital de Madrid](https://gemelo.madrid.es/es/) | Madrid, España | [Plataforma municipal](https://gemelo.madrid.es/es/) | En revisión | GeoDataLake, arquitectura federada, simulación y aplicaciones urbanas |
 | [Málaga Pulse](https://malaga.is/pulse) | Málaga, España | [Mapa urbano en tiempo real](https://malaga.is/pulse) | Analizado documentalmente | Datos abiertos de movilidad, cámaras, aparcamientos y servicios urbanos en un mapa unificado |
 | [Gemelo Digital 3D de Vigo](https://mapas.vigo.org/pages/gemelo-digital-3d-vigo) | Vigo, Galicia, España | [Portal de mapas de Vigo](https://mapas.vigo.org/pages/gemelo-digital-3d-vigo) | Analizado documentalmente | Más de 25 visores 3D en siete temáticas: simulación, analítica urbana, patrimonio, edificios, población, servicios y nubes de puntos |
+| [Gemelo Digital de Segovia](https://gemelo-digital-aytosegovia.hub.arcgis.com/) | Segovia, Castilla y León, España | [Portal ArcGIS Hub](https://gemelo-digital-aytosegovia.hub.arcgis.com/) | Pendiente | Referencia municipal de gemelo digital; funcionalidades y arquitectura por inspeccionar |
+| [SIGData – OMM (IMIDA)](https://sigdata.imida.es/omm/) | Región de Murcia, España (por confirmar) | [Visor SIGData OMM](https://sigdata.imida.es/omm/) | Pendiente | Referencia de visor SIG temático; ámbito, variables y servicios por identificar |
 
 
 ---
@@ -55,6 +57,68 @@ Fecha de alta inicial: 2026-12-06. Las fichas se completarán progresivamente. L
 
 
 
+
+### Gemelo Digital de Segovia
+
+**Identificación**
+
+- **Ciudad / ámbito territorial:** Segovia, Castilla y León, España.
+- **Entidad responsable:** Ayuntamiento de Segovia (según la identificación del portal; pendiente de contraste documental).
+- **URL principal:** https://gemelo-digital-aytosegovia.hub.arcgis.com/
+- **Fecha de consulta:** 2026-12-08.
+- **Estado del análisis:** Pendiente.
+- **Tipo de referencia:** Portal municipal identificado como gemelo digital, publicado mediante ArcGIS Hub.
+
+**Descripción y observaciones**
+
+Se incorpora el portal facilitado como referencia de gemelo digital urbano de Segovia. La página es accesible y su título identifica el recurso como «Gemelo Digital», pero la consulta automatizada no ha devuelto contenido textual suficiente para describir con rigor sus aplicaciones, datos o arquitectura.
+
+No se atribuyen funcionalidades concretas —como análisis de sombras, catastro 3D, potencial solar, modelos de edificios o simulación— hasta poder contrastarlas directamente en el portal o en documentación institucional.
+
+**Interés para Qurtuba Geohub**
+
+- Analizar la organización del portal y la relación entre página de entrada, visores y aplicaciones temáticas.
+- Identificar las tareas urbanas que resuelve y los perfiles de usuario a los que se dirige.
+- Revisar la representación 2D/3D, las herramientas de consulta y la información asociada a los elementos espaciales.
+- Identificar fuentes de datos, servicios geoespaciales, tecnologías y condiciones de reutilización, únicamente cuando exista evidencia.
+- Comparar el modelo de publicación y navegación con la arquitectura estática y el visor de Qurtuba Geohub.
+
+**Limitaciones del análisis**
+
+Ficha de alta inicial basada en la URL proporcionada y en la identificación visible del portal. No se ha podido recuperar contenido textual suficiente para verificar funcionalidades, fuentes, servicios, tecnologías, licencias o grado de actualización. Se mantiene el estado **Pendiente** hasta una inspección funcional y documental.
+
+Fuente: [Gemelo Digital de Segovia — portal ArcGIS Hub](https://gemelo-digital-aytosegovia.hub.arcgis.com/).
+
+### SIGData – OMM (IMIDA)
+
+**Identificación**
+
+- **Ámbito territorial:** Región de Murcia, España (pendiente de confirmar).
+- **Entidad / organismo asociado:** Instituto Murciano de Investigación y Desarrollo Agrario y Medioambiental (IMIDA), según la identificación facilitada.
+- **URL principal:** https://sigdata.imida.es/omm/
+- **Fecha de consulta:** 2026-12-08.
+- **Estado del análisis:** Pendiente.
+- **Tipo de referencia:** Visor SIG temático identificado como OMM dentro del portal SIGData.
+
+**Descripción y observaciones**
+
+Se incorpora el visor SIGData OMM como referencia complementaria para estudiar la publicación cartográfica de información temática. La ruta y el organismo facilitados permiten registrar el recurso, pero no se ha podido acceder a su contenido durante esta revisión.
+
+La expansión del acrónimo OMM, el objeto temático concreto, la cobertura territorial, las variables representadas y la naturaleza temporal de los datos quedan pendientes de confirmación. Por tanto, no se clasifica todavía como gemelo digital ni se presupone que disponga de sensores, datos en tiempo real o capacidades de simulación.
+
+**Interés para Qurtuba Geohub**
+
+- Estudiar el diseño de un visor SIG especializado y la organización de sus capas temáticas.
+- Identificar cómo se representan y consultan observaciones o variables ambientales, si se confirma esa temática.
+- Revisar la procedencia, cobertura, escala, resolución temporal y metadatos de los datos.
+- Identificar servicios de mapas, APIs y formatos interoperables utilizados para la publicación.
+- Valorar patrones reutilizables para futuros visores temáticos y conjuntos de datos de Qurtuba Geohub.
+
+**Limitaciones del análisis**
+
+Ficha de alta inicial basada en la URL proporcionada. El recurso no ha podido inspeccionarse; no se han verificado el significado de OMM, las variables, los servicios, las tecnologías, la frecuencia de actualización ni las condiciones de reutilización. Se mantiene el estado **Pendiente**.
+
+Fuente: [SIGData – OMM, IMIDA](https://sigdata.imida.es/omm/).
 
 ### Gemelo Digital 3D de Vigo
 

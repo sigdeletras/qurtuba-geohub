@@ -5,7 +5,7 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: `visor-navegacion-compacta`; implementación en la rama `feat/visor-navegacion-compacta` a partir del Issue #56 y de la especificación aprobada e integrada en `master` mediante la PR #57 (merge `f6f875c`). Estado `passing`, pendiente de validación independiente y paso a `accepted`. La feature `aplicaciones-visor` está integrada en `master` mediante la PR #55 (merge `50ea8eb`) y mantiene estado formal `passing`.
+- Feature activa: `visor-navegacion-compacta`; implementación integrada en `master` mediante la PR #61 (merge `a239c71`), a partir del Issue #56 y de la especificación aprobada mediante la PR #57 (merge `f6f875c`). Estado `passing`, pendiente de validación independiente y paso a `accepted`. La feature `aplicaciones-visor` está integrada en `master` mediante la PR #55 (merge `50ea8eb`) y mantiene estado formal `passing`.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
 - Decisión de licencia: ADR 0009 aceptado el 2026-12-08 (PR #59, merge `aa7aeee`); los recursos del CKAN municipal se catalogan bajo CC BY 3.0 del aviso legal, con atribución, copia local curada y exclusiones.
@@ -13,6 +13,18 @@
 - Última verificación de código: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha.
 
 ## Registro de sesiones
+
+### Sesión 048
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: registrar la integración de la implementación de `visor-navegacion-compacta` en `master`.
+- Completado: PR #61 integrada en `master` (merge `a239c71`) con CI `quality` en verde. Actualizados el estado verificable, la evidencia de `feature_list.json` y el estado de implementación de la especificación. No se ha modificado código ni se ha marcado la feature como `accepted`.
+- Verificación: `npm run check` (37 tests), `npm run build` y `./init.sh` ya ejecutados en la rama de implementación; CI de la PR #61 en verde; `git diff --check` sin errores.
+- Riesgo conocido: la dependencia `aplicaciones-visor` sigue en estado formal `passing` y la validación independiente de esta feature no se ha ejecutado.
+- Siguiente paso: confirmar la aceptación de `aplicaciones-visor` y decidir si se ejecuta `feature-validator` o se acepta la feature con la revisión y el merge del mantenedor.
 
 ### Sesión 047
 

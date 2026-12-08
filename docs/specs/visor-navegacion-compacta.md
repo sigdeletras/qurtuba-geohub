@@ -9,6 +9,7 @@
 - status: `not_started`
 - nivel: L1
 - estado de especificación: aprobada e integrada en `master` mediante la PR #57 (merge `f6f875c`)
+- estado de implementación: `passing`; PR #61 integrada en `master` (merge `a239c71`)
 - skill: `feature-spec`
 
 `aplicaciones-visor` está integrada en `master` (`50ea8eb`) y su estado formal es `passing`. El mantenedor aprobó esta especificación mediante la PR #57 y autorizó la implementación con la dependencia en ese estado.

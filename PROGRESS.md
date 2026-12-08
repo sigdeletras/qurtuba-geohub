@@ -5,13 +5,26 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: `aplicaciones-visor`; implementación en la rama `feat/aplicaciones-visor` a partir del Issue #53 y de la especificación aprobada. La PR #54 de especificación está integrada en `master` (merge `07d41e8`) y la PR #55 de implementación está rebasada sobre ella.
+- Feature activa: `visor-navegacion-compacta`; especificación preparada en la rama `docs/visor-navegacion-compacta` (Issue #56), pendiente de revisión y aprobación. La feature `aplicaciones-visor` está integrada en `master` mediante la PR #55 (merge `50ea8eb`) y mantiene estado formal `passing`.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
-- Última verificación de código: 2026-12-08, `npm run check` (33 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375 y 768 px; Lighthouse de accesibilidad 1.0 en portada y ficha. CI de la rama y de la PR #55 en verde.
+- Última verificación de código: 2026-12-08, `npm run check` (33 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375 y 768 px; Lighthouse de accesibilidad 1.0 en portada y ficha. CI de la PR #55 en verde e integrada en `master`.
 
 ## Registro de sesiones
+
+### Sesión 045
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: analizar y especificar la feature L1 `visor-navegacion-compacta` para reducir la superficie de controles del visor y escalar aplicaciones y herramientas.
+- Completado: análisis de la cabecera, la barra de aplicación, la botonera y el comportamiento responsive con la implementación vigente. Creado el Issue #56 con el formulario de mejora. Registrada la feature `visor-navegacion-compacta` en `feature_list.json` y redactada `docs/specs/visor-navegacion-compacta.md` con modelo de menús, escenarios, enfoque técnico, archivos esperados, verificación y riesgos. No se ha modificado código de aplicación.
+- Decisiones aceptadas por el mantenedor el 2026-12-08: un solo menú «Mediciones» filtrado por vista; franja de aplicaciones con scroll horizontal y sin botón «Más»; marca como enlace a la portada y retirada del enlace «Portada»; ficha oculta en Explorar. «Capas» y «Ayuda» quedan como ejemplos no implementados.
+- Verificación: `feature_list.json` es JSON válido y la especificación respeta la estructura de las specs existentes. La validación funcional queda para la implementación autorizada.
+- Riesgo conocido: la dependencia `aplicaciones-visor` está integrada en `master` pero su estado formal es `passing`; el mantenedor debe confirmar su aceptación o autorizar la implementación con ese estado. El desplegable puede tapar el punto de medición; se mitiga cerrando al elegir herramienta y manteniendo el panel contextual fuera del menú.
+- Siguiente paso: revisar y aprobar la especificación; después implementar en una rama específica y verificar responsive, teclado y regresiones de medición.
 
 ### Sesión 044
 

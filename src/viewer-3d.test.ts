@@ -65,27 +65,40 @@ describe("createPnoa3DLayer", () => {
     expect(status.textContent).toContain("No se encontró");
   });
 
-  it("closes the 3D coordinate panel with Escape and restores toggle focus", () => {
+  it("opens the 3D coordinate context and closes it with Escape", () => {
     const root = document.createElement("div");
     root.innerHTML = `
-      <div id="pnoa-coordinate-widget">
-        <button id="pnoa-coordinate-toggle" aria-expanded="true" aria-controls="pnoa-coordinate-panel"></button>
-        <div id="pnoa-coordinate-panel" role="group">
+      <div class="viewer-toolbar">
+        <div id="pnoa-coordinate-tools-3d" role="group" hidden>
+          <button id="pnoa-coordinate-toggle" aria-expanded="false" aria-controls="pnoa-coordinate-context"></button>
+        </div>
+      </div>
+      <div id="pnoa-coordinate-context" hidden>
+        <div role="group">
           <button data-pnoa-action="copy" disabled></button>
           <button data-pnoa-action="clear"></button>
-          <p id="pnoa-coordinate-result"></p>
         </div>
+        <p id="pnoa-coordinate-result"></p>
       </div>
     `;
     const tools = createPnoa3DCoordinateTools(root);
-    tools.showCoordinate([-4.7787594493, 37.886644124, 127.374683]);
+    tools.setEnabled(true);
     document.body.append(root);
 
+    const toolsGroup = root.querySelector<HTMLElement>("#pnoa-coordinate-tools-3d");
+    const context = root.querySelector<HTMLElement>("#pnoa-coordinate-context");
+    const toggle = root.querySelector<HTMLButtonElement>("#pnoa-coordinate-toggle");
+
+    expect(toolsGroup?.hidden).toBe(false);
+
+    toggle?.click();
+    expect(context?.hidden).toBe(false);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+
+    tools.showCoordinate([-4.7787594493, 37.886644124, 127.374683]);
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
 
-    const panel = root.querySelector<HTMLElement>("#pnoa-coordinate-panel");
-    const toggle = root.querySelector<HTMLButtonElement>("#pnoa-coordinate-toggle");
-    expect(panel?.hidden).toBe(true);
+    expect(context?.hidden).toBe(true);
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(toggle);
     root.remove();

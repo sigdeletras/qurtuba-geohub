@@ -309,13 +309,14 @@ main {
   z-index: 1;
   top: max(0.75rem, env(safe-area-inset-top));
   left: max(0.75rem, env(safe-area-inset-left));
-  max-width: calc(100% - 1.5rem);
+  max-width: calc(100% - 4.5rem);
 }
 
-.view-switch {
-  display: inline-grid;
-  grid-template-columns: repeat(2, minmax(44px, 1fr));
-  gap: 0.15rem;
+.viewer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
   max-width: 100%;
   padding: 0.2rem;
   border: 1px solid rgb(29 43 41 / 14%);
@@ -324,26 +325,62 @@ main {
   box-shadow: 0 2px 8px rgb(25 38 34 / 16%);
 }
 
-.view-button {
+.view-switch,
+.toolbar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.view-switch {
+  flex: 0 0 auto;
+}
+
+.toolbar-tools[hidden],
+.tool-context[hidden] {
+  display: none;
+}
+
+.view-button,
+.tool-button {
+  display: inline-flex;
   min-width: 44px;
   min-height: 44px;
-  padding-inline: 0.45rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.5rem;
   border: 0;
   border-radius: 4px;
   background: transparent;
   color: var(--color-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
+  line-height: 1.1;
 }
 
-.view-button[aria-pressed="true"] {
+.tool-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.tool-label {
+  white-space: nowrap;
+}
+
+.view-button[aria-pressed="true"],
+.tool-button[aria-pressed="true"],
+.tool-button[aria-expanded="true"] {
   background: var(--color-accent);
   color: white;
 }
 
-.view-button:focus-visible {
+.view-button:focus-visible,
+.tool-button:focus-visible {
   outline: 3px solid #d48954;
   outline-offset: 2px;
 }
@@ -394,6 +431,12 @@ main {
   }
 }
 
+@media (max-width: 340px) {
+  .tool-button .tool-label {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -406,43 +449,14 @@ main {
   }
 }
 
-.measurement-widget {
-  position: absolute;
-  z-index: 1;
-  top: 4.25rem;
-  left: max(0.75rem, env(safe-area-inset-left));
-  max-width: calc(100% - 1.5rem);
-}
-
-.measurement-widget[hidden],
-.measurement-panel[hidden] {
-  display: none;
-}
-
-.measurement-toggle,
-.measurement-panel button {
-  min-height: 44px;
-  border: 1px solid rgb(29 43 41 / 14%);
-  border-radius: 5px;
-  background: rgb(255 255 255 / 96%);
-  color: var(--color-ink);
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 650;
-}
-
-.measurement-toggle {
-  min-width: 76px;
-  padding-inline: 0.9rem;
-  box-shadow: 0 2px 8px rgb(25 38 34 / 16%);
-}
-
-.measurement-panel {
-  display: grid;
-  width: min(292px, calc(100vw - 1.5rem));
-  gap: 0.55rem;
+.viewer-tool-context {
+  width: min(292px, calc(100vw - 4.5rem));
   margin-top: 0.5rem;
+}
+
+.tool-context {
+  display: grid;
+  gap: 0.55rem;
   padding: 0.65rem;
   border: 1px solid var(--color-line);
   border-radius: 7px;
@@ -450,67 +464,21 @@ main {
   box-shadow: 0 3px 12px rgb(25 38 34 / 18%);
 }
 
-.measurement-modes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.35rem;
-}
-
-.measurement-actions {
+.tool-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.35rem;
 }
 
-.measurement-copy {
-  display: flex;
-  justify-content: flex-end;
+.tool-actions-3d {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.measurement-copy button {
-  min-width: 100px;
-}
-
-.measurement-panel button {
+.tool-actions button,
+.tool-copy button {
   min-width: 0;
-  padding-inline: 0.35rem;
-}
-
-.measurement-panel button:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.measurement-panel button:focus-visible,
-.measurement-toggle:focus-visible {
-  outline: 3px solid #d48954;
-  outline-offset: 2px;
-}
-
-.measurement-result {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 0.8rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.pnoa-coordinate-widget {
-  position: absolute;
-  z-index: 1;
-  top: 4.25rem;
-  left: max(0.75rem, env(safe-area-inset-left));
-  max-width: calc(100% - 1.5rem);
-}
-
-.pnoa-coordinate-widget[hidden],
-.pnoa-coordinate-panel[hidden] {
-  display: none;
-}
-
-.pnoa-coordinate-toggle,
-.pnoa-coordinate-panel button {
   min-height: 44px;
+  padding-inline: 0.35rem;
   border: 1px solid rgb(29 43 41 / 14%);
   border-radius: 5px;
   background: rgb(255 255 255 / 96%);
@@ -521,49 +489,50 @@ main {
   font-weight: 650;
 }
 
-.pnoa-coordinate-toggle {
-  min-width: 96px;
-  padding-inline: 0.9rem;
-  box-shadow: 0 2px 8px rgb(25 38 34 / 16%);
-}
-
-.pnoa-coordinate-panel {
-  display: grid;
-  width: min(292px, calc(100vw - 1.5rem));
-  gap: 0.55rem;
-  margin-top: 0.5rem;
-  padding: 0.65rem;
-  border: 1px solid var(--color-line);
-  border-radius: 7px;
-  background: rgb(255 255 255 / 98%);
-  box-shadow: 0 3px 12px rgb(25 38 34 / 18%);
-}
-
-.pnoa-coordinate-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.35rem;
-}
-
-.pnoa-coordinate-panel button {
-  padding-inline: 0.35rem;
-}
-
-.pnoa-coordinate-panel button:disabled {
+.tool-actions button:disabled,
+.tool-copy button:disabled {
   cursor: not-allowed;
   opacity: 0.45;
 }
 
-.pnoa-coordinate-toggle:focus-visible,
-.pnoa-coordinate-panel button:focus-visible {
+.tool-copy {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tool-copy button {
+  min-width: 100px;
+}
+
+.tool-actions button:focus-visible,
+.tool-copy button:focus-visible {
   outline: 3px solid #d48954;
   outline-offset: 2px;
 }
 
-.pnoa-coordinate-result {
+.tool-result {
   margin: 0;
   color: var(--color-muted);
   font-size: 0.8rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .viewer-tools {
+    max-width: calc(100% - 3.75rem);
+  }
+
+  .viewer-toolbar {
+    gap: 0.2rem;
+  }
+
+  .view-button,
+  .tool-button {
+    padding-inline: 0.4rem;
+  }
+
+  .viewer-tool-context {
+    width: min(292px, calc(100vw - 3.75rem));
+  }
 }

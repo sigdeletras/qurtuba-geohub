@@ -27,10 +27,11 @@ La dirección visual no se fija todavía porque depende de las referencias del a
 ## Visor inicial implementado
 
 - Entrada pública enlazada desde la portada, con retorno visible a esta.
-- Vista inicial 2D de Córdoba con controles MapLibre, WMS PNOA y un panel compacto de atribución/estado.
-- Control 2D/3D; el modo 3D carga el tileset PNOA bajo demanda.
+- Vista inicial 2D de Córdoba con controles MapLibre, WMS PNOA y estado accesible.
+- Botonera horizontal flotante que reúne el selector 2D/3D y las herramientas de la vista activa; en 2D, coordenadas, distancia, longitud y área; en 3D, consulta de coordenadas PNOA. Las acciones y resultados se muestran en un panel contextual.
+- El modo 3D carga el tileset PNOA bajo demanda.
 - La cámara inicia centrada en Córdoba, pero no impone límites geográficos: la zona piloto sigue pendiente.
-- En móvil, el panel de controles permanece superpuesto y el mapa ocupa el espacio disponible.
+- En móvil, la botonera permanece superpuesta, puede fluir a dos filas y el mapa ocupa el espacio disponible.
 
 ## Restricciones técnicas del visor
 

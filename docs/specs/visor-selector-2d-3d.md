@@ -75,6 +75,7 @@ Dado que se alterna entre 2D y 3D, cuando se activa cualquiera de los modos, ent
 
 - Control flotante en la esquina superior izquierda del área de mapa.
 - Contenedor de ancho intrínseco, sin ancho ni alto fijo.
+- El control puede compartir barra con las herramientas principales del visor según `visor-toolbar`; en ese caso conserva su grupo accesible y su estado `aria-pressed`, y las herramientas se ocultan por vista.
 - Separación respecto al borde mediante `max()` y `env(safe-area-inset-*)`.
 - Navegación MapLibre arriba a la derecha; atribución y escala en posiciones nativas de MapLibre.
 - No añadir paneles, overlays opacos de gran tamaño ni texto explicativo permanente.

@@ -5,12 +5,36 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: `visor-navegacion-3d`; corrección visual en la rama `fix/visor-map-container-height`.
+- Feature activa: `visor-toolbar`; implementación en la rama `feat/visor-toolbar` a partir del Issue #51.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
-- Última verificación: 2026-12-06, `./init.sh` pasó antes de la corrección; después, `npm run check` y `npm run build` pasaron. El preview de producción confirmó WMS PNOA 2D y teselas 3D visibles con el contenedor MapLibre a altura completa.
+- Última verificación: 2026-12-08, `npm run check` (14 tests), `npm run build` y `./init.sh` pasaron; comprobación en Chromium a 320, 375 y 768 px y flujo 2D/3D; CI de push y pull request en verde. PR #52 pendiente de revisión.
 
 ## Registro de sesiones
+
+### Sesión 042
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: implementar la feature `visor-toolbar` según la especificación aprobada.
+- Completado: sustituida la presentación por una botonera única con registro explícito de herramientas por vista (`src/viewer.ts`); coordenadas, distancia, longitud y área se activan directamente en 2D y la consulta PNOA en 3D; panel contextual compartido para acciones y resultados. Refactorizado el acoplamiento de interfaz en `src/viewer-measurements-2d.ts` (sin tocar cálculos) y `src/viewer-3d.ts` (sin tocar picking ni formato). Actualizados `src/style.css`, `src/viewer.test.ts` y `src/viewer-3d.test.ts`. Documentadas las especificaciones de medición 2D/3D, selector 2D/3D y `DESIGN.md`; `visor-toolbar` queda `passing`.
+- Verificación: `npm run check` pasó con 14 tests; `npm run build` y `./init.sh` completos. Comprobación en Chromium a 320, 375 y 768 px sin desbordamiento ni solapamiento con MapLibre, con objetivos de 44 × 44; activación/cancelación 2D, conservación de resultados al volver de 3D, consulta 3D con `aria-expanded` y cierre con Escape con foco restaurado. Los tests de cálculo 2D y de parsing/formato PNOA siguen pasando sin cambios. CI push #48016432902 y pull_request #48016468640 en verde.
+- Riesgo conocido: las dependencias tienen código integrado pero no están `accepted`; `visor-mediciones-3d-pnoa` cambia de presentación y debe revalidarse en la revisión independiente. `npm ci` mostró aviso de versión de Node (v26 local frente a Node 24 declarado), sin fallo de gates.
+- Siguiente paso: revisar la PR #52 y, si procede, ejecutar validación independiente; no fusionar ni marcar `accepted` desde esta sesión.
+
+### Sesión 041
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: preparar la especificación de la feature `visor-toolbar` a partir del Issue #51.
+- Completado: registrada la feature `visor-toolbar` en `feature_list.json` como `not_started`, con dependencias `visor-selector-2d-3d`, `visor-mediciones-2d` y `visor-mediciones-3d-pnoa`; creada `docs/specs/visor-toolbar.md` con alcance L1, modelo explícito de herramientas por vista, estructura de botonera y panel contextual, escenarios, verificación y riesgos. No se ha modificado código de aplicación.
+- Verificación: JSON de `feature_list.json` validado; `npm run check` pasó con 13 tests; revisión documental contra el Issue #51, las especificaciones del selector y de mediciones, la guía de diseño y los ADR 0002/0003. Pendiente `./init.sh`/CI y aprobación humana del alcance.
+- Riesgo conocido: las dependencias tienen código integrado pero no están `accepted`; `visor-mediciones-3d-pnoa` está `passing` y requerirá revalidación al cambiar su control. La especificación no autoriza por sí sola la implementación.
+- Siguiente paso: revisar y aprobar `docs/specs/visor-toolbar.md`; después implementar en una rama específica y entregar una PR.
 
 ### Sesión 040
 

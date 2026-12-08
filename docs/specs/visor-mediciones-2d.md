@@ -158,4 +158,8 @@ Prueba automatizada Chromium headless sobre el build estático (run #47869948621
 - El panel 2D se oculta en vista 3D y reaparece al volver a 2D.
 - Viewport móvil 375×812: panel expandido de 292 px dentro del viewport; `documentElement.scrollWidth=375`, sin desbordamiento horizontal.
 
+### Actualización de presentación por `visor-toolbar`
+
+La feature `visor-toolbar` (Issue #51) integra las herramientas 2D en la botonera horizontal del visor, junto al selector 2D/3D, y elimina el botón intermedio «Medir». Coordenadas, distancia, longitud y área se activan directamente y el estado se expresa con `aria-pressed`. Las acciones auxiliares y el resultado permanecen en el panel contextual, que se muestra mientras hay una herramienta activa o existen mediciones completadas para copiar o limpiar. Los cálculos, unidades, CRS y estados de error no cambian.
+
 La feature sigue `in_progress` hasta revisión visual/manual del mantenedor.

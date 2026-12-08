@@ -114,19 +114,20 @@ export function createPnoa3DCoordinateTools(root: HTMLElement): {
   showCoordinate: (coordinate: unknown) => void;
   clearNoIntersection: () => void;
 } {
-  const widget = root.querySelector<HTMLElement>("#pnoa-coordinate-widget");
+  const toolsGroup = root.querySelector<HTMLElement>("#pnoa-coordinate-tools-3d");
   const toggle = root.querySelector<HTMLButtonElement>("#pnoa-coordinate-toggle");
-  const panel = root.querySelector<HTMLElement>("#pnoa-coordinate-panel");
+  const context = root.querySelector<HTMLElement>("#pnoa-coordinate-context");
   const result = root.querySelector<HTMLElement>("#pnoa-coordinate-result");
   const copyButton = root.querySelector<HTMLButtonElement>('[data-pnoa-action="copy"]');
   const clearButton = root.querySelector<HTMLButtonElement>(
     '[data-pnoa-action="clear"]',
   );
 
-  if (!widget || !toggle || !panel || !result || !copyButton || !clearButton) {
+  if (!toolsGroup || !toggle || !context || !result || !copyButton || !clearButton) {
     throw new Error("No se encontró el control de consulta PNOA 3D.");
   }
 
+  let enabled = false;
   let currentCoordinate: PnoaCoordinate | null = null;
 
   const clear = (): void => {
@@ -136,9 +137,12 @@ export function createPnoa3DCoordinateTools(root: HTMLElement): {
   };
 
   toggle.addEventListener("click", () => {
+    if (!enabled) {
+      return;
+    }
     const expanded = toggle.getAttribute("aria-expanded") === "true";
     toggle.setAttribute("aria-expanded", String(!expanded));
-    panel.hidden = expanded;
+    context.hidden = expanded;
   });
 
   clearButton.addEventListener("click", clear);
@@ -163,20 +167,21 @@ export function createPnoa3DCoordinateTools(root: HTMLElement): {
   });
 
   document.addEventListener("keydown", (event) => {
-    if (!widget.hidden && !panel.hidden && event.key === "Escape") {
+    if (enabled && !context.hidden && event.key === "Escape") {
       clear();
-      panel.hidden = true;
+      context.hidden = true;
       toggle.setAttribute("aria-expanded", "false");
       toggle.focus();
     }
   });
 
   return {
-    setEnabled: (enabled: boolean): void => {
-      widget.hidden = !enabled;
-      if (!enabled) {
+    setEnabled: (nextEnabled: boolean): void => {
+      enabled = nextEnabled;
+      toolsGroup.hidden = !nextEnabled;
+      if (!nextEnabled) {
         clear();
-        panel.hidden = true;
+        context.hidden = true;
         toggle.setAttribute("aria-expanded", "false");
       }
     },

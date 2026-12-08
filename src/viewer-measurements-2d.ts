@@ -256,9 +256,8 @@ export function createMeasurementTools(
   map: MapLibreMap,
   root: HTMLElement,
 ): { setEnabled: (enabled: boolean) => void } {
-  const widget = root.querySelector<HTMLElement>("#measurement-widget");
-  const toggle = root.querySelector<HTMLButtonElement>("#measurement-toggle");
-  const panel = root.querySelector<HTMLElement>("#measurement-panel");
+  const toolsGroup = root.querySelector<HTMLElement>("#measurement-tools-2d");
+  const context = root.querySelector<HTMLElement>("#measurement-context");
   const result = root.querySelector<HTMLElement>("#measurement-result");
   const finishButton = root.querySelector<HTMLButtonElement>(
     '[data-measure-action="finish"]',
@@ -277,9 +276,8 @@ export function createMeasurementTools(
   );
 
   if (
-    !widget ||
-    !toggle ||
-    !panel ||
+    !toolsGroup ||
+    !context ||
     !result ||
     !finishButton ||
     !undoButton ||
@@ -295,6 +293,12 @@ export function createMeasurementTools(
   let currentCoordinates: MeasurementCoordinate[] = [];
   let completedFeatures: MeasurementFeature[] = [];
   let lastCoordinate: MeasurementCoordinate | null = null;
+
+  const updateContextVisibility = (): void => {
+    const hasContext =
+      mode !== null || completedFeatures.length > 0 || lastCoordinate !== null;
+    context.hidden = !enabled || !hasContext;
+  };
 
   const updateSource = (): void => {
     const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
@@ -404,10 +408,16 @@ export function createMeasurementTools(
     map.getCanvas().style.cursor = "";
     updateFinishState();
     updateSource();
+    updateContextVisibility();
   };
 
   const setMode = (nextMode: MeasurementMode): void => {
     if (!enabled) {
+      return;
+    }
+    if (mode === nextMode) {
+      resetDrawing();
+      result.textContent = "Medición cancelada.";
       return;
     }
     currentCoordinates = [];
@@ -432,6 +442,7 @@ export function createMeasurementTools(
             ? "Añade dos o más vértices y pulsa Terminar."
             : "Añade al menos tres vértices y pulsa Terminar.";
     updateSource();
+    updateContextVisibility();
   };
 
   const finish = (): void => {
@@ -543,12 +554,6 @@ export function createMeasurementTools(
   map.on("click", handleMapClick);
   document.addEventListener("keydown", handleKeyDown);
 
-  toggle.addEventListener("click", () => {
-    const expanded = toggle.getAttribute("aria-expanded") === "true";
-    toggle.setAttribute("aria-expanded", String(!expanded));
-    panel.hidden = expanded;
-  });
-
   for (const button of root.querySelectorAll<HTMLButtonElement>(
     "[data-measure-mode]",
   )) {
@@ -577,6 +582,7 @@ export function createMeasurementTools(
     lastCoordinate = null;
     copyButton.disabled = true;
     updateSource();
+    updateContextVisibility();
     result.textContent = "Mediciones eliminadas.";
   });
   copyButton.addEventListener("click", () => {
@@ -599,15 +605,17 @@ export function createMeasurementTools(
   });
 
   updateFinishState();
+  updateContextVisibility();
 
   return {
     setEnabled: (nextEnabled: boolean): void => {
       enabled = nextEnabled;
-      widget.hidden = !nextEnabled;
+      toolsGroup.hidden = !nextEnabled;
       if (!nextEnabled) {
         resetDrawing();
-        panel.hidden = true;
-        toggle.setAttribute("aria-expanded", "false");
+        context.hidden = true;
+      } else {
+        updateContextVisibility();
       }
     },
   };

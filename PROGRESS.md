@@ -5,15 +5,27 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: ninguna. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
+- Feature activa: `licencia-ckan-municipal` en estado `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
 - Decisión de licencia: ADR 0009 aceptado el 2026-12-08 (PR #59, merge `aa7aeee`); los recursos del CKAN municipal se catalogan bajo CC BY 3.0 del aviso legal, con atribución, copia local curada y exclusiones.
-- Feature preparada y aprobada: `licencia-ckan-municipal` registrada en `feature_list.json` y especificada en `docs/specs/licencia-ckan-municipal.md` (PR #62, Issue #58); aprobadas la evidencia única en la fuente y el aplazamiento de la ficha a `catalogo-metadatos`; pendiente de integración e implementación.
+- Feature implementada: `licencia-ckan-municipal` (PR #67, Issue #58) con `license_policy.mode: general_terms`, estado `verified_by_general_terms`, exclusiones, resolución de licencia efectiva y registro municipal migrado; pendiente de validación independiente L2 y aceptación.
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
-- Última verificación de código: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha.
+- Última verificación de código: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
+
+### Sesión 051
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: implementar la feature L2 `licencia-ckan-municipal` tras la aprobación de su especificación.
+- Completado: ampliado `registry.py` con los modos `per_resource` y `general_terms`, la validación de `general_license`, el estado `verified_by_general_terms`, las exclusiones y la atribución literal; creado `licenses.py` con `resolve_license()`; migrada la fuente municipal a CC BY 3.0 con evidencia del aviso legal y el recurso «Zonas de carga y descarga» a `verified_by_general_terms` con permisos activados; añadidas 17 pruebas de registro y 7 de resolución; actualizadas las especificaciones de validación y de licencia. Abierta la PR #67.
+- Verificación: `./init.sh` completado; 46 tests Python; `ruff check`, `ruff format --check` y `mypy` en verde; `npm run check` (37 tests) y `npm run build` en verde; `qurtuba-validate-registry` valida el registro migrado; pre-commit completo sin errores.
+- Riesgo conocido: persiste la revisión jurídica sobre la extensión del aviso legal a todos los ficheros; no se ha localizado la página específica de términos del catálogo. La ficha pública y las 2.028 entradas quedan fuera de esta implementación.
+- Siguiente paso: revisar y fusionar la PR #67 y ejecutar la validación independiente L2 en una sesión distinta con `feature-validator` antes de marcar `accepted`.
 
 ### Sesión 050
 

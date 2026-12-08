@@ -152,7 +152,7 @@
       "registro-fuentes",
       "validar-registro-fuentes"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Declarar en la fuente municipal la política general con licencia, evidencia, fecha, atribución literal y condiciones.",
       "Aceptar verified_by_general_terms solo en fuentes con términos generales completos y rechazar la evidencia duplicada o divergente.",
@@ -162,8 +162,15 @@
       "Migrar el recurso municipal registrado y conservar válidos los registros per_resource.",
       "Cubrir los escenarios con pruebas automatizadas y ejecutar los gates del repositorio en CI."
     ],
-    "evidence": [],
-    "notes": "Issue #58. Nivel L2. Implementa el ADR 0009 para la fuente CKAN del Ayuntamiento de Córdoba: licencia general CC BY 3.0 del aviso legal, estado verified_by_general_terms, atribución literal y exclusiones por datos personales, derechos de terceros y logotipos o escudos. No replica el portal completo; la copia local sigue siendo curada. La representación pública de la licencia se verifica en catalogo-metadatos. Especificación: docs/specs/licencia-ckan-municipal.md."
+    "evidence": [
+      "Rama feat/licencia-ckan-municipal creada desde master (33da620).",
+      "Implementados en registry.py los modos per_resource y general_terms, la validación de general_license, el estado verified_by_general_terms, las exclusiones y la atribución literal.",
+      "Creado licenses.py con resolve_license(); el registro municipal valida y resuelve la licencia CC BY 3.0 con evidencia y fecha.",
+      "Migrados la fuente y el recurso «Zonas de carga y descarga» a general_terms y verified_by_general_terms con permisos activados.",
+      "46 tests Python en verde, incluidos los 17 nuevos escenarios de registro y los 7 de resolución; ruff, mypy, npm run check (37 tests), npm run build y ./init.sh correctos.",
+      "PR #67 abierta hacia master; validación independiente L2 pendiente."
+    ],
+    "notes": "Issue #58. Nivel L2. Implementa el ADR 0009 para la fuente CKAN del Ayuntamiento de Córdoba: licencia general CC BY 3.0 del aviso legal, estado verified_by_general_terms, atribución literal y exclusiones por datos personales, derechos de terceros y logotipos o escudos. No replica el portal completo; la copia local sigue siendo curada. La representación pública de la licencia se verifica en catalogo-metadatos. Especificación: docs/specs/licencia-ckan-municipal.md. Estado passing tras las verificaciones del implementador; pendiente de validación independiente L2 y aceptación."
   },
   {
     "id": "recolector-dataset",

@@ -4,8 +4,8 @@ Estado: provisional. Fecha: 2026-12-06.
 
 ## Insumos de diseño
 
-- Identidad propia (logo, colores, tipografía): no existe.
-- Referencias de inspiración (otros visores o gemelos digitales): las tiene el autor y las aportará más adelante. Hasta entonces no son fuente de verdad.
+- Identidad propia (logo, colores, tipografía): no existe. Hay un [brief de identidad visual](docs/design/brand-brief.md) propuesto y pendiente de aprobación; no fija paleta ni tipografía.
+- Referencias de inspiración (otros visores o gemelos digitales): las tiene el autor y las aportará más adelante. Hasta entonces no son fuente de verdad. El brief propone tres rutas visuales como apoyo provisional a la decisión, no como identidad aprobada.
 - Imágenes de concepto: no se han generado (no había herramienta de imagen disponible en la sesión de discovery).
 
 ## Posición inicial y por qué se difiere

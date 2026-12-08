@@ -1,6 +1,6 @@
 # Especificación: licencia general del CKAN municipal
 
-Estado: propuesta, pendiente de aprobación del mantenedor.
+Estado: implementada; pendiente de validación independiente L2 y aceptación.
 Feature: `licencia-ckan-municipal`.
 Relacionado con: ADR 0009, ADR 0005, Issue #58, `docs/specs/validar-registro-fuentes.md` y `docs/specs/catalogo-integracion-hibrida-municipal.md`.
 

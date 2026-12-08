@@ -323,3 +323,328 @@ def test_dataset_without_resources_is_rejected(
         match="resources debe contener al menos un recurso",
     ):
         validate_registry(valid_registry)
+
+
+GENERAL_ATTRIBUTION = "Información obtenida del Portal del Ayuntamiento de Córdoba"
+
+
+def enable_general_terms(registry: dict[str, object]) -> None:
+    sources = registry["sources"]
+    assert isinstance(sources, list)
+    source = sources[0]
+    assert isinstance(source, dict)
+    source["license_policy"] = {
+        "mode": "general_terms",
+        "require_verified_for_local_publication": True,
+        "unknown_license_mode": "external_reference_only",
+        "general_license": {
+            "identifier": "CC-BY-3.0",
+            "name": "Creative Commons Atribución 3.0",
+            "evidence_url": "https://example.org/aviso-legal",
+            "evidence_checked_at": "2026-12-08",
+            "attribution": GENERAL_ATTRIBUTION,
+            "conditions": "Citar la fuente y mantener la obligación en los derivados.",
+        },
+    }
+
+
+def general_terms_resource(**overrides: object) -> dict[str, object]:
+    resource = valid_resource(attribution=GENERAL_ATTRIBUTION)
+    resource["license"] = {"status": "verified_by_general_terms"}
+    resource.update(overrides)
+    return resource
+
+
+def test_general_terms_source_with_resource_is_accepted(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    add_valid_dataset(valid_registry, general_terms_resource())
+
+    validate_registry(valid_registry)
+
+
+def test_general_terms_requires_general_license(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    source = valid_registry["sources"][0]  # type: ignore[index]
+    assert isinstance(source, dict)
+    policy = source["license_policy"]
+    assert isinstance(policy, dict)
+    policy.pop("general_license")
+    add_valid_dataset(valid_registry, general_terms_resource())
+
+    with pytest.raises(
+        RegistryValidationError,
+        match="general_license es obligatorio",
+    ):
+        validate_registry(valid_registry)
+
+
+@pytest.mark.parametrize(
+    ("field", "message"),
+    [
+        ("identifier", "identifier es obligatorio"),
+        ("name", "name es obligatorio"),
+        ("evidence_url", "evidence_url debe ser una URL HTTP\\(S\\) válida"),
+        ("evidence_checked_at", "evidence_checked_at debe ser una fecha ISO"),
+        ("attribution", "attribution es obligatorio"),
+        ("conditions", "conditions es obligatorio"),
+    ],
+)
+def test_general_license_requires_complete_fields(
+    valid_registry: dict[str, object],
+    field: str,
+    message: str,
+) -> None:
+    enable_general_terms(valid_registry)
+    source = valid_registry["sources"][0]  # type: ignore[index]
+    assert isinstance(source, dict)
+    policy = source["license_policy"]
+    assert isinstance(policy, dict)
+    general_license = policy["general_license"]
+    assert isinstance(general_license, dict)
+    general_license.pop(field)
+
+    with pytest.raises(RegistryValidationError, match=message):
+        validate_registry(valid_registry)
+
+
+def test_general_license_requires_iso_date(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    source = valid_registry["sources"][0]  # type: ignore[index]
+    assert isinstance(source, dict)
+    policy = source["license_policy"]
+    assert isinstance(policy, dict)
+    general_license = policy["general_license"]
+    assert isinstance(general_license, dict)
+    general_license["evidence_checked_at"] = "2026-13-01"
+
+    with pytest.raises(
+        RegistryValidationError,
+        match="evidence_checked_at debe ser una fecha ISO",
+    ):
+        validate_registry(valid_registry)
+
+
+def test_general_license_is_rejected_for_per_resource_policy(
+    valid_registry: dict[str, object],
+) -> None:
+    source = valid_registry["sources"][0]  # type: ignore[index]
+    assert isinstance(source, dict)
+    policy = source["license_policy"]
+    assert isinstance(policy, dict)
+    policy["general_license"] = {"identifier": "CC-BY-3.0"}
+
+    with pytest.raises(
+        RegistryValidationError,
+        match="solo se admite cuando mode='general_terms'",
+    ):
+        validate_registry(valid_registry)
+
+
+def test_general_terms_status_requires_general_terms_policy(
+    valid_registry: dict[str, object],
+) -> None:
+    add_valid_dataset(valid_registry, general_terms_resource())
+
+    with pytest.raises(
+        RegistryValidationError,
+        match="requiere license_policy.mode='general_terms'",
+    ):
+        validate_registry(valid_registry)
+
+
+def test_general_terms_resource_allows_local_copy(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    add_valid_dataset(valid_registry, general_terms_resource())
+
+    validate_registry(valid_registry)
+
+
+def test_general_terms_local_copy_requires_redistribution(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    resource = general_terms_resource(
+        permissions={"download": True, "redistribute": False, "transform": True}
+    )
+    add_valid_dataset(valid_registry, resource)
+
+    with pytest.raises(
+        RegistryValidationError,
+        match="una integración local requiere permissions.redistribute=true",
+    ):
+        validate_registry(valid_registry)
+
+
+def test_general_terms_derivative_requires_transformation(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    resource = general_terms_resource(
+        integration_mode="local_derivative",
+        permissions={"download": True, "redistribute": True, "transform": False},
+    )
+    add_valid_dataset(valid_registry, resource)
+
+    with pytest.raises(
+        RegistryValidationError,
+        match="una integración derivada requiere permissions.transform=true",
+    ):
+        validate_registry(valid_registry)
+
+
+def test_excluded_resource_is_accepted_as_external_reference(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    resource = general_terms_resource(
+        integration_mode="external_reference",
+        license={
+            "status": "verified_by_general_terms",
+            "exclusion": "personal_data",
+            "exclusion_reason": "El recurso contiene datos personales.",
+        },
+        permissions={"download": False, "redistribute": False, "transform": False},
+    )
+    add_valid_dataset(valid_registry, resource)
+
+    validate_registry(valid_registry)
+
+
+def test_excluded_resource_cannot_be_local(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    resource = general_terms_resource(
+        license={
+            "status": "verified_by_general_terms",
+            "exclusion": "third_party_rights",
+            "exclusion_reason": "Contenido de terceros.",
+        },
+        permissions={"download": False, "redistribute": False, "transform": False},
+    )
+    add_valid_dataset(valid_registry, resource)
+
+    with pytest.raises(
+        RegistryValidationError,
+        match="una exclusión requiere integration_mode='external_reference'",
+    ):
+        validate_registry(valid_registry)
+
+
+def test_excluded_resource_requires_disabled_permissions(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    resource = general_terms_resource(
+        integration_mode="external_reference",
+        license={
+            "status": "verified_by_general_terms",
+            "exclusion": "logos_and_coats_of_arms",
+            "exclusion_reason": "Incluye el escudo municipal.",
+        },
+        permissions={"download": True, "redistribute": False, "transform": False},
+    )
+    add_valid_dataset(valid_registry, resource)
+
+    with pytest.raises(
+        RegistryValidationError,
+        match="una exclusión requiere permissions.download=false",
+    ):
+        validate_registry(valid_registry)
+
+
+def test_excluded_resource_requires_reason(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    resource = general_terms_resource(
+        integration_mode="external_reference",
+        license={
+            "status": "verified_by_general_terms",
+            "exclusion": "other",
+        },
+        permissions={"download": False, "redistribute": False, "transform": False},
+    )
+    add_valid_dataset(valid_registry, resource)
+
+    with pytest.raises(
+        RegistryValidationError,
+        match="exclusion_reason es obligatorio",
+    ):
+        validate_registry(valid_registry)
+
+
+def test_unknown_exclusion_code_is_rejected(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    resource = general_terms_resource(
+        integration_mode="external_reference",
+        license={
+            "status": "verified_by_general_terms",
+            "exclusion": "sensitive_content",
+            "exclusion_reason": "Motivo.",
+        },
+        permissions={"download": False, "redistribute": False, "transform": False},
+    )
+    add_valid_dataset(valid_registry, resource)
+
+    with pytest.raises(
+        RegistryValidationError,
+        match="license.exclusion debe ser",
+    ):
+        validate_registry(valid_registry)
+
+
+def test_general_terms_attribution_must_match(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    resource = general_terms_resource(attribution="Ayuntamiento de Córdoba")
+    add_valid_dataset(valid_registry, resource)
+
+    with pytest.raises(
+        RegistryValidationError,
+        match="attribution debe coincidir",
+    ):
+        validate_registry(valid_registry)
+
+
+def test_general_terms_evidence_must_not_be_duplicated(
+    valid_registry: dict[str, object],
+) -> None:
+    enable_general_terms(valid_registry)
+    resource = general_terms_resource(
+        license={
+            "status": "verified_by_general_terms",
+            "evidence_url": "https://example.org/aviso-legal",
+        }
+    )
+    add_valid_dataset(valid_registry, resource)
+
+    with pytest.raises(
+        RegistryValidationError,
+        match="no debe declararse",
+    ):
+        validate_registry(valid_registry)
+
+
+def test_municipal_source_is_valid() -> None:
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "sources"
+        / "ayuntamiento-cordoba"
+        / "source.json"
+    )
+
+    loaded = load_registry(path)
+
+    assert loaded["schema_version"] == "1.0"

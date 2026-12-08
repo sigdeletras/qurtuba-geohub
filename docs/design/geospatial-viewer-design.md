@@ -58,6 +58,8 @@ Las **aplicaciones del visor** son la unidad de organización de una tarea dentr
 
 Mostrar primero la información y las acciones esenciales. Las opciones expertas —árbol de capas, filtros complejos, tabla completa, parámetros técnicos o metadatos extensos— se presentan cuando el usuario las solicita.
 
+En el visor inicial, las herramientas de operación se agrupan en menús desplegables por tarea, como Mediciones, y se filtran por la vista activa.
+
 ### 2.5 El mapa no es la única interfaz
 
 El mapa es una forma de explorar la información, no el único canal para acceder a ella. Los contenidos esenciales deben poder consultarse mediante listas, fichas, tablas, indicadores o texto estructurado.
@@ -81,6 +83,8 @@ Seleccionar solo los necesarios para cada feature.
 - La leyenda y las herramientas secundarias se muestran bajo demanda.
 - Se conserva siempre una forma clara de volver a la portada o a la navegación de áreas.
 - Los controles no deben tapar elementos relevantes ni atribuciones.
+
+En el visor inicial, este patrón se concreta en una cabecera con la marca y una franja horizontal de aplicaciones, y en una barra única con el selector 2D/3D, menús desplegables de herramientas y acceso a la ficha. Los menús se abren bajo demanda, muestran solo las herramientas de la vista activa y no sustituyen al panel contextual de resultados.
 
 Es un patrón adecuado para evolucionar el visor inicial, pero no implica que todas las páginas de Qurtuba deban ser mapas.
 

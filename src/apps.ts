@@ -1,6 +1,6 @@
 export type Vista = "2d" | "3d";
 export type TipoHerramienta = "vista" | "operacion";
-export type GrupoHerramienta = "medicion-2d" | "pnoa-3d";
+export type MenuHerramientas = "mediciones";
 export type EstadoAplicacion = "disponible" | "en-preparacion" | "despublicada";
 
 export type Herramienta = {
@@ -9,7 +9,12 @@ export type Herramienta = {
   vistas: Vista[];
   etiqueta: string;
   nombreAccesible: string;
-  grupo?: GrupoHerramienta;
+  menu?: MenuHerramientas;
+};
+
+export type Menu = {
+  id: MenuHerramientas;
+  etiqueta: string;
 };
 
 export type ConfiguracionVista = {
@@ -50,7 +55,7 @@ export type EstadoVisor = {
   mensaje: string | null;
 };
 
-export const ORDEN_GRUPOS: GrupoHerramienta[] = ["medicion-2d", "pnoa-3d"];
+export const MENUS: Menu[] = [{ id: "mediciones", etiqueta: "Mediciones" }];
 
 export const HERRAMIENTAS: Herramienta[] = [
   {
@@ -73,7 +78,7 @@ export const HERRAMIENTAS: Herramienta[] = [
     vistas: ["2d"],
     etiqueta: "Coord.",
     nombreAccesible: "Consultar coordenadas",
-    grupo: "medicion-2d",
+    menu: "mediciones",
   },
   {
     id: "distance",
@@ -81,7 +86,7 @@ export const HERRAMIENTAS: Herramienta[] = [
     vistas: ["2d"],
     etiqueta: "Dist.",
     nombreAccesible: "Medir distancia",
-    grupo: "medicion-2d",
+    menu: "mediciones",
   },
   {
     id: "line",
@@ -89,7 +94,7 @@ export const HERRAMIENTAS: Herramienta[] = [
     vistas: ["2d"],
     etiqueta: "Long.",
     nombreAccesible: "Medir longitud",
-    grupo: "medicion-2d",
+    menu: "mediciones",
   },
   {
     id: "polygon",
@@ -97,7 +102,7 @@ export const HERRAMIENTAS: Herramienta[] = [
     vistas: ["2d"],
     etiqueta: "Área",
     nombreAccesible: "Medir área",
-    grupo: "medicion-2d",
+    menu: "mediciones",
   },
   {
     id: "pnoa-coordinate",
@@ -105,7 +110,7 @@ export const HERRAMIENTAS: Herramienta[] = [
     vistas: ["3d"],
     etiqueta: "Consulta",
     nombreAccesible: "Consultar coordenadas PNOA 3D",
-    grupo: "pnoa-3d",
+    menu: "mediciones",
   },
 ];
 
@@ -210,13 +215,23 @@ export function getVistasDeAplicacion(aplicacion: Aplicacion): Vista[] {
   return (["2d", "3d"] as Vista[]).filter((vista) => vista in aplicacion.vistas);
 }
 
-export function getGruposDeAplicacion(aplicacion: Aplicacion): GrupoHerramienta[] {
-  const grupos = new Set(
-    getHerramientasDeAplicacion(aplicacion)
-      .map((herramienta) => herramienta.grupo)
-      .filter((grupo): grupo is GrupoHerramienta => Boolean(grupo)),
+export function getHerramientasDeMenu(
+  aplicacion: Aplicacion,
+  menu: MenuHerramientas,
+  vista: Vista,
+): Herramienta[] {
+  return getHerramientasDeAplicacion(aplicacion).filter(
+    (herramienta) =>
+      herramienta.tipo === "operacion" &&
+      herramienta.menu === menu &&
+      herramienta.vistas.includes(vista),
   );
-  return ORDEN_GRUPOS.filter((grupo) => grupos.has(grupo));
+}
+
+export function getMenusDeAplicacion(aplicacion: Aplicacion, vista: Vista): Menu[] {
+  return MENUS.filter(
+    (menu) => getHerramientasDeMenu(aplicacion, menu.id, vista).length > 0,
+  );
 }
 
 export function configEfectiva(
@@ -291,6 +306,14 @@ export function validarAplicaciones(
 ): string[] {
   const errores: string[] = [];
   const herramientaPorId = new Map<string, Herramienta>();
+  const menuPorId = new Map<string, Menu>();
+
+  for (const menu of MENUS) {
+    if (menuPorId.has(menu.id)) {
+      errores.push(`Menú duplicado: ${menu.id}.`);
+    }
+    menuPorId.set(menu.id, menu);
+  }
 
   for (const herramienta of herramientas) {
     if (herramientaPorId.has(herramienta.id)) {
@@ -355,9 +378,34 @@ export function validarAplicaciones(
           `La herramienta ${herramienta.id} no es compatible con las vistas de ${aplicacion.id}.`,
         );
       }
-      if (herramienta.tipo === "operacion" && !herramienta.grupo) {
+      if (herramienta.tipo === "operacion") {
+        if (!herramienta.menu) {
+          errores.push(
+            `La herramienta de operación ${herramienta.id} no declara un menú.`,
+          );
+        } else if (!menuPorId.has(herramienta.menu)) {
+          errores.push(
+            `La herramienta ${herramienta.id} usa un menú inexistente: ${herramienta.menu}.`,
+          );
+        }
+      }
+    }
+
+    const menusAplicacion = new Set(
+      herramientasAplicacion
+        .filter((herramienta) => herramienta.tipo === "operacion" && herramienta.menu)
+        .map((herramienta) => herramienta.menu as MenuHerramientas),
+    );
+    for (const menu of menusAplicacion) {
+      const tieneHerramienta = herramientasAplicacion.some(
+        (herramienta) =>
+          herramienta.tipo === "operacion" &&
+          herramienta.menu === menu &&
+          herramienta.vistas.some((vista) => vistas.includes(vista)),
+      );
+      if (!tieneHerramienta) {
         errores.push(
-          `La herramienta de operación ${herramienta.id} no declara un grupo.`,
+          `El menú ${menu} de ${aplicacion.id} no tiene herramientas para sus vistas.`,
         );
       }
     }

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { MEDICIONES, type Aplicacion } from "./apps";
 import { createMeasurementTools } from "./viewer-measurements-2d";
-import { renderViewerLayout } from "./viewer";
+import { renderViewerLayout, setupToolMenus } from "./viewer";
 
 const APLICACION_SOLO_3D: Aplicacion = {
   ...MEDICIONES,
@@ -25,36 +25,45 @@ function createFakeMap(): MapLibreMap {
 }
 
 describe("renderViewerLayout", () => {
-  it("renders the exploration shell without operation tools", () => {
+  it("renders the exploration shell with the application strip", () => {
     const root = document.createElement("div");
 
     renderViewerLayout(root);
 
-    const appBar = root.querySelector(".viewer-app-bar");
+    const nav = root.querySelector(
+      '.viewer-app-nav[aria-label="Aplicaciones del visor"]',
+    );
+    const tabs = Array.from(root.querySelectorAll(".viewer-app-tabs a"));
     const viewSwitch = root.querySelector(
       '.view-switch[role="group"][aria-label="Modo de visualización"]',
     );
 
-    expect(appBar?.textContent).toContain("Explorar");
+    expect(nav?.getAttribute("tabindex")).toBe("0");
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["Explorar", "Mediciones"]);
+    expect(
+      root.querySelector('.viewer-app-tabs a[aria-current="page"]')?.textContent,
+    ).toBe("Explorar");
+    expect(
+      root
+        .querySelector('.viewer-app-tabs a[href="./visor.html?app=mediciones&view=2d"]')
+        ?.getAttribute("aria-current"),
+    ).toBeNull();
+    expect(root.querySelector(".viewer-brand")?.getAttribute("href")).toBe("./");
     expect(viewSwitch).not.toBeNull();
     expect(root.querySelectorAll(".view-button")).toHaveLength(2);
     expect(root.querySelector('[data-view="2d"]')?.getAttribute("aria-pressed")).toBe(
       "true",
     );
+    expect(root.querySelector(".viewer-app-sheet-link")).toBeNull();
+    expect(root.querySelectorAll(".tool-group-toggle")).toHaveLength(0);
+    expect(root.querySelector(".viewer-menu-panels")).toBeNull();
     expect(root.querySelector("#measurement-tools-2d")).toBeNull();
     expect(root.querySelector("#measurement-context")).toBeNull();
     expect(root.querySelector("#pnoa-coordinate-tools-3d")).toBeNull();
     expect(root.querySelector("#pnoa-coordinate-context")).toBeNull();
-    expect(root.querySelector(".viewer-apps-list")?.textContent).toContain(
-      "Mediciones",
-    );
-    expect(root.querySelector(".viewer-apps-sheet")?.getAttribute("href")).toBe(
-      "./ficha.html?app=mediciones",
-    );
-    expect(root.querySelector(".viewer-home-link")?.getAttribute("href")).toBe("./");
   });
 
-  it("renders the application tools in one accessible toolbar", () => {
+  it("renders the application strip, one toolbar and the measurement menu", () => {
     const root = document.createElement("div");
 
     renderViewerLayout(root, MEDICIONES);
@@ -67,7 +76,8 @@ describe("renderViewerLayout", () => {
     const button2d = root.querySelector('[data-view="2d"]');
     const button3d = root.querySelector('[data-view="3d"]');
     const status = root.querySelector("#viewer-status");
-    const homeLink = root.querySelector(".viewer-home-link");
+    const groupToggle = root.querySelector(".tool-group-toggle");
+    const panel = root.querySelector("#menu-mediciones");
     const measurementTools = root.querySelector('#measurement-tools-2d[role="group"]');
     const measurementContext = root.querySelector("#measurement-context");
     const pnoaTools = root.querySelector('#pnoa-coordinate-tools-3d[role="group"]');
@@ -76,20 +86,35 @@ describe("renderViewerLayout", () => {
 
     expect(map?.getAttribute("aria-label")).toBe("Mapa navegable de Córdoba");
     expect(root.querySelector(".viewer-tools")).not.toBeNull();
-    expect(root.querySelector(".viewer-app-bar")?.textContent).toContain("Mediciones");
+    expect(root.querySelector(".viewer-app-bar")).toBeNull();
+    expect(root.querySelector(".viewer-apps")).toBeNull();
+    expect(root.querySelector(".viewer-home-link")).toBeNull();
+    expect(
+      root.querySelector(".viewer-app-tabs a[aria-current='page']")?.textContent,
+    ).toBe("Mediciones");
+    expect(root.querySelector(".viewer-brand")?.getAttribute("href")).toBe("./");
     expect(root.querySelector(".viewer-app-sheet-link")?.getAttribute("href")).toBe(
       "./ficha.html?app=mediciones",
     );
     expect(toolbar?.getAttribute("aria-label")).toBe("Herramientas del visor");
+    expect(toolbar?.contains(root.querySelector(".viewer-app-sheet-link"))).toBe(true);
     expect(viewSwitch).not.toBeNull();
     expect(toolbar?.contains(viewSwitch)).toBe(true);
-    expect(toolbar?.contains(measurementTools)).toBe(true);
+    expect(toolbar?.contains(groupToggle)).toBe(true);
+    expect(groupToggle?.textContent).toContain("Mediciones");
+    expect(groupToggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(groupToggle?.getAttribute("aria-controls")).toBe("menu-mediciones");
+    expect(panel?.getAttribute("role")).toBe("group");
+    expect(panel?.getAttribute("aria-label")).toBe("Herramientas de Mediciones");
+    expect(panel?.hasAttribute("hidden")).toBe(true);
+    expect(panel?.contains(measurementTools)).toBe(true);
+    expect(toolbar?.contains(measurementTools)).toBe(false);
     expect(button2d?.getAttribute("aria-pressed")).toBe("true");
     expect(button3d?.getAttribute("aria-pressed")).toBe("false");
     expect(root.querySelectorAll(".view-button")).toHaveLength(2);
     expect(status?.getAttribute("aria-live")).toBe("polite");
-    expect(homeLink?.getAttribute("href")).toBe("./");
     expect(root.querySelectorAll("[data-measure-mode]")).toHaveLength(4);
+    expect(measurementTools?.hasAttribute("hidden")).toBe(false);
     expect(measurementTools?.querySelectorAll(".tool-button")).toHaveLength(4);
     expect(measurementContext?.hasAttribute("hidden")).toBe(true);
     expect(root.querySelectorAll("[data-measure-action]")).toHaveLength(5);
@@ -128,6 +153,9 @@ describe("renderViewerLayout", () => {
     expect(root.querySelector("#measurement-context")).toBeNull();
     expect(root.querySelector("#pnoa-coordinate-tools-3d")).not.toBeNull();
     expect(root.querySelectorAll("[data-pnoa-action]")).toHaveLength(2);
+    expect(
+      root.querySelectorAll(".tool-group-panel #measurement-tools-2d"),
+    ).toHaveLength(0);
   });
 
   it("activates a 2D tool directly and shows its contextual actions", () => {
@@ -164,5 +192,58 @@ describe("renderViewerLayout", () => {
     distanceButton?.click();
     expect(distanceButton?.getAttribute("aria-pressed")).toBe("false");
     expect(context?.hidden).toBe(true);
+  });
+});
+
+describe("setupToolMenus", () => {
+  it("opens and closes the group, closes on Escape and returns focus", () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, MEDICIONES);
+    setupToolMenus(root);
+
+    const toggle = root.querySelector<HTMLButtonElement>(".tool-group-toggle");
+    const panel = root.querySelector<HTMLElement>("#menu-mediciones");
+
+    toggle?.click();
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(panel?.hidden).toBe(false);
+
+    toggle?.click();
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(panel?.hidden).toBe(true);
+
+    toggle?.click();
+    toggle?.focus();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(panel?.hidden).toBe(true);
+    expect(document.activeElement).toBe(toggle);
+
+    root.remove();
+  });
+
+  it("closes on an outside click and after choosing a tool", () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, MEDICIONES);
+    setupToolMenus(root);
+
+    const toggle = root.querySelector<HTMLButtonElement>(".tool-group-toggle");
+    const panel = root.querySelector<HTMLElement>("#menu-mediciones");
+    const outside = document.createElement("p");
+    root.appendChild(outside);
+
+    toggle?.click();
+    outside.click();
+    expect(panel?.hidden).toBe(true);
+
+    toggle?.click();
+    root.querySelector<HTMLButtonElement>('[data-measure-mode="distance"]')?.click();
+    expect(panel?.hidden).toBe(true);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+
+    root.remove();
   });
 });

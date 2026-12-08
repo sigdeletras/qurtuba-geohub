@@ -18,6 +18,9 @@ Caso de uso temático que declara qué vistas, herramientas, ámbito y configura
 **Herramienta del visor**
 Capacidad concreta que activa una aplicación. Las herramientas de vista (`2D`, `3D`) cambian la representación; las de operación (consulta de coordenadas, medición) actúan sobre el mapa.
 
+**Menú de herramientas**
+Agrupación declarada de herramientas de operación que se despliega desde la barra única del visor. Solo se muestra si tiene herramientas para la vista activa y permanece abierto un menú cada vez. Ejemplo: Mediciones.
+
 **Explorar**
 Estado del visor sin aplicación activa: permite navegar en 2D y 3D y no muestra herramientas de operación.
 

@@ -26,16 +26,16 @@ La dirección visual no se fija todavía porque depende de las referencias del a
 
 ## Visor inicial implementado
 
-- Entrada pública enlazada desde la portada, con retorno visible a esta.
+- Entrada pública enlazada desde la portada, con la marca como retorno visible a esta.
 - La portada y el visor distinguen **aplicaciones** (casos de uso) de **herramientas**. El 2D/3D es una herramienta de vista, no una aplicación.
 - **Mediciones** es la primera aplicación disponible. El estado sin aplicación se denomina **Explorar**: mapa navegable en 2D y 3D sin herramientas de operación.
-- Cada aplicación declara sus vistas, herramientas, ámbito, cámara y rangos de zoom; el shell solo carga los módulos que necesita y comparte el mismo mapa.
-- Menú de aplicaciones en la cabecera y ficha informativa por aplicación con finalidad, uso, alcance, procedencia y limitaciones.
+- Cada aplicación declara sus vistas, herramientas, menús, ámbito, cámara y rangos de zoom; el shell solo carga los módulos que necesita y comparte el mismo mapa.
+- Franja horizontal de aplicaciones en la cabecera, con la activa resaltada, y ficha informativa por aplicación con finalidad, uso, alcance, procedencia y limitaciones.
 - Vista inicial 2D de Córdoba con controles MapLibre, WMS PNOA y estado accesible.
-- Botonera horizontal flotante que reúne el selector 2D/3D y las herramientas de la vista activa; en 2D, coordenadas, distancia, longitud y área; en 3D, consulta de coordenadas PNOA. Las acciones y resultados se muestran en un panel contextual.
+- Barra única flotante con el selector 2D/3D, menús desplegables de herramientas y acceso a la ficha. El menú Mediciones agrupa coordenadas, distancia, longitud y área en 2D, y la consulta PNOA en 3D; solo muestra las herramientas de la vista activa. Las acciones y resultados se muestran en un panel contextual independiente.
 - El modo 3D carga el tileset PNOA bajo demanda.
 - La cámara parte de la configuración de la aplicación o del shell, pero no impone límites geográficos: la zona piloto sigue pendiente.
-- En móvil, la barra de aplicación y la botonera permanecen superpuestas, pueden fluir a varias filas y el mapa ocupa el espacio disponible.
+- En móvil, la cabecera y la barra ocupan una fila; la franja de aplicaciones y la barra se desplazan horizontalmente si no caben, los menús se superponen al mapa y la ficha pasa a icono.
 
 ## Restricciones técnicas del visor
 

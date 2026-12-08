@@ -12,12 +12,13 @@ import {
   configEfectiva,
   construirUrlVisor,
   getAplicacionesDisponibles,
-  getGruposDeAplicacion,
   getHerramientasDeAplicacion,
+  getHerramientasDeMenu,
+  getMenusDeAplicacion,
   getVistasDeAplicacion,
   resolverEstadoVisor,
   type Aplicacion,
-  type GrupoHerramienta,
+  type MenuHerramientas,
   type Herramienta,
   type Vista,
 } from "./apps";
@@ -36,77 +37,44 @@ const TOOL_ICONS: Record<string, string> = {
     '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>',
 };
 
-type GrupoViewer = {
-  id: GrupoHerramienta;
-  vista: Vista;
-  domId: string;
-  etiqueta: string;
-};
-
-const GRUPOS_VIEWER: GrupoViewer[] = [
-  {
-    id: "medicion-2d",
-    vista: "2d",
-    domId: "measurement-tools-2d",
-    etiqueta: "Medición 2D",
-  },
-  {
-    id: "pnoa-3d",
-    vista: "3d",
-    domId: "pnoa-coordinate-tools-3d",
-    etiqueta: "Consulta PNOA 3D",
-  },
-];
+const SHEET_ICON =
+  '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
 
 function renderToolButton(tool: Herramienta): string {
   const icon = TOOL_ICONS[tool.id] ?? "";
   const content = `${icon}<span class="tool-label">${tool.etiqueta}</span>`;
-  if (tool.grupo === "medicion-2d") {
-    return `<button type="button" class="tool-button" data-measure-mode="${tool.id}" aria-pressed="false" aria-label="${tool.nombreAccesible}" title="${tool.etiqueta}">${content}</button>`;
+  if (tool.id === "pnoa-coordinate") {
+    return `<button type="button" class="tool-button" id="pnoa-coordinate-toggle" aria-expanded="false" aria-controls="pnoa-coordinate-context" aria-label="${tool.nombreAccesible}" title="${tool.etiqueta}">${content}</button>`;
   }
-  return `<button type="button" class="tool-button" id="pnoa-coordinate-toggle" aria-expanded="false" aria-controls="pnoa-coordinate-context" aria-label="${tool.nombreAccesible}" title="${tool.etiqueta}">${content}</button>`;
+  return `<button type="button" class="tool-button" data-measure-mode="${tool.id}" aria-pressed="false" aria-label="${tool.nombreAccesible}" title="${tool.etiqueta}">${content}</button>`;
 }
 
-function renderViewerNavigation(aplicacion: Aplicacion | null): string {
+function renderAppTabs(aplicacion: Aplicacion | null): string {
   const aplicaciones = getAplicacionesDisponibles();
   const entradas = [
-    `<li class="viewer-apps-item">
-      <a href="./visor.html"${aplicacion === null ? ' aria-current="page"' : ""}>Explorar</a>
-      <span class="viewer-apps-note">Mapa 2D y 3D</span>
-    </li>`,
-    ...aplicaciones.map(
-      (app) => `<li class="viewer-apps-item">
-        <a href="${construirUrlVisor(app, app.vistaInicial)}"${aplicacion?.id === app.id ? ' aria-current="page"' : ""}>${app.nombre}</a>
-        <a class="viewer-apps-sheet" href="./ficha.html?app=${app.id}" aria-label="Ficha de ${app.nombre}">Ficha</a>
-      </li>`,
-    ),
-  ].join("");
+    {
+      nombre: "Explorar",
+      href: "./visor.html",
+      activa: aplicacion === null,
+    },
+    ...aplicaciones.map((app) => ({
+      nombre: app.nombre,
+      href: construirUrlVisor(app, app.vistaInicial),
+      activa: aplicacion?.id === app.id,
+    })),
+  ];
 
   return `
-    <nav class="viewer-nav" aria-label="Navegación del visor">
-      <details class="viewer-apps">
-        <summary>Aplicaciones</summary>
-        <ul class="viewer-apps-list">${entradas}</ul>
-      </details>
-      <a class="viewer-home-link" href="./" aria-label="Volver a la portada">Portada</a>
+    <nav class="viewer-app-nav" aria-label="Aplicaciones del visor" tabindex="0">
+      <ul class="viewer-app-tabs">
+        ${entradas
+          .map(
+            (entrada) =>
+              `<li><a href="${entrada.href}"${entrada.activa ? ' aria-current="page"' : ""}>${entrada.nombre}</a></li>`,
+          )
+          .join("")}
+      </ul>
     </nav>
-  `;
-}
-
-function renderAppBar(aplicacion: Aplicacion | null): string {
-  if (!aplicacion) {
-    return `
-      <div class="viewer-app-bar">
-        <p class="viewer-app-name"><span class="viewer-app-context">Modo</span>Explorar</p>
-        <p class="viewer-app-hint">Elige una aplicación en el menú.</p>
-      </div>
-    `;
-  }
-  return `
-    <div class="viewer-app-bar">
-      <p class="viewer-app-name"><span class="viewer-app-context">Aplicación</span>${aplicacion.nombre}</p>
-      <a class="viewer-app-sheet-link" href="./ficha.html?app=${aplicacion.id}" aria-label="Ficha de ${aplicacion.nombre}">Ficha</a>
-    </div>
   `;
 }
 
@@ -129,32 +97,125 @@ function renderViewControl(aplicacion: Aplicacion | null, vistaActiva: Vista): s
   `;
 }
 
-function renderToolGroups(aplicacion: Aplicacion | null, vistaActiva: Vista): string {
-  if (!aplicacion) {
+function renderMenuButtons(aplicacion: Aplicacion, vistaActiva: Vista): string {
+  const disponibles = new Set(
+    getMenusDeAplicacion(aplicacion, vistaActiva).map((menu) => menu.id),
+  );
+  const menus = getMenusDeAplicacion(aplicacion, "2d")
+    .concat(getMenusDeAplicacion(aplicacion, "3d"))
+    .filter(
+      (menu, index, todos) =>
+        todos.findIndex((candidato) => candidato.id === menu.id) === index,
+    );
+
+  return menus
+    .map(
+      (menu) => `
+        <div class="tool-group" data-menu="${menu.id}"${disponibles.has(menu.id) ? "" : " hidden"}>
+          <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-${menu.id}">
+            <span class="tool-group-label">${menu.etiqueta}</span>
+          </button>
+        </div>
+      `,
+    )
+    .join("");
+}
+
+function renderMenuPanel(
+  aplicacion: Aplicacion,
+  menuId: MenuHerramientas,
+  etiqueta: string,
+  vistaActiva: Vista,
+): string {
+  const herramientas = getHerramientasDeAplicacion(aplicacion).filter(
+    (herramienta) => herramienta.tipo === "operacion" && herramienta.menu === menuId,
+  );
+  if (herramientas.length === 0) {
     return "";
   }
-  const grupos = getGruposDeAplicacion(aplicacion);
-  const herramientas = getHerramientasDeAplicacion(aplicacion);
-  return GRUPOS_VIEWER.filter((grupo) => grupos.includes(grupo.id))
-    .map((grupo) => {
-      const botones = herramientas
-        .filter((herramienta) => herramienta.grupo === grupo.id)
+
+  const gruposVista = (["2d", "3d"] as Vista[])
+    .map((vista) => {
+      const items = herramientas.filter((herramienta) =>
+        herramienta.vistas.includes(vista),
+      );
+      if (items.length === 0) {
+        return "";
+      }
+      const domId =
+        menuId === "mediciones"
+          ? vista === "2d"
+            ? "measurement-tools-2d"
+            : "pnoa-coordinate-tools-3d"
+          : `menu-${menuId}-${vista}`;
+      const ariaLabel =
+        menuId === "mediciones"
+          ? vista === "2d"
+            ? "Medición 2D"
+            : "Consulta PNOA 3D"
+          : `${etiqueta} ${vista.toUpperCase()}`;
+      const oculto = vistaActiva === vista ? "" : " hidden";
+      return `<div class="tool-group-items" id="${domId}" role="group" aria-label="${ariaLabel}"${oculto}>${items
         .map(renderToolButton)
-        .join("");
-      const oculto = grupo.vista === vistaActiva ? "" : " hidden";
-      return `<div class="toolbar-tools" id="${grupo.domId}" role="group" aria-label="${grupo.etiqueta}"${oculto}>${botones}</div>`;
+        .join("")}</div>`;
     })
     .join("");
+
+  return `
+    <div class="tool-group-panel" id="menu-${menuId}" role="group" aria-label="Herramientas de ${etiqueta}" hidden>
+      ${gruposVista}
+    </div>
+  `;
+}
+
+function renderMenuPanels(aplicacion: Aplicacion, vistaActiva: Vista): string {
+  const menus = getMenusDeAplicacion(aplicacion, "2d")
+    .concat(getMenusDeAplicacion(aplicacion, "3d"))
+    .filter(
+      (menu, index, todos) =>
+        todos.findIndex((candidato) => candidato.id === menu.id) === index,
+    );
+  const paneles = menus
+    .map((menu) => renderMenuPanel(aplicacion, menu.id, menu.etiqueta, vistaActiva))
+    .join("");
+  return paneles ? `<div class="viewer-menu-panels">${paneles}</div>` : "";
+}
+
+function renderToolDock(aplicacion: Aplicacion | null, vistaActiva: Vista): string {
+  if (!aplicacion) {
+    return `
+      <div class="viewer-tool-dock">
+        <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
+          ${renderViewControl(aplicacion, vistaActiva)}
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="viewer-tool-dock">
+      <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
+        ${renderViewControl(aplicacion, vistaActiva)}
+        ${renderMenuButtons(aplicacion, vistaActiva)}
+        <a class="viewer-app-sheet-link" href="./ficha.html?app=${aplicacion.id}" aria-label="Ficha de ${aplicacion.nombre}">
+          ${SHEET_ICON}<span class="viewer-app-sheet-label">Ficha</span>
+        </a>
+      </div>
+      ${renderMenuPanels(aplicacion, vistaActiva)}
+    </div>
+  `;
 }
 
 function renderContextPanels(aplicacion: Aplicacion | null): string {
   if (!aplicacion) {
     return "";
   }
-  const grupos = getGruposDeAplicacion(aplicacion);
+  const hasMeasurement2d =
+    getHerramientasDeMenu(aplicacion, "mediciones", "2d").length > 0;
+  const hasPnoa3d = getHerramientasDeMenu(aplicacion, "mediciones", "3d").length > 0;
   const paneles: string[] = [];
 
-  if (grupos.includes("medicion-2d")) {
+  if (hasMeasurement2d) {
     paneles.push(`
       <div class="tool-context" id="measurement-context" hidden>
         <div class="tool-actions" role="group" aria-label="Acciones de medición 2D">
@@ -171,7 +232,7 @@ function renderContextPanels(aplicacion: Aplicacion | null): string {
     `);
   }
 
-  if (grupos.includes("pnoa-3d")) {
+  if (hasPnoa3d) {
     paneles.push(`
       <div class="tool-context" id="pnoa-coordinate-context" hidden>
         <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de consulta PNOA 3D">
@@ -183,7 +244,93 @@ function renderContextPanels(aplicacion: Aplicacion | null): string {
     `);
   }
 
-  return `<div class="viewer-tool-context">${paneles.join("")}</div>`;
+  return paneles.length > 0
+    ? `<div class="viewer-tool-context">${paneles.join("")}</div>`
+    : "";
+}
+
+export function setupToolMenus(root: HTMLElement): { close: () => void } {
+  const toolbar = root.querySelector<HTMLElement>(".viewer-toolbar");
+  const toggles = Array.from(
+    root.querySelectorAll<HTMLButtonElement>(".tool-group-toggle"),
+  );
+
+  const panelDe = (toggle: HTMLButtonElement): HTMLElement | null => {
+    const id = toggle.getAttribute("aria-controls");
+    return id ? root.querySelector<HTMLElement>(`#${id}`) : null;
+  };
+
+  const cerrar = (devolverFoco = false): void => {
+    for (const toggle of toggles) {
+      if (toggle.getAttribute("aria-expanded") !== "true") {
+        continue;
+      }
+      toggle.setAttribute("aria-expanded", "false");
+      const panel = panelDe(toggle);
+      if (panel) {
+        panel.hidden = true;
+      }
+      if (devolverFoco) {
+        toggle.focus();
+      }
+    }
+  };
+
+  if (!toolbar || toggles.length === 0) {
+    return { close: () => cerrar() };
+  }
+
+  for (const toggle of toggles) {
+    toggle.addEventListener("click", () => {
+      const abierto = toggle.getAttribute("aria-expanded") === "true";
+      cerrar();
+      if (abierto) {
+        return;
+      }
+      toggle.setAttribute("aria-expanded", "true");
+      const panel = panelDe(toggle);
+      if (panel) {
+        panel.hidden = false;
+      }
+    });
+
+    const panel = panelDe(toggle);
+    panel?.addEventListener("click", (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest("button, a")) {
+        cerrar();
+      }
+    });
+  }
+
+  root.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Node)) {
+      return;
+    }
+    if (toolbar.contains(target)) {
+      return;
+    }
+    if (toggles.some((toggle) => panelDe(toggle)?.contains(target))) {
+      return;
+    }
+    cerrar();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!root.isConnected || event.key !== "Escape") {
+      return;
+    }
+    const hayAbierto = toggles.some(
+      (toggle) => toggle.getAttribute("aria-expanded") === "true",
+    );
+    if (hayAbierto) {
+      event.stopImmediatePropagation();
+      cerrar(true);
+    }
+  });
+
+  return { close: () => cerrar() };
 }
 
 export function renderViewerLayout(
@@ -194,17 +341,13 @@ export function renderViewerLayout(
   root.innerHTML = `
     <main class="viewer-shell">
       <header class="viewer-header">
-        <a class="viewer-brand" href="./">Qurtuba Geohub</a>
-        ${renderViewerNavigation(aplicacion)}
+        <a class="viewer-brand" href="./" aria-label="Volver a la portada">Qurtuba Geohub</a>
+        ${renderAppTabs(aplicacion)}
       </header>
       <section class="viewer-map-area" aria-label="Visor geográfico de Córdoba">
         <div class="viewer-map" id="cordoba-map" aria-label="Mapa navegable de Córdoba"></div>
         <div class="viewer-tools">
-          ${renderAppBar(aplicacion)}
-          <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
-            ${renderViewControl(aplicacion, vistaActiva)}
-            ${renderToolGroups(aplicacion, vistaActiva)}
-          </div>
+          ${renderToolDock(aplicacion, vistaActiva)}
           ${renderContextPanels(aplicacion)}
           <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">
             Cargando ortofotografía PNOA…
@@ -233,14 +376,28 @@ export function renderViewer(root: HTMLElement): void {
   const mapContainer = renderViewerLayout(root, aplicacion, vista);
   const status = root.querySelector<HTMLElement>("#viewer-status");
   const modeButtons = root.querySelectorAll<HTMLButtonElement>(".view-button");
+  const toolMenus = setupToolMenus(root);
 
   if (!status) {
     throw new Error("No se encontraron los controles esperados del visor.");
   }
 
-  const grupos = aplicacion ? getGruposDeAplicacion(aplicacion) : [];
-  const hasMeasurement = grupos.includes("medicion-2d");
-  const hasPnoa = grupos.includes("pnoa-3d");
+  const activeTab = root.querySelector<HTMLElement>(
+    '.viewer-app-tabs [aria-current="page"]',
+  );
+  activeTab?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  for (const tab of root.querySelectorAll<HTMLAnchorElement>(".viewer-app-tabs a")) {
+    tab.addEventListener("focus", () => {
+      tab.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    });
+  }
+
+  const hasMeasurement =
+    aplicacion !== null &&
+    getHerramientasDeMenu(aplicacion, "mediciones", "2d").length > 0;
+  const hasPnoa =
+    aplicacion !== null &&
+    getHerramientasDeMenu(aplicacion, "mediciones", "3d").length > 0;
   const config = configEfectiva(aplicacion, vista);
 
   const map = new MapLibreMap({
@@ -304,6 +461,26 @@ export function renderViewer(root: HTMLElement): void {
     | undefined;
   let activeView: Vista = vista;
 
+  const actualizarGruposVista = (view: Vista): void => {
+    if (!aplicacion) {
+      return;
+    }
+    const disponibles = new Set(
+      getMenusDeAplicacion(aplicacion, view).map((menu) => menu.id),
+    );
+    for (const grupo of root.querySelectorAll<HTMLElement>(".tool-group[data-menu]")) {
+      grupo.hidden = !disponibles.has(grupo.dataset.menu as MenuHerramientas);
+    }
+    const measurementGroup = root.querySelector<HTMLElement>("#measurement-tools-2d");
+    if (measurementGroup) {
+      measurementGroup.hidden = view !== "2d";
+    }
+    const pnoaGroup = root.querySelector<HTMLElement>("#pnoa-coordinate-tools-3d");
+    if (pnoaGroup) {
+      pnoaGroup.hidden = view !== "3d";
+    }
+  };
+
   map.on("load", () => {
     if (vista === "3d") {
       void setView("3d", { immediate: true }).then(() => {
@@ -344,14 +521,10 @@ export function renderViewer(root: HTMLElement): void {
   ): Promise<void> => {
     activeView = view;
     const is3d = view === "3d";
+    toolMenus.close();
+    actualizarGruposVista(view);
     for (const button of modeButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.view === view));
-    }
-    for (const grupo of GRUPOS_VIEWER) {
-      const groupElement = root.querySelector<HTMLElement>(`#${grupo.domId}`);
-      if (groupElement) {
-        groupElement.hidden = grupo.vista !== view;
-      }
     }
     aplicarConfiguracion(view, Boolean(options.immediate));
 

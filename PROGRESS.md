@@ -8,10 +8,23 @@
 - Feature activa: `visor-navegacion-compacta`; implementación en la rama `feat/visor-navegacion-compacta` a partir del Issue #56 y de la especificación aprobada e integrada en `master` mediante la PR #57 (merge `f6f875c`). Estado `passing`, pendiente de validación independiente y paso a `accepted`. La feature `aplicaciones-visor` está integrada en `master` mediante la PR #55 (merge `50ea8eb`) y mantiene estado formal `passing`.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
+- Decisión de licencia: ADR 0009 aceptado el 2026-12-08 (PR #59, merge `aa7aeee`); los recursos del CKAN municipal se catalogan bajo CC BY 3.0 del aviso legal, con atribución, copia local curada y exclusiones.
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
 - Última verificación de código: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha.
 
 ## Registro de sesiones
+
+### Sesión 047
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: registrar la aceptación del ADR 0009 sobre la licencia de los datos abiertos del CKAN municipal y cerrar su trazabilidad documental.
+- Completado: ADR 0009 marcado como aceptado; documentada la licencia CC BY 3.0 del aviso legal, el alcance de 135 datasets y 2.028 recursos del Ayuntamiento, la copia local curada y las exclusiones por datos personales, derechos de terceros y logotipos/escudos. La especificación del catálogo remite ahora al ADR 0009 para la fuente municipal. No se ha modificado código, registro ni validador.
+- Verificación: PR #59 integrada en `master` (merge `aa7aeee`) con CI `quality` en verde; `feature_list.json` sin cambios y JSON válido; `git diff --check` sin errores.
+- Riesgo conocido: el aviso legal se refiere a «textos» y a derechos del Ayuntamiento; la extensión a todos los ficheros requiere revisión jurídica. No se ha localizado la página específica de términos del catálogo.
+- Siguiente paso: registrar la feature de implementación de la política de licencia y su especificación (`verified_by_general_terms`, exclusiones, fichas y pruebas) antes de modificar el registro y el validador.
 
 ### Sesión 046
 

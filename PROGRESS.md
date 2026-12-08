@@ -5,12 +5,24 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: `visor-toolbar`; implementación en la rama `feat/visor-toolbar` a partir del Issue #51.
+- Feature activa: `aplicaciones-visor`; especificación preparada en la rama `docs/aplicaciones-visor` a partir del Issue #53, pendiente de aprobación.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
-- Última verificación: 2026-12-08, `npm run check` (14 tests), `npm run build` y `./init.sh` pasaron; comprobación en Chromium a 320, 375 y 768 px y flujo 2D/3D; CI de push y pull request en verde. PR #52 pendiente de revisión.
+- Última verificación de código: 2026-12-08, `npm run check` (14 tests), `npm run build` y `./init.sh` pasaron en `visor-toolbar`; comprobación en Chromium a 320, 375 y 768 px y flujo 2D/3D; CI de push y pull request en verde. PR #52 integrada en `master` (merge `d8c05cc`).
 
 ## Registro de sesiones
+
+### Sesión 043
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: preparar la entrada y la especificación L1 de la feature `aplicaciones-visor` a partir del Issue #53.
+- Completado: creado el Issue #53; registrada la feature `aplicaciones-visor` en `feature_list.json` como `not_started`, dependiente de `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`; creada `docs/specs/aplicaciones-visor.md` con el modelo de aplicación, herramienta de vista, herramienta de operación, configuración de cámara y zoom, ficha, portada, URL, escenarios, verificación y riesgos. Se confirma que Planeamiento es solo un ejemplo y no se publica. No se ha modificado código de aplicación.
+- Verificación: JSON de `feature_list.json` validado; revisión documental contra el Issue #53, `visor-toolbar` (PR #52 integrada), las especificaciones de mediciones, `CONTEXT.md`, `DESIGN.md`, la guía de diseño geoespacial y los ADR 0001/0002/0007. Pendiente la aprobación humana del alcance y los gates de CI.
+- Riesgo conocido: las dependencias tienen código integrado pero no están `accepted`; el cambio de `visor.html` a un estado Explorar sin herramientas por defecto requiere confirmación. La especificación no autoriza por sí sola la implementación.
+- Siguiente paso: revisar y aprobar `docs/specs/aplicaciones-visor.md`; después implementar en una rama específica cuando las dependencias estén resueltas y el alcance esté autorizado.
 
 ### Sesión 042
 

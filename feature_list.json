@@ -788,5 +788,28 @@
       "Pendiente de revisión humana y validación independiente antes de marcar accepted."
     ],
     "notes": "Issue #51. Nivel L1. Reorganiza la presentación de herramientas existentes; no añade mediciones 3D ni modifica cálculos, CRS, unidades o el contrato de PNOA 3D. El botón 3D «Consultar» usa aria-expanded/aria-controls y los modos 2D aria-pressed. En 320 px se ocultan las etiquetas visibles y la botonera ocupa dos filas, manteniendo nombres accesibles. Depende de features cuyo código está integrado pero cuya aceptación formal sigue pendiente en el backlog."
+  },
+  {
+    "id": "aplicaciones-visor",
+    "area": "gemelo-digital",
+    "title": "Organizar aplicaciones y herramientas del visor",
+    "user_visible_behavior": "Un visitante puede abrir la aplicación Mediciones desde la portada y desde el visor, ver solo las vistas y herramientas que declara y consultar su ficha informativa.",
+    "depends_on": [
+      "visor-toolbar",
+      "visor-mediciones-2d",
+      "visor-mediciones-3d-pnoa",
+      "portada-publica-inicial"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Mostrar Mediciones como aplicación disponible en la portada y en el visor.",
+      "Aplicar las vistas y herramientas declaradas por la aplicación y reflejar el estado en la URL.",
+      "Mostrar una ficha informativa de la aplicación con uso, alcance y procedencia.",
+      "Comprobar responsive, teclado, foco y alternativa textual."
+    ],
+    "evidence": [
+      "Especificación pendiente de aprobación: docs/specs/aplicaciones-visor.md."
+    ],
+    "notes": "Issue #53. Nivel L1. Distingue aplicación, herramienta de vista (2D/3D) y herramienta de operación. Planeamiento es solo un ejemplo del modelo y no se publica. El primer ámbito es municipal; los ámbitos por área o caja quedan para una feature posterior dependiente de definir-areas-demostrativas. No implementar hasta aprobar la especificación y resolver las dependencias."
   }
 ]

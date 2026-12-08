@@ -819,8 +819,29 @@
       "npm run check pasó con 33 tests; npm run build y ./init.sh pasaron. CI de la PR #55 en verde.",
       "Verificación con CDP en Chromium a 320, 375 y 768 px: scrollWidth igual a clientWidth en portada, Explorar, Mediciones y ficha; Lighthouse de accesibilidad 1.0 en portada y ficha.",
       "Flujo manual: Explorar sin herramientas; Mediciones 2D y 3D; conmutación 2D/3D; aplicación inexistente vuelve a Explorar con mensaje; ficha válida y ficha no encontrada.",
-      "PR #55 rebasada sobre master tras integrar la PR #54; CI en verde y estado mergeable."
+      "PR #55 integrada en master (merge 50ea8eb) con CI en verde."
     ],
     "notes": "Issue #53. Nivel L1. Distingue aplicación, herramienta de vista (2D/3D) y herramienta de operación. Planeamiento es solo un ejemplo del modelo y no se publica. El primer ámbito es municipal; los ámbitos por área o caja quedan para una feature posterior dependiente de definir-areas-demostrativas."
+  },
+  {
+    "id": "visor-navegacion-compacta",
+    "area": "gemelo-digital",
+    "title": "Compactar la navegación y las herramientas del visor",
+    "user_visible_behavior": "Un visitante ve las aplicaciones disponibles en la cabecera del visor, con la activa resaltada, y accede a las herramientas agrupadas en menús que ocupan menos superficie del mapa.",
+    "depends_on": [
+      "aplicaciones-visor"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Mostrar Explorar y todas las aplicaciones disponibles en una franja horizontal de la cabecera, con la activa resaltada y desplazamiento horizontal cuando no quepan.",
+      "Sustituir la barra de aplicación por una barra de herramientas con selector 2D/3D, grupos desplegables y enlace a la ficha.",
+      "Filtrar las herramientas de cada grupo por la vista activa y no mostrar grupos vacíos.",
+      "Comprobar responsive a 320, 375, 768 y 1280 px, teclado, foco, objetivos táctiles y alternativa textual.",
+      "Comprobar que el flujo de medición 2D y la consulta PNOA 3D no cambian."
+    ],
+    "evidence": [
+      "Especificación pendiente de aprobación: docs/specs/visor-navegacion-compacta.md. Issue #56."
+    ],
+    "notes": "Issue #56. Nivel L1. Decisiones aceptadas por el mantenedor el 2026-12-08: un solo menú Mediciones filtrado por vista, franja de aplicaciones con scroll horizontal sin botón Más, marca como enlace a la portada sin enlace Portada duplicado, y ficha oculta en Explorar. Capas y Ayuda son ejemplos y no se implementan en esta entrega. No afecta a CRS, datum, precisión ni topología."
   }
 ]

@@ -1,17 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
+  HERRAMIENTAS,
   MEDICIONES,
   configEfectiva,
   construirUrlVisor,
   getAplicacion,
   getAplicacionesDisponibles,
-  getGruposDeAplicacion,
   getHerramientasDeAplicacion,
+  getHerramientasDeMenu,
+  getMenusDeAplicacion,
   getVistasDeAplicacion,
   resolverEstadoVisor,
   validarAplicaciones,
   type Aplicacion,
   type Ambito,
+  type MenuHerramientas,
 } from "./apps";
 
 function crearAplicacion(overrides: Partial<Aplicacion> = {}): Aplicacion {
@@ -33,7 +36,14 @@ describe("registro de aplicaciones", () => {
     ]);
     expect(getAplicacion("mediciones")).toBe(MEDICIONES);
     expect(getVistasDeAplicacion(MEDICIONES)).toEqual(["2d", "3d"]);
-    expect(getGruposDeAplicacion(MEDICIONES)).toEqual(["medicion-2d", "pnoa-3d"]);
+    expect(getMenusDeAplicacion(MEDICIONES, "2d")).toEqual([
+      { id: "mediciones", etiqueta: "Mediciones" },
+    ]);
+    expect(getMenusDeAplicacion(MEDICIONES, "3d")).toEqual([
+      { id: "mediciones", etiqueta: "Mediciones" },
+    ]);
+    expect(getHerramientasDeMenu(MEDICIONES, "mediciones", "2d")).toHaveLength(4);
+    expect(getHerramientasDeMenu(MEDICIONES, "mediciones", "3d")).toHaveLength(1);
     expect(getHerramientasDeAplicacion(MEDICIONES)).toHaveLength(7);
   });
 
@@ -69,6 +79,41 @@ describe("registro de aplicaciones", () => {
 
     expect(validarAplicaciones([aplicacion])).toContain(
       "La herramienta pnoa-coordinate no es compatible con las vistas de prueba.",
+    );
+  });
+
+  it("rechaza herramientas de operación sin menú o con un menú inexistente", () => {
+    const sinMenu = HERRAMIENTAS.map((herramienta) =>
+      herramienta.id === "coordinate"
+        ? { ...herramienta, menu: undefined }
+        : herramienta,
+    );
+    const menuInexistente = HERRAMIENTAS.map((herramienta) =>
+      herramienta.id === "distance"
+        ? {
+            ...herramienta,
+            menu: "capas" as unknown as MenuHerramientas,
+          }
+        : herramienta,
+    );
+
+    expect(validarAplicaciones([MEDICIONES], sinMenu)).toContain(
+      "La herramienta de operación coordinate no declara un menú.",
+    );
+    expect(validarAplicaciones([MEDICIONES], menuInexistente)).toContain(
+      "La herramienta distance usa un menú inexistente: capas.",
+    );
+  });
+
+  it("rechaza un menú sin herramientas para las vistas de la aplicación", () => {
+    const aplicacion = crearAplicacion({
+      herramientas: ["vista-2d", "pnoa-coordinate"],
+      vistaInicial: "2d",
+      vistas: { "2d": MEDICIONES.vistas["2d"] },
+    });
+
+    expect(validarAplicaciones([aplicacion])).toContain(
+      "El menú mediciones de prueba no tiene herramientas para sus vistas.",
     );
   });
 

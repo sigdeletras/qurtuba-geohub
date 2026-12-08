@@ -8,10 +8,10 @@
 - depends_on: [`aplicaciones-visor`]
 - status: `not_started`
 - nivel: L1
-- estado de especificación: pendiente de revisión y aprobación del mantenedor
+- estado de especificación: aprobada e integrada en `master` mediante la PR #57 (merge `f6f875c`)
 - skill: `feature-spec`
 
-`aplicaciones-visor` está integrada en `master` (`50ea8eb`) y su estado formal es `passing`. El mantenedor debe confirmar su aceptación o autorizar expresamente esta feature con ese estado antes de implementar.
+`aplicaciones-visor` está integrada en `master` (`50ea8eb`) y su estado formal es `passing`. El mantenedor aprobó esta especificación mediante la PR #57 y autorizó la implementación con la dependencia en ese estado.
 
 ## Objetivo
 
@@ -245,7 +245,7 @@ No se prevén cambios en `ficha.html`, `src/ficha.ts`, `src/viewer-measurements-
 - La franja con scroll puede ocultar aplicaciones; se mitiga con señal visual, desplazamiento de la activa y objetivo táctil completo.
 - A 320 px el espacio es ajustado; la marca compacta, la ausencia de «Portada» y la ficha como icono son parte de la solución, no adornos.
 - «Capas» y «Ayuda» no se implementan: solo se renderizan menús declarados con herramientas.
-- Dependencia `aplicaciones-visor` en estado `passing`: requiere confirmación del mantenedor antes de implementar.
+- Dependencia `aplicaciones-visor` en estado `passing`: su aceptación formal sigue pendiente del mantenedor.
 
 ## Checklist del validador
 

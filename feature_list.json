@@ -831,7 +831,7 @@
     "depends_on": [
       "aplicaciones-visor"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Mostrar Explorar y todas las aplicaciones disponibles en una franja horizontal de la cabecera, con la activa resaltada y desplazamiento horizontal cuando no quepan.",
       "Sustituir la barra de aplicación por una barra de herramientas con selector 2D/3D, grupos desplegables y enlace a la ficha.",
@@ -840,7 +840,13 @@
       "Comprobar que el flujo de medición 2D y la consulta PNOA 3D no cambian."
     ],
     "evidence": [
-      "Especificación pendiente de aprobación: docs/specs/visor-navegacion-compacta.md. Issue #56."
+      "Especificación aprobada e integrada en master mediante la PR #57 (merge f6f875c). Issue #56.",
+      "Implementación en la rama feat/visor-navegacion-compacta: franja de aplicaciones en la cabecera, barra única con selector 2D/3D, menús desplegables y ficha, filtrado por vista y controlador de apertura y cierre.",
+      "npm run check: lint, formato, tipos y 37 tests correctos. npm run build y ./init.sh completados.",
+      "Verificación con CDP en Chromium a 320, 375, 768 y 1280 px: scrollWidth = clientWidth, cabecera y barra en una fila, objetivos táctiles de al menos 44 px, menús dentro del viewport y sin tapar los controles de MapLibre. Con la franja estrechada, desplazamiento horizontal y foco sobre la aplicación activa.",
+      "Flujos comprobados: medición 2D con resultado WGS84, consulta PNOA 3D con coordenada y Z, cambio 2D/3D y cierre de menú con Escape y retorno de foco.",
+      "Lighthouse: accesibilidad 1.0 en portada, visor y ficha; buenas prácticas 0.96 por el 404 preexistente de favicon.ico, fuera del alcance.",
+      "Pendiente: validación independiente y paso a accepted según el procedimiento."
     ],
     "notes": "Issue #56. Nivel L1. Decisiones aceptadas por el mantenedor el 2026-12-08: un solo menú Mediciones filtrado por vista, franja de aplicaciones con scroll horizontal sin botón Más, marca como enlace a la portada sin enlace Portada duplicado, y ficha oculta en Explorar. Capas y Ayuda son ejemplos y no se implementan en esta entrega. No afecta a CRS, datum, precisión ni topología."
   }

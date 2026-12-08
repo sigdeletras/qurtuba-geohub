@@ -5,13 +5,25 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: `visor-navegacion-compacta`; especificación preparada en la rama `docs/visor-navegacion-compacta` (Issue #56), pendiente de revisión y aprobación. La feature `aplicaciones-visor` está integrada en `master` mediante la PR #55 (merge `50ea8eb`) y mantiene estado formal `passing`.
+- Feature activa: `visor-navegacion-compacta`; implementación en la rama `feat/visor-navegacion-compacta` a partir del Issue #56 y de la especificación aprobada e integrada en `master` mediante la PR #57 (merge `f6f875c`). Estado `passing`, pendiente de validación independiente y paso a `accepted`. La feature `aplicaciones-visor` está integrada en `master` mediante la PR #55 (merge `50ea8eb`) y mantiene estado formal `passing`.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
-- Última verificación de código: 2026-12-08, `npm run check` (33 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375 y 768 px; Lighthouse de accesibilidad 1.0 en portada y ficha. CI de la PR #55 en verde e integrada en `master`.
+- Última verificación de código: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha.
 
 ## Registro de sesiones
+
+### Sesión 046
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: implementar la feature L1 `visor-navegacion-compacta` en la rama `feat/visor-navegacion-compacta` a partir de la especificación integrada en `master`.
+- Completado: modelo de menús en `src/apps.ts` (`MenuHerramientas`, `MENUS`, `Herramienta.menu`, filtrado por vista y validación). Cabecera con marca y franja horizontal de aplicaciones con `aria-current`, scroll y desplazamiento de la activa. Barra única con selector 2D/3D, botones de grupo, paneles desplegables y enlace a la ficha, oculto en Explorar. Controlador de menús con un panel abierto, cierre al elegir herramienta, `Escape` con retorno de foco y clic fuera. Filtrado por vista sin re-renderizar los botones de medición ni tocar los módulos 2D/3D. Retirados la barra de aplicación, el desplegable de aplicaciones y el enlace «Portada» duplicado. Actualizados `src/style.css`, `src/apps.test.ts`, `src/viewer.test.ts`, `CONTEXT.md`, `DESIGN.md` y `docs/design/geospatial-viewer-design.md`.
+- Verificación: `npm run check` con lint, formato, tipos y 37 tests correctos; `npm run build` y `./init.sh` completados. CDP en Chromium a 320, 375, 768 y 1280 px sin desbordamiento horizontal, cabecera y barra en una fila, objetivos de 44 px, menús dentro del viewport y sin tapar los controles de MapLibre. Franja estrechada con desplazamiento horizontal y foco sobre la activa. Medición 2D con resultado WGS84, consulta PNOA 3D con coordenada y Z, cambio 2D/3D y cierre con `Escape` y retorno de foco. Lighthouse de accesibilidad 1.0 en portada, visor y ficha; buenas prácticas 0.96 por el 404 preexistente de `favicon.ico`.
+- Riesgo conocido: la dependencia `aplicaciones-visor` sigue en estado formal `passing`; el mantenedor debe confirmar su aceptación. La validación independiente de esta feature y el paso a `accepted` quedan pendientes del procedimiento.
+- Siguiente paso: revisar la PR de implementación, ejecutar la validación independiente si el mantenedor la considera necesaria y confirmar la aceptación de `aplicaciones-visor`.
 
 ### Sesión 045
 

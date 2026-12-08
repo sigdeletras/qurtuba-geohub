@@ -5,7 +5,7 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: `visor-navegacion-compacta`; implementación integrada en `master` mediante la PR #61 (merge `a239c71`), a partir del Issue #56 y de la especificación aprobada mediante la PR #57 (merge `f6f875c`). Estado `passing`, pendiente de validación independiente y paso a `accepted`. La feature `aplicaciones-visor` está integrada en `master` mediante la PR #55 (merge `50ea8eb`) y mantiene estado formal `passing`.
+- Feature activa: ninguna. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
 - Decisión de licencia: ADR 0009 aceptado el 2026-12-08 (PR #59, merge `aa7aeee`); los recursos del CKAN municipal se catalogan bajo CC BY 3.0 del aviso legal, con atribución, copia local curada y exclusiones.
@@ -13,6 +13,18 @@
 - Última verificación de código: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha.
 
 ## Registro de sesiones
+
+### Sesión 049
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: registrar la aceptación formal de `visor-navegacion-compacta` y de su dependencia `aplicaciones-visor`.
+- Completado: ambas features pasan a `accepted` en `feature_list.json` con la fecha y la decisión del mantenedor. Actualizados el estado del proyecto, la evidencia y el estado de implementación de las especificaciones. No se ha modificado código.
+- Verificación: `feature_list.json` es JSON válido y `git diff --check` no informa de errores. Las implementaciones ya estaban integradas en `master` con CI en verde.
+- Riesgo conocido: ninguno nuevo. Se mantiene la limitación documentada sobre el 404 preexistente de `favicon.ico`, fuera del alcance de las features aceptadas.
+- Siguiente paso: seleccionar la siguiente feature pendiente cuyas dependencias estén `accepted` según `feature_list.json`.
 
 ### Sesión 048
 

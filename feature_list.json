@@ -804,7 +804,7 @@
       "visor-mediciones-3d-pnoa",
       "portada-publica-inicial"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Mostrar Mediciones como aplicación disponible en la portada y en el visor.",
       "Aplicar las vistas y herramientas declaradas por la aplicación y reflejar el estado en la URL.",
@@ -819,7 +819,8 @@
       "npm run check pasó con 33 tests; npm run build y ./init.sh pasaron. CI de la PR #55 en verde.",
       "Verificación con CDP en Chromium a 320, 375 y 768 px: scrollWidth igual a clientWidth en portada, Explorar, Mediciones y ficha; Lighthouse de accesibilidad 1.0 en portada y ficha.",
       "Flujo manual: Explorar sin herramientas; Mediciones 2D y 3D; conmutación 2D/3D; aplicación inexistente vuelve a Explorar con mensaje; ficha válida y ficha no encontrada.",
-      "PR #55 integrada en master (merge 50ea8eb) con CI en verde."
+      "PR #55 integrada en master (merge 50ea8eb) con CI en verde.",
+      "Aceptada por el mantenedor el 2026-12-08."
     ],
     "notes": "Issue #53. Nivel L1. Distingue aplicación, herramienta de vista (2D/3D) y herramienta de operación. Planeamiento es solo un ejemplo del modelo y no se publica. El primer ámbito es municipal; los ámbitos por área o caja quedan para una feature posterior dependiente de definir-areas-demostrativas."
   },
@@ -831,7 +832,7 @@
     "depends_on": [
       "aplicaciones-visor"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Mostrar Explorar y todas las aplicaciones disponibles en una franja horizontal de la cabecera, con la activa resaltada y desplazamiento horizontal cuando no quepan.",
       "Sustituir la barra de aplicación por una barra de herramientas con selector 2D/3D, grupos desplegables y enlace a la ficha.",
@@ -847,7 +848,7 @@
       "Flujos comprobados: medición 2D con resultado WGS84, consulta PNOA 3D con coordenada y Z, cambio 2D/3D y cierre de menú con Escape y retorno de foco.",
       "Lighthouse: accesibilidad 1.0 en portada, visor y ficha; buenas prácticas 0.96 por el 404 preexistente de favicon.ico, fuera del alcance.",
       "Implementación integrada en master: franja de aplicaciones en la cabecera, barra única con selector 2D/3D, menús desplegables y ficha, filtrado por vista y controlador de apertura y cierre.",
-      "Pendiente: confirmación de la dependencia aplicaciones-visor y decisión sobre validación independiente o aceptación de la feature."
+      "Aceptada por el mantenedor el 2026-12-08. Dependencia aplicaciones-visor aceptada en la misma fecha."
     ],
     "notes": "Issue #56. Nivel L1. Decisiones aceptadas por el mantenedor el 2026-12-08: un solo menú Mediciones filtrado por vista, franja de aplicaciones con scroll horizontal sin botón Más, marca como enlace a la portada sin enlace Portada duplicado, y ficha oculta en Explorar. Capas y Ayuda son ejemplos y no se implementan en esta entrega. No afecta a CRS, datum, precisión ni topología."
   }

@@ -1,3 +1,39 @@
+import { construirUrlVisor, getAplicacionesDisponibles } from "./apps";
+
+function renderAplicaciones(): string {
+  const aplicaciones = getAplicacionesDisponibles();
+  if (aplicaciones.length === 0) {
+    return "";
+  }
+
+  const tarjetas = aplicaciones
+    .map(
+      (aplicacion) => `
+        <article class="app-card">
+          <span class="card-number">Aplicación</span>
+          <h3>${aplicacion.nombre}</h3>
+          <p>${aplicacion.resumen}</p>
+          <span class="card-status card-status-available">Disponible</span>
+          <div class="app-card-actions">
+            <a class="card-link" href="${construirUrlVisor(aplicacion, aplicacion.vistaInicial)}">Abrir ${aplicacion.nombre}</a>
+            <a class="card-link card-link-secondary" href="./ficha.html?app=${aplicacion.id}">Ficha</a>
+          </div>
+        </article>
+      `,
+    )
+    .join("");
+
+  return `
+    <section class="apps" aria-labelledby="apps-title">
+      <div class="section-heading">
+        <p class="eyebrow">Aplicaciones del visor</p>
+        <h2 id="apps-title">Empieza por lo que necesitas hacer.</h2>
+      </div>
+      <div class="app-grid">${tarjetas}</div>
+    </section>
+  `;
+}
+
 export function renderApp(root: HTMLElement): void {
   root.innerHTML = `
     <header class="site-header">
@@ -29,11 +65,14 @@ export function renderApp(root: HTMLElement): void {
           <h2 id="status-title">El visor inicial ya está disponible</h2>
           <p>
             Explora Córdoba con ortofotografía PNOA en 2D y contexto de teselas
-            3D. El catálogo, los edificios LOD1 y las funciones IoT siguen en
-            preparación.
+            3D. La aplicación Mediciones permite consultar coordenadas y medir
+            sobre el mapa. El catálogo, los edificios LOD1 y las funciones IoT
+            siguen en preparación.
           </p>
         </div>
       </section>
+
+      ${renderAplicaciones()}
 
       <section class="areas" aria-labelledby="areas-title">
         <div class="section-heading">

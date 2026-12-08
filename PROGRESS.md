@@ -5,12 +5,26 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: `aplicaciones-visor`; especificación preparada en la rama `docs/aplicaciones-visor` (Issue #53, PR #54 en borrador), pendiente de aprobación.
+- Feature activa: `aplicaciones-visor`; implementación en la rama `feat/aplicaciones-visor` a partir del Issue #53 y de la especificación aprobada. La PR #54 de especificación está integrada en `master` (merge `07d41e8`) y la PR #55 de implementación está rebasada sobre ella.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
-- Última verificación de código: 2026-12-08, `npm run check` (14 tests), `npm run build` y `./init.sh` pasaron en `visor-toolbar`; comprobación en Chromium a 320, 375 y 768 px y flujo 2D/3D; CI de push y pull request en verde. PR #52 integrada en `master` (merge `d8c05cc`).
+- Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
+- Última verificación de código: 2026-12-08, `npm run check` (33 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375 y 768 px; Lighthouse de accesibilidad 1.0 en portada y ficha. CI de la rama y de la PR #55 en verde.
 
 ## Registro de sesiones
+
+### Sesión 044
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Tipo de esfuerzo: no disponible.
+- Objetivo: implementar la feature `aplicaciones-visor` tras la aprobación de la especificación y la aceptación de sus dependencias.
+- Completado: creado `src/apps.ts` con tipos, herramientas de vista y de operación, registro de Mediciones, configuración de cámara y zoom, validaciones y resolución de la URL. Refactorizado `src/viewer.ts` para recibir la aplicación activa, mostrar el menú de aplicaciones, la barra de contexto, el selector condicional y solo los módulos declarados. Añadidos el estado Explorar y la URL `visor.html?app=mediciones&view=2d|3d`. Creados `ficha.html`, `src/ficha.ts` y `src/ficha-main.ts`; añadida la sección de aplicaciones a la portada. Actualizados `src/style.css`, `vite.config.ts`, `package.json`, `CONTEXT.md`, `DESIGN.md`, `docs/design/geospatial-viewer-design.md` y `docs/specs/aplicaciones-visor.md`. Abierta la PR #55 hacia `master`.
+- Decisión: `visor.html` abre Explorar sin herramientas; Mediciones se abre desde la portada, el menú o una URL directa. Cambiar de aplicación recarga la página para evitar estados residuales de mediciones o capas. El ámbito sigue siendo municipal y Planeamiento no se registra.
+- Verificación: `npm run check` pasó con 33 tests; `npm run build` y `./init.sh` completos. Comprobación en Chromium con CDP a 320, 375 y 768 px: `scrollWidth` igual a `clientWidth` en portada, Explorar, Mediciones y ficha. Flujo manual: Explorar sin herramientas, Mediciones 2D y 3D, conmutación 2D/3D con ocultación de grupos, aplicación inexistente con retorno a Explorar y mensaje, ficha válida y ficha no encontrada. Lighthouse: accesibilidad 1.0 y buenas prácticas 1.0 en portada y ficha; SEO 0.8 por el `robots.txt` existente, fuera del alcance. Los tests de cálculo 2D y de parsing/formato PNOA siguen pasando sin cambios. CI de la PR #55 en verde.
+- Riesgo conocido: no se validaron límites geográficos por área o caja porque dependen de las áreas demostrativas. Ejecutar `./init.sh` requirió Git Bash porque el `bash` de WSL está mal configurado en el entorno local.
+- Siguiente paso: revisar la PR #55 y solicitar revisión humana; no fusionar ni marcar `accepted` desde esta sesión.
 
 ### Sesión 043
 

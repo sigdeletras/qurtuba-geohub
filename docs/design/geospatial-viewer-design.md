@@ -52,6 +52,8 @@ El área demostrativa es un ámbito geográfico con geometría y configuración 
 
 La navegación puede permitir descubrir áreas y consultar sus capacidades, pero no debe crear visores independientes con implementaciones duplicadas. Se priorizan componentes reutilizables y configuración declarativa por área.
 
+Las **aplicaciones del visor** son la unidad de organización de una tarea dentro del shell compartido. Una aplicación declara sus vistas (2D/3D), herramientas de operación, ámbito y configuración de cámara; no duplica el mapa ni presupone que todas las áreas ofrezcan las mismas capacidades. El 2D/3D es una herramienta de vista, no una aplicación. El estado sin aplicación se denomina **Explorar** y mantiene la navegación sin herramientas de operación.
+
 ### 2.4 Progressive disclosure
 
 Mostrar primero la información y las acciones esenciales. Las opciones expertas —árbol de capas, filtros complejos, tabla completa, parámetros técnicos o metadatos extensos— se presentan cuando el usuario las solicita.

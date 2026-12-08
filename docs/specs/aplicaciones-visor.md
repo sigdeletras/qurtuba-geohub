@@ -4,15 +4,16 @@
 
 - id: `aplicaciones-visor`
 - Issue: [#53 — Organizar aplicaciones y herramientas del visor](https://github.com/sigdeletras/qurtuba-geohub/issues/53)
-- PR: [#54 — Especificación en borrador](https://github.com/sigdeletras/qurtuba-geohub/pull/54)
+- PR de especificación: [#54 — Especificación de aplicaciones y herramientas del visor](https://github.com/sigdeletras/qurtuba-geohub/pull/54) (integrada en `master`)
+- Implementación: [#55 — Organizar aplicaciones y herramientas](https://github.com/sigdeletras/qurtuba-geohub/pull/55)
 - area: `gemelo-digital`
 - depends_on: [`visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa`, `portada-publica-inicial`]
-- status: `not_started`
+- status: `passing`
 - nivel: L1
-- estado de especificación: pendiente de revisión y aprobación del mantenedor
+- estado de especificación: aprobada por el mantenedor el 2026-12-08
 - skill: `feature-spec`
 
-Las dependencias tienen código integrado, pero sus estados formales son `passing`, `in_progress`, `passing` e `in_progress`. La feature reutiliza su implementación sin asumir que estén aceptadas.
+Las dependencias tienen código integrado y fueron aceptadas por el mantenedor el 2026-12-08. La implementación se registró en la rama `feat/aplicaciones-visor`.
 
 ## Objetivo
 

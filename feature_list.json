@@ -808,7 +808,7 @@
       "Comprobar responsive, teclado, foco y alternativa textual."
     ],
     "evidence": [
-      "Especificación pendiente de aprobación: docs/specs/aplicaciones-visor.md."
+      "Especificación pendiente de aprobación: docs/specs/aplicaciones-visor.md. Issue #53 y PR #54 en borrador."
     ],
     "notes": "Issue #53. Nivel L1. Distingue aplicación, herramienta de vista (2D/3D) y herramienta de operación. Planeamiento es solo un ejemplo del modelo y no se publica. El primer ámbito es municipal; los ámbitos por área o caja quedan para una feature posterior dependiente de definir-areas-demostrativas. No implementar hasta aprobar la especificación y resolver las dependencias."
   }

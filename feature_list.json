@@ -784,6 +784,7 @@
       "npm run check pasó con lint, formato, tipos y 14 tests; incluye estructura de botonera, activación directa 2D, cancelación por segunda pulsación y apertura/cierre Escape del contexto 3D. npm run build y ./init.sh pasaron completos.",
       "Comprobación en Chromium con iframes a 320, 375 y 768 px: sin desbordamiento horizontal, sin solapamiento con la navegación de MapLibre, objetivos visibles de 44 × 44 y botonera de dos filas a 320/375 y una a 768.",
       "Comprobación funcional en navegador: activación directa y cancelación de herramientas 2D, conservación de coordenada completada al volver de 3D, ocultación de herramientas 2D en 3D, consulta PNOA con estado aria-expanded y cierre con Escape devolviendo el foco.",
+      "CI push #48016432902 y pull_request #48016468640 completados con quality gate correcto. PR #52 abierta hacia master.",
       "Pendiente de revisión humana y validación independiente antes de marcar accepted."
     ],
     "notes": "Issue #51. Nivel L1. Reorganiza la presentación de herramientas existentes; no añade mediciones 3D ni modifica cálculos, CRS, unidades o el contrato de PNOA 3D. El botón 3D «Consultar» usa aria-expanded/aria-controls y los modos 2D aria-pressed. En 320 px se ocultan las etiquetas visibles y la botonera ocupa dos filas, manteniendo nombres accesibles. Depende de features cuyo código está integrado pero cuya aceptación formal sigue pendiente en el backlog."

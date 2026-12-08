@@ -8,7 +8,7 @@
 - Feature activa: `visor-toolbar`; implementación en la rama `feat/visor-toolbar` a partir del Issue #51.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
-- Última verificación: 2026-12-08, `npm run check` (14 tests), `npm run build` y `./init.sh` pasaron; comprobación en Chromium a 320, 375 y 768 px y flujo 2D/3D. Pendiente CI de la rama y revisión de la PR.
+- Última verificación: 2026-12-08, `npm run check` (14 tests), `npm run build` y `./init.sh` pasaron; comprobación en Chromium a 320, 375 y 768 px y flujo 2D/3D; CI de push y pull request en verde. PR #52 pendiente de revisión.
 
 ## Registro de sesiones
 
@@ -20,9 +20,9 @@
 - Tipo de esfuerzo: no disponible.
 - Objetivo: implementar la feature `visor-toolbar` según la especificación aprobada.
 - Completado: sustituida la presentación por una botonera única con registro explícito de herramientas por vista (`src/viewer.ts`); coordenadas, distancia, longitud y área se activan directamente en 2D y la consulta PNOA en 3D; panel contextual compartido para acciones y resultados. Refactorizado el acoplamiento de interfaz en `src/viewer-measurements-2d.ts` (sin tocar cálculos) y `src/viewer-3d.ts` (sin tocar picking ni formato). Actualizados `src/style.css`, `src/viewer.test.ts` y `src/viewer-3d.test.ts`. Documentadas las especificaciones de medición 2D/3D, selector 2D/3D y `DESIGN.md`; `visor-toolbar` queda `passing`.
-- Verificación: `npm run check` pasó con 14 tests; `npm run build` y `./init.sh` completos. Comprobación en Chromium a 320, 375 y 768 px sin desbordamiento ni solapamiento con MapLibre, con objetivos de 44 × 44; activación/cancelación 2D, conservación de resultados al volver de 3D, consulta 3D con `aria-expanded` y cierre con Escape con foco restaurado. Los tests de cálculo 2D y de parsing/formato PNOA siguen pasando sin cambios.
+- Verificación: `npm run check` pasó con 14 tests; `npm run build` y `./init.sh` completos. Comprobación en Chromium a 320, 375 y 768 px sin desbordamiento ni solapamiento con MapLibre, con objetivos de 44 × 44; activación/cancelación 2D, conservación de resultados al volver de 3D, consulta 3D con `aria-expanded` y cierre con Escape con foco restaurado. Los tests de cálculo 2D y de parsing/formato PNOA siguen pasando sin cambios. CI push #48016432902 y pull_request #48016468640 en verde.
 - Riesgo conocido: las dependencias tienen código integrado pero no están `accepted`; `visor-mediciones-3d-pnoa` cambia de presentación y debe revalidarse en la revisión independiente. `npm ci` mostró aviso de versión de Node (v26 local frente a Node 24 declarado), sin fallo de gates.
-- Siguiente paso: preparar commit y PR de `feat/visor-toolbar`, esperar CI y revisión humana; no fusionar ni marcar `accepted` desde esta sesión.
+- Siguiente paso: revisar la PR #52 y, si procede, ejecutar validación independiente; no fusionar ni marcar `accepted` desde esta sesión.
 
 ### Sesión 041
 

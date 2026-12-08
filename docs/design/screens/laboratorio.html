@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Laboratorio · Qurtuba GeoHub</title>
+    <link rel="stylesheet" href="screens.css" />
+  </head>
+  <body>
+    <main class="screen green">
+      <header class="bar">
+        <span class="mark">
+          <svg class="mark-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect
+              x="0.5"
+              y="0.5"
+              width="23"
+              height="23"
+              rx="6.5"
+              fill="var(--signal-soft)"
+              stroke="var(--signal-line)"
+            />
+            <path
+              d="M6 8h12M6 12h9M6 16h6"
+              stroke="var(--signal)"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="mark-text">Qurtuba <span>GeoHub</span></span>
+        </span>
+        <nav class="strip">
+          <span class="app">Inicio</span>
+          <span class="app">Catálogo</span>
+          <span class="app">Visor</span>
+          <span class="app active">Laboratorio</span>
+          <span class="app">Estado</span>
+        </nav>
+        <div class="bar-right">
+          <span class="badge">3 experimentos</span>
+          <span class="badge">v0.3</span>
+        </div>
+      </header>
+
+      <div class="doc lab">
+        <div class="hero-row">
+          <div>
+            <span class="kicker domain">Laboratorio · experimento 03</span>
+            <h1 style="margin-top: 10px">Ruido y arbolado por distrito</h1>
+            <p class="lede">
+              Cruce entre la densidad de arbolado viario y los niveles de ruido
+              declarados por distrito. Experimento en curso: el resultado no es un dato
+              publicado y no se cita.
+            </p>
+            <div class="actions" style="margin-top: 22px">
+              <span class="btn primary">Abrir el cuaderno</span>
+              <span class="btn">Ver la metodología</span>
+            </div>
+          </div>
+
+          <div class="status-card lab-state">
+            <h2>Estado del experimento</h2>
+            <div class="row"><span>Fase</span><b class="wine">Borrador</b></div>
+            <div class="row"><span>Última prueba</span><b>2026-12-05</b></div>
+            <div class="row"><span>Hipótesis probadas</span><b>3 de 4</b></div>
+            <div class="row"><span>Fuentes</span><b>2 conjuntos</b></div>
+            <div class="row"><span>Validación</span><b>Pendiente</b></div>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <article class="lab-card">
+            <span class="tag">Hipótesis</span>
+            <h3>Más arbolado, menos ruido</h3>
+            <p>
+              Los distritos con mayor cobertura de arbolado viario declaran niveles de
+              ruido más bajos en la misma franja horaria.
+            </p>
+          </article>
+          <article class="lab-card">
+            <span class="tag">Método</span>
+            <h3>Buffer de 25 m por parcela</h3>
+            <p>
+              Se cruza el inventario de arbolado con los mapas estratégicos de ruido y
+              se agrega por distrito, sin ponderar por población.
+            </p>
+          </article>
+          <article class="lab-card">
+            <span class="tag">Datos</span>
+            <h3>Dos conjuntos del catálogo</h3>
+            <p>
+              Arbolado viario y ruido ambiental, con fuente, licencia y fecha en cada
+              ficha del catálogo.
+            </p>
+          </article>
+        </div>
+
+        <div class="result">
+          <div>
+            <h4>Resultado parcial · no publicado</h4>
+            <div class="stats">
+              <div class="stat"><b>−0,41</b><span>Correlación</span></div>
+              <div class="stat"><b>842</b><span>Parcelas</span></div>
+              <div class="stat"><b>6</b><span>Distritos</span></div>
+            </div>
+            <p class="lect">
+              Asociación débil y no significativa con los datos disponibles. Se mantiene
+              como experimento abierto.
+            </p>
+          </div>
+          <div>
+            <h4>Por qué no se publica</h4>
+            <ul>
+              <li>Una sola estación de ruido por distrito.</li>
+              <li>El arbolado no distingue porte ni especie.</li>
+              <li>Faltan las campañas de 2023 y 2024.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lab-log">
+          <h4>Bitácora</h4>
+          <div class="log-row">
+            <span class="stamp">2026-12-05</span>
+            <b>Cruce corregido</b>
+            <span>Se descartan 214 registros sin geometría válida.</span>
+          </div>
+          <div class="log-row">
+            <span class="stamp">2026-12-03</span>
+            <b>Fuente sustituida</b>
+            <span
+              >El mapa de ruido pasa a la versión de 2022, con licencia CC BY 4.0.</span
+            >
+          </div>
+          <div class="log-row">
+            <span class="stamp">2026-11-29</span>
+            <b>Hipótesis 3 descartada</b>
+            <span>La correlación desaparece al agrupar por sección censal.</span>
+          </div>
+          <div class="log-row">
+            <span class="stamp">2026-11-24</span>
+            <b>Experimento abierto</b>
+            <span>Pregunta inicial y método en el cuaderno público.</span>
+          </div>
+        </div>
+
+        <div class="notes">
+          <div>
+            <b>No es un dato publicado</b>
+            <span>Los resultados no se citan</span>
+          </div>
+          <div><b>Método abierto</b><span>Pasos, descartes y fuentes</span></div>
+          <div><b>Reproducible</b><span>Sin servidor ni cuenta</span></div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

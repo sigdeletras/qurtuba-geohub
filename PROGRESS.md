@@ -8,12 +8,57 @@
 - Feature activa: `licencia-ckan-municipal` en estado `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
+- Identidad visual: dirección 04 «archivo y estratos» aceptada por el mantenedor el 2026-12-08, con verde de señal y burdeos de dominio. ADR 0010 propuesto, pendiente de aprobación con su PR. El rediseño, el tablero, las pantallas, las fuentes y el ADR se portan a la rama `docs/identidad-visual-04` porque el merge de #66 solo integró el brief inicial.
 - Decisión de licencia: ADR 0009 aceptado el 2026-12-08 (PR #59, merge `aa7aeee`); los recursos del CKAN municipal se catalogan bajo CC BY 3.0 del aviso legal, con atribución, copia local curada y exclusiones.
 - Feature implementada: `licencia-ckan-municipal` (PR #67, Issue #58) con `license_policy.mode: general_terms`, estado `verified_by_general_terms`, exclusiones, resolución de licencia efectiva y registro municipal migrado; pendiente de validación independiente L2 y aceptación.
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
 - Última verificación de código: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
+
+### Sesión 055
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: portar a una rama nueva desde `origin/master` el rediseño de identidad visual, porque el merge del PR #66 solo integró el brief inicial (`a04bdb2`) y `master` había avanzado con #67.
+- Completado: rama `docs/identidad-visual-04` creada desde `origin/master` (`10274ac`) con el trabajo recuperado del stash: tablero `docs/design/system/`, seis pantallas en `docs/design/screens/`, fuentes OFL en `docs/design/fonts/`, moodboards `ruta-c-visor.*` y `ruta-c-documento.*`, ADR 0010 propuesto, `brand-brief.md`, `DESIGN.md` y `docs/design/geospatial-viewer-design.md`. Eliminados `ruta-c-laboratorio-abierto.*`, ya sustituidos. `PROGRESS.md` fusionado con la versión de `master`: se conservan sus sesiones 051 y 050 y las nuevas se renumeran como 052 (rediseño), 053 (burdeos) y 054 (ADR). Sin commit.
+- Verificación: `npm run check` (37 tests) y `npm run build` en verde; `git diff --check` sin errores; Prettier en los documentos tocados (los avisos de `geospatial-viewer-design.md` y de los moodboards `ruta-a`/`ruta-b` son preexistentes en `master` y no se tocan aquí); inventario de archivos portados comprobado.
+- Riesgo conocido: el contenido de #67 (`data-pipeline`, `feature_list.json`, especificación de licencia) se mantiene intacto porque la rama parte de `origin/master`; el ADR 0010 sigue propuesto y pendiente de aprobación con su PR.
+- Siguiente paso: revisión del mantenedor, commit y push de `docs/identidad-visual-04`, apertura del PR y, al integrarse, marcar el ADR 0010 como aceptado con su número de PR y merge.
+
+### Sesión 054
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: registrar en un ADR la identidad visual aceptada por el mantenedor el 2026-12-08 y cerrar su trazabilidad con el brief y `DESIGN.md`.
+- Completado: `docs/adr/0010-identidad-visual.md` redactado como **propuesto** (nombre y escritura, dirección archivo y estratos, verde de señal y burdeos de dominio con sus reglas, neutros, mapa y 3D, paleta de datos, tipografía OFL, motivo y tokens únicos; alternativas A, B, C, 03, un solo acento y segundo acento azul o naranja; restricciones, consecuencias, criterios de aceptación y decisiones no tomadas). `brand-brief.md` (§ encabezado, §11 y §12) y `DESIGN.md` (insumos y pendiente) enlazan al ADR. `PROGRESS.md` actualizado. No se ha modificado código ni se ha hecho commit.
+- Verificación: Prettier sobre el ADR y los documentos afectados; `git diff --check` sin errores; enlaces relativos comprobados; `npm run check` (37 tests) y `npm run build` siguen en verde sin cambios de código.
+- Riesgo conocido: el ADR queda en estado propuesto; la aprobación formal corresponde al mantenedor con la revisión del PR. Sigue pendiente el contraste sobre PNOA y LOD1 reales.
+- Siguiente paso: revisión y aprobación del ADR junto con el PR, y después Issue de implementación de tokens, unidad en `feature_list.json` y especificación en `docs/specs/`.
+
+### Sesión 053
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: añadir un segundo color a la identidad visual —un burdeos de dominio— y regenerar los documentos de identidad para validarlo.
+- Completado: tokens `--domain`, `--domain-ink`, `--domain-soft` y `--domain-line` (`#8C2340`, `#6F1B32`, `#F5E7EA`, `#DDB4BC`) en el tablero y en `screens.css`. Nueva sección «Segundo eje» en la sección 01 del tablero, con función de cada color, muestras, contrastes (11,18:1, 8,64:1, 9,51:1 y 7,35:1), reglas de uso y separación respecto al error. Dos componentes de ejemplo: marca de dominio y ficha de experimento. Sexta pantalla `screens/laboratorio.html` y su captura, donde el burdeos sitúa el ámbito y el verde sigue en los botones. `brand-brief.md` (§3, §6, §7 con el apartado «Segundo color», §8, §9, §12), `DESIGN.md` y la captura del tablero (1600×7171) actualizados. No se ha modificado código de producto ni se ha hecho commit.
+- Verificación: `npm run check` (37 tests) y `npm run build`; Prettier sobre HTML, CSS y Markdown; `git diff --check` sin errores; contrastes recalculados con la fórmula WCAG sobre los pares del brief.
+- Riesgo conocido: el burdeos está a 20° de tono del error `#B3261E` y se confunde con él en tamaños pequeños; se separa por uso (el error lleva icono y texto, el vino nunca aparece en estados). Sigue pendiente el contraste sobre PNOA y LOD1 reales.
+- Siguiente paso: revisión del mantenedor, commit y push de la rama y decisión sobre el ADR de identidad visual.
+
+### Sesión 052
+
+- Fecha: 2026-12-08
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: rehacer la identidad visual con fondo blanco, gama verde propia y un tablero de sistema completo, tras la devolución del mantenedor de que la propuesta anterior no se parecía a las capturas de CARTO.
+- Completado: nueva dirección **archivo y estratos** con papel `#FFFFFF`, señal `#0B7A4B`, escala verde 50–900 y motivo de capas finas. Añadido `docs/design/system/` con tablero HTML/CSS y captura (paleta, neutros, estados, datos, mapa, contrastes, tipografías, motivo, componentes, aplicación, medidas y referencias de CARTO). Fuentes OFL autoalojadas en `docs/design/fonts/` (Montserrat, Inter e IBM Plex Mono) con sus licencias. `screens.css` migrado a los tokens blancos y verdes, con radios 4–16 px, sombras suaves, símbolo de marca de tres líneas y recaptura de las cinco pantallas (1600×1000 a 2×). `brand-brief.md` (§7–§12) y `DESIGN.md` reescritos. No se ha modificado código de producto ni se ha hecho commit.
+- Verificación: `npm run check` pasa (37 tests) y `npm run build` compila; Prettier aplicado a HTML, CSS y Markdown; `git diff --check` sin errores. Capturas con Chrome headless y fuentes locales.
+- Riesgo conocido: el contraste de la señal verde sobre PNOA y LOD1 reales sigue pendiente; el papel blanco con líneas finas exige pantallas bien calibradas; el motivo de estratos debe limitarse a portada, separadores y estados vacíos.
+- Siguiente paso: revisión del mantenedor, commit y push de la rama y decisión sobre el ADR de identidad visual.
 
 ### Sesión 051
 

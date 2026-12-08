@@ -144,6 +144,28 @@
     "notes": "Feature aceptada tras integración del PR #20 y CI satisfactoria. La validación es estructural y no sustituye la revisión jurídica ni verifica remotamente la evidencia. El registro municipal puede permanecer sin datasets seleccionados."
   },
   {
+    "id": "licencia-ckan-municipal",
+    "area": "catalogo",
+    "title": "Aplicar la licencia general del CKAN municipal",
+    "user_visible_behavior": "Cada recurso del catálogo municipal declara la licencia CC BY 3.0 del portal, su atribución literal y la evidencia, y el sistema impide copiar o transformar los recursos excluidos.",
+    "depends_on": [
+      "registro-fuentes",
+      "validar-registro-fuentes"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Declarar en la fuente municipal la política general con licencia, evidencia, fecha, atribución literal y condiciones.",
+      "Aceptar verified_by_general_terms solo en fuentes con términos generales completos y rechazar la evidencia duplicada o divergente.",
+      "Exigir motivo, modalidad externa y permisos desactivados en los recursos excluidos.",
+      "Autorizar copias y derivados solo con licencia resuelta y permisos explícitos.",
+      "Resolver la licencia efectiva con licencia, atribución, evidencia, fecha y exclusión.",
+      "Migrar el recurso municipal registrado y conservar válidos los registros per_resource.",
+      "Cubrir los escenarios con pruebas automatizadas y ejecutar los gates del repositorio en CI."
+    ],
+    "evidence": [],
+    "notes": "Issue #58. Nivel L2. Implementa el ADR 0009 para la fuente CKAN del Ayuntamiento de Córdoba: licencia general CC BY 3.0 del aviso legal, estado verified_by_general_terms, atribución literal y exclusiones por datos personales, derechos de terceros y logotipos o escudos. No replica el portal completo; la copia local sigue siendo curada. La representación pública de la licencia se verifica en catalogo-metadatos. Especificación: docs/specs/licencia-ckan-municipal.md."
+  },
+  {
     "id": "recolector-dataset",
     "area": "datos",
     "title": "Descargar un dataset registrado",

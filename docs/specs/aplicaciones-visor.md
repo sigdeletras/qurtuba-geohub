@@ -8,9 +8,10 @@
 - Implementación: [#55 — Organizar aplicaciones y herramientas](https://github.com/sigdeletras/qurtuba-geohub/pull/55) (integrada en `master`)
 - area: `gemelo-digital`
 - depends_on: [`visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa`, `portada-publica-inicial`]
-- status: `passing`
+- status: `accepted`
 - nivel: L1
 - estado de especificación: aprobada por el mantenedor el 2026-12-08
+- estado de aceptación: aceptada por el mantenedor el 2026-12-08
 - skill: `feature-spec`
 
 Las dependencias tienen código integrado y fueron aceptadas por el mantenedor el 2026-12-08. La implementación se registró en la rama `feat/aplicaciones-visor`.
@@ -316,7 +317,7 @@ No existe un comando E2E persistente. La cobertura principal es Vitest/jsdom y l
 ## Riesgos y decisiones abiertas
 
 - **Cambio de comportamiento:** `visor.html` pasa a abrir Explorar sin herramientas. Mediciones se abre desde su tarjeta, el menú o una URL directa. Si se prefiere conservar las mediciones como entrada por defecto, el enlace principal de la portada puede apuntar a `?app=mediciones`; debe decidirse antes de implementar.
-- **Dependencias no aceptadas:** el código existe, pero el backlog no las marca `accepted`. La implementación debe esperar la aprobación y, cuando corresponda, la aceptación.
+- **Dependencias pendientes:** si el backlog no las marca `accepted`, la implementación debe esperar la aprobación y, cuando corresponda, la aceptación.
 - **Cambio de aplicación con recarga:** se acepta para L1 para evitar estados residuales. La navegación sin recarga requiere un router o una API de reset y queda fuera.
 - **Un solo caso real:** el modelo se valida con Mediciones y un fixture solo 3D; no se publican aplicaciones ficticias.
 - **Ámbitos geográficos:** el tipo se limita a municipal. No se dibujan límites ni se simula cobertura de áreas no definidas.

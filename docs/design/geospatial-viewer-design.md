@@ -261,7 +261,7 @@ Objetivo de diseño: conformidad con WCAG 2.1 AA como referencia inicial, pendie
 - Etiquetas accesibles y estados comunicados mediante texto y atributos semánticos.
 - Contraste suficiente y paletas aptas para daltonismo; no codificar información solo por color.
 - Preferencia de movimiento reducido y respeto a `prefers-reduced-motion`.
-- Compatibilidad con `prefers-color-scheme`; los temas claro y oscuro deben mantener contraste y legibilidad.
+- Respeto a `prefers-contrast` y `prefers-reduced-motion`. La dirección vigente es de superficie clara única y no incluye tema oscuro; si se aborda, será una decisión nueva con contraste verificado.
 - Regiones dinámicas anunciadas de forma no intrusiva.
 - Alternativa textual, tabular o de listado para toda información esencial representada en el mapa.
 - Los controles de mapa y las fichas deben poder utilizarse sin gestos complejos.

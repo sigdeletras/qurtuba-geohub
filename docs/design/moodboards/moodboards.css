@@ -597,29 +597,169 @@ body {
   --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
 }
 
+/* Ruta C original · superficie de visor (oscura, descartada 2026-12-08) */
+
 .c {
-  --paper: #fbfaf7;
-  --surface: #ffffff;
-  --ink: #22262a;
-  --muted: #737a80;
-  --rule: #e2e0da;
-  --rule-faint: #f0eee9;
-  --accent: #c0392b;
-  --accent-soft: #f7e6e3;
-  --accent-ink: #8f2b21;
-  --accent-line: #ecc9c3;
-  --accent-on: #ffffff;
-  --map-bg: #f2f1ec;
-  --map-ink: #3c4247;
-  --contour: #d5d2c8;
-  --parcel: #c0392b;
-  --dot-color: #d8d5cd;
+  --paper: #1f282d;
+  --surface: #2b363d;
+  --ink: #e9eeef;
+  --muted: #a6b3b8;
+  --rule: #3e4b52;
+  --rule-faint: #334047;
+  --accent: #e8695a;
+  --accent-soft: #3a2b29;
+  --accent-ink: #f5c4bc;
+  --accent-line: #5a3b36;
+  --accent-on: #1f282d;
+  --map-bg: #232e34;
+  --map-ink: #a9b5ba;
+  --contour: #3b484f;
+  --parcel: #e8695a;
+  --dot-color: #38444b;
+  --warn: #e0a35a;
   --display: "Segoe UI", system-ui, sans-serif;
   --display-weight: 600;
   --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
 }
 
+/* Ruta C original · superficie de documento y landing (clara, descartada 2026-12-08) */
+
+.c-doc {
+  --paper: #e6ebed;
+  --surface: #ffffff;
+  --ink: #1b2327;
+  --muted: #4f5e64;
+  --rule: #c6d3d8;
+  --rule-faint: #edf1f2;
+  --accent: #c0392b;
+  --accent-soft: #f4e4e1;
+  --accent-ink: #8e2a20;
+  --accent-line: #e6c6c0;
+  --accent-on: #ffffff;
+  --map-bg: #eef3f4;
+  --map-ink: #3b4a50;
+  --contour: #c3d0d5;
+  --parcel: #c0392b;
+  --dot-color: #cfd9dd;
+  --warn: #9c5a1d;
+}
+
 .c .mono-lead {
   font-family: var(--mono);
   letter-spacing: -0.02em;
+}
+
+/* Landing y documento: mismo shell, superficie clara */
+
+.hero {
+  padding: 1rem 0.95rem 0.85rem;
+  border-bottom: 0.0625rem solid var(--rule);
+}
+
+.hero h2 {
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: 1.6rem;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.35rem;
+  max-width: 24rem;
+}
+
+.hero p {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: 26rem;
+}
+
+.kpis {
+  display: flex;
+  gap: 1.4rem;
+  margin-top: 0.85rem;
+}
+
+.kpi b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.kpi span {
+  font-family: var(--mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  padding: 0.8rem 0.95rem;
+}
+
+.card {
+  border: 0.0625rem solid var(--rule);
+  border-radius: 0.2rem;
+  background: var(--surface);
+  padding: 0.6rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.card h3 {
+  font-size: 0.68rem;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.card p {
+  font-size: 0.58rem;
+  line-height: 1.4;
+  color: var(--muted);
+  margin: 0;
+}
+
+.card .meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+  border-top: 0.0625rem solid var(--rule-faint);
+  font-family: var(--mono);
+  font-size: 0.52rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cta {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: auto 0.95rem 0.9rem;
+  padding: 0.55rem 0.7rem;
+  border: 0.0625rem solid var(--accent-line);
+  border-radius: 0.2rem;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 0.66rem;
+}
+
+.cta b {
+  font-weight: 600;
+}
+
+.cta .arrow {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.7rem;
 }

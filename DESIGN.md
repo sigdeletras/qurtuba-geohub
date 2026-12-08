@@ -1,19 +1,31 @@
 # DESIGN: qurtuba-geohub
 
-Estado: provisional. Fecha: 2026-12-06.
+Estado: dirección visual adoptada (propuesta 04, archivo y estratos), sin implementar. Fecha: 2026-12-08.
 
 ## Insumos de diseño
 
-- Identidad propia (logo, colores, tipografía): no existe. Hay un [brief de identidad visual](docs/design/brand-brief.md) propuesto y pendiente de aprobación; no fija paleta ni tipografía.
-- Referencias de inspiración (otros visores o gemelos digitales): las tiene el autor y las aportará más adelante. Hasta entonces no son fuente de verdad. El brief propone tres rutas visuales como apoyo provisional a la decisión, no como identidad aprobada.
-- Imágenes de concepto: no se han generado (no había herramienta de imagen disponible en la sesión de discovery).
+- Identidad propia (logo, colores, tipografía): dirección **archivo y estratos** en [brief de identidad visual](docs/design/brand-brief.md) y [ADR 0010](docs/adr/0010-identidad-visual.md), propuesto. No hay logo ni tokens implementados todavía.
+- Referencias de inspiración: landing, paneles de mando, aplicaciones y mapas de CARTO aportados por el autor (2026-12-08). Se usan como inspiración de estructura y trato del cromo; no se copian marca, azul corporativo, tokens ni componentes.
+- Sistema visual: [tablero de paleta, tipografía, motivo y componentes](docs/design/system/sistema-visual.html) ([captura](docs/design/system/sistema-visual.png)). Es la referencia para validar la dirección.
+- Moodboards: [Ruta C · visor](docs/design/moodboards/ruta-c-visor.png) y [Ruta C · documento](docs/design/moodboards/ruta-c-documento.png) documentan la variante de dos superficies, descartada. Las rutas A y B se conservan como registro de alternativas.
+- Pantallas de ejemplo: [visor 2D](docs/design/screens/visor-2d.png), [visor 3D](docs/design/screens/visor-3d.png), [portada](docs/design/screens/portada.png), [catálogo](docs/design/screens/catalogo.png), [laboratorio](docs/design/screens/laboratorio.png) y [móvil](docs/design/screens/movil.png). Son maquetas estáticas de apoyo, no código de producto.
 
-## Posición inicial y por qué se difiere
+## Dirección visual adoptada
 
-La dirección visual no se fija todavía porque depende de las referencias del autor; inventar una identidad ahora obligaría a rehacerla. Mientras tanto, los agentes de código deben:
+Papel blanco, cromo mínimo, una señal verde y un burdeos de dominio, decidida por el mantenedor el 2026-12-08. Se abandona el visor oscuro y la superficie verde grisácea anterior:
 
-- No inventar una identidad visual definitiva.
-- Centralizar colores, tipografía y espaciado como tokens en un único sitio, con valores neutros provisionales, para que cambiarlos después sea barato.
+- **Fondo** `#FFFFFF`; **niebla** `#F6F8F6`; **tinta** `#0B1B13`; **señal** verde `#0B7A4B`; **señal tinta** `#064D2F`.
+- **Burdeos de dominio** `#6F1B32` (texto) y `#8C2340` (filete) sobre `#F5E7EA`: marca el ámbito del laboratorio y de los experimentos, nunca la interacción.
+- El mapa y el 3D usan su propia gama: base `#EEF3EE`, huella `#D8E4DA`, contorno `#B9CBBD`, agua `#D3E7ED` y parque `#DDEDDD`.
+- Una sola señal verde para interacción y estado; el burdeos no se pulsa ni cambia de estado. Ámbar y error solo para estados; paleta categórica separada para gráficos.
+- **Montserrat** para display, **Inter** para interfaz y lectura, **IBM Plex Mono** para cifras, fechas e identificadores. Sin serif.
+- Motivo **archivo y estratos**: capas finas apiladas en portada, separadores y estados vacíos; nunca sobre el mapa, la tabla o el texto.
+- Radios de 4/8/12/16 px y una sola elevación de tarjeta. Sin degradados ni sombras de color.
+
+Paletas, contrastes y reglas de uso en el brief. Mientras no se implemente, los agentes de código deben:
+
+- No introducir colores ni tipografías fuera de los tokens, ni crear un tema oscuro paralelo.
+- Mantener los tokens provisionales de `src/style.css` como único origen hasta la especificación.
 - Priorizar claridad de datos y legibilidad sobre decoración.
 
 ## Superficies principales (según el MVP)
@@ -51,4 +63,7 @@ Objetivo de diseño de referencia: WCAG 2.1 AA, pendiente de concretar los requi
 
 ## Pendiente
 
-Cuando el autor aporte las referencias: definir paleta, tipografía, tokens, componentes y comportamiento responsive, e indicar qué referencias son fuente de verdad o solo inspiración.
+- Aprobación del [ADR 0010](docs/adr/0010-identidad-visual.md), propuesto, que registra la decisión y sus reglas.
+- Especificación de tokens únicos y sustitución de los provisionales en `src/style.css`.
+- Wordmark, símbolo de estratos, favicon y familias tipográficas con sus licencias.
+- Prueba de contraste sobre PNOA y LOD1 reales encendidos.

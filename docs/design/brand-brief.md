@@ -1,10 +1,10 @@
 # Brief de identidad visual: Qurtuba GeoHub
 
-Estado: propuesta para aprobación del mantenedor. Fecha: 2026-12-08.
+Estado: propuesta 04 «archivo y estratos» adoptada por el mantenedor el 2026-12-08, con verde de señal y burdeos de dominio. Registrada en el [ADR 0010](../adr/0010-identidad-visual.md), propuesto; implementación pendiente. Fecha: 2026-12-08.
 Nivel de cambio: L2 (dirección visual transversal). No es una especificación de implementación ni un ADR.
 
 Base: `docs/build-brief.md` (problema, usuarios, no-metas), `CONTEXT.md` (vocabulario) y `DESIGN.md` (posición provisional).
-Sustituye la ausencia de referencias del autor por tres rutas visuales propuestas, que no son fuente de verdad hasta que se aprueben.
+Sustituye la ausencia de referencias del autor por rutas visuales propias. La dirección vigente es **archivo y estratos**; las rutas A, B y las variantes C se conservan como registro de las alternativas.
 
 ## 1. Papel de la identidad
 
@@ -14,7 +14,7 @@ Consecuencia práctica: la marca visible ocupa poco y aparece donde aporta conte
 
 ## 2. Nombre y escritura
 
-- Marca visible: **Qurtuba GeoHub**.
+- Marca visible: **Qurtuba GeoHub**, confirmada por el mantenedor el 2026-12-08.
 - `Qurtuba` es el topónimo andalusí de Córdoba; `GeoHub` es el descriptor funcional.
 - Escritura correcta: `Qurtuba GeoHub` en cabecera, títulos, metadatos y redes. Sin guion, sin todo junto, sin traducir.
 - `qurtuba-geohub` se reserva para identificadores técnicos: repositorio, paquete, slug y nombres de fichero.
@@ -48,74 +48,221 @@ Atributos derivados, no independientes: local sin costumbrismo, técnico sin jer
 
 ## 5. Qué no es
 
-| Anti-referencia                                                                             | Por qué se descarta                                                         |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Startup SaaS (azul corporativo, degradados, ilustraciones isométricas)                      | Promete producto comercial; el proyecto es infraestructura pública de datos |
-| Smart city corporativa (antenas, wifi, siluetas de edificios, futurismo azul)               | Repertorio gastado y ajeno a la evidencia del dato                          |
-| Turismo patrimonial (caligrafía árabe ornamental, arcos, estrellas de ocho puntas, dorados) | Convierte `Qurtuba` en folclore y compite con la lectura del mapa           |
-| Dashboard oscuro "cyber" con neones                                                         | Rompe el contraste sobre ortofoto y perjudica accesibilidad                 |
-| Portafolio personal (foto, iniciales, firma del autor)                                      | La marca pública debe sobrevivir al autor                                   |
+| Anti-referencia                                                                             | Por qué se descarta                                                          |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Startup SaaS (azul corporativo, degradados, ilustraciones isométricas decorativas)          | Promete producto comercial; el proyecto es infraestructura pública de datos  |
+| Smart city corporativa (antenas, wifi, siluetas de edificios, futurismo azul)               | Repertorio gastado y ajeno a la evidencia del dato                           |
+| Turismo patrimonial (caligrafía árabe ornamental, arcos, estrellas de ocho puntas, dorados) | Convierte `Qurtuba` en folclore y compite con la lectura del mapa            |
+| Dashboard oscuro (neones, degradados, halos, mapas nocturnos)                               | El visor adopta papel blanco; este repertorio ensucia la ortofoto y rompe AA |
+| Portafolio personal (foto, iniciales, firma del autor)                                      | La marca pública debe sobrevivir al autor                                    |
 
 ## 6. Principios visuales
 
 1. **El mapa manda.** La interfaz es marco: cromo neutral y de baja saturación; movimiento solo cuando informa.
 2. **Densidad honesta.** Procedencia, fecha, licencia, estado y versión son parte del diseño, no notas al pie.
-3. **Un acento con significado.** El color de acento señala interacción (activo, foco, selección) y estado; no decora.
+3. **Un color que actúa y otro que sitúa.** El verde señala interacción y estado; el burdeos marca el ámbito del laboratorio. Ninguno decora.
 4. **Tipografía de trabajo.** Legibilidad a 12–14 px en paneles; **cifras tabulares obligatorias** en coordenadas, medidas, fechas y estadísticas.
-5. **Local sin folclore.** Córdoba se expresa en el nombre, la geometría y la paleta (cal, tierra, pizarra, verde topográfico), no en iconografía ornamental.
+5. **Local sin folclore.** Córdoba se expresa en el nombre, la geometría y la paleta de plano (blancos, verdes y neutros), no en iconografía ornamental.
 
-## 7. Tres rutas para decidir
+## 7. Dirección adoptada: archivo y estratos
 
-Cada ruta incluye concepto, paleta orientativa, tipografía y riesgo. Ninguna está implementada.
+Propuesta 04 (2026-12-08). Sustituye la superficie verde grisácea `#E7EDE7` de la propuesta 03, que queda descartada.
 
-### Ruta A — Instrumento
+Decisión del mantenedor: **fondo blanco puro, cromo mínimo, una señal verde y un burdeos de dominio**. La dirección se llama **archivo y estratos**: papel de archivo, líneas finas y capas apiladas del territorio. La estructura toma lo aprendido de CARTO; el color, el motivo y los componentes son propios.
 
-- **Concepto:** instrumental de medida cartográfica. Reticula, escalas, precisión.
-- **Paleta:** papel cálido (`#fff`/`#f6f5f1`), tinta pizarra (`#1d2b29`), verde topográfico (`#1c5b4e`), línea fría (`#dce2dc`).
-- **Tipografía:** grotesca de trabajo (Inter o IBM Plex Sans) + monoespaciada para datos (IBM Plex Mono).
-- **Encaje:** es la dirección **ya presente de facto** en `src/style.css`; coste de cambio mínimo.
-- **Riesgo:** se parece a cualquier visor técnico; poca memoria de marca.
+Motivos:
 
-### Ruta B — Archivo y estratos
+- El blanco es la página: deja que el mapa, el dato y la tipografía ordenen sin competir.
+- El cromo mínimo y la línea de 1 px se sostienen en pantalla, impresión y captura.
+- Dos colores con oficios distintos —verde para actuar, burdeos para situar— evitan que un único acento cargue con toda la jerarquía.
+- El motivo de estratos da continuidad a portada, separadores y estados vacíos sin iconografía ornamental.
 
-- **Concepto:** capas y estratigrafía. El dato como archivo con niveles, no como capa decorativa.
-- **Paleta:** pizarra (`#2f3a3d`), cal (`#f4f1ea`), tierra/ocre medido (`#a9744f`), verde apagado como acento de interacción.
-- **Tipografía:** serif de texto para titulares (Source Serif 4 o Literata) + sans para UI + mono para datos.
-- **Encaje:** aporta identidad reconocible y ancla `Qurtuba` en archivo y territorio, no en ornamento.
-- **Riesgo:** serif + patrimonio deriva a turístico si el acento se vuelve dorado o la textura gana peso.
+### Inspiración: lectura de CARTO, sin copia
 
-### Ruta C — Laboratorio abierto
+Revisadas la landing, los paneles de mando, las aplicaciones y los mapas de CARTO. Su base es off-white `#F2F6F9`, tinta azul marino `#090E2A` y azul de interacción `#036FE2`, con Montserrat para display e Inter para interfaz. La landing usa titular grande a la izquierda, CTA sólido y tarjetas con mucho aire; Builder mantiene cromo claro y paneles laterales finos alrededor del mapa; las aplicaciones colocan indicadores sobre el mapa; los mapas desaturan la base y reservan el color para los datos.
 
-- **Concepto:** cuaderno de laboratorio público: etiquetas de espécimen, estados, versiones.
-- **Paleta:** casi papel (`#fbfaf7`), grafito (`#22262a`), bermellón de señal (`#c0392b`) como único acento, gris de línea.
-- **Tipografía:** monoespaciada dominante en UI de datos + grotesca para lectura larga.
-- **Encaje:** expresa mejor el eje de laboratorio y la declaración de estado.
-- **Riesgo:** puede leerse como "proyecto en beta permanente" y restar autoridad institucional.
+Lo que se toma:
 
-### Recomendación
+- **El mapa como contenido.** El cromo se organiza alrededor; los paneles no lo enmarcan con decoración.
+- **Cromo claro y plano.** Superficies continuas, bordes finos, radios de 8–12 px y una elevación casi imperceptible.
+- **Un acento de interfaz.** El color saturado se reserva a acción, foco, selección y estado.
+- **Colores de datos separados.** Las capas y los gráficos no reutilizan los colores de interfaz.
+- **Jerarquía por tipografía y espacio**, no por cajas ni degradados.
 
-**B como marca y A como interfaz.** La ruta B da memoria visual (tipografía, paleta, geometría) en las superficies de marca —cabecera, portada, fichas, catálogo, página de estado— y la ruta A gobierna los paneles densos del visor, donde la prioridad es leer el mapa y las cifras. La C se descarta como base y se conserva como recurso para el laboratorio de ideas.
+Lo que **no** se copia:
+
+- El azul marino de marca y el azul vivo de interacción. Aquí la señal es verde.
+- Los morados y naranjas de superposición de sus ejemplos.
+- Sus tokens, componentes, logotipo, iconografía y composición exacta.
+- Sus patrones de producto que no aplican a un sitio estático sin cuentas.
+
+### Superficie y neutros
+
+| Rol            | Token             | Hex       | Uso                                       |
+| -------------- | ----------------- | --------- | ----------------------------------------- |
+| Papel          | `--paper`         | `#FFFFFF` | Fondo de página y de tarjetas             |
+| Niebla         | `--tint`          | `#F6F8F6` | Secciones, fondos suaves y estados vacíos |
+| Niebla 2       | `--tint-2`        | `#EFF3EF` | Superficie secundaria y controles         |
+| Tinta          | `--ink`           | `#0B1B13` | Texto principal                           |
+| Secundario     | `--muted`         | `#52645A` | Texto secundario y metadatos              |
+| Línea          | `--line`          | `#DDE5DF` | Bordes de 1 px                            |
+| Línea suave    | `--line-soft`     | `#EDF2EE` | Separadores internos                      |
+| Señal          | `--signal`        | `#0B7A4B` | Acción, foco, selección y enlaces         |
+| Señal profunda | `--signal-strong` | `#075E39` | Hover y superficies oscuras               |
+| Señal suave    | `--signal-soft`   | `#E7F3EC` | Fondo de selección y avisos correctos     |
+| Señal tinta    | `--signal-ink`    | `#064D2F` | Texto sobre señal suave                   |
+
+Regla: **un solo juego de tokens**. No hay tema oscuro ni paleta paralela para el visor. La jerarquía se construye con superficie, línea y una elevación mínima.
+
+### Paleta núcleo y contrastes
+
+| Rol               | Hex       | Contraste                             |
+| ----------------- | --------- | ------------------------------------- |
+| Papel             | `#FFFFFF` | —                                     |
+| Tinta             | `#0B1B13` | 17,79:1 sobre papel                   |
+| Secundario        | `#52645A` | 6,31:1 sobre papel                    |
+| Señal             | `#0B7A4B` | 5,39:1 sobre papel; 4,79:1 sobre mapa |
+| Texto sobre señal | `#FFFFFF` | 5,39:1 sobre señal                    |
+| Señal tinta       | `#064D2F` | 8,73:1 sobre señal suave              |
+| Aviso             | `#8A5A12` | 5,91:1 sobre papel; solo estado       |
+| Error             | `#B3261E` | 6,54:1 sobre papel; solo estado       |
+
+### Escala verde
+
+| Niveles | Hex                 | Uso                               |
+| ------- | ------------------- | --------------------------------- |
+| 50–100  | `#F0F7F3` `#E7F3EC` | Fondos suaves, capas del motivo   |
+| 200–300 | `#CFE7DA` `#B7D7C6` | Bordes suaves y capas intermedias |
+| 400–500 | `#8FC2A8` `#5AA383` | Apoyos y series de datos          |
+| 600–700 | `#0B7A4B` `#075E39` | Señal y hover                     |
+| 800–900 | `#064D2F` `#043B24` | Tinta verde y superficies oscuras |
+
+En el tablero los pasos se nombran `--green-50` a `--green-900`; la implementación los expone como alias semánticos: `--signal` = `--green-600`, `--signal-strong` = `--green-700`, `--signal-soft` = `--green-100` y `--signal-ink` = `--green-800`.
+
+### Paleta del mapa y del 3D
+
+| Rol                | Token              | Hex       |
+| ------------------ | ------------------ | --------- |
+| Fondo de mapa      | `--map-bg`         | `#EEF3EE` |
+| Huella de edificio | `--bldg-foot`      | `#D8E4DA` |
+| Contorno           | `--contour`        | `#B9CBBD` |
+| Contorno fuerte    | `--contour-strong` | `#9FB5A4` |
+| Rejilla            | `--grid`           | `#D9E3DB` |
+| Agua               | `--water`          | `#D3E7ED` |
+| Parque             | `--park`           | `#DDEDDD` |
+| Cara 3D            | `--bldg`           | `#BFD2C4` |
+| Lateral 3D         | `--bldg-side`      | `#D6E3DA` |
+| Cubierta 3D        | `--bldg-top`       | `#EFF5F0` |
+
+### Regla de la señal y del dato
+
+- Una sola **señal** verde para **interacción y estado**: activo, foco, selección, medición y disponibilidad. El burdeos no es señal: no se pulsa ni cambia de estado.
+- Ámbar y error solo comunican estado; nunca decoran ni sustituyen a la señal.
+- Los gráficos usan una paleta categórica propia: `#0B7A4B`, `#4E9A76`, `#93C2A9`, `#C9A227`, `#5D7FA3`, ordenada por contraste visual y no por significado. La señal de interfaz no se usa para estados ni como color semántico de una serie.
+- Sobre el mapa claro, la señal se comprueba a 4,79:1; si una capa real reduce ese contraste, se añade borde o halo de superficie, no un segundo acento.
+
+### Segundo color: burdeos de dominio
+
+Añadido el 2026-12-08 a petición del mantenedor. El burdeos no amplía la paleta de interfaz: resuelve otro problema. El verde dice qué se puede hacer; el burdeos, en qué ámbito estamos. Se reserva al **laboratorio, los experimentos y los borradores**: la parte del producto que existe antes de ser dato publicado.
+
+| Rol        | Token           | Hex       | Uso                              |
+| ---------- | --------------- | --------- | -------------------------------- |
+| Vino suave | `--domain-soft` | `#F5E7EA` | Fondo de etiqueta y ficha        |
+| Vino       | `--domain`      | `#8C2340` | Filete de 3 px y relleno puntual |
+| Vino tinta | `--domain-ink`  | `#6F1B32` | Texto de ámbito y etiqueta       |
+| Vino línea | `--domain-line` | `#DDB4BC` | Borde de insignia                |
+
+Contrastes: vino tinta sobre papel **11,18:1**; blanco sobre vino **8,64:1**; vino tinta sobre vino suave **9,51:1**; vino sobre vino suave **7,35:1**.
+
+Reglas de uso:
+
+- **Dos zonas como máximo por pantalla:** etiqueta de ámbito, borde izquierdo de una ficha de experimento e insignia de borrador. No se reparte por toda la página.
+- **Nunca interacción:** botones, enlaces, foco, pestaña activa, selección de capa ni controles del mapa.
+- **Nunca estado ni dato:** puntos de estado, cifras de indicador, series de gráfico ni leyenda. La paleta categórica sigue en cinco series y el burdeos no entra en ella.
+- **Nunca sobre el mapa**, la ortofoto ni el 3D.
+- El motivo de estratos sigue cerrando en verde; el burdeos no sustituye a la última capa.
+
+Vino y error comparten familia roja. Se separan por uso, no por matiz: el error siempre aparece con icono y texto, y el vino nunca entra en validaciones, avisos ni estados del sistema. Si un componente necesita las dos cosas a la vez, el burdeos se retira.
+
+### Motivo: archivo y estratos
+
+- **Capas finas apiladas**, como un corte del terreno o las fichas de un archivo. La última capa es la señal.
+- Se usa en **portada, separadores, cabeceras de sección y estados vacíos**. Máximo 20 % del alto de la pantalla.
+- **Nunca** sobre el mapa, sobre una tabla, detrás de texto largo ni como textura de fondo.
+- La escala 50–300 construye las capas; la 600 se reserva a la última. Sin degradados, sombras de color ni texturas de papel.
+- El símbolo de marca es la versión mínima: tres líneas en una caja redondeada, legible a 20 px.
+
+### Tipografía
+
+- **Montserrat** (600/700) para display: titulares, cifras de portada y marca. Sentence case; tracking negativo a partir de 24 px.
+- **Inter** (400/500/600) para interfaz y lectura: navegación, botones, formularios, tablas y párrafos.
+- **IBM Plex Mono** (400/500) para cifras, fechas, coordenadas, licencias e identificadores. Siempre con `font-variant-numeric: tabular-nums`.
+- Las tres son OFL, se sirven autoalojadas en [`fonts/`](fonts/) con su licencia y no usan CDN. Sin serif.
+
+### Retícula, radios y elevación
+
+- Escala de 4 px: 4, 8, 12, 16, 24, 32, 48.
+- Radios: 4 px en chips y casillas; 8 px en campos y botones; 12 px en tarjetas y paneles; 16 px en marcos y visor.
+- Una sola elevación de tarjeta (`0 1px 2px` + `0 10px 30px` en tinta al 5 %) y una elevación de menú flotante. Sin sombras profundas ni sombras de color.
+- Bordes de 1 px; foco de 2 px en `#0B7A4B` con 2 px de separación.
+
+### Riesgos asumidos
+
+- El papel blanco con líneas finas puede lavarse en proyectores o pantallas mal calibradas; se compensa con la tinta 17,79:1 y la línea, nunca con sombras.
+- El verde puede leerse como «temática ecológica». Se evita con geometría catastral, tipografía de trabajo y cero iconografía de hoja o naturaleza.
+- El burdeos está a 20° de tono del error y puede confundirse en tamaños pequeños. Se separa por uso, no por matiz: el error siempre lleva icono y texto, y el vino no se usa en estados, avisos ni puntos de 6 px.
+- El burdeos puede leerse como marca secundaria o como guiño patrimonial. Se limita al laboratorio y no entra en la portada ni en el cromo del visor.
+- Señal verde sobre mapa verde: 4,79:1 sobre el fondo plano del tablero; queda pendiente la prueba sobre PNOA y LOD1 reales encendidos.
+- El motivo de estratos puede volverse decoración. Se limita a portada, separadores y estados vacíos, y no se coloca detrás de texto.
+- Sin modo oscuro se pierde comodidad nocturna. No se promete un tema oscuro futuro; si se aborda, será una decisión nueva.
+
+### Rutas consideradas y descartadas
+
+- **A — Instrumento.** Instrumental de medida cartográfica: papel cálido, tinta pizarra y verde topográfico. Descartada como base; se conservan su retícula y sus cifras tabulares.
+- **B — Archivo y estratos (serif).** Pizarra, cal y ocre con serif para titulares. Descartada: el serif y el ocre acercaban la marca al patrimonio turístico. El nombre se recupera en la propuesta 04 con grotesca y verde.
+- **C original — Dos superficies.** Visor oscuro `#1F282D` con señal coral y documento claro con vermellón. Descartada por el mantenedor el 2026-12-08.
+- **C revisada — Superficie verde grisácea.** Una sola superficie `#E7EDE7` con verde `#1B6B4D`. Descartada el 2026-12-08: el fondo no era blanco y el cromo pesaba más de lo necesario. Los tableros `ruta-c-visor.*` y `ruta-c-documento.*` quedan como registro.
+- **04 — Archivo y estratos.** Papel blanco `#FFFFFF`, señal `#0B7A4B`, burdeos de dominio `#6F1B32`, Montserrat + Inter + IBM Plex Mono y motivo de capas. **Dirección vigente.**
+
+### Tablero de sistema y pantallas de ejemplo
+
+El tablero [`system/sistema-visual.html`](system/sistema-visual.html) ([captura](system/sistema-visual.png)) reúne, en siete secciones, la paleta núcleo, la escala verde, el burdeos de dominio con sus contrastes y reglas, los neutros, estados, datos y mapa, las tres tipografías y su escala, el motivo, los componentes (botones, campos, navegación, menús, títulos, tarjetas, ficha de experimento, panel, tabla, insignias, leyenda, avisos y paginación), una aplicación de portada, las medidas y la lectura de CARTO. Es la referencia para seguir validando; se abre en el navegador y no forma parte del producto.
+
+Capturas de apoyo generadas a 1600×1000 (2×) con Chrome headless desde HTML/CSS estático en [`screens/`](screens/). No son código de producto, no usan teselas reales y los datos son inventados con aspecto plausible.
+
+| Pantalla                                     | Qué comprueba                                                                                                  |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [`visor-2d.png`](screens/visor-2d.png)       | Medición de área sobre trama parcelaria clara; barra flotante, menú abierto, panel de resultado y exportación. |
+| [`visor-3d.png`](screens/visor-3d.png)       | LOD1 isométrico con caras diferenciadas, selección de edificio, leyenda, ficha y escala.                       |
+| [`portada.png`](screens/portada.png)         | Hero, estado de publicación, KPIs, tarjetas con fuente y licencia y CTA al visor.                              |
+| [`catalogo.png`](screens/catalogo.png)       | Rail de filtros y tabla con procedencia, licencia, fecha y estado; alternativa tabular al mapa.                |
+| [`laboratorio.png`](screens/laboratorio.png) | Ficha de experimento: el burdeos sitúa el ámbito y el verde sigue reservado a la acción.                       |
+| [`movil.png`](screens/movil.png)             | Visor con hoja inferior y portada en 372 px, con la misma superficie blanca y el mismo CTA sólido.             |
+
+Estas pantallas permiten revisar la dirección en un contexto parecido al de uso: sin halos, translucidez ni degradados, con el verde reservado a acción, selección y estado y el burdeos limitado al ámbito del laboratorio. No sustituyen la prueba pendiente con **PNOA y LOD1 reales** encendidos.
 
 ## 8. Aplicación mínima, por orden
 
-1. **Tokens**: color, tipografía, escala, espaciado, radios, sombras, foco y estados. Revisar los provisionales de `src/style.css`.
-2. **Marca textual**: wordmark y favicon. Símbolo/imagotipo solo si se justifica su uso a 16 px.
-3. **Superficies del visor**: cabecera, franja de aplicaciones, barra flotante, menús, panel contextual y ficha.
-4. **Catálogo, portada y página de estado.**
-5. **Fichas del laboratorio de ideas.**
+1. **Tokens únicos**: un solo juego en `src/style.css` con la paleta de §7, más escala tipográfica, espaciado, radios, foco y estados (hover, foco, deshabilitado, error, correcto). Sustituyen a los provisionales actuales.
+2. **Marca textual y símbolo de estratos**: wordmark, icono de tres líneas y favicon. El símbolo debe sostenerse a 16 px.
+3. **Visor**: cabecera, franja de aplicaciones, barra flotante, menús, panel contextual, ficha y hoja inferior móvil.
+4. **Documento**: portada, catálogo, página de estado y fichas del laboratorio, con el burdeos reservado al ámbito de estas últimas.
+5. **Cierre**: revisar contraste real sobre PNOA y LOD1 encendidos, no sobre el fondo plano del tablero.
 
 ## 9. Requisitos no negociables
 
-- **Contraste:** WCAG 2.1 AA; 4.5:1 en texto y 3:1 en componentes y foco. El estado no puede depender solo del color.
-- **Sobre el mapa:** todo color de interfaz debe probarse sobre ortofoto PNOA clara y oscura y sobre el LOD1 de Catastro; nada de halos ni sombras que ensucien la lectura.
-- **Fuentes:** licencia OFL o equivalente, autoalojadas y con subset latino. Sin CDN externo: arquitectura estática y privacidad.
-- **Tokens únicos:** un solo origen en `:root`; prohibido introducir colores sueltos en componentes.
+- **Contraste:** WCAG 2.1 AA; 4,5:1 en texto y 3:1 en componentes y foco. El estado no puede depender solo del color.
+- **Una señal y un dominio:** verde `#0B7A4B` para interacción y estado; burdeos `#6F1B32` solo para el ámbito del laboratorio, en dos zonas por pantalla como máximo. Ámbar y error se reservan a estados. No se introduce un segundo acento interactivo.
+- **Sobre el mapa:** todo color de interfaz se prueba sobre ortofoto PNOA clara y oscura y sobre el LOD1 de Catastro con el visor encendido; nada de halos ni sombras que ensucien la lectura.
+- **Fuentes:** OFL, autoalojadas y con subset latino. Sin CDN externo: arquitectura estática y privacidad.
+- **Tokens únicos:** un solo origen por rol; prohibido introducir colores sueltos en componentes.
 - **Sin dependencias nuevas por motivos estéticos** (ADR 0006 y 0007). CSS y tipografía no justifican una librería.
 - **Responsive y teclado:** la identidad debe sostenerse en móvil, con zoom al 200 % y navegación por teclado.
+- **Motivo contenido:** los estratos no se colocan sobre mapa, tabla ni texto largo, y no superan el 20 % del alto de la pantalla.
 
 ## 10. Estado actual y deuda visible
 
-Tokens provisionales existentes en `src/style.css`:
+Tokens provisionales existentes en `src/style.css`, que la implementación debe reemplazar por los de §7:
 
 | Token             | Valor     | Observación           |
 | ----------------- | --------- | --------------------- |
@@ -125,23 +272,26 @@ Tokens provisionales existentes en `src/style.css`:
 | `--color-line`    | `#dce2dc` | Bordes                |
 | `--color-surface` | `#fff`    | Superficie            |
 
-Deuda: no hay wordmark, favicon, escala tipográfica, familia de fuentes declarada, estados de color (hover, foco, deshabilitado, error, correcto) ni criterio de modo oscuro.
+Deuda pendiente: wordmark y símbolo definitivos, favicon, escala tipográfica implementada, carga de las tres familias con sus licencias, estados de color y anillo de foco, comportamiento de la hoja inferior en móvil, aplicación del burdeos en las fichas de laboratorio y prueba de contraste sobre teselas reales.
 
 ## 11. Decisiones que este brief no toma
 
-- Paleta y tipografía definitivas → ADR de identidad visual.
-- Modo oscuro sí/no.
+- Nombres definitivos de los tokens y su estructura en CSS → especificación.
 - Wordmark solo o con símbolo.
-- Voz y tono del microcopy (documento aparte).
 - Licencia y condiciones de uso de la marca.
+- Voz y tono del microcopy (documento aparte).
+- Registro formal de la decisión → [ADR 0010](../adr/0010-identidad-visual.md), propuesto; su aprobación acompaña al PR.
 
 ## 12. Criterio de cierre y siguiente paso
 
-Este brief se considera cerrado cuando el mantenedor: confirma el nombre y su escritura, elige una ruta o pide variantes, y acepta o corrige los principios y las anti-referencias.
+El brief se considera cerrado con la propuesta 04: nombre y escritura confirmados, papel blanco, señal verde, burdeos de dominio y motivo de archivo y estratos; paletas con contraste verificado, tipografías OFL, tablero de sistema y seis pantallas que aplican la dirección al visor 2D, al 3D, a la portada, al catálogo, al laboratorio y al móvil (2026-12-08).
 
-Después: Issue de funcionalidad → unidad en `feature_list.json` → especificación en `docs/specs/` → ADR de identidad → implementación de tokens y superficies en rama y PR.
+Siguiente: contraste sobre PNOA y LOD1 reales → aprobación del ADR 0010 con el PR → Issue de funcionalidad → unidad en `feature_list.json` → especificación en `docs/specs/` → implementación de tokens y superficie en rama y PR.
 
 ## Pendiente
 
-- Referencias del autor: no aportadas. Las tres rutas son propuesta, no fuente de verdad.
-- Moodboards: no generados. Pueden producirse como apoyo a la decisión sin valor normativo.
+- Referencias del autor: no aportadas; se han usado capturas de CARTO como inspiración, no como copia.
+- Moodboards: `ruta-c-visor.*` y `ruta-c-documento.*` documentan la variante de dos superficies, descartada. Los de las rutas A y B se conservan como registro de las alternativas.
+- Pantallas de ejemplo: `docs/design/screens/` con seis capturas y su HTML/CSS de apoyo. No son código de producto.
+- Tablero de sistema: `docs/design/system/` con HTML, CSS y captura. Sirve para validar; no se publica.
+- Prueba pendiente: contraste y fatiga visual sobre PNOA y LOD1 reales.

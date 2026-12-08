@@ -1,0 +1,264 @@
+﻿<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Visor 3D · LOD1 Catastro</title>
+    <link rel="stylesheet" href="screens.css" />
+  </head>
+  <body>
+    <main class="screen green">
+      <header class="bar">
+        <span class="mark">
+          <svg class="mark-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect
+              x="0.5"
+              y="0.5"
+              width="23"
+              height="23"
+              rx="6.5"
+              fill="var(--signal-soft)"
+              stroke="var(--signal-line)"
+            />
+            <path
+              d="M6 8h12M6 12h9M6 16h6"
+              stroke="var(--signal)"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="mark-text">Qurtuba <span>GeoHub</span></span>
+        </span>
+        <nav class="strip">
+          <span class="app">Mediciones</span>
+          <span class="app active">Explorar</span>
+          <span class="app">Estado</span>
+        </nav>
+        <div class="bar-right">
+          <span class="badge"><span class="dot"></span>PNOA conectada</span>
+          <span class="badge">v0.3</span>
+          <span class="icon-btn">i</span>
+        </div>
+      </header>
+
+      <div class="viewer">
+        <div class="map">
+          <svg
+            viewBox="0 0 1280 942"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+          >
+            <defs>
+              <filter id="bldg-shadow" x="-30%" y="-30%" width="170%" height="170%">
+                <feDropShadow
+                  dx="7"
+                  dy="9"
+                  stdDeviation="6"
+                  flood-color="#0B1B13"
+                  flood-opacity="0.16"
+                />
+              </filter>
+            </defs>
+            <rect width="1280" height="942" fill="var(--map-bg)" />
+            <g
+              fill="none"
+              stroke="var(--grid)"
+              stroke-width="1"
+              stroke-dasharray="3 6"
+              opacity="0.75"
+            >
+              <path d="M1280 479 L451 0" />
+              <path d="M0 -182 L1280 557" />
+              <path d="M0 -104 L1280 635" />
+              <path d="M0 -26 L1280 713" />
+              <path d="M0 52 L1280 791" />
+              <path d="M0 130 L1280 869" />
+              <path d="M0 208 L1280 947" />
+              <path d="M0 286 L1280 1025" />
+              <path d="M0 364 L1280 1103" />
+              <path d="M0 442 L867 942" />
+              <path d="M0 520 L731 942" />
+              <path d="M0 598 L596 942" />
+              <path d="M0 676 L461 942" />
+              <path d="M0 754 L326 942" />
+              <path d="M0 832 L191 942" />
+              <path d="M0 910 L55 942" />
+              <path d="M0 -104 L-180 0" />
+              <path d="M0 -26 L-45 0" />
+              <path d="M0 52 L90 0" />
+              <path d="M0 130 L225 0" />
+              <path d="M0 208 L360 0" />
+              <path d="M0 286 L496 0" />
+              <path d="M0 364 L631 0" />
+              <path d="M0 442 L766 0" />
+              <path d="M0 520 L901 0" />
+              <path d="M0 598 L1280 -141" />
+              <path d="M0 676 L1280 -63" />
+              <path d="M0 754 L1280 15" />
+              <path d="M0 832 L1280 93" />
+              <path d="M0 910 L1280 171" />
+              <path d="M0 988 L1280 249" />
+              <path d="M0 1066 L1280 327" />
+              <path d="M1280 405 L350 942" />
+              <path d="M1280 483 L485 942" />
+              <path d="M1280 561 L620 942" />
+              <path d="M1280 639 L756 942" />
+              <path d="M1280 717 L891 942" />
+            </g>
+
+            <g transform="translate(80 0)">
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="382,297 324,331 324,401 382,367" class="face-1" />
+                <polygon points="324,331 242,284 242,354 324,401" class="face-2" />
+                <polygon points="300,250 382,297 324,331 242,284" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="532,384 474,418 474,514 532,480" class="face-1" />
+                <polygon points="474,418 392,371 392,467 474,514" class="face-2" />
+                <polygon points="450,337 532,384 474,418 392,371" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="682,471 624,505 624,563 682,529" class="face-1" />
+                <polygon points="624,505 542,458 542,516 624,563" class="face-2" />
+                <polygon points="600,424 682,471 624,505 542,458" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="832,558 774,592 774,712 832,678" class="face-1" />
+                <polygon points="774,592 692,545 692,665 774,712" class="face-2" />
+                <polygon points="750,511 832,558 774,592 692,545" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="982,645 924,679 924,767 982,733" class="face-1" />
+                <polygon points="924,679 842,632 842,720 924,767" class="face-2" />
+                <polygon points="900,598 982,645 924,679 842,632" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="264,365 206,399 206,509 264,475" class="face-1" />
+                <polygon points="206,399 124,352 124,462 206,509" class="face-2" />
+                <polygon points="182,318 264,365 206,399 124,352" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="414,452 356,486 356,570 414,536" class="face-1" />
+                <polygon points="356,486 274,439 274,523 356,570" class="face-2" />
+                <polygon points="332,405 414,452 356,486 274,439" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="564,539 506,573 506,703 564,669" class="face-1" />
+                <polygon points="506,573 424,526 424,656 506,703" class="face-2" />
+                <polygon points="482,492 564,539 506,573 424,526" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="714,626 656,660 656,726 714,692" class="face-1" />
+                <polygon points="656,660 574,613 574,679 656,726" class="face-2" />
+                <polygon points="632,579 714,626 656,660 574,613" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="864,713 806,747 806,839 864,805" class="face-1" />
+                <polygon points="806,747 724,700 724,792 806,839" class="face-2" />
+                <polygon points="782,666 864,713 806,747 724,700" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="146,433 88,467 88,531 146,497" class="face-1" />
+                <polygon points="88,467 6,420 6,484 88,531" class="face-2" />
+                <polygon points="64,386 146,433 88,467 6,420" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="296,520 238,554 238,696 296,662" class="face-1" />
+                <polygon points="238,554 156,507 156,649 238,696" class="face-2" />
+                <polygon points="214,473 296,520 238,554 156,507" class="face-top" />
+              </g>
+              <g class="bldg sel" filter="url(#bldg-shadow)">
+                <polygon points="446,601 388,635 388,746 446,712" class="face-1" />
+                <polygon points="388,635 306,588 306,699 388,746" class="face-2" />
+                <polygon points="364,554 446,601 388,635 306,588" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="596,694 538,728 538,832 596,798" class="face-1" />
+                <polygon points="538,728 456,681 456,785 538,832" class="face-2" />
+                <polygon points="514,647 596,694 538,728 456,681" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="746,781 688,815 688,871 746,837" class="face-1" />
+                <polygon points="688,815 606,768 606,824 688,871" class="face-2" />
+                <polygon points="664,734 746,781 688,815 606,768" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="28,501 -30,535 -30,631 28,597" class="face-1" />
+                <polygon points="-30,535 -112,488 -112,584 -30,631" class="face-2" />
+                <polygon points="-54,454 28,501 -30,535 -112,488" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="178,588 120,622 120,694 178,660" class="face-1" />
+                <polygon points="120,622 38,575 38,647 120,694" class="face-2" />
+                <polygon points="96,541 178,588 120,622 38,575" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="328,675 270,709 270,827 328,793" class="face-1" />
+                <polygon points="270,709 188,662 188,780 270,827" class="face-2" />
+                <polygon points="246,628 328,675 270,709 188,662" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="478,762 420,796 420,882 478,848" class="face-1" />
+                <polygon points="420,796 338,749 338,835 420,882" class="face-2" />
+                <polygon points="396,715 478,762 420,796 338,749" class="face-top" />
+              </g>
+              <g class="bldg" filter="url(#bldg-shadow)">
+                <polygon points="628,849 570,883 570,1009 628,975" class="face-1" />
+                <polygon points="570,883 488,836 488,962 570,1009" class="face-2" />
+                <polygon points="546,802 628,849 570,883 488,836" class="face-top" />
+              </g>
+            </g>
+          </svg>
+
+          <div class="floatbar">
+            <span class="seg"><b>2D</b><b class="on">3D</b></span>
+            <span class="menu">Vista</span>
+            <span class="menu">Capas</span>
+            <span class="menu">Ficha</span>
+          </div>
+
+          <div class="legend">
+            <h3>Capas visibles</h3>
+            <div class="row">
+              <span class="sw alpha"></span>Catastro LOD1<span class="note">2024</span>
+            </div>
+            <div class="row">
+              <span class="sw line"></span>PNOA<span class="note">2024</span>
+            </div>
+            <div class="row">
+              <span class="sw signal"></span>Selección<span class="note">1</span>
+            </div>
+          </div>
+
+          <div class="compass"><b>N</b><i></i></div>
+          <div class="scale"><i></i>120 m</div>
+          <div class="attrib" style="left: auto; right: 122px">
+            PNOA · Catastro LOD1 · teselas de ejemplo
+          </div>
+        </div>
+
+        <aside class="panel">
+          <h2>Edificio seleccionado</h2>
+          <p class="title">Calle Mayor, 12</p>
+          <div class="readout"><small>Altura LOD1</small>18,4 m</div>
+          <div class="kv"><span>Plantas</span><b>6</b></div>
+          <div class="kv"><span>Uso</span><b>Residencial</b></div>
+          <div class="kv"><span>Referencia catastral</span><b>1234567VK4713A</b></div>
+          <div class="kv"><span>Superficie de huella</span><b>412 m²</b></div>
+          <div class="kv"><span>Fuente</span><b>Catastro</b></div>
+          <div class="spacer"></div>
+          <span class="badge"
+            ><span class="dot"></span>LOD1 · sin detalle de fachada</span
+          >
+          <p class="hint">
+            La altura es la publicada por Catastro, no una medición. El volumen no
+            representa cubiertas ni patios interiores.
+          </p>
+          <div class="actions">
+            <span class="btn">Copiar</span>
+            <span class="btn primary">Descargar LOD1</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

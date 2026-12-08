@@ -91,6 +91,8 @@ Estados de revisión recomendados:
 
 La disponibilidad pública de un fichero no implica por sí sola autorización para redistribuirlo o transformarlo.
 
+El ADR 0009 concreta, para la fuente CKAN del Ayuntamiento de Córdoba, una licencia general CC BY 3.0 procedente del aviso legal del portal y el estado `verified_by_general_terms`. Esa política cumple la exigencia de licencia documentada para los recursos no excluidos y no altera las reglas de las demás fuentes. No autoriza copias ni derivados de recursos con datos personales, derechos de terceros o logotipos, escudos, símbolos y marcas sin autorización.
+
 La ficha debe distinguir:
 - Licencia del recurso original.
 - Licencia o condiciones de la distribución derivada, si puede asignarse legítimamente.

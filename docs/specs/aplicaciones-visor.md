@@ -5,6 +5,7 @@
 - id: `aplicaciones-visor`
 - Issue: [#53 — Organizar aplicaciones y herramientas del visor](https://github.com/sigdeletras/qurtuba-geohub/issues/53)
 - PR: [#54 — Especificación de aplicaciones y herramientas del visor](https://github.com/sigdeletras/qurtuba-geohub/pull/54)
+- Implementación: [#55 — Organizar aplicaciones y herramientas](https://github.com/sigdeletras/qurtuba-geohub/pull/55)
 - area: `gemelo-digital`
 - depends_on: [`visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa`, `portada-publica-inicial`]
 - status: `passing`

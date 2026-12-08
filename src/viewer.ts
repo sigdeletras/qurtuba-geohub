@@ -11,6 +11,75 @@ import "./style.css";
 import { PNOA_TILESET_URL, PNOA_WMS_URL } from "./viewer-sources";
 import { createMeasurementTools } from "./viewer-measurements-2d";
 
+type ViewerToolView = "2d" | "3d";
+type ViewerToolId = "coordinate" | "distance" | "line" | "polygon" | "pnoa-coordinate";
+
+type ViewerToolDefinition = {
+  id: ViewerToolId;
+  view: ViewerToolView;
+  label: string;
+  accessibleLabel: string;
+};
+
+const TOOL_ICONS: Record<ViewerToolId, string> = {
+  coordinate:
+    '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>',
+  distance:
+    '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="m7.5 16.5 9-9"/></svg>',
+  line: '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 9 9l6 5 6-8"/><circle cx="3" cy="18" r="1.5"/><circle cx="21" cy="6" r="1.5"/></svg>',
+  polygon:
+    '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8 11 4l8 3-2 10-9 2z"/></svg>',
+  "pnoa-coordinate":
+    '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>',
+};
+
+const VIEWER_TOOLS: ViewerToolDefinition[] = [
+  {
+    id: "coordinate",
+    view: "2d",
+    label: "Coord.",
+    accessibleLabel: "Consultar coordenadas",
+  },
+  {
+    id: "distance",
+    view: "2d",
+    label: "Dist.",
+    accessibleLabel: "Medir distancia",
+  },
+  {
+    id: "line",
+    view: "2d",
+    label: "Long.",
+    accessibleLabel: "Medir longitud",
+  },
+  {
+    id: "polygon",
+    view: "2d",
+    label: "Área",
+    accessibleLabel: "Medir área",
+  },
+  {
+    id: "pnoa-coordinate",
+    view: "3d",
+    label: "Consulta",
+    accessibleLabel: "Consultar coordenadas PNOA 3D",
+  },
+];
+
+function renderToolButton(tool: ViewerToolDefinition): string {
+  const content = `${TOOL_ICONS[tool.id]}<span class="tool-label">${tool.label}</span>`;
+  if (tool.view === "2d") {
+    return `<button type="button" class="tool-button" data-measure-mode="${tool.id}" aria-pressed="false" aria-label="${tool.accessibleLabel}" title="${tool.label}">${content}</button>`;
+  }
+  return `<button type="button" class="tool-button" id="pnoa-coordinate-toggle" aria-expanded="false" aria-controls="pnoa-coordinate-context" aria-label="${tool.accessibleLabel}" title="${tool.label}">${content}</button>`;
+}
+
+function renderToolGroup(view: ViewerToolView): string {
+  return VIEWER_TOOLS.filter((tool) => tool.view === view)
+    .map(renderToolButton)
+    .join("");
+}
+
 export function renderViewerLayout(root: HTMLElement): HTMLDivElement {
   root.innerHTML = `
     <main class="viewer-shell">
@@ -20,40 +89,38 @@ export function renderViewerLayout(root: HTMLElement): HTMLDivElement {
       </header>
       <section class="viewer-map-area" aria-label="Visor geográfico de Córdoba">
         <div class="viewer-map" id="cordoba-map" aria-label="Mapa navegable de Córdoba"></div>
-        <div class="viewer-tools" aria-label="Herramientas de visualización">
-          <div class="view-switch" role="group" aria-label="Modo de visualización">
-            <button type="button" class="view-button" data-view="2d" aria-pressed="true">2D</button>
-            <button type="button" class="view-button" data-view="3d" aria-pressed="false">3D</button>
+        <div class="viewer-tools">
+          <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
+            <div class="view-switch" role="group" aria-label="Modo de visualización">
+              <button type="button" class="view-button" data-view="2d" aria-pressed="true">2D</button>
+              <button type="button" class="view-button" data-view="3d" aria-pressed="false">3D</button>
+            </div>
+            <div class="toolbar-tools" id="measurement-tools-2d" role="group" aria-label="Medición 2D">
+              ${renderToolGroup("2d")}
+            </div>
+            <div class="toolbar-tools" id="pnoa-coordinate-tools-3d" role="group" aria-label="Consulta PNOA 3D" hidden>
+              ${renderToolGroup("3d")}
+            </div>
           </div>
-          <div class="measurement-widget" id="measurement-widget">
-            <button type="button" class="measurement-toggle" id="measurement-toggle" aria-expanded="false" aria-controls="measurement-panel">Medir</button>
-            <div class="measurement-panel" id="measurement-panel" role="group" aria-label="Herramientas de medición" hidden>
-              <div class="measurement-modes" aria-label="Tipo de medición">
-                <button type="button" data-measure-mode="coordinate" aria-pressed="false">Coordenadas</button>
-                <button type="button" data-measure-mode="distance" aria-pressed="false">Distancia</button>
-                <button type="button" data-measure-mode="line" aria-pressed="false">Longitud</button>
-                <button type="button" data-measure-mode="polygon" aria-pressed="false">Área</button>
-              </div>
-              <div class="measurement-actions">
+          <div class="viewer-tool-context">
+            <div class="tool-context" id="measurement-context" hidden>
+              <div class="tool-actions" role="group" aria-label="Acciones de medición 2D">
                 <button type="button" data-measure-action="finish" disabled>Terminar</button>
                 <button type="button" data-measure-action="undo" disabled>Deshacer</button>
                 <button type="button" data-measure-action="cancel">Cancelar</button>
                 <button type="button" data-measure-action="clear">Limpiar</button>
               </div>
-              <div class="measurement-copy">
+              <div class="tool-copy">
                 <button type="button" data-measure-action="copy" disabled>Copiar coord.</button>
               </div>
-              <p class="measurement-result" id="measurement-result" role="status" aria-live="polite">Selecciona una herramienta para empezar.</p>
+              <p class="tool-result" id="measurement-result" role="status" aria-live="polite">Selecciona una herramienta para empezar.</p>
             </div>
-          </div>
-          <div class="pnoa-coordinate-widget" id="pnoa-coordinate-widget" hidden>
-            <button type="button" class="pnoa-coordinate-toggle" id="pnoa-coordinate-toggle" aria-expanded="false" aria-controls="pnoa-coordinate-panel">Consultar</button>
-            <div class="pnoa-coordinate-panel" id="pnoa-coordinate-panel" role="group" aria-label="Consulta de coordenadas PNOA 3D" hidden>
-              <div class="pnoa-coordinate-actions">
+            <div class="tool-context" id="pnoa-coordinate-context" hidden>
+              <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de consulta PNOA 3D">
                 <button type="button" data-pnoa-action="copy" disabled>Copiar</button>
                 <button type="button" data-pnoa-action="clear">Limpiar</button>
               </div>
-              <p class="pnoa-coordinate-result" id="pnoa-coordinate-result" role="status" aria-live="polite">Haz clic en el terreno 3D para consultar una intersección.</p>
+              <p class="tool-result" id="pnoa-coordinate-result" role="status" aria-live="polite">Haz clic en el terreno 3D para consultar una intersección.</p>
             </div>
           </div>
           <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">

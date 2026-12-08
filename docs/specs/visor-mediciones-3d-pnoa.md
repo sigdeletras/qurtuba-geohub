@@ -43,6 +43,7 @@ Los estados describen el alcance funcional del MVP, no una certificación de pre
 ## Interfaz y comportamiento
 
 - La consulta de coordenadas se activa exclusivamente en la vista 3D y utiliza la intersección real de `Tile3DLayer`.
+- La acción «Consultar» forma parte de la botonera horizontal del visor (`visor-toolbar`) y abre el panel contextual de consulta; usa `aria-expanded` y `aria-controls`. El panel no se abre automáticamente al obtener un resultado.
 - Mostrar longitud y latitud en grados decimales y, si existe, el valor Z bruto con la etiqueta «Z devuelta por PNOA 3D»; no asignarle unidad ni datum.
 - Si no hay intersección o no se devuelve una coordenada válida, no crear resultados por defecto.
 - Ofrecer lectura, copia y presentación accesible del resultado.

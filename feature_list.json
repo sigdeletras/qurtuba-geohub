@@ -754,5 +754,38 @@
       "Validaciones independientes emitieron hallazgos y se corrigieron el estado sin intersección y el cierre accesible por Escape."
     ],
     "notes": "Issue #41. Alcance MVP limitado a la consulta puntual de coordenadas devueltas por el picking del servicio PNOA 3D Tiles, según especificación aprobada e integrada en PR #47. Z se muestra como valor bruto sin interpretación métrica. No se realizan investigaciones altimétricas externas ni se reconstruye/muestrea la malla. Implementación preparada y verificada como `passing`; permanece pendiente la revisión humana y la aceptación independiente final antes de marcar `accepted`."
+  },
+  {
+    "id": "visor-toolbar",
+    "area": "gemelo-digital",
+    "title": "Botonera contextual de herramientas 2D/3D del visor",
+    "user_visible_behavior": "En el visor, la persona usuaria cambia entre 2D y 3D y activa directamente las herramientas disponibles en cada vista desde una botonera horizontal; las acciones auxiliares y los resultados se muestran en un panel contextual.",
+    "depends_on": [
+      "visor-selector-2d-3d",
+      "visor-mediciones-2d",
+      "visor-mediciones-3d-pnoa"
+    ],
+    "status": "passing",
+    "verification": [
+      "Mostrar en una única botonera horizontal el selector 2D/3D y las herramientas principales de la vista activa.",
+      "En 2D, exponer directamente coordenadas, distancia, longitud y área, sin el botón intermedio «Medir».",
+      "En 3D, exponer únicamente la consulta de coordenadas PNOA; no mostrar mediciones 3D no implementadas.",
+      "Mantener una sola herramienta principal activa y reflejar el estado con atributos ARIA.",
+      "Mantener terminar, deshacer, cancelar, limpiar, copiar y los resultados en un panel contextual.",
+      "Cancelar la interacción incompatible al cambiar de vista sin conservar estados obsoletos.",
+      "Verificar 320, 375, 768 px y escritorio sin desbordamiento ni solapamiento con controles de MapLibre.",
+      "Comprobar teclado, foco visible, nombres accesibles, anuncios y objetivos táctiles de 44 × 44 CSS px.",
+      "Conservar sin cambios cálculos, resultados y contrato de picking PNOA.",
+      "Ejecutar npm run check, npm run build, ./init.sh y comprobación manual responsive."
+    ],
+    "evidence": [
+      "Especificación aprobada por el mantenedor el 2026-12-08 en docs/specs/visor-toolbar.md.",
+      "Implementación en rama feat/visor-toolbar: registro explícito de herramientas por vista en src/viewer.ts, botonera única y panel contextual; refactor de acoplamiento de interfaz en src/viewer-measurements-2d.ts y src/viewer-3d.ts sin cambiar cálculos ni picking.",
+      "npm run check pasó con lint, formato, tipos y 14 tests; incluye estructura de botonera, activación directa 2D, cancelación por segunda pulsación y apertura/cierre Escape del contexto 3D. npm run build y ./init.sh pasaron completos.",
+      "Comprobación en Chromium con iframes a 320, 375 y 768 px: sin desbordamiento horizontal, sin solapamiento con la navegación de MapLibre, objetivos visibles de 44 × 44 y botonera de dos filas a 320/375 y una a 768.",
+      "Comprobación funcional en navegador: activación directa y cancelación de herramientas 2D, conservación de coordenada completada al volver de 3D, ocultación de herramientas 2D en 3D, consulta PNOA con estado aria-expanded y cierre con Escape devolviendo el foco.",
+      "Pendiente de revisión humana y validación independiente antes de marcar accepted."
+    ],
+    "notes": "Issue #51. Nivel L1. Reorganiza la presentación de herramientas existentes; no añade mediciones 3D ni modifica cálculos, CRS, unidades o el contrato de PNOA 3D. El botón 3D «Consultar» usa aria-expanded/aria-controls y los modos 2D aria-pressed. En 320 px se ocultan las etiquetas visibles y la botonera ocupa dos filas, manteniendo nombres accesibles. Depende de features cuyo código está integrado pero cuya aceptación formal sigue pendiente en el backlog."
   }
 ]

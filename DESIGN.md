@@ -27,11 +27,15 @@ La dirección visual no se fija todavía porque depende de las referencias del a
 ## Visor inicial implementado
 
 - Entrada pública enlazada desde la portada, con retorno visible a esta.
+- La portada y el visor distinguen **aplicaciones** (casos de uso) de **herramientas**. El 2D/3D es una herramienta de vista, no una aplicación.
+- **Mediciones** es la primera aplicación disponible. El estado sin aplicación se denomina **Explorar**: mapa navegable en 2D y 3D sin herramientas de operación.
+- Cada aplicación declara sus vistas, herramientas, ámbito, cámara y rangos de zoom; el shell solo carga los módulos que necesita y comparte el mismo mapa.
+- Menú de aplicaciones en la cabecera y ficha informativa por aplicación con finalidad, uso, alcance, procedencia y limitaciones.
 - Vista inicial 2D de Córdoba con controles MapLibre, WMS PNOA y estado accesible.
 - Botonera horizontal flotante que reúne el selector 2D/3D y las herramientas de la vista activa; en 2D, coordenadas, distancia, longitud y área; en 3D, consulta de coordenadas PNOA. Las acciones y resultados se muestran en un panel contextual.
 - El modo 3D carga el tileset PNOA bajo demanda.
-- La cámara inicia centrada en Córdoba, pero no impone límites geográficos: la zona piloto sigue pendiente.
-- En móvil, la botonera permanece superpuesta, puede fluir a dos filas y el mapa ocupa el espacio disponible.
+- La cámara parte de la configuración de la aplicación o del shell, pero no impone límites geográficos: la zona piloto sigue pendiente.
+- En móvil, la barra de aplicación y la botonera permanecen superpuestas, pueden fluir a varias filas y el mapa ocupa el espacio disponible.
 
 ## Restricciones técnicas del visor
 

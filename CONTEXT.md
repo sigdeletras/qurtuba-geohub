@@ -12,6 +12,15 @@ Modelo vivo de Córdoba que combina visualización 3D, datos de sensores IoT en 
 **Laboratorio de ideas**
 Sección pública de la plataforma donde se exponen experimentos interactivos acompañados de su explicación escrita (ficha).
 
+**Aplicación del visor**
+Caso de uso temático que declara qué vistas, herramientas, ámbito y configuración de cámara activa en el visor compartido. Agrupa herramientas para una tarea concreta y no duplica el visor. Ejemplo: Mediciones.
+
+**Herramienta del visor**
+Capacidad concreta que activa una aplicación. Las herramientas de vista (`2D`, `3D`) cambian la representación; las de operación (consulta de coordenadas, medición) actúan sobre el mapa.
+
+**Explorar**
+Estado del visor sin aplicación activa: permite navegar en 2D y 3D y no muestra herramientas de operación.
+
 **Fuente de datos**
 Origen externo de datos, con su licencia y atribución. Ejemplos: Catastro, PNOA, un feed meteorológico.
 
@@ -34,7 +43,7 @@ Conjunto de datos representado en el visor. Una capa es una vista; el conjunto d
 Pieza interactiva del laboratorio de ideas.
 
 **Ficha**
-Explicación escrita que acompaña a un experimento.
+Explicación escrita que acompaña a un experimento o a una aplicación del visor.
 
 **Catálogo**
 Listado público y descargable de los conjuntos de datos publicados por la plataforma.

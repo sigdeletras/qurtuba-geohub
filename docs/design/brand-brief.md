@@ -1,6 +1,6 @@
 # Brief de identidad visual: Qurtuba GeoHub
 
-Estado: propuesta 04 «archivo y estratos» adoptada por el mantenedor el 2026-12-08, con verde de señal y burdeos de dominio. Registrada en el [ADR 0010](../adr/0010-identidad-visual.md), propuesto; implementación pendiente. Fecha: 2026-12-08.
+Estado: propuesta 04 «archivo y estratos» adoptada por el mantenedor el 2026-12-08, con verde de señal y burdeos de dominio. Registrada en el [ADR 0010](../adr/0010-identidad-visual.md), propuesto; implementación global en curso mediante la PR #80, aún no integrada. Fecha: 2026-12-08.
 Nivel de cambio: L2 (dirección visual transversal). No es una especificación de implementación ni un ADR.
 
 Base: `docs/build-brief.md` (problema, usuarios, no-metas), `CONTEXT.md` (vocabulario) y `DESIGN.md` (posición provisional).

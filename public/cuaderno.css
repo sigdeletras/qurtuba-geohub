@@ -422,18 +422,6 @@
   font-size: 0.85rem;
 }
 
-.cuaderno-wordmark::before {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background:
-    linear-gradient(var(--signal), var(--signal)) 4px 5px / 10px 1px no-repeat,
-    linear-gradient(var(--green-300), var(--green-300)) 4px 9px / 10px 1px no-repeat,
-    linear-gradient(var(--green-200), var(--green-200)) 4px 13px / 10px 1px no-repeat;
-  content: "";
-}
 
 .cuaderno-page a:focus-visible,
 .cuaderno-page button:focus-visible {

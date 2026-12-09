@@ -1,10 +1,10 @@
 # DESIGN: qurtuba-geohub
 
-Estado: dirección visual adoptada (propuesta 04, archivo y estratos), sin implementar. Fecha: 2026-12-08.
+Estado: dirección visual adoptada (propuesta 04, archivo y estratos). Implementación global en curso en `feat/identidad-visual-global` (Issue #79); pendiente de integración y validación. Fecha de decisión: 2026-12-08.
 
 ## Insumos de diseño
 
-- Identidad propia (logo, colores, tipografía): dirección **archivo y estratos** en [brief de identidad visual](docs/design/brand-brief.md) y [ADR 0010](docs/adr/0010-identidad-visual.md), propuesto. No hay logo ni tokens implementados todavía.
+- Identidad propia (logo, colores, tipografía): dirección **archivo y estratos** en [brief de identidad visual](docs/design/brand-brief.md) y [ADR 0010](docs/adr/0010-identidad-visual.md), propuesto. La rama `feat/identidad-visual-global` incorpora los tokens globales y el símbolo CSS mínimo; su integración y validación siguen pendientes.
 - Referencias de inspiración: landing, paneles de mando, aplicaciones y mapas de CARTO aportados por el autor (2026-12-08). Se usan como inspiración de estructura y trato del cromo; no se copian marca, azul corporativo, tokens ni componentes.
 - Sistema visual: [tablero de paleta, tipografía, motivo y componentes](docs/design/system/sistema-visual.html) ([captura](docs/design/system/sistema-visual.png)). Es la referencia para validar la dirección.
 - Moodboards: [Ruta C · visor](docs/design/moodboards/ruta-c-visor.png) y [Ruta C · documento](docs/design/moodboards/ruta-c-documento.png) documentan la variante de dos superficies, descartada. Las rutas A y B se conservan como registro de alternativas.
@@ -25,7 +25,7 @@ Papel blanco, cromo mínimo, una señal verde y un burdeos de dominio, decidida 
 Paletas, contrastes y reglas de uso en el brief. Mientras no se implemente, los agentes de código deben:
 
 - No introducir colores ni tipografías fuera de los tokens, ni crear un tema oscuro paralelo.
-- Mantener los tokens provisionales de `src/style.css` como único origen hasta la especificación.
+- La especificación global está en `docs/specs/identidad-visual-global.md`; durante su implementación, los tokens semánticos sustituyen a los provisionales en `src/style.css`.
 - Priorizar claridad de datos y legibilidad sobre decoración.
 
 ## Superficies principales (según el MVP)

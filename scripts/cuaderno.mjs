@@ -156,7 +156,7 @@ function dateLabel(value) {
 
 function renderMarkdown(body, config) {
   const renderer = new Renderer();
-  renderer.html = ({ text }) => escapeHtml(text);
+  renderer.html = ({ text }) => text.replace(/<\/?small>/gi, (tag) => tag.toLowerCase()).replace(/<(?!\/?small>)[^>]*>/g, (tag) => escapeHtml(tag)).replace(/&(?!amp;|lt;|gt;|quot;|#39;)/g, "&amp;");
   renderer.link = function ({ href, title, tokens }) {
     if (!safeUrl(href)) return this.parser.parseInline(tokens);
     const target = href.startsWith("/") ? config.basePath + href.replace(/^\/+/, "") : href;

@@ -42,8 +42,8 @@
 
   /* Núcleo de interfaz */
   --paper: #ffffff;
-  --paper-96: var(--paper-96);
-  --paper-98: var(--paper-98);
+  --paper-96: rgb(255 255 255 / 96%);
+  --paper-98: rgb(255 255 255 / 98%);
   --mist: #f6f8f6;
   --ink: #0b1b13;
   --ink-rgb: 11 27 19;

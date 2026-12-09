@@ -22,7 +22,7 @@ Papel blanco, cromo mínimo, una señal verde y un burdeos de dominio, decidida 
 - Motivo **archivo y estratos**: capas finas apiladas en portada, separadores y estados vacíos; nunca sobre el mapa, la tabla o el texto.
 - Radios de 4/8/12/16 px y una sola elevación de tarjeta. Sin degradados ni sombras de color.
 
-Paletas, contrastes y reglas de uso en el brief. Mientras no se implemente, los agentes de código deben:
+Paletas, contrastes y reglas de uso en el brief. Durante la implementación, los agentes de código deben:
 
 - No introducir colores ni tipografías fuera de los tokens, ni crear un tema oscuro paralelo.
 - La especificación global está en `docs/specs/identidad-visual-global.md`; durante su implementación, los tokens semánticos sustituyen a los provisionales en `src/style.css`.

@@ -47,7 +47,7 @@ describe("buildCuaderno", () => {
     await writeFile(path.join(distDir, "index.html"), '<link rel="stylesheet" href="./assets/app.css" />');
     const article = (slug: string, status: string, title: string) =>
       "---\ntitle: \"" + title + "\"\nslug: \"" + slug + "\"\ndate: \"2026-12-09\"\ndescription: \"Resumen\"\nauthor: \"Autora\"\nstatus: " + status + "\ntags:\n  - datos-abiertos\n---\n## Contenido\n\nTexto del artículo.\n\n<script>alert(1)</script>";
-    await writeFile(path.join(contentDir, "articulo.md"), article("articulo", "published", "Artículo publicado"));
+    await writeFile(path.join(contentDir, "articulo.md"), article("articulo", "published", "Artículo publicado").replace("Texto del artículo.", "Texto del artículo.\\n\\n<small>Pie de imagen de prueba.</small>"));
     await writeFile(path.join(contentDir, "borrador.md"), article("borrador", "draft", "Borrador interno"));
     try {
       const result = await buildCuaderno({
@@ -63,6 +63,7 @@ describe("buildCuaderno", () => {
       expect(index).toContain("Artículo publicado");
       expect(index).not.toContain("Borrador interno");
       expect(page).toContain("<h2>Contenido</h2>");
+      expect(page).toContain("<small>Pie de imagen de prueba.</small>");
       expect(page).toContain("&lt;script&gt;");
       expect(page).toContain("/qurtuba-geohub/assets/app.css");
       expect(sitemap).toContain("/cuaderno/articulo/");

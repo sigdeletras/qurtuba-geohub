@@ -889,7 +889,7 @@
     "depends_on": [
       "portada-publica-inicial"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Generar páginas HTML estáticas desde artículos Markdown con metadatos validados.",
       "Mostrar un índice de artículos con título, fecha, descripción y etiquetas.",
@@ -903,6 +903,6 @@
       "Ejecutar npm run check, npm run build e ./init.sh y comprobar el HTML generado sin JavaScript de cliente."
     ],
     "evidence": [],
-    "notes": "Issue #69. Nivel L1. Especificación inicial en docs/specs/cuaderno.md, pendiente de revisión y aprobación del mantenedor. Mantener la arquitectura estática de ADR 0001 y la pila Vite + TypeScript de ADR 0007. La automatización editorial asistida por IA se especifica por separado en el Issue #70 (L2)."
+    "notes": "Issue #69. Nivel L1. Especificación aprobada e integrada en PR #71 (merge b7e17db). Implementación inicial en PR de la rama feat/cuaderno-static-publishing: generador estático con Marked 15.0.12, validación de frontmatter y recursos, páginas de índice/artículo/etiqueta, sitemap, RSS y enlaces de navegación/compartir. Pendiente CI, revisión manual responsive/accesibilidad y confirmación de SITE_URL. El flujo editorial asistido por IA se especifica por separado en Issue #70 (L2)."
   }
 ]

@@ -731,3 +731,15 @@
 - Decisiones técnicas aplicadas: Marked es dependencia de desarrollo fijada en lockfile; el HTML raw del Markdown se escapa y se validan esquemas de URL. El sitio usa como valor por defecto la URL convencional de GitHub Pages `https://sigdeletras.github.io/qurtuba-geohub/`, sobrescribible mediante `SITE_URL`; confirmar que coincide con la URL pública definitiva.
 - Estado: CI push #48387359288 completada con SUCCESS sobre el commit 5a1a1be; quality gate y build estático pasaron. El build generó índice vacío, sitemap, RSS y robots.txt sin publicar borradores. No se ha ejecutado localmente en este entorno. Pendiente CI del evento pull_request y revisión manual responsive/accesibilidad. No se ha añadido ningún artículo publicable.
 - Siguiente paso: cerrar la validación de CI, revisar el HTML y la URL canónica pública, y solicitar la aceptación del mantenedor.
+
+
+### Sesión 044
+
+- Fecha: 2026-12-09
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: registrar la integración de la implementación inicial de Cuaderno.
+- Completado: PR #72 integrada en master mediante merge commit 62f8367ba1b6b86b1246befc17df5a8c421c08ab. El generador estático, índice, fichas, páginas por etiqueta, sitemap, RSS, robots.txt, metadatos SEO/JSON-LD y acciones de compartir quedan incorporados.
+- Verificación: CI push #48387692452 y CI pull_request #48387707692 finalizaron con SUCCESS sobre el head 206e773d. El build no publica borradores y no hay artículos publicables en el repositorio.
+- Estado: la feature `cuaderno` permanece `in_progress`; no se cierra Issue #69 hasta completar la revisión manual responsive/accesibilidad y confirmar la URL canónica definitiva. El valor por defecto configurado es `https://sigdeletras.github.io/qurtuba-geohub/` y puede sobrescribirse mediante `SITE_URL`.
+- Siguiente paso: confirmar el dominio público y realizar la revisión visual y de accesibilidad del índice vacío y de una página de artículo de prueba antes de aceptar la feature. El flujo editorial asistido por IA de Issue #70 sigue siendo un trabajo L2 independiente.

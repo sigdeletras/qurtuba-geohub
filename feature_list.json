@@ -903,10 +903,12 @@
       "Ejecutar npm run check, npm run build e ./init.sh y comprobar el HTML generado sin JavaScript de cliente."
     ],
     "evidence": [
-      "CI push run #48387359288 finalizó con SUCCESS sobre el commit 5a1a1be; quality gate y build estático pasaron.",
+      "CI push run #48387692452 finalizó con SUCCESS sobre el head 206e773d; quality gate y build estático pasaron.",
+      "CI pull_request run #48387707692 finalizó con SUCCESS sobre el head 206e773d; quality gate y build estático pasaron.",
       "El build generó dist/cuaderno/index.html, sitemap.xml, feed.xml y robots.txt; sin artículos publicados el índice muestra el estado vacío y no genera fichas ni páginas de etiquetas.",
-      "Las pruebas Vitest del parser, validación de metadatos, exclusión de borradores y escape de HTML pasaron dentro del quality gate."
+      "Las pruebas Vitest del parser, validación de metadatos, exclusión de borradores y escape de HTML pasaron dentro del quality gate.",
+      "PR #72 integrada en master mediante merge commit 62f8367ba1b6b86b1246befc17df5a8c421c08ab."
     ],
-    "notes": "Issue #69. Nivel L1. Especificación aprobada e integrada en PR #71 (merge b7e17db). Implementación inicial en PR #72. CI push superada sobre 5a1a1be; pendiente CI del evento pull_request y revisión manual responsive/accesibilidad. La URL canónica usa provisionalmente la ruta convencional de GitHub Pages y puede sobrescribirse mediante SITE_URL; confirmar dominio público definitivo. El flujo editorial asistido por IA se especifica por separado en Issue #70 (L2)."
+    "notes": "Issue #69. Nivel L1. Especificación aprobada e integrada en PR #71 (merge b7e17db). Implementación inicial integrada en PR #72. Los checks CI push y pull_request pasaron sobre el head 206e773d. La feature permanece in_progress hasta completar revisión manual responsive/accesibilidad y confirmar la URL canónica pública. El valor por defecto sigue siendo la URL convencional de GitHub Pages y puede sobrescribirse mediante SITE_URL. No hay artículos publicados. El flujo editorial asistido por IA se especifica por separado en Issue #70 (L2)."
   }
 ]

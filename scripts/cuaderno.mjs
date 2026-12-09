@@ -34,16 +34,16 @@ function scalar(value) {
 }
 
 export function parseFrontmatter(source) {
-  const normalized = source.replace(/^\\uFEFF/, "").replace(/\\r\\n/g, "\\n");
-  if (!normalized.startsWith("---\\n")) throw new Error("El artículo debe comenzar con frontmatter YAML.");
-  const end = normalized.indexOf("\\n---\\n", 4);
+  const normalized = source.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+  if (!normalized.startsWith("---\n")) throw new Error("El artículo debe comenzar con frontmatter YAML.");
+  const end = normalized.indexOf("\n---\n", 4);
   if (end < 0) throw new Error("No se encuentra el cierre del frontmatter.");
-  const lines = normalized.slice(4, end).split("\\n");
+  const lines = normalized.slice(4, end).split("\n");
   const metadata = {};
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
     if (!line.trim() || line.trim().startsWith("#")) continue;
-    const match = line.match(/^([a-z_]+):(?:\\s*(.*))?$/);
+    const match = line.match(/^([a-z_]+):(?:\s*(.*))?$/);
     if (!match) throw new Error("Línea YAML no admitida: " + line);
     const key = match[1];
     const raw = match[2] ?? "";
@@ -51,9 +51,9 @@ export function parseFrontmatter(source) {
     if (Object.hasOwn(metadata, key)) throw new Error("Campo frontmatter duplicado: " + key);
     if (!raw.trim()) {
       const values = [];
-      while (i + 1 < lines.length && /^\\s+-\\s+/.test(lines[i + 1])) {
+      while (i + 1 < lines.length && /^\s+-\s+/.test(lines[i + 1])) {
         i += 1;
-        values.push(scalar(lines[i].replace(/^\\s+-\\s+/, "")));
+        values.push(scalar(lines[i].replace(/^\s+-\s+/, "")));
       }
       metadata[key] = values;
     } else metadata[key] = scalar(raw);
@@ -62,7 +62,7 @@ export function parseFrontmatter(source) {
 }
 
 function validDate(value) {
-  return typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
     && !Number.isNaN(Date.parse(value + "T00:00:00Z"))
     && new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
 }
@@ -90,7 +90,7 @@ function imageTokens(tokens, result = []) {
 async function assertAsset(href, label) {
   if (!href.startsWith("/") || href.startsWith("//")) return;
   const pathname = decodeURIComponent(href.split(/[?#]/, 1)[0]);
-  const target = path.resolve(PUBLIC_DIR, pathname.replace(/^\\/+/, ""));
+  const target = path.resolve(PUBLIC_DIR, pathname.replace(/^\/+/, ""));
   if (!target.startsWith(PUBLIC_DIR + path.sep)) throw new Error(label + " contiene una ruta no permitida: " + href);
   try {
     if (!(await stat(target)).isFile()) throw new Error();
@@ -139,7 +139,7 @@ function configFromEnv() {
 }
 
 function absolute(pathname, config) {
-  return config.origin + config.basePath + pathname.replace(/^\\/+/, "");
+  return config.origin + config.basePath + pathname.replace(/^\/+/, "");
 }
 
 function dateLabel(value) {
@@ -153,8 +153,8 @@ function renderMarkdown(body, config) {
   renderer.html = ({ text }) => escapeHtml(text);
   renderer.link = function ({ href, title, tokens }) {
     if (!safeUrl(href)) return this.parser.parseInline(tokens);
-    const target = href.startsWith("/") ? config.basePath + href.replace(/^\\/+/, "") : href;
-    const external = /^https?:\\/\\//i.test(target);
+    const target = href.startsWith("/") ? config.basePath + href.replace(/^\/+/, "") : href;
+    const external = /^https?:\/\//i.test(target);
     const titleAttr = title ? ' title="' + escapeHtml(title) + '"' : "";
     const externalAttr = external ? ' target="_blank" rel="noopener noreferrer"' : "";
     return '<a href="' + escapeHtml(target) + '"' + titleAttr + externalAttr + '>'
@@ -162,7 +162,7 @@ function renderMarkdown(body, config) {
   };
   renderer.image = ({ href, title, text }) => {
     if (!safeUrl(href)) return escapeHtml(text || "");
-    const src = href.startsWith("/") ? config.basePath + href.replace(/^\\/+/, "") : href;
+    const src = href.startsWith("/") ? config.basePath + href.replace(/^\/+/, "") : href;
     const titleAttr = title ? ' title="' + escapeHtml(title) + '"' : "";
     return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(text || "") + '"'
       + titleAttr + ' loading="lazy" decoding="async" />';
@@ -171,8 +171,8 @@ function renderMarkdown(body, config) {
 }
 
 function stylesheetHref(indexHtml, config) {
-  const match = indexHtml.match(/href="([^"]+\\.css)"/);
-  return match ? config.basePath + match[1].replace(/^\\.\\//, "") : "";
+  const match = indexHtml.match(/href="([^"]+\.css)"/);
+  return match ? config.basePath + match[1].replace(/^\.\//, "") : "";
 }
 
 function headHtml(title, description, canonical, config, stylesheet, jsonLd, image) {
@@ -188,7 +188,7 @@ function headHtml(title, description, canonical, config, stylesheet, jsonLd, ima
     + '<title>' + escapeHtml(title) + ' · Qurtuba GeoHub</title>'
     + (stylesheet ? '<link rel="stylesheet" href="' + escapeHtml(stylesheet) + '" />' : "")
     + '<link rel="stylesheet" href="' + escapeHtml(config.basePath) + 'cuaderno.css" />'
-    + '<script type="application/ld+json">' + JSON.stringify(jsonLd).replace(/</g, "\\\\u003c") + "</script>";
+    + '<script type="application/ld+json">' + JSON.stringify(jsonLd).replace(/</g, "\\u003c") + "</script>";
 }
 
 function shell(content, head, config) {
@@ -245,7 +245,7 @@ function articleHtml(article, index, articles, config, stylesheet) {
     keywords: article.tags.join(", "),
   };
   const cover = article.cover
-    ? '<figure class="cuaderno-cover"><img src="' + escapeHtml(config.basePath + article.cover.replace(/^\\/+/, ""))
+    ? '<figure class="cuaderno-cover"><img src="' + escapeHtml(config.basePath + article.cover.replace(/^\/+/, ""))
       + '" alt="' + escapeHtml(article.cover_alt) + '" /></figure>' : "";
   const previous = articles[index + 1];
   const next = articles[index - 1];
@@ -280,21 +280,21 @@ function xmlEscape(value) { return escapeHtml(value); }
 function sitemapXml(articles, tags, config) {
   const paths = ["", "cuaderno/", ...articles.map((a) => "cuaderno/" + a.slug + "/"),
     ...tags.map((tag) => "cuaderno/etiquetas/" + tag + "/")];
-  return '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'
-    + paths.map((p) => "  <url><loc>" + xmlEscape(absolute(p, config)) + "</loc></url>").join("\\n")
-    + "\\n</urlset>\\n";
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + paths.map((p) => "  <url><loc>" + xmlEscape(absolute(p, config)) + "</loc></url>").join("\n")
+    + "\n</urlset>\n";
 }
 
 function rssXml(articles, config) {
   const items = articles.map((a) => '<item><title>' + xmlEscape(a.title) + "</title><link>"
-    + xmlEscape(absolute("cuaderno/" + a.slug + "/", config)) + "</link><guid isPermaLink=\\"true\\">"
+    + xmlEscape(absolute("cuaderno/" + a.slug + "/", config)) + "</link><guid isPermaLink=\"true\">"
     + xmlEscape(absolute("cuaderno/" + a.slug + "/", config)) + "</guid><pubDate>"
     + new Date(a.date + "T00:00:00Z").toUTCString() + "</pubDate><description>"
-    + xmlEscape(a.description) + "</description></item>").join("\\n");
-  return '<?xml version="1.0" encoding="UTF-8"?>\\n<rss version="2.0"><channel>'
+    + xmlEscape(a.description) + "</description></item>").join("\n");
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
     + "<title>Cuaderno · Qurtuba GeoHub</title><link>" + xmlEscape(absolute("cuaderno/", config))
     + "</link><description>Artículos sobre datos geoespaciales, territorio y desarrollo de Qurtuba GeoHub.</description>"
-    + "<language>es</language>" + items + "</channel></rss>\\n";
+    + "<language>es</language>" + items + "</channel></rss>\n";
 }
 
 export async function loadArticles(contentDir = CONTENT_DIR) {
@@ -348,9 +348,9 @@ export async function buildCuaderno(options = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   buildCuaderno().then((result) => {
-    process.stdout.write("Cuaderno generado: " + result.articles + " artículos y " + result.tags + " etiquetas.\\n");
+    process.stdout.write("Cuaderno generado: " + result.articles + " artículos y " + result.tags + " etiquetas.\n");
   }).catch((error) => {
-    process.stderr.write((error?.stack || String(error)) + "\\n");
+    process.stderr.write((error?.stack || String(error)) + "\n");
     process.exitCode = 1;
   });
 }

@@ -912,5 +912,34 @@
       "PR #75 propone alinear la presentación de Cuaderno con la dirección visual adoptada «archivo y estratos»: blanco, neutros, señal verde, burdeos de ámbito, jerarquía tipográfica y motivo de estratos limitado al estado vacío. La implementación global de tokens y fuentes sigue pendiente."
     ],
     "notes": "Issue #69. Nivel L1. Especificación aprobada e integrada en PR #71 (merge b7e17db). Implementación inicial integrada en PR #72. Los checks CI push y pull_request pasaron sobre el head 206e773d. La feature permanece in_progress hasta completar revisión manual responsive/accesibilidad . URL canónica confirmada: https://sigdeletras.com/qurtuba-geohub/. El generador ya usa esta URL como DEFAULT_SITE_URL y permite sobrescribirla mediante SITE_URL. No hay artículos publicados. El flujo editorial asistido por IA se especifica por separado en Issue #70 (L2)."
+  },
+  {
+    "id": "identidad-visual-global",
+    "area": "plataforma",
+    "title": "Aplicar la identidad visual global a las superficies de Qurtuba GeoHub",
+    "user_visible_behavior": "Las personas visitantes encuentran una identidad visual coherente en la portada, fichas de aplicación, visor y Cuaderno, con jerarquía adaptada a cada tarea.",
+    "depends_on": [
+      "portada-publica-inicial",
+      "aplicaciones-visor",
+      "cuaderno"
+    ],
+    "status": "in_progress",
+    "verification": [
+      "Centralizar los tokens de color, tipografía, espaciado, radios, foco y elevación en un único origen.",
+      "Servir Montserrat, Inter e IBM Plex Mono desde los recursos OFL autoalojados existentes.",
+      "Aplicar los roles cromáticos y tipográficos a portada, tarjetas de aplicaciones y ficha sin cambiar sus datos ni comportamiento.",
+      "Aplicar la identidad al shell, navegación, selector 2D/3D, botonera, menús y paneles del visor sin alterar MapLibre ni las herramientas.",
+      "Migrar Cuaderno a los tokens globales sin rediseñar su estructura editorial.",
+      "Comprobar responsive en 320, 375, 768 y escritorio, además de zoom al 200 %, teclado, foco, contraste y objetivos táctiles.",
+      "Ejecutar npm run check, npm run build e ./init.sh.",
+      "Verificar controles sobre PNOA claro/oscuro y LOD1 reales, o documentar la comprobación como pendiente si no se puede realizar."
+    ],
+    "evidence": [
+      "Issue #79 y especificación docs/specs/identidad-visual-global.md.",
+      "Rama feat/identidad-visual-global: tokens semánticos, fuentes locales y migración de alias de Cuaderno en desarrollo.",
+      "La dirección visual se mantiene diferenciada de la aprobación formal del ADR 0010, que sigue propuesto.",
+      "CI de la PR #80: quality gate (`npm run check`) y build estático (`npm run build`) completados con SUCCESS en el run pull_request #48414715214 (head cda6f969). `./init.sh` y las comprobaciones visuales/manuales siguen pendientes."
+    ],
+    "notes": "Issue #79. Nivel L2. Entrega prevista en una única PR. La aprobación del mantenedor permite continuar con la implementación; no implica integración. Sin cambios funcionales, dependencias, servicios ni arquitectura. La verificación técnica y la revisión manual del visor siguen pendientes."
   }
 ]

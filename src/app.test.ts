@@ -7,7 +7,7 @@ describe("renderApp", () => {
 
     renderApp(root);
 
-    expect(root.querySelector("header .wordmark")?.textContent).toBe("Qurtuba Geohub");
+    expect(root.querySelector("header .wordmark")?.textContent).toBe("Qurtuba GeoHub");
     expect(root.querySelector("main h1")?.textContent).toBe(
       "Explora Córdoba a través de sus datos.",
     );

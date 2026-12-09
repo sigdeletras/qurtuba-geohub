@@ -753,3 +753,17 @@
 - Verificación: CI push #48387692452 y CI pull_request #48387707692 finalizaron con SUCCESS sobre el head 206e773d. El build no publica borradores y no hay artículos publicables en el repositorio.
 - Estado: la feature `cuaderno` permanece `in_progress`; no se cierra Issue #69 hasta completar la revisión manual responsive/accesibilidad y confirmar la URL canónica definitiva. El valor por defecto configurado es `https://sigdeletras.com/qurtuba-geohub/` y puede sobrescribirse mediante `SITE_URL`.
 - Siguiente paso: confirmar el dominio público y realizar la revisión visual y de accesibilidad del índice vacío y de una página de artículo de prueba antes de aceptar la feature. El flujo editorial asistido por IA de Issue #70 sigue siendo un trabajo L2 independiente.
+
+
+### Sesión 045
+
+- Fecha: 2026-12-09
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: implementar la identidad visual global a partir del Issue #79 y la especificación SDD aprobada para continuar.
+- Completado en la rama `feat/identidad-visual-global`: creada `docs/specs/identidad-visual-global.md`; definidos tokens semánticos de interfaz, señal, dominio, estados, cartografía, series de datos, tipografía, espaciado, radios, foco y elevación en `src/style.css`; configuradas las fuentes OFL ya versionadas en `docs/design/fonts/`; portada, ficha y visor consumen la hoja compartida; Cuaderno sustituye los fallbacks locales por alias a los tokens globales; incorporado símbolo CSS mínimo y jerarquía tipográfica de marca.
+- Documentación: feature `identidad-visual-global` añadida a `feature_list.json` como `in_progress`; `DESIGN.md` actualizado para reflejar el estado real de la implementación en rama.
+- Restricciones: no se han modificado modelos, navegación, herramientas, cálculos, fuentes de datos ni arquitectura. ADR 0010 continúa marcado como propuesto.
+- Verificación: CI de la PR #80, run pull_request #48414715214, completó con SUCCESS el quality gate (`npm run check`) y el build estático (`npm run build`). `./init.sh` no se ha ejecutado. Siguen pendientes la revisión responsive/teclado/contraste y la comprobación visual sobre PNOA y LOD1 reales; no se declara validada la lectura de controles sobre teselas reales.
+- Estado: cambios en rama, no integrados. Se preparará una única PR tras completar la inspección y las verificaciones posibles.
+- Siguiente paso: completar la revisión visual manual responsive/accesibilidad y comprobar los controles sobre PNOA y LOD1 reales antes de retirar el estado draft de la PR.

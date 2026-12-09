@@ -37,7 +37,7 @@ function renderAplicaciones(): string {
 export function renderApp(root: HTMLElement): void {
   root.innerHTML = `
     <header class="site-header">
-      <a class="wordmark" href="#inicio">Qurtuba Geohub</a>
+      <a class="wordmark" href="#inicio">Qurtuba GeoHub</a>
       <nav class="site-nav" aria-label="Navegación principal"><a href="./cuaderno/">Cuaderno</a></nav>
       <span class="project-status">Proyecto en desarrollo</span>
     </header>
@@ -111,7 +111,7 @@ export function renderApp(root: HTMLElement): void {
       </section>
     </main>
     <footer class="site-footer">
-      <span>Qurtuba Geohub</span>
+      <span>Qurtuba GeoHub</span>
       <span>Un proyecto abierto sobre Córdoba.</span>
     </footer>
   `;

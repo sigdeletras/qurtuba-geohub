@@ -3,7 +3,7 @@ import { escapeHtml, parseFrontmatter, validateArticle } from "./cuaderno.mjs";
 
 describe("parseFrontmatter", () => {
   it("reads scalar fields and YAML lists", () => {
-    const source = "---\\ntitle: \\"Artículo de prueba\\"\\nslug: \\"articulo-de-prueba\\"\\ndate: \\"2026-12-09\\"\\nupdated: null\\ndescription: \\"Descripción\\"\\nauthor: \\"Autora\\"\\nstatus: published\\ntags:\\n  - datos-abiertos\\n  - cartografia\\nrelated_features: []\\n---\\nTexto del artículo.";
+    const source = "---\ntitle: \"Artículo de prueba\"\nslug: \"articulo-de-prueba\"\ndate: \"2026-12-09\"\nupdated: null\ndescription: \"Descripción\"\nauthor: \"Autora\"\nstatus: published\ntags:\n  - datos-abiertos\n  - cartografia\nrelated_features: []\n---\nTexto del artículo.";
     const parsed = parseFrontmatter(source);
     expect(parsed.metadata.title).toBe("Artículo de prueba");
     expect(parsed.metadata.tags).toEqual(["datos-abiertos", "cartografia"]);
@@ -12,8 +12,8 @@ describe("parseFrontmatter", () => {
   });
 
   it("rejects unknown and duplicate fields", () => {
-    expect(() => parseFrontmatter("---\\nunknown: value\\n---\\nTexto")).toThrow("Campo frontmatter no reconocido");
-    expect(() => parseFrontmatter("---\\ntitle: Uno\\ntitle: Dos\\n---\\nTexto")).toThrow("Campo frontmatter duplicado");
+    expect(() => parseFrontmatter("---\nunknown: value\n---\nTexto")).toThrow("Campo frontmatter no reconocido");
+    expect(() => parseFrontmatter("---\ntitle: Uno\ntitle: Dos\n---\nTexto")).toThrow("Campo frontmatter duplicado");
   });
 });
 

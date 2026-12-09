@@ -45,7 +45,12 @@
   text-rendering: optimizeLegibility;
   --font-ui: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Montserrat", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-mono:
+    "IBM Plex Mono",
+    ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
 
   /* Núcleo de interfaz */
   --paper: #ffffff;
@@ -114,7 +119,8 @@
   --radius-control: 8px;
   --radius-card: 12px;
   --radius-frame: 16px;
-  --elevation-card: 0 1px 2px rgb(var(--ink-rgb) / 5%), 0 10px 30px rgb(var(--ink-rgb) / 5%);
+  --elevation-card: 0 1px 2px rgb(var(--ink-rgb) / 5%),
+    0 10px 30px rgb(var(--ink-rgb) / 5%);
   --elevation-menu: 0 8px 24px rgb(var(--ink-rgb) / 12%);
   --focus-ring: var(--signal);
 
@@ -179,8 +185,8 @@ main {
   border-radius: 4px;
   background:
     linear-gradient(var(--signal), var(--signal)) 4px 5px / 10px 1px no-repeat,
-    linear-gradient(var(--green-300), var(--green-300)) 4px 9px / 10px 1px no-repeat,
-    linear-gradient(var(--green-200), var(--green-200)) 4px 13px / 10px 1px no-repeat;
+    linear-gradient(var(--green-300) 0 0) 4px 9px / 10px 1px no-repeat,
+    linear-gradient(var(--green-200) 0 0) 4px 13px / 10px 1px no-repeat;
   content: "";
 }
 

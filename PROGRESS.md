@@ -753,3 +753,16 @@
 - Verificación: CI push #48387692452 y CI pull_request #48387707692 finalizaron con SUCCESS sobre el head 206e773d. El build no publica borradores y no hay artículos publicables en el repositorio.
 - Estado: la feature `cuaderno` permanece `in_progress`; no se cierra Issue #69 hasta completar la revisión manual responsive/accesibilidad y confirmar la URL canónica definitiva. El valor por defecto configurado es `https://sigdeletras.com/qurtuba-geohub/` y puede sobrescribirse mediante `SITE_URL`.
 - Siguiente paso: confirmar el dominio público y realizar la revisión visual y de accesibilidad del índice vacío y de una página de artículo de prueba antes de aceptar la feature. El flujo editorial asistido por IA de Issue #70 sigue siendo un trabajo L2 independiente.
+
+
+### Sesión 045
+
+- Fecha: 2026-12-09
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: corregir la alternancia visual de las tablas del Cuaderno tras la revisión móvil del artículo de demostración.
+- Diagnóstico: el selector anterior aplicaba el fondo a `tr` y mezclaba `--cuaderno-domain-soft` al 28 % con papel blanco, generando un tono casi blanco. La estructura de tabla generada por Marked utiliza `thead`, `tbody`, `tr`, `th` y `td`.
+- Cambio propuesto en rama `fix/cuaderno-table-contrast`: aplicar `--cuaderno-domain-soft` directamente a las celdas `td` de las filas pares; mantener la cabecera en burdeos suave y reforzar su borde inferior con `--cuaderno-domain`. No se añaden colores ni dependencias.
+- Pruebas añadidas: comprobar la estructura HTML de una tabla generada y proteger mediante test la regla CSS de alternancia y los tokens de cabecera.
+- Estado: implementación y pruebas preparadas en rama. CI y revisión visual en navegador pendientes; no se considera resuelta la validación responsive hasta inspeccionar el resultado real en escritorio y móvil.
+- Siguiente paso: ejecutar CI mediante PR y completar revisión visual del artículo publicado antes de solicitar integración.

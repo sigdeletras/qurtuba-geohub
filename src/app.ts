@@ -38,6 +38,7 @@ export function renderApp(root: HTMLElement): void {
   root.innerHTML = `
     <header class="site-header">
       <a class="wordmark" href="#inicio">Qurtuba Geohub</a>
+      <nav class="site-nav" aria-label="Navegación principal"><a href="./cuaderno/">Cuaderno</a></nav>
       <span class="project-status">Proyecto en desarrollo</span>
     </header>
     <main>

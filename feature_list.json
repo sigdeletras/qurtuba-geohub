@@ -889,7 +889,7 @@
     "depends_on": [
       "portada-publica-inicial"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Generar páginas HTML estáticas desde artículos Markdown con metadatos validados.",
       "Mostrar un índice de artículos con título, fecha, descripción y etiquetas.",
@@ -902,7 +902,11 @@
       "Comprobar responsive, teclado, foco, contraste y accesibilidad de índice, etiquetas y artículo.",
       "Ejecutar npm run check, npm run build e ./init.sh y comprobar el HTML generado sin JavaScript de cliente."
     ],
-    "evidence": [],
-    "notes": "Issue #69. Nivel L1. Especificación inicial en docs/specs/cuaderno.md, pendiente de revisión y aprobación del mantenedor. Mantener la arquitectura estática de ADR 0001 y la pila Vite + TypeScript de ADR 0007. La automatización editorial asistida por IA se especifica por separado en el Issue #70 (L2)."
+    "evidence": [
+      "CI push run #48387359288 finalizó con SUCCESS sobre el commit 5a1a1be; quality gate y build estático pasaron.",
+      "El build generó dist/cuaderno/index.html, sitemap.xml, feed.xml y robots.txt; sin artículos publicados el índice muestra el estado vacío y no genera fichas ni páginas de etiquetas.",
+      "Las pruebas Vitest del parser, validación de metadatos, exclusión de borradores y escape de HTML pasaron dentro del quality gate."
+    ],
+    "notes": "Issue #69. Nivel L1. Especificación aprobada e integrada en PR #71 (merge b7e17db). Implementación inicial en PR #72. CI push superada sobre 5a1a1be; pendiente CI del evento pull_request y revisión manual responsive/accesibilidad. La URL canónica usa provisionalmente la ruta convencional de GitHub Pages y puede sobrescribirse mediante SITE_URL; confirmar dominio público definitivo. El flujo editorial asistido por IA se especifica por separado en Issue #70 (L2)."
   }
 ]

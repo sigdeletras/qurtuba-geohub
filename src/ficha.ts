@@ -38,7 +38,7 @@ function renderFichaEncontrada(aplicacion: Aplicacion): string {
   const ficha = aplicacion.contenidoFicha;
   return `
     <header class="site-header">
-      <a class="wordmark" href="./">Qurtuba Geohub</a>
+      <a class="wordmark" href="./">Qurtuba GeoHub</a>
       <a class="secondary-link" href="./">Volver a la portada</a>
     </header>
     <main class="sheet-main">
@@ -77,7 +77,7 @@ function renderFichaEncontrada(aplicacion: Aplicacion): string {
       </article>
     </main>
     <footer class="site-footer">
-      <span>Qurtuba Geohub</span>
+      <span>Qurtuba GeoHub</span>
       <span>Un proyecto abierto sobre Córdoba.</span>
     </footer>
   `;
@@ -86,7 +86,7 @@ function renderFichaEncontrada(aplicacion: Aplicacion): string {
 function renderFichaNoEncontrada(): string {
   return `
     <header class="site-header">
-      <a class="wordmark" href="./">Qurtuba Geohub</a>
+      <a class="wordmark" href="./">Qurtuba GeoHub</a>
       <a class="secondary-link" href="./">Volver a la portada</a>
     </header>
     <main class="sheet-main">
@@ -104,7 +104,7 @@ function renderFichaNoEncontrada(): string {
       </article>
     </main>
     <footer class="site-footer">
-      <span>Qurtuba Geohub</span>
+      <span>Qurtuba GeoHub</span>
       <span>Un proyecto abierto sobre Córdoba.</span>
     </footer>
   `;
@@ -115,11 +115,11 @@ export function renderFicha(root: HTMLElement, aplicacionId: string | null): voi
   const disponible = aplicacion?.estado === "disponible" ? aplicacion : undefined;
 
   if (!disponible) {
-    document.title = "Aplicación no encontrada · Qurtuba Geohub";
+    document.title = "Aplicación no encontrada · Qurtuba GeoHub";
     root.innerHTML = renderFichaNoEncontrada();
     return;
   }
 
-  document.title = `${disponible.nombre} · Qurtuba Geohub`;
+  document.title = `${disponible.nombre} · Qurtuba GeoHub`;
   root.innerHTML = renderFichaEncontrada(disponible);
 }

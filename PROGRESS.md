@@ -707,3 +707,15 @@
 - Decisión: no ejecutar investigaciones WCS/MDT/MDS/LiDAR, contraste altimétrico independiente, validación de datum vertical/precisión ni reconstrucción o muestreo de malla para este MVP. Distancia 3D, desnivel métrico, perfil, superficie 3D, pendiente, altura y volumen quedan fuera. Las herramientas 2D no se modifican.
 - Estado: Issue #37 queda resuelto como spike de picking; Issue #41 pasa a ser la tarea de implementación de la consulta de coordenadas en interfaz. La implementación todavía no está realizada.
 - Siguiente paso: implementar la consulta de coordenadas en vista 3D conforme a docs/specs/visor-mediciones-3d-pnoa.md, con tests focalizados y PR independiente.
+
+
+### Sesión 042
+
+- Fecha: 2026-12-09
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: iniciar la implantación de Cuaderno y separar la publicación web del flujo editorial asistido por IA.
+- Completado: creados los Issues #69 (sección web Cuaderno, nivel L1 propuesto) y #70 (flujo editorial asistido por IA, nivel L2 propuesto). En la rama `docs/cuaderno-spec` se prepara la especificación inicial `docs/specs/cuaderno.md` y se registra la feature `cuaderno` en `feature_list.json`.
+- Restricciones: no introducir CMS, servidor, base de datos ni framework nuevo; mantener Markdown como fuente versionada y HTML estático como salida. No habilitar autopublicación ni permisos de merge para agentes.
+- Estado: especificación y backlog en revisión; no se ha implementado todavía el generador ni la interfaz pública. La feature permanece `not_started`.
+- Siguiente paso: revisión y aprobación humana de Issue #69 y de la especificación antes de iniciar la implementación funcional. El Issue #70 requiere análisis L2 separado.

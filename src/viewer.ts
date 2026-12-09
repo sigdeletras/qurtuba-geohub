@@ -341,7 +341,7 @@ export function renderViewerLayout(
   root.innerHTML = `
     <main class="viewer-shell">
       <header class="viewer-header">
-        <a class="viewer-brand" href="./" aria-label="Volver a la portada">Qurtuba Geohub</a>
+        <a class="viewer-brand" href="./" aria-label="Volver a la portada">Qurtuba GeoHub</a>
         ${renderAppTabs(aplicacion)}
       </header>
       <section class="viewer-map-area" aria-label="Visor geográfico de Córdoba">

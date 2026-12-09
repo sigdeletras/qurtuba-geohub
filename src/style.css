@@ -48,7 +48,7 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
   /* Núcleo de interfaz */
-  --paper: var(--paper)fff;
+  --paper: #ffffff;
   --mist: #f6f8f6;
   --ink: #0b1b13;
   --ink-rgb: 11 27 19;
@@ -357,6 +357,7 @@ main {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-surface);
+  box-shadow: var(--elevation-card);
 }
 
 .app-card h3 {
@@ -433,6 +434,7 @@ main {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-surface);
+  box-shadow: var(--elevation-card);
 }
 
 .card-number {
@@ -774,7 +776,7 @@ main {
 .view-button:focus-visible,
 .tool-button:focus-visible,
 .viewer-app-sheet-link:focus-visible {
-  outline: 3px solid var(--signal);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -899,7 +901,7 @@ main {
 
 .tool-actions button:focus-visible,
 .tool-copy button:focus-visible {
-  outline: 3px solid var(--signal);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -1055,6 +1057,6 @@ main {
 }
 
 .site-nav a:focus-visible {
-  outline: 3px solid var(--color-accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }

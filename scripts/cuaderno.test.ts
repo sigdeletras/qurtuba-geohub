@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { escapeHtml, parseFrontmatter, validateArticle } from "./cuaderno.mjs";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { buildCuaderno, escapeHtml, parseFrontmatter, validateArticle } from "./cuaderno.mjs";
 
 describe("parseFrontmatter", () => {
   it("reads scalar fields and YAML lists", () => {
@@ -30,6 +33,45 @@ describe("validateArticle", () => {
     await expect(validateArticle({ ...valid, date: "2026-02-30" }, "", "articulo.md")).rejects.toThrow("Fecha ISO no válida");
     await expect(validateArticle({ ...valid, status: "public" }, "", "articulo.md")).rejects.toThrow("status debe ser draft o published");
     await expect(validateArticle({ ...valid, tags: ["datos-abiertos", "datos-abiertos"] }, "", "articulo.md")).rejects.toThrow("etiquetas duplicadas");
+  });
+});
+
+describe("buildCuaderno", () => {
+  it("publishes static HTML and omits drafts from public outputs", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "qurtuba-cuaderno-"));
+    const contentDir = path.join(root, "content");
+    const distDir = path.join(root, "dist");
+    await mkdir(contentDir, { recursive: true });
+    await mkdir(distDir, { recursive: true });
+    await writeFile(path.join(distDir, "index.html"), '<link rel="stylesheet" href="./assets/app.css" />');
+    const article = (slug: string, status: string, title: string) =>
+      "---\ntitle: \"" + title + "\"\nslug: \"" + slug + "\"\ndate: \"2026-12-09\"\ndescription: \"Resumen\"\nauthor: \"Autora\"\nstatus: " + status + "\ntags:\n  - datos-abiertos\n---\n## Contenido\n\nTexto del artículo.\n\n<script>alert(1)</script>";
+    await writeFile(path.join(contentDir, "articulo.md"), article("articulo", "published", "Artículo publicado"));
+    await writeFile(path.join(contentDir, "borrador.md"), article("borrador", "draft", "Borrador interno"));
+    try {
+      const result = await buildCuaderno({
+        contentDir,
+        distDir,
+        config: { origin: "https://example.test", basePath: "/qurtuba-geohub/" },
+      });
+      const index = await readFile(path.join(distDir, "cuaderno", "index.html"), "utf8");
+      const page = await readFile(path.join(distDir, "cuaderno", "articulo", "index.html"), "utf8");
+      const sitemap = await readFile(path.join(distDir, "sitemap.xml"), "utf8");
+      const feed = await readFile(path.join(distDir, "feed.xml"), "utf8");
+      expect(result).toEqual({ articles: 1, tags: 1 });
+      expect(index).toContain("Artículo publicado");
+      expect(index).not.toContain("Borrador interno");
+      expect(page).toContain("<h2>Contenido</h2>");
+      expect(page).toContain("&lt;script&gt;");
+      expect(page).toContain("/qurtuba-geohub/assets/app.css");
+      expect(sitemap).toContain("/cuaderno/articulo/");
+      expect(sitemap).not.toContain("/cuaderno/borrador/");
+      expect(feed).toContain("Artículo publicado");
+      expect(feed).not.toContain("Borrador interno");
+      await expect(readFile(path.join(distDir, "robots.txt"), "utf8")).resolves.toContain("Sitemap:");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   });
 });
 

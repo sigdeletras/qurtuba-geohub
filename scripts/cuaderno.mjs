@@ -175,18 +175,19 @@ function stylesheetHref(indexHtml, config) {
   return match ? config.basePath + match[1].replace(/^\.\//, "") : "";
 }
 
-function headHtml(title, description, canonical, config, stylesheet, jsonLd, image) {
+function headHtml(title, description, canonical, config, stylesheet, jsonLd, image, ogType = "article") {
   const imageMeta = image
     ? '<meta property="og:image" content="' + escapeHtml(image) + '" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="' + escapeHtml(image) + '" />'
     : '<meta name="twitter:card" content="summary" />';
   return '<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />'
     + '<meta name="description" content="' + escapeHtml(description) + '" />'
     + '<link rel="canonical" href="' + escapeHtml(canonical) + '" />'
-    + '<meta property="og:site_name" content="Qurtuba GeoHub" /><meta property="og:type" content="article" />'
+    + '<meta property="og:site_name" content="Qurtuba GeoHub" /><meta property="og:type" content="' + ogType + '" />'
     + '<meta property="og:title" content="' + escapeHtml(title) + '" /><meta property="og:description" content="' + escapeHtml(description) + '" />'
     + '<meta property="og:url" content="' + escapeHtml(canonical) + '" />' + imageMeta
     + '<title>' + escapeHtml(title) + ' · Qurtuba GeoHub</title>'
     + (stylesheet ? '<link rel="stylesheet" href="' + escapeHtml(stylesheet) + '" />' : "")
+    + '<link rel="alternate" type="application/rss+xml" title="Cuaderno · Qurtuba GeoHub" href="' + escapeHtml(config.basePath) + 'feed.xml" />'
     + '<link rel="stylesheet" href="' + escapeHtml(config.basePath) + 'cuaderno.css" />'
     + '<script type="application/ld+json">' + JSON.stringify(jsonLd).replace(/</g, "\\u003c") + "</script>";
 }
@@ -229,7 +230,7 @@ function listingHtml(title, description, articles, config, pathname, stylesheet)
     : '<p class="cuaderno-empty">Todavía no hay artículos publicados. El Cuaderno recogerá aquí los procesos, decisiones y experiencias del laboratorio.</p>';
   const content = '<main class="cuaderno-main"><p class="cuaderno-eyebrow">Qurtuba GeoHub · Córdoba</p><h1>'
     + escapeHtml(title) + '</h1><p class="cuaderno-intro">' + escapeHtml(description) + "</p>" + cards + "</main>";
-  return shell(content, headHtml(title, description, canonical, config, stylesheet, jsonLd), config);
+  return shell(content, headHtml(title, description, canonical, config, stylesheet, jsonLd, undefined, "website"), config);
 }
 
 function articleHtml(article, index, articles, config, stylesheet) {

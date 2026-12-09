@@ -1,15 +1,15 @@
 :root {
-  --cuaderno-paper: var(--paper, #ffffff);
-  --cuaderno-ink: var(--ink, #0b1b13);
-  --cuaderno-muted: var(--muted, #52645a);
-  --cuaderno-line: var(--line, #dde5df);
-  --cuaderno-line-soft: var(--line-soft, #edf2ee);
-  --cuaderno-mist: var(--tint, #f6f8f6);
-  --cuaderno-green: var(--signal, #0b7a4b);
-  --cuaderno-green-strong: var(--signal-strong, #075e39);
-  --cuaderno-domain-soft: var(--domain-soft, #f5e7ea);
-  --cuaderno-domain: var(--domain, #8c2340);
-  --cuaderno-domain-ink: var(--domain-ink, #6f1b32);
+  --cuaderno-paper: var(--paper);
+  --cuaderno-ink: var(--ink);
+  --cuaderno-muted: var(--muted);
+  --cuaderno-line: var(--line);
+  --cuaderno-line-soft: var(--line-soft);
+  --cuaderno-mist: var(--mist);
+  --cuaderno-green: var(--signal);
+  --cuaderno-green-strong: var(--signal-strong);
+  --cuaderno-domain-soft: var(--domain-soft);
+  --cuaderno-domain: var(--domain);
+  --cuaderno-domain-ink: var(--domain-ink);
 }
 
 .cuaderno-page {
@@ -17,7 +17,7 @@
   background: var(--cuaderno-paper);
   color: var(--cuaderno-ink);
   font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -68,6 +68,9 @@
 }
 
 .cuaderno-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   color: var(--cuaderno-ink);
   font-size: 1rem;
   font-weight: 700;
@@ -100,7 +103,7 @@
 .cuaderno-article-header h1 {
   max-width: 780px;
   margin: 0;
-  font-family: Montserrat, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: "Montserrat", Inter, ui-sans-serif, system-ui, sans-serif;
   font-size: clamp(2.5rem, 7vw, 4.5rem);
   font-weight: 650;
   letter-spacing: -0.055em;
@@ -417,6 +420,19 @@
   border-bottom: 0;
   color: var(--cuaderno-muted);
   font-size: 0.85rem;
+}
+
+.cuaderno-wordmark::before {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--signal), var(--signal)) 4px 5px / 10px 1px no-repeat,
+    linear-gradient(var(--green-300), var(--green-300)) 4px 9px / 10px 1px no-repeat,
+    linear-gradient(var(--green-200), var(--green-200)) 4px 13px / 10px 1px no-repeat;
+  content: "";
 }
 
 .cuaderno-page a:focus-visible,

@@ -8,7 +8,7 @@
 - Feature activa: `licencia-ckan-municipal` en estado `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
-- URL pública canónica: `https://sigdeletras.github.io/qurtuba-geohub/`, confirmada por el mantenedor el 2026-12-09; coincide con `DEFAULT_SITE_URL` del generador de Cuaderno. Puede sobrescribirse mediante `SITE_URL` si cambia el dominio.
+- URL pública canónica: `https://sigdeletras.com/qurtuba-geohub/`, confirmada por el mantenedor el 2026-12-09. Puede sobrescribirse mediante `SITE_URL` si cambia el dominio.
 - Identidad visual: dirección 04 «archivo y estratos» aceptada por el mantenedor el 2026-12-08, con verde de señal y burdeos de dominio. ADR 0010 propuesto, pendiente de aprobación con su PR. El rediseño, el tablero, las pantallas, las fuentes y el ADR se portan a la rama `docs/identidad-visual-04` porque el merge del PR #66 solo integró el brief inicial.
 - Decisión de licencia: ADR 0009 aceptado el 2026-12-08 (PR #59, merge `aa7aeee`); los recursos del CKAN municipal se catalogan bajo CC BY 3.0 del aviso legal, con atribución, copia local curada y exclusiones.
 - Feature implementada: `licencia-ckan-municipal` (PR #67, Issue #58) con `license_policy.mode: general_terms`, estado `verified_by_general_terms`, exclusiones, resolución de licencia efectiva y registro municipal migrado; pendiente de validación independiente L2 y aceptación.
@@ -22,7 +22,7 @@
 
 - Fecha: 2026-12-09
 - Objetivo: registrar la confirmación de la URL pública canónica de Cuaderno y la integración de PR #73.
-- Completado: confirmada `https://sigdeletras.github.io/qurtuba-geohub/`, que coincide con `DEFAULT_SITE_URL` en `scripts/cuaderno.mjs`; actualizada la evidencia y las notas de `cuaderno`; registrada la integración de PR #73. No se modifica la configuración del generador porque ya coincide con la URL confirmada.
+- Completado: confirmada `https://sigdeletras.com/qurtuba-geohub/`, que sustituido `DEFAULT_SITE_URL` en `scripts/cuaderno.mjs`; actualizada la evidencia y las notas de `cuaderno`; registrada la integración de PR #73.
 - Estado: `cuaderno` permanece `in_progress`; queda pendiente la revisión manual responsive y de accesibilidad. No se han añadido artículos publicados.
 - Siguiente paso: revisar el índice vacío y las vistas de artículo/etiqueta en distintos viewports, además de teclado, foco, contraste y lector de pantalla; después actualizar el estado de aceptación según los resultados.
 
@@ -738,7 +738,7 @@
 - Modelo: GPT-6.
 - Objetivo: iniciar la implementación funcional de Cuaderno tras la integración de PR #71.
 - Completado en rama `feat/cuaderno-static-publishing`: generador estático basado en Marked 15.0.12; validación del frontmatter y slugs; filtrado de borradores; comprobación de portadas e imágenes locales; generación de índice, fichas, páginas por etiqueta, sitemap y RSS; metadatos canonical, Open Graph, Twitter Cards y JSON-LD; enlaces para compartir y copiar URL; estilos de lectura y enlace desde la portada.
-- Decisiones técnicas aplicadas: Marked es dependencia de desarrollo fijada en lockfile; el HTML raw del Markdown se escapa y se validan esquemas de URL. El sitio usa como valor por defecto la URL convencional de GitHub Pages `https://sigdeletras.github.io/qurtuba-geohub/`, sobrescribible mediante `SITE_URL`; confirmar que coincide con la URL pública definitiva.
+- Decisiones técnicas aplicadas: Marked es dependencia de desarrollo fijada en lockfile; el HTML raw del Markdown se escapa y se validan esquemas de URL. El sitio usa como valor por defecto la URL convencional de GitHub Pages `https://sigdeletras.com/qurtuba-geohub/`, sobrescribible mediante `SITE_URL`; confirmar que coincide con la URL pública definitiva.
 - Estado: CI push #48387359288 completada con SUCCESS sobre el commit 5a1a1be; quality gate y build estático pasaron. El build generó índice vacío, sitemap, RSS y robots.txt sin publicar borradores. No se ha ejecutado localmente en este entorno. Pendiente CI del evento pull_request y revisión manual responsive/accesibilidad. No se ha añadido ningún artículo publicable.
 - Siguiente paso: cerrar la validación de CI, revisar el HTML y la URL canónica pública, y solicitar la aceptación del mantenedor.
 
@@ -751,5 +751,5 @@
 - Objetivo: registrar la integración de la implementación inicial de Cuaderno.
 - Completado: PR #72 integrada en master mediante merge commit 62f8367ba1b6b86b1246befc17df5a8c421c08ab. El generador estático, índice, fichas, páginas por etiqueta, sitemap, RSS, robots.txt, metadatos SEO/JSON-LD y acciones de compartir quedan incorporados.
 - Verificación: CI push #48387692452 y CI pull_request #48387707692 finalizaron con SUCCESS sobre el head 206e773d. El build no publica borradores y no hay artículos publicables en el repositorio.
-- Estado: la feature `cuaderno` permanece `in_progress`; no se cierra Issue #69 hasta completar la revisión manual responsive/accesibilidad y confirmar la URL canónica definitiva. El valor por defecto configurado es `https://sigdeletras.github.io/qurtuba-geohub/` y puede sobrescribirse mediante `SITE_URL`.
+- Estado: la feature `cuaderno` permanece `in_progress`; no se cierra Issue #69 hasta completar la revisión manual responsive/accesibilidad y confirmar la URL canónica definitiva. El valor por defecto configurado es `https://sigdeletras.com/qurtuba-geohub/` y puede sobrescribirse mediante `SITE_URL`.
 - Siguiente paso: confirmar el dominio público y realizar la revisión visual y de accesibilidad del índice vacío y de una página de artículo de prueba antes de aceptar la feature. El flujo editorial asistido por IA de Issue #70 sigue siendo un trabajo L2 independiente.

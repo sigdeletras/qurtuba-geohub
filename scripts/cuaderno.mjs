@@ -128,6 +128,9 @@ export async function validateArticle(metadata, body, filename) {
     if (typeof image.text !== "string" || !image.text.trim()) {
       throw new Error("Cada imagen debe incluir texto alternativo en " + filename);
     }
+    if (!image.href.startsWith("/") && !/^https?:\\/\\//i.test(image.href)) {
+      throw new Error("Las imágenes deben usar una ruta absoluta local o una URL HTTP(S) en " + filename);
+    }
     if (!safeUrl(image.href)) throw new Error("URL de imagen no segura en " + filename + ": " + image.href);
     await assertAsset(image.href, "Una imagen de " + filename);
   }

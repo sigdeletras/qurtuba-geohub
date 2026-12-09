@@ -8,13 +8,23 @@
 - Feature activa: `licencia-ckan-municipal` en estado `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
-- Identidad visual: dirección 04 «archivo y estratos» aceptada por el mantenedor el 2026-12-08, con verde de señal y burdeos de dominio. ADR 0010 propuesto, pendiente de aprobación con su PR. El rediseño, el tablero, las pantallas, las fuentes y el ADR se portan a la rama `docs/identidad-visual-04` porque el merge de #66 solo integró el brief inicial.
+- URL pública canónica: `https://sigdeletras.github.io/qurtuba-geohub/`, confirmada por el mantenedor el 2026-12-09; coincide con `DEFAULT_SITE_URL` del generador de Cuaderno. Puede sobrescribirse mediante `SITE_URL` si cambia el dominio.
+- Identidad visual: dirección 04 «archivo y estratos» aceptada por el mantenedor el 2026-12-08, con verde de señal y burdeos de dominio. ADR 0010 propuesto, pendiente de aprobación con su PR. El rediseño, el tablero, las pantallas, las fuentes y el ADR se portan a la rama `docs/identidad-visual-04` porque el merge del PR #66 solo integró el brief inicial.
 - Decisión de licencia: ADR 0009 aceptado el 2026-12-08 (PR #59, merge `aa7aeee`); los recursos del CKAN municipal se catalogan bajo CC BY 3.0 del aviso legal, con atribución, copia local curada y exclusiones.
 - Feature implementada: `licencia-ckan-municipal` (PR #67, Issue #58) con `license_policy.mode: general_terms`, estado `verified_by_general_terms`, exclusiones, resolución de licencia efectiva y registro municipal migrado; pendiente de validación independiente L2 y aceptación.
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
+- Cuaderno: implementación inicial integrada mediante PR #72 (`62f8367ba1b6b86b1246befc17df5a8c421c08ab)); sincronización post-merge integrada mediante PR #73 (`86b74043847fdd6497273c21f0d5f0a19c489146`). URL canónica confirmada. La feature sigue `in_progress` hasta completar la revisión manual responsive y de accesibilidad; no hay artículos publicados.
 - Última verificación de código: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
+
+### Sesión 056
+
+- Fecha: 2026-12-09
+- Objetivo: registrar la confirmación de la URL pública canónica de Cuaderno y la integración de PR #73.
+- Completado: confirmada `https://sigdeletras.github.io/qurtuba-geohub/`, que coincide con `DEFAULT_SITE_URL` en `scripts/cuaderno.mjs`; actualizada la evidencia y las notas de `cuaderno`; registrada la integración de PR #73. No se modifica la configuración del generador porque ya coincide con la URL confirmada.
+- Estado: `cuaderno` permanece `in_progress`; queda pendiente la revisión manual responsive y de accesibilidad. No se han añadido artículos publicados.
+- Siguiente paso: revisar el índice vacío y las vistas de artículo/etiqueta en distintos viewports, además de teclado, foco, contraste y lector de pantalla; después actualizar el estado de aceptación según los resultados.
 
 ### Sesión 055
 

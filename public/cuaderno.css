@@ -172,7 +172,7 @@
 
 .cuaderno-tags a {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 44px;
   align-items: center;
   padding: 0.25rem 0.65rem;
   border: 1px solid var(--cuaderno-line);
@@ -382,6 +382,9 @@
 }
 
 .cuaderno-article-nav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   max-width: 48%;
   color: var(--cuaderno-green);
   font-size: 0.9rem;

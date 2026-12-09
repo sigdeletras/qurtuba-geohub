@@ -937,7 +937,8 @@
     "evidence": [
       "Issue #79 y especificación docs/specs/identidad-visual-global.md.",
       "Rama feat/identidad-visual-global: tokens semánticos, fuentes locales y migración de alias de Cuaderno en desarrollo.",
-      "La dirección visual se mantiene diferenciada de la aprobación formal del ADR 0010, que sigue propuesto."
+      "La dirección visual se mantiene diferenciada de la aprobación formal del ADR 0010, que sigue propuesto.",
+      "CI de la PR #80: quality gate (`npm run check`) y build estático (`npm run build`) completados con SUCCESS en el run pull_request #48414715214 (head cda6f969). `./init.sh` y las comprobaciones visuales/manuales siguen pendientes."
     ],
     "notes": "Issue #79. Nivel L2. Entrega prevista en una única PR. La aprobación del mantenedor permite continuar con la implementación; no implica integración. Sin cambios funcionales, dependencias, servicios ni arquitectura. La verificación técnica y la revisión manual del visor siguen pendientes."
   }

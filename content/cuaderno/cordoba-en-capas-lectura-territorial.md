@@ -5,8 +5,6 @@ date: 2026-12-09
 description: "Un recorrido de demostración por las distintas capas de información que permiten interpretar la estructura urbana, el paisaje y las transformaciones de Córdoba."
 author: "Equipo Qurtuba GeoHub"
 status: published
-cover: "https://commons.wikimedia.org/wiki/Special:FilePath/Vista_a%C3%A9rea_de_C%C3%B3rdoba_%28Espa%C3%B1a%29.jpg?width=1600"
-cover_alt: "Vista aérea de Córdoba con el tejido urbano histórico y el entorno del Guadalquivir."
 tags:
   - territorio
   - datos-geoespaciales

@@ -719,3 +719,15 @@
 - Restricciones: no introducir CMS, servidor, base de datos ni framework nuevo; mantener Markdown como fuente versionada y HTML estático como salida. No habilitar autopublicación ni permisos de merge para agentes.
 - Estado: especificación y backlog en revisión; no se ha implementado todavía el generador ni la interfaz pública. La feature permanece `not_started`.
 - Siguiente paso: revisión y aprobación humana de Issue #69 y de la especificación antes de iniciar la implementación funcional. El Issue #70 requiere análisis L2 separado.
+
+
+### Sesión 043
+
+- Fecha: 2026-12-09
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: iniciar la implementación funcional de Cuaderno tras la integración de PR #71.
+- Completado en rama `feat/cuaderno-static-publishing`: generador estático basado en Marked 15.0.12; validación del frontmatter y slugs; filtrado de borradores; comprobación de portadas e imágenes locales; generación de índice, fichas, páginas por etiqueta, sitemap y RSS; metadatos canonical, Open Graph, Twitter Cards y JSON-LD; enlaces para compartir y copiar URL; estilos de lectura y enlace desde la portada.
+- Decisiones técnicas aplicadas: Marked es dependencia de desarrollo fijada en lockfile; el HTML raw del Markdown se escapa y se validan esquemas de URL. El sitio usa como valor por defecto la URL convencional de GitHub Pages `https://sigdeletras.github.io/qurtuba-geohub/`, sobrescribible mediante `SITE_URL`; confirmar que coincide con la URL pública definitiva.
+- Estado: implementación inicial en revisión; no se ha ejecutado localmente `npm ci`, `npm run check` ni `npm run build` en este entorno. La CI de la PR y la validación manual quedan pendientes. No se ha añadido ningún artículo publicable.
+- Siguiente paso: ejecutar CI, corregir incidencias y revisar el HTML estático generado antes de solicitar la aceptación de la feature.

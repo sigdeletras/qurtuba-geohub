@@ -880,5 +880,29 @@
       "Aceptada por el mantenedor el 2026-12-08. Dependencia aplicaciones-visor aceptada en la misma fecha."
     ],
     "notes": "Issue #56. Nivel L1. Decisiones aceptadas por el mantenedor el 2026-12-08: un solo menú Mediciones filtrado por vista, franja de aplicaciones con scroll horizontal sin botón Más, marca como enlace a la portada sin enlace Portada duplicado, y ficha oculta en Explorar. Capas y Ayuda son ejemplos y no se implementan en esta entrega. No afecta a CRS, datum, precisión ni topología."
+  },
+  {
+    "id": "cuaderno",
+    "area": "publicacion",
+    "title": "Publicar artículos editoriales en Cuaderno",
+    "user_visible_behavior": "Una persona visitante puede consultar artículos del Cuaderno, explorar sus etiquetas y compartir páginas estáticas con URL estable.",
+    "depends_on": [
+      "portada-publica-inicial"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Generar páginas HTML estáticas desde artículos Markdown con metadatos validados.",
+      "Mostrar un índice de artículos con título, fecha, descripción y etiquetas.",
+      "Generar páginas de artículo con contenido semántico, navegación y recursos gráficos accesibles.",
+      "Permitir explorar artículos por etiqueta mediante páginas estáticas indexables.",
+      "Incluir acciones de compartir en LinkedIn y X y copiar la URL canónica.",
+      "Generar title, description, canonical, Open Graph, Twitter Cards y JSON-LD por artículo.",
+      "Incluir artículos publicados en sitemap y feed RSS.",
+      "Validar metadatos, slugs, etiquetas y existencia de recursos referenciados durante el build.",
+      "Comprobar responsive, teclado, foco, contraste y accesibilidad de índice, etiquetas y artículo.",
+      "Ejecutar npm run check, npm run build e ./init.sh y comprobar el HTML generado sin JavaScript de cliente."
+    ],
+    "evidence": [],
+    "notes": "Issue #69. Nivel L1. Especificación inicial en docs/specs/cuaderno.md, pendiente de revisión y aprobación del mantenedor. Mantener la arquitectura estática de ADR 0001 y la pila Vite + TypeScript de ADR 0007. La automatización editorial asistida por IA se especifica por separado en el Issue #70 (L2)."
   }
 ]

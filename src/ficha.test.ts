@@ -26,7 +26,7 @@ describe("renderFicha", () => {
       "./visor.html?app=mediciones&view=2d",
     );
     expect(root.querySelectorAll(".site-header a")[1]?.getAttribute("href")).toBe("./");
-    expect(document.title).toBe("Mediciones · Qurtuba Geohub");
+    expect(document.title).toBe("Mediciones · Qurtuba GeoHub");
   });
 
   it("shows a recoverable state when the application does not exist", () => {
@@ -38,7 +38,7 @@ describe("renderFicha", () => {
     expect(root.querySelector(".primary-link")?.getAttribute("href")).toBe(
       "./visor.html",
     );
-    expect(document.title).toBe("Aplicación no encontrada · Qurtuba Geohub");
+    expect(document.title).toBe("Aplicación no encontrada · Qurtuba GeoHub");
   });
 
   it("shows the same recoverable state when no application is requested", () => {

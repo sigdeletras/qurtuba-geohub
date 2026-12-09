@@ -881,3 +881,21 @@ main {
     padding-inline: 0.5rem;
   }
 }
+
+
+.site-nav a {
+  color: var(--color-accent);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.site-nav a:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}

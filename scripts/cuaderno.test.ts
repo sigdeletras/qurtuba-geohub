@@ -33,6 +33,7 @@ describe("validateArticle", () => {
     await expect(validateArticle({ ...valid, date: "2026-02-30" }, "", "articulo.md")).rejects.toThrow("Fecha ISO no válida");
     await expect(validateArticle({ ...valid, status: "public" }, "", "articulo.md")).rejects.toThrow("status debe ser draft o published");
     await expect(validateArticle({ ...valid, tags: ["datos-abiertos", "datos-abiertos"] }, "", "articulo.md")).rejects.toThrow("etiquetas duplicadas");
+    await expect(validateArticle(valid, "![ ](/media/falta.png)", "articulo.md")).rejects.toThrow("texto alternativo");
   });
 });
 

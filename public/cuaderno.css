@@ -326,11 +326,31 @@
   font-size: 0.92rem;
 }
 
-.cuaderno-prose th,
-.cuaderno-prose td {
-  padding: 0.65rem;
+.cuaderno-prose thead th {
+  padding: 0.7rem 0.75rem;
+  border: 1px solid var(--cuaderno-line);
+  background: var(--cuaderno-domain-soft);
+  color: var(--cuaderno-domain-ink);
+  font-weight: 700;
+  text-align: left;
+}
+
+.cuaderno-prose tbody td {
+  padding: 0.7rem 0.75rem;
   border: 1px solid var(--cuaderno-line);
   text-align: left;
+}
+
+.cuaderno-prose tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--cuaderno-domain-soft) 28%, var(--cuaderno-paper));
+}
+
+.cuaderno-prose small {
+  display: block;
+  margin: -0.55em 0 1.6em;
+  color: var(--cuaderno-muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
 }
 
 .cuaderno-share {

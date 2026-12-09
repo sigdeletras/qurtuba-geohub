@@ -43,6 +43,9 @@
   background: var(--paper);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  --font-ui: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Montserrat", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
   /* Núcleo de interfaz */
   --paper: var(--paper)fff;
@@ -189,13 +192,13 @@ main {
 .app-card h3,
 .area-card h3,
 .sheet h1 {
-  font-family: "Montserrat", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-display);
 }
 
 .card-number,
 .project-status,
 .tool-result {
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -209,12 +212,29 @@ main {
 .project-status {
   padding: 0.45rem 0.75rem;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
 }
 
 .hero {
+  position: relative;
+  isolation: isolate;
   max-width: 810px;
   padding-block: clamp(5rem, 12vw, 9rem) 4.5rem;
+}
+
+.hero::after {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 1rem;
+  width: min(28vw, 220px);
+  height: 2px;
+  background: var(--signal);
+  box-shadow:
+    0 -12px 0 var(--green-200),
+    0 -24px 0 var(--green-300),
+    0 -36px 0 var(--green-400);
+  content: "";
 }
 
 .eyebrow {
@@ -248,7 +268,7 @@ main {
   min-height: 48px;
   align-items: center;
   padding: 0.75rem 1.15rem;
-  border-radius: 5px;
+  border-radius: var(--radius-control);
   background: var(--color-accent);
   color: var(--color-surface);
   font-size: 0.95rem;
@@ -283,8 +303,8 @@ main {
 .secondary-link:focus-visible,
 .wordmark:focus-visible,
 .card-link:focus-visible {
-  outline: 3px solid var(--signal);
-  outline-offset: 4px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .status-panel {
@@ -293,7 +313,7 @@ main {
   align-items: flex-start;
   padding: 1.5rem;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background: var(--signal-soft);
 }
 
@@ -303,7 +323,7 @@ main {
   flex: 0 0 auto;
   margin-top: 0.4rem;
   border-radius: 50%;
-  background: var(--warning);
+  background: var(--signal);
 }
 
 .status-panel h2 {
@@ -584,7 +604,7 @@ main {
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
   border: 1px solid rgb(var(--ink-rgb) / 14%);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: rgb(255 255 255 / 96%);
   box-shadow: var(--elevation-menu);
   scrollbar-width: thin;
@@ -596,7 +616,7 @@ main {
 
 .viewer-toolbar::-webkit-scrollbar-thumb {
   border-radius: 2px;
-  background: rgb(29 43 41 / 25%);
+  background: rgb(var(--ink-rgb) / 25%);
 }
 
 .viewer-menu-panels {
@@ -661,7 +681,7 @@ main {
   padding: 0.4rem;
   overflow: auto;
   border: 1px solid var(--color-line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   box-shadow: var(--elevation-menu);
 }
@@ -756,7 +776,7 @@ main {
 .tool-button:focus-visible,
 .viewer-app-sheet-link:focus-visible {
   outline: 3px solid var(--signal);
-  outline-offset: -3px;
+  outline-offset: 2px;
 }
 
 .visually-hidden {
@@ -833,7 +853,7 @@ main {
   gap: 0.55rem;
   padding: 0.65rem;
   border: 1px solid var(--color-line);
-  border-radius: 7px;
+  border-radius: var(--radius-card);
   background: rgb(255 255 255 / 98%);
   box-shadow: var(--elevation-menu);
 }
@@ -854,7 +874,7 @@ main {
   min-height: 44px;
   padding-inline: 0.35rem;
   border: 1px solid rgb(var(--ink-rgb) / 14%);
-  border-radius: 5px;
+  border-radius: var(--radius-control);
   background: rgb(255 255 255 / 96%);
   color: var(--color-ink);
   cursor: pointer;
@@ -1037,5 +1057,5 @@ main {
 
 .site-nav a:focus-visible {
   outline: 3px solid var(--color-accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }

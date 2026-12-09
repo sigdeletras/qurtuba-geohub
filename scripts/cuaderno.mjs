@@ -175,7 +175,7 @@ function stylesheetHref(indexHtml, config) {
   return match ? config.basePath + match[1].replace(/^\.\//, "") : "";
 }
 
-function headHtml(title, description, canonical, config, stylesheet, jsonLd, image, ogType = "article") {
+function headHtml(title, description, canonical, config, stylesheet, jsonLd, image, ogType = "article", published, updated) {
   const imageMeta = image
     ? '<meta property="og:image" content="' + escapeHtml(image) + '" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="' + escapeHtml(image) + '" />'
     : '<meta name="twitter:card" content="summary" />';
@@ -184,7 +184,10 @@ function headHtml(title, description, canonical, config, stylesheet, jsonLd, ima
     + '<link rel="canonical" href="' + escapeHtml(canonical) + '" />'
     + '<meta property="og:site_name" content="Qurtuba GeoHub" /><meta property="og:type" content="' + ogType + '" />'
     + '<meta property="og:title" content="' + escapeHtml(title) + '" /><meta property="og:description" content="' + escapeHtml(description) + '" />'
+    + '<meta name="twitter:title" content="' + escapeHtml(title) + '" /><meta name="twitter:description" content="' + escapeHtml(description) + '" />'
     + '<meta property="og:url" content="' + escapeHtml(canonical) + '" />' + imageMeta
+    + (published ? '<meta property="article:published_time" content="' + escapeHtml(published) + '" />' : "")
+    + (updated ? '<meta property="article:modified_time" content="' + escapeHtml(updated) + '" />' : "")
     + '<title>' + escapeHtml(title) + ' · Qurtuba GeoHub</title>'
     + (stylesheet ? '<link rel="stylesheet" href="' + escapeHtml(stylesheet) + '" />' : "")
     + '<link rel="alternate" type="application/rss+xml" title="Cuaderno · Qurtuba GeoHub" href="' + escapeHtml(config.basePath) + 'feed.xml" />'
@@ -273,7 +276,7 @@ function articleHtml(article, index, articles, config, stylesheet) {
     + "button.addEventListener('click', async () => { const status = button.parentElement.querySelector('.cuaderno-copy-status');"
     + "try { await navigator.clipboard.writeText(button.dataset.copyUrl); status.textContent = 'Enlace copiado'; }"
     + "catch { status.textContent = 'No se pudo copiar. Copia la dirección desde el navegador.'; } }); });</script>";
-  return shell(content, headHtml(article.title, article.description, canonical, config, stylesheet, jsonLd, image), config);
+  return shell(content, headHtml(article.title, article.description, canonical, config, stylesheet, jsonLd, image, "article", article.date, article.updated), config);
 }
 
 function xmlEscape(value) { return escapeHtml(value); }
@@ -344,6 +347,7 @@ export async function buildCuaderno(options = {}) {
   }
   await writeFile(path.join(dist, "sitemap.xml"), sitemapXml(articles, tags, config));
   await writeFile(path.join(dist, "feed.xml"), rssXml(articles, config));
+  await writeFile(path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: " + absolute("sitemap.xml", config) + "\n");
   return { articles: articles.length, tags: tags.length };
 }
 

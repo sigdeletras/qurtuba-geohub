@@ -260,7 +260,7 @@
 .cuaderno-prose h3,
 .cuaderno-prose h4 {
   margin: 2.2em 0 0.6em;
-  font-family: Montserrat, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-display);
   font-weight: 650;
   letter-spacing: -0.03em;
   line-height: 1.25;

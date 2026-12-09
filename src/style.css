@@ -1,21 +1,126 @@
+@font-face {
+  font-family: "Inter";
+  src: url("../docs/design/fonts/inter-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("../docs/design/fonts/montserrat-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../docs/design/fonts/plex-mono-400-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../docs/design/fonts/plex-mono-500-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
 :root {
   font-family:
-    Inter,
+    "Inter",
     ui-sans-serif,
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  color: #1d2b29;
-  background: #f5f6f2;
+  color: var(--ink);
+  background: var(--paper);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --color-ink: #1d2b29;
-  --color-muted: #52615d;
-  --color-accent: #1c5b4e;
-  --color-line: #dce2dc;
-  --color-surface: #fff;
+
+  /* Núcleo de interfaz */
+  --paper: var(--paper)fff;
+  --mist: #f6f8f6;
+  --ink: #0b1b13;
+  --ink-rgb: 11 27 19;
+  --muted: #52645a;
+  --line: #dde5df;
+  --line-soft: #edf2ee;
+
+  /* Escala de señal */
+  --green-50: #f0f7f3;
+  --green-100: #e7f3ec;
+  --green-200: #cfe7da;
+  --green-300: #b7d7c6;
+  --green-400: #8fc2a8;
+  --green-500: #5aa383;
+  --green-600: #0b7a4b;
+  --green-700: #075e39;
+  --green-800: #064d2f;
+  --green-900: #043b24;
+  --signal: var(--green-600);
+  --signal-strong: var(--green-700);
+  --signal-soft: var(--green-100);
+  --signal-ink: var(--green-800);
+
+  /* Dominio editorial: laboratorio, experimentos y borradores */
+  --domain-soft: #f5e7ea;
+  --domain: #8c2340;
+  --domain-ink: #6f1b32;
+  --domain-line: #ddb4bc;
+
+  /* Estados */
+  --warning: #8a5a12;
+  --error: #b3261e;
+  --success: var(--signal);
+
+  /* Cartografía y visualización 3D: separados de la interfaz */
+  --map-bg: #eef3ee;
+  --bldg-foot: #d8e4da;
+  --contour: #b9cbbd;
+  --contour-strong: #9fb5a4;
+  --grid: #d9e3db;
+  --water: #d3e7ed;
+  --park: #ddeddd;
+  --bldg: #bfd2c4;
+  --bldg-side: #d6e3da;
+  --bldg-top: #eff5f0;
+
+  /* Series categóricas para datos; no usar como estados de interfaz */
+  --data-1: #0b7a4b;
+  --data-2: #4e9a76;
+  --data-3: #93c2a9;
+  --data-4: #c9a227;
+  --data-5: #5d7fa3;
+
+  /* Retícula, forma y elevación */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-chip: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-frame: 16px;
+  --elevation-card: 0 1px 2px rgb(var(--ink-rgb) / 5%), 0 10px 30px rgb(var(--ink-rgb) / 5%);
+  --elevation-menu: 0 8px 24px rgb(var(--ink-rgb) / 12%);
+  --focus-ring: var(--signal);
+
+  /* Alias temporales de compatibilidad para el shell existente */
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--signal);
+  --color-line: var(--line);
+  --color-surface: var(--paper);
 }
 
 * {
@@ -51,11 +156,47 @@ main {
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   color: var(--color-ink);
   font-size: 1rem;
   font-weight: 750;
   letter-spacing: -0.035em;
   text-decoration: none;
+}
+
+.wordmark::before,
+.viewer-brand::before {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--signal), var(--signal)) 4px 5px / 10px 1px no-repeat,
+    linear-gradient(var(--green-300), var(--green-300)) 4px 9px / 10px 1px no-repeat,
+    linear-gradient(var(--green-200), var(--green-200)) 4px 13px / 10px 1px no-repeat;
+  content: "";
+}
+
+.viewer-brand {
+  gap: 0.5rem;
+}
+
+.hero h1,
+.section-heading h2,
+.app-card h3,
+.area-card h3,
+.sheet h1 {
+  font-family: "Montserrat", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+.card-number,
+.project-status,
+.tool-result {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .project-status,
@@ -135,14 +276,14 @@ main {
 }
 
 .primary-link:hover {
-  background: #12473d;
+  background: var(--signal-strong);
 }
 
 .primary-link:focus-visible,
 .secondary-link:focus-visible,
 .wordmark:focus-visible,
 .card-link:focus-visible {
-  outline: 3px solid #d48954;
+  outline: 3px solid var(--signal);
   outline-offset: 4px;
 }
 
@@ -151,9 +292,9 @@ main {
   gap: 1rem;
   align-items: flex-start;
   padding: 1.5rem;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #edf2eb;
+  background: var(--signal-soft);
 }
 
 .status-indicator {
@@ -162,7 +303,7 @@ main {
   flex: 0 0 auto;
   margin-top: 0.4rem;
   border-radius: 50%;
-  background: #b2763f;
+  background: var(--warning);
 }
 
 .status-panel h2 {
@@ -195,7 +336,7 @@ main {
   align-items: flex-start;
   padding: 1.5rem;
   border: 1px solid var(--color-line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
 }
 
@@ -271,7 +412,7 @@ main {
   align-items: flex-start;
   padding: 1.5rem;
   border: 1px solid var(--color-line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
 }
 
@@ -326,7 +467,7 @@ main {
   height: 100dvh;
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
-  background: #e7e9e3;
+  background: var(--map-bg);
 }
 
 .viewer-header {
@@ -360,7 +501,7 @@ main {
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
-  scrollbar-color: rgb(29 43 41 / 35%) transparent;
+  scrollbar-color: rgb(var(--ink-rgb) / 35%) transparent;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
@@ -371,7 +512,7 @@ main {
 
 .viewer-app-nav::-webkit-scrollbar-thumb {
   border-radius: 2px;
-  background: rgb(29 43 41 / 30%);
+  background: rgb(var(--ink-rgb) / 30%);
 }
 
 .viewer-app-tabs {
@@ -442,10 +583,10 @@ main {
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
-  border: 1px solid rgb(29 43 41 / 14%);
+  border: 1px solid rgb(var(--ink-rgb) / 14%);
   border-radius: 6px;
   background: rgb(255 255 255 / 96%);
-  box-shadow: 0 2px 8px rgb(25 38 34 / 16%);
+  box-shadow: var(--elevation-menu);
   scrollbar-width: thin;
 }
 
@@ -507,7 +648,7 @@ main {
 
 .tool-group-toggle[aria-expanded="true"] {
   background: var(--color-accent);
-  color: white;
+  color: var(--paper);
 }
 
 .tool-group-toggle[aria-expanded="true"]::after {
@@ -522,7 +663,7 @@ main {
   border: 1px solid var(--color-line);
   border-radius: 8px;
   background: var(--color-surface);
-  box-shadow: 0 8px 24px rgb(25 38 34 / 18%);
+  box-shadow: var(--elevation-menu);
 }
 
 .tool-group-items {
@@ -547,7 +688,7 @@ main {
 }
 
 .viewer-app-sheet-link:hover {
-  background: rgb(29 43 41 / 6%);
+  background: rgb(var(--ink-rgb) / 6%);
 }
 
 .view-static {
@@ -606,7 +747,7 @@ main {
 .tool-button[aria-pressed="true"],
 .tool-button[aria-expanded="true"] {
   background: var(--color-accent);
-  color: white;
+  color: var(--paper);
 }
 
 .viewer-app-tabs a:focus-visible,
@@ -614,7 +755,7 @@ main {
 .view-button:focus-visible,
 .tool-button:focus-visible,
 .viewer-app-sheet-link:focus-visible {
-  outline: 3px solid #b4611f;
+  outline: 3px solid var(--signal);
   outline-offset: -3px;
 }
 
@@ -694,7 +835,7 @@ main {
   border: 1px solid var(--color-line);
   border-radius: 7px;
   background: rgb(255 255 255 / 98%);
-  box-shadow: 0 3px 12px rgb(25 38 34 / 18%);
+  box-shadow: var(--elevation-menu);
 }
 
 .tool-actions {
@@ -712,7 +853,7 @@ main {
   min-width: 0;
   min-height: 44px;
   padding-inline: 0.35rem;
-  border: 1px solid rgb(29 43 41 / 14%);
+  border: 1px solid rgb(var(--ink-rgb) / 14%);
   border-radius: 5px;
   background: rgb(255 255 255 / 96%);
   color: var(--color-ink);
@@ -739,7 +880,7 @@ main {
 
 .tool-actions button:focus-visible,
 .tool-copy button:focus-visible {
-  outline: 3px solid #d48954;
+  outline: 3px solid var(--signal);
   outline-offset: 2px;
 }
 

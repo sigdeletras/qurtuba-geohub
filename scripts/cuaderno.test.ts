@@ -46,7 +46,7 @@ describe("buildCuaderno", () => {
     await mkdir(distDir, { recursive: true });
     await writeFile(path.join(distDir, "index.html"), '<link rel="stylesheet" href="./assets/app.css" />');
     const article = (slug: string, status: string, title: string) =>
-      "---\ntitle: \"" + title + "\"\nslug: \"" + slug + "\"\ndate: \"2026-12-09\"\ndescription: \"Resumen\"\nauthor: \"Autora\"\nstatus: " + status + "\ntags:\n  - datos-abiertos\n---\n## Contenido\n\nTexto del artículo.\n\n<script>alert(1)</script>";
+      "---\ntitle: \"" + title + "\"\nslug: \"" + slug + "\"\ndate: \"2026-12-09\"\ndescription: \"Resumen\"\nauthor: \"Autora\"\nstatus: " + status + "\ntags:\n  - datos-abiertos\n---\n## Contenido\n\nTexto del artículo.\n\n| Campo | Valor |\n| --- | --- |\n| Campo | Dato |\n\n<script>alert(1)</script>";
     await writeFile(path.join(contentDir, "articulo.md"), article("articulo", "published", "Artículo publicado").replace("Texto del artículo.", "Texto del artículo.\\n\\n<small>Pie de imagen de prueba.</small>"));
     await writeFile(path.join(contentDir, "borrador.md"), article("borrador", "draft", "Borrador interno"));
     try {
@@ -63,6 +63,11 @@ describe("buildCuaderno", () => {
       expect(index).toContain("Artículo publicado");
       expect(index).not.toContain("Borrador interno");
       expect(page).toContain("<h2>Contenido</h2>");
+      expect(page).toContain("<table>");
+      expect(page).toContain("<thead>");
+      expect(page).toContain("<tbody>");
+      expect(page).toContain("<th>Campo</th>");
+      expect(page).toContain("<td>Dato</td>");
       expect(page).toContain("<small>Pie de imagen de prueba.</small>");
       expect(page).toContain("&lt;script&gt;");
       expect(page).toContain("/qurtuba-geohub/assets/app.css");
@@ -80,5 +85,16 @@ describe("buildCuaderno", () => {
 describe("escapeHtml", () => {
   it("escapes HTML metacharacters", () => {
     expect(escapeHtml('<script a="b">')).toBe("&lt;script a=&quot;b&quot;&gt;");
+  });
+});
+
+
+describe("cuaderno table styles", () => {
+  it("uses the approved wine token directly on alternating body cells", async () => {
+    const css = await readFile(new URL("../public/cuaderno.css", import.meta.url), "utf8");
+    expect(css).toMatch(/\.cuaderno-prose tbody tr:nth-child\(even\)\s*>\s*td\s*\{[^}]*background-color:\s*var\(--cuaderno-domain-soft\)/s);
+    expect(css).toMatch(/\.cuaderno-prose thead th\s*\{[^}]*font-weight:\s*700/s);
+    expect(css).toMatch(/\.cuaderno-prose thead th\s*\{[^}]*border-bottom:\s*2px solid var\(--cuaderno-domain\)/s);
+    expect(css).not.toContain("color-mix(in srgb, var(--cuaderno-domain-soft)");
   });
 });

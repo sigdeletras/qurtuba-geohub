@@ -907,8 +907,9 @@
       "CI pull_request run #48387707692 finalizó con SUCCESS sobre el head 206e773d; quality gate y build estático pasaron.",
       "El build generó dist/cuaderno/index.html, sitemap.xml, feed.xml y robots.txt; sin artículos publicados el índice muestra el estado vacío y no genera fichas ni páginas de etiquetas.",
       "Las pruebas Vitest del parser, validación de metadatos, exclusión de borradores y escape de HTML pasaron dentro del quality gate.",
-      "PR #72 integrada en master mediante merge commit 62f8367ba1b6b86b1246befc17df5a8c421c08ab."
+      "PR #72 integrada en master mediante merge commit 62f8367ba1b6b86b1246befc17df5a8c421c08ab.",
+      "El mantenedor confirmó como URL canónica pública https://sigdeletras.com/qurtuba-geohub/ el 2026-12-09; coincide con DEFAULT_SITE_URL del generador. PR #73 integrada en master (merge commit 86b74043847fdd6497273c21f0d5f0a19c489146)."
     ],
-    "notes": "Issue #69. Nivel L1. Especificación aprobada e integrada en PR #71 (merge b7e17db). Implementación inicial integrada en PR #72. Los checks CI push y pull_request pasaron sobre el head 206e773d. La feature permanece in_progress hasta completar revisión manual responsive/accesibilidad y confirmar la URL canónica pública. El valor por defecto sigue siendo la URL convencional de GitHub Pages y puede sobrescribirse mediante SITE_URL. No hay artículos publicados. El flujo editorial asistido por IA se especifica por separado en Issue #70 (L2)."
+    "notes": "Issue #69. Nivel L1. Especificación aprobada e integrada en PR #71 (merge b7e17db). Implementación inicial integrada en PR #72. Los checks CI push y pull_request pasaron sobre el head 206e773d. La feature permanece in_progress hasta completar revisión manual responsive/accesibilidad y completar la revisión manual responsive/accesibilidad. URL canónica confirmada: https://sigdeletras.com/qurtuba-geohub/. El generador ya usa esta URL como DEFAULT_SITE_URL y permite sobrescribirla mediante SITE_URL. No hay artículos publicados. El flujo editorial asistido por IA se especifica por separado en Issue #70 (L2)."
   }
 ]

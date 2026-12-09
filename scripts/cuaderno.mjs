@@ -78,7 +78,7 @@ function safeUrl(value) {
 
 function imageTokens(tokens, result = []) {
   for (const token of tokens ?? []) {
-    if (token.type === "image" && token.href) result.push(token.href);
+    if (token.type === "image" && token.href) result.push(token);
     if (Array.isArray(token.tokens)) imageTokens(token.tokens, result);
     if (Array.isArray(token.items)) {
       for (const item of token.items) imageTokens(item.tokens, result);
@@ -125,8 +125,11 @@ export async function validateArticle(metadata, body, filename) {
     await assertAsset(metadata.cover, "La portada de " + filename);
   }
   for (const image of imageTokens(marked.lexer(body))) {
-    if (!safeUrl(image)) throw new Error("URL de imagen no segura en " + filename + ": " + image);
-    await assertAsset(image, "Una imagen de " + filename);
+    if (typeof image.text !== "string" || !image.text.trim()) {
+      throw new Error("Cada imagen debe incluir texto alternativo en " + filename);
+    }
+    if (!safeUrl(image.href)) throw new Error("URL de imagen no segura en " + filename + ": " + image.href);
+    await assertAsset(image.href, "Una imagen de " + filename);
   }
   return { ...metadata, body, source: filename };
 }

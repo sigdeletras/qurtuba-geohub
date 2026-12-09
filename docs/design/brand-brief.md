@@ -262,17 +262,9 @@ Estas pantallas permiten revisar la dirección en un contexto parecido al de uso
 
 ## 10. Estado actual y deuda visible
 
-Tokens provisionales existentes en `src/style.css`, que la implementación debe reemplazar por los de §7:
+En la rama `feat/identidad-visual-global` (PR #80) se han incorporado los tokens semánticos en `src/style.css`, la carga local de Montserrat, Inter e IBM Plex Mono desde los recursos OFL existentes, la jerarquía tipográfica y el símbolo CSS mínimo. Cuaderno consume los mismos tokens mediante la hoja compartida generada por Vite.
 
-| Token             | Valor     | Observación           |
-| ----------------- | --------- | --------------------- |
-| `--color-ink`     | `#1d2b29` | Tinta pizarra-verdosa |
-| `--color-muted`   | `#52615d` | Texto secundario      |
-| `--color-accent`  | `#1c5b4e` | Verde de interacción  |
-| `--color-line`    | `#dce2dc` | Bordes                |
-| `--color-surface` | `#fff`    | Superficie            |
-
-Deuda pendiente: wordmark y símbolo definitivos, favicon, escala tipográfica implementada, carga de las tres familias con sus licencias, estados de color y anillo de foco, comportamiento de la hoja inferior en móvil, aplicación del burdeos en las fichas de laboratorio y prueba de contraste sobre teselas reales.
+Pendiente de integración y revisión: favicon, comprobación visual responsive/teclado, comportamiento de la hoja inferior móvil si se aborda en una tarea específica y contraste real sobre PNOA y LOD1 encendidos. El ADR 0010 continúa propuesto.
 
 ## 11. Decisiones que este brief no toma
 
@@ -286,7 +278,7 @@ Deuda pendiente: wordmark y símbolo definitivos, favicon, escala tipográfica i
 
 El brief se considera cerrado con la propuesta 04: nombre y escritura confirmados, papel blanco, señal verde, burdeos de dominio y motivo de archivo y estratos; paletas con contraste verificado, tipografías OFL, tablero de sistema y seis pantallas que aplican la dirección al visor 2D, al 3D, a la portada, al catálogo, al laboratorio y al móvil (2026-12-08).
 
-Siguiente: contraste sobre PNOA y LOD1 reales → aprobación del ADR 0010 con el PR → Issue de funcionalidad → unidad en `feature_list.json` → especificación en `docs/specs/` → implementación de tokens y superficie en rama y PR.
+Siguiente: completar la revisión visual y de accesibilidad de la PR #80, verificar contraste sobre PNOA y LOD1 reales y formalizar la aprobación del ADR 0010 en la revisión correspondiente.
 
 ## Pendiente
 

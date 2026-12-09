@@ -329,7 +329,8 @@
 .cuaderno-prose thead th {
   padding: 0.7rem 0.75rem;
   border: 1px solid var(--cuaderno-line);
-  background: var(--cuaderno-domain-soft);
+  border-bottom: 2px solid var(--cuaderno-domain);
+  background-color: var(--cuaderno-domain-soft);
   color: var(--cuaderno-domain-ink);
   font-weight: 700;
   text-align: left;
@@ -341,8 +342,8 @@
   text-align: left;
 }
 
-.cuaderno-prose tbody tr:nth-child(even) {
-  background: color-mix(in srgb, var(--cuaderno-domain-soft) 28%, var(--cuaderno-paper));
+.cuaderno-prose tbody tr:nth-child(even) > td {
+  background-color: var(--cuaderno-domain-soft);
 }
 
 .cuaderno-prose small {

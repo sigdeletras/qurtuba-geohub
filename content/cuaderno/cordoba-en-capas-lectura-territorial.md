@@ -23,10 +23,9 @@ En **Qurtuba GeoHub** utilizamos esa mirada por capas como punto de partida para
 
 ## Una ciudad, distintas escalas de lectura
 
-<figure>
-  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/C%C3%B3rdoba_aerial_1.jpg?width=1400" alt="Vista aérea oblicua del tejido urbano de Córdoba." />
-  <figcaption>El paisaje urbano permite reconocer continuidades, bordes y contrastes entre distintas piezas de la ciudad. Imagen: Kallerna, CC BY-SA 4.0, Wikimedia Commons.</figcaption>
-</figure>
+![Vista aérea oblicua del tejido urbano de Córdoba](https://commons.wikimedia.org/wiki/Special:FilePath/C%C3%B3rdoba_aerial_1.jpg?width=1400)
+
+<small>El paisaje urbano permite reconocer continuidades, bordes y contrastes entre distintas piezas de la ciudad. Imagen: Kallerna, CC BY-SA 4.0, Wikimedia Commons.</small>
 
 Una primera lectura puede partir de la estructura física: dónde se concentra la edificación, cómo se conectan los barrios, qué papel desempeñan los grandes ejes viarios y de qué manera el río Guadalquivir condiciona la forma urbana.
 
@@ -55,18 +54,15 @@ Para abordar estas cuestiones es necesario combinar operaciones de consulta, geo
 | ¿Dónde se concentra una determinada actividad? | Agregación espacial y densidad | Patrones de concentración |
 | ¿Qué ha cambiado en el territorio? | Comparación multitemporal | Áreas de transformación |
 
-<blockquote>
-  Un mapa no es el resultado final del análisis: es una forma de explorar, contrastar y comunicar relaciones espaciales.
-</blockquote>
+> Un mapa no es el resultado final del análisis: es una forma de explorar, contrastar y comunicar relaciones espaciales.
 
 ## Un laboratorio que conecta datos y herramientas
 
 Qurtuba GeoHub se plantea como un espacio de experimentación con tecnologías abiertas. La combinación de servicios geoespaciales, bases de datos, procesos reproducibles y visualización web permite construir pequeñas piezas funcionales que pueden evolucionar de forma independiente.
 
-<figure>
-  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Periurbano_Oeste-Sierra_Cordoba.jpg?width=1400" alt="Paisaje periurbano en el entorno oeste de Córdoba y la Sierra." />
-  <figcaption>El territorio periurbano conecta la ciudad construida con los espacios agrícolas y naturales. Imagen: Adam Cli, CC BY-SA 4.0, Wikimedia Commons.</figcaption>
-</figure>
+![Paisaje periurbano en el entorno oeste de Córdoba y la Sierra](https://commons.wikimedia.org/wiki/Special:FilePath/Periurbano_Oeste-Sierra_Cordoba.jpg?width=1400)
+
+<small>El territorio periurbano conecta la ciudad construida con los espacios agrícolas y naturales. Imagen: Adam Cli, CC BY-SA 4.0, Wikimedia Commons.</small>
 
 En ese entorno conviven diferentes tipos de recursos:
 

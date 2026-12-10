@@ -286,7 +286,9 @@ describe("CartoCiudad client", () => {
     expect(findUrl.searchParams.get("portal")).toBe("2");
   });
 
-  it("preserves CartoCiudad portal type when candidate includes cadastral reference", async () => {
+  it(
+    "preserves portal type when candidate includes cadastral reference",
+    async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
@@ -351,7 +353,8 @@ describe("CartoCiudad client", () => {
     expect(findUrl.searchParams.get("id")).toBe("01.14.MUN_140210037585");
     expect(findUrl.searchParams.get("type")).toBe("portal");
     expect(findUrl.searchParams.has("portal")).toBe(false);
-  });
+    },
+  );
 
   it("rejects a find result for a different entity", async () => {
     vi.stubGlobal(

@@ -1,6 +1,6 @@
 # Requisito: buscador y geolocalizador transversal
 
-Estado: requisito funcional ampliado; pendiente de aprobación de la especificación SDD e implementación.  
+Estado: requisito funcional aprobado; implementación en curso conforme a la especificación SDD integrada en PR #82.  
 Identificador: GEO-SEARCH-001.  
 Issue de seguimiento: [#81](https://github.com/sigdeletras/qurtuba-geohub/issues/81).  
 Fecha de actualización: 2026-12-10.

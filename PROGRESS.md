@@ -825,3 +825,18 @@
 - Documentación: actualizada la sección 11 de la especificación SDD con la evidencia, causa raíz y validación aún pendiente.
 - Pendiente: ejecutar CI, comprobar `npm run check` y `npm run build` en GitHub Actions y validar desde el navegador la respuesta real de `find` con `type=portal`. No se declara resuelta la incidencia hasta completar esa comprobación.
 - Restricciones: sin dependencias, backend, proxy, base de datos ni cambios de ADR. No se modifica `master` directamente.
+
+
+### Sesión 050
+
+- Fecha: 2026-12-10
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: ampliar la auditoría de CartoCiudad y concretar la cobertura de tipologías de GEO-SEARCH-001 antes de nuevas modificaciones funcionales.
+- Rama: docs/geosearch-cartociudad-audit, creada desde master.
+- Completado: contrastado el README oficial de IDEESpain/Cartociudad; documentada la lógica de candidates según presencia de números, tipologías devueltas y atributos disponibles; añadida matriz reproducible para códigos postales, topónimos/equipamientos, carreteras, puntos kilométricos y portales; fijadas reglas de normalización, resolución mediante find y presentación cuando falte geometría.
+- Pruebas empíricas intentadas: 14001, Hospital Reina Sofía y N-432 km 273. No se pudieron obtener respuestas por fallo de resolución DNS en el entorno de esta sesión. No se interpreta como fallo ni falta de cobertura de CartoCiudad. La consulta real de find&type=portal para «CALLE PLATA 2» sigue pendiente desde el origen publicado.
+- Documentación: ampliadas la especificación SDD y el requisito GEO-SEARCH-001; actualizada la feature para incorporar la matriz empírica y los controles de tipología/geometría.
+- Restricciones: solo documentación y backlog; sin cambios de código funcional, dependencias, ADR, arquitectura ni reglas territoriales. No se declara cerrada ninguna puerta D1–D8.
+- Verificación: JSON de feature_list.json parseado correctamente. No se ejecutó ./init.sh porque la rama contiene únicamente documentación.
+- Siguiente paso: ejecutar la matriz desde el navegador publicado, adjuntar las respuestas reales de candidates/find y actualizar la especificación con los resultados antes de autorizar cambios funcionales.

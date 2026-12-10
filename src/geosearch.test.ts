@@ -40,7 +40,7 @@ describe("parseCoordinates", () => {
   });
 
   it("recognizes invalid coordinate-like input", () => {
-      expect(isCoordinateInput("4194514.7, 343522.9")).toBe(true);
+    expect(isCoordinateInput("4194514.7, 343522.9")).toBe(true);
     expect(isCoordinateInput("-4.7794,")).toBe(true);
     expect(isCoordinateInput("1, 2, 3")).toBe(true);
     expect(isCoordinateInput("calle plata 2")).toBe(false);
@@ -231,7 +231,7 @@ describe("CartoCiudad client", () => {
   });
 
   it("resolves a callejero candidate with its portal", async () => {
-      const fetchMock = vi
+    const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
         new Response(
@@ -318,7 +318,7 @@ describe("CartoCiudad client", () => {
   });
 
   it("rejects find results without municipality evidence", async () => {
-      vi.stubGlobal(
+    vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
         new Response(

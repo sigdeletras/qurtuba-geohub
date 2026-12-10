@@ -92,7 +92,7 @@ La detección automática se basará en sintaxis y rangos plausibles de cada CRS
 
 **Limitación aceptada en esta fase:** el bounding box es un filtro aproximado y puede incluir puntos situados fuera del término municipal real. Por tanto, no garantiza por sí solo la pertenencia territorial de la coordenada introducida. Se mantiene la comprobación de adscripción municipal de la entidad devuelta por CartoCiudad.
 
-**Pendiente técnico:** identificar y versionar la fuente oficial de la que se obtendrán los cuatro límites del bounding box y seleccionar el mecanismo de transformación CRS. No añadir una dependencia nueva sin justificarla y seguir el proceso de aprobación correspondiente.
+**Estado técnico de la transformación:** implementada en `src/geosearch.ts` mediante la transformación inversa Transversa de Mercator para ETRS89 / UTM huso 30N (EPSG:25830), con parámetros del elipsoide GRS80 y meridiano central −3°. No se añade dependencia. La detección usa rangos plausibles para la zona 30N peninsular y conserva el orden X (Este), Y (Norte); el resultado se normaliza a longitud/latitud EPSG:4326. Hay un caso de prueba de referencia en Córdoba. La validación CI de este cambio sigue pendiente.
 
 **Decisión pendiente:** patrón para detectar referencias catastrales. Se propone dejar que el tipo devuelto por CartoCiudad confirme la clasificación, evitando rechazar prematuramente consultas alfanuméricas.
 

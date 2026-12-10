@@ -45,6 +45,10 @@ describe("query classification", () => {
     expect(isCadastralReference("Plaza de las Tendillas")).toBe(false);
     expect(isCadastralReference("12345678901234")).toBe(false);
     expect(isCadastralReference("ABCDEFGHIJKLMN")).toBe(false);
+    expect(isCadastralReference("1234567890123A")).toBe(true);
+    expect(isCadastralReference("12345678901234567890")).toBe(true);
+    expect(isCadastralReference("123456789012345678901")).toBe(false);
+    expect(isCadastralReference("8128701-YJ2782G")).toBe(false);
   });
 });
 
@@ -69,6 +73,20 @@ describe("CartoCiudad client", () => {
               muniCode: "41091",
             },
             { id: "3", type: "portal", label: "Sin municipio" },
+            {
+              id: "4",
+              type: "portal",
+              label: "Falso positivo por nombre",
+              muni: "Córdoba",
+              muniCode: "41091",
+            },
+            {
+              id: "5",
+              type: "portal",
+              label: "Falso positivo por código",
+              muni: "Sevilla",
+              muniCode: "14021",
+            },
           ],
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },

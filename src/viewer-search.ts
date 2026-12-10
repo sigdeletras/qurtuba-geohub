@@ -303,6 +303,8 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
   });
 
   clear.addEventListener("click", () => {
+    if (timer) clearTimeout(timer);
+    controller?.abort();
     input.value = "";
     candidates = [];
     list.replaceChildren();

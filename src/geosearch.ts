@@ -60,7 +60,7 @@ function municipalityOf(record: JsonRecord): string {
 function isCordoba(record: JsonRecord): boolean {
   const municipality = municipalityOf(record)
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("es");
   const code = firstString(record, [
     "muniCode",

@@ -25,7 +25,7 @@ export type GeoSearchResult = {
 type JsonRecord = Record<string, unknown>;
 
 const GEOCODER_URL = "https://www.cartociudad.es/geocoder/api/geocoder";
-const CORDOBA_CODES = new Set(["14021", "14021"]);
+const CORDOBA_CODES = new Set(["14021"]);
 
 function asRecord(value: unknown): JsonRecord | null {
   return value !== null && typeof value === "object" && !Array.isArray(value)
@@ -71,7 +71,9 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
   const record = propertiesOf(value);
   if (!isCordoba(record)) return null;
   const id = firstString(record, ["id", "identifier", "refCatastral", "refcatastral"]);
-  const type = firstString(record, ["type", "tipo", "category"]) || "place";
+  const rawType = firstString(record, ["type", "tipo", "category"]) || "place";
+  const cadastralReference = firstString(record, ["refCatastral", "refcatastral"]);
+  const type = cadastralReference || rawType.toLowerCase().includes("refcatastral") ? "refcatastral" : rawType;
   const label = firstString(record, ["label", "address", "name", "text", "nombre", "toponym"]);
   if (!id || !label) return null;
   const municipality = municipalityOf(record) || "Córdoba";
@@ -119,7 +121,18 @@ export async function searchCartoCiudad(
   return candidatesFrom(payload)
     .map(normalizeCandidate)
     .filter((candidate): candidate is GeoCandidate => candidate !== null)
+    .filter((candidate) => !isCadastralReference(query) || candidate.type === "refcatastral")
     .slice(0, 8);
+}
+
+function featureProperties(payload: unknown): JsonRecord {
+  const record = asRecord(payload);
+  if (record?.type === "Feature") return asRecord(record.properties) ?? {};
+  if (record?.type === "FeatureCollection" && Array.isArray(record.features)) {
+    const feature = asRecord(record.features[0]);
+    return asRecord(feature?.properties) ?? {};
+  }
+  return propertiesOf(payload);
 }
 
 function geometryFrom(payload: unknown): GeoJSON.Geometry | null {
@@ -157,7 +170,7 @@ export async function resolveCartoCandidate(
   url.searchParams.set("type", candidate.type);
   url.searchParams.set("outputformat", "geojson");
   const payload = await requestJson(url, signal);
-  const record = propertiesOf(payload);
+  const record = featureProperties(payload);
   if (!isCordoba(record)) {
     throw new Error("CartoCiudad no ha permitido verificar que el resultado pertenece al municipio de Córdoba.");
   }

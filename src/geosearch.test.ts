@@ -3,6 +3,7 @@ import {
   isCadastralReference,
   parseCoordinates,
   reverseGeocode,
+  resolveCartoCandidate,
   searchCartoCiudad,
 } from "./geosearch";
 
@@ -55,6 +56,31 @@ describe("CartoCiudad client", () => {
     expect(candidates[0].label).toBe("Plaza de las Tendillas");
     const requestedUrl = new URL(String(fetchMock.mock.calls[0][0]));
     expect(requestedUrl.searchParams.get("municipio_filter")).toBe("Córdoba");
+  });
+
+
+  it("resolves a candidate to GeoJSON only when its municipality is verifiable", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            type: "FeatureCollection",
+            features: [{
+              type: "Feature",
+              properties: { label: "Plaza de las Tendillas", muni: "Córdoba", muniCode: "14021" },
+              geometry: { type: "Point", coordinates: [-4.78, 37.88] },
+            }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/geo+json" } },
+        ),
+      ),
+    );
+    const result = await resolveCartoCandidate({
+      id: "candidate-1", type: "toponym", label: "Plaza de las Tendillas", detail: "Córdoba", municipality: "Córdoba",
+    });
+    expect(result.geometry?.type).toBe("Point");
+    expect(result.label).toBe("Plaza de las Tendillas");
   });
 
   it("keeps the original coordinate separate from the nearest reverse-geocoded result", async () => {

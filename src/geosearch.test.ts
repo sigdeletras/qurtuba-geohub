@@ -25,6 +25,18 @@ describe("parseCoordinates", () => {
     expect(parseCoordinates("181, 37")).toBeNull();
     expect(parseCoordinates("not coordinates")).toBeNull();
   });
+
+  it("transforms ETRS89 / UTM zone 30N coordinates to WGS84", () => {
+    const coordinate = parseCoordinates("343522.9051, 4194514.7248");
+    expect(coordinate?.longitude).toBeCloseTo(-4.7794, 5);
+    expect(coordinate?.latitude).toBeCloseTo(37.8847, 5);
+  });
+
+  it("rejects invalid UTM ranges and does not silently swap axes", () => {
+    expect(parseCoordinates("4194514.7248, 343522.9051")).toBeNull();
+    expect(parseCoordinates("900000, 4194514")).toBeNull();
+    expect(parseCoordinates("343522, 9999999")).toBeNull();
+  });
 });
 
 describe("query classification", () => {

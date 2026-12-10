@@ -79,3 +79,13 @@ Fuentes:
 - [CNIG — plugin oficial Geocoder CartoCiudad para QGIS](https://www.cartociudad.es/web/portal/plugin-geocoder).
 - [CNIG — Límites municipales, provinciales y autonómicos](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos).
 - [IGN — Servicio WFS de Unidades Administrativas](https://www.ign.es/wfs-inspire/unidades-administrativas).
+
+**Actualización del análisis de límites (2026-12-10):** el CNIG identifica como producto oficial «Límites municipales, provinciales y autonómicos» los recintos inscritos en el Registro Central de Cartografía. La descarga actual ofrece SHP (28-07-2026) y GML (10-08-2026), cobertura nacional, coordenadas geográficas ETRS89 en la Península (compatibles con WGS84) y licencia CC BY 4.0 ign.es. El IGN publica además la colección OGC API-Features `administrativeunit`, con los atributos consultables `nationalcode`, `nameunit` y geometría. El identificador INSPIRE de Córdoba asociado al código INE 14021 es `ES.IGN.BDDAE.34011414021`. La colección es una vía de consulta adecuada para extraer el recinto municipal, pero en esta sesión no se ha recuperado el objeto GeoJSON de Córdoba ni se ha calculado su envolvente. Por tanto, no se incorporan los valores orientativos como constantes ni se habilita aún el filtro de coordenadas inversas.
+
+**Transformación CRS:** se ha incorporado en `src/geosearch.ts` una transformación inversa UTM zona 30N basada en GRS80, sin dependencia externa. La prueba de referencia usa ETRS89 / UTM 30N (343522.9051, 4194514.7248), que transforma aproximadamente a WGS84 (−4.7794, 37.8847). Se comprueba también el rechazo de rangos inválidos y del orden de ejes invertido. La validación CI del último head sigue pendiente.
+
+Fuentes adicionales:
+- [IGN — API-Features, colección de unidades administrativas](https://api-features.ign.es/collections/administrativeunit).
+- [IGN — Queryables de unidades administrativas](https://api-features.ign.es/collections/administrativeunit/queryables).
+- [CNIG — detalle del fichero GML actual (10-08-2026)](https://centrodedescargas.cnig.es/CentroDescargas/detalleArchivo?sec=12408588).
+- [CNIG — detalle del fichero SHP actual (28-07-2026)](https://centrodedescargas.cnig.es/CentroDescargas/detalleArchivo?sec=9000029).

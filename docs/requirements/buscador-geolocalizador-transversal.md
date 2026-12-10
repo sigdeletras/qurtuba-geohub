@@ -104,3 +104,16 @@ La solución deberá contemplar:
 - ADR 0001, 0002 y 0007.
 
 La documentación oficial de CartoCiudad describe las operaciones y parámetros, pero la compatibilidad real con el frontend estático y la cobertura municipal deben comprobarse antes de implementar.
+
+
+## 9. Cobertura de tipologías dentro de la búsqueda textual
+
+La búsqueda textual única debe permitir que CartoCiudad devuelva las tipologías que contemple para la consulta. No se crean modalidades ni pestañas independientes para viales urbanos, carreteras, portales, puntos kilométricos, topónimos, equipamientos o códigos postales.
+
+La documentación del proveedor establece que las consultas sin números buscan divisiones administrativas, viales, carreteras y topónimos; las consultas con números incorporan portales y puntos kilométricos; y las consultas exclusivamente numéricas de longitud adecuada buscan códigos postales. La respuesta identifica cada candidato mediante su campo type, que se conservará sin inferir otra tipología por la presencia de atributos asociados.
+
+La selección de cualquier candidato textual se resolverá mediante find usando el id y el type devueltos por CartoCiudad. No se utilizarán las coordenadas de candidates como geometría definitiva ni se presentarán coordenadas nulas o 0,0 como una localización válida. Los resultados sin geometría válida podrán mantenerse como información textual, sin desplazar el mapa.
+
+La ficha del resultado mostrará la denominación más completa disponible, la tipología y el contexto territorial. Se conservarán atributos opcionales como tip_via, portalNumber, noNumber, extension, postalCode, poblacion y refCatastral. El tipo portal puede representar un portal urbano o un punto kilométrico y no se etiquetará automáticamente como dirección urbana.
+
+La cobertura concreta en Córdoba y las respuestas de find para códigos postales, topónimos, equipamientos, carreteras y PK deben validarse empíricamente. La matriz reproducible y el estado de esas comprobaciones se registran en la especificación SDD, sección 12. Esta ampliación no cambia el ámbito municipal ni acredita que las pruebas pendientes se hayan ejecutado.

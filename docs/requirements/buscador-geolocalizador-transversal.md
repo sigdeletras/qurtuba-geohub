@@ -1,164 +1,102 @@
 # Requisito: buscador y geolocalizador transversal
 
-Estado: requisito funcional documentado; pendiente de especificación SDD e implementación.  
-Identificador: `GEO-SEARCH-001`.  
-Fecha: 2026-12-07.
+Estado: requisito funcional ampliado; pendiente de aprobación de la especificación SDD e implementación.  
+Identificador: GEO-SEARCH-001.  
+Issue de seguimiento: [#81](https://github.com/sigdeletras/qurtuba-geohub/issues/81).  
+Fecha de actualización: 2026-12-10.
 
 ## 1. Propósito
 
-Todos los visores geoespaciales de Qurtuba Geohub deberán ofrecer una herramienta común para localizar lugares y posiciones. La persona usuaria debe poder introducir una consulta desde cualquier visor y utilizar el resultado para desplazar la vista cartográfica hasta la ubicación seleccionada.
+Todos los visores geoespaciales de Qurtuba Geohub deberán ofrecer una herramienta común para localizar lugares, direcciones, referencias catastrales y posiciones. La persona usuaria podrá realizar la búsqueda desde un único control y utilizar el resultado para desplazar la vista cartográfica hasta la entidad seleccionada.
 
-El buscador se concibe como una capacidad transversal de la plataforma, no como una herramienta que cada visor implemente por separado. La interfaz, el contrato de resultados y la integración con el mapa deberán ser reutilizables. Cada visor podrá adaptar su presentación al patrón de interfaz que corresponda, sin duplicar la lógica de geocodificación.
+El buscador es una capacidad transversal de la plataforma, no una herramienta que cada visor implemente por separado. La interfaz, el contrato de resultados, la resolución de consultas y la integración cartográfica deberán ser reutilizables. La presentación seguirá un patrón de búsqueda y sugerencias inspirado en Google Maps, adaptado a la identidad visual de Qurtuba Geohub; no se copiarán su marca ni sus estilos.
 
-Este documento registra el requisito y sus límites conocidos. **No es una especificación técnica ni autoriza por sí solo la implementación.** La selección definitiva de endpoints, contratos, dependencias, arquitectura de componentes y criterios de aceptación detallados se resolverá mediante una especificación SDD posterior.
+Este documento registra el requisito funcional. La arquitectura de componentes, las operaciones concretas, el contrato normalizado, los filtros territoriales, el comportamiento cartográfico y los criterios detallados se desarrollan en [la especificación SDD](../specs/buscador-geolocalizador-transversal.md). La especificación requiere aprobación humana antes de iniciar la implementación funcional.
 
 ## 2. Alcance funcional
 
-El componente deberá contemplar estas modalidades:
+La primera iteración investigará y concretará las capacidades de CartoCiudad pertinentes para la localización:
 
-| Modalidad | Consultas previstas | Resultado esperado |
+| Modalidad | Operación de referencia | Resultado esperado |
 |---|---|---|
-| Búsqueda textual | Dirección postal, nombre de vía, número de portal, municipio, localidad o barrio | Uno o varios candidatos geográficos seleccionables |
-| Coordenadas | Par de coordenadas X/Y introducido por la persona usuaria | Posición puntual que permita centrar el mapa |
+| Búsqueda geográfica | candidates + find | Candidatos de direcciones, viales, portales, entidades administrativas, localidades, topónimos, POI y códigos postales, según cobertura |
+| Referencia catastral | candidates + find, tipo refcatastral | Localización y geometría catastral cuando el servicio las proporcione |
+| Geocodificación inversa | reverseGeocode | Dirección o entidad más próxima a las coordenadas consultadas |
+| Geocodificación masiva | unifiedcsvgeocoding | Evaluación de la capacidad de procesar CSV; no se presupone su incorporación al control interactivo |
 
-La búsqueda textual utilizará **CartoCiudad como proveedor prioritario**. La referencia catastral queda expresamente fuera del alcance de este requisito: no se define un flujo específico de búsqueda catastral ni un adaptador independiente para Catastro.
+CartoCiudad será el proveedor prioritario para las modalidades anteriores. La referencia catastral deja de estar excluida y pasa a formar parte del alcance de investigación y especificación. La integración con Catastro se realizará, si resulta viable, a través de CartoCiudad; el frontend no invocará directamente el servicio SOAP de Catastro.
 
-La introducción de coordenadas será una modalidad directa del componente y no dependerá de que CartoCiudad resuelva la consulta.
+La geocodificación inversa sustituye al planteamiento anterior de localizar coordenadas como operación independiente. La consulta de coordenadas deberá resolverse mediante reverseGeocode; la posición original introducida y la entidad próxima devuelta por el proveedor se conservarán como conceptos diferenciados.
 
-### 2.1 Búsqueda textual
+La inclusión de una operación en este alcance no demuestra que pueda consumirse desde el navegador ni que su cobertura, precisión o condiciones de uso sean suficientes. Estos aspectos deberán verificarse.
 
-- Admitirá consultas parciales y completas en la medida en que lo permita el servicio de CartoCiudad.
-- Permitirá buscar direcciones, vías y números de portal, así como nombres de municipios, localidades y barrios.
-- Presentará los candidatos de forma diferenciada y comprensible, indicando el tipo de entidad cuando el proveedor aporte esa información.
-- Permitirá seleccionar un candidato para localizarlo en el visor.
-- **Ámbito territorial obligatorio:** todas las búsquedas textuales se limitarán al término municipal de Córdoba (España). El buscador no deberá devolver resultados de otros municipios, aunque CartoCiudad los incluya entre sus candidatos. La futura especificación deberá determinar cómo aplicar y verificar este filtro con las operaciones disponibles del proveedor; no basta con dar prioridad a Córdoba en la ordenación.
-- La cobertura real de cada tipo de entidad y la semántica de los servicios de CartoCiudad deberán comprobarse durante la especificación.
-- Los resultados deberán quedar filtrados espacial o administrativamente al término municipal de Córdoba; si el proveedor no permite imponer el ámbito en la consulta, la especificación deberá definir un filtrado posterior verificable y compatible con la geometría/atributos disponibles.
+## 3. Ámbito territorial
 
-No se presupone que todas las categorías tengan idéntica cobertura, precisión o capacidad de autocompletado.
+- Las búsquedas textuales y por referencia catastral se limitarán al término municipal de Córdoba (España).
+- No basta con priorizar Córdoba en la ordenación: los resultados fuera del municipio deberán excluirse.
+- La especificación definirá la combinación de filtros administrativos del proveedor y validación posterior de los atributos o geometrías.
+- Los candidatos sin adscripción municipal inequívoca no se presentarán como resultados válidos.
+- En geocodificación inversa se comprobará que la entidad devuelta pertenece al municipio. El radio de búsqueda del proveedor puede alcanzar entidades próximas situadas fuera del término municipal.
+- Para las coordenadas introducidas se deberá concretar si se rechazan posiciones exteriores al término municipal o si se permite localizar libremente una posición y se limita únicamente la dirección devuelta. Esta regla no se presupone aprobada.
 
-### 2.2 Entrada directa de coordenadas
+## 4. Interacción y presentación
 
-- Admitirá un par X/Y.
-- La interfaz deberá hacer explícito el orden de los valores y el sistema de referencia utilizado.
-- No se fija todavía un CRS predeterminado ni se presupone que todos los visores trabajen en el mismo CRS.
-- La especificación decidirá cómo seleccionar o identificar el CRS, cómo validar rangos y valores y si se incorporará transformación entre sistemas de referencia.
-- Una entrada válida generará una localización puntual que el visor pueda representar y utilizar para centrar la cámara.
+El control ofrecerá un único campo de búsqueda, sin pestañas por modalidad. La consulta podrá interpretarse como texto, referencia catastral o coordenadas según reglas explícitas y verificables.
 
-La referencia ETRS89 / UTM zona 30N (EPSG:25830) es habitual en el ámbito de Córdoba, pero **no queda establecida aquí como CRS predeterminado**. Esta decisión requiere validación en la especificación.
+El comportamiento previsto es:
 
-## 3. Comportamiento común esperado
+1. La persona usuaria escribe en el campo.
+2. El control consulta CartoCiudad y presenta sugerencias dinámicas.
+3. Cada candidato muestra denominación, tipología y contexto territorial disponible.
+4. La selección resuelve el candidato y obtiene la geometría o posición mediante la operación correspondiente.
+5. El visor centra o encuadra la entidad y la resalta.
+6. Se presenta una ficha compacta del resultado con los datos disponibles.
+7. La persona usuaria puede limpiar la selección o volver a editar la consulta.
 
-Tras seleccionar un resultado válido, el componente deberá proporcionar al visor información suficiente para:
+La interfaz se inspirará en el patrón funcional de Google Maps, pero aplicará la identidad visual de Qurtuba: tipografía, paleta, radios, elevación, espaciado, foco y estados definidos en DESIGN.md y la guía de diseño geoespacial. El verde de señal se reserva para interacción; el burdeos es un color de dominio, no un estado interactivo.
 
-1. Centrar la vista en la localización.
-2. Aplicar una escala o nivel de zoom apropiado al tipo de resultado.
-3. Mostrar un marcador, resaltar la geometría o aplicar una representación equivalente.
-4. Conservar una etiqueta legible que permita reconocer qué se ha localizado.
-5. Permitir que el usuario continúe explorando el mapa sin perder el contexto de la búsqueda.
+## 5. Representación cartográfica
 
-Para resultados que representen áreas o entidades lineales, el comportamiento de encuadre deberá ajustarse a su geometría cuando el proveedor la proporcione. No se debe asumir que todos los resultados son puntos.
+El comportamiento se adaptará a la geometría devuelta:
 
-El componente deberá contemplar, como mínimo, estados de edición, consulta en curso, resultados disponibles, ausencia de resultados, error del proveedor y entrada no válida. El diseño de esos estados se concretará siguiendo la guía de interfaces geoespaciales.
+- Punto: centrar el mapa y mostrar un marcador.
+- Línea: ajustar la extensión y resaltar el trazado.
+- Polígono: ajustar la extensión y resaltar el perímetro/superficie.
+- Referencia catastral: representar la geometría catastral si está disponible y mostrar su identificación.
+- Coordenadas con geocodificación inversa: mantener visible la posición consultada y diferenciarla de la dirección o entidad próxima.
 
-## 4. Propuesta de separación de responsabilidades
-
-La futura solución deberá mantener separadas estas responsabilidades lógicas:
-
-- **Interfaz GeoSearch:** campo de consulta, presentación de sugerencias y entrada de coordenadas.
-- **Resolución de búsquedas:** interpretación de la consulta y selección del mecanismo de resolución.
-- **Adaptador CartoCiudad:** encapsula las particularidades del servicio externo de búsqueda textual.
-- **Resolutor de coordenadas:** valida y convierte la entrada X/Y en una posición geográfica utilizable.
-- **Contrato de resultado común:** representa de forma homogénea los resultados de los distintos mecanismos.
-- **Adaptador del visor/mapa:** aplica centrado, zoom, marcador o resaltado en el motor cartográfico.
-
-Este desglose es una orientación funcional, no una decisión sobre nombres de módulos, clases, paquetes ni tecnología. La especificación podrá ajustar la estructura para respetar la organización real del frontend.
-
-### 4.1 Contrato conceptual del resultado
-
-El resultado común deberá poder expresar, como mínimo, los siguientes conceptos cuando estén disponibles:
-
-- Identificador del resultado o del proveedor.
-- Texto principal para mostrar.
-- Texto secundario o contexto territorial.
-- Tipo de entidad (por ejemplo, dirección, vía, localidad, barrio o coordenada).
-- Geometría o posición geográfica.
-- Sistema de referencia de la geometría.
-- Proveedor y referencia de procedencia.
-
-No se fija todavía un formato de serialización. GeoJSON puede evaluarse en la especificación, pero no se declara como contrato aprobado en este documento.
-
-## 5. Integración en los visores
-
-- Todos los visores que se desarrollen dentro de la plataforma deberán incorporar el buscador común.
-- La integración no deberá obligar a cada visor a conocer los endpoints ni los formatos propios de CartoCiudad.
-- El componente deberá poder utilizarse con el motor cartográfico aprobado en la plataforma, actualmente MapLibre GL JS y deck.gl (ADR 0002).
-- La interacción concreta podrá adaptarse al patrón de interfaz de cada visor, manteniendo consistentes las capacidades y el comportamiento.
-- La configuración de un visor no deberá ofrecer capacidades de búsqueda que el proveedor o el propio visor no puedan resolver.
-
-La incorporación de este requisito no implica que el visor inicial actualmente publicado ya disponga de la herramienta.
+La integración deberá permitir limpiar el resaltado sin afectar a capas, mediciones ni herramientas de otros módulos.
 
 ## 6. Restricciones y principios de arquitectura
 
-La solución deberá respetar las decisiones vigentes de Qurtuba Geohub:
+Se mantienen las decisiones vigentes:
 
-- La arquitectura de la v1 es estática y no contempla servidor propio ni base de datos (ADR 0001).
-- El frontend utiliza Vite y TypeScript sin framework (ADR 0007).
-- El motor cartográfico aprobado es MapLibre GL JS + deck.gl (ADR 0002).
-- No se añadirá un backend, proxy, servicio de geocodificación propio o infraestructura adicional sin revisar y aprobar su encaje arquitectónico mediante el proceso de decisión correspondiente.
-- La comunicación con CartoCiudad desde una aplicación estática dependerá de las capacidades reales del servicio, sus políticas de uso, CORS, disponibilidad y límites de consulta. Estos aspectos deben verificarse antes de cerrar la solución.
-- No se incorporarán dependencias de geocodificación o transformación de coordenadas hasta justificar su necesidad, mantenimiento, tamaño y compatibilidad con el frontend estático.
+- Arquitectura estática, sin servidor propio ni base de datos en v1 (ADR 0001).
+- MapLibre GL JS + deck.gl como motores de visualización (ADR 0002).
+- Vite + TypeScript sin framework (ADR 0007).
+- No se añadirá un proxy, backend, servicio propio, dependencia de geocodificación o librería de transformación CRS sin evaluación y aprobación mediante el proceso correspondiente.
+- La viabilidad de consumir CartoCiudad desde navegador dependerá de HTTPS, CORS, políticas de uso, atribución, disponibilidad y límites de consulta.
+- Las consultas enviarán al proveedor únicamente el texto o las coordenadas necesarios para geocodificar.
 
 ## 7. Requisitos no funcionales
 
-La especificación deberá definir y verificar:
+La solución deberá contemplar:
 
-- **Reutilización:** una implementación común integrable en todos los visores.
-- **Usabilidad:** consultas y resultados comprensibles, sin exigir conocer el proveedor.
-- **Accesibilidad:** navegación por teclado, foco visible, etiquetas accesibles y anuncios adecuados de resultados y errores.
-- **Responsive:** funcionamiento en escritorio y móvil sin ocultar controles esenciales del mapa.
-- **Rendimiento:** evitar peticiones innecesarias durante la escritura y gestionar adecuadamente las respuestas asíncronas.
-- **Robustez:** validar entradas, gestionar errores, respuestas vacías y cambios de disponibilidad del proveedor.
-- **Privacidad:** no enviar a terceros información distinta de la consulta necesaria para la geocodificación; documentar qué texto se transmite al proveedor.
-- **Interoperabilidad:** aislar el formato del proveedor de la representación interna utilizada por los visores.
+- Una implementación reutilizable por los visores.
+- Autocompletado eficiente, con control de peticiones obsoletas.
+- Estados de edición, carga, resultados, ausencia de resultados, error del proveedor y entrada inválida.
+- Accesibilidad: navegación por teclado, foco visible y anuncios de estado.
+- Responsive en escritorio y móvil, sin ocultar controles esenciales del mapa.
+- Gestión robusta de errores, respuestas vacías y datos incompletos.
+- Normalización de resultados para aislar los formatos de CartoCiudad.
+- Pruebas unitarias con respuestas simuladas y pruebas empíricas de integración cuando sean viables.
 
-No se fijan en esta fase umbrales numéricos de latencia, límites de resultados, duración de caché ni cuotas de consulta.
+## 8. Fuentes
 
-## 8. Aspectos que deberá resolver la futura especificación
+- [CartoCiudad — repositorio y documentación oficial](https://github.com/IDEESpain/Cartociudad).
+- [Requisito y especificación SDD](../specs/buscador-geolocalizador-transversal.md).
+- [Guía de diseño de interfaces geoespaciales](../design/geospatial-viewer-design.md).
+- [Identidad visual](../../DESIGN.md).
+- ADR 0001, 0002 y 0007.
 
-1. Endpoints y operaciones concretas de CartoCiudad que cubren cada tipo de búsqueda; formatos, parámetros, paginación y límites.
-2. Cobertura efectiva para direcciones, portales, vías, municipios, localidades y barrios.
-3. Condiciones de uso, atribución, disponibilidad, CORS y posibles restricciones de consulta del servicio.
-4. Estrategia de autocompletado, debounce, cancelación de peticiones obsoletas, ordenación y presentación de candidatos.
-5. Mecanismo para restringir todas las búsquedas al término municipal de Córdoba (España), incluyendo la identificación de resultados fronterizos, homónimos o sin municipio inequívoco y el tratamiento de candidatos que no puedan adscribirse con seguridad al término municipal.
-6. Sintaxis de coordenadas X/Y, separadores admitidos, orden de ejes, CRS seleccionable o predeterminado y validación de rangos.
-7. Necesidad y mecanismo de transformación de coordenadas entre el CRS de entrada, el del proveedor y el del mapa.
-8. Estructura exacta del resultado normalizado y tratamiento de geometrías puntuales, lineales y poligonales.
-9. Política de caché, límites de frecuencia, tratamiento de errores y comportamiento cuando CartoCiudad no esté disponible.
-10. API de integración con MapLibre y estrategia de resaltado/limpieza de resultados.
-11. Diseño visual, interacción por teclado, responsive y pruebas de accesibilidad.
-12. Estrategia de pruebas automatizadas con respuestas simuladas y, cuando proceda, pruebas de integración controladas con el servicio real.
-
-## 9. Criterios para iniciar la especificación SDD
-
-La feature podrá pasar a especificación cuando:
-
-- El alcance funcional de este documento haya sido revisado.
-- Se hayan consultado las operaciones oficiales de CartoCiudad y se haya verificado su adecuación a las búsquedas requeridas.
-- Se hayan documentado las restricciones del servicio y la viabilidad de consumirlo desde el frontend estático.
-- Se haya decidido el tratamiento de CRS y la sintaxis de entrada de coordenadas.
-- Se haya identificado el punto de integración común con los visores existentes.
-
-La especificación SDD deberá concretar escenarios de usuario, contrato de datos, estados de interfaz, criterios de aceptación, pruebas, dependencias y cambios documentales necesarios antes de implementar.
-
-## 10. Fuentes y referencias
-
-- [CartoCiudad — portal de información y servicios](https://www.cartociudad.es/).
-- [IDE — documentación de CartoCiudad](https://www.idee.es/).
-- [Guía de diseño de interfaces geoespaciales de Qurtuba](../design/geospatial-viewer-design.md).
-- [Modelo de dominio](../domain-model.md).
-- [Descubrimiento técnico](../technical-discovery.md).
-- [ADR 0002 — MapLibre GL JS + deck.gl](../adr/0002-maplibre-deckgl-como-motor-3d.md).
-- [ADR 0007 — Pila inicial para frontend y tareas de datos](../adr/0007-pila-inicial-frontend-y-procesamiento.md).
-
-Las referencias externas son puntos de partida para la investigación técnica; no sustituyen la comprobación de endpoints, operaciones, políticas y documentación vigentes durante la especificación.
+La documentación oficial de CartoCiudad describe las operaciones y parámetros, pero la compatibilidad real con el frontend estático y la cobertura municipal deben comprobarse antes de implementar.

@@ -1,6 +1,6 @@
 # Especificación SDD: buscador y geolocalizador transversal
 
-Estado: borrador para revisión del mantenedor; **no autoriza todavía la implementación funcional**.  
+Estado: aprobada para iniciar la implementación tras la integración de PR #82. Las comprobaciones empíricas y decisiones técnicas D1–D8 continúan siendo puertas de validación.  
 Feature: buscador-geolocalizador-transversal.  
 Requisito: GEO-SEARCH-001.  
 Issue: [#81](https://github.com/sigdeletras/qurtuba-geohub/issues/81).  
@@ -77,9 +77,22 @@ La resolución deberá distinguir:
 
 - **Texto geográfico**: consulta a candidates.
 - **Referencia catastral**: consulta a candidates y resolución posterior con find usando refcatastral.
-- **Coordenadas**: validación sintáctica y llamada a reverseGeocode.
+- **Coordenadas**: detección del CRS de entrada, validación, transformación a EPSG:4326, comprobación de pertenencia al municipio y llamada a reverseGeocode únicamente si la posición está dentro.
 
-**Decisión pendiente:** sintaxis exacta, orden de ejes y CRS admitidos para coordenadas. El endpoint de CartoCiudad exige longitud/latitud WGS84. Como opción mínima se propone aceptar explícitamente longitud, latitud en EPSG:4326, sin incorporar transformación CRS; admitir EPSG:25830 u otros CRS requeriría justificar y aprobar una dependencia o mecanismo de transformación.
+**Decisión funcional confirmada:** se admiten dos sistemas de referencia:
+
+- EPSG:4326 (WGS84 geográfico): orden longitud, latitud.
+- EPSG:25830 (ETRS89 / UTM huso 30N): orden X (Este), Y (Norte).
+
+La entrada se normalizará a EPSG:4326 antes de cualquier operación territorial o consulta a CartoCiudad. El endpoint reverseGeocode recibirá siempre lon/lat en EPSG:4326.
+
+La detección automática se basará en sintaxis y rangos plausibles de cada CRS, sin clasificar cualquier pareja numérica como coordenadas. Se admitirán separadores coma, punto y coma o espacios; cuando la entrada sea ambigua, el control deberá pedir que se indique el CRS o rechazarla con una ayuda clara. No se cambiará el orden de ejes silenciosamente.
+
+**Decisión funcional confirmada para la implementación inicial:** si el punto transformado queda fuera del bounding box del municipio de Córdoba, se rechazará localmente antes de consultar CartoCiudad. La comprobación será contra una envolvente rectangular en EPSG:4326, no mediante punto-en-polígono.
+
+**Limitación aceptada en esta fase:** el bounding box es un filtro aproximado y puede incluir puntos situados fuera del término municipal real. Por tanto, no garantiza por sí solo la pertenencia territorial de la coordenada introducida. Se mantiene la comprobación de adscripción municipal de la entidad devuelta por CartoCiudad.
+
+**Pendiente técnico:** identificar y versionar la fuente oficial de la que se obtendrán los cuatro límites del bounding box y seleccionar el mecanismo de transformación CRS. No añadir una dependencia nueva sin justificarla y seguir el proceso de aprobación correspondiente.
 
 **Decisión pendiente:** patrón para detectar referencias catastrales. Se propone dejar que el tipo devuelto por CartoCiudad confirme la clasificación, evitando rechazar prematuramente consultas alfanuméricas.
 
@@ -184,12 +197,18 @@ La restricción territorial es una condición funcional, no un criterio de orden
 
 ### Geocodificación inversa
 
+- Aceptar coordenadas de entrada en EPSG:4326 (longitud, latitud) y EPSG:25830 (X, Y).
+- Normalizar cualquier entrada admitida a EPSG:4326 antes de la validación espacial.
+- Comprobar la posición de entrada contra el bounding box del término municipal, expresado en EPSG:4326.
+- Si el punto está fuera del bounding box, rechazar la consulta localmente, informar del ámbito territorial admitido y no realizar ninguna petición a CartoCiudad.
+- Si el punto está dentro del bounding box, llamar a reverseGeocode con lon/lat EPSG:4326.
+- Tratar esta comprobación como filtro aproximado: no afirmar que el punto pertenece al municipio solo por estar dentro del bounding box.
 - Validar que la entidad devuelta pertenece a Córdoba antes de mostrarla como resultado.
 - Mantener la coordenada consultada como referencia independiente.
 - Si la entidad más próxima queda fuera del municipio, mostrar un estado explicativo en lugar de presentarla como resultado de Córdoba.
 - Confirmar si el servicio ofrece atributos suficientes o si se necesita una validación espacial adicional. Esta última no se implementará con límites municipales no verificados.
 
-**Bloqueo técnico:** no se puede aprobar el filtro territorial hasta verificar qué atributos devuelve cada operación y qué regla de pertenencia se puede aplicar de forma consistente.
+**Pendiente técnico:** obtener y documentar los límites exactos del bounding box a partir de una fuente oficial del término municipal. La verificación de la adscripción municipal de los resultados de CartoCiudad sigue siendo necesaria.
 
 ## 7. Integración con el visor
 
@@ -219,30 +238,37 @@ La compatibilidad visual del resaltado sobre el modo 3D y la convivencia con dec
 
 1. El buscador está disponible desde el shell compartido de los visores.
 2. Existe un único campo de búsqueda para texto, referencia catastral y coordenadas.
-3. Los candidatos muestran nombre, tipología y contexto territorial disponible.
-4. Una respuesta obsoleta no reemplaza resultados de una consulta posterior.
-5. La selección resuelve el candidato y obtiene geometría/posición antes de modificar el mapa.
-6. Las búsquedas textuales no muestran candidatos de otros municipios ni candidatos sin adscripción verificable a Córdoba.
-7. La referencia catastral se resuelve mediante CartoCiudad y solo se presenta cuando se acredita su pertenencia al municipio.
-8. La geocodificación inversa conserva la coordenada original y diferencia la entidad próxima.
-9. Puntos, líneas y polígonos se centran/encuadran y resaltan correctamente.
-10. Limpiar la búsqueda retira únicamente la selección del buscador.
-11. La ficha no inventa atributos ni presenta como exacta una dirección aproximada.
-12. Se contemplan carga, vacío, error, consulta inválida y resultado seleccionado.
-13. Teclado, foco, anuncios y objetivos táctiles cumplen los criterios de accesibilidad.
-14. No hay desbordamiento horizontal a 320, 375, 768 y 1280 px.
-15. La UI aplica el sistema visual de Qurtuba y no copia estilos de Google.
-16. La integración no requiere backend, proxy, base de datos ni nuevas dependencias no aprobadas.
-17. Los tests cubren normalización, clasificación, filtros territoriales, estados de UI, cancelación de peticiones y comportamiento del mapa con respuestas controladas.
-18. La compatibilidad con el modo 3D se verifica manualmente.
-19. La geocodificación masiva CSV queda documentada con una decisión explícita de inclusión/exclusión en una feature futura.
+3. Las coordenadas se admiten en EPSG:4326 (longitud, latitud) y EPSG:25830 (X, Y), con detección inequívoca o solicitud de CRS cuando exista ambigüedad.
+4. Las coordenadas EPSG:25830 se transforman correctamente a EPSG:4326 antes de la validación municipal y la geocodificación inversa.
+5. Una coordenada exterior al bounding box municipal se rechaza antes de cualquier petición a CartoCiudad; se prueba explícitamente que no se invoca reverseGeocode.
+6. El bounding box se expresa en EPSG:4326 y sus límites proceden de una fuente oficial identificada y versionada. Se documenta que es un filtro aproximado y no una comprobación exacta de pertenencia municipal.
+7. Los candidatos muestran nombre, tipología y contexto territorial disponible.
+8. Una respuesta obsoleta no reemplaza resultados de una consulta posterior.
+9. La selección resuelve el candidato y obtiene geometría/posición antes de modificar el mapa.
+10. Las búsquedas textuales no muestran candidatos de otros municipios ni candidatos sin adscripción verificable a Córdoba.
+11. La referencia catastral se resuelve mediante CartoCiudad y solo se presenta cuando se acredita su pertenencia al municipio.
+12. La geocodificación inversa conserva la coordenada original y diferencia la entidad próxima.
+13. Puntos, líneas y polígonos se centran/encuadran y resaltan correctamente.
+14. Limpiar la búsqueda retira únicamente la selección del buscador.
+15. La ficha no inventa atributos ni presenta como exacta una dirección aproximada.
+16. Se contemplan carga, vacío, error, consulta inválida y resultado seleccionado.
+17. Teclado, foco, anuncios y objetivos táctiles cumplen los criterios de accesibilidad.
+18. No hay desbordamiento horizontal a 320, 375, 768 y 1280 px.
+19. La UI aplica el sistema visual de Qurtuba y no copia estilos de Google.
+20. La integración no requiere backend, proxy, base de datos ni nuevas dependencias no aprobadas.
+21. Los tests cubren normalización, clasificación, filtros territoriales, estados de UI, cancelación de peticiones y comportamiento del mapa con respuestas controladas.
+22. La compatibilidad con el modo 3D se verifica manualmente.
+23. La geocodificación masiva CSV queda documentada con una decisión explícita de inclusión/exclusión en una feature futura.
 
 ## 10. Plan de pruebas
 
 ### Unitarias
 
 - Interpretación de texto, referencia catastral y coordenadas.
-- Validación de coordenadas y orden de ejes.
+- Validación de coordenadas, orden de ejes y CRS (EPSG:4326 y EPSG:25830).
+- Transformación de coordenadas UTM a geográficas con casos de referencia conocidos.
+- Comprobación contra el bounding box para puntos interiores, exteriores, sobre sus límites y próximos a ellos.
+- Asegurar que un punto exterior al bounding box no provoca ninguna petición a CartoCiudad.
 - Normalización de respuestas de candidates, find y reverseGeocode.
 - Filtrado de candidatos por municipio, incluidos valores ausentes y homónimos.
 - Manejo de respuestas vacías, errores HTTP y JSON inválido.
@@ -294,7 +320,7 @@ No se consideran aprobados los nombres de módulos ni el contrato TypeScript has
 | ID | Decisión | Propuesta inicial | Evidencia necesaria |
 |---|---|---|---|
 | D1 | Consumo desde frontend estático | fetch HTTPS directo; sin JSONP ni proxy | CORS, HTTPS, políticas y prueba desde origen real |
-| D2 | Coordenadas | Longitud, latitud en EPSG:4326 para la primera iteración | Aprobación del mantenedor; confirmar si se necesita EPSG:25830 |
+| D2 | Coordenadas | EPSG:4326 (longitud/latitud) y EPSG:25830 (X/Y); normalización a EPSG:4326 y filtro inicial mediante bounding box municipal | Decisión funcional confirmada; falta concretar detección, transformación, fuente/versionado de límites y pruebas |
 | D3 | Ámbito municipal | Filtro de proveedor más validación administrativa posterior | Atributos/códigos reales en cada endpoint |
 | D4 | Referencia catastral | CartoCiudad refcatastral; no invocar SOAP desde el cliente | Pruebas con referencias reales y geometrías devueltas |
 | D5 | Resultado inverso | Mantener punto de entrada y dirección próxima como elementos distintos | Prueba del endpoint y respuesta en casos fronterizos |

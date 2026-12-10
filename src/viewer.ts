@@ -24,6 +24,7 @@ import {
 } from "./apps";
 import { PNOA_TILESET_URL, PNOA_WMS_URL } from "./viewer-sources";
 import { createMeasurementTools } from "./viewer-measurements-2d";
+import { setupViewerSearch } from "./viewer-search";
 
 const TOOL_ICONS: Record<string, string> = {
   coordinate:
@@ -347,6 +348,25 @@ export function renderViewerLayout(
       <section class="viewer-map-area" aria-label="Visor geográfico de Córdoba">
         <div class="viewer-map" id="cordoba-map" aria-label="Mapa navegable de Córdoba"></div>
         <div class="viewer-tools">
+          <section class="viewer-search" aria-label="Búsqueda geográfica">
+            <form class="viewer-search-form" role="search" novalidate>
+              <label class="visually-hidden" for="viewer-search-input">Buscar dirección, lugar, referencia catastral o coordenadas</label>
+              <div class="viewer-search-field">
+                <svg class="viewer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+                <input id="viewer-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="viewer-search-results" aria-expanded="false" placeholder="Buscar dirección, lugar o coordenadas" autocomplete="off" spellcheck="false">
+                <button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
+              </div>
+              <ul id="viewer-search-results" class="viewer-search-results" role="listbox" aria-label="Sugerencias de búsqueda" hidden></ul>
+            </form>
+            <p id="viewer-search-status" class="viewer-search-status" role="status" aria-live="polite"></p>
+            <div id="viewer-search-selected" class="viewer-search-selected" aria-live="polite" hidden>
+              <div class="viewer-search-selected-copy">
+                <strong id="viewer-search-selected-title"></strong>
+                <span id="viewer-search-selected-detail"></span>
+              </div>
+              <button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado">×</button>
+            </div>
+          </section>
           ${renderToolDock(aplicacion, vistaActiva)}
           ${renderContextPanels(aplicacion)}
           <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">
@@ -427,6 +447,8 @@ export function renderViewer(root: HTMLElement): void {
       ],
     },
   });
+
+  setupViewerSearch(root, map);
 
   if (config.zoomMin !== undefined) {
     map.setMinZoom(config.zoomMin);

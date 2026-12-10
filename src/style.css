@@ -1057,3 +1057,222 @@ main {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* Buscador geográfico transversal */
+.viewer-search {
+  position: relative;
+  z-index: 5;
+  width: min(390px, calc(100vw - 5.25rem));
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+
+.viewer-search-form {
+  margin: 0;
+  border: 1px solid rgb(var(--ink-rgb) / 14%);
+  border-radius: var(--radius-card);
+  background: var(--paper-98);
+  box-shadow: var(--elevation-menu);
+}
+
+.viewer-search-field {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 0.65rem;
+  padding-inline: 0.85rem 0.45rem;
+}
+
+.viewer-search-icon {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.viewer-search-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.viewer-search-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.viewer-search-form:focus-within {
+  border-color: var(--signal);
+  box-shadow:
+    0 0 0 2px rgb(11 122 75 / 16%),
+    var(--elevation-menu);
+}
+
+.viewer-search-clear,
+#viewer-search-result-clear {
+  display: inline-grid;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.viewer-search-clear:hover,
+#viewer-search-result-clear:hover {
+  background: var(--mist);
+  color: var(--ink);
+}
+
+.viewer-search-clear:focus-visible,
+#viewer-search-result-clear:focus-visible,
+.viewer-search-option:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.viewer-search-results {
+  max-height: min(52dvh, 420px);
+  margin: 0;
+  padding: 0.3rem;
+  overflow-y: auto;
+  border-top: 1px solid var(--line-soft);
+  list-style: none;
+}
+
+.viewer-search-results[hidden],
+.viewer-search-selected[hidden],
+.viewer-search-status:empty {
+  display: none;
+}
+
+.viewer-search-option {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.viewer-search-option:hover,
+.viewer-search-option[aria-selected="true"] {
+  background: var(--signal-soft);
+}
+
+.viewer-search-option-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--mist);
+  color: var(--signal-ink);
+  font-size: 1.15rem;
+}
+
+.viewer-search-option-copy,
+.viewer-search-selected-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.2rem;
+}
+
+.viewer-search-option-title {
+  overflow: hidden;
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-search-option-detail,
+.viewer-search-selected-copy span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-search-status {
+  max-width: 390px;
+  margin: 0.35rem 0 0;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-control);
+  background: var(--paper-98);
+  box-shadow: var(--elevation-card);
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.viewer-search-selected {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.45rem;
+  padding: 0.7rem 0.55rem 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper-98);
+  box-shadow: var(--elevation-menu);
+}
+
+.viewer-search-selected-copy {
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.viewer-search-selected-copy strong {
+  overflow: hidden;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-search .viewer-tool-dock {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 480px) {
+  .viewer-search {
+    width: calc(100vw - 3.75rem);
+  }
+
+  .viewer-search-field {
+    min-height: 48px;
+  }
+
+  .viewer-search-results {
+    max-height: 55dvh;
+  }
+}

@@ -1,6 +1,6 @@
 # Requisito: buscador y geolocalizador transversal
 
-Estado: requisito funcional ampliado; pendiente de aprobación de la especificación SDD e implementación.  
+Estado: requisito funcional aprobado; implementación en curso conforme a la especificación SDD integrada en PR #82.  
 Identificador: GEO-SEARCH-001.  
 Issue de seguimiento: [#81](https://github.com/sigdeletras/qurtuba-geohub/issues/81).  
 Fecha de actualización: 2026-12-10.
@@ -11,7 +11,7 @@ Todos los visores geoespaciales de Qurtuba Geohub deberán ofrecer una herramien
 
 El buscador es una capacidad transversal de la plataforma, no una herramienta que cada visor implemente por separado. La interfaz, el contrato de resultados, la resolución de consultas y la integración cartográfica deberán ser reutilizables. La presentación seguirá un patrón de búsqueda y sugerencias inspirado en Google Maps, adaptado a la identidad visual de Qurtuba Geohub; no se copiarán su marca ni sus estilos.
 
-Este documento registra el requisito funcional. La arquitectura de componentes, las operaciones concretas, el contrato normalizado, los filtros territoriales, el comportamiento cartográfico y los criterios detallados se desarrollan en [la especificación SDD](../specs/buscador-geolocalizador-transversal.md). La especificación requiere aprobación humana antes de iniciar la implementación funcional.
+Este documento registra el requisito funcional. La arquitectura de componentes, las operaciones concretas, el contrato normalizado, los filtros territoriales, el comportamiento cartográfico y los criterios detallados se desarrollan en [la especificación SDD](../specs/buscador-geolocalizador-transversal.md). La especificación SDD fue aprobada e integrada mediante la PR #82; sus criterios guían la implementación en curso.
 
 ## 2. Alcance funcional
 
@@ -37,7 +37,11 @@ La inclusión de una operación en este alcance no demuestra que pueda consumirs
 - La especificación definirá la combinación de filtros administrativos del proveedor y validación posterior de los atributos o geometrías.
 - Los candidatos sin adscripción municipal inequívoca no se presentarán como resultados válidos.
 - En geocodificación inversa se comprobará que la entidad devuelta pertenece al municipio. El radio de búsqueda del proveedor puede alcanzar entidades próximas situadas fuera del término municipal.
-- Para las coordenadas introducidas se deberá concretar si se rechazan posiciones exteriores al término municipal o si se permite localizar libremente una posición y se limita únicamente la dirección devuelta. Esta regla no se presupone aprobada.
+- Se admitirán coordenadas de entrada en WGS84 geográfico (EPSG:4326, longitud/latitud) y ETRS89 UTM huso 30N (EPSG:25830, X/Y).
+- Antes de consultar CartoCiudad, las coordenadas se normalizarán a EPSG:4326 y se comprobará si la posición está dentro del bounding box del término municipal de Córdoba. Las posiciones exteriores a esa envolvente se rechazarán sin petición al proveedor.
+- El bounding box es un filtro preliminar aproximado: no equivale al límite municipal y puede admitir puntos exteriores al municipio que queden dentro del rectángulo. La adscripción municipal de la entidad devuelta por CartoCiudad se comprobará igualmente.
+- Los cuatro límites del bounding box deberán obtenerse de una fuente municipal oficial, documentada y versionada. No se introducirán valores aproximados sin trazabilidad.
+- La transformación se realizará con un mecanismo geodésico adecuado y documentado. La elección de librería o implementación deberá respetar las restricciones de dependencias y el proceso de aprobación vigente.
 
 ## 4. Interacción y presentación
 

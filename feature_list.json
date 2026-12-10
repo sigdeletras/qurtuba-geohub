@@ -681,7 +681,7 @@
       "Verificación empírica de CORS, cobertura, filtros municipales y respuestas reales pendiente; no se declara completada.",
       "Rama fix/geosearch-stabilization: coordinateFrom reconoce el atributo oficial `lng` de CartoCiudad; el test de reverseGeocode usa una respuesta representativa con `lng`, `lat` y `geom`.",
       "Descubrimiento oficial: la guía CNIG de CartoCiudad (11-12-2024) documenta `muni`, `muniCode`, `lat`, `lng`, `geom`, y las variantes JSONP candidatesJsonp/findJsonp en el plugin oficial. La existencia de JSONP no acredita CORS de los endpoints JSON.",
-      "Pendiente: ejecutar pruebas empíricas desde el origen publicado, obtener/versionar el límite municipal oficial y su bounding box, implementar EPSG:25830 y validar los filtros territoriales. No se declara D1 ni D2 cerrada."
+      "Pendiente: verificar CORS/respuestas reales desde el origen publicado; extraer la geometría municipal oficial del IGN y calcular/versionar su bounding box; implementar el filtro preliminar antes de reverseGeocode; completar pruebas empíricas de Catastro y adscripción municipal. EPSG:25830→4326 ya implementado sin dependencias y con casos de prueba; CI del nuevo cambio pendiente. No se declara D1 ni D2 cerrada."
     ],
     "notes": "Issue #81. Especificación aprobada e integrada en PR #82. Implementación en curso en feat/buscador-geolocalizador-v1. Nivel L2. El primer incremento no cierra D1–D8: la conectividad CORS, las reglas territoriales y la compatibilidad 3D deben validarse antes de considerar la feature terminada."
   },

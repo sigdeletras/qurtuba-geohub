@@ -69,7 +69,9 @@ function isCordoba(record: JsonRecord): boolean {
     "codigoMunicipio",
   ]);
 
-  if (code) return CORDOBA_CODES.has(code) && (!municipality || municipality === "cordoba");
+  if (code) {
+    return CORDOBA_CODES.has(code) && (!municipality || municipality === "cordoba");
+  }
   return municipality === "cordoba";
 }
 
@@ -159,8 +161,7 @@ function utm30ToWgs84(easting: number, northing: number): SearchCoordinate {
   const sinLatitude = Math.sin(footprintLatitude);
   const cosLatitude = Math.cos(footprintLatitude);
   const tanLatitude = Math.tan(footprintLatitude);
-  const n1 =
-    a / Math.sqrt(1 - eccentricitySquared * sinLatitude ** 2);
+  const n1 = a / Math.sqrt(1 - eccentricitySquared * sinLatitude ** 2);
   const r1 =
     (a * (1 - eccentricitySquared)) /
     (1 - eccentricitySquared * sinLatitude ** 2) ** 1.5;

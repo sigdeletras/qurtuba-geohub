@@ -4,6 +4,7 @@ export type GeoCandidate = {
   label: string;
   detail: string;
   municipality: string;
+  countryCode?: string;
 };
 
 export type SearchCoordinate = {
@@ -20,6 +21,8 @@ export type GeoSearchResult = {
   coordinate: SearchCoordinate | null;
   queryCoordinate: SearchCoordinate | null;
   source: "text" | "cadastral" | "reverse";
+  countryCode?: string;
+  cadastralReference?: string;
 };
 
 type JsonRecord = Record<string, unknown>;
@@ -45,6 +48,14 @@ function firstString(record: JsonRecord, keys: string[]): string {
 function propertiesOf(value: unknown): JsonRecord {
   const record = asRecord(value);
   return asRecord(record?.properties) ?? record ?? {};
+}
+
+function countryCodeOf(record: JsonRecord): string {
+  return firstString(record, ["countryCode", "countrycode"]);
+}
+
+function cadastralReferenceOf(record: JsonRecord): string {
+  return firstString(record, ["refCatastral", "refcatastral"]);
 }
 
 function municipalityOf(record: JsonRecord): string {
@@ -118,7 +129,14 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
   ]
     .filter(Boolean)
     .join(" · ");
-  return { id, type, label, detail, municipality };
+  return {
+    id,
+    type,
+    label,
+    detail,
+    municipality,
+    countryCode: countryCodeOf(record) || undefined,
+  };
 }
 
 const UTM30_LIMITS = {
@@ -310,8 +328,18 @@ function geometryFrom(payload: unknown): GeoJSON.Geometry | null {
 }
 
 function coordinateFrom(record: JsonRecord): SearchCoordinate | null {
-  const longitude = Number(record.lon ?? record.lng ?? record.longitude);
-  const latitude = Number(record.lat ?? record.latitude ?? record.y);
+  const longitudeValue = record.lon ?? record.lng ?? record.longitude;
+  const latitudeValue = record.lat ?? record.latitude ?? record.y;
+  if (
+    (typeof longitudeValue !== "number" &&
+      (typeof longitudeValue !== "string" || !longitudeValue.trim())) ||
+    (typeof latitudeValue !== "number" &&
+      (typeof latitudeValue !== "string" || !latitudeValue.trim()))
+  ) {
+    return null;
+  }
+  const longitude = Number(longitudeValue);
+  const latitude = Number(latitudeValue);
   if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) return null;
   if (longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90)
     return null;
@@ -351,7 +379,25 @@ export async function resolveCartoCandidate(
     coordinate,
     queryCoordinate: null,
     source,
+    countryCode: countryCodeOf(record) || candidate.countryCode,
+    cadastralReference: cadastralReferenceOf(record) || undefined,
   };
+}
+
+function pointGeometryFromWkt(value: unknown): GeoJSON.Point | null {
+  if (typeof value !== "string") return null;
+  const match = value.match(/^\\s*POINT\\s*\\(\\s*(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)\\s*\\)\\s*$/i);
+  if (!match) return null;
+  const longitude = Number(match[1]);
+  const latitude = Number(match[2]);
+  if (
+    !Number.isFinite(longitude) ||
+    !Number.isFinite(latitude) ||
+    longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90
+  ) {
+    return null;
+  }
+  return { type: "Point", coordinates: [longitude, latitude] };
 }
 
 export async function reverseGeocode(
@@ -369,7 +415,7 @@ export async function reverseGeocode(
     );
   }
   const resultCoordinate = coordinateFrom(record);
-  const geometry = geometryFrom(payload);
+  const geometry = geometryFrom(payload) ?? pointGeometryFromWkt(record.geom);
   const label = firstString(record, ["label", "address", "name", "nombre", "toponym"]);
   if (!label)
     throw new Error(
@@ -390,5 +436,7 @@ export async function reverseGeocode(
     coordinate: resultCoordinate,
     queryCoordinate: coordinate,
     source: "reverse",
+    countryCode: countryCodeOf(record) || undefined,
+    cadastralReference: cadastralReferenceOf(record) || undefined,
   };
 }

@@ -1,0 +1,325 @@
+# Especificación SDD: buscador y geolocalizador transversal
+
+Estado: borrador para revisión del mantenedor; **no autoriza todavía la implementación funcional**.  
+Feature: buscador-geolocalizador-transversal.  
+Requisito: GEO-SEARCH-001.  
+Issue: [#81](https://github.com/sigdeletras/qurtuba-geohub/issues/81).  
+Nivel: **L2**.  
+Fecha: 2026-12-10.
+
+## 1. Objetivo
+
+Incorporar un control común de búsqueda y localización en el shell de los visores. La experiencia seguirá el patrón de Google Maps —campo único, autocompletado, candidatos seleccionables y ficha de resultado— adaptado al sistema visual de Qurtuba Geohub.
+
+La primera iteración se centrará en la búsqueda interactiva con CartoCiudad: búsqueda geográfica, referencia catastral y geocodificación inversa. También inventariará la geocodificación masiva CSV para decidir si merece una feature independiente; no se integrará en el control interactivo.
+
+## 2. Estado de conocimiento
+
+### 2.1 Capacidades documentadas por CartoCiudad
+
+La documentación oficial del repositorio IDEESpain/Cartociudad describe:
+
+- **candidates**: búsqueda de candidatos por texto (q), con filtros administrativos como municipio_filter y opciones para limitar tipos de resultado.
+- **find**: resolución de un candidato por id y type, o por texto; puede devolver GeoJSON mediante outputformat=geojson. Los tipos incluyen entidades puntuales, lineales y superficiales, además de refcatastral.
+- **Referencia catastral**: el geocoder REST se integra con el servicio SOAP de la Dirección General del Catastro. El README muestra ejemplos de consulta mediante candidates y find con tipo refcatastral.
+- **reverseGeocode**: recibe lon y lat en WGS84/EPSG:4326 y devuelve la dirección o entidad más próxima. La documentación describe un radio predeterminado de 350 m, configurable mediante reverse_buffer.
+- **unifiedcsvgeocoding**: operación POST para geocodificación masiva de CSV.
+
+Fuentes: [README oficial de CartoCiudad](https://github.com/IDEESpain/Cartociudad) y sus secciones de Geocoding Service, búsqueda por coordenadas y geocodificación masiva.
+
+### 2.2 No verificado todavía
+
+No se ha demostrado:
+
+- Que los endpoints estén accesibles desde el origen web de Qurtuba mediante CORS.
+- Que todos los servicios funcionen por HTTPS con las políticas de uso actuales.
+- Cuotas, rate limits, disponibilidad y condiciones de atribución.
+- Que municipio_filter imponga el ámbito esperado para todas las categorías.
+- Que reverseGeocode y refcatastral puedan restringirse de forma inequívoca al término municipal.
+- Que las geometrías de find tengan la calidad y el CRS esperados para todas las categorías.
+- Que la geometría catastral esté disponible para todos los resultados de referencia catastral.
+- Que la respuesta de geocodificación inversa aporte siempre atributos suficientes para verificar el municipio.
+- Que la interacción y el resaltado funcionen igual en la vista 2D y sobre la composición 3D actual.
+
+La herramienta de consulta web no pudo recuperar las respuestas JSON de los endpoints de ejemplo. Esto no demuestra indisponibilidad del servicio: las pruebas deberán ejecutarse desde un navegador/origen compatible o un entorno de prueba controlado.
+
+## 3. Alcance de la primera iteración
+
+### Incluido en la especificación
+
+1. Búsqueda de texto mediante candidates y resolución mediante find.
+2. Detección y búsqueda de referencias catastrales mediante CartoCiudad (refcatastral).
+3. Entrada de coordenadas y geocodificación inversa mediante reverseGeocode.
+4. Control visual único con sugerencias, candidatos, selección y ficha de resultado.
+5. Integración común con el mapa MapLibre, con comportamiento diferenciado por geometría.
+6. Restricción territorial al municipio de Córdoba para las búsquedas textuales y catastrales.
+7. Verificación de la regla territorial y del comportamiento en coordenadas próximas al límite municipal.
+8. Inventario técnico y valoración de unifiedcsvgeocoding.
+
+### Fuera de la implementación interactiva inicial
+
+- Interfaz para cargar o descargar CSV.
+- Procesamiento masivo en cliente.
+- Backend, proxy, servidor o base de datos propios.
+- Cambios en la arquitectura de publicación.
+- Nuevas aplicaciones o visores independientes.
+- Funcionalidades de navegación, rutas o indicaciones de viaje.
+
+La geocodificación masiva se documentará como capacidad evaluada. Si su integración aporta valor, se propondrá en un Issue/feature independiente.
+
+## 4. Experiencia de usuario
+
+### 4.1 Campo único y detección de consulta
+
+El control presentará un campo con una ayuda breve equivalente a «Buscar dirección, lugar o coordenadas». No habrá pestañas para cambiar entre dirección, Catastro y coordenadas.
+
+La resolución deberá distinguir:
+
+- **Texto geográfico**: consulta a candidates.
+- **Referencia catastral**: consulta a candidates y resolución posterior con find usando refcatastral.
+- **Coordenadas**: validación sintáctica y llamada a reverseGeocode.
+
+**Decisión pendiente:** sintaxis exacta, orden de ejes y CRS admitidos para coordenadas. El endpoint de CartoCiudad exige longitud/latitud WGS84. Como opción mínima se propone aceptar explícitamente longitud, latitud en EPSG:4326, sin incorporar transformación CRS; admitir EPSG:25830 u otros CRS requeriría justificar y aprobar una dependencia o mecanismo de transformación.
+
+**Decisión pendiente:** patrón para detectar referencias catastrales. Se propone dejar que el tipo devuelto por CartoCiudad confirme la clasificación, evitando rechazar prematuramente consultas alfanuméricas.
+
+### 4.2 Autocompletado
+
+- Iniciar la consulta cuando exista una longitud mínima de texto, a concretar tras comprobar el comportamiento del servicio.
+- Aplicar debounce y cancelar o invalidar peticiones anteriores para que una respuesta tardía no sustituya candidatos de una consulta más reciente.
+- Limitar el número de sugerencias y mostrar únicamente candidatos válidos para Córdoba.
+- Cada candidato incluirá nombre principal, tipo y contexto territorial disponible.
+- Diferenciar tipologías mediante iconos monocromos coherentes con el sistema visual, no mediante colores categóricos arbitrarios.
+- La selección resolverá el candidato con find; no se centrará el mapa usando únicamente un candidato sin geometría resuelta.
+
+El valor inicial de debounce, límite de resultados y tratamiento de consultas de un solo carácter se fijará tras probar la API y medir la respuesta.
+
+### 4.3 Selección y ficha de resultado
+
+Tras resolver el candidato:
+
+- Cerrar la lista de sugerencias.
+- Mostrar una ficha compacta con nombre, tipología, dirección/contexto y atributos relevantes disponibles.
+- Centrar o encuadrar la geometría.
+- Resaltar la geometría sin modificar las capas de datos.
+- Mantener una acción visible para limpiar el resultado y otra para editar la búsqueda.
+- No mostrar campos vacíos ni inventar atributos que el proveedor no devuelva.
+
+Para coordenadas, conservar el punto original consultado y distinguirlo de la entidad más próxima devuelta por reverseGeocode. La interfaz debe explicar que la dirección es una referencia próxima, no una dirección exacta del punto.
+
+### 4.4 Diseño visual
+
+- Control flotante sobre el mapa, preferentemente en la zona superior izquierda, sin reducir permanentemente el área cartográfica.
+- Superficie blanca, borde neutro, radio y elevación de tarjeta del sistema visual.
+- Campo compacto con foco verde de señal.
+- Desplegable alineado con el campo, con separadores sutiles y jerarquía tipográfica clara.
+- Burdeos reservado a información de dominio; no se utilizará para hover, foco ni acciones.
+- Escritorio: panel de ancho contenido, superpuesto al mapa.
+- Móvil: control de ancho disponible y lista de resultados táctil, sin desbordamiento horizontal; puede ocupar una superficie casi completa mientras se edita.
+- El control no debe cubrir atribución, navegación MapLibre ni controles esenciales del visor.
+
+No se copia el aspecto de marca de Google Maps; solo se adopta su patrón de interacción.
+
+### 4.5 Accesibilidad
+
+- Campo con semántica de combobox y lista con semántica listbox/option.
+- Navegación con flechas, selección con Enter, cierre con Escape y foco visible.
+- El foco debe volver al campo al cerrar la lista.
+- Botón de limpieza con nombre accesible.
+- Resultados y errores anunciados mediante una región aria-live no intrusiva.
+- Los iconos decorativos se ocultan a tecnologías de asistencia; el texto comunica la tipología.
+- Objetivos táctiles de al menos 44 × 44 CSS px.
+- La selección debe ser posible sin ratón.
+
+## 5. Contratos y flujo de datos propuestos
+
+### 5.1 Cliente CartoCiudad
+
+El cliente encapsulará los endpoints y parámetros del proveedor. La UI no construirá URLs ni interpretará directamente las respuestas originales.
+
+Operaciones previstas:
+
+- searchCandidates(query) → candidatos normalizados.
+- resolveCandidate(candidate) → resultado geográfico normalizado mediante find.
+- reverseGeocode(longitude, latitude) → entidad próxima normalizada.
+- La consulta catastral se resolverá como un caso de búsqueda de candidatos cuyo tipo debe ser refcatastral.
+
+La implementación utilizará HTTPS y fetch solo si CORS y las condiciones de uso lo permiten. No se implementará JSONP como alternativa automática sin una evaluación específica de seguridad y compatibilidad.
+
+### 5.2 Modelo normalizado conceptual
+
+El contrato común deberá representar:
+
+- Candidato: identificador y tipo del proveedor, etiqueta principal, etiqueta secundaria opcional, municipio y código municipal cuando estén disponibles.
+- Resultado: identificador, tipo, etiquetas, geometría GeoJSON opcional, coordenada opcional en longitud/latitud, extensión opcional, modalidad de consulta y procedencia CartoCiudad.
+- La geometría y coordenadas deberán tener un CRS explícito; no se asumirán sistemas de referencia por el mero hecho de recibir números.
+
+Es un contrato conceptual para revisión. El tipo final deberá ajustarse a las respuestas reales y a las dependencias de tipos ya disponibles; no se añadirá un paquete GeoJSON únicamente por comodidad.
+
+### 5.3 Flujo de consulta
+
+1. El control clasifica la consulta según reglas aprobadas.
+2. El cliente consulta CartoCiudad.
+3. La capa de normalización convierte la respuesta a candidatos/resultados comunes.
+4. Se aplica validación territorial antes de presentar candidatos o aceptar un resultado.
+5. La UI presenta los candidatos y resuelve la selección.
+6. El adaptador del visor representa el resultado, centra/encuadra y gestiona la limpieza.
+
+## 6. Restricción territorial de Córdoba
+
+La restricción territorial es una condición funcional, no un criterio de ordenación.
+
+### Búsqueda textual
+
+- Enviar municipio_filter con la denominación oficial verificada de Córdoba cuando la operación lo admita.
+- Comprobar los atributos administrativos de cada candidato.
+- Rechazar candidatos cuyo municipio sea distinto o no pueda verificarse.
+- Confirmar que find resuelve el mismo candidato y no cambia su adscripción municipal.
+
+### Referencia catastral
+
+- Comprobar la adscripción municipal devuelta por CartoCiudad/Catastro.
+- No presentar como válido un resultado sin evidencia suficiente de pertenencia al término municipal.
+- Verificar cómo se comportan las referencias de parcelas que cruzan límites o que carecen de geometría.
+
+### Geocodificación inversa
+
+- Validar que la entidad devuelta pertenece a Córdoba antes de mostrarla como resultado.
+- Mantener la coordenada consultada como referencia independiente.
+- Si la entidad más próxima queda fuera del municipio, mostrar un estado explicativo en lugar de presentarla como resultado de Córdoba.
+- Confirmar si el servicio ofrece atributos suficientes o si se necesita una validación espacial adicional. Esta última no se implementará con límites municipales no verificados.
+
+**Bloqueo técnico:** no se puede aprobar el filtro territorial hasta verificar qué atributos devuelve cada operación y qué regla de pertenencia se puede aplicar de forma consistente.
+
+## 7. Integración con el visor
+
+El control se integrará en el shell común del visor, no dentro de una aplicación de herramientas concreta. De esta forma estará disponible en Explorar y en las aplicaciones que reutilicen el shell.
+
+El adaptador MapLibre deberá:
+
+- Centrar puntos con un zoom apropiado.
+- Usar fitBounds o un encuadre equivalente para líneas y polígonos.
+- Añadir una representación temporal de selección, independiente de las fuentes/capas temáticas.
+- Actualizar el resaltado al seleccionar otro resultado.
+- Limpiar solo sus propias fuentes y capas.
+- No interferir con mediciones 2D, consulta PNOA 3D, navegación, atribución ni controles de MapLibre.
+
+La compatibilidad visual del resaltado sobre el modo 3D y la convivencia con deck.gl deben comprobarse antes de cerrar la implementación.
+
+## 8. Restricciones arquitectónicas y dependencias
+
+- Mantener Vite + TypeScript sin framework (ADR 0007).
+- Mantener la aplicación estática sin backend, proxy ni base de datos (ADR 0001).
+- Mantener MapLibre GL JS + deck.gl (ADR 0002).
+- No añadir dependencias de geocodificación ni de transformación CRS sin justificar tamaño, mantenimiento, compatibilidad y necesidad.
+- No exponer claves ni secretos; no se presupone que CartoCiudad requiera autenticación.
+- Si CORS, cuota, disponibilidad o condiciones de uso impiden el consumo directo, detener la implementación y presentar alternativas. Un proxy o backend requeriría un ADR y aprobación expresa.
+
+## 9. Criterios de aceptación propuestos
+
+1. El buscador está disponible desde el shell compartido de los visores.
+2. Existe un único campo de búsqueda para texto, referencia catastral y coordenadas.
+3. Los candidatos muestran nombre, tipología y contexto territorial disponible.
+4. Una respuesta obsoleta no reemplaza resultados de una consulta posterior.
+5. La selección resuelve el candidato y obtiene geometría/posición antes de modificar el mapa.
+6. Las búsquedas textuales no muestran candidatos de otros municipios ni candidatos sin adscripción verificable a Córdoba.
+7. La referencia catastral se resuelve mediante CartoCiudad y solo se presenta cuando se acredita su pertenencia al municipio.
+8. La geocodificación inversa conserva la coordenada original y diferencia la entidad próxima.
+9. Puntos, líneas y polígonos se centran/encuadran y resaltan correctamente.
+10. Limpiar la búsqueda retira únicamente la selección del buscador.
+11. La ficha no inventa atributos ni presenta como exacta una dirección aproximada.
+12. Se contemplan carga, vacío, error, consulta inválida y resultado seleccionado.
+13. Teclado, foco, anuncios y objetivos táctiles cumplen los criterios de accesibilidad.
+14. No hay desbordamiento horizontal a 320, 375, 768 y 1280 px.
+15. La UI aplica el sistema visual de Qurtuba y no copia estilos de Google.
+16. La integración no requiere backend, proxy, base de datos ni nuevas dependencias no aprobadas.
+17. Los tests cubren normalización, clasificación, filtros territoriales, estados de UI, cancelación de peticiones y comportamiento del mapa con respuestas controladas.
+18. La compatibilidad con el modo 3D se verifica manualmente.
+19. La geocodificación masiva CSV queda documentada con una decisión explícita de inclusión/exclusión en una feature futura.
+
+## 10. Plan de pruebas
+
+### Unitarias
+
+- Interpretación de texto, referencia catastral y coordenadas.
+- Validación de coordenadas y orden de ejes.
+- Normalización de respuestas de candidates, find y reverseGeocode.
+- Filtrado de candidatos por municipio, incluidos valores ausentes y homónimos.
+- Manejo de respuestas vacías, errores HTTP y JSON inválido.
+- Control de concurrencia: consulta anterior cancelada/invalidada.
+- Limpieza de geometría y estado de selección.
+
+### Integración controlada
+
+- Mock de fetch con respuestas representativas de CartoCiudad.
+- Búsqueda textual y resolución de punto, línea y polígono.
+- Referencia catastral.
+- Geocodificación inversa con resultado dentro y fuera del municipio.
+- Verificación de que una dirección próxima no sustituye al punto consultado.
+
+### Pruebas empíricas
+
+- Endpoints reales desde el origen web de Qurtuba, CORS y HTTPS.
+- Cobertura y atributos administrativos de cada modalidad.
+- Casos de coordenadas próximos al límite municipal.
+- Referencias catastrales completas y parciales representativas.
+- Atribución, términos de uso, cuotas y disponibilidad.
+- Resaltado y encuadre en 2D y 3D.
+
+### UI y accesibilidad
+
+- Viewports 320, 375, 768 y 1280 px.
+- Teclado: Tab, flechas, Enter y Escape.
+- Lector de pantalla, foco, contraste y anuncios.
+- Comprobación de que los controles y atribuciones del mapa permanecen accesibles.
+
+## 11. Descomposición y archivos candidatos
+
+Se mantiene una única feature funcional para evitar fragmentar el buscador. La evaluación CSV queda como decisión de alcance, no como subfeature implementada.
+
+Estructura candidata, sujeta a inspección final del código:
+
+- src/geosearch.ts: tipos normalizados, cliente CartoCiudad y lógica de resolución.
+- src/geosearch.test.ts: clasificación, normalización, filtrado y errores.
+- src/viewer-search.ts: control DOM, autocompletado, accesibilidad y eventos del visor.
+- src/viewer-search.test.ts: estados, teclado y selección.
+- src/style.css: estilos del control, sugerencias y ficha.
+- src/viewer.ts: integración en el shell común y adaptador MapLibre.
+- feature_list.json y PROGRESS.md: estado y evidencias conforme al flujo de trabajo.
+
+No se consideran aprobados los nombres de módulos ni el contrato TypeScript hasta revisar el código completo y las respuestas reales del proveedor.
+
+## 12. Decisiones pendientes de aprobación
+
+| ID | Decisión | Propuesta inicial | Evidencia necesaria |
+|---|---|---|---|
+| D1 | Consumo desde frontend estático | fetch HTTPS directo; sin JSONP ni proxy | CORS, HTTPS, políticas y prueba desde origen real |
+| D2 | Coordenadas | Longitud, latitud en EPSG:4326 para la primera iteración | Aprobación del mantenedor; confirmar si se necesita EPSG:25830 |
+| D3 | Ámbito municipal | Filtro de proveedor más validación administrativa posterior | Atributos/códigos reales en cada endpoint |
+| D4 | Referencia catastral | CartoCiudad refcatastral; no invocar SOAP desde el cliente | Pruebas con referencias reales y geometrías devueltas |
+| D5 | Resultado inverso | Mantener punto de entrada y dirección próxima como elementos distintos | Prueba del endpoint y respuesta en casos fronterizos |
+| D6 | Resaltado 3D | Reutilizar fuentes/capas MapLibre si la composición lo permite | Prueba visual sobre el visor actual |
+| D7 | Geocodificación CSV | Evaluarla, sin UI ni procesamiento en esta feature | Valor de uso, límites y encaje en pipeline estático |
+| D8 | Dependencias | Ninguna nueva inicialmente | Solo proponer si una necesidad técnica verificada lo exige |
+
+## 13. Plan de implementación tras aprobación
+
+1. Ejecutar ./init.sh y confirmar estado limpio de los gates.
+2. Probar los endpoints y cerrar D1–D5.
+3. Implementar cliente CartoCiudad y normalización con tests.
+4. Implementar control de búsqueda, autocompletado, teclado y estados.
+5. Integrar selección, ficha, centrado, encuadre y resaltado en MapLibre.
+6. Verificar 2D/3D y corregir conflictos con controles existentes.
+7. Aplicar responsive, accesibilidad y tokens visuales.
+8. Actualizar documentación, backlog y progreso.
+9. Ejecutar npm run check, npm run build, ./init.sh, pruebas empíricas y CI.
+10. Solicitar validación independiente L2 en una sesión distinta.
+11. Preparar PR hacia master; integración exclusivamente humana.
+
+## 14. Trazabilidad
+
+- Requisito: [GEO-SEARCH-001](../requirements/buscador-geolocalizador-transversal.md).
+- Issue: [#81](https://github.com/sigdeletras/qurtuba-geohub/issues/81).
+- CartoCiudad: [repositorio oficial IDEESpain](https://github.com/IDEESpain/Cartociudad).
+- Arquitectura: ADR 0001, ADR 0002 y ADR 0007.
+- Diseño: [DESIGN.md](../../DESIGN.md) y [guía de interfaces geoespaciales](../design/geospatial-viewer-design.md).

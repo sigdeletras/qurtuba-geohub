@@ -5,6 +5,7 @@ export type GeoCandidate = {
   detail: string;
   municipality: string;
   countryCode?: string;
+  portalNumber?: string;
 };
 
 export type SearchCoordinate = {
@@ -65,6 +66,10 @@ function municipalityOf(record: JsonRecord): string {
     "municipality",
     "municipioName",
     "municipalityName",
+    "municipio_nombre",
+    "municipality_name",
+    "muniName",
+    "muni_name",
   ]);
 }
 
@@ -78,6 +83,10 @@ function isCordoba(record: JsonRecord): boolean {
     "municipioCode",
     "municipalityCode",
     "codigoMunicipio",
+    "codigo_municipio",
+    "municipio_codigo",
+    "municipality_code",
+    "muni_code",
   ]);
 
   if (code) {
@@ -116,6 +125,7 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
   ]);
   if (!id || !label) return null;
   const municipality = municipalityOf(record) || "Córdoba";
+  const portalNumber = firstString(record, ["portalNumber", "portal", "numeroPortal"]);
   const detail = [
     firstString(record, [
       "typeName",
@@ -136,6 +146,7 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
     detail,
     municipality,
     countryCode: countryCodeOf(record) || undefined,
+    portalNumber: portalNumber || undefined,
   };
 }
 
@@ -210,6 +221,21 @@ function utm30ToWgs84(easting: number, northing: number): SearchCoordinate {
     longitude: (longitude * 180) / Math.PI,
     latitude: (latitude * 180) / Math.PI,
   };
+}
+
+/**
+ * Identifica entradas compuestas únicamente por caracteres numéricos y
+ * separadores, aunque no formen una coordenada válida. Evita enviarlas como
+ * consultas textuales a CartoCiudad.
+ */
+export function isCoordinateInput(query: string): boolean {
+  const value = query.trim();
+  return (
+    value.length > 0 &&
+    /^[+\-\d.,;\s]+$/.test(value) &&
+    /[,;\s]/.test(value) &&
+    /\d/.test(value)
+  );
 }
 
 export function parseCoordinates(query: string): SearchCoordinate | null {
@@ -290,13 +316,24 @@ export async function searchCartoCiudad(
 }
 
 function featureProperties(payload: unknown): JsonRecord {
-  const record = asRecord(payload);
-  if (record?.type === "Feature") return asRecord(record.properties) ?? {};
-  if (record?.type === "FeatureCollection" && Array.isArray(record.features)) {
-    const feature = asRecord(record.features[0]);
-    return asRecord(feature?.properties) ?? {};
+  if (Array.isArray(payload)) {
+    return payload.length > 0 ? featureProperties(payload[0]) : {};
   }
-  return propertiesOf(payload);
+  const record = asRecord(payload);
+  if (!record) return {};
+  if (record.type === "Feature") return asRecord(record.properties) ?? {};
+  if (record.type === "FeatureCollection" && Array.isArray(record.features)) {
+    return record.features.length > 0 ? featureProperties(record.features[0]) : {};
+  }
+  const directProperties = asRecord(record.properties);
+  if (directProperties) return directProperties;
+  for (const key of ["feature", "result", "data"]) {
+    if (record[key] !== undefined && record[key] !== payload) {
+      const nested = featureProperties(record[key]);
+      if (Object.keys(nested).length > 0) return nested;
+    }
+  }
+  return record;
 }
 
 function geometryFrom(payload: unknown): GeoJSON.Geometry | null {
@@ -354,9 +391,22 @@ export async function resolveCartoCandidate(
   const url = endpoint("find");
   url.searchParams.set("id", candidate.id);
   url.searchParams.set("type", candidate.type);
+  if (candidate.type.toLowerCase() === "callejero" && candidate.portalNumber) {
+    url.searchParams.set("portal", candidate.portalNumber);
+  }
   url.searchParams.set("outputformat", "geojson");
   const payload = await requestJson(url, signal);
   const record = featureProperties(payload);
+  const resolvedId = firstString(record, ["id", "identifier"]);
+  const resolvedType = firstString(record, ["type", "tipo"]);
+  if (
+    (resolvedId && resolvedId !== candidate.id) ||
+    (resolvedType && resolvedType.toLowerCase() !== candidate.type.toLowerCase())
+  ) {
+    throw new Error(
+      "CartoCiudad ha devuelto una entidad distinta del candidato seleccionado.",
+    );
+  }
   if (!isCordoba(record)) {
     throw new Error(
       "CartoCiudad no ha permitido verificar que el resultado pertenece al municipio de Córdoba.",

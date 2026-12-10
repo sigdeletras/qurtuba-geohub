@@ -353,3 +353,19 @@ No se consideran aprobados los nombres de módulos ni el contrato TypeScript has
 - CartoCiudad: [repositorio oficial IDEESpain](https://github.com/IDEESpain/Cartociudad).
 - Arquitectura: ADR 0001, ADR 0002 y ADR 0007.
 - Diseño: [DESIGN.md](../../DESIGN.md) y [guía de interfaces geoespaciales](../design/geospatial-viewer-design.md).
+
+
+## 11. Diagnóstico de la incidencia de resolución de portales (2026-12-10)
+
+Tras integrar la PR #84 se observó en el visor publicado que la consulta «calle plata 2» devuelve un candidato, pero la resolución posterior no acredita su municipio. La respuesta HTTP concreta de `find` para ese candidato no se ha podido capturar durante esta revisión; por tanto, la causa empírica permanece **sin confirmar**.
+
+La documentación oficial de CartoCiudad (repositorio IDEESpain/Cartociudad y documento de servicios web) describe dos detalles relevantes del contrato:
+
+- Los atributos administrativos documentados son `muni` (nombre) y `muniCode` (código). La implementación ya reconocía ambos campos; por tanto, su ausencia no explica por sí sola el fallo observado. Se amplían los alias de nombres y códigos administrativos para admitir variantes adicionales, sin cambiar el criterio de validación.
+- Un candidato de tipo `callejero` puede incluir `portalNumber`; el método `find` admite el parámetro opcional `portal` para resolver el número sobre el vial. La implementación anterior descartaba `portalNumber` y resolvía únicamente el vial. Esta es una hipótesis técnica plausible para una búsqueda con número de portal, pero requiere comprobar la respuesta real.
+
+La corrección conserva el filtro territorial estricto: la respuesta de `find` debe acreditar Córdoba por código municipal válido o por nombre municipal reconocido; si ambos aparecen, deben ser coherentes. No se reutiliza el municipio del candidato para suplir atributos ausentes en `find`. También se rechazan identificadores o tipologías de respuesta que contradigan al candidato solicitado. La normalización de `muni` y `muniCode` que ya existía se mantiene; las nuevas variantes de atributos no sustituyen esa evidencia ni permiten inferir el municipio a partir de la etiqueta del candidato.
+
+Se añaden pruebas simuladas para estas variantes y para el envío de `portal`. Estas pruebas reproducen las condiciones documentadas, no sustituyen una captura real de CartoCiudad. La validación funcional definitiva de «calle plata 2» requiere repetir la consulta desde el origen publicado y registrar las respuestas de `candidates` y `find`.
+
+Fuentes del contrato: [IDEESpain/Cartociudad](https://github.com/IDEESpain/Cartociudad) y [Servicios web de CartoCiudad, CNIG (11-12-2024)](https://www.idee.es/resources/documentos/Cartociudad/CartoCiudad_ServiciosWeb.pdf).

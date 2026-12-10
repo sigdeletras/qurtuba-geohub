@@ -356,6 +356,10 @@ export function renderViewerLayout(
                 <input id="viewer-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="viewer-search-results" aria-expanded="false" placeholder="Buscar dirección, lugar o coordenadas" autocomplete="off" spellcheck="false">
                 <button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
               </div>
+              <div id="viewer-search-coordinate-help" class="viewer-search-coordinate-help" aria-label="Formatos admitidos para coordenadas">
+                <span><strong>EPSG:4326</strong> · Longitud, latitud: <code>-4.7794, 37.8847</code></span>
+                <span><strong>EPSG:25830</strong> · X (Este), Y (Norte): <code>343522.9, 4194514.7</code></span>
+              </div>
               <ul id="viewer-search-results" class="viewer-search-results" role="listbox" aria-label="Sugerencias de búsqueda" hidden></ul>
             </form>
             <p id="viewer-search-status" class="viewer-search-status" role="status" aria-live="polite"></p>

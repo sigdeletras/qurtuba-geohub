@@ -133,8 +133,7 @@ function utm30ToWgs84(easting: number, northing: number): SearchCoordinate {
   const inverseFlattening = 298.257222101;
   const flattening = 1 / inverseFlattening;
   const eccentricitySquared = 2 * flattening - flattening ** 2;
-  const secondEccentricitySquared =
-    eccentricitySquared / (1 - eccentricitySquared);
+  const secondEccentricitySquared = eccentricitySquared / (1 - eccentricitySquared);
   const k0 = 0.9996;
   const x = easting - 500_000;
   const meridionalArc = northing / k0;

@@ -4,6 +4,7 @@ export type GeoCandidate = {
   label: string;
   detail: string;
   municipality: string;
+  countryCode?: string;
 };
 
 export type SearchCoordinate = {
@@ -20,6 +21,8 @@ export type GeoSearchResult = {
   coordinate: SearchCoordinate | null;
   queryCoordinate: SearchCoordinate | null;
   source: "text" | "cadastral" | "reverse";
+  countryCode?: string;
+  cadastralReference?: string;
 };
 
 type JsonRecord = Record<string, unknown>;
@@ -47,6 +50,14 @@ function propertiesOf(value: unknown): JsonRecord {
   return asRecord(record?.properties) ?? record ?? {};
 }
 
+function countryCodeOf(record: JsonRecord): string {
+  return firstString(record, ["countryCode", "countrycode"]);
+}
+
+function cadastralReferenceOf(record: JsonRecord): string {
+  return firstString(record, ["refCatastral", "refcatastral"]);
+}
+
 function municipalityOf(record: JsonRecord): string {
   return firstString(record, [
     "municipio",
@@ -68,7 +79,11 @@ function isCordoba(record: JsonRecord): boolean {
     "municipalityCode",
     "codigoMunicipio",
   ]);
-  return municipality === "cordoba" || CORDOBA_CODES.has(code);
+
+  if (code) {
+    return CORDOBA_CODES.has(code) && (!municipality || municipality === "cordoba");
+  }
+  return municipality === "cordoba";
 }
 
 function candidatesFrom(payload: unknown): unknown[] {
@@ -114,7 +129,87 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
   ]
     .filter(Boolean)
     .join(" · ");
-  return { id, type, label, detail, municipality };
+  return {
+    id,
+    type,
+    label,
+    detail,
+    municipality,
+    countryCode: countryCodeOf(record) || undefined,
+  };
+}
+
+const UTM30_LIMITS = {
+  minEasting: 200_000,
+  maxEasting: 800_000,
+  minNorthing: 3_500_000,
+  maxNorthing: 4_800_000,
+};
+
+function utm30ToWgs84(easting: number, northing: number): SearchCoordinate {
+  const a = 6_378_137;
+  const inverseFlattening = 298.257222101;
+  const flattening = 1 / inverseFlattening;
+  const eccentricitySquared = 2 * flattening - flattening ** 2;
+  const secondEccentricitySquared = eccentricitySquared / (1 - eccentricitySquared);
+  const k0 = 0.9996;
+  const x = easting - 500_000;
+  const meridionalArc = northing / k0;
+  const meridionalTerm2 = (3 * eccentricitySquared ** 2) / 64;
+  const meridionalTerm3 = (5 * eccentricitySquared ** 3) / 256;
+  const meridionalScaleBase = 1 - eccentricitySquared / 4;
+  const meridionalScale = meridionalScaleBase - meridionalTerm2 - meridionalTerm3;
+  const mu = meridionalArc / (a * meridionalScale);
+  const e1Numerator = 1 - Math.sqrt(1 - eccentricitySquared);
+  const e1Denominator = 1 + Math.sqrt(1 - eccentricitySquared);
+  const e1 = e1Numerator / e1Denominator;
+  const j1 = (3 * e1) / 2 - (27 * e1 ** 3) / 32;
+  const j2 = (21 * e1 ** 2) / 16 - (55 * e1 ** 4) / 32;
+  const j3 = (151 * e1 ** 3) / 96;
+  const j4 = (1097 * e1 ** 4) / 512;
+  const footprintTerm1 = j1 * Math.sin(2 * mu);
+  const footprintTerm2 = j2 * Math.sin(4 * mu);
+  const footprintTerm3 = j3 * Math.sin(6 * mu);
+  const footprintTerm4 = j4 * Math.sin(8 * mu);
+  const footprintLatitude =
+    mu + footprintTerm1 + footprintTerm2 + footprintTerm3 + footprintTerm4;
+  const sinLatitude = Math.sin(footprintLatitude);
+  const cosLatitude = Math.cos(footprintLatitude);
+  const tanLatitude = Math.tan(footprintLatitude);
+  const curvatureDenominator = 1 - eccentricitySquared * sinLatitude ** 2;
+  const n1 = a / Math.sqrt(curvatureDenominator);
+  const r1 = (a * (1 - eccentricitySquared)) / curvatureDenominator ** 1.5;
+  const t1 = tanLatitude ** 2;
+  const c1 = secondEccentricitySquared * cosLatitude ** 2;
+  const d = x / (n1 * k0);
+  const latitudeCoefficient4a = 5 + 3 * t1 + 10 * c1;
+  const latitudeCoefficient4b = 4 * c1 ** 2 + 9 * secondEccentricitySquared;
+  const latitudeCoefficient4 = latitudeCoefficient4a - latitudeCoefficient4b;
+  const latitudeCoefficient6a = 61 + 90 * t1 + 298 * c1;
+  const latitudeCoefficient6b = 45 * t1 ** 2;
+  const latitudeCoefficient6c = 252 * secondEccentricitySquared + 3 * c1 ** 2;
+  const latitudeCoefficient6 =
+    latitudeCoefficient6a + latitudeCoefficient6b - latitudeCoefficient6c;
+  const latitudeTerm1 = d ** 2 / 2;
+  const latitudeTerm2 = (latitudeCoefficient4 * d ** 4) / 24;
+  const latitudeTerm3 = (latitudeCoefficient6 * d ** 6) / 720;
+  const latitudeCorrection = latitudeTerm1 - latitudeTerm2 + latitudeTerm3;
+  const latitude = footprintLatitude - (n1 * tanLatitude * latitudeCorrection) / r1;
+  const longitudeCoefficient3 = 1 + 2 * t1 + c1;
+  const longitudeCoefficient5a = 5 - 2 * c1 + 28 * t1;
+  const longitudeCoefficient5b = 3 * c1 ** 2;
+  const longitudeCoefficient5c = 8 * secondEccentricitySquared + 24 * t1 ** 2;
+  const longitudeCoefficient5 =
+    longitudeCoefficient5a - longitudeCoefficient5b + longitudeCoefficient5c;
+  const longitudeTerm2 = (longitudeCoefficient3 * d ** 3) / 6;
+  const longitudeTerm3 = (longitudeCoefficient5 * d ** 5) / 120;
+  const longitudeOffset = d - longitudeTerm2 + longitudeTerm3;
+  const longitude = (-3 * Math.PI) / 180 + longitudeOffset / cosLatitude;
+
+  return {
+    longitude: (longitude * 180) / Math.PI,
+    latitude: (latitude * 180) / Math.PI,
+  };
 }
 
 export function parseCoordinates(query: string): SearchCoordinate | null {
@@ -122,12 +217,35 @@ export function parseCoordinates(query: string): SearchCoordinate | null {
     .trim()
     .match(/^\s*(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)\s*$/);
   if (!match) return null;
-  const longitude = Number(match[1].replace(",", "."));
-  const latitude = Number(match[2].replace(",", "."));
-  if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) return null;
-  if (longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90)
+  const first = Number(match[1].replace(",", "."));
+  const second = Number(match[2].replace(",", "."));
+  if (!Number.isFinite(first) || !Number.isFinite(second)) return null;
+
+  if (first >= -180 && first <= 180 && second >= -90 && second <= 90) {
+    return { longitude: first, latitude: second };
+  }
+
+  if (
+    first < UTM30_LIMITS.minEasting ||
+    first > UTM30_LIMITS.maxEasting ||
+    second < UTM30_LIMITS.minNorthing ||
+    second > UTM30_LIMITS.maxNorthing
+  ) {
     return null;
-  return { longitude, latitude };
+  }
+
+  const coordinate = utm30ToWgs84(first, second);
+  if (
+    !Number.isFinite(coordinate.longitude) ||
+    !Number.isFinite(coordinate.latitude) ||
+    coordinate.longitude < -180 ||
+    coordinate.longitude > 180 ||
+    coordinate.latitude < -90 ||
+    coordinate.latitude > 90
+  ) {
+    return null;
+  }
+  return coordinate;
 }
 
 export function isCadastralReference(query: string): boolean {
@@ -210,8 +328,18 @@ function geometryFrom(payload: unknown): GeoJSON.Geometry | null {
 }
 
 function coordinateFrom(record: JsonRecord): SearchCoordinate | null {
-  const longitude = Number(record.lon ?? record.longitude ?? record.x);
-  const latitude = Number(record.lat ?? record.latitude ?? record.y);
+  const longitudeValue = record.lon ?? record.lng ?? record.longitude;
+  const latitudeValue = record.lat ?? record.latitude ?? record.y;
+  if (
+    (typeof longitudeValue !== "number" &&
+      (typeof longitudeValue !== "string" || !longitudeValue.trim())) ||
+    (typeof latitudeValue !== "number" &&
+      (typeof latitudeValue !== "string" || !latitudeValue.trim()))
+  ) {
+    return null;
+  }
+  const longitude = Number(longitudeValue);
+  const latitude = Number(latitudeValue);
   if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) return null;
   if (longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90)
     return null;
@@ -251,7 +379,30 @@ export async function resolveCartoCandidate(
     coordinate,
     queryCoordinate: null,
     source,
+    countryCode: countryCodeOf(record) || candidate.countryCode,
+    cadastralReference: cadastralReferenceOf(record) || undefined,
   };
+}
+
+function pointGeometryFromWkt(value: unknown): GeoJSON.Point | null {
+  if (typeof value !== "string") return null;
+  const match = value.match(
+    /^\s*POINT\s*\(\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\)\s*$/i,
+  );
+  if (!match) return null;
+  const longitude = Number(match[1]);
+  const latitude = Number(match[2]);
+  if (
+    !Number.isFinite(longitude) ||
+    !Number.isFinite(latitude) ||
+    longitude < -180 ||
+    longitude > 180 ||
+    latitude < -90 ||
+    latitude > 90
+  ) {
+    return null;
+  }
+  return { type: "Point", coordinates: [longitude, latitude] };
 }
 
 export async function reverseGeocode(
@@ -269,7 +420,7 @@ export async function reverseGeocode(
     );
   }
   const resultCoordinate = coordinateFrom(record);
-  const geometry = geometryFrom(payload);
+  const geometry = geometryFrom(payload) ?? pointGeometryFromWkt(record.geom);
   const label = firstString(record, ["label", "address", "name", "nombre", "toponym"]);
   if (!label)
     throw new Error(
@@ -290,5 +441,7 @@ export async function reverseGeocode(
     coordinate: resultCoordinate,
     queryCoordinate: coordinate,
     source: "reverse",
+    countryCode: countryCodeOf(record) || undefined,
+    cadastralReference: cadastralReferenceOf(record) || undefined,
   };
 }

@@ -60,3 +60,32 @@ Linting, formato, tipos y tests desde el inicio, aplicados con pre-commit y CI e
 ## Presupuesto, tiempo y operación
 
 Proyecto personal con un único mantenedor. El presupuesto y el calendario no se han definido.
+
+## Buscador geográfico: CartoCiudad y ámbito municipal
+
+Descubrimiento complementario de la implementación inicial del buscador (GEO-SEARCH-001):
+
+- La guía oficial de servicios web de CartoCiudad, publicada por el CNIG el 11-12-2024, documenta las operaciones REST `candidates`, `find` y `reverseGeocode`, los filtros administrativos `municipio_filter` y los atributos de respuesta `muni`, `muniCode`, `lat`, `lng` y `geom`. La longitud de respuesta se denomina `lng`, no `lon`; el parámetro de entrada de `reverseGeocode` sí es `lon`.
+- La guía describe respuestas JSON y el sistema WGS84/EPSG:4326 para la geocodificación inversa. En las respuestas de ejemplo, `geom` puede ser WKT; cuando se solicita GeoJSON a `find`, la geometría se devuelve con estructura GeoJSON.
+- La documentación del plugin oficial de búsqueda del CNIG configura `candidatesJsonp` y `findJsonp` para las operaciones de búsqueda y resolución, y `reverseGeocode` para la inversa. Esto demuestra que existen endpoints JSONP documentados para candidates/find, pero no demuestra que los endpoints JSON normales carezcan de CORS ni que JSONP sea la solución aprobada para Qurtuba.
+- El código del buscador se ha ajustado para reconocer el atributo de respuesta `lng` además de `lon` y `longitude`. Se incorpora un test con una respuesta representativa que incluye `lng`, `lat` y `geom`.
+
+**Pendiente de validación empírica:** ejecutar desde el origen publicado de Qurtuba peticiones HTTPS reales a candidates, find y reverseGeocode, registrar estado HTTP, cabeceras CORS, tipo de contenido, estructura y comportamiento. No se ha probado desde un navegador en esta sesión; por tanto, D1 sigue abierta. No se activa JSONP ni se incorpora proxy/backend.
+
+**Límites municipales:** el CNIG publica el producto oficial «Límites municipales, provinciales y autonómicos», basado en recintos inscritos en el Registro Central de Cartografía. La descarga actual consultada es nacional; todavía no se ha extraído ni versionado la geometría de Córdoba ni calculado su bounding box. No introducir coordenadas aproximadas como constantes de producción.
+
+Fuentes:
+- [CNIG — Servicios web de CartoCiudad (11-12-2024)](https://www.idee.es/resources/documentos/Cartociudad/CartoCiudad_ServiciosWeb.pdf).
+- [CNIG — plugin oficial Geocoder CartoCiudad para QGIS](https://www.cartociudad.es/web/portal/plugin-geocoder).
+- [CNIG — Límites municipales, provinciales y autonómicos](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos).
+- [IGN — Servicio WFS de Unidades Administrativas](https://www.ign.es/wfs-inspire/unidades-administrativas).
+
+**Actualización del análisis de límites (2026-12-10):** el CNIG identifica como producto oficial «Límites municipales, provinciales y autonómicos» los recintos inscritos en el Registro Central de Cartografía. La descarga actual ofrece SHP (28-07-2026) y GML (10-08-2026), cobertura nacional, coordenadas geográficas ETRS89 en la Península (compatibles con WGS84) y licencia CC BY 4.0 ign.es. El IGN publica además la colección OGC API-Features `administrativeunit`, con los atributos consultables `nationalcode`, `nameunit` y geometría. El identificador INSPIRE de Córdoba asociado al código INE 14021 es `ES.IGN.BDDAE.34011414021`. La colección es una vía de consulta adecuada para extraer el recinto municipal, pero en esta sesión no se ha recuperado el objeto GeoJSON de Córdoba ni se ha calculado su envolvente. Por tanto, no se incorporan los valores orientativos como constantes ni se habilita aún el filtro de coordenadas inversas.
+
+**Transformación CRS:** se ha incorporado en `src/geosearch.ts` una transformación inversa UTM zona 30N basada en GRS80, sin dependencia externa. La prueba de referencia usa ETRS89 / UTM 30N (343522.9051, 4194514.7248), que transforma aproximadamente a WGS84 (−4.7794, 37.8847). Se comprueba también el rechazo de rangos inválidos y del orden de ejes invertido. La validación CI del último head sigue pendiente.
+
+Fuentes adicionales:
+- [IGN — API-Features, colección de unidades administrativas](https://api-features.ign.es/collections/administrativeunit).
+- [IGN — Queryables de unidades administrativas](https://api-features.ign.es/collections/administrativeunit/queryables).
+- [CNIG — detalle del fichero GML actual (10-08-2026)](https://centrodedescargas.cnig.es/CentroDescargas/detalleArchivo?sec=12408588).
+- [CNIG — detalle del fichero SHP actual (28-07-2026)](https://centrodedescargas.cnig.es/CentroDescargas/detalleArchivo?sec=9000029).

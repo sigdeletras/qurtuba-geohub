@@ -781,3 +781,33 @@
 - Restricciones: sin dependencias nuevas, backend, proxy ni base de datos. No se ha modificado ningún ADR.
 - Pendiente: ejecutar quality gate, build e `./init.sh`; verificar CORS/HTTPS y respuestas reales desde navegador, comprobar atributos y filtros de CartoCiudad con casos reales, validar geometría catastral, y revisar visualmente responsive/accesibilidad y convivencia 2D/3D. No se declara completada la feature ni se consideran cerradas D1–D8.
 - Siguiente paso: abrir PR de implementación, obtener CI y corregir los fallos detectados; mantener las pruebas empíricas como bloqueo para cerrar la feature.
+
+### Sesión 047
+
+- Fecha: 2026-12-10
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: iniciar la iteración de estabilización del buscador transversal integrada en PR #83.
+- Rama: `fix/geosearch-stabilization`, creada desde `master` (base `da596f1`).
+- Completado: corregida la normalización de coordenadas de CartoCiudad para contemplar el atributo de respuesta `lng`; actualizado el test de geocodificación inversa con una respuesta representativa que incluye `lng`, `lat` y `geom`; documentados los campos oficiales y las variantes JSONP observadas en la documentación CNIG; actualizada la evidencia de la feature.
+- Evidencia externa: la guía oficial CNIG de CartoCiudad (11-12-2024) documenta `lat`/`lng` en la respuesta y `lon`/`lat` como parámetros de reverseGeocode. El plugin oficial utiliza `candidatesJsonp` y `findJsonp`; esto no demuestra ausencia de CORS en los endpoints JSON ni autoriza a adoptar JSONP automáticamente.
+- Pendiente/bloqueante: no se ha podido ejecutar una prueba de navegador desde el origen publicado para verificar CORS/HTTPS; no se ha descargado la geometría municipal oficial ni calculado/versionado su bounding box. No se han implementado aún EPSG:25830 ni la validación territorial de coordenadas. D1 y D2 siguen abiertas.
+- Restricciones: sin dependencias, JSONP, proxy, backend ni base de datos. No se han modificado ADR.
+- Verificación: tests y build pendientes de CI de la PR; no se ha ejecutado `npm run check`, `npm run build` ni `./init.sh` en este entorno. No se declara completada la feature.
+- Siguiente paso: obtener CI de esta rama y completar la validación empírica de proveedor y fuente oficial de límites antes de implementar transformación CRS y filtro territorial.
+
+
+### Sesión 048
+
+- Fecha: 2026-12-10
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: estabilizar coordenadas, adscripción municipal y fuente de límites de GEO-SEARCH-001 en la PR #84.
+- Rama: `fix/geosearch-stabilization`. La PR #84 se ha mantenido abierta y se ha convertido a borrador al detectar que estaba abierta como PR lista para revisión.
+- Completado: implementada la transformación inversa EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 con parámetros GRS80 y sin nuevas dependencias; se han añadido casos de prueba para un punto de Córdoba, rangos inválidos y orden de ejes. La detección conserva longitud/latitud para EPSG:4326 y acepta coordenadas UTM solo en rangos plausibles de la zona 30N peninsular.
+- Completado: endurecida la comprobación de adscripción municipal para rechazar contradicciones entre el nombre del municipio y el código INE; cuando existe código municipal, debe ser 14021 y el nombre, si está presente, no puede contradecirlo. Añadidas pruebas de falsos positivos y casos de referencia catastral.
+- Fuente oficial: identificados el producto CNIG «Límites municipales, provinciales y autonómicos» y la colección OGC API-Features `administrativeunit` del IGN. Se ha documentado la versión de descarga actual consultada y el identificador INSPIRE de Córdoba. No se ha recuperado todavía la geometría del objeto municipal ni calculado la envolvente; no se usan los valores aproximados como constantes.
+- CI: el head anterior `a87331d` tenía quality gate y build estático en SUCCESS (run #48506916774). Los cambios posteriores han disparado nuevos workflows push y pull_request; sus resultados quedan pendientes de finalización. No se ha ejecutado localmente `npm run check` ni `npm run build` en este entorno.
+- Pendiente/bloqueante: obtener el GeoJSON/recinto municipal oficial y calcular la bounding box EPSG:4326; implementar y probar el rechazo local previo a reverseGeocode; verificar CORS/HTTPS/Content-Type y respuestas reales desde el origen publicado; completar casos empíricos de CartoCiudad/Catastro y adscripción fronteriza. D1 y D2 siguen abiertas.
+- Restricciones: sin JSONP, backend, proxy, base de datos ni dependencias nuevas. No se han modificado ADR.
+- Siguiente paso: recuperar la geometría oficial del municipio desde IGN/CNIG, calcular y documentar su envolvente y completar el filtro territorial con pruebas.

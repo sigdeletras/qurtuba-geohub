@@ -25,6 +25,18 @@ describe("parseCoordinates", () => {
     expect(parseCoordinates("181, 37")).toBeNull();
     expect(parseCoordinates("not coordinates")).toBeNull();
   });
+
+  it("transforms ETRS89 / UTM zone 30N coordinates to WGS84", () => {
+    const coordinate = parseCoordinates("343522.9051, 4194514.7248");
+    expect(coordinate?.longitude).toBeCloseTo(-4.7794, 5);
+    expect(coordinate?.latitude).toBeCloseTo(37.8847, 5);
+  });
+
+  it("rejects invalid UTM ranges and does not silently swap axes", () => {
+    expect(parseCoordinates("4194514.7248, 343522.9051")).toBeNull();
+    expect(parseCoordinates("900000, 4194514")).toBeNull();
+    expect(parseCoordinates("343522, 9999999")).toBeNull();
+  });
 });
 
 describe("query classification", () => {
@@ -33,6 +45,10 @@ describe("query classification", () => {
     expect(isCadastralReference("Plaza de las Tendillas")).toBe(false);
     expect(isCadastralReference("12345678901234")).toBe(false);
     expect(isCadastralReference("ABCDEFGHIJKLMN")).toBe(false);
+    expect(isCadastralReference("1234567890123A")).toBe(true);
+    expect(isCadastralReference("8128701YJ2782G0001AB")).toBe(true);
+    expect(isCadastralReference("123456789012345678901")).toBe(false);
+    expect(isCadastralReference("8128701-YJ2782G")).toBe(false);
   });
 });
 
@@ -57,6 +73,20 @@ describe("CartoCiudad client", () => {
               muniCode: "41091",
             },
             { id: "3", type: "portal", label: "Sin municipio" },
+            {
+              id: "4",
+              type: "portal",
+              label: "Falso positivo por nombre",
+              muni: "Córdoba",
+              muniCode: "41091",
+            },
+            {
+              id: "5",
+              type: "portal",
+              label: "Falso positivo por código",
+              muni: "Sevilla",
+              muniCode: "14021",
+            },
           ],
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
@@ -106,6 +136,127 @@ describe("CartoCiudad client", () => {
     expect(result.label).toBe("Plaza de las Tendillas");
   });
 
+  it("normalizes the flat candidates array and its countryCode field", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify([
+            {
+              id: "140210002233",
+              type: "callejero",
+              address: "PLAZA TENDILLAS (DE LAS), Córdoba",
+              muni: "Córdoba",
+              muniCode: "14021",
+              countryCode: "011",
+              lat: 0,
+              lng: 0,
+              geom: null,
+            },
+          ]),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      ),
+    );
+
+    const candidates = await searchCartoCiudad("Plaza de las Tendillas");
+
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0]).toMatchObject({
+      id: "140210002233",
+      type: "callejero",
+      countryCode: "011",
+    });
+  });
+
+  it("uses find properties lat/lng for callejero and accepts a MultiLineString axis", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: {
+                  address: "TENDILLAS (DE LAS)",
+                  muni: "Córdoba",
+                  muniCode: "14021",
+                  countrycode: "011",
+                  lat: 37.88448447867089,
+                  lng: -4.779548814873295,
+                },
+                geometry: {
+                  type: "MultiLineString",
+                  coordinates: [
+                    [
+                      [-4.78, 37.884],
+                      [-4.779, 37.885],
+                    ],
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      ),
+    );
+
+    const result = await resolveCartoCandidate({
+      id: "140210002233",
+      type: "callejero",
+      label: "PLAZA TENDILLAS (DE LAS), Córdoba",
+      detail: "Córdoba",
+      municipality: "Córdoba",
+      countryCode: "011",
+    });
+
+    expect(result.geometry?.type).toBe("MultiLineString");
+    expect(result.coordinate).toEqual({
+      longitude: -4.779548814873295,
+      latitude: 37.88448447867089,
+    });
+    expect(result.countryCode).toBe("011");
+  });
+
+  it("normalizes reverseGeocode WKT, countryCode and cadastral reference", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            id: "01.14.MUN_140210024524",
+            type: "portal",
+            address: "DIEGO DE LEON",
+            portalNumber: 4,
+            muni: "Córdoba",
+            muniCode: "14021",
+            countryCode: "011",
+            geom: "POINT(-4.77905044823347 37.8851150152229)",
+            lat: 37.88511501522293,
+            lng: -4.779050448233472,
+            refCatastral: "3647620UG4934N",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      ),
+    );
+
+    const result = await reverseGeocode({
+      longitude: -4.779,
+      latitude: 37.885,
+    });
+
+    expect(result.geometry).toEqual({
+      type: "Point",
+      coordinates: [-4.77905044823347, 37.8851150152229],
+    });
+    expect(result.countryCode).toBe("011");
+    expect(result.cadastralReference).toBe("3647620UG4934N");
+  });
+
   it("keeps the original coordinate separate from the nearest reverse-geocoded result", async () => {
     vi.stubGlobal(
       "fetch",
@@ -116,8 +267,9 @@ describe("CartoCiudad client", () => {
             type: "toponym",
             muni: "Córdoba",
             muniCode: "14021",
-            lon: -4.779,
+            lng: -4.779,
             lat: 37.885,
+            geom: "POINT (-4.779 37.885)",
           }),
           { status: 200, headers: { "Content-Type": "application/json" } },
         ),

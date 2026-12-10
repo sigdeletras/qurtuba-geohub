@@ -286,6 +286,73 @@ describe("CartoCiudad client", () => {
     expect(findUrl.searchParams.get("portal")).toBe("2");
   });
 
+  it("preserves CartoCiudad portal type when candidate includes cadastral reference", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: "01.14.MUN_140210037585",
+              type: "portal",
+              address: "CALLE PLATA 2, Córdoba",
+              muni: "Córdoba",
+              muniCode: "14021",
+              lat: 37.887908053261654,
+              lng: -4.750339640005234,
+              portalNumber: 2,
+              refCatastral: "6250102UG4965S",
+            },
+          ]),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: {
+                  id: "01.14.MUN_140210037585",
+                  type: "portal",
+                  address: "CALLE PLATA 2, Córdoba",
+                  muni: "Córdoba",
+                  muniCode: "14021",
+                  lat: 37.887908053261654,
+                  lng: -4.750339640005234,
+                },
+                geometry: {
+                  type: "Point",
+                  coordinates: [-4.750339640005234, 37.887908053261654],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/geo+json" } },
+        ),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const candidates = await searchCartoCiudad("calle plata 2");
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].type).toBe("portal");
+    expect(candidates[0].portalNumber).toBe("2");
+
+    const result = await resolveCartoCandidate(candidates[0]);
+    expect(result.geometry?.type).toBe("Point");
+    expect(result.coordinate).toEqual({
+      longitude: -4.750339640005234,
+      latitude: 37.887908053261654,
+    });
+
+    const findUrl = new URL(String(fetchMock.mock.calls[1][0]));
+    expect(findUrl.searchParams.get("id")).toBe("01.14.MUN_140210037585");
+    expect(findUrl.searchParams.get("type")).toBe("portal");
+    expect(findUrl.searchParams.has("portal")).toBe(false);
+  });
+
   it("rejects a find result for a different entity", async () => {
     vi.stubGlobal(
       "fetch",

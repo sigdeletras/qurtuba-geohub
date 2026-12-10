@@ -660,9 +660,9 @@
     "depends_on": [
       "bootstrap-tecnico"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
-      "Aprobar la especificación SDD y las decisiones técnicas pendientes antes de implementar.",
+      "Especificación SDD aprobada e integrada mediante PR #82; mantener las decisiones técnicas pendientes como puertas de validación.",
       "Verificar consumo desde frontend estático: HTTPS, CORS, condiciones de uso, atribución, disponibilidad y límites de CartoCiudad.",
       "Comprobar búsqueda textual mediante candidates/find y documentar cobertura por tipología.",
       "Verificar búsqueda por referencia catastral mediante el tipo refcatastral y la integración de CartoCiudad con Catastro.",
@@ -675,8 +675,12 @@
       "Evaluar y documentar unifiedcsvgeocoding sin asumir que forma parte del buscador interactivo.",
       "Ejecutar pruebas unitarias, integración controlada, pruebas empíricas y validación independiente L2."
     ],
-    "evidence": [],
-    "notes": "Issue #81. Alcance ampliado: búsqueda textual, referencia catastral y geocodificación inversa con CartoCiudad; evaluación de geocodificación masiva CSV. La UI adopta un patrón de búsqueda y sugerencias inspirado en Google Maps, adaptado a la identidad visual de Qurtuba. Nivel L2 por integración externa, filtrado municipal y geocodificación/CRS. La especificación SDD está en borrador y requiere aprobación humana; status permanece not_started."
+    "evidence": [
+      "PR #82 integrada en master el 2026-12-10; el mantenedor confirmó su integración y autorizó iniciar la implementación.",
+      "Primera vertical implementada en feat/buscador-geolocalizador-v1: cliente CartoCiudad, normalización, control accesible en el shell del visor y resaltado GeoJSON en MapLibre.",
+      "Verificación empírica de CORS, cobertura, filtros municipales y respuestas reales pendiente; no se declara completada."
+    ],
+    "notes": "Issue #81. Especificación aprobada e integrada en PR #82. Implementación en curso en feat/buscador-geolocalizador-v1. Nivel L2. El primer incremento no cierra D1–D8: la conectividad CORS, las reglas territoriales y la compatibilidad 3D deben validarse antes de considerar la feature terminada."
   },
   {
     "id": "flujo-issues-sdd",

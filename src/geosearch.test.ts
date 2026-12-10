@@ -39,13 +39,16 @@ describe("parseCoordinates", () => {
     expect(parseCoordinates("343522, 9999999")).toBeNull();
   });
 
-  it("recognizes malformed coordinate-like input without classifying addresses as coordinates", () => {
+  it(
+    "recognizes malformed coordinate-like input without classifying addresses as coordinates",
+    () => {
     expect(isCoordinateInput("4194514.7, 343522.9")).toBe(true);
     expect(isCoordinateInput("-4.7794,")).toBe(true);
     expect(isCoordinateInput("1, 2, 3")).toBe(true);
     expect(isCoordinateInput("calle plata 2")).toBe(false);
-    expect(isCoordinateInput("plaza 2, Córdoba")).toBe(false);
-  });
+      expect(isCoordinateInput("plaza 2, Córdoba")).toBe(false);
+    },
+  );
 });
 
 describe("query classification", () => {
@@ -230,8 +233,9 @@ describe("CartoCiudad client", () => {
     expect(result.countryCode).toBe("011");
   });
 
-
-  it("resolves callejero portal candidates using the requested portal and find municipality aliases", async () => {
+  it(
+    "resolves callejero portal candidates using the requested portal and find municipality aliases",
+    async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
@@ -284,8 +288,9 @@ describe("CartoCiudad client", () => {
     const findUrl = new URL(String(fetchMock.mock.calls[1][0]));
     expect(findUrl.searchParams.get("id")).toBe("140210009876");
     expect(findUrl.searchParams.get("type")).toBe("callejero");
-    expect(findUrl.searchParams.get("portal")).toBe("2");
-  });
+      expect(findUrl.searchParams.get("portal")).toBe("2");
+    },
+  );
 
   it("rejects a find response whose entity identifier differs from the selected candidate", async () => {
     vi.stubGlobal(
@@ -318,7 +323,9 @@ describe("CartoCiudad client", () => {
     ).rejects.toThrow("entidad distinta");
   });
 
-  it("does not reuse the candidate municipality when find lacks administrative evidence", async () => {
+  it(
+    "does not reuse the candidate municipality when find lacks administrative evidence",
+    async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
@@ -341,8 +348,9 @@ describe("CartoCiudad client", () => {
         detail: "Córdoba",
         municipality: "Córdoba",
       }),
-    ).rejects.toThrow("no ha permitido verificar");
-  });
+      ).rejects.toThrow("no ha permitido verificar");
+    },
+  );
 
   it("normalizes reverseGeocode WKT, countryCode and cadastral reference", async () => {
     vi.stubGlobal(

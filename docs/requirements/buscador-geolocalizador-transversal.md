@@ -11,7 +11,7 @@ Todos los visores geoespaciales de Qurtuba Geohub deberán ofrecer una herramien
 
 El buscador es una capacidad transversal de la plataforma, no una herramienta que cada visor implemente por separado. La interfaz, el contrato de resultados, la resolución de consultas y la integración cartográfica deberán ser reutilizables. La presentación seguirá un patrón de búsqueda y sugerencias inspirado en Google Maps, adaptado a la identidad visual de Qurtuba Geohub; no se copiarán su marca ni sus estilos.
 
-Este documento registra el requisito funcional. La arquitectura de componentes, las operaciones concretas, el contrato normalizado, los filtros territoriales, el comportamiento cartográfico y los criterios detallados se desarrollan en [la especificación SDD](../specs/buscador-geolocalizador-transversal.md). La especificación requiere aprobación humana antes de iniciar la implementación funcional.
+Este documento registra el requisito funcional. La arquitectura de componentes, las operaciones concretas, el contrato normalizado, los filtros territoriales, el comportamiento cartográfico y los criterios detallados se desarrollan en [la especificación SDD](../specs/buscador-geolocalizador-transversal.md). La especificación SDD fue aprobada e integrada mediante la PR #82; sus criterios guían la implementación en curso.
 
 ## 2. Alcance funcional
 

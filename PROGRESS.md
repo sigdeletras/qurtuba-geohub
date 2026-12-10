@@ -767,3 +767,17 @@
 - Verificación: CI de la PR #80, run pull_request #48414715214, completó con SUCCESS el quality gate (`npm run check`) y el build estático (`npm run build`). `./init.sh` no se ha ejecutado. Siguen pendientes la revisión responsive/teclado/contraste y la comprobación visual sobre PNOA y LOD1 reales; no se declara validada la lectura de controles sobre teselas reales.
 - Estado: cambios en rama, no integrados. Se preparará una única PR tras completar la inspección y las verificaciones posibles.
 - Siguiente paso: completar la revisión visual manual responsive/accesibilidad y comprobar los controles sobre PNOA y LOD1 reales antes de retirar el estado draft de la PR.
+
+
+### Sesión 046
+
+- Fecha: 2026-12-10
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: iniciar la implementación del buscador transversal tras la integración de la especificación SDD en PR #82.
+- Completado en `feat/buscador-geolocalizador-v1`: cliente inicial CartoCiudad para candidates/find/reverseGeocode; normalización de candidatos y resultados; validación municipal por atributos disponibles; interpretación de coordenadas longitud/latitud WGS84; control de búsqueda en el shell compartido del visor; sugerencias accesibles, teclado, estados y ficha de resultado; representación temporal GeoJSON y encuadre en MapLibre; estilos basados en tokens globales.
+- Tests añadidos: clasificación de coordenadas/referencia catastral, filtrado municipal de candidatos, resolución GeoJSON y separación entre coordenada consultada y resultado inverso.
+- Trazabilidad: requisito y especificación actualizados a aprobados/en implementación; feature `buscador-geolocalizador-transversal` pasa a `in_progress`.
+- Restricciones: sin dependencias nuevas, backend, proxy ni base de datos. No se ha modificado ningún ADR.
+- Pendiente: ejecutar quality gate, build e `./init.sh`; verificar CORS/HTTPS y respuestas reales desde navegador, comprobar atributos y filtros de CartoCiudad con casos reales, validar geometría catastral, y revisar visualmente responsive/accesibilidad y convivencia 2D/3D. No se declara completada la feature ni se consideran cerradas D1–D8.
+- Siguiente paso: abrir PR de implementación, obtener CI y corregir los fallos detectados; mantener las pruebas empíricas como bloqueo para cerrar la feature.

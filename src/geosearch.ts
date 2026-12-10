@@ -109,12 +109,11 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
   const record = propertiesOf(value);
   if (!isCordoba(record)) return null;
   const id = firstString(record, ["id", "identifier", "refCatastral", "refcatastral"]);
-  const rawType = firstString(record, ["type", "tipo", "category"]) || "place";
+  const rawType = firstString(record, ["type", "tipo", "category"]);
   const cadastralReference = firstString(record, ["refCatastral", "refcatastral"]);
-  const type =
-    cadastralReference || rawType.toLowerCase().includes("refcatastral")
-      ? "refcatastral"
-      : rawType;
+  // CartoCiudad puede adjuntar refCatastral a un portal sin que deje de ser
+  // un candidato de tipo portal. El tipo explícito del servicio prevalece.
+  const type = rawType || (cadastralReference ? "refcatastral" : "place");
   const label = firstString(record, [
     "label",
     "address",

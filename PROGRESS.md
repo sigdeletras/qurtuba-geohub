@@ -781,3 +781,17 @@
 - Restricciones: sin dependencias nuevas, backend, proxy ni base de datos. No se ha modificado ningún ADR.
 - Pendiente: ejecutar quality gate, build e `./init.sh`; verificar CORS/HTTPS y respuestas reales desde navegador, comprobar atributos y filtros de CartoCiudad con casos reales, validar geometría catastral, y revisar visualmente responsive/accesibilidad y convivencia 2D/3D. No se declara completada la feature ni se consideran cerradas D1–D8.
 - Siguiente paso: abrir PR de implementación, obtener CI y corregir los fallos detectados; mantener las pruebas empíricas como bloqueo para cerrar la feature.
+
+### Sesión 047
+
+- Fecha: 2026-12-10
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: iniciar la iteración de estabilización del buscador transversal integrada en PR #83.
+- Rama: `fix/geosearch-stabilization`, creada desde `master` (base `da596f1`).
+- Completado: corregida la normalización de coordenadas de CartoCiudad para contemplar el atributo de respuesta `lng`; actualizado el test de geocodificación inversa con una respuesta representativa que incluye `lng`, `lat` y `geom`; documentados los campos oficiales y las variantes JSONP observadas en la documentación CNIG; actualizada la evidencia de la feature.
+- Evidencia externa: la guía oficial CNIG de CartoCiudad (11-12-2024) documenta `lat`/`lng` en la respuesta y `lon`/`lat` como parámetros de reverseGeocode. El plugin oficial utiliza `candidatesJsonp` y `findJsonp`; esto no demuestra ausencia de CORS en los endpoints JSON ni autoriza a adoptar JSONP automáticamente.
+- Pendiente/bloqueante: no se ha podido ejecutar una prueba de navegador desde el origen publicado para verificar CORS/HTTPS; no se ha descargado la geometría municipal oficial ni calculado/versionado su bounding box. No se han implementado aún EPSG:25830 ni la validación territorial de coordenadas. D1 y D2 siguen abiertas.
+- Restricciones: sin dependencias, JSONP, proxy, backend ni base de datos. No se han modificado ADR.
+- Verificación: tests y build pendientes de CI de la PR; no se ha ejecutado `npm run check`, `npm run build` ni `./init.sh` en este entorno. No se declara completada la feature.
+- Siguiente paso: obtener CI de esta rama y completar la validación empírica de proveedor y fuente oficial de límites antes de implementar transformación CRS y filtro territorial.

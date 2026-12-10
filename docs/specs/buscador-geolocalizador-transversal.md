@@ -376,3 +376,72 @@ Se incorpora una prueba de regresión con el registro real de `candidates`, incl
 La respuesta de `find` con `type=portal` todavía debe comprobarse desde el navegador/origen publicado. Hasta disponer de ella y repetir la prueba funcional, la resolución completa se considera pendiente de validación empírica. La regla territorial no se relaja: `find` debe acreditar Córdoba por sus propios atributos administrativos.
 
 Fuentes del contrato: [IDEESpain/Cartociudad](https://github.com/IDEESpain/Cartociudad) y [Servicios web de CartoCiudad, CNIG (11-12-2024)](https://www.idee.es/resources/documentos/Cartociudad/CartoCiudad_ServiciosWeb.pdf).
+
+
+## 12. Auditoría complementaria de tipologías y consultas (2026-12-10)
+
+### 12.1 Alcance y criterio de evidencia
+
+Esta revisión concreta la cobertura que debe verificarse para la búsqueda textual. No introduce nuevas modalidades en la interfaz: direcciones, viales, portales, puntos kilométricos, carreteras, topónimos, puntos de interés y códigos postales son tipologías devueltas por CartoCiudad dentro de la búsqueda textual. La referencia catastral y las coordenadas mantienen sus reglas específicas.
+
+La documentación del proveedor describe el comportamiento general de candidates, pero no acredita qué registros concretos devuelve hoy para Córdoba ni que todas las tipologías estén disponibles en cada consulta. Se separan por ello: (a) capacidades documentadas; (b) respuestas empíricas ya observadas en esta integración; y (c) pruebas todavía pendientes.
+
+### 12.2 Contrato documentado que condiciona la clasificación
+
+Según el README oficial de IDEESpain/Cartociudad:
+
+- candidates devuelve candidatos ordenados por similitud fonética y con un orden intrínseco por tipología; no debe interpretarse ese orden como una puntuación global de relevancia configurable por Qurtuba.
+- Una consulta sin números busca divisiones administrativas, viales, carreteras y topónimos.
+- Una consulta que contiene números incorpora también portales y puntos kilométricos.
+- Una consulta exclusivamente numérica de longitud adecuada busca códigos postales.
+- Los tipos documentados incluyen callejero, portal (portal o PK), carreteras, Codpost, municipio, provincia, comunidad autonoma, toponimo, poblacion, expendeduría, punto_recarga_electrica, ngbe y refcatastral.
+- Entre los atributos documentados figuran address, tip_via, portalNumber, noNumber, extension, muni, muniCode, province, provinceCode, poblacion, postalCode, countryCode, refCatastral, lat y lng.
+- candidates no aporta geom. La resolución geométrica se realiza mediante find, con id y type, y puede solicitarse outputformat=geojson.
+- El parámetro portal de find se reserva para resolver un número de portal o PK sobre un vial; no debe añadirse cuando el candidato ya tiene tipo explícito portal.
+
+Fuente primaria: [README del servicio REST Geocoder CartoCiudad](https://github.com/IDEESpain/Cartociudad/blob/main/README.md). La guía describe el contrato general y no sustituye la comprobación de respuestas reales.
+
+### 12.3 Matriz reproducible de pruebas empíricas
+
+Las consultas siguientes son casos de prueba, no resultados confirmados. Deben ejecutarse desde el origen publicado (https://sigdeletras.com) o desde un navegador de prueba con el mismo origen y política CORS. Para cada consulta se guardarán URL completa, fecha/hora, estado HTTP, Content-Type, response.type, cuerpo JSON sin datos personales y resultado de find para cada candidato seleccionado.
+
+| Caso | Consulta | Comportamiento que se debe observar | Comprobación de resolución |
+|---|---|---|---|
+| Código postal | 14001 | Candidatos de tipo Codpost; atributos administrativos y postalCode | Ejecutar find?id=…&type=Codpost&outputformat=geojson; comprobar si devuelve geometría válida o respuesta vacía/nula. No convertir 0,0 en una localización. |
+| Topónimo/equipamiento | Hospital Reina Sofía | Tipos devueltos, etiqueta, tip_via, municipio y código INE | Resolver cada candidato relevante con su id y type; comprobar identidad, adscripción municipal y geometría. No presuponer que todo equipamiento se clasifica como toponimo. |
+| Topónimo/espacio público | Iglesia de San Fernando | Determinar si aparece como toponimo, POI u otra tipología disponible | Comprobar find, geometría y atributos de denominación; documentar candidatos homónimos. |
+| Carretera y PK | N-432 km 273 | Diferenciar candidato carreteras del candidato portal que representa un PK; observar portalNumber | Resolver el vial y el PK por separado con su tipo explícito; comprobar geometría lineal y puntual respectivamente cuando el proveedor las devuelva. |
+| Variante de PK | N-432 273 y N-432, PK 273 | Determinar si las variantes producen candidatos equivalentes o resultados distintos | Registrar diferencias sin añadir heurísticas de reescritura hasta conocer el comportamiento real. |
+| Vial interurbano | N-432 | Confirmar tipo carreteras, denominación y contexto territorial | Resolver con find; comprobar geometría lineal y adscripción municipal o intersección con el municipio según los atributos que proporcione el proveedor. |
+| Portal urbano | calle plata 2 | Mantener el tipo explícito portal y el número de portal | Ya existe respuesta real de candidates y test de regresión; queda pendiente la respuesta real de find&type=portal desde el origen publicado. |
+
+Para cada caso se comprobarán también: lista vacía, candidatos duplicados/homónimos, campos administrativos ausentes o contradictorios, geometría nula, geometría vacía, coordenadas 0,0, error HTTP, JSON inválido y respuesta HTTP 200 sin entidad geográfica válida.
+
+### 12.4 Reglas de normalización y presentación derivadas
+
+1. Conservar siempre el type explícito de CartoCiudad. La presencia de refCatastral asociada a un portal, topónimo u otra entidad no cambia su tipología.
+2. Mantener el código original de tipología. Las etiquetas legibles y los iconos se derivarán en una capa de presentación, sin alterar el valor usado por find.
+3. Conservar los atributos opcionales documentados (tip_via, portalNumber, noNumber, extension, postalCode, poblacion, códigos administrativos y referencia catastral) cuando estén presentes.
+4. Construir el nombre visible con el atributo más completo disponible. No sustituir automáticamente una etiqueta de candidato completa por un address de find menos informativo; combinar tipo de vía y número solo cuando no se duplique información ya incluida.
+5. Tratar portal como una tipología ambigua entre portal urbano y punto kilométrico. El contexto del vial, portalNumber y la consulta original deben guiar la descripción; no inferir que siempre es una dirección urbana.
+6. No asignar una geometría a partir de las coordenadas de candidates: la documentación indica que geom no está disponible en esa operación. La selección debe resolverse con find.
+7. No interpretar coordenadas 0,0, geometría nula o FeatureCollection sin entidades como una resolución correcta, aunque el estado HTTP sea 200.
+8. Un código postal no se considerará punto geográfico por defecto. Se mostrará cartográficamente solo si find devuelve una geometría válida y su significado geométrico se ha comprobado; en otro caso será un resultado informativo sin centrar el mapa.
+9. No crear una intención de búsqueda independiente para cada tipología. Todas las consultas textuales pasan por candidates y la selección se resuelve con find; las intenciones separadas siguen siendo coordenadas y referencia catastral.
+10. No implementar un ranking propio ni reordenar por tipología sin una decisión explícita posterior. La prioridad intrínseca documentada pertenece al proveedor.
+
+### 12.5 Resultado de la ejecución en esta sesión
+
+Se ha intentado consultar directamente los endpoints para 14001, Hospital Reina Sofía y N-432 km 273 desde el entorno de trabajo. Las peticiones no han podido establecer conexión por un fallo de resolución DNS de la red de ejecución. La herramienta de consulta web tampoco permite recuperar directamente los cuerpos JSON de esos endpoints. Por tanto:
+
+- No se declara verificado ningún resultado nuevo de candidates/find para códigos postales, topónimos o carreteras.
+- No se atribuye al servicio un error ni una falta de cobertura: el fallo corresponde al entorno de consulta de esta sesión.
+- La documentación oficial sí permite fijar la matriz de pruebas y las reglas de interpretación anteriores.
+- La respuesta real de find&type=portal para «CALLE PLATA 2» continúa pendiente desde el origen publicado.
+
+La validación empírica queda como bloqueo de cierre de GEO-SEARCH-001. No se modifican las reglas territoriales, la arquitectura ni los ADR.
+
+### 12.6 Referencias
+
+- [IDEESpain/Cartociudad — README oficial](https://github.com/IDEESpain/Cartociudad/blob/main/README.md).
+- [IDEESpain/Cartociudad — implementación pública del visualizador](https://github.com/IDEESpain/Cartociudad/blob/main/WebContent/index.html), que configura candidatesJsonp, findJsonp y reverseGeocode. La presencia de endpoints JSONP en el ejemplo no demuestra que los endpoints JSON carezcan de CORS.

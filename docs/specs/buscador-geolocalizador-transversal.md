@@ -77,9 +77,20 @@ La resolución deberá distinguir:
 
 - **Texto geográfico**: consulta a candidates.
 - **Referencia catastral**: consulta a candidates y resolución posterior con find usando refcatastral.
-- **Coordenadas**: validación sintáctica y llamada a reverseGeocode.
+- **Coordenadas**: detección del CRS de entrada, validación, transformación a EPSG:4326, comprobación de pertenencia al municipio y llamada a reverseGeocode únicamente si la posición está dentro.
 
-**Decisión pendiente:** sintaxis exacta, orden de ejes y CRS admitidos para coordenadas. El endpoint de CartoCiudad exige longitud/latitud WGS84. Como opción mínima se propone aceptar explícitamente longitud, latitud en EPSG:4326, sin incorporar transformación CRS; admitir EPSG:25830 u otros CRS requeriría justificar y aprobar una dependencia o mecanismo de transformación.
+**Decisión funcional confirmada:** se admiten dos sistemas de referencia:
+
+- EPSG:4326 (WGS84 geográfico): orden longitud, latitud.
+- EPSG:25830 (ETRS89 / UTM huso 30N): orden X (Este), Y (Norte).
+
+La entrada se normalizará a EPSG:4326 antes de cualquier operación territorial o consulta a CartoCiudad. El endpoint reverseGeocode recibirá siempre lon/lat en EPSG:4326.
+
+La detección automática se basará en sintaxis y rangos plausibles de cada CRS, sin clasificar cualquier pareja numérica como coordenadas. Se admitirán separadores coma, punto y coma o espacios; cuando la entrada sea ambigua, el control deberá pedir que se indique el CRS o rechazarla con una ayuda clara. No se cambiará el orden de ejes silenciosamente.
+
+**Decisión funcional confirmada:** si el punto transformado queda fuera del término municipal de Córdoba, se rechazará antes de consultar CartoCiudad. La validación será punto-en-polígono sobre la geometría municipal oficial, no mediante una envolvente rectangular.
+
+**Pendiente técnico:** identificar y versionar la fuente de la geometría municipal y seleccionar el mecanismo de transformación CRS. No añadir una dependencia nueva sin justificarla y seguir el proceso de aprobación correspondiente.
 
 **Decisión pendiente:** patrón para detectar referencias catastrales. Se propone dejar que el tipo devuelto por CartoCiudad confirme la clasificación, evitando rechazar prematuramente consultas alfanuméricas.
 
@@ -184,6 +195,11 @@ La restricción territorial es una condición funcional, no un criterio de orden
 
 ### Geocodificación inversa
 
+- Aceptar coordenadas de entrada en EPSG:4326 (longitud, latitud) y EPSG:25830 (X, Y).
+- Normalizar cualquier entrada admitida a EPSG:4326 antes de la validación espacial.
+- Comprobar la posición de entrada mediante punto-en-polígono contra la geometría oficial del término municipal de Córdoba.
+- Si el punto está fuera, rechazar la consulta localmente, informar del ámbito territorial admitido y no realizar ninguna petición a CartoCiudad.
+- Si el punto está dentro, llamar a reverseGeocode con lon/lat EPSG:4326.
 - Validar que la entidad devuelta pertenece a Córdoba antes de mostrarla como resultado.
 - Mantener la coordenada consultada como referencia independiente.
 - Si la entidad más próxima queda fuera del municipio, mostrar un estado explicativo en lugar de presentarla como resultado de Córdoba.
@@ -219,6 +235,10 @@ La compatibilidad visual del resaltado sobre el modo 3D y la convivencia con dec
 
 1. El buscador está disponible desde el shell compartido de los visores.
 2. Existe un único campo de búsqueda para texto, referencia catastral y coordenadas.
+3. Las coordenadas se admiten en EPSG:4326 (longitud, latitud) y EPSG:25830 (X, Y), con detección inequívoca o solicitud de CRS cuando exista ambigüedad.
+4. Las coordenadas EPSG:25830 se transforman correctamente a EPSG:4326 antes de validación municipal y geocodificación inversa.
+5. Una coordenada exterior al término municipal se rechaza antes de cualquier petición a CartoCiudad; se prueba explícitamente que no se invoca reverseGeocode.
+6. La pertenencia municipal se evalúa mediante punto-en-polígono sobre una geometría municipal oficial y versionada.
 3. Los candidatos muestran nombre, tipología y contexto territorial disponible.
 4. Una respuesta obsoleta no reemplaza resultados de una consulta posterior.
 5. La selección resuelve el candidato y obtiene geometría/posición antes de modificar el mapa.
@@ -242,7 +262,10 @@ La compatibilidad visual del resaltado sobre el modo 3D y la convivencia con dec
 ### Unitarias
 
 - Interpretación de texto, referencia catastral y coordenadas.
-- Validación de coordenadas y orden de ejes.
+- Validación de coordenadas, orden de ejes y CRS (EPSG:4326 y EPSG:25830).
+- Transformación de coordenadas UTM a geográficas con casos de referencia conocidos.
+- Punto-en-polígono para puntos interiores, exteriores, sobre el límite y próximos al límite.
+- Asegurar que un punto exterior no provoca ninguna petición a CartoCiudad.
 - Normalización de respuestas de candidates, find y reverseGeocode.
 - Filtrado de candidatos por municipio, incluidos valores ausentes y homónimos.
 - Manejo de respuestas vacías, errores HTTP y JSON inválido.
@@ -294,7 +317,7 @@ No se consideran aprobados los nombres de módulos ni el contrato TypeScript has
 | ID | Decisión | Propuesta inicial | Evidencia necesaria |
 |---|---|---|---|
 | D1 | Consumo desde frontend estático | fetch HTTPS directo; sin JSONP ni proxy | CORS, HTTPS, políticas y prueba desde origen real |
-| D2 | Coordenadas | Longitud, latitud en EPSG:4326 para la primera iteración | Aprobación del mantenedor; confirmar si se necesita EPSG:25830 |
+| D2 | Coordenadas | EPSG:4326 (longitud/latitud) y EPSG:25830 (X/Y); normalización a EPSG:4326 | Decisión funcional confirmada; falta concretar detección, transformación y pruebas |
 | D3 | Ámbito municipal | Filtro de proveedor más validación administrativa posterior | Atributos/códigos reales en cada endpoint |
 | D4 | Referencia catastral | CartoCiudad refcatastral; no invocar SOAP desde el cliente | Pruebas con referencias reales y geometrías devueltas |
 | D5 | Resultado inverso | Mantener punto de entrada y dirección próxima como elementos distintos | Prueba del endpoint y respuesta en casos fronterizos |

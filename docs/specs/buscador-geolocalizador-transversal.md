@@ -157,6 +157,10 @@ Operaciones previstas:
 - reverseGeocode(longitude, latitude) → entidad próxima normalizada.
 - La consulta catastral se resolverá como un caso de búsqueda de candidatos cuyo tipo debe ser refcatastral.
 
+La guía oficial de CartoCiudad identifica `lat` y `lng` como atributos de coordenadas en las respuestas; `lon` es el nombre del parámetro de entrada de `reverseGeocode`. La normalización deberá contemplar esta diferencia. Las respuestas JSON pueden incluir `geom` como WKT, mientras que `find` admite salida GeoJSON mediante `outputformat=geojson`.
+
+La guía del plugin oficial del CNIG utiliza las variantes `candidatesJsonp` y `findJsonp` en su integración. Su existencia no acredita que los endpoints JSON normales no soporten CORS ni autoriza a sustituir automáticamente `fetch` por JSONP. D1 permanece abierta hasta realizar una prueba desde el origen publicado de Qurtuba.
+
 La implementación utilizará HTTPS y fetch solo si CORS y las condiciones de uso lo permiten. No se implementará JSONP como alternativa automática sin una evaluación específica de seguridad y compatibilidad.
 
 ### 5.2 Modelo normalizado conceptual

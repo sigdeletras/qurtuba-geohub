@@ -1,6 +1,7 @@
 import { LngLatBounds, type GeoJSONSource, type Map as MapLibreMap } from "maplibre-gl";
 import {
   isCadastralReference,
+  isCoordinateInput,
   parseCoordinates,
   resolveCartoCandidate,
   reverseGeocode,
@@ -189,6 +190,9 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
   const input = root.querySelector<HTMLInputElement>("#viewer-search-input");
   const list = root.querySelector<HTMLElement>("#viewer-search-results");
   const status = root.querySelector<HTMLElement>("#viewer-search-status");
+  const coordinateHelp = root.querySelector<HTMLElement>(
+    "#viewer-search-coordinate-help",
+  );
   const clear = root.querySelector<HTMLButtonElement>("#viewer-search-clear");
   const resultCard = root.querySelector<HTMLElement>("#viewer-search-selected");
   const resultTitle = root.querySelector<HTMLElement>("#viewer-search-selected-title");
@@ -326,8 +330,16 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
   input.addEventListener("input", () => {
     clearSelection();
     const query = input.value.trim();
+    if (coordinateHelp) coordinateHelp.hidden = query.length > 0;
     if (timer) clearTimeout(timer);
     controller?.abort();
+    if (isCoordinateInput(query)) {
+      closeList();
+      status.textContent = parseCoordinates(query)
+        ? "Pulsa Enter para localizar estas coordenadas."
+        : "";
+      return;
+    }
     if (query.length < 3) {
       closeList();
       status.textContent = query ? "Escribe al menos tres caracteres." : "";
@@ -362,10 +374,16 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
         `viewer-search-option-${activeIndex}`,
       );
     } else if (event.key === "Enter") {
-      const coordinate = parseCoordinates(input.value);
+      const query = input.value.trim();
+      const coordinate = parseCoordinates(query);
       if (coordinate) {
         event.preventDefault();
         void runReverse(coordinate);
+      } else if (isCoordinateInput(query)) {
+        event.preventDefault();
+        closeList();
+        status.textContent =
+          "Formato o rango de coordenadas no válido. Usa longitud, latitud (EPSG:4326) o X (Este), Y (Norte) (EPSG:25830), separados por coma o espacio. No inviertas el orden de los ejes.";
       } else if (activeIndex >= 0 && candidates[activeIndex]) {
         event.preventDefault();
         void chooseCandidate(candidates[activeIndex]);
@@ -391,6 +409,7 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
     if (timer) clearTimeout(timer);
     controller?.abort();
     input.value = "";
+    if (coordinateHelp) coordinateHelp.hidden = false;
     candidates = [];
     list.replaceChildren();
     closeList();

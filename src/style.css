@@ -1149,6 +1149,31 @@ main {
   outline-offset: -2px;
 }
 
+.viewer-search-coordinate-help {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.15rem 0.8rem 0.7rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.viewer-search-coordinate-help[hidden] {
+  display: none;
+}
+
+.viewer-search-coordinate-help strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.viewer-search-coordinate-help code {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  white-space: nowrap;
+}
+
 .viewer-search-results {
   max-height: min(52dvh, 420px);
   margin: 0;
@@ -1274,5 +1299,9 @@ main {
 
   .viewer-search-results {
     max-height: 55dvh;
+  }
+
+  .viewer-search-coordinate-help {
+    font-size: 0.64rem;
   }
 }

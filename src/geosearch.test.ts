@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   isCadastralReference,
+  isCoordinateInput,
   parseCoordinates,
   reverseGeocode,
   resolveCartoCandidate,
@@ -36,6 +37,14 @@ describe("parseCoordinates", () => {
     expect(parseCoordinates("4194514.7248, 343522.9051")).toBeNull();
     expect(parseCoordinates("900000, 4194514")).toBeNull();
     expect(parseCoordinates("343522, 9999999")).toBeNull();
+  });
+
+  it("recognizes malformed coordinate-like input without classifying addresses as coordinates", () => {
+    expect(isCoordinateInput("4194514.7, 343522.9")).toBe(true);
+    expect(isCoordinateInput("-4.7794,")).toBe(true);
+    expect(isCoordinateInput("1, 2, 3")).toBe(true);
+    expect(isCoordinateInput("calle plata 2")).toBe(false);
+    expect(isCoordinateInput("plaza 2, Córdoba")).toBe(false);
   });
 });
 
@@ -219,6 +228,120 @@ describe("CartoCiudad client", () => {
       latitude: 37.88448447867089,
     });
     expect(result.countryCode).toBe("011");
+  });
+
+
+  it("resolves callejero portal candidates using the requested portal and find municipality aliases", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: "140210009876",
+              type: "callejero",
+              address: "CALLE PLATA",
+              muni: "Córdoba",
+              muniCode: "14021",
+              portalNumber: 2,
+              countryCode: "011",
+            },
+          ]),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: {
+                  id: "140210009876",
+                  type: "callejero",
+                  address: "CALLE PLATA",
+                  muni: "Córdoba",
+                  portalNumber: 2,
+                },
+                geometry: { type: "Point", coordinates: [-4.78, 37.88] },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/geo+json" } },
+        ),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const candidates = await searchCartoCiudad("calle plata 2");
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].portalNumber).toBe("2");
+
+    const result = await resolveCartoCandidate(candidates[0]);
+    expect(result.label).toBe("CALLE PLATA");
+    expect(result.geometry?.type).toBe("Point");
+
+    const findUrl = new URL(String(fetchMock.mock.calls[1][0]));
+    expect(findUrl.searchParams.get("id")).toBe("140210009876");
+    expect(findUrl.searchParams.get("type")).toBe("callejero");
+    expect(findUrl.searchParams.get("portal")).toBe("2");
+  });
+
+  it("rejects a find response whose entity identifier differs from the selected candidate", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            type: "Feature",
+            properties: {
+              id: "another-entity",
+              type: "portal",
+              muni: "Córdoba",
+              muniCode: "14021",
+            },
+            geometry: { type: "Point", coordinates: [-4.78, 37.88] },
+          }),
+          { status: 200, headers: { "Content-Type": "application/geo+json" } },
+        ),
+      ),
+    );
+
+    await expect(
+      resolveCartoCandidate({
+        id: "candidate-1",
+        type: "callejero",
+        label: "CALLE PLATA",
+        detail: "Córdoba",
+        municipality: "Córdoba",
+      }),
+    ).rejects.toThrow("entidad distinta");
+  });
+
+  it("does not reuse the candidate municipality when find lacks administrative evidence", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            type: "Feature",
+            properties: { id: "candidate-1", type: "portal" },
+            geometry: { type: "Point", coordinates: [-4.78, 37.88] },
+          }),
+          { status: 200, headers: { "Content-Type": "application/geo+json" } },
+        ),
+      ),
+    );
+
+    await expect(
+      resolveCartoCandidate({
+        id: "candidate-1",
+        type: "portal",
+        label: "CALLE PLATA 2",
+        detail: "Córdoba",
+        municipality: "Córdoba",
+      }),
+    ).rejects.toThrow("no ha permitido verificar");
   });
 
   it("normalizes reverseGeocode WKT, countryCode and cadastral reference", async () => {

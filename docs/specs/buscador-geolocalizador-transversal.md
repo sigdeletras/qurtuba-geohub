@@ -236,26 +236,26 @@ La compatibilidad visual del resaltado sobre el modo 3D y la convivencia con dec
 1. El buscador está disponible desde el shell compartido de los visores.
 2. Existe un único campo de búsqueda para texto, referencia catastral y coordenadas.
 3. Las coordenadas se admiten en EPSG:4326 (longitud, latitud) y EPSG:25830 (X, Y), con detección inequívoca o solicitud de CRS cuando exista ambigüedad.
-4. Las coordenadas EPSG:25830 se transforman correctamente a EPSG:4326 antes de validación municipal y geocodificación inversa.
+4. Las coordenadas EPSG:25830 se transforman correctamente a EPSG:4326 antes de la validación municipal y la geocodificación inversa.
 5. Una coordenada exterior al término municipal se rechaza antes de cualquier petición a CartoCiudad; se prueba explícitamente que no se invoca reverseGeocode.
-6. La pertenencia municipal se evalúa mediante punto-en-polígono sobre una geometría municipal oficial y versionada.
-3. Los candidatos muestran nombre, tipología y contexto territorial disponible.
-4. Una respuesta obsoleta no reemplaza resultados de una consulta posterior.
-5. La selección resuelve el candidato y obtiene geometría/posición antes de modificar el mapa.
-6. Las búsquedas textuales no muestran candidatos de otros municipios ni candidatos sin adscripción verificable a Córdoba.
-7. La referencia catastral se resuelve mediante CartoCiudad y solo se presenta cuando se acredita su pertenencia al municipio.
-8. La geocodificación inversa conserva la coordenada original y diferencia la entidad próxima.
-9. Puntos, líneas y polígonos se centran/encuadran y resaltan correctamente.
-10. Limpiar la búsqueda retira únicamente la selección del buscador.
-11. La ficha no inventa atributos ni presenta como exacta una dirección aproximada.
-12. Se contemplan carga, vacío, error, consulta inválida y resultado seleccionado.
-13. Teclado, foco, anuncios y objetivos táctiles cumplen los criterios de accesibilidad.
-14. No hay desbordamiento horizontal a 320, 375, 768 y 1280 px.
-15. La UI aplica el sistema visual de Qurtuba y no copia estilos de Google.
-16. La integración no requiere backend, proxy, base de datos ni nuevas dependencias no aprobadas.
-17. Los tests cubren normalización, clasificación, filtros territoriales, estados de UI, cancelación de peticiones y comportamiento del mapa con respuestas controladas.
-18. La compatibilidad con el modo 3D se verifica manualmente.
-19. La geocodificación masiva CSV queda documentada con una decisión explícita de inclusión/exclusión en una feature futura.
+6. La pertenencia municipal se evalúa mediante punto-en-polígono sobre una geometría municipal oficial, identificada y versionada.
+7. Los candidatos muestran nombre, tipología y contexto territorial disponible.
+8. Una respuesta obsoleta no reemplaza resultados de una consulta posterior.
+9. La selección resuelve el candidato y obtiene geometría/posición antes de modificar el mapa.
+10. Las búsquedas textuales no muestran candidatos de otros municipios ni candidatos sin adscripción verificable a Córdoba.
+11. La referencia catastral se resuelve mediante CartoCiudad y solo se presenta cuando se acredita su pertenencia al municipio.
+12. La geocodificación inversa conserva la coordenada original y diferencia la entidad próxima.
+13. Puntos, líneas y polígonos se centran/encuadran y resaltan correctamente.
+14. Limpiar la búsqueda retira únicamente la selección del buscador.
+15. La ficha no inventa atributos ni presenta como exacta una dirección aproximada.
+16. Se contemplan carga, vacío, error, consulta inválida y resultado seleccionado.
+17. Teclado, foco, anuncios y objetivos táctiles cumplen los criterios de accesibilidad.
+18. No hay desbordamiento horizontal a 320, 375, 768 y 1280 px.
+19. La UI aplica el sistema visual de Qurtuba y no copia estilos de Google.
+20. La integración no requiere backend, proxy, base de datos ni nuevas dependencias no aprobadas.
+21. Los tests cubren normalización, clasificación, filtros territoriales, estados de UI, cancelación de peticiones y comportamiento del mapa con respuestas controladas.
+22. La compatibilidad con el modo 3D se verifica manualmente.
+23. La geocodificación masiva CSV queda documentada con una decisión explícita de inclusión/exclusión en una feature futura.
 
 ## 10. Plan de pruebas
 

@@ -811,3 +811,17 @@
 - Pendiente/bloqueante: obtener el GeoJSON/recinto municipal oficial y calcular la bounding box EPSG:4326; implementar y probar el rechazo local previo a reverseGeocode; verificar CORS/HTTPS/Content-Type y respuestas reales desde el origen publicado; completar casos empíricos de CartoCiudad/Catastro y adscripción fronteriza. D1 y D2 siguen abiertas.
 - Restricciones: sin JSONP, backend, proxy, base de datos ni dependencias nuevas. No se han modificado ADR.
 - Siguiente paso: recuperar la geometría oficial del municipio desde IGN/CNIG, calcular y documentar su envolvente y completar el filtro territorial con pruebas.
+
+
+### Sesión 049
+
+- Fecha: 2026-12-10
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: corregir la clasificación del candidato CartoCiudad «CALLE PLATA 2».
+- Rama: `fix/geosearch-portal-candidate-type`.
+- Diagnóstico confirmado: `candidates` devuelve el portal `01.14.MUN_140210037585` con `type=portal` y referencia catastral `6250102UG4965S`. La normalización anterior sobrescribía erróneamente el tipo explícito y lo convertía en `refcatastral` por la mera presencia de `refCatastral`. La petición `find` observada con ese tipo inferido devolvió una FeatureCollection vacía, con propiedades nulas y geometría nula.
+- Implementado: preservar el tipo explícito del proveedor; inferir `refcatastral` únicamente si el candidato no declara tipología y sí aporta referencia catastral. Añadida prueba de regresión con el registro real de candidates que verifica `find?type=portal`.
+- Documentación: actualizada la sección 11 de la especificación SDD con la evidencia, causa raíz y validación aún pendiente.
+- Pendiente: ejecutar CI, comprobar `npm run check` y `npm run build` en GitHub Actions y validar desde el navegador la respuesta real de `find` con `type=portal`. No se declara resuelta la incidencia hasta completar esa comprobación.
+- Restricciones: sin dependencias, backend, proxy, base de datos ni cambios de ADR. No se modifica `master` directamente.

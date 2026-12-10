@@ -210,7 +210,7 @@ function geometryFrom(payload: unknown): GeoJSON.Geometry | null {
 }
 
 function coordinateFrom(record: JsonRecord): SearchCoordinate | null {
-  const longitude = Number(record.lon ?? record.longitude ?? record.x);
+  const longitude = Number(record.lon ?? record.lng ?? record.longitude);
   const latitude = Number(record.lat ?? record.latitude ?? record.y);
   if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) return null;
   if (longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90)

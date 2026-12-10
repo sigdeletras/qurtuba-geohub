@@ -46,7 +46,7 @@ describe("query classification", () => {
     expect(isCadastralReference("12345678901234")).toBe(false);
     expect(isCadastralReference("ABCDEFGHIJKLMN")).toBe(false);
     expect(isCadastralReference("1234567890123A")).toBe(true);
-    expect(isCadastralReference("12345678901234567890")).toBe(true);
+    expect(isCadastralReference("8128701YJ2782G0001AB")).toBe(true);
     expect(isCadastralReference("123456789012345678901")).toBe(false);
     expect(isCadastralReference("8128701-YJ2782G")).toBe(false);
   });

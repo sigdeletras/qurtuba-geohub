@@ -202,7 +202,7 @@ function utm30ToWgs84(easting: number, northing: number): SearchCoordinate {
 export function parseCoordinates(query: string): SearchCoordinate | null {
   const match = query
     .trim()
-    .match(/^\\s*(-?\\d+(?:[.,]\\d+)?)\\s*[,;\\s]\\s*(-?\\d+(?:[.,]\\d+)?)\\s*$/);
+    .match(/^\s*(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)\s*$/);
   if (!match) return null;
   const first = Number(match[1].replace(",", "."));
   const second = Number(match[2].replace(",", "."));

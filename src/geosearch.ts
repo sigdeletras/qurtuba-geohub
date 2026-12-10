@@ -117,17 +117,122 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
   return { id, type, label, detail, municipality };
 }
 
+const UTM30_LIMITS = {
+  minEasting: 200_000,
+  maxEasting: 800_000,
+  minNorthing: 3_500_000,
+  maxNorthing: 4_800_000,
+};
+
+function utm30ToWgs84(easting: number, northing: number): SearchCoordinate {
+  const a = 6_378_137;
+  const inverseFlattening = 298.257222101;
+  const flattening = 1 / inverseFlattening;
+  const eccentricitySquared = 2 * flattening - flattening ** 2;
+  const secondEccentricitySquared =
+    eccentricitySquared / (1 - eccentricitySquared);
+  const k0 = 0.9996;
+  const x = easting - 500_000;
+  const meridionalArc = northing / k0;
+  const mu =
+    meridionalArc /
+    (a *
+      (1 -
+        eccentricitySquared / 4 -
+        (3 * eccentricitySquared ** 2) / 64 -
+        (5 * eccentricitySquared ** 3) / 256));
+  const e1 =
+    (1 - Math.sqrt(1 - eccentricitySquared)) /
+    (1 + Math.sqrt(1 - eccentricitySquared));
+  const j1 = (3 * e1) / 2 - (27 * e1 ** 3) / 32;
+  const j2 = (21 * e1 ** 2) / 16 - (55 * e1 ** 4) / 32;
+  const j3 = (151 * e1 ** 3) / 96;
+  const j4 = (1097 * e1 ** 4) / 512;
+  const footprintLatitude =
+    mu +
+    j1 * Math.sin(2 * mu) +
+    j2 * Math.sin(4 * mu) +
+    j3 * Math.sin(6 * mu) +
+    j4 * Math.sin(8 * mu);
+  const sinLatitude = Math.sin(footprintLatitude);
+  const cosLatitude = Math.cos(footprintLatitude);
+  const tanLatitude = Math.tan(footprintLatitude);
+  const n1 =
+    a / Math.sqrt(1 - eccentricitySquared * sinLatitude ** 2);
+  const r1 =
+    (a * (1 - eccentricitySquared)) /
+    (1 - eccentricitySquared * sinLatitude ** 2) ** 1.5;
+  const t1 = tanLatitude ** 2;
+  const c1 = secondEccentricitySquared * cosLatitude ** 2;
+  const d = x / (n1 * k0);
+  const latitude =
+    footprintLatitude -
+    ((n1 * tanLatitude) / r1) *
+      (d ** 2 / 2 -
+        ((5 + 3 * t1 + 10 * c1 - 4 * c1 ** 2 - 9 * secondEccentricitySquared) *
+          d ** 4) /
+          24 +
+        ((61 +
+          90 * t1 +
+          298 * c1 +
+          45 * t1 ** 2 -
+          252 * secondEccentricitySquared -
+          3 * c1 ** 2) *
+          d ** 6) /
+          720);
+  const longitude =
+    (-3 * Math.PI) / 180 +
+    (d -
+      ((1 + 2 * t1 + c1) * d ** 3) / 6 +
+      ((5 -
+        2 * c1 +
+        28 * t1 -
+        3 * c1 ** 2 +
+        8 * secondEccentricitySquared +
+        24 * t1 ** 2) *
+        d ** 5) /
+        120) /
+      cosLatitude;
+  return {
+    longitude: (longitude * 180) / Math.PI,
+    latitude: (latitude * 180) / Math.PI,
+  };
+}
+
 export function parseCoordinates(query: string): SearchCoordinate | null {
   const match = query
     .trim()
-    .match(/^\s*(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)\s*$/);
+    .match(/^\\s*(-?\\d+(?:[.,]\\d+)?)\\s*[,;\\s]\\s*(-?\\d+(?:[.,]\\d+)?)\\s*$/);
   if (!match) return null;
-  const longitude = Number(match[1].replace(",", "."));
-  const latitude = Number(match[2].replace(",", "."));
-  if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) return null;
-  if (longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90)
+  const first = Number(match[1].replace(",", "."));
+  const second = Number(match[2].replace(",", "."));
+  if (!Number.isFinite(first) || !Number.isFinite(second)) return null;
+
+  if (first >= -180 && first <= 180 && second >= -90 && second <= 90) {
+    return { longitude: first, latitude: second };
+  }
+
+  if (
+    first < UTM30_LIMITS.minEasting ||
+    first > UTM30_LIMITS.maxEasting ||
+    second < UTM30_LIMITS.minNorthing ||
+    second > UTM30_LIMITS.maxNorthing
+  ) {
     return null;
-  return { longitude, latitude };
+  }
+
+  const coordinate = utm30ToWgs84(first, second);
+  if (
+    !Number.isFinite(coordinate.longitude) ||
+    !Number.isFinite(coordinate.latitude) ||
+    coordinate.longitude < -180 ||
+    coordinate.longitude > 180 ||
+    coordinate.latitude < -90 ||
+    coordinate.latitude > 90
+  ) {
+    return null;
+  }
+  return coordinate;
 }
 
 export function isCadastralReference(query: string): boolean {

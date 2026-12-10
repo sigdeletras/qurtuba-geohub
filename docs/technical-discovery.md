@@ -60,3 +60,22 @@ Linting, formato, tipos y tests desde el inicio, aplicados con pre-commit y CI e
 ## Presupuesto, tiempo y operación
 
 Proyecto personal con un único mantenedor. El presupuesto y el calendario no se han definido.
+
+## Buscador geográfico: CartoCiudad y ámbito municipal
+
+Descubrimiento complementario de la implementación inicial del buscador (GEO-SEARCH-001):
+
+- La guía oficial de servicios web de CartoCiudad, publicada por el CNIG el 11-12-2024, documenta las operaciones REST `candidates`, `find` y `reverseGeocode`, los filtros administrativos `municipio_filter` y los atributos de respuesta `muni`, `muniCode`, `lat`, `lng` y `geom`. La longitud de respuesta se denomina `lng`, no `lon`; el parámetro de entrada de `reverseGeocode` sí es `lon`.
+- La guía describe respuestas JSON y el sistema WGS84/EPSG:4326 para la geocodificación inversa. En las respuestas de ejemplo, `geom` puede ser WKT; cuando se solicita GeoJSON a `find`, la geometría se devuelve con estructura GeoJSON.
+- La documentación del plugin oficial de búsqueda del CNIG configura `candidatesJsonp` y `findJsonp` para las operaciones de búsqueda y resolución, y `reverseGeocode` para la inversa. Esto demuestra que existen endpoints JSONP documentados para candidates/find, pero no demuestra que los endpoints JSON normales carezcan de CORS ni que JSONP sea la solución aprobada para Qurtuba.
+- El código del buscador se ha ajustado para reconocer el atributo de respuesta `lng` además de `lon` y `longitude`. Se incorpora un test con una respuesta representativa que incluye `lng`, `lat` y `geom`.
+
+**Pendiente de validación empírica:** ejecutar desde el origen publicado de Qurtuba peticiones HTTPS reales a candidates, find y reverseGeocode, registrar estado HTTP, cabeceras CORS, tipo de contenido, estructura y comportamiento. No se ha probado desde un navegador en esta sesión; por tanto, D1 sigue abierta. No se activa JSONP ni se incorpora proxy/backend.
+
+**Límites municipales:** el CNIG publica el producto oficial «Límites municipales, provinciales y autonómicos», basado en recintos inscritos en el Registro Central de Cartografía. La descarga actual consultada es nacional; todavía no se ha extraído ni versionado la geometría de Córdoba ni calculado su bounding box. No introducir coordenadas aproximadas como constantes de producción.
+
+Fuentes:
+- [CNIG — Servicios web de CartoCiudad (11-12-2024)](https://www.idee.es/resources/documentos/Cartociudad/CartoCiudad_ServiciosWeb.pdf).
+- [CNIG — plugin oficial Geocoder CartoCiudad para QGIS](https://www.cartociudad.es/web/portal/plugin-geocoder).
+- [CNIG — Límites municipales, provinciales y autonómicos](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos).
+- [IGN — Servicio WFS de Unidades Administrativas](https://www.ign.es/wfs-inspire/unidades-administrativas).

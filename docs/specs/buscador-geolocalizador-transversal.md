@@ -1,6 +1,6 @@
 # Especificación SDD: buscador y geolocalizador transversal
 
-Estado: borrador para revisión del mantenedor; **no autoriza todavía la implementación funcional**.  
+Estado: aprobada para iniciar la implementación tras la integración de PR #82. Las comprobaciones empíricas y decisiones técnicas D1–D8 continúan siendo puertas de validación.  
 Feature: buscador-geolocalizador-transversal.  
 Requisito: GEO-SEARCH-001.  
 Issue: [#81](https://github.com/sigdeletras/qurtuba-geohub/issues/81).  

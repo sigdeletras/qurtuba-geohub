@@ -840,3 +840,18 @@
 - Restricciones: solo documentación y backlog; sin cambios de código funcional, dependencias, ADR, arquitectura ni reglas territoriales. No se declara cerrada ninguna puerta D1–D8.
 - Verificación: JSON de feature_list.json parseado correctamente. No se ejecutó ./init.sh porque la rama contiene únicamente documentación.
 - Siguiente paso: ejecutar la matriz desde el navegador publicado, adjuntar las respuestas reales de candidates/find y actualizar la especificación con los resultados antes de autorizar cambios funcionales.
+
+
+### Sesión 051
+
+- Fecha: 2026-12-10
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: incorporar a la especificación los resultados de la matriz empírica de CartoCiudad ejecutada desde el origen publicado.
+- Rama: `docs/geosearch-empirical-results`, creada desde `master`.
+- Resultados registrados: 15 respuestas `candidates` HTTP 200 sin errores de transporte; `14001` devuelve `Codpost` con coordenadas 0,0; `Hospital Reina Sofía` devuelve `toponimo`; `Iglesia de San Fernando` no devuelve candidatos; `N-432` devuelve `callejero`, `portal` y `toponimo`; la consulta probada `PK 273 N-432` no devuelve candidatos. `calle plata 2` se resuelve con `find` como GeoJSON Point y `reverseGeocode` confirma Córdoba (`muniCode=14021`).
+- Conclusión: la matriz empírica queda cerrada para los casos ejecutados. No se extrapola a variantes no probadas ni se declara cerrada GEO-SEARCH-001.
+- Documentación: actualizadas la sección 12.3–12.5 de la especificación SDD, la evidencia y notas de la feature en `feature_list.json`.
+- Restricciones: cambios documentales; sin cambios de código, dependencias, arquitectura ni ADR. No se modifica `master` directamente.
+- Verificación: estructura JSON de `feature_list.json` serializada desde un objeto parseado. CI pendiente en PR.
+- Siguiente paso: revisar e integrar esta actualización documental; después abordar el bloqueo territorial con geometría municipal oficial de INE 14021, bounding box versionado y validación de la geocodificación inversa antes de continuar con el cierre L2.

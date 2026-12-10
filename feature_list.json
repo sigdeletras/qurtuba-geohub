@@ -665,7 +665,7 @@
       "Especificación SDD aprobada e integrada mediante PR #82; mantener las decisiones técnicas pendientes como puertas de validación.",
       "Verificar consumo desde frontend estático: HTTPS, CORS, condiciones de uso, atribución, disponibilidad y límites de CartoCiudad.",
       "Comprobar búsqueda textual mediante candidates/find y documentar cobertura por tipología.",
-      "Ejecutar la matriz empírica de códigos postales, topónimos/equipamientos, carreteras, puntos kilométricos y portales definida en la sección 12 de la especificación SDD; conservar respuestas y evidencias.",
+      "Registrar y mantener trazabilidad de los resultados empíricos de la matriz CartoCiudad en la especificación SDD.",
       "Conservar las tipologías explícitas de CartoCiudad y los atributos opcionales tip_via, portalNumber, noNumber, extension, postalCode, poblacion y refCatastral sin inferir categorías por atributos asociados.",
       "No tratar 0,0, geometrías nulas ni FeatureCollections vacías como localizaciones válidas; resolver candidatos textuales con find antes de modificar el mapa.",
       "Verificar búsqueda por referencia catastral mediante el tipo refcatastral y la integración de CartoCiudad con Catastro.",
@@ -686,10 +686,11 @@
       "Descubrimiento oficial: la guía CNIG de CartoCiudad (11-12-2024) documenta `muni`, `muniCode`, `lat`, `lng`, `geom`, y las variantes JSONP candidatesJsonp/findJsonp en el plugin oficial. La existencia de JSONP no acredita CORS de los endpoints JSON.",
       "La auditoría documental de CartoCiudad confirma la lógica general de candidates: consultas sin números buscan divisiones administrativas, viales, carreteras y topónimos; con números incorporan portales/PK; consultas exclusivamente numéricas de longitud adecuada buscan códigos postales. La respuesta distingue los tipos callejero, portal, carreteras, Codpost, toponimo, entre otros, y documenta atributos como tip_via, portalNumber, noNumber, extension y postalCode.",
       "Añadida en la sección 12 de la especificación SDD una matriz reproducible para 14001, Hospital Reina Sofía, Iglesia de San Fernando, N-432 y variantes de PK, además de reglas de normalización y presentación por tipología.",
-      "La ejecución de las consultas nuevas no pudo completarse en esta sesión por fallo DNS del entorno; no se atribuye falta de cobertura al proveedor. Códigos postales, topónimos, carreteras y PK siguen pendientes de respuesta real candidates/find desde el origen publicado.",
-      "Pendiente: verificar CORS/respuestas reales desde el origen publicado; extraer la geometría municipal oficial del IGN y calcular/versionar su bounding box; implementar el filtro preliminar antes de reverseGeocode; completar pruebas empíricas de Catastro y adscripción municipal. EPSG:25830→4326 ya implementado sin dependencias y con casos de prueba; CI del nuevo cambio pendiente. No se declara D1 ni D2 cerrada."
+      "Pendiente: verificar CORS/respuestas reales desde el origen publicado; extraer la geometría municipal oficial del IGN y calcular/versionar su bounding box; implementar el filtro preliminar antes de reverseGeocode; completar pruebas empíricas de Catastro y adscripción municipal. EPSG:25830→4326 ya implementado sin dependencias y con casos de prueba; CI del nuevo cambio pendiente. No se declara D1 ni D2 cerrada.",
+      "Matriz empírica ejecutada desde el origen publicado: 15 respuestas candidates HTTP 200 sin errores de transporte. Resultados documentados en la sección 12.3–12.5 de la especificación SDD: 14001=Codpost con coordenadas 0,0; Hospital Reina Sofía=toponimo; Iglesia de San Fernando sin candidatos; N-432 con tipos callejero/portal/toponimo; consulta PK 273 N-432 sin candidatos.",
+      "Resolución real de CALLE PLATA 2 verificada: candidates conserva type=portal e id 01.14.MUN_140210037585; find devuelve GeoJSON Point y reverseGeocode confirma Córdoba, muniCode 14021. La presencia de refCatastral no altera la tipología portal."
     ],
-    "notes": "Issue #81. Especificación aprobada e integrada en PR #82. Implementación en curso en feat/buscador-geolocalizador-v1. Nivel L2. El primer incremento no cierra D1–D8: la conectividad CORS, las reglas territoriales y la compatibilidad 3D deben validarse antes de considerar la feature terminada."
+    "notes": "Issue #81. Especificación aprobada e integrada en PR #82; primera vertical implementada. Matriz empírica CartoCiudad cerrada y resultados documentados. Nivel L2. Siguen pendientes la validación territorial completa, referencia catastral, casos fronterizos, integración 3D y evaluación de CSV; no se declara completada GEO-SEARCH-001."
   },
   {
     "id": "flujo-issues-sdd",

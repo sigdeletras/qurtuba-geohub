@@ -401,21 +401,20 @@ Según el README oficial de IDEESpain/Cartociudad:
 
 Fuente primaria: [README del servicio REST Geocoder CartoCiudad](https://github.com/IDEESpain/Cartociudad/blob/main/README.md). La guía describe el contrato general y no sustituye la comprobación de respuestas reales.
 
-### 12.3 Matriz reproducible de pruebas empíricas
+### 12.3 Matriz de pruebas empíricas: resultados
 
-Las consultas siguientes son casos de prueba, no resultados confirmados. Deben ejecutarse desde el origen publicado (https://sigdeletras.com) o desde un navegador de prueba con el mismo origen y política CORS. Para cada consulta se guardarán URL completa, fecha/hora, estado HTTP, Content-Type, response.type, cuerpo JSON sin datos personales y resultado de find para cada candidato seleccionado.
+La matriz se ha ejecutado desde el origen publicado. Se revisaron 15 respuestas de `candidates`: todas respondieron HTTP 200 y no se observaron errores de transporte. Los resultados siguientes describen únicamente las consultas y respuestas comprobadas; no se extrapola cobertura a otras variantes.
 
-| Caso | Consulta | Comportamiento que se debe observar | Comprobación de resolución |
+| Caso | Consulta | Resultado observado | Tratamiento en Qurtuba |
 |---|---|---|---|
-| Código postal | 14001 | Candidatos de tipo Codpost; atributos administrativos y postalCode | Ejecutar find?id=…&type=Codpost&outputformat=geojson; comprobar si devuelve geometría válida o respuesta vacía/nula. No convertir 0,0 en una localización. |
-| Topónimo/equipamiento | Hospital Reina Sofía | Tipos devueltos, etiqueta, tip_via, municipio y código INE | Resolver cada candidato relevante con su id y type; comprobar identidad, adscripción municipal y geometría. No presuponer que todo equipamiento se clasifica como toponimo. |
-| Topónimo/espacio público | Iglesia de San Fernando | Determinar si aparece como toponimo, POI u otra tipología disponible | Comprobar find, geometría y atributos de denominación; documentar candidatos homónimos. |
-| Carretera y PK | N-432 km 273 | Diferenciar candidato carreteras del candidato portal que representa un PK; observar portalNumber | Resolver el vial y el PK por separado con su tipo explícito; comprobar geometría lineal y puntual respectivamente cuando el proveedor las devuelva. |
-| Variante de PK | N-432 273 y N-432, PK 273 | Determinar si las variantes producen candidatos equivalentes o resultados distintos | Registrar diferencias sin añadir heurísticas de reescritura hasta conocer el comportamiento real. |
-| Vial interurbano | N-432 | Confirmar tipo carreteras, denominación y contexto territorial | Resolver con find; comprobar geometría lineal y adscripción municipal o intersección con el municipio según los atributos que proporcione el proveedor. |
-| Portal urbano | calle plata 2 | Mantener el tipo explícito portal y el número de portal | Ya existe respuesta real de candidates y test de regresión; queda pendiente la respuesta real de find&type=portal desde el origen publicado. |
+| Código postal | `14001` | Candidato `type=Codpost`, `postalCode=14001`, con `lat=0` y `lng=0`. | Mantenerlo como resultado informativo. No crear un punto ni centrar el mapa con coordenadas 0,0. |
+| Equipamiento | `Hospital Reina Sofía` | CartoCiudad devuelve un candidato `type=toponimo`. | Conservar la tipología del proveedor y presentar el nombre como topónimo/equipamiento. La consulta acredita cobertura de candidates, no una geometría concreta si no se ha seleccionado y resuelto el candidato. |
+| Topónimo/espacio público | `Iglesia de San Fernando` | La consulta no devuelve candidatos. | Mostrar estado sin resultados. No añadir alias ni reescrituras heurísticas sin una decisión y evidencia adicional. |
+| Carretera | `N-432` | Devuelve candidatos de tipos `callejero`, `portal` y `toponimo`; no se obtiene una única tipología homogénea. | Conservar cada `type` y sus atributos. No reclasificar ni reordenar por una categoría propia. |
+| Punto kilométrico | `PK 273 N-432` | La consulta probada no devuelve candidatos. | No afirmar cobertura del PK a partir de la documentación general. No se han validado otras variantes de escritura. |
+| Portal urbano | `calle plata 2` | `candidates` devuelve `CALLE PLATA 2, Córdoba`, `type=portal`, id `01.14.MUN_140210037585`, `muniCode=14021`, `portalNumber=2` y `refCatastral=6250102UG4965S`. La resolución `find` devuelve geometría GeoJSON `Point`; `reverseGeocode` confirma Córdoba y `muniCode=14021`. | La resolución queda validada. Mantener `type=portal` pese a la referencia catastral asociada y conservar la geometría resuelta por `find`. |
 
-Para cada caso se comprobarán también: lista vacía, candidatos duplicados/homónimos, campos administrativos ausentes o contradictorios, geometría nula, geometría vacía, coordenadas 0,0, error HTTP, JSON inválido y respuesta HTTP 200 sin entidad geográfica válida.
+La revisión de 15 respuestas `candidates` concluyó sin errores HTTP. La evidencia disponible no permite afirmar que todas las tipologías documentadas por CartoCiudad estén presentes en Córdoba ni que las variantes de consulta no ejecutadas sean equivalentes.
 
 ### 12.4 Reglas de normalización y presentación derivadas
 
@@ -430,16 +429,21 @@ Para cada caso se comprobarán también: lista vacía, candidatos duplicados/hom
 9. No crear una intención de búsqueda independiente para cada tipología. Todas las consultas textuales pasan por candidates y la selección se resuelve con find; las intenciones separadas siguen siendo coordenadas y referencia catastral.
 10. No implementar un ranking propio ni reordenar por tipología sin una decisión explícita posterior. La prioridad intrínseca documentada pertenece al proveedor.
 
-### 12.5 Resultado de la ejecución en esta sesión
+### 12.5 Resultado de la ejecución y conclusiones
 
-Se ha intentado consultar directamente los endpoints para 14001, Hospital Reina Sofía y N-432 km 273 desde el entorno de trabajo. Las peticiones no han podido establecer conexión por un fallo de resolución DNS de la red de ejecución. La herramienta de consulta web tampoco permite recuperar directamente los cuerpos JSON de esos endpoints. Por tanto:
+La ejecución empírica desde el origen publicado queda cerrada para los casos registrados en la matriz:
 
-- No se declara verificado ningún resultado nuevo de candidates/find para códigos postales, topónimos o carreteras.
-- No se atribuye al servicio un error ni una falta de cobertura: el fallo corresponde al entorno de consulta de esta sesión.
-- La documentación oficial sí permite fijar la matriz de pruebas y las reglas de interpretación anteriores.
-- La respuesta real de find&type=portal para «CALLE PLATA 2» continúa pendiente desde el origen publicado.
+- Se revisaron 15 respuestas de `candidates`; todas devolvieron HTTP 200 y no se observaron errores de transporte.
+- El código postal `14001` se identifica como `Codpost`, pero sus coordenadas son `0,0`; no constituye una localización cartográfica válida.
+- `Hospital Reina Sofía` se devuelve como `toponimo`.
+- `Iglesia de San Fernando` no devuelve candidatos en la consulta probada.
+- `N-432` devuelve candidatos de tipologías distintas (`callejero`, `portal` y `toponimo`).
+- La consulta probada `PK 273 N-432` no devuelve candidatos. No se extrapola el resultado a variantes no verificadas.
+- `calle plata 2` se resuelve mediante `find` como geometría GeoJSON `Point`; la geocodificación inversa confirma Córdoba (`muniCode=14021`).
 
-La validación empírica queda como bloqueo de cierre de GEO-SEARCH-001. No se modifican las reglas territoriales, la arquitectura ni los ADR.
+La prueba de `CALLE PLATA 2` cierra la incidencia de resolución del portal: debe conservarse el tipo explícito `portal`, aunque el candidato incluya `refCatastral`. La referencia catastral asociada no convierte el portal en un candidato `refcatastral`.
+
+Estos resultados cierran la matriz empírica descrita en esta sección, pero no completan por sí solos GEO-SEARCH-001 ni las decisiones D1–D8. Continúan pendientes las verificaciones territoriales con geometría municipal oficial, la búsqueda por referencia catastral, el comportamiento en casos fronterizos, la integración del resaltado 3D y la evaluación de la capacidad CSV. La ausencia de resultados para una consulta concreta se documenta como comportamiento observado del servicio, no como fallo de Qurtuba.
 
 ### 12.6 Referencias
 

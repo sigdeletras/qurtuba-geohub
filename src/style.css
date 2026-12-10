@@ -1114,7 +1114,9 @@ main {
 
 .viewer-search-form:focus-within {
   border-color: var(--signal);
-  box-shadow: 0 0 0 2px rgb(11 122 75 / 16%), var(--elevation-menu);
+  box-shadow:
+    0 0 0 2px rgb(11 122 75 / 16%),
+    var(--elevation-menu);
 }
 
 .viewer-search-clear,

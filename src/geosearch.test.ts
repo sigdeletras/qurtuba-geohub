@@ -31,6 +31,8 @@ describe("query classification", () => {
   it("recognizes cadastral references without treating ordinary text as one", () => {
     expect(isCadastralReference("8128701YJ2782G")).toBe(true);
     expect(isCadastralReference("Plaza de las Tendillas")).toBe(false);
+    expect(isCadastralReference("12345678901234")).toBe(false);
+    expect(isCadastralReference("ABCDEFGHIJKLMN")).toBe(false);
   });
 });
 
@@ -40,8 +42,20 @@ describe("CartoCiudad client", () => {
       new Response(
         JSON.stringify({
           candidates: [
-            { id: "1", type: "portal", label: "Plaza de las Tendillas", muni: "Córdoba", muniCode: "14021" },
-            { id: "2", type: "portal", label: "Otra ciudad", muni: "Sevilla", muniCode: "41091" },
+            {
+              id: "1",
+              type: "portal",
+              label: "Plaza de las Tendillas",
+              muni: "Córdoba",
+              muniCode: "14021",
+            },
+            {
+              id: "2",
+              type: "portal",
+              label: "Otra ciudad",
+              muni: "Sevilla",
+              muniCode: "41091",
+            },
             { id: "3", type: "portal", label: "Sin municipio" },
           ],
         }),
@@ -58,7 +72,6 @@ describe("CartoCiudad client", () => {
     expect(requestedUrl.searchParams.get("municipio_filter")).toBe("Córdoba");
   });
 
-
   it("resolves a candidate to GeoJSON only when its municipality is verifiable", async () => {
     vi.stubGlobal(
       "fetch",
@@ -66,18 +79,28 @@ describe("CartoCiudad client", () => {
         new Response(
           JSON.stringify({
             type: "FeatureCollection",
-            features: [{
-              type: "Feature",
-              properties: { label: "Plaza de las Tendillas", muni: "Córdoba", muniCode: "14021" },
-              geometry: { type: "Point", coordinates: [-4.78, 37.88] },
-            }],
+            features: [
+              {
+                type: "Feature",
+                properties: {
+                  label: "Plaza de las Tendillas",
+                  muni: "Córdoba",
+                  muniCode: "14021",
+                },
+                geometry: { type: "Point", coordinates: [-4.78, 37.88] },
+              },
+            ],
           }),
           { status: 200, headers: { "Content-Type": "application/geo+json" } },
         ),
       ),
     );
     const result = await resolveCartoCandidate({
-      id: "candidate-1", type: "toponym", label: "Plaza de las Tendillas", detail: "Córdoba", municipality: "Córdoba",
+      id: "candidate-1",
+      type: "toponym",
+      label: "Plaza de las Tendillas",
+      detail: "Córdoba",
+      municipality: "Córdoba",
     });
     expect(result.geometry?.type).toBe("Point");
     expect(result.label).toBe("Plaza de las Tendillas");

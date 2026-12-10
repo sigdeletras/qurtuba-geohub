@@ -88,9 +88,11 @@ La entrada se normalizará a EPSG:4326 antes de cualquier operación territorial
 
 La detección automática se basará en sintaxis y rangos plausibles de cada CRS, sin clasificar cualquier pareja numérica como coordenadas. Se admitirán separadores coma, punto y coma o espacios; cuando la entrada sea ambigua, el control deberá pedir que se indique el CRS o rechazarla con una ayuda clara. No se cambiará el orden de ejes silenciosamente.
 
-**Decisión funcional confirmada:** si el punto transformado queda fuera del término municipal de Córdoba, se rechazará antes de consultar CartoCiudad. La validación será punto-en-polígono sobre la geometría municipal oficial, no mediante una envolvente rectangular.
+**Decisión funcional confirmada para la implementación inicial:** si el punto transformado queda fuera del bounding box del municipio de Córdoba, se rechazará localmente antes de consultar CartoCiudad. La comprobación será contra una envolvente rectangular en EPSG:4326, no mediante punto-en-polígono.
 
-**Pendiente técnico:** identificar y versionar la fuente de la geometría municipal y seleccionar el mecanismo de transformación CRS. No añadir una dependencia nueva sin justificarla y seguir el proceso de aprobación correspondiente.
+**Limitación aceptada en esta fase:** el bounding box es un filtro aproximado y puede incluir puntos situados fuera del término municipal real. Por tanto, no garantiza por sí solo la pertenencia territorial de la coordenada introducida. Se mantiene la comprobación de adscripción municipal de la entidad devuelta por CartoCiudad.
+
+**Pendiente técnico:** identificar y versionar la fuente oficial de la que se obtendrán los cuatro límites del bounding box y seleccionar el mecanismo de transformación CRS. No añadir una dependencia nueva sin justificarla y seguir el proceso de aprobación correspondiente.
 
 **Decisión pendiente:** patrón para detectar referencias catastrales. Se propone dejar que el tipo devuelto por CartoCiudad confirme la clasificación, evitando rechazar prematuramente consultas alfanuméricas.
 
@@ -197,15 +199,16 @@ La restricción territorial es una condición funcional, no un criterio de orden
 
 - Aceptar coordenadas de entrada en EPSG:4326 (longitud, latitud) y EPSG:25830 (X, Y).
 - Normalizar cualquier entrada admitida a EPSG:4326 antes de la validación espacial.
-- Comprobar la posición de entrada mediante punto-en-polígono contra la geometría oficial del término municipal de Córdoba.
-- Si el punto está fuera, rechazar la consulta localmente, informar del ámbito territorial admitido y no realizar ninguna petición a CartoCiudad.
-- Si el punto está dentro, llamar a reverseGeocode con lon/lat EPSG:4326.
+- Comprobar la posición de entrada contra el bounding box del término municipal, expresado en EPSG:4326.
+- Si el punto está fuera del bounding box, rechazar la consulta localmente, informar del ámbito territorial admitido y no realizar ninguna petición a CartoCiudad.
+- Si el punto está dentro del bounding box, llamar a reverseGeocode con lon/lat EPSG:4326.
+- Tratar esta comprobación como filtro aproximado: no afirmar que el punto pertenece al municipio solo por estar dentro del bounding box.
 - Validar que la entidad devuelta pertenece a Córdoba antes de mostrarla como resultado.
 - Mantener la coordenada consultada como referencia independiente.
 - Si la entidad más próxima queda fuera del municipio, mostrar un estado explicativo en lugar de presentarla como resultado de Córdoba.
 - Confirmar si el servicio ofrece atributos suficientes o si se necesita una validación espacial adicional. Esta última no se implementará con límites municipales no verificados.
 
-**Bloqueo técnico:** no se puede aprobar el filtro territorial hasta verificar qué atributos devuelve cada operación y qué regla de pertenencia se puede aplicar de forma consistente.
+**Pendiente técnico:** obtener y documentar los límites exactos del bounding box a partir de una fuente oficial del término municipal. La verificación de la adscripción municipal de los resultados de CartoCiudad sigue siendo necesaria.
 
 ## 7. Integración con el visor
 
@@ -237,8 +240,8 @@ La compatibilidad visual del resaltado sobre el modo 3D y la convivencia con dec
 2. Existe un único campo de búsqueda para texto, referencia catastral y coordenadas.
 3. Las coordenadas se admiten en EPSG:4326 (longitud, latitud) y EPSG:25830 (X, Y), con detección inequívoca o solicitud de CRS cuando exista ambigüedad.
 4. Las coordenadas EPSG:25830 se transforman correctamente a EPSG:4326 antes de la validación municipal y la geocodificación inversa.
-5. Una coordenada exterior al término municipal se rechaza antes de cualquier petición a CartoCiudad; se prueba explícitamente que no se invoca reverseGeocode.
-6. La pertenencia municipal se evalúa mediante punto-en-polígono sobre una geometría municipal oficial, identificada y versionada.
+5. Una coordenada exterior al bounding box municipal se rechaza antes de cualquier petición a CartoCiudad; se prueba explícitamente que no se invoca reverseGeocode.
+6. El bounding box se expresa en EPSG:4326 y sus límites proceden de una fuente oficial identificada y versionada. Se documenta que es un filtro aproximado y no una comprobación exacta de pertenencia municipal.
 7. Los candidatos muestran nombre, tipología y contexto territorial disponible.
 8. Una respuesta obsoleta no reemplaza resultados de una consulta posterior.
 9. La selección resuelve el candidato y obtiene geometría/posición antes de modificar el mapa.
@@ -264,8 +267,8 @@ La compatibilidad visual del resaltado sobre el modo 3D y la convivencia con dec
 - Interpretación de texto, referencia catastral y coordenadas.
 - Validación de coordenadas, orden de ejes y CRS (EPSG:4326 y EPSG:25830).
 - Transformación de coordenadas UTM a geográficas con casos de referencia conocidos.
-- Punto-en-polígono para puntos interiores, exteriores, sobre el límite y próximos al límite.
-- Asegurar que un punto exterior no provoca ninguna petición a CartoCiudad.
+- Comprobación contra el bounding box para puntos interiores, exteriores, sobre sus límites y próximos a ellos.
+- Asegurar que un punto exterior al bounding box no provoca ninguna petición a CartoCiudad.
 - Normalización de respuestas de candidates, find y reverseGeocode.
 - Filtrado de candidatos por municipio, incluidos valores ausentes y homónimos.
 - Manejo de respuestas vacías, errores HTTP y JSON inválido.
@@ -317,7 +320,7 @@ No se consideran aprobados los nombres de módulos ni el contrato TypeScript has
 | ID | Decisión | Propuesta inicial | Evidencia necesaria |
 |---|---|---|---|
 | D1 | Consumo desde frontend estático | fetch HTTPS directo; sin JSONP ni proxy | CORS, HTTPS, políticas y prueba desde origen real |
-| D2 | Coordenadas | EPSG:4326 (longitud/latitud) y EPSG:25830 (X/Y); normalización a EPSG:4326 | Decisión funcional confirmada; falta concretar detección, transformación y pruebas |
+| D2 | Coordenadas | EPSG:4326 (longitud/latitud) y EPSG:25830 (X/Y); normalización a EPSG:4326 y filtro inicial mediante bounding box municipal | Decisión funcional confirmada; falta concretar detección, transformación, fuente/versionado de límites y pruebas |
 | D3 | Ámbito municipal | Filtro de proveedor más validación administrativa posterior | Atributos/códigos reales en cada endpoint |
 | D4 | Referencia catastral | CartoCiudad refcatastral; no invocar SOAP desde el cliente | Pruebas con referencias reales y geometrías devueltas |
 | D5 | Resultado inverso | Mantener punto de entrada y dirección próxima como elementos distintos | Prueba del endpoint y respuesta en casos fronterizos |

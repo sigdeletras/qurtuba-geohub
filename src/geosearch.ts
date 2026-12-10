@@ -138,13 +138,12 @@ function utm30ToWgs84(easting: number, northing: number): SearchCoordinate {
   const k0 = 0.9996;
   const x = easting - 500_000;
   const meridionalArc = northing / k0;
-  const mu =
-    meridionalArc /
-    (a *
-      (1 -
-        eccentricitySquared / 4 -
-        (3 * eccentricitySquared ** 2) / 64 -
-        (5 * eccentricitySquared ** 3) / 256));
+  const meridionalScale =
+    1 -
+    eccentricitySquared / 4 -
+    (3 * eccentricitySquared ** 2) / 64 -
+    (5 * eccentricitySquared ** 3) / 256;
+  const mu = meridionalArc / (a * meridionalScale);
   const e1 =
     (1 - Math.sqrt(1 - eccentricitySquared)) /
     (1 + Math.sqrt(1 - eccentricitySquared));
@@ -161,41 +160,40 @@ function utm30ToWgs84(easting: number, northing: number): SearchCoordinate {
   const sinLatitude = Math.sin(footprintLatitude);
   const cosLatitude = Math.cos(footprintLatitude);
   const tanLatitude = Math.tan(footprintLatitude);
-  const n1 = a / Math.sqrt(1 - eccentricitySquared * sinLatitude ** 2);
-  const r1 =
-    (a * (1 - eccentricitySquared)) /
-    (1 - eccentricitySquared * sinLatitude ** 2) ** 1.5;
+  const curvatureDenominator = 1 - eccentricitySquared * sinLatitude ** 2;
+  const n1 = a / Math.sqrt(curvatureDenominator);
+  const r1 = (a * (1 - eccentricitySquared)) / curvatureDenominator ** 1.5;
   const t1 = tanLatitude ** 2;
   const c1 = secondEccentricitySquared * cosLatitude ** 2;
   const d = x / (n1 * k0);
-  const latitude =
-    footprintLatitude -
-    ((n1 * tanLatitude) / r1) *
-      (d ** 2 / 2 -
-        ((5 + 3 * t1 + 10 * c1 - 4 * c1 ** 2 - 9 * secondEccentricitySquared) *
-          d ** 4) /
-          24 +
-        ((61 +
-          90 * t1 +
-          298 * c1 +
-          45 * t1 ** 2 -
-          252 * secondEccentricitySquared -
-          3 * c1 ** 2) *
-          d ** 6) /
-          720);
-  const longitude =
-    (-3 * Math.PI) / 180 +
-    (d -
-      ((1 + 2 * t1 + c1) * d ** 3) / 6 +
-      ((5 -
-        2 * c1 +
-        28 * t1 -
-        3 * c1 ** 2 +
-        8 * secondEccentricitySquared +
-        24 * t1 ** 2) *
-        d ** 5) /
-        120) /
-      cosLatitude;
+  const latitudeCoefficient4 =
+    5 + 3 * t1 + 10 * c1 - 4 * c1 ** 2 - 9 * secondEccentricitySquared;
+  const latitudeCoefficient6 =
+    61 +
+    90 * t1 +
+    298 * c1 +
+    45 * t1 ** 2 -
+    252 * secondEccentricitySquared -
+    3 * c1 ** 2;
+  const latitudeCorrection =
+    d ** 2 / 2 -
+    (latitudeCoefficient4 * d ** 4) / 24 +
+    (latitudeCoefficient6 * d ** 6) / 720;
+  const latitude = footprintLatitude - (n1 * tanLatitude * latitudeCorrection) / r1;
+  const longitudeCoefficient3 = 1 + 2 * t1 + c1;
+  const longitudeCoefficient5 =
+    5 -
+    2 * c1 +
+    28 * t1 -
+    3 * c1 ** 2 +
+    8 * secondEccentricitySquared +
+    24 * t1 ** 2;
+  const longitudeOffset =
+    d -
+    (longitudeCoefficient3 * d ** 3) / 6 +
+    (longitudeCoefficient5 * d ** 5) / 120;
+  const longitude = (-3 * Math.PI) / 180 + longitudeOffset / cosLatitude;
+
   return {
     longitude: (longitude * 180) / Math.PI,
     latitude: (latitude * 180) / Math.PI,

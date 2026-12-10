@@ -40,7 +40,7 @@ describe("parseCoordinates", () => {
   });
 
   it(
-    "recognizes malformed coordinate-like input without classifying addresses as coordinates",
+    "recognizes invalid coordinate-like input",
     () => {
       expect(isCoordinateInput("4194514.7, 343522.9")).toBe(true);
       expect(isCoordinateInput("-4.7794,")).toBe(true);
@@ -234,7 +234,7 @@ describe("CartoCiudad client", () => {
   });
 
   it(
-    "resolves callejero portal candidates using the requested portal and find municipality aliases",
+    "resolves a callejero candidate with its portal",
     async () => {
       const fetchMock = vi
         .fn()
@@ -292,7 +292,7 @@ describe("CartoCiudad client", () => {
     },
   );
 
-  it("rejects a find response whose entity identifier differs from the selected candidate", async () => {
+  it("rejects a find result for a different entity", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(

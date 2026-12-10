@@ -38,7 +38,9 @@ La inclusión de una operación en este alcance no demuestra que pueda consumirs
 - Los candidatos sin adscripción municipal inequívoca no se presentarán como resultados válidos.
 - En geocodificación inversa se comprobará que la entidad devuelta pertenece al municipio. El radio de búsqueda del proveedor puede alcanzar entidades próximas situadas fuera del término municipal.
 - Se admitirán coordenadas de entrada en WGS84 geográfico (EPSG:4326, longitud/latitud) y ETRS89 UTM huso 30N (EPSG:25830, X/Y).
-- Antes de consultar CartoCiudad, las coordenadas se normalizarán a EPSG:4326 y se comprobará mediante punto-en-polígono que la posición pertenece al término municipal. Las posiciones exteriores se rechazarán sin petición al proveedor.
+- Antes de consultar CartoCiudad, las coordenadas se normalizarán a EPSG:4326 y se comprobará si la posición está dentro del bounding box del término municipal de Córdoba. Las posiciones exteriores a esa envolvente se rechazarán sin petición al proveedor.
+- El bounding box es un filtro preliminar aproximado: no equivale al límite municipal y puede admitir puntos exteriores al municipio que queden dentro del rectángulo. La adscripción municipal de la entidad devuelta por CartoCiudad se comprobará igualmente.
+- Los cuatro límites del bounding box deberán obtenerse de una fuente municipal oficial, documentada y versionada. No se introducirán valores aproximados sin trazabilidad.
 - La transformación se realizará con un mecanismo geodésico adecuado y documentado. La elección de librería o implementación deberá respetar las restricciones de dependencias y el proceso de aprobación vigente.
 
 ## 4. Interacción y presentación

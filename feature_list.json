@@ -656,24 +656,27 @@
     "id": "buscador-geolocalizador-transversal",
     "area": "gemelo-digital",
     "title": "Incorporar el buscador y geolocalizador transversal",
-    "user_visible_behavior": "Una persona visitante puede buscar direcciones y entidades territoriales exclusivamente dentro del término municipal de Córdoba mediante CartoCiudad o localizar directamente un punto mediante coordenadas X/Y desde cualquiera de los visores.",
+    "user_visible_behavior": "Una persona puede localizar direcciones, entidades geográficas, referencias catastrales y posiciones mediante un buscador común a los visores, con sugerencias, selección y presentación cartográfica de resultados de CartoCiudad, restringiendo las búsquedas textuales y catastrales al término municipal de Córdoba.",
     "depends_on": [
       "bootstrap-tecnico"
     ],
     "status": "not_started",
     "verification": [
-      "Aprobar una especificación SDD que concrete operaciones y restricciones vigentes de CartoCiudad, contrato normalizado, CRS, estados de interfaz y criterios de aceptación.",
-      "Comprobar que ninguna búsqueda textual devuelve candidatos situados fuera del término municipal de Córdoba, incluso ante topónimos homónimos o resultados ambiguos.",
-      "Verificar que las búsquedas textuales cubren las categorías acordadas y documentar las limitaciones de cobertura del proveedor.",
-      "Permitir introducir coordenadas X/Y con orden de ejes y CRS explícitos, validando la entrada y transformándola cuando la especificación lo requiera.",
-      "Integrar una única implementación reutilizable en los visores, sin duplicar la lógica de consulta ni acoplarlos a los formatos del proveedor.",
-      "Centrar el mapa y representar el resultado con una escala adecuada a su geometría.",
-      "Cubrir estados de carga, resultados, ausencia de resultados, errores y entradas inválidas.",
-      "Verificar teclado, accesibilidad, responsive y alternativa de interacción sin ratón.",
-      "Ejecutar pruebas unitarias y de integración con respuestas controladas, además de los gates estándar del repositorio."
+      "Aprobar la especificación SDD y las decisiones técnicas pendientes antes de implementar.",
+      "Verificar consumo desde frontend estático: HTTPS, CORS, condiciones de uso, atribución, disponibilidad y límites de CartoCiudad.",
+      "Comprobar búsqueda textual mediante candidates/find y documentar cobertura por tipología.",
+      "Verificar búsqueda por referencia catastral mediante el tipo refcatastral y la integración de CartoCiudad con Catastro.",
+      "Implementar geocodificación inversa mediante reverseGeocode, diferenciando coordenada consultada y entidad próxima.",
+      "Restringir búsquedas textuales y catastrales al término municipal de Córdoba con validación posterior verificable; documentar el tratamiento de resultados sin adscripción inequívoca.",
+      "Definir y validar sintaxis, orden de ejes y CRS de las coordenadas de entrada.",
+      "Integrar un control único reutilizable con autocompletado, candidatos tipados, ficha compacta y estados de carga, vacío y error.",
+      "Representar y resaltar puntos, líneas y polígonos sin interferir con capas, mediciones ni consulta PNOA.",
+      "Verificar interacción 2D/3D, teclado, accesibilidad y responsive.",
+      "Evaluar y documentar unifiedcsvgeocoding sin asumir que forma parte del buscador interactivo.",
+      "Ejecutar pruebas unitarias, integración controlada, pruebas empíricas y validación independiente L2."
     ],
     "evidence": [],
-    "notes": "El ámbito de todas las búsquedas textuales queda restringido al término municipal de Córdoba (España); no es una mera preferencia de ordenación. La búsqueda directa por coordenadas se mantiene como modalidad independiente y su restricción territorial deberá concretarse en la especificación (validación/rechazo de puntos fuera del municipio frente a localización libre)."
+    "notes": "Issue #81. Alcance ampliado: búsqueda textual, referencia catastral y geocodificación inversa con CartoCiudad; evaluación de geocodificación masiva CSV. La UI adopta un patrón de búsqueda y sugerencias inspirado en Google Maps, adaptado a la identidad visual de Qurtuba. Nivel L2 por integración externa, filtrado municipal y geocodificación/CRS. La especificación SDD está en borrador y requiere aprobación humana; status permanece not_started."
   },
   {
     "id": "flujo-issues-sdd",

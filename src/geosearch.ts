@@ -386,14 +386,19 @@ export async function resolveCartoCandidate(
 
 function pointGeometryFromWkt(value: unknown): GeoJSON.Point | null {
   if (typeof value !== "string") return null;
-  const match = value.match(/^\s*POINT\s*\(\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\)\s*$/i);
+  const match = value.match(
+    /^\s*POINT\s*\(\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\)\s*$/i,
+  );
   if (!match) return null;
   const longitude = Number(match[1]);
   const latitude = Number(match[2]);
   if (
     !Number.isFinite(longitude) ||
     !Number.isFinite(latitude) ||
-    longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90
+    longitude < -180 ||
+    longitude > 180 ||
+    latitude < -90 ||
+    latitude > 90
   ) {
     return null;
   }

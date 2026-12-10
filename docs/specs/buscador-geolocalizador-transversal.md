@@ -357,15 +357,22 @@ No se consideran aprobados los nombres de módulos ni el contrato TypeScript has
 
 ## 11. Diagnóstico de la incidencia de resolución de portales (2026-12-10)
 
-Tras integrar la PR #84 se observó en el visor publicado que la consulta «calle plata 2» devuelve un candidato, pero la resolución posterior no acredita su municipio. La respuesta HTTP concreta de `find` para ese candidato no se ha podido capturar durante esta revisión; por tanto, la causa empírica permanece **sin confirmar**.
+La respuesta real de `candidates` para «calle plata 2» confirma que CartoCiudad devuelve como primer resultado:
 
-La documentación oficial de CartoCiudad (repositorio IDEESpain/Cartociudad y documento de servicios web) describe dos detalles relevantes del contrato:
+- `id`: `01.14.MUN_140210037585`
+- `type`: `portal`
+- `address`: `CALLE PLATA 2, Córdoba`
+- `muniCode`: `14021`; `muni`: `Córdoba`
+- `portalNumber`: `2`
+- `lat/lng`: `37.887908053261654, -4.750339640005234`
+- `refCatastral`: `6250102UG4965S`
 
-- Los atributos administrativos documentados son `muni` (nombre) y `muniCode` (código). La implementación ya reconocía ambos campos; por tanto, su ausencia no explica por sí sola el fallo observado. Se amplían los alias de nombres y códigos administrativos para admitir variantes adicionales, sin cambiar el criterio de validación.
-- Un candidato de tipo `callejero` puede incluir `portalNumber`; el método `find` admite el parámetro opcional `portal` para resolver el número sobre el vial. La implementación anterior descartaba `portalNumber` y resolvía únicamente el vial. Esta es una hipótesis técnica plausible para una búsqueda con número de portal, pero requiere comprobar la respuesta real.
+La causa del tipo de resolución incorrecto queda identificada en el cliente: `normalizeCandidate()` sustituía el tipo explícito devuelto por CartoCiudad (`portal`) por `refcatastral` cuando el registro incluía `refCatastral`. La presencia de una referencia catastral asociada al portal no cambia la tipología del candidato. La corrección da prioridad al campo `type`/`tipo`/`category` explícito y solo infiere `refcatastral` cuando no existe tipo y sí hay referencia catastral.
 
-La corrección conserva el filtro territorial estricto: la respuesta de `find` debe acreditar Córdoba por código municipal válido o por nombre municipal reconocido; si ambos aparecen, deben ser coherentes. No se reutiliza el municipio del candidato para suplir atributos ausentes en `find`. También se rechazan identificadores o tipologías de respuesta que contradigan al candidato solicitado. La normalización de `muni` y `muniCode` que ya existía se mantiene; las nuevas variantes de atributos no sustituyen esa evidencia ni permiten inferir el municipio a partir de la etiqueta del candidato.
+La petición de resolución para el candidato aportado debe usar `find?id=01.14.MUN_140210037585&type=portal&outputformat=geojson`. El parámetro `portal` no se añade: el candidato ya es un portal, no un vial de tipo `callejero`. La respuesta observada anteriormente para `type=refcatastral` era una FeatureCollection sin entidad resuelta (propiedades nulas, geometría nula y coordenadas 0,0); por tanto, el HTTP 200 no acreditaba una resolución válida ni permitía evaluar la adscripción municipal.
 
-Se añaden pruebas simuladas para estas variantes y para el envío de `portal`. Estas pruebas reproducen las condiciones documentadas, no sustituyen una captura real de CartoCiudad. La validación funcional definitiva de «calle plata 2» requiere repetir la consulta desde el origen publicado y registrar las respuestas de `candidates` y `find`.
+Se incorpora una prueba de regresión con el registro real de `candidates`, incluida la referencia catastral, que verifica que se conserva `type=portal`, se llama a `find` con ese tipo y se acepta una respuesta GeoJSON con identidad y adscripción municipal concordantes.
+
+La respuesta de `find` con `type=portal` todavía debe comprobarse desde el navegador/origen publicado. Hasta disponer de ella y repetir la prueba funcional, la resolución completa se considera pendiente de validación empírica. La regla territorial no se relaja: `find` debe acreditar Córdoba por sus propios atributos administrativos.
 
 Fuentes del contrato: [IDEESpain/Cartociudad](https://github.com/IDEESpain/Cartociudad) y [Servicios web de CartoCiudad, CNIG (11-12-2024)](https://www.idee.es/resources/documentos/Cartociudad/CartoCiudad_ServiciosWeb.pdf).

@@ -260,6 +260,7 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
     controller?.abort();
     controller = new AbortController();
     closeList();
+    input.value = candidate.label;
     status.textContent = "Resolviendo el resultado…";
     try {
       const cadastral = isCadastralReference(input.value);

@@ -37,7 +37,9 @@ La inclusión de una operación en este alcance no demuestra que pueda consumirs
 - La especificación definirá la combinación de filtros administrativos del proveedor y validación posterior de los atributos o geometrías.
 - Los candidatos sin adscripción municipal inequívoca no se presentarán como resultados válidos.
 - En geocodificación inversa se comprobará que la entidad devuelta pertenece al municipio. El radio de búsqueda del proveedor puede alcanzar entidades próximas situadas fuera del término municipal.
-- Para las coordenadas introducidas se deberá concretar si se rechazan posiciones exteriores al término municipal o si se permite localizar libremente una posición y se limita únicamente la dirección devuelta. Esta regla no se presupone aprobada.
+- Se admitirán coordenadas de entrada en WGS84 geográfico (EPSG:4326, longitud/latitud) y ETRS89 UTM huso 30N (EPSG:25830, X/Y).
+- Antes de consultar CartoCiudad, las coordenadas se normalizarán a EPSG:4326 y se comprobará mediante punto-en-polígono que la posición pertenece al término municipal. Las posiciones exteriores se rechazarán sin petición al proveedor.
+- La transformación se realizará con un mecanismo geodésico adecuado y documentado. La elección de librería o implementación deberá respetar las restricciones de dependencias y el proceso de aprobación vigente.
 
 ## 4. Interacción y presentación
 

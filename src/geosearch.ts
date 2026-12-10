@@ -139,7 +139,8 @@ function utm30ToWgs84(easting: number, northing: number): SearchCoordinate {
   const meridionalArc = northing / k0;
   const meridionalTerm2 = (3 * eccentricitySquared ** 2) / 64;
   const meridionalTerm3 = (5 * eccentricitySquared ** 3) / 256;
-  const meridionalScale = 1 - eccentricitySquared / 4 - meridionalTerm2 - meridionalTerm3;
+  const meridionalScaleBase = 1 - eccentricitySquared / 4;
+  const meridionalScale = meridionalScaleBase - meridionalTerm2 - meridionalTerm3;
   const mu = meridionalArc / (a * meridionalScale);
   const e1Numerator = 1 - Math.sqrt(1 - eccentricitySquared);
   const e1Denominator = 1 + Math.sqrt(1 - eccentricitySquared);

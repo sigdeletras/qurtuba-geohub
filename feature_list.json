@@ -697,9 +697,10 @@
       "Corrección verificada con peticiones reales: searchCartoCiudad('6250102UG4965S') devuelve el portal exacto y resolveCartoCandidate obtiene la geometría Point. La evidencia anterior que atribuía type=portal a la consulta por referencia se corrigió en la sección 13 de la especificación.",
       "Regresión añadida en src/geosearch-cadastral.test.ts: flujo de dos pasos, alternativa refcatastral sin portal, rechazo fuera de la BBOX, prioridad de geometría Point válida y conservación de etiqueta y referencia reales.",
       "`./init.sh` pasó completo el 2026-12-11: pre-commit, gates frontend y Python, tests y build estático.",
+      "PR #94 abierta hacia master con la corrección y la evidencia; validación independiente L2 pendiente en una sesión distinta.",
       "Validación independiente L2 pendiente en una sesión distinta; tampoco se ha validado el resaltado en el visor 2D/3D ni desde el origen publicado."
     ],
-    "notes": "Issue #81; corrección de resolución catastral trazada en Issue #93. Especificación aprobada e integrada en PR #82; primera vertical implementada. Matriz empírica CartoCiudad cerrada. La búsqueda por referencia catastral se resuelve en dos pasos cuando candidates devuelve un refcatastral sin municipio: aceptación por BBOX, segunda consulta con la etiqueta de dirección y preferencia por el portal exacto, con el refcatastral como alternativa. Nivel L2: validación independiente y paso a accepted pendientes, igual que la integración 3D y la evaluación de CSV. No se declara completada GEO-SEARCH-001."
+    "notes": "Issue #81; corrección de resolución catastral trazada en Issue #93. Especificación aprobada e integrada en PR #82; primera vertical implementada. Matriz empírica CartoCiudad cerrada. La búsqueda por referencia catastral se resuelve en dos pasos cuando candidates devuelve un refcatastral sin municipio: aceptación por BBOX, segunda consulta con la etiqueta de dirección y preferencia por el portal exacto, con el refcatastral como alternativa. Nivel L2: validación independiente y paso a accepted pendientes, igual que la integración 3D y la evaluación de CSV. PR #94 abierta. No se declara completada GEO-SEARCH-001."
   },
   {
     "id": "flujo-issues-sdd",

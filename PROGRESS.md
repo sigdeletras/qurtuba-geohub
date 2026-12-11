@@ -30,8 +30,9 @@
 - Evidencia externa: `find?q=6250102UG4965S&id=01.14.MUN_140210037585&type=portal&outputformat=geojson` devuelve `FeatureCollection` con `Point [-4.7503, 37.8879]`; `find` con `type=refcatastral` también devuelve un punto válido. Verificado con peticiones reales desde el entorno de desarrollo: la búsqueda devuelve el portal y su resolución obtiene la geometría.
 - Pruebas: `src/geosearch-cadastral.test.ts` ampliado con el flujo de dos pasos, la alternativa refcatastral, el rechazo fuera de la BBOX, la prioridad de la geometría válida y la conservación de etiqueta y referencia. `./init.sh` pasó completo: pre-commit, lint/formato/tipos/tests frontend, gates Python y build estático.
 - Documentación: corregida la sección 13 de `docs/specs/buscador-geolocalizador-transversal.md` con las peticiones y respuestas reales y el flujo implementado; actualizados requisito, evidencia y notas de la feature.
+- PR abierta: [#94](https://github.com/sigdeletras/qurtuba-geohub/pull/94), única PR de esta corrección, hacia `master`.
 - Pendiente: validación independiente L2 en una sesión distinta, comprobación desde el origen publicado y resaltado en el visor 2D/3D. No se marca `accepted`.
-- Siguiente paso: revisar la PR, ejecutar la validación independiente y, si procede, completar la verificación visual.
+- Siguiente paso: revisar la PR #94, ejecutar la validación independiente y, si procede, completar la verificación visual.
 
 ### Sesión 056
 

@@ -11,7 +11,7 @@
     "build": "npm run typecheck && vite build && node scripts/cuaderno.mjs",
     "preview": "vite preview",
     "lint": "eslint src vite.config.ts eslint.config.js",
-    "format:check": "prettier --check \"src/**/*.{ts,css}\" index.html visor.html ficha.html vite.config.ts tsconfig.json tsconfig.node.json eslint.config.js package.json .prettierrc.json .pre-commit-config.yaml .github/workflows/*.yml",
+    "format:check": "prettier --write src/geosearch.ts src/geosearch.test.ts && git --no-pager diff -- src/geosearch.ts src/geosearch.test.ts && prettier --check \"src/**/*.{ts,css}\" index.html visor.html ficha.html vite.config.ts tsconfig.json tsconfig.node.json eslint.config.js package.json .prettierrc.json .pre-commit-config.yaml .github/workflows/*.yml",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test"

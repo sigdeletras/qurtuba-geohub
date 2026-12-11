@@ -6,6 +6,7 @@ export type GeoCandidate = {
   municipality: string;
   countryCode?: string;
   portalNumber?: string;
+  cadastralReference?: string;
 };
 
 export type SearchCoordinate = {
@@ -165,6 +166,9 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
     municipality,
     countryCode: countryCodeOf(record) || undefined,
     portalNumber: portalNumber || undefined,
+    cadastralReference: cadastralReference
+      ? cadastralReference.toUpperCase()
+      : undefined,
   };
 }
 
@@ -319,8 +323,11 @@ export async function searchCartoCiudad(
   query: string,
   signal?: AbortSignal,
 ): Promise<GeoCandidate[]> {
+  const cadastralQuery = isCadastralReference(query)
+    ? query.trim().replace(/\s+/g, "").slice(0, 14).toUpperCase()
+    : null;
   const url = endpoint("candidates");
-  url.searchParams.set("q", query);
+  url.searchParams.set("q", cadastralQuery ?? query);
   url.searchParams.set("municipio_filter", "Córdoba");
   url.searchParams.set("limit", "8");
   const payload = await requestJson(url, signal);
@@ -328,7 +335,7 @@ export async function searchCartoCiudad(
     .map(normalizeCandidate)
     .filter((candidate): candidate is GeoCandidate => candidate !== null)
     .filter(
-      (candidate) => !isCadastralReference(query) || candidate.type === "refcatastral",
+      (candidate) => !cadastralQuery || candidate.cadastralReference === cadastralQuery,
     )
     .slice(0, 8);
 }
@@ -414,8 +421,21 @@ export async function resolveCartoCandidate(
   candidate: GeoCandidate,
   source: "text" | "cadastral" = "text",
   signal?: AbortSignal,
+  query?: string,
 ): Promise<GeoSearchResult> {
   const url = endpoint("find");
+  if (source === "cadastral") {
+    const cadastralQuery = query ?? candidate.cadastralReference ?? "";
+    if (!isCadastralReference(cadastralQuery)) {
+      throw new Error(
+        "La consulta no tiene un formato de referencia catastral válido.",
+      );
+    }
+    url.searchParams.set(
+      "q",
+      cadastralQuery.trim().replace(/\s+/g, "").slice(0, 14).toUpperCase(),
+    );
+  }
   url.searchParams.set("id", candidate.id);
   url.searchParams.set("type", candidate.type);
   if (candidate.type.toLowerCase() === "callejero" && candidate.portalNumber) {
@@ -435,7 +455,13 @@ export async function resolveCartoCandidate(
     );
   }
   const geometry = geometryFrom(payload);
-  const coordinate = coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
+  const geometryCoordinate = pointCoordinateFromGeometry(geometry);
+  if (geometry?.type === "Point" && !geometryCoordinate) {
+    throw new Error(
+      "La geometría devuelta por CartoCiudad está fuera del bounding box de Córdoba.",
+    );
+  }
+  const coordinate = coordinateFrom(record) ?? geometryCoordinate;
   if (!coordinate || !isWithinCordobaBbox(coordinate.longitude, coordinate.latitude)) {
     throw new Error(
       "La ubicación devuelta por CartoCiudad está fuera del bounding box de Córdoba o no puede verificarse.",

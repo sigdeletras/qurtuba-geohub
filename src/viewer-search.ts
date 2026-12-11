@@ -18,6 +18,10 @@ const LAYER_IDS = [
   "geosearch-query",
 ];
 
+export function candidateSourceForQuery(query: string): "text" | "cadastral" {
+  return isCadastralReference(query) ? "cadastral" : "text";
+}
+
 function escapeHtml(value: string): string {
   return value.replace(
     /[&<>"']/g,
@@ -260,14 +264,16 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
     controller?.abort();
     controller = new AbortController();
     closeList();
+    const query = input.value.trim();
+    const source = candidateSourceForQuery(query);
     input.value = candidate.label;
     status.textContent = "Resolviendo el resultado…";
     try {
-      const cadastral = isCadastralReference(input.value);
       const result = await resolveCartoCandidate(
         candidate,
-        cadastral ? "cadastral" : "text",
+        source,
         controller.signal,
+        source === "cadastral" ? query : undefined,
       );
       selected = result;
       resultTitle.textContent = result.label;

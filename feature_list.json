@@ -668,7 +668,7 @@
       "Registrar y mantener trazabilidad de los resultados empíricos de la matriz CartoCiudad en la especificación SDD.",
       "Conservar las tipologías explícitas de CartoCiudad y los atributos opcionales tip_via, portalNumber, noNumber, extension, postalCode, poblacion y refCatastral sin inferir categorías por atributos asociados.",
       "No tratar 0,0, geometrías nulas ni FeatureCollections vacías como localizaciones válidas; resolver candidatos textuales con find antes de modificar el mapa.",
-      "Verificar búsqueda por referencia catastral mediante el tipo refcatastral y la integración de CartoCiudad con Catastro.",
+      "Resolver referencias catastrales mediante coincidencia exacta de refCatastral, admitiendo candidatos portal y refcatastral; enviar q (primeros 14 caracteres), id, type y outputformat=geojson en find.",
       "Implementar geocodificación inversa mediante reverseGeocode, diferenciando coordenada consultada y entidad próxima.",
       "Aplicar la BBOX oficial de Córdoba a las coordenadas de entrada y a los resultados de find/reverseGeocode; mantener municipio_filter y filtrado de candidatos textuales.",
       "Definir y validar sintaxis, orden de ejes y CRS de las coordenadas de entrada.",

@@ -703,6 +703,29 @@
     "notes": "Issue #81; corrección de resolución catastral trazada en Issue #93. Especificación aprobada e integrada en PR #82; primera vertical implementada. Matriz empírica CartoCiudad cerrada. La búsqueda por referencia catastral se resuelve en dos pasos cuando candidates devuelve un refcatastral sin municipio: aceptación por BBOX, segunda consulta con la etiqueta de dirección y preferencia por el portal exacto, con el refcatastral como alternativa. Nivel L2: validación independiente y paso a accepted pendientes, igual que la integración 3D y la evaluación de CSV. PR #94 abierta. No se declara completada GEO-SEARCH-001."
   },
   {
+    "id": "buscador-usabilidad-ui",
+    "area": "gemelo-digital",
+    "title": "Mejorar la usabilidad del buscador y la presentación de resultados",
+    "user_visible_behavior": "La persona usuaria abre el buscador como una herramienta del shell, consulta una ayuda breve con ejemplos, distingue los candidatos por tipología y contexto, y puede inspeccionar los datos de CartoCiudad del resultado directamente sobre la geometría representada.",
+    "depends_on": [
+      "buscador-geolocalizador-transversal"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Abrir y cerrar el buscador como herramienta del shell, sin una fila permanente sobre la barra de herramientas, con foco, aria-expanded y cierre con Escape en escritorio y móvil.",
+      "Presentar la ayuda bajo demanda con ejemplos de dirección, portal, referencia catastral y coordenadas en EPSG:4326 y EPSG:25830, sin mantenerla visible de forma continua.",
+      "Mostrar en cada candidato una segunda línea discreta con tipología legible, código postal, contexto territorial y referencia catastral cuando proceda, sin duplicar municipio/provincia ni confundir la etiqueta de dirección de un refcatastral con una referencia.",
+      "Abrir un popup con los datos de CartoCiudad formateados al hacer clic o tap sobre la geometría del resultado; admitir hover sobre el punto en escritorio y cerrar al limpiar la selección o con Escape.",
+      "No mostrar el popup para coordenadas 0,0, geometrías nulas o el punto de consulta, y no interferir con las mediciones 2D ni con capas ajenas.",
+      "Conservar sin cambios las reglas de resolución, validación territorial, CRS y geocodificación inversa existentes.",
+      "Ejecutar ./init.sh, npm run check, pruebas unitarias y comprobaciones manuales de responsive, teclado y accesibilidad."
+    ],
+    "evidence": [
+      "Planificación L1 creada el 2026-12-11 a partir de la revisión de usabilidad del buscador; Issue #95 y especificación docs/specs/buscador-usabilidad-ui.md. Pendiente de aprobación humana e implementación."
+    ],
+    "notes": "Opción B acordada: buscador como herramienta con panel bajo demanda. Depende de que la feature matriz quede accepted o de una autorización explícita del mantenedor para solapar trabajo. No modifica las reglas de geocodificación ni la corrección catastral."
+  },
+  {
     "id": "flujo-issues-sdd",
     "area": "desarrollo",
     "title": "Implantar el flujo SDD de trabajo mediante GitHub Issues",

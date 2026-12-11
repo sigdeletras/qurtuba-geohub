@@ -232,7 +232,7 @@ El adaptador MapLibre deberá:
 - Limpiar solo sus propias fuentes y capas.
 - No interferir con mediciones 2D, consulta PNOA 3D, navegación, atribución ni controles de MapLibre.
 
-La compatibilidad visual del resaltado sobre el modo 3D y la convivencia con deck.gl deben comprobarse antes de cerrar la implementación.
+La compatibilidad visual del resaltado sobre el modo 3D y la convivencia con deck.gl quedan resueltas con `src/viewer-search-3d.ts`: las capas GeoJSON de MapLibre quedan ocultas por las teselas PNOA interleaved, por lo que el resultado se dibuja con capas deck.gl (`PolygonLayer`, `PathLayer` y `ScatterplotLayer`) después de la capa de teselas, con `depthCompare: "always"`, sin escritura de profundidad y con `pickable: false` para no interferir con el picking PNOA 3D. El popup sigue siendo una ayuda 2D; en 3D se mantiene la ficha compacta con sus acciones.
 
 ## 8. Restricciones arquitectónicas y dependencias
 
@@ -334,7 +334,7 @@ No se consideran aprobados los nombres de módulos ni el contrato TypeScript has
 | D3 | Ámbito municipal | Filtro de proveedor más validación administrativa posterior | Atributos/códigos reales en cada endpoint |
 | D4 | Referencia catastral | CartoCiudad refcatastral; no invocar SOAP desde el cliente | Pruebas con referencias reales y geometrías devueltas |
 | D5 | Resultado inverso | Mantener punto de entrada y dirección próxima como elementos distintos | Prueba del endpoint y respuesta en casos fronterizos |
-| D6 | Resaltado 3D | Reutilizar fuentes/capas MapLibre si la composición lo permite | Prueba visual sobre el visor actual |
+| D6 | Resaltado 3D | Capas deck.gl sobre la composición 3D; las capas MapLibre quedan ocultas por las teselas PNOA interleaved | Verificación visual 2026-12-11 con captura en 3D y pruebas unitarias de punto, línea, polígono, `GeometryCollection` y punto de consulta |
 | D7 | Geocodificación CSV | Evaluarla, sin UI ni procesamiento en esta feature | Valor de uso, límites y encaje en pipeline estático |
 | D8 | Dependencias | Ninguna nueva inicialmente | Solo proponer si una necesidad técnica verificada lo exige |
 
@@ -356,6 +356,7 @@ No se consideran aprobados los nombres de módulos ni el contrato TypeScript has
 
 - Requisito: [GEO-SEARCH-001](../requirements/buscador-geolocalizador-transversal.md).
 - Issue: [#81](https://github.com/sigdeletras/qurtuba-geohub/issues/81).
+- Bug de representación 3D: [#101](https://github.com/sigdeletras/qurtuba-geohub/issues/101).
 - CartoCiudad: [repositorio oficial IDEESpain](https://github.com/IDEESpain/Cartociudad).
 - Arquitectura: ADR 0001, ADR 0002 y ADR 0007.
 - Diseño: [DESIGN.md](../../DESIGN.md) y [guía de interfaces geoespaciales](../design/geospatial-viewer-design.md).

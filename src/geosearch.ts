@@ -41,7 +41,10 @@ export const CORDOBA_BBOX = [
   38.031517133,
 ] as const;
 
-export function isWithinCordobaBbox(longitude: number, latitude: number): boolean {
+export function isWithinCordobaBbox(
+  longitude: number,
+  latitude: number,
+): boolean {
   const [west, south, east, north] = CORDOBA_BBOX;
   return (
     Number.isFinite(longitude) &&
@@ -385,7 +388,9 @@ function geometryFrom(payload: unknown): GeoJSON.Geometry | null {
   return nested === payload ? null : geometryFrom(nested);
 }
 
-function pointCoordinateFromGeometry(geometry: GeoJSON.Geometry | null): SearchCoordinate | null {
+function pointCoordinateFromGeometry(
+  geometry: GeoJSON.Geometry | null,
+): SearchCoordinate | null {
   if (!geometry || geometry.type !== "Point") return null;
   const [longitude, latitude] = geometry.coordinates;
   if (!isWithinCordobaBbox(longitude, latitude)) return null;
@@ -436,8 +441,12 @@ export async function resolveCartoCandidate(
     );
   }
   const geometry = geometryFrom(payload);
-  const coordinate = coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
-  if (!coordinate || !isWithinCordobaBbox(coordinate.longitude, coordinate.latitude)) {
+  const coordinate =
+    coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
+  if (
+    !coordinate ||
+    !isWithinCordobaBbox(coordinate.longitude, coordinate.latitude)
+  ) {
     throw new Error(
       "La ubicación devuelta por CartoCiudad está fuera del bounding box de Córdoba o no puede verificarse.",
     );
@@ -491,7 +500,8 @@ export async function reverseGeocode(
   const payload = await requestJson(url, signal);
   const record = propertiesOf(payload);
   const geometry = geometryFrom(payload) ?? pointGeometryFromWkt(record.geom);
-  const resultCoordinate = coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
+  const resultCoordinate =
+    coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
   if (
     !resultCoordinate ||
     !isWithinCordobaBbox(resultCoordinate.longitude, resultCoordinate.latitude)

@@ -303,7 +303,7 @@ describe("CartoCiudad client", () => {
   });
 
   it(
-    "filters cadastral candidates by exact refCatastral, including portal and refcatastral types",
+    "filters exact cadastral matches across CartoCiudad types",
     async () => {
       const fetchMock = vi.fn().mockResolvedValue(
         new Response(
@@ -384,7 +384,7 @@ describe("CartoCiudad client", () => {
     );
   });
 
-  it("resolves cadastral portal candidates with q, id, type and GeoJSON output", async () => {
+  it("resolves cadastral portal candidates with find parameters", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -476,7 +476,7 @@ describe("CartoCiudad client", () => {
     );
   });
 
-  it("rejects an invalid cadastral query before constructing find parameters", async () => {
+  it("rejects an invalid cadastral query before find", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
@@ -497,7 +497,7 @@ describe("CartoCiudad client", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("rejects a Point geometry outside the BBOX even when properties are inside", async () => {
+  it("rejects Point geometry outside the BBOX", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(

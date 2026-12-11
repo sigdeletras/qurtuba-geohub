@@ -767,4 +767,3 @@ describe("CartoCiudad client", () => {
     expect(result.source).toBe("reverse");
   });
 });
-// temporary formatter trigger

@@ -468,9 +468,9 @@ describe("CartoCiudad client", () => {
     );
 
     expect(result.geometry?.type).toBe("Point");
-    expect(new URL(String(fetchMock.mock.calls[0][0])).searchParams.get("type")).toBe(
-      "refcatastral",
-    );
+    expect(
+      new URL(String(fetchMock.mock.calls[0][0])).searchParams.get("type"),
+    ).toBe("refcatastral");
   });
 
   it("rejects an invalid cadastral query before find", async () => {

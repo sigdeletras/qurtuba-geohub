@@ -24,7 +24,12 @@ import {
 } from "./apps";
 import { PNOA_TILESET_URL, PNOA_WMS_URL } from "./viewer-sources";
 import { createMeasurementTools } from "./viewer-measurements-2d";
-import { setupViewerSearch, type ViewerSearchController } from "./viewer-search";
+import {
+  CATASTRO_ICON,
+  COPY_ICON,
+  setupViewerSearch,
+  type ViewerSearchController,
+} from "./viewer-search";
 
 const TOOL_ICONS: Record<string, string> = {
   coordinate:
@@ -89,7 +94,16 @@ function renderSelectedResult(): string {
         <strong id="viewer-search-selected-title"></strong>
         <span id="viewer-search-selected-detail"></span>
       </button>
-      <button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado">×</button>
+      <div class="viewer-search-selected-actions">
+        <button type="button" id="viewer-search-selected-copy-action" class="viewer-search-icon-action" aria-label="Copiar datos del resultado" title="Copiar datos del resultado">
+          ${COPY_ICON}
+        </button>
+        <a id="viewer-search-selected-catastro" class="viewer-search-icon-action viewer-search-catastro" href="https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCBusqueda.aspx" target="_blank" rel="noopener noreferrer" aria-label="Buscar en la Sede Electrónica del Catastro" title="Buscar en la Sede Electrónica del Catastro" hidden>
+          ${CATASTRO_ICON}
+        </a>
+        <button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado">×</button>
+      </div>
+      <p id="viewer-search-selected-feedback" class="visually-hidden" role="status" aria-live="polite"></p>
     </div>
   `;
 }

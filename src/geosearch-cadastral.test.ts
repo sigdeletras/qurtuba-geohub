@@ -119,6 +119,11 @@ describe("cadastral CartoCiudad resolution", () => {
     expect(result.source).toBe("cadastral");
     expect(result.geometry?.type).toBe("Point");
     expect(result.countryCode).toBe("011");
+    expect(result.meta).toBe("Portal · Córdoba · Ref. catastral 6250102UG4965S");
+    expect(result.properties).toMatchObject({
+      refCatastral: "6250102UG4965S",
+      countrycode: "011",
+    });
   });
 
   it("resolves the documented refcatastral candidate type", async () => {

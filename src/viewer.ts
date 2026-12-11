@@ -24,7 +24,7 @@ import {
 } from "./apps";
 import { PNOA_TILESET_URL, PNOA_WMS_URL } from "./viewer-sources";
 import { createMeasurementTools } from "./viewer-measurements-2d";
-import { setupViewerSearch } from "./viewer-search";
+import { setupViewerSearch, type ViewerSearchController } from "./viewer-search";
 
 const TOOL_ICONS: Record<string, string> = {
   coordinate:
@@ -40,6 +40,59 @@ const TOOL_ICONS: Record<string, string> = {
 
 const SHEET_ICON =
   '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+
+const SEARCH_ICON =
+  '<svg class="viewer-search-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>';
+
+function renderSearchToggle(): string {
+  return `
+    <button type="button" class="viewer-search-toggle" id="viewer-search-toggle" aria-expanded="false" aria-controls="viewer-search-panel" aria-label="Abrir buscador geográfico" title="Buscar">
+      ${SEARCH_ICON}<span class="viewer-search-toggle-label">Buscar</span>
+    </button>
+  `;
+}
+
+function renderSearchPanel(): string {
+  return `
+    <section class="viewer-search" id="viewer-search-panel" aria-label="Búsqueda geográfica" hidden>
+      <form class="viewer-search-form" role="search" novalidate>
+        <label class="visually-hidden" for="viewer-search-input">Buscar dirección, lugar, referencia catastral o coordenadas</label>
+        <div class="viewer-search-field">
+          <svg class="viewer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+          <input id="viewer-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="viewer-search-results" aria-expanded="false" placeholder="Buscar dirección, lugar o coordenadas" autocomplete="off" spellcheck="false">
+          <button type="button" id="viewer-search-help-toggle" class="viewer-search-icon-button" aria-expanded="false" aria-controls="viewer-search-help" aria-label="Mostrar ayuda de búsqueda" title="Ayuda">?</button>
+          <button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
+          <button type="button" id="viewer-search-panel-close" class="viewer-search-icon-button" aria-label="Cerrar buscador" title="Cerrar buscador">×</button>
+        </div>
+        <div id="viewer-search-help" class="viewer-search-help" role="region" aria-label="Ejemplos de búsqueda" tabindex="-1" hidden>
+          <p class="viewer-search-help-title">Ejemplos</p>
+          <dl>
+            <dt>Dirección o lugar</dt><dd><code>Calle Plata 2</code> · <code>Plaza de las Tendillas</code></dd>
+            <dt>Portal</dt><dd><code>Avenida de Medina Azahara 1</code></dd>
+            <dt>Referencia catastral</dt><dd><code>6250102UG4965S</code></dd>
+            <dt>WGS84 (EPSG:4326)</dt><dd>Longitud, latitud: <code>-4.7794, 37.8847</code></dd>
+            <dt>UTM 30N (EPSG:25830)</dt><dd>X (Este), Y (Norte): <code>343522.9, 4194514.7</code></dd>
+          </dl>
+          <p class="viewer-search-help-note">No inviertas el orden de los ejes. La búsqueda se limita al término municipal de Córdoba.</p>
+        </div>
+        <ul id="viewer-search-results" class="viewer-search-results" role="listbox" aria-label="Sugerencias de búsqueda" hidden></ul>
+      </form>
+      <p id="viewer-search-status" class="viewer-search-status" role="status" aria-live="polite"></p>
+    </section>
+  `;
+}
+
+function renderSelectedResult(): string {
+  return `
+    <div id="viewer-search-selected" class="viewer-search-selected" aria-live="polite" hidden>
+      <button type="button" id="viewer-search-selected-open" class="viewer-search-selected-copy" aria-label="Abrir el buscador para cambiar la selección">
+        <strong id="viewer-search-selected-title"></strong>
+        <span id="viewer-search-selected-detail"></span>
+      </button>
+      <button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado">×</button>
+    </div>
+  `;
+}
 
 function renderToolButton(tool: Herramienta): string {
   const icon = TOOL_ICONS[tool.id] ?? "";
@@ -183,26 +236,27 @@ function renderMenuPanels(aplicacion: Aplicacion, vistaActiva: Vista): string {
 }
 
 function renderToolDock(aplicacion: Aplicacion | null, vistaActiva: Vista): string {
-  if (!aplicacion) {
-    return `
-      <div class="viewer-tool-dock">
-        <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
-          ${renderViewControl(aplicacion, vistaActiva)}
-        </div>
-      </div>
-    `;
-  }
+  const toolbar = `
+    <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
+      ${renderSearchToggle()}
+      ${renderViewControl(aplicacion, vistaActiva)}
+      ${aplicacion ? renderMenuButtons(aplicacion, vistaActiva) : ""}
+      ${
+        aplicacion
+          ? `<a class="viewer-app-sheet-link" href="./ficha.html?app=${aplicacion.id}" aria-label="Ficha de ${aplicacion.nombre}">
+          ${SHEET_ICON}<span class="viewer-app-sheet-label">Ficha</span>
+        </a>`
+          : ""
+      }
+    </div>
+  `;
 
   return `
     <div class="viewer-tool-dock">
-      <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
-        ${renderViewControl(aplicacion, vistaActiva)}
-        ${renderMenuButtons(aplicacion, vistaActiva)}
-        <a class="viewer-app-sheet-link" href="./ficha.html?app=${aplicacion.id}" aria-label="Ficha de ${aplicacion.nombre}">
-          ${SHEET_ICON}<span class="viewer-app-sheet-label">Ficha</span>
-        </a>
-      </div>
-      ${renderMenuPanels(aplicacion, vistaActiva)}
+      ${toolbar}
+      ${renderSearchPanel()}
+      ${aplicacion ? renderMenuPanels(aplicacion, vistaActiva) : ""}
+      ${renderSelectedResult()}
     </div>
   `;
 }
@@ -250,7 +304,10 @@ function renderContextPanels(aplicacion: Aplicacion | null): string {
     : "";
 }
 
-export function setupToolMenus(root: HTMLElement): { close: () => void } {
+export function setupToolMenus(
+  root: HTMLElement,
+  options: { onOpen?: () => void } = {},
+): { close: () => void } {
   const toolbar = root.querySelector<HTMLElement>(".viewer-toolbar");
   const toggles = Array.from(
     root.querySelectorAll<HTMLButtonElement>(".tool-group-toggle"),
@@ -288,6 +345,7 @@ export function setupToolMenus(root: HTMLElement): { close: () => void } {
       if (abierto) {
         return;
       }
+      options.onOpen?.();
       toggle.setAttribute("aria-expanded", "true");
       const panel = panelDe(toggle);
       if (panel) {
@@ -348,29 +406,6 @@ export function renderViewerLayout(
       <section class="viewer-map-area" aria-label="Visor geográfico de Córdoba">
         <div class="viewer-map" id="cordoba-map" aria-label="Mapa navegable de Córdoba"></div>
         <div class="viewer-tools">
-          <section class="viewer-search" aria-label="Búsqueda geográfica">
-            <form class="viewer-search-form" role="search" novalidate>
-              <label class="visually-hidden" for="viewer-search-input">Buscar dirección, lugar, referencia catastral o coordenadas</label>
-              <div class="viewer-search-field">
-                <svg class="viewer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-                <input id="viewer-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="viewer-search-results" aria-expanded="false" placeholder="Buscar dirección, lugar o coordenadas" autocomplete="off" spellcheck="false">
-                <button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
-              </div>
-              <div id="viewer-search-coordinate-help" class="viewer-search-coordinate-help" aria-label="Formatos admitidos para coordenadas">
-                <span><strong>EPSG:4326</strong> · Longitud, latitud: <code>-4.7794, 37.8847</code></span>
-                <span><strong>EPSG:25830</strong> · X (Este), Y (Norte): <code>343522.9, 4194514.7</code></span>
-              </div>
-              <ul id="viewer-search-results" class="viewer-search-results" role="listbox" aria-label="Sugerencias de búsqueda" hidden></ul>
-            </form>
-            <p id="viewer-search-status" class="viewer-search-status" role="status" aria-live="polite"></p>
-            <div id="viewer-search-selected" class="viewer-search-selected" aria-live="polite" hidden>
-              <div class="viewer-search-selected-copy">
-                <strong id="viewer-search-selected-title"></strong>
-                <span id="viewer-search-selected-detail"></span>
-              </div>
-              <button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado">×</button>
-            </div>
-          </section>
           ${renderToolDock(aplicacion, vistaActiva)}
           ${renderContextPanels(aplicacion)}
           <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">
@@ -400,7 +435,10 @@ export function renderViewer(root: HTMLElement): void {
   const mapContainer = renderViewerLayout(root, aplicacion, vista);
   const status = root.querySelector<HTMLElement>("#viewer-status");
   const modeButtons = root.querySelectorAll<HTMLButtonElement>(".view-button");
-  const toolMenus = setupToolMenus(root);
+  let searchController: ViewerSearchController | null = null;
+  const toolMenus = setupToolMenus(root, {
+    onOpen: () => searchController?.close(),
+  });
 
   if (!status) {
     throw new Error("No se encontraron los controles esperados del visor.");
@@ -423,6 +461,7 @@ export function renderViewer(root: HTMLElement): void {
     aplicacion !== null &&
     getHerramientasDeMenu(aplicacion, "mediciones", "3d").length > 0;
   const config = configEfectiva(aplicacion, vista);
+  let activeView: Vista = vista;
 
   const map = new MapLibreMap({
     container: mapContainer,
@@ -452,7 +491,10 @@ export function renderViewer(root: HTMLElement): void {
     },
   });
 
-  setupViewerSearch(root, map);
+  searchController = setupViewerSearch(root, map, {
+    initialView: vista,
+    onOpen: () => toolMenus.close(),
+  });
 
   if (config.zoomMin !== undefined) {
     map.setMinZoom(config.zoomMin);
@@ -485,7 +527,6 @@ export function renderViewer(root: HTMLElement): void {
         clearNoIntersection: () => void;
       }
     | undefined;
-  let activeView: Vista = vista;
 
   const actualizarGruposVista = (view: Vista): void => {
     if (!aplicacion) {
@@ -548,6 +589,7 @@ export function renderViewer(root: HTMLElement): void {
     activeView = view;
     const is3d = view === "3d";
     toolMenus.close();
+    searchController?.setView(view);
     actualizarGruposVista(view);
     for (const button of modeButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.view === view));

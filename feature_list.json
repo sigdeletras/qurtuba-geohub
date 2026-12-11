@@ -710,7 +710,7 @@
     "depends_on": [
       "buscador-geolocalizador-transversal"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Abrir y cerrar el buscador como herramienta del shell, sin una fila permanente sobre la barra de herramientas, con foco, aria-expanded y cierre con Escape en escritorio y móvil.",
       "Presentar la ayuda bajo demanda con ejemplos de dirección, portal, referencia catastral y coordenadas en EPSG:4326 y EPSG:25830, sin mantenerla visible de forma continua.",
@@ -721,9 +721,15 @@
       "Ejecutar ./init.sh, npm run check, pruebas unitarias y comprobaciones manuales de responsive, teclado y accesibilidad."
     ],
     "evidence": [
-      "Planificación L1 creada el 2026-12-11 a partir de la revisión de usabilidad del buscador; Issue #95 y especificación docs/specs/buscador-usabilidad-ui.md. Pendiente de aprobación humana e implementación."
+      "Planificación L1 creada el 2026-12-11 a partir de la revisión de usabilidad del buscador; Issue #95 y especificación docs/specs/buscador-usabilidad-ui.md.",
+      "PR #96 integrada en master el 2026-12-11 (merge `296a44b`); especificación y unidad de backlog disponibles.",
+      "Implementación autorizada por el mantenedor el 2026-12-11 en rama `feat/buscador-usabilidad-ui`: buscador como herramienta del toolbar con panel bajo demanda, ayuda contextual, segunda línea de candidato y popup de resultado.",
+      "`npm run check` pasó con 88 tests (lint, Prettier, TypeScript y Vitest); `npm run build` y `./init.sh` completaron correctamente.",
+      "Pruebas nuevas en `src/geosearch.test.ts`, `src/geosearch-cadastral.test.ts`, `src/viewer-search.test.ts` y `src/viewer.test.ts`: etiquetas de tipo, metadatos de candidato, prioridad de datos del candidato, filas del popup, registro de handlers de mapa, apertura/cierre del panel y ayuda.",
+      "Comprobación manual en navegador (1000 px): panel oculto por defecto; apertura con foco en el campo; cierre con Escape y retorno de foco; ayuda bajo demanda; búsqueda real de `calle plata 2` con siete sugerencias y segunda línea `Portal · CP 14014 · Córdoba · Ref. catastral 6250102UG4965S`; selección con cierre del panel y ficha compacta del resultado.",
+      "Pendiente para la revisión de la PR: validación visual del popup sobre el mapa, anchos móviles (360/390/480/700 px), lector de pantalla y confirmación de no regresión en 3D y mediciones."
     ],
-    "notes": "Opción B acordada: buscador como herramienta con panel bajo demanda. Depende de que la feature matriz quede accepted o de una autorización explícita del mantenedor para solapar trabajo. No modifica las reglas de geocodificación ni la corrección catastral."
+    "notes": "Opción B implementada: buscador como herramienta con panel bajo demanda. El mantenedor autorizó el solapamiento con `buscador-geolocalizador-transversal`, que sigue `in_progress`; esta unidad no modifica las reglas de geocodificación, BBOX, CRS ni corrección catastral. Estado `passing` tras las verificaciones del implementador; la validación independiente y el paso a `accepted` no son automáticos para L1."
   },
   {
     "id": "flujo-issues-sdd",

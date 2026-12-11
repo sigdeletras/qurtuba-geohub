@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  cartoTypeLabel,
+  formatCandidateMeta,
   isCadastralReference,
   isCoordinateInput,
   isWithinCordobaBbox,
@@ -74,6 +76,43 @@ describe("query classification", () => {
     expect(isCadastralReference("8128701YJ2782G0001AB")).toBe(true);
     expect(isCadastralReference("123456789012345678901")).toBe(false);
     expect(isCadastralReference("8128701-YJ2782G")).toBe(false);
+  });
+});
+
+describe("candidate presentation metadata", () => {
+  it("maps CartoCiudad types to readable labels", () => {
+    expect(cartoTypeLabel("portal")).toBe("Portal");
+    expect(cartoTypeLabel("Codpost")).toBe("Código postal");
+    expect(cartoTypeLabel("comunidad autonoma")).toBe("Comunidad autónoma");
+    expect(cartoTypeLabel("toponimo")).toBe("Topónimo");
+    expect(cartoTypeLabel("tipologia-desconocida")).toBe("tipologia-desconocida");
+  });
+
+  it("builds a discreet second line without repeating Córdoba", () => {
+    expect(
+      formatCandidateMeta({
+        type: "portal",
+        label: "CALLE PLATA 2, Córdoba",
+        postalCode: "14014",
+        municipality: "Córdoba",
+        province: "Córdoba",
+        cadastralReference: "6250102UG4965S",
+      }),
+    ).toBe("Portal · CP 14014 · Córdoba · Ref. catastral 6250102UG4965S");
+  });
+
+  it("labels the address of a refcatastral candidate without treating it as a reference", () => {
+    expect(
+      formatCandidateMeta({
+        type: "refcatastral",
+        label: "6250102UG4965S",
+        municipality: "Córdoba",
+        cadastralReference: "6250102UG4965S",
+        cadastralAddress: "CL PLATA 2 CORDOBA (CÓRDOBA)",
+      }),
+    ).toBe(
+      "Referencia catastral · Córdoba · 6250102UG4965S · Dirección asociada: CL PLATA 2 CORDOBA (CÓRDOBA)",
+    );
   });
 });
 
@@ -161,6 +200,47 @@ describe("CartoCiudad client", () => {
     expect(result.label).toBe("Plaza de las Tendillas");
   });
 
+  it("keeps the richer candidate data over a shorter find response", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            type: "Feature",
+            properties: {
+              id: "candidate-1",
+              type: "portal",
+              address: "PLATA",
+              postalCode: 14014,
+            },
+            geometry: { type: "Point", coordinates: [-4.7503, 37.8879] },
+          }),
+          { status: 200, headers: { "Content-Type": "application/geo+json" } },
+        ),
+      ),
+    );
+
+    const result = await resolveCartoCandidate({
+      id: "candidate-1",
+      type: "portal",
+      label: "CALLE PLATA 2, Córdoba",
+      detail: "Córdoba",
+      municipality: "Córdoba",
+      address: "CALLE PLATA 2, Córdoba",
+      properties: {
+        address: "CALLE PLATA 2, Córdoba",
+        refCatastral: "6250102UG4965S",
+      },
+    });
+
+    expect(result.label).toBe("CALLE PLATA 2, Córdoba");
+    expect(result.properties?.address).toBe("CALLE PLATA 2, Córdoba");
+    expect(result.properties?.postalCode).toBe("14014");
+    expect(result.meta).toBe(
+      "Portal · CP 14014 · Córdoba · Ref. catastral 6250102UG4965S",
+    );
+  });
+
   it("normalizes the flat candidates array and its countryCode field", async () => {
     vi.stubGlobal(
       "fetch",
@@ -192,6 +272,53 @@ describe("CartoCiudad client", () => {
       type: "callejero",
       countryCode: "011",
     });
+  });
+
+  it("keeps the CartoCiudad fields used by the candidate second line", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify([
+            {
+              id: "01.14.MUN_140210037585",
+              type: "portal",
+              address: "CALLE PLATA 2, Córdoba",
+              muni: "Córdoba",
+              muniCode: "14021",
+              province: "Córdoba",
+              postalCode: 14014,
+              poblacion: "Córdoba",
+              tip_via: "CALLE",
+              portalNumber: 2,
+              refCatastral: "6250102UG4965S",
+              state: "OK",
+            },
+          ]),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      ),
+    );
+
+    const [candidate] = await searchCartoCiudad("calle plata 2");
+
+    expect(candidate).toMatchObject({
+      postalCode: "14014",
+      province: "Córdoba",
+      population: "Córdoba",
+      roadType: "CALLE",
+      address: "CALLE PLATA 2, Córdoba",
+      cadastralReference: "6250102UG4965S",
+    });
+    expect(candidate.meta).toBe(
+      "Portal · CP 14014 · Córdoba · Ref. catastral 6250102UG4965S",
+    );
+    expect(candidate.properties).toMatchObject({
+      postalCode: "14014",
+      refCatastral: "6250102UG4965S",
+      state: "OK",
+    });
+    expect(candidate.properties).not.toHaveProperty("geom");
   });
 
   it("uses find properties lat/lng for callejero and accepts a MultiLineString axis", async () => {

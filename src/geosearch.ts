@@ -428,7 +428,9 @@ export async function resolveCartoCandidate(
   if (source === "cadastral") {
     const cadastralQuery = query ?? candidate.cadastralReference ?? "";
     if (!isCadastralReference(cadastralQuery)) {
-      throw new Error("La consulta no tiene un formato de referencia catastral válido.");
+      throw new Error(
+        "La consulta no tiene un formato de referencia catastral válido.",
+      );
     }
     url.searchParams.set(
       "q",

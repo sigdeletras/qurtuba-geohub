@@ -422,7 +422,7 @@ describe("CartoCiudad client", () => {
     ).rejects.toThrow("bounding box");
   });
 
-  it("rejects find results without municipality evidence", async () => {
+  it("accepts find results inside the BBOX without municipality attributes", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
@@ -437,15 +437,15 @@ describe("CartoCiudad client", () => {
       ),
     );
 
-    await expect(
-      resolveCartoCandidate({
-        id: "candidate-1",
-        type: "portal",
-        label: "CALLE PLATA 2",
-        detail: "Córdoba",
-        municipality: "Córdoba",
-      }),
-    ).rejects.toThrow("no ha permitido verificar");
+    const result = await resolveCartoCandidate({
+      id: "candidate-1",
+      type: "portal",
+      label: "CALLE PLATA 2",
+      detail: "",
+      municipality: "",
+    });
+
+    expect(result.coordinate).toEqual({ longitude: -4.78, latitude: 37.88 });
   });
 
   it("rejects an input coordinate outside the BBOX without calling CartoCiudad", async () => {

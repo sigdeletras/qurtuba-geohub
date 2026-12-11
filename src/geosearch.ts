@@ -33,7 +33,7 @@ const CORDOBA_CODES = new Set(["14021"]);
 
 // BBOX calculada sobre el MultiPolygon municipal IGN, colección administrativeunit,
 // entidad 1174700 (nationalcode 34011414021), en OGC:CRS84 (longitud, latitud).
-// Fuente: https://api-features.ign.es/collections/administrativeunit/items/1174700?f=json
+// Fuente: OGC API Features del IGN, entidad municipal 1174700.
 export const CORDOBA_BBOX = [
   -4.998599390,
   37.665625770,

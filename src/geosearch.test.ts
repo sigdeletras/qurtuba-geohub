@@ -302,9 +302,7 @@ describe("CartoCiudad client", () => {
     expect(findUrl.searchParams.get("portal")).toBe("2");
   });
 
-  it(
-    "filters exact cadastral matches across CartoCiudad types",
-    async () => {
+  it("filters exact cadastral matches across CartoCiudad types", async () => {
       const fetchMock = vi.fn().mockResolvedValue(
         new Response(
           JSON.stringify([

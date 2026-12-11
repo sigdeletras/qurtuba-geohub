@@ -166,7 +166,9 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
     municipality,
     countryCode: countryCodeOf(record) || undefined,
     portalNumber: portalNumber || undefined,
-    cadastralReference: cadastralReference ? cadastralReference.toUpperCase() : undefined,
+    cadastralReference: cadastralReference
+      ? cadastralReference.toUpperCase()
+      : undefined,
   };
 }
 
@@ -332,7 +334,10 @@ export async function searchCartoCiudad(
   return candidatesFrom(payload)
     .map(normalizeCandidate)
     .filter((candidate): candidate is GeoCandidate => candidate !== null)
-    .filter((candidate) => !cadastralQuery || candidate.cadastralReference === cadastralQuery)
+    .filter(
+      (candidate) =>
+        !cadastralQuery || candidate.cadastralReference === cadastralQuery,
+    )
     .slice(0, 8);
 }
 
@@ -449,7 +454,13 @@ export async function resolveCartoCandidate(
     );
   }
   const geometry = geometryFrom(payload);
-  const coordinate = coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
+  const geometryCoordinate = pointCoordinateFromGeometry(geometry);
+  if (geometry?.type === "Point" && !geometryCoordinate) {
+    throw new Error(
+      "La geometría devuelta por CartoCiudad está fuera del bounding box de Córdoba.",
+    );
+  }
+  const coordinate = coordinateFrom(record) ?? geometryCoordinate;
   if (!coordinate || !isWithinCordobaBbox(coordinate.longitude, coordinate.latitude)) {
     throw new Error(
       "La ubicación devuelta por CartoCiudad está fuera del bounding box de Córdoba o no puede verificarse.",

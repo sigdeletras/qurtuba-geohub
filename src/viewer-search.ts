@@ -4,11 +4,7 @@ import {
   type GeoJSONSource,
   type Map as MapLibreMap,
 } from "maplibre-gl";
-import {
-  CATASTRO_SEARCH_URL,
-  resolveCadastralInfo,
-  type CadastralInfo,
-} from "./catastro";
+import { CATASTRO_SEARCH_URL, cadastralParcelUrl } from "./catastro";
 import {
   cartoTypeLabel,
   isCadastralReference,
@@ -383,14 +379,23 @@ function setCopyFeedback(
   }, 2200);
 }
 
-function applyCadastralLink(link: HTMLAnchorElement, info: CadastralInfo): void {
-  link.href = info.url;
-  link.dataset.cadastralResolved = String(info.exact);
-  const label = info.exact
-    ? "Abrir la ficha del inmueble en la Sede Electrónica del Catastro"
-    : "Buscar la referencia en la Sede Electrónica del Catastro";
-  link.setAttribute("aria-label", label);
-  link.title = label;
+const CATASTRO_PARCEL_LABEL =
+  "Abrir la parcela y sus inmuebles en la Sede Electrónica del Catastro";
+
+/** Aplica al enlace la referencia de parcela del resultado, si existe. */
+function applyCadastralLink(link: HTMLAnchorElement, result: GeoSearchResult): void {
+  const reference = cadastralReferenceOf(result);
+  if (!reference) {
+    link.hidden = true;
+    link.href = CATASTRO_SEARCH_URL;
+    link.setAttribute("aria-label", "Buscar en la Sede Electrónica del Catastro");
+    link.title = "Buscar en la Sede Electrónica del Catastro";
+    return;
+  }
+  link.hidden = false;
+  link.href = cadastralParcelUrl(reference);
+  link.setAttribute("aria-label", CATASTRO_PARCEL_LABEL);
+  link.title = CATASTRO_PARCEL_LABEL;
 }
 
 export type ResultPopupParts = {
@@ -447,10 +452,7 @@ export function createResultPopupContent(result: GeoSearchResult): ResultPopupPa
   catastroLink.target = "_blank";
   catastroLink.rel = "noopener noreferrer";
   catastroLink.innerHTML = `${CATASTRO_ICON}<span>Catastro</span>`;
-  catastroLink.href = CATASTRO_SEARCH_URL;
-  catastroLink.hidden = !cadastralReferenceOf(result);
-  catastroLink.setAttribute("aria-label", "Buscar en la Sede Electrónica del Catastro");
-  catastroLink.title = "Buscar en la Sede Electrónica del Catastro";
+  applyCadastralLink(catastroLink, result);
 
   const feedback = document.createElement("p");
   feedback.className = "visually-hidden";
@@ -525,7 +527,6 @@ export function setupViewerSearch(
   });
   let activeView: "2d" | "3d" = options.initialView ?? "2d";
   let mapInteractionsBound = false;
-  const cadastralCache = new Map<string, CadastralInfo>();
 
   const closeList = (): void => {
     list.hidden = true;
@@ -545,36 +546,6 @@ export function setupViewerSearch(
 
   const measurementActive = (): boolean =>
     root.querySelector('[data-measure-mode][aria-pressed="true"]') !== null;
-
-  const refreshCadastralLink = async (
-    link: HTMLAnchorElement,
-    result: GeoSearchResult,
-    isCurrent: () => boolean,
-  ): Promise<void> => {
-    const reference = cadastralReferenceOf(result);
-    if (!reference) {
-      link.hidden = true;
-      return;
-    }
-    link.hidden = false;
-    link.href = CATASTRO_SEARCH_URL;
-    delete link.dataset.cadastralResolved;
-    const cached = cadastralCache.get(reference);
-    if (cached) {
-      if (isCurrent()) applyCadastralLink(link, cached);
-      return;
-    }
-    try {
-      const info = await resolveCadastralInfo(reference, {
-        province: propertyValue(result, ["province", "provincia"]) || undefined,
-        municipality: propertyValue(result, ["muni", "municipio"]) || undefined,
-      });
-      cadastralCache.set(reference, info);
-      if (isCurrent()) applyCadastralLink(link, info);
-    } catch {
-      // Se mantiene la búsqueda de la Sede como alternativa.
-    }
-  };
 
   const openPopup = (): void => {
     if (!selected || activeView === "3d" || measurementActive()) return;
@@ -602,11 +573,6 @@ export function setupViewerSearch(
       const ok = await copyToClipboard(resultCopyText(result));
       setCopyFeedback(parts.copyButton, parts.feedback, ok);
     });
-    void refreshCadastralLink(
-      parts.catastroLink,
-      result,
-      () => popup === nextPopup && selected === result,
-    );
   };
 
   const closeHelp = (returnFocus = false): void => {
@@ -638,7 +604,6 @@ export function setupViewerSearch(
     if (resultCatastro) {
       resultCatastro.hidden = true;
       resultCatastro.href = CATASTRO_SEARCH_URL;
-      delete resultCatastro.dataset.cadastralResolved;
     }
     closePopup();
     updateMap(map, null);
@@ -689,7 +654,7 @@ export function setupViewerSearch(
       resultDetail.textContent = result.meta || result.detail;
       resultCard.hidden = false;
       if (resultCatastro) {
-        void refreshCadastralLink(resultCatastro, result, () => selected === result);
+        applyCadastralLink(resultCatastro, result);
       }
       updateMap(map, result);
       status.textContent = "Resultado localizado en el visor.";
@@ -739,7 +704,7 @@ export function setupViewerSearch(
       } · Dirección aproximada al punto consultado`;
       resultCard.hidden = false;
       if (resultCatastro) {
-        void refreshCadastralLink(resultCatastro, result, () => selected === result);
+        applyCadastralLink(resultCatastro, result);
       }
       updateMap(map, result);
       status.textContent = "Geocodificación inversa completada.";

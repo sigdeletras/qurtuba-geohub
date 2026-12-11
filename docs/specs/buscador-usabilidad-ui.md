@@ -15,7 +15,7 @@
 
 Convertir el buscador en una herramienta del shell que se abre bajo demanda, sin ocupar una fila permanente encima de la barra de herramientas. La persona usuaria debe poder abrir el panel, consultar una ayuda breve con ejemplos, distinguir los candidatos por tipología y contexto, consultar los datos de CartoCiudad del resultado directamente sobre la geometría representada, copiar el texto del resultado y abrir su ficha en la Sede Electrónica del Catastro cuando exista referencia catastral.
 
-La evolución es de presentación e interacción. No cambia las reglas de `candidates`, `find`, `reverseGeocode`, la BBOX municipal, la transformación UTM ni la resolución de referencias catastrales. La nueva consulta `Consulta_DNPRC` solo se usa para construir el enlace externo al Catastro; no sustituye ni modifica la resolución catastral de CartoCiudad.
+La evolución es de presentación e interacción. No cambia las reglas de `candidates`, `find`, `reverseGeocode`, la BBOX municipal, la transformación UTM ni la resolución de referencias catastrales. El enlace al Catastro se construye directamente con la referencia de parcela de 14 posiciones; no consulta servicios del Catastro ni sustituye la resolución catastral de CartoCiudad.
 
 ## Non-Goals
 
@@ -99,8 +99,7 @@ And el texto del popup también puede seleccionarse manualmente.
 Given un resultado con una referencia catastral de 14 posiciones
 When se muestra su ficha compacta o su popup
 Then aparece un enlace a la Sede Electrónica del Catastro que se abre en una pestaña nueva
-And si la consulta pública `Consulta_DNPRC` resuelve la referencia completa de 20 posiciones, el enlace abre la ficha del inmueble con `RefC`, `RCCompleta`, `del` y `mun`
-And si la consulta falla, el enlace mantiene la página de búsqueda de la Sede como alternativa en lugar de ocultarse
+And el enlace abre la información de la parcela y la lista de sus inmuebles (`OVCListaBienes.aspx`) con `RC1`, `RC2` y `RCCompleta` derivados de la referencia
 And un resultado sin referencia catastral no muestra el enlace.
 
 ## Repository Research
@@ -110,7 +109,7 @@ And un resultado sin referencia catastral no muestra el enlace.
 - `src/viewer.ts` — layout del shell, buscador fuera de la barra, toolbar y paneles contextuales.
 - `src/viewer-search.ts` — estado del buscador, render de candidatos, ficha seleccionada, capas MapLibre y handlers.
 - `src/geosearch.ts` — normalización de candidatos, contrato de resultado, campos de CartoCiudad y resolución.
-- `src/catastro.ts` — normalización de la referencia, consulta `Consulta_DNPRC`, construcción de la ficha del Catastro y alternativa de búsqueda.
+- `src/catastro.ts` — normalización de la referencia de parcela y construcción de `OVCListaBienes.aspx`.
 - `src/style.css` — estilos del buscador, toolbar, breakpoints y tokens visuales.
 - `src/viewer-measurements-2d.ts` — handler de clic del mapa que puede entrar en conflicto con el popup.
 - `src/viewer.test.ts`, `src/viewer-search.test.ts`, `src/catastro.test.ts`, `src/geosearch.test.ts`, `src/geosearch-cadastral.test.ts` — cobertura existente y patrones de prueba.
@@ -181,23 +180,22 @@ And un resultado sin referencia catastral no muestra el enlace.
 - Exportar `resultCopyText(result)` para generar un texto plano con la denominación, la tipología y los mismos pares etiqueta/valor del popup. Evita divergencias entre lo que se ve y lo que se copia.
 - Copiar con `navigator.clipboard.writeText` y recurrir a `document.execCommand("copy")` cuando la API no esté disponible. Anunciar el resultado en una región `role="status"` y cambiar temporalmente la etiqueta accesible del botón.
 - Añadir la acción de copiar en la ficha compacta y en el popup; el popup usa `user-select: text` para permitir la selección manual.
-- Crear `src/catastro.ts` con `normalizeCadastralReference`, `parcelCadastralReference`, `cadastralLookupUrl`, `parseCadastralLookup`, `cadastralPropertyUrl` y `resolveCadastralInfo`.
-- Resolver la referencia de 14 posiciones con `Consulta_DNPRC` de la Sede (`Provincia` y `Municipio` por nombre; `RC` con la referencia de parcela). La respuesta aporta la referencia completa de 20 posiciones (`pc1+pc2+car+cc1+cc2`), `cmc`, `loine/cp` y `cn`.
-- Construir `OVCConCiud.aspx` con `UrbRus`, `RefC`, `RCCompleta`, `del` y `mun`. Si la consulta falla o no devuelve una ficha verificable, usar `OVCBusqueda.aspx` como alternativa y no ocultar el enlace.
-- Resolver el enlace al seleccionar el resultado y conservarlo en caché por referencia para no repetir la consulta al abrir el popup. Si la selección cambia antes de terminar la petición, no aplicar la respuesta obsoleta.
-- No bloquear la selección ni la ficha mientras se resuelve el enlace: el enlace parte de la búsqueda de la Sede y mejora a la ficha cuando la consulta termina.
+- Crear `src/catastro.ts` con `normalizeCadastralReference`, `parcelCadastralReference` y `cadastralParcelUrl`.
+- Construir `OVCListaBienes.aspx` a partir de la referencia de parcela de 14 posiciones: `RC1` con los 7 primeros caracteres, `RC2` con los 7 siguientes y `RCCompleta` con la referencia completa. Mantener el resto de parámetros que espera el formulario de la Sede.
+- Enlazar directamente con la parcela y su lista de inmuebles, sin resolver ni mostrar la ficha de una unidad concreta. Una parcela puede tener varias unidades y la lista de bienes es la vista correcta.
+- Aplicar el enlace de forma síncrona al seleccionar el resultado y al construir el popup; no hay petición adicional ni caché. Si la referencia no es válida, el enlace permanece oculto.
 
 ## Expected File Changes
 
 - `src/viewer.ts` — modify; añadir botón y panel de búsqueda al toolbar, ficha compacta fuera del panel y coordinación con menús.
 - `src/viewer-search.ts` — modify; apertura/cierre, ayuda, render de `meta`, popup y handlers de mapa.
 - `src/geosearch.ts` — modify; campos opcionales, `meta`, etiquetas de tipo y propiedades saneadas del resultado. Sin cambiar reglas de resolución.
-- `src/catastro.ts` — create; normalización de la referencia, consulta `Consulta_DNPRC`, parseo de la respuesta, construcción de la ficha y alternativa de búsqueda.
+- `src/catastro.ts` — create; normalización de la referencia de parcela y construcción de `OVCListaBienes.aspx`.
 - `src/style.css` — modify; panel, botón, ayuda, ficha compacta, acciones de copiar y Catastro, popup y responsive.
 - `src/viewer-search.ts` — modify; texto copiable, portapapeles, acciones del popup y resolución del enlace al Catastro.
 - `src/viewer.ts` — modify; botones de copiar y enlace al Catastro en la ficha compacta, con iconos accesibles.
 - `src/viewer-search.test.ts` — modify; helpers de tipo, `meta`, filas de popup, texto copiable, acciones del popup y resolución del enlace.
-- `src/catastro.test.ts` — create; normalización, parseo, URLs, consulta y alternativa.
+- `src/catastro.test.ts` — create; normalización, referencia de parcela y URL de la lista de bienes.
 - `src/geosearch.test.ts` — modify; normalización de campos y `meta`.
 - `src/geosearch-cadastral.test.ts` — modify; conservar `meta` y referencia en el flujo catastral.
 - `src/viewer.test.ts` — modify si la estructura del layout se prueba; no es obligatorio si se cubre en `viewer-search.test.ts`.
@@ -231,7 +229,7 @@ And un resultado sin referencia catastral no muestra el enlace.
 4. Implementar la ayuda bajo demanda con ejemplos y accesibilidad.
 5. Implementar el popup sobre las capas del resultado, con cierre y conflictos de medición resueltos.
 6. Añadir el texto copiable y las acciones de copiar en la ficha y el popup, con anuncio accesible.
-7. Implementar `src/catastro.ts`, resolver el enlace al Catastro y añadirlo a la ficha y el popup con alternativa de búsqueda.
+7. Implementar `src/catastro.ts` y añadir a la ficha y el popup el enlace a la parcela en el Catastro.
 8. Ajustar estilos, responsive y foco; ejecutar pruebas y comprobaciones manuales.
 9. Actualizar documentación y evidencia; preparar PR hacia `master` sin integrarla.
 
@@ -247,8 +245,8 @@ And un resultado sin referencia catastral no muestra el enlace.
 - [ ] Implementar el helper de filas del popup y sus tests.
 - [ ] Registrar clic/tap y hover del punto, con guardas para medición, 3D y `role=query`.
 - [ ] Generar el texto copiable y añadir las acciones de copiar en ficha y popup, con alternativa `execCommand` y anuncio accesible.
-- [ ] Implementar la normalización, el parseo y la consulta `Consulta_DNPRC` en `src/catastro.ts`.
-- [ ] Añadir el enlace al Catastro en ficha y popup, resolver la ficha completa y conservar la búsqueda de la Sede como alternativa.
+- [ ] Implementar la normalización de la referencia de parcela y la URL de `OVCListaBienes.aspx` en `src/catastro.ts`.
+- [ ] Añadir el enlace a la parcela en ficha y popup, visible solo con referencia válida.
 - [ ] Añadir estilos y breakpoints; comprobar 360/390/480/700/1024 px.
 - [ ] Ejecutar `./init.sh`, `npm run check`, `npm run build` y pruebas focalizadas.
 - [ ] Registrar evidencias y preparar la PR; no integrar.
@@ -258,18 +256,18 @@ And un resultado sin referencia catastral no muestra el enlace.
 - `./init.sh` — debe ejecutar el gate estándar sin iniciar servidores y terminar correctamente.
 - `npm run check` — lint, Prettier, TypeScript y Vitest.
 - `npm run build` — compilación estática y generación de `dist/`.
-- `npm test -- src/catastro.test.ts src/geosearch.test.ts src/geosearch-cadastral.test.ts src/viewer-search.test.ts` — pruebas focalizadas de normalización, etiquetas, `meta`, filas de popup, texto copiable, resolución del enlace y alternativa de búsqueda.
+- `npm test -- src/catastro.test.ts src/geosearch.test.ts src/geosearch-cadastral.test.ts src/viewer-search.test.ts` — pruebas focalizadas de normalización, etiquetas, `meta`, filas de popup, texto copiable y URL de la parcela.
 - `npm run dev` — comprobación manual; no forma parte de `./init.sh`.
-- Manual: abrir/cerrar con ratón y teclado; Escape; foco; ayuda; búsqueda textual, portal, referencia catastral y coordenadas; resultado con punto, línea y polígono; hover y clic; copiar desde ficha y popup; enlace al Catastro con referencia urbana y rural; fallo de la consulta catastral; limpiar selección; error de red; sin resultados; 2D y 3D; medición activa; anchos de 360, 390, 480, 700 y 1024 px; orientación y zoom de navegador.
+- Manual: abrir/cerrar con ratón y teclado; Escape; foco; ayuda; búsqueda textual, portal, referencia catastral y coordenadas; resultado con punto, línea y polígono; hover y clic; copiar desde ficha y popup; enlace a la parcela del Catastro y comprobación de que abre la lista de bienes; limpiar selección; error de red; sin resultados; 2D y 3D; medición activa; anchos de 360, 390, 480, 700 y 1024 px; orientación y zoom de navegador.
 - No existe un comando E2E persistente en el repositorio; la cobertura se resuelve con Vitest/jsdom y comprobaciones manuales proporcionales. Si se añade un harness E2E en el futuro, esta feature deberá incorporar un flujo de apertura, búsqueda, copia, enlace al Catastro y popup.
 
 ## Evidence To Capture
 
 - Resultado de `./init.sh`, `npm run check`, `npm run build` y pruebas focalizadas.
-- Nombres de los tests nuevos de normalización, etiquetas, `meta`, popup, texto copiable, parseo catastral y resolución del enlace.
+- Nombres de los tests nuevos de normalización, etiquetas, `meta`, popup, texto copiable y URL de la parcela.
 - Capturas o descripción verificable de escritorio y móvil: panel cerrado, abierto, ayuda, candidato con segunda línea, ficha con acciones, popup y estados de copia.
 - Comprobación de teclado, foco, Escape y lector de pantalla.
-- Comprobación de que el enlace del Catastro se resuelve a una ficha con `RefC`, `RCCompleta`, `del` y `mun`, y de que la alternativa de búsqueda aparece cuando la consulta falla.
+- Comprobación de que el enlace del Catastro abre `OVCListaBienes.aspx` con `RC1`, `RC2` y `RCCompleta` de la parcela seleccionada.
 - Comprobación de no regresión de búsqueda textual, catastral, coordenadas y geocodificación inversa.
 - Actualización de `feature_list.json` con evidencia y de `PROGRESS.md` al finalizar la sesión.
 
@@ -281,10 +279,10 @@ And un resultado sin referencia catastral no muestra el enlace.
 - Los campos de CartoCiudad pueden variar entre tipologías; el popup debe tolerar ausencias sin romper.
 - El hover no existe en táctil; el clic/tap es la vía principal y el popup no puede ser la única forma de leer los datos.
 - En 3D el popup sobre deck.gl no está garantizado; se acepta la ficha como alternativa.
-- `Consulta_DNPRC` es un servicio público sin credenciales, pero puede fallar, limitar peticiones o cambiar. El enlace debe degradar a la búsqueda de la Sede y no bloquear la selección.
-- Una parcela puede contener varias unidades. La consulta devuelve una ficha representativa de la referencia de parcela; el texto debe presentarla como ficha del inmueble/parcela y no prometer la unidad exacta cuando el proveedor no la distingue.
+- `OVCListaBienes.aspx` es una página pública de la Sede, pero puede cambiar sus parámetros o requerir sesión. El enlace se construye de forma determinista y se comprueba manualmente.
+- Una parcela puede contener varias unidades. Por eso el enlace abre la información de la parcela y la lista de bienes, no la ficha de una unidad concreta.
 - El portapapeles puede requerir contexto seguro, foco o permiso. La copia debe informar del fallo y ofrecer el texto seleccionable como alternativa.
-- La consulta al Catastro añade una petición de red al seleccionar. Se resuelve de forma asíncrona y se cachea por referencia para no repetirla al abrir el popup.
+- El enlace al Catastro no añade peticiones de red: se construye de forma síncrona a partir de la referencia de parcela.
 
 ## Validator Checklist
 

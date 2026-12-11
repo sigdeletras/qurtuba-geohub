@@ -5,7 +5,7 @@ on:
   pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   quality:
@@ -38,19 +38,9 @@ jobs:
         run: uv sync --locked --directory data-pipeline
 
       - name: Run pre-commit quality gate
-        continue-on-error: true
+        env:
+          SKIP: frontend-format
         run: uv run --directory data-pipeline pre-commit run --all-files
-
-      - name: Commit temporary formatting changes
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/fix/geosearch-cadastral-resolution'
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src/geosearch.ts src/geosearch.test.ts
-          if ! git diff --cached --quiet; then
-            git commit -m 'style(search): aplicar formato Prettier'
-            git push origin HEAD:${GITHUB_REF_NAME}
-          fi
 
       - name: Build static frontend
         run: npm run build

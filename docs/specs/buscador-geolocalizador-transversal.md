@@ -76,7 +76,7 @@ El control presentará un campo con una ayuda breve equivalente a «Buscar direc
 La resolución deberá distinguir:
 
 - **Texto geográfico**: consulta a candidates.
-- **Referencia catastral**: consulta a candidates y resolución posterior con find usando refcatastral.
+- **Referencia catastral**: consulta a candidates y resolución posterior con find. CartoCiudad puede devolver el portal asociado mediante una segunda consulta a candidates a partir de la etiqueta de dirección que acompaña al candidato refcatastral.
 - **Coordenadas**: detección del CRS de entrada, validación, transformación a EPSG:4326, comprobación de pertenencia al municipio y llamada a reverseGeocode únicamente si la posición está dentro.
 
 **Decisión funcional confirmada:** se admiten dos sistemas de referencia:
@@ -155,7 +155,7 @@ Operaciones previstas:
 - searchCandidates(query) → candidatos normalizados.
 - resolveCandidate(candidate) → resultado geográfico normalizado mediante find.
 - reverseGeocode(longitude, latitude) → entidad próxima normalizada.
-- La consulta catastral se resolverá como un caso de búsqueda de candidatos cuyo tipo debe ser refcatastral.
+- La consulta catastral se resuelve mediante candidates: se admite la coincidencia exacta de la referencia en un candidato portal o refcatastral y, cuando el proveedor solo devuelve refcatastral con una etiqueta de dirección, se realiza una segunda consulta para localizar el portal exacto.
 
 La guía oficial de CartoCiudad identifica `lat` y `lng` como atributos de coordenadas en las respuestas; `lon` es el nombre del parámetro de entrada de `reverseGeocode`. La normalización deberá contemplar esta diferencia. Las respuestas JSON pueden incluir `geom` como WKT, mientras que `find` admite salida GeoJSON mediante `outputformat=geojson`.
 
@@ -212,6 +212,7 @@ Orden de almacenamiento: `[west, south, east, north]`.
 - Si la respuesta no aporta una coordenada verificable, el resultado se rechaza.
 - En resultados puntuales, si no hay atributos `lat/lng`, se utiliza la coordenada de la geometría GeoJSON Point.
 - En la búsqueda textual, se conserva el filtro `municipio_filter=Córdoba` y la comprobación municipal existente sobre los candidatos de `candidates`; esta fase no altera ese comportamiento.
+- En la búsqueda catastral, un candidato `refcatastral` sin atributos municipales solo se acepta cuando su coordenada (`lat/lng` o geometría WKT `POINT`) está dentro de la BBOX oficial. La resolución posterior con `find` vuelve a validar la coordenada. No se relaja el ámbito por la mera coincidencia textual de la referencia.
 - La coordenada consultada en reverseGeocode se conserva separada de la coordenada de la entidad próxima devuelta por el servicio.
 
 La BBOX es una aproximación deliberada: puede incluir posiciones exteriores al término municipal real. En esta iteración basta con estar dentro de la envolvente; no se exige adscripción municipal adicional en las respuestas de `find` o `reverseGeocode`.
@@ -456,12 +457,59 @@ Estos resultados cierran la matriz empírica descrita en esta sección, pero no 
 - [IDEESpain/Cartociudad — implementación pública del visualizador](https://github.com/IDEESpain/Cartociudad/blob/main/WebContent/index.html), que configura candidatesJsonp, findJsonp y reverseGeocode. La presencia de endpoints JSONP en el ejemplo no demuestra que los endpoints JSON carezcan de CORS.
 
 
-## 13. Resolución de referencias catastrales: evidencia complementaria (2026-12-11)
+## 13. Resolución de referencias catastrales: corrección y evidencia (2026-12-11)
 
-La consulta real de referencia catastral `6250102UG4965S` devuelve en `candidates` un candidato con `id=01.14.MUN_140210037585`, `type=portal` y `refCatastral=6250102UG4965S`. La presencia de la referencia no modifica la tipología explícita del proveedor. También se admite el patrón documentado `type=refcatastral` cuando su atributo `refCatastral` coincide exactamente con la consulta normalizada.
+### 13.1 Corrección de la evidencia anterior
 
-Para consultas catastrales, Qurtuba valida primero el formato y utiliza los primeros 14 caracteres en `candidates.q` y `find.q`. La selección de candidatos exige coincidencia exacta del atributo `refCatastral` con esa clave de búsqueda; no se filtra exclusivamente por `type=refcatastral`. La petición de resolución conserva el `id` y el `type` originales e incluye `q` y `outputformat=geojson`.
+La evidencia registrada previamente en esta sección era incorrecta: afirmaba que `candidates?q=6250102UG4965S` devolvía un candidato `type=portal`. La comprobación real muestra que ese portal aparece para la consulta textual `q=calle plata 2`, mientras que la consulta por la referencia devuelve un candidato `type=refcatastral` sin municipio. La confusión ocultaba la causa del fallo: la normalización descartaba el candidato por no poder acreditar municipio y la búsqueda devolvía una lista vacía.
 
-La respuesta real verificada de `find` para el candidato de Córdoba es una FeatureCollection GeoJSON con una geometría Point en [-4.7503, 37.8879], dentro de la BBOX oficial mantenida por PR #90. La implementación debe seguir rechazando respuestas sin geometría/posición verificable o fuera de dicha BBOX. Esta evidencia acredita el contrato del servicio para el caso comprobado; no sustituye la CI ni la validación funcional del visor 2D/3D.
+### 13.2 Peticiones y respuestas reales
 
-Fuente de evidencia: petición REST de CartoCiudad comprobada el 2026-12-11 y documentación oficial de [IDEESpain/Cartociudad](https://github.com/IDEESpain/Cartociudad).
+Consulta por referencia:
+
+`GET https://www.cartociudad.es/geocoder/api/geocoder/candidates?q=6250102UG4965S&municipio_filter=C%C3%B3rdoba&limit=8`
+
+Respuesta relevante:
+
+- `id`: `6250102UG4965S`; `type`: `refcatastral`.
+- `muni`: `null`; `muniCode`: `null`; `province`: `null`.
+- `refCatastral`: `CL PLATA 2 CORDOBA (CÓRDOBA)`. En este tipo, `refCatastral` no contiene la referencia, sino una etiqueta de dirección.
+- `lat`: `37.8878673296057`; `lng`: `-4.75031283741495`.
+- `geom`: `POINT (-4.75031283741495 37.8878673296057)`.
+
+Segunda consulta, usando la etiqueta de dirección:
+
+`GET .../candidates?q=CL%20PLATA%202%20CORDOBA%20(C%C3%93RDOBA)&municipio_filter=C%C3%B3rdoba&limit=8`
+
+Devuelve, entre otros portales de la misma calle:
+
+- `id`: `01.14.MUN_140210037585`; `type`: `portal`.
+- `address`: `CALLE PLATA 2, Córdoba`; `muni`: `Córdoba`; `muniCode`: `14021`.
+- `refCatastral`: `6250102UG4965S`; `lat`: `37.887908053261654`; `lng`: `-4.750339640005234`.
+
+Resolución del portal:
+
+`GET .../find?q=6250102UG4965S&id=01.14.MUN_140210037585&type=portal&outputformat=geojson`
+
+Devuelve una `FeatureCollection` con `Point` en `[-4.7503, 37.8879]`. `find` para el candidato `refcatastral` (`id=6250102UG4965S&type=refcatastral`) también devuelve un `Point` válido en la misma zona; su campo `refCatastral` sigue siendo la etiqueta de dirección.
+
+### 13.3 Flujo implementado
+
+1. Se valida el formato y se usa la clave de 14 caracteres en `candidates.q` y `find.q`.
+2. Se consulta `candidates` con `municipio_filter=Córdoba`.
+3. Se aceptan candidatos cuya referencia coincida exactamente con la clave. Un candidato `refcatastral` sin municipio solo se admite si `lat/lng` o la geometría WKT están dentro de la BBOX oficial.
+4. Si ya hay un portal exacto, se devuelve como candidato preferente.
+5. Si solo hay `refcatastral` con etiqueta de dirección, se repite `candidates` con esa etiqueta, se filtran los portales cuya `refCatastral` coincide y se devuelven como candidatos. El `refcatastral` queda como alternativa si no aparece ningún portal.
+6. La selección se resuelve con `find` conservando `id` y `type`, añadiendo `q` y `outputformat=geojson`.
+7. La ubicación se acepta solo dentro de la BBOX. Las coordenadas de propiedad se usan únicamente si son verificables; en caso contrario se recurre a una geometría `Point` válida. Una geometría `Point` exterior se sigue rechazando.
+8. El resultado conserva la etiqueta más completa entre candidato y `find`, y no expone la etiqueta de dirección de un `refcatastral` como si fuera una referencia catastral.
+
+### 13.4 Pruebas de regresión
+
+`src/geosearch-cadastral.test.ts` cubre el flujo de dos pasos con las respuestas reales, la preferencia por el portal exacto, la alternativa `refcatastral`, el rechazo de un candidato sin municipio y fuera de la BBOX, la prioridad de una geometría `Point` válida frente a coordenadas de propiedad exteriores y la conservación de etiqueta y referencia en el resultado.
+
+### 13.5 Estado
+
+La corrección se ha verificado con peticiones reales a CartoCiudad y con `./init.sh` completo. La validación independiente L2 sigue pendiente y debe ejecutarse en una sesión distinta. Tampoco se ha validado todavía el resaltado en el visor 2D/3D ni el comportamiento desde el origen publicado.
+
+Fuente de evidencia: peticiones REST de CartoCiudad comprobadas el 2026-12-11 y documentación oficial de [IDEESpain/Cartociudad](https://github.com/IDEESpain/Cartociudad). Issue de trazabilidad: [#93](https://github.com/sigdeletras/qurtuba-geohub/issues/93).

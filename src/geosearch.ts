@@ -7,6 +7,7 @@ export type GeoCandidate = {
   countryCode?: string;
   portalNumber?: string;
   cadastralReference?: string;
+  cadastralAddress?: string;
 };
 
 export type SearchCoordinate = {
@@ -127,13 +128,13 @@ function candidatesFrom(payload: unknown): unknown[] {
 
 function normalizeCandidate(value: unknown): GeoCandidate | null {
   const record = propertiesOf(value);
-  if (!isCordoba(record)) return null;
-  const id = firstString(record, ["id", "identifier", "refCatastral", "refcatastral"]);
+  const id = firstString(record, ["id", "identifier"]);
   const rawType = firstString(record, ["type", "tipo", "category"]);
-  const cadastralReference = firstString(record, ["refCatastral", "refcatastral"]);
+  const rawReference = cadastralReferenceOf(record);
   // CartoCiudad puede adjuntar refCatastral a un portal sin que deje de ser
   // un candidato de tipo portal. El tipo explícito del servicio prevalece.
-  const type = rawType || (cadastralReference ? "refcatastral" : "place");
+  const type = rawType || (rawReference ? "refcatastral" : "place");
+  const isRefCatastral = type.toLowerCase() === "refcatastral";
   const label = firstString(record, [
     "label",
     "address",
@@ -143,6 +144,22 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
     "toponym",
   ]);
   if (!id || !label) return null;
+
+  // En los candidatos de tipo refcatastral el identificador es la referencia
+  // catastral y refCatastral contiene una etiqueta de dirección. En el resto
+  // de tipologías refCatastral sí es la referencia asociada a la entidad.
+  let cadastralReference = rawReference;
+  let cadastralAddress: string | undefined;
+  if (isRefCatastral) {
+    cadastralReference = isCadastralReference(id)
+      ? id
+      : isCadastralReference(rawReference)
+        ? rawReference
+        : "";
+    cadastralAddress =
+      rawReference && rawReference !== cadastralReference ? rawReference : undefined;
+  }
+
   const municipality = municipalityOf(record) || "Córdoba";
   const portalNumber = firstString(record, ["portalNumber", "portal", "numeroPortal"]);
   const detail = [
@@ -169,6 +186,7 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
     cadastralReference: cadastralReference
       ? cadastralReference.toUpperCase()
       : undefined,
+    cadastralAddress,
   };
 }
 
@@ -306,6 +324,10 @@ export function isCadastralReference(query: string): boolean {
   );
 }
 
+function cadastralKey(query: string): string {
+  return query.trim().replace(/\s+/g, "").slice(0, 14).toUpperCase();
+}
+
 async function requestJson(url: URL, signal?: AbortSignal): Promise<unknown> {
   const response = await fetch(url, {
     signal,
@@ -323,21 +345,60 @@ export async function searchCartoCiudad(
   query: string,
   signal?: AbortSignal,
 ): Promise<GeoCandidate[]> {
-  const cadastralQuery = isCadastralReference(query)
-    ? query.trim().replace(/\s+/g, "").slice(0, 14).toUpperCase()
-    : null;
-  const url = endpoint("candidates");
-  url.searchParams.set("q", cadastralQuery ?? query);
-  url.searchParams.set("municipio_filter", "Córdoba");
-  url.searchParams.set("limit", "8");
-  const payload = await requestJson(url, signal);
-  return candidatesFrom(payload)
-    .map(normalizeCandidate)
-    .filter((candidate): candidate is GeoCandidate => candidate !== null)
-    .filter(
-      (candidate) => !cadastralQuery || candidate.cadastralReference === cadastralQuery,
-    )
-    .slice(0, 8);
+  const cadastralQuery = isCadastralReference(query) ? cadastralKey(query) : null;
+  const requestCandidates = async (value: string): Promise<unknown[]> => {
+    const url = endpoint("candidates");
+    url.searchParams.set("q", value);
+    url.searchParams.set("municipio_filter", "Córdoba");
+    url.searchParams.set("limit", "8");
+    return candidatesFrom(await requestJson(url, signal));
+  };
+  const normalize = (value: unknown): GeoCandidate | null => {
+    const record = propertiesOf(value);
+    const candidate = normalizeCandidate(value);
+    if (!candidate) return null;
+    if (cadastralQuery) {
+      if (!candidate.cadastralReference) return null;
+      if (cadastralKey(candidate.cadastralReference) !== cadastralQuery) return null;
+      // El candidato refcatastral puede no incluir atributos municipales. En
+      // ese caso se acepta solo si aporta una coordenada dentro de la BBOX.
+      return isCordoba(record) || cadastralCoordinateInBbox(record) ? candidate : null;
+    }
+    return isCordoba(record) ? candidate : null;
+  };
+
+  const candidates = (await requestCandidates(cadastralQuery ?? query))
+    .map(normalize)
+    .filter((candidate): candidate is GeoCandidate => candidate !== null);
+
+  if (!cadastralQuery) return candidates.slice(0, 8);
+
+  const isPortal = (candidate: GeoCandidate): boolean =>
+    candidate.type.toLowerCase() === "portal";
+  const portals = candidates.filter(isPortal);
+  if (portals.length > 0) return portals.slice(0, 8);
+
+  // candidates devuelve el refcatastral con una etiqueta de dirección, no el
+  // portal. Se usa esa etiqueta para localizar el portal exacto y se conserva
+  // el refcatastral como alternativa si el proveedor no devuelve ninguno.
+  const cadastralAddress = candidates.find(
+    (candidate) =>
+      candidate.type.toLowerCase() === "refcatastral" && candidate.cadastralAddress,
+  )?.cadastralAddress;
+  if (!cadastralAddress) return candidates.slice(0, 8);
+
+  try {
+    const addressPortals = (await requestCandidates(cadastralAddress))
+      .map(normalize)
+      .filter((candidate): candidate is GeoCandidate => candidate !== null)
+      .filter(isPortal);
+    return addressPortals.length > 0
+      ? addressPortals.slice(0, 8)
+      : candidates.slice(0, 8);
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return candidates.slice(0, 8);
+  }
 }
 
 function featureProperties(payload: unknown): JsonRecord {
@@ -417,6 +478,15 @@ function coordinateFrom(record: JsonRecord): SearchCoordinate | null {
   return { longitude, latitude };
 }
 
+function cadastralCoordinateInBbox(record: JsonRecord): boolean {
+  const direct = coordinateFrom(record);
+  if (direct && isWithinCordobaBbox(direct.longitude, direct.latitude)) {
+    return true;
+  }
+  const geometry = pointGeometryFromWkt(record.geom);
+  return pointCoordinateFromGeometry(geometry) !== null;
+}
+
 export async function resolveCartoCandidate(
   candidate: GeoCandidate,
   source: "text" | "cadastral" = "text",
@@ -431,10 +501,7 @@ export async function resolveCartoCandidate(
         "La consulta no tiene un formato de referencia catastral válido.",
       );
     }
-    url.searchParams.set(
-      "q",
-      cadastralQuery.trim().replace(/\s+/g, "").slice(0, 14).toUpperCase(),
-    );
+    url.searchParams.set("q", cadastralKey(cadastralQuery));
   }
   url.searchParams.set("id", candidate.id);
   url.searchParams.set("type", candidate.type);
@@ -461,24 +528,42 @@ export async function resolveCartoCandidate(
       "La geometría devuelta por CartoCiudad está fuera del bounding box de Córdoba.",
     );
   }
-  const coordinate = coordinateFrom(record) ?? geometryCoordinate;
-  if (!coordinate || !isWithinCordobaBbox(coordinate.longitude, coordinate.latitude)) {
+  // Las coordenadas de propiedad solo se usan si son verificables. Una
+  // coordenada ausente, inválida o exterior no debe ocultar una geometría
+  // Point válida devuelta por find.
+  const propertyCoordinate = coordinateFrom(record);
+  const usablePropertyCoordinate =
+    propertyCoordinate &&
+    isWithinCordobaBbox(propertyCoordinate.longitude, propertyCoordinate.latitude)
+      ? propertyCoordinate
+      : null;
+  const coordinate = usablePropertyCoordinate ?? geometryCoordinate;
+  if (!coordinate) {
     throw new Error(
       "La ubicación devuelta por CartoCiudad está fuera del bounding box de Córdoba o no puede verificarse.",
     );
   }
+  const resolvedLabel = firstString(record, ["label", "address", "name", "nombre"]);
+  const label =
+    resolvedLabel.length > candidate.label.length
+      ? resolvedLabel
+      : candidate.label || resolvedLabel;
+  const resolvedReference = candidate.cadastralReference
+    ? candidate.cadastralReference
+    : isCadastralReference(cadastralReferenceOf(record))
+      ? cadastralReferenceOf(record).toUpperCase()
+      : undefined;
   return {
     id: candidate.id,
     type: candidate.type,
-    label:
-      firstString(record, ["label", "address", "name", "nombre"]) || candidate.label,
+    label,
     detail: candidate.detail,
     geometry,
     coordinate,
     queryCoordinate: null,
     source,
     countryCode: countryCodeOf(record) || candidate.countryCode,
-    cadastralReference: cadastralReferenceOf(record) || undefined,
+    cadastralReference: resolvedReference,
   };
 }
 

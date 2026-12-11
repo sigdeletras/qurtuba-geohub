@@ -421,8 +421,11 @@ describe("CartoCiudad client", () => {
     );
     await expect(
       resolveCartoCandidate({
-        id: "candidate-1", type: "portal", label: "Resultado fuera de Córdoba",
-        detail: "", municipality: "",
+        id: "candidate-1",
+        type: "portal",
+        label: "Resultado fuera de Córdoba",
+        detail: "",
+        municipality: "",
       }),
     ).rejects.toThrow("bounding box");
   });
@@ -469,8 +472,11 @@ describe("CartoCiudad client", () => {
         new Response(
           JSON.stringify({
             label: "Resultado fuera de Córdoba",
-            muni: "Córdoba", muniCode: "14021",
-            lng: -5.01, lat: 37.8847, geom: "POINT (-5.01 37.8847)",
+            muni: "Córdoba",
+            muniCode: "14021",
+            lng: -5.01,
+            lat: 37.8847,
+            geom: "POINT (-5.01 37.8847)",
           }),
           { status: 200, headers: { "Content-Type": "application/json" } },
         ),

@@ -37,11 +37,6 @@ jobs:
       - name: Install data-task dependencies
         run: uv sync --locked --directory data-pipeline
 
-      - name: Inspect Prettier output temporarily
-        run: |
-          npx prettier --write src/geosearch.ts src/geosearch.test.ts
-          git --no-pager diff -- src/geosearch.ts src/geosearch.test.ts
-
       - name: Run pre-commit quality gate
         env:
           SKIP: frontend-format

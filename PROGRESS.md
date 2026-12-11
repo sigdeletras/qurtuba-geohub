@@ -6,7 +6,7 @@
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
 - Feature activa: `buscador-geolocalizador-transversal` en estado `in_progress` (Issue #81; corrección catastral Issue #93), con la búsqueda por referencia catastral corregida y pendiente de validación independiente L2. `licencia-ckan-municipal` sigue `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
-- Feature de usabilidad: `buscador-usabilidad-ui` en estado `passing` (Issue #95; rama `feat/buscador-usabilidad-ui`). El mantenedor autorizó el solapamiento con la feature matriz. Implementados el buscador como herramienta del toolbar, la ayuda bajo demanda, la segunda línea de candidato y el popup formateado de CartoCiudad; validación independiente y comprobaciones visuales pendientes de la PR.
+- Feature de usabilidad: `buscador-usabilidad-ui` en estado `passing` (Issue #95). La base del buscador se integró con la PR #98; la ampliación de texto copiable y enlace a la Sede del Catastro está en la rama `feat/buscador-copia-catastro` y la PR #99. El mantenedor autorizó el solapamiento con la feature matriz. Implementados el buscador como herramienta del toolbar, la ayuda bajo demanda, la segunda línea de candidato, el popup formateado de CartoCiudad, el texto copiable y el enlace a la Sede Electrónica del Catastro; validación independiente y comprobaciones visuales pendientes de la PR #99.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
 - URL pública canónica: `https://sigdeletras.com/qurtuba-geohub/`, confirmada por el mantenedor el 2026-12-09. Puede sobrescribirse mediante `SITE_URL` si cambia el dominio.
@@ -15,7 +15,7 @@
 - Feature implementada: `licencia-ckan-municipal` (PR #67, Issue #58) con `license_policy.mode: general_terms`, estado `verified_by_general_terms`, exclusiones, resolución de licencia efectiva y registro municipal migrado; pendiente de validación independiente L2 y aceptación.
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
 - Cuaderno: implementación inicial integrada mediante PR #72 (`62f8367ba1b6b86b1246befc17df5a8c421c08ab)); sincronización post-merge integrada mediante PR #73 (`86b74043847fdd6497273c21f0d5f0a19c489146`). URL canónica confirmada. La feature sigue `in_progress` hasta completar la revisión manual responsive y de accesibilidad; no hay artículos publicados.
-- Última verificación de código: 2026-12-11, `npm run check` (88 tests), `npm run build` y `./init.sh` pasaron en la rama `feat/buscador-usabilidad-ui`; comprobación manual en navegador del panel, la ayuda, los metadatos de candidato y la ficha del resultado. Las comprobaciones visuales del popup y de anchos móviles quedan para la revisión de la PR. Verificación anterior: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
+- Última verificación de código: 2026-12-11, `npm run check` (105 tests) y `npm run build` pasaron en la rama `feat/buscador-copia-catastro`; comprobación manual en navegador del panel, la ayuda, los metadatos de candidato, la ficha del resultado, la copia al portapapeles y el enlace real a la Sede del Catastro. Las comprobaciones visuales del popup y de anchos móviles quedan para la revisión de la PR #99. Verificación anterior: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
 
@@ -33,6 +33,23 @@
 - Documentación: actualizados `feature_list.json` (estado `passing` y evidencias) y este registro. La especificación `docs/specs/buscador-usabilidad-ui.md` permanece como contrato.
 - PR: pendiente de abrir en esta sesión, hacia `master`. No se integra ni se acepta la feature.
 - Siguiente paso: revisar la PR, completar las comprobaciones manuales pendientes y decidir la validación independiente.
+
+### Sesión 060
+
+- Fecha: 2026-12-11
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: añadir texto copiable a los resultados y un enlace a la Sede Electrónica del Catastro cuando exista referencia catastral.
+- Rama: la mejora se inició en `feat/buscador-usabilidad-ui`, pero la PR #98 se integró en `master` (`ef31f1f`) antes de publicar el follow-up; los cambios se trasladaron a `feat/buscador-copia-catastro` (PR #99), creada desde `origin/master`. Misma unidad `buscador-usabilidad-ui`.
+- Decisión: enlace externo a la Sede como opción preferida; se descarta mostrar la ficha del Catastro dentro del visor por mantenimiento, exactitud y responsabilidad sobre los datos. Se usa la consulta pública `Consulta_DNPRC` solo para resolver la referencia completa de 20 posiciones, `del` y `mun`; no sustituye la resolución catastral de CartoCiudad.
+- Implementado: texto plano copiable con la denominación, la tipología y los mismos pares etiqueta/valor del popup; acción de copiar en la ficha compacta y en el popup, con Clipboard API, alternativa `execCommand`, anuncio `role="status"` y cambio temporal de la etiqueta accesible; texto del popup seleccionable; enlace a la Sede en ficha y popup, visible solo con referencia válida, abierto en pestaña nueva y resuelto de forma asíncrona con caché por referencia; alternativa `OVCBusqueda.aspx` si la consulta falla. El enlace obsoleto no se aplica si cambia la selección.
+- Código: nuevo `src/catastro.ts` con normalización, `cadastralLookupUrl`, `parseCadastralLookup`, `cadastralPropertyUrl` y `resolveCadastralInfo`; `src/viewer-search.ts` añade `resultCopyText`, `copyToClipboard`, acciones del popup y resolución del enlace; `src/viewer.ts` incorpora los botones e iconos en la ficha; `src/style.css` estiliza acciones, estados de copia, enlace y texto seleccionable.
+- Pruebas: `src/catastro.test.ts` cubre normalización, referencias urbana y rural, error, URLs y alternativa; `src/viewer-search.test.ts` añade texto copiable, portapapeles, contenido del popup y resolución real del enlace con `fetch` simulado. `npm run check` pasó con 105 tests y `npm run build` completó correctamente.
+- Comprobación manual en navegador: búsqueda real de `calle plata 2`, selección de `CALLE PLATA 2, Córdoba` (referencia `6250102UG4965S`), enlace resuelto a `OVCConCiud.aspx?UrbRus=U&RefC=6250102UG4965S0001UG&RCCompleta=6250102UG4965S&del=14&mun=900`; apertura de la página del Catastro con «DATOS DESCRIPTIVOS DEL INMUEBLE»; copia con anuncio «Datos copiados al portapapeles». La lectura del portapapeles no se pudo verificar por la restricción de foco del navegador, pero la escritura y el anuncio funcionaron.
+- Pendiente para la revisión de la PR: comprobación visual del popup y de sus acciones, anchos móviles, lector de pantalla y no regresión en 3D y mediciones.
+- Corrección posterior: el popup abierto por hover se cerraba al mover el puntero hacia sus acciones. El cierre se difiere 260 ms y se cancela al entrar en el popup (`createPopupHoverControl`), con test de temporizadores y comprobación en navegador del popup abierto, la copia y el enlace al Catastro.
+- Documentación: actualizados `docs/specs/buscador-usabilidad-ui.md`, `feature_list.json` y este registro. La PR #99 sigue abierta; no se integra ni se acepta.
+- Siguiente paso: revisar la PR #99, completar las comprobaciones visuales y de accesibilidad pendientes y decidir la validación independiente.
 
 ### Sesión 058
 

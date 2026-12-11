@@ -5,6 +5,11 @@ import {
   type Map as MapLibreMap,
 } from "maplibre-gl";
 import {
+  CATASTRO_SEARCH_URL,
+  resolveCadastralInfo,
+  type CadastralInfo,
+} from "./catastro";
+import {
   cartoTypeLabel,
   isCadastralReference,
   isCoordinateInput,
@@ -23,6 +28,12 @@ const RESULT_LAYER_IDS = [
   "geosearch-point",
 ] as const;
 const LAYER_IDS = [...RESULT_LAYER_IDS, "geosearch-query"] as const;
+
+export const COPY_ICON =
+  '<svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>';
+
+export const CATASTRO_ICON =
+  '<svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V9l6-4 6 4v12"></path><path d="M10 21v-6h4v6"></path></svg>';
 
 export type PopupRow = {
   label: string;
@@ -267,7 +278,95 @@ export function resultPopupRows(result: GeoSearchResult): PopupRow[] {
   return rows;
 }
 
-function popupContent(result: GeoSearchResult): HTMLElement {
+function cadastralReferenceOf(result: GeoSearchResult): string {
+  const reference = result.cadastralReference?.trim();
+  return reference && isCadastralReference(reference) ? reference.toUpperCase() : "";
+}
+
+/** Texto plano del resultado para copiar al portapapeles. */
+export function resultCopyText(result: GeoSearchResult): string {
+  const lines = [result.label];
+  const typeLabel = cartoTypeLabel(result.type);
+  if (typeLabel) lines.push(typeLabel);
+  for (const row of resultPopupRows(result)) {
+    lines.push(`${row.label}: ${row.value}`);
+  }
+  return lines.join("\n");
+}
+
+/** Copia texto con Clipboard API y recurre a `execCommand` si no está disponible. */
+export async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Se intenta la alternativa clásica.
+  }
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "-1000px";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const copied =
+      typeof document.execCommand === "function" && document.execCommand("copy");
+    area.remove();
+    return copied;
+  } catch {
+    return false;
+  }
+}
+
+function setCopyFeedback(
+  button: HTMLButtonElement,
+  live: HTMLElement | null,
+  ok: boolean,
+): void {
+  const message = ok
+    ? "Datos copiados al portapapeles."
+    : "No se han podido copiar los datos.";
+  if (live) live.textContent = message;
+  button.dataset.copyState = ok ? "copied" : "error";
+  button.setAttribute(
+    "aria-label",
+    ok ? "Datos copiados" : "No se han podido copiar los datos",
+  );
+  button.title = ok ? "Datos copiados" : "No se han podido copiar los datos";
+  const label = button.querySelector<HTMLElement>("[data-copy-label]");
+  if (label) label.textContent = ok ? "Copiado" : "Error";
+  window.setTimeout(() => {
+    delete button.dataset.copyState;
+    button.setAttribute("aria-label", "Copiar datos del resultado");
+    button.title = "Copiar datos del resultado";
+    if (label) label.textContent = "Copiar";
+    if (live) live.textContent = "";
+  }, 2200);
+}
+
+function applyCadastralLink(link: HTMLAnchorElement, info: CadastralInfo): void {
+  link.href = info.url;
+  link.dataset.cadastralResolved = String(info.exact);
+  const label = info.exact
+    ? "Abrir la ficha del inmueble en la Sede Electrónica del Catastro"
+    : "Buscar la referencia en la Sede Electrónica del Catastro";
+  link.setAttribute("aria-label", label);
+  link.title = label;
+}
+
+export type ResultPopupParts = {
+  element: HTMLElement;
+  copyButton: HTMLButtonElement;
+  catastroLink: HTMLAnchorElement;
+  feedback: HTMLElement;
+};
+
+/** Construye el contenido del popup; se exporta para probar sus acciones. */
+export function createResultPopupContent(result: GeoSearchResult): ResultPopupParts {
   const container = document.createElement("div");
   container.className = "viewer-search-popup-body";
 
@@ -297,7 +396,35 @@ function popupContent(result: GeoSearchResult): HTMLElement {
     }
     container.append(list);
   }
-  return container;
+
+  const actions = document.createElement("div");
+  actions.className = "viewer-search-popup-actions";
+
+  const copyButton = document.createElement("button");
+  copyButton.type = "button";
+  copyButton.className = "viewer-search-popup-action";
+  copyButton.innerHTML = `${COPY_ICON}<span data-copy-label>Copiar</span>`;
+  copyButton.setAttribute("aria-label", "Copiar datos del resultado");
+  copyButton.title = "Copiar datos del resultado";
+
+  const catastroLink = document.createElement("a");
+  catastroLink.className = "viewer-search-popup-action viewer-search-catastro";
+  catastroLink.target = "_blank";
+  catastroLink.rel = "noopener noreferrer";
+  catastroLink.innerHTML = `${CATASTRO_ICON}<span>Catastro</span>`;
+  catastroLink.href = CATASTRO_SEARCH_URL;
+  catastroLink.hidden = !cadastralReferenceOf(result);
+  catastroLink.setAttribute("aria-label", "Buscar en la Sede Electrónica del Catastro");
+  catastroLink.title = "Buscar en la Sede Electrónica del Catastro";
+
+  const feedback = document.createElement("p");
+  feedback.className = "visually-hidden";
+  feedback.setAttribute("role", "status");
+  feedback.setAttribute("aria-live", "polite");
+
+  actions.append(copyButton, catastroLink, feedback);
+  container.append(actions);
+  return { element: container, copyButton, catastroLink, feedback };
 }
 
 export function setupViewerSearch(
@@ -329,6 +456,15 @@ export function setupViewerSearch(
   const resultClear = root.querySelector<HTMLButtonElement>(
     "#viewer-search-result-clear",
   );
+  const resultCopy = root.querySelector<HTMLButtonElement>(
+    "#viewer-search-selected-copy-action",
+  );
+  const resultCatastro = root.querySelector<HTMLAnchorElement>(
+    "#viewer-search-selected-catastro",
+  );
+  const resultFeedback = root.querySelector<HTMLElement>(
+    "#viewer-search-selected-feedback",
+  );
   if (
     !input ||
     !list ||
@@ -350,6 +486,7 @@ export function setupViewerSearch(
   let popup: Popup | null = null;
   let activeView: "2d" | "3d" = options.initialView ?? "2d";
   let mapInteractionsBound = false;
+  const cadastralCache = new Map<string, CadastralInfo>();
 
   const closeList = (): void => {
     list.hidden = true;
@@ -366,22 +503,64 @@ export function setupViewerSearch(
   const measurementActive = (): boolean =>
     root.querySelector('[data-measure-mode][aria-pressed="true"]') !== null;
 
+  const refreshCadastralLink = async (
+    link: HTMLAnchorElement,
+    result: GeoSearchResult,
+    isCurrent: () => boolean,
+  ): Promise<void> => {
+    const reference = cadastralReferenceOf(result);
+    if (!reference) {
+      link.hidden = true;
+      return;
+    }
+    link.hidden = false;
+    link.href = CATASTRO_SEARCH_URL;
+    delete link.dataset.cadastralResolved;
+    const cached = cadastralCache.get(reference);
+    if (cached) {
+      if (isCurrent()) applyCadastralLink(link, cached);
+      return;
+    }
+    try {
+      const info = await resolveCadastralInfo(reference, {
+        province: propertyValue(result, ["province", "provincia"]) || undefined,
+        municipality: propertyValue(result, ["muni", "municipio"]) || undefined,
+      });
+      cadastralCache.set(reference, info);
+      if (isCurrent()) applyCadastralLink(link, info);
+    } catch {
+      // Se mantiene la búsqueda de la Sede como alternativa.
+    }
+  };
+
   const openPopup = (): void => {
     if (!selected || activeView === "3d" || measurementActive()) return;
-    if (!selected.coordinate) return;
-    const { longitude, latitude } = selected.coordinate;
+    const result = selected;
+    if (!result.coordinate) return;
+    const { longitude, latitude } = result.coordinate;
     if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) return;
     if (longitude === 0 && latitude === 0) return;
     closePopup();
-    popup = new Popup({
+    const parts = createResultPopupContent(result);
+    const nextPopup = new Popup({
       offset: 14,
       closeButton: true,
       maxWidth: "320px",
       className: "viewer-search-popup",
     })
       .setLngLat([longitude, latitude])
-      .setDOMContent(popupContent(selected))
+      .setDOMContent(parts.element)
       .addTo(map);
+    popup = nextPopup;
+    parts.copyButton.addEventListener("click", async () => {
+      const ok = await copyToClipboard(resultCopyText(result));
+      setCopyFeedback(parts.copyButton, parts.feedback, ok);
+    });
+    void refreshCadastralLink(
+      parts.catastroLink,
+      result,
+      () => popup === nextPopup && selected === result,
+    );
   };
 
   const closeHelp = (returnFocus = false): void => {
@@ -410,6 +589,11 @@ export function setupViewerSearch(
   const clearSelection = (): void => {
     selected = null;
     resultCard.hidden = true;
+    if (resultCatastro) {
+      resultCatastro.hidden = true;
+      resultCatastro.href = CATASTRO_SEARCH_URL;
+      delete resultCatastro.dataset.cadastralResolved;
+    }
     closePopup();
     updateMap(map, null);
   };
@@ -458,6 +642,9 @@ export function setupViewerSearch(
       resultTitle.textContent = result.label;
       resultDetail.textContent = result.meta || result.detail;
       resultCard.hidden = false;
+      if (resultCatastro) {
+        void refreshCadastralLink(resultCatastro, result, () => selected === result);
+      }
       updateMap(map, result);
       status.textContent = "Resultado localizado en el visor.";
       closePanel();
@@ -505,6 +692,9 @@ export function setupViewerSearch(
         result.meta || result.detail
       } · Dirección aproximada al punto consultado`;
       resultCard.hidden = false;
+      if (resultCatastro) {
+        void refreshCadastralLink(resultCatastro, result, () => selected === result);
+      }
       updateMap(map, result);
       status.textContent = "Geocodificación inversa completada.";
       closePanel();
@@ -615,6 +805,12 @@ export function setupViewerSearch(
   resultClear.addEventListener("click", () => {
     clearSelection();
     status.textContent = "Selección eliminada.";
+  });
+
+  resultCopy?.addEventListener("click", async () => {
+    if (!selected) return;
+    const ok = await copyToClipboard(resultCopyText(selected));
+    setCopyFeedback(resultCopy, resultFeedback, ok);
   });
 
   toggle?.addEventListener("click", () => {

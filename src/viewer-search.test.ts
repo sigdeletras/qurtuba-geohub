@@ -1,13 +1,22 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { MEDICIONES } from "./apps";
+import { CATASTRO_SEARCH_URL } from "./catastro";
 import type { GeoSearchResult } from "./geosearch";
 import { renderViewerLayout } from "./viewer";
 import {
   candidateSourceForQuery,
+  copyToClipboard,
+  createResultPopupContent,
+  resultCopyText,
   resultPopupRows,
   setupViewerSearch,
 } from "./viewer-search";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 function createFakeMap(): MapLibreMap {
   return {
@@ -86,6 +95,184 @@ describe("resultPopupRows", () => {
       label: "Referencia catastral",
       value: "CL PLATA 2 CORDOBA (CÓRDOBA)",
     });
+  });
+});
+
+describe("resultCopyText", () => {
+  it("builds a plain-text summary with every popup value", () => {
+    expect(resultCopyText(PORTAL_RESULT)).toBe(
+      [
+        "CALLE PLATA 2, Córdoba",
+        "Portal",
+        "Municipio: Córdoba",
+        "Código postal: 14014",
+        "Número: 2",
+        "Referencia catastral: 6250102UG4965S",
+        "Coordenadas: -4,750340, 37,887910",
+      ].join("\n"),
+    );
+  });
+});
+
+describe("copyToClipboard", () => {
+  it("uses the Clipboard API when available", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    await expect(copyToClipboard("dato copiado")).resolves.toBe(true);
+    expect(writeText).toHaveBeenCalledWith("dato copiado");
+
+    Reflect.deleteProperty(navigator, "clipboard");
+  });
+});
+
+describe("createResultPopupContent", () => {
+  it("includes copy and Catastro actions with the fallback URL", () => {
+    const parts = createResultPopupContent(PORTAL_RESULT);
+
+    expect(parts.element.textContent).toContain("CALLE PLATA 2, Córdoba");
+    expect(parts.element.textContent).toContain("6250102UG4965S");
+    expect(parts.copyButton.getAttribute("aria-label")).toBe(
+      "Copiar datos del resultado",
+    );
+    expect(parts.catastroLink.hidden).toBe(false);
+    expect(parts.catastroLink.href).toBe(CATASTRO_SEARCH_URL);
+  });
+
+  it("hides the Catastro action when the result has no reference", () => {
+    const parts = createResultPopupContent({
+      ...PORTAL_RESULT,
+      cadastralReference: undefined,
+    });
+
+    expect(parts.catastroLink.hidden).toBe(true);
+  });
+});
+
+describe("Catastro actions", () => {
+  it("renders a copy button and hides the Catastro link without a reference", () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, MEDICIONES);
+
+    const copy = root.querySelector<HTMLButtonElement>(
+      "#viewer-search-selected-copy-action",
+    );
+    const link = root.querySelector<HTMLAnchorElement>(
+      "#viewer-search-selected-catastro",
+    );
+
+    expect(copy?.getAttribute("aria-label")).toBe("Copiar datos del resultado");
+    expect(link?.hidden).toBe(true);
+    expect(link?.href).toBe(CATASTRO_SEARCH_URL);
+
+    root.remove();
+  });
+
+  it("resolves the property URL when a result with a reference is selected", async () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, MEDICIONES);
+
+    const xml = `<?xml version="1.0" encoding="utf-8"?>
+      <consulta_dnp><control><cudnp>1</cudnp></control>
+      <bico><bi><idbi><cn>UR</cn><rc>
+        <pc1>6250102</pc1><pc2>UG4965S</pc2><car>0001</car><cc1>U</cc1><cc2>G</cc2>
+      </rc></idbi><dt><loine><cp>14</cp></loine><cmc>900</cmc></dt></bi></bico>
+      </consulta_dnp>`;
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/candidates")) {
+        return new Response(
+          JSON.stringify([
+            {
+              id: "01.14.MUN_140210037585",
+              type: "portal",
+              address: "CALLE PLATA 2, Córdoba",
+              muni: "Córdoba",
+              muniCode: "14021",
+              refCatastral: "6250102UG4965S",
+            },
+          ]),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/find")) {
+        return new Response(
+          JSON.stringify({
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: {
+                  id: "01.14.MUN_140210037585",
+                  type: "portal",
+                  muniCode: "14021",
+                  refCatastral: "6250102UG4965S",
+                },
+                geometry: {
+                  type: "Point",
+                  coordinates: [-4.7503, 37.8879],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/geo+json" } },
+        );
+      }
+      if (url.includes("Consulta_DNPRC")) {
+        return new Response(xml, {
+          status: 200,
+          headers: { "Content-Type": "text/xml" },
+        });
+      }
+      throw new Error(`Petición inesperada: ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const map = {
+      on: vi.fn(),
+      isStyleLoaded: () => true,
+      getCanvas: () => ({ style: {} }),
+      getSource: vi.fn(() => undefined),
+      getLayer: vi.fn(() => undefined),
+      addSource: vi.fn(),
+      addLayer: vi.fn(),
+      easeTo: vi.fn(),
+      fitBounds: vi.fn(),
+    } as unknown as MapLibreMap;
+
+    const controller = setupViewerSearch(root, map);
+    const input = root.querySelector<HTMLInputElement>("#viewer-search-input");
+    expect(input).not.toBeNull();
+    if (!input) return;
+
+    input.value = "calle plata 2";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 340));
+
+    const option = root.querySelector<HTMLButtonElement>("#viewer-search-option-0");
+    expect(option).not.toBeNull();
+    option?.click();
+    await new Promise((resolve) => setTimeout(resolve, 40));
+
+    const link = root.querySelector<HTMLAnchorElement>(
+      "#viewer-search-selected-catastro",
+    );
+    expect(link?.hidden).toBe(false);
+    expect(link?.dataset.cadastralResolved).toBe("true");
+    const href = new URL(link?.href ?? "");
+    expect(href.searchParams.get("RefC")).toBe("6250102UG4965S0001UG");
+    expect(href.searchParams.get("RCCompleta")).toBe("6250102UG4965S");
+    expect(href.searchParams.get("del")).toBe("14");
+    expect(href.searchParams.get("mun")).toBe("900");
+
+    controller.close();
+    root.remove();
   });
 });
 

@@ -706,7 +706,7 @@
     "id": "buscador-usabilidad-ui",
     "area": "gemelo-digital",
     "title": "Mejorar la usabilidad del buscador y la presentación de resultados",
-    "user_visible_behavior": "La persona usuaria abre el buscador como una herramienta del shell, consulta una ayuda breve con ejemplos, distingue los candidatos por tipología y contexto, y puede inspeccionar los datos de CartoCiudad del resultado directamente sobre la geometría representada.",
+    "user_visible_behavior": "La persona usuaria abre el buscador como una herramienta del shell, consulta una ayuda breve con ejemplos, distingue los candidatos por tipología y contexto, inspecciona los datos de CartoCiudad del resultado directamente sobre la geometría representada, copia el texto del resultado y abre su ficha en la Sede Electrónica del Catastro cuando existe referencia catastral.",
     "depends_on": [
       "buscador-geolocalizador-transversal"
     ],
@@ -718,7 +718,9 @@
       "Abrir un popup con los datos de CartoCiudad formateados al hacer clic o tap sobre la geometría del resultado; admitir hover sobre el punto en escritorio y cerrar al limpiar la selección o con Escape.",
       "No mostrar el popup para coordenadas 0,0, geometrías nulas o el punto de consulta, y no interferir con las mediciones 2D ni con capas ajenas.",
       "Conservar sin cambios las reglas de resolución, validación territorial, CRS y geocodificación inversa existentes.",
-      "Ejecutar ./init.sh, npm run check, pruebas unitarias y comprobaciones manuales de responsive, teclado y accesibilidad."
+      "Ejecutar ./init.sh, npm run check, pruebas unitarias y comprobaciones manuales de responsive, teclado y accesibilidad.",
+      "Copiar el texto del resultado desde la ficha compacta y desde el popup, con Clipboard API y alternativa execCommand, anuncio accesible de éxito o fallo y texto del popup seleccionable.",
+      "Mostrar un enlace a la Sede Electrónica del Catastro solo cuando el resultado tenga referencia catastral válida; resolver la ficha del inmueble con RefC, RCCompleta, del y mun, abrirla en pestaña nueva y conservar la búsqueda de la Sede como alternativa si la consulta falla."
     ],
     "evidence": [
       "Planificación L1 creada el 2026-12-11 a partir de la revisión de usabilidad del buscador; Issue #95 y especificación docs/specs/buscador-usabilidad-ui.md.",
@@ -727,9 +729,13 @@
       "`npm run check` pasó con 88 tests (lint, Prettier, TypeScript y Vitest); `npm run build` y `./init.sh` completaron correctamente.",
       "Pruebas nuevas en `src/geosearch.test.ts`, `src/geosearch-cadastral.test.ts`, `src/viewer-search.test.ts` y `src/viewer.test.ts`: etiquetas de tipo, metadatos de candidato, prioridad de datos del candidato, filas del popup, registro de handlers de mapa, apertura/cierre del panel y ayuda.",
       "Comprobación manual en navegador (1000 px): panel oculto por defecto; apertura con foco en el campo; cierre con Escape y retorno de foco; ayuda bajo demanda; búsqueda real de `calle plata 2` con siete sugerencias y segunda línea `Portal · CP 14014 · Córdoba · Ref. catastral 6250102UG4965S`; selección con cierre del panel y ficha compacta del resultado.",
-      "Pendiente para la revisión de la PR: validación visual del popup sobre el mapa, anchos móviles (360/390/480/700 px), lector de pantalla y confirmación de no regresión en 3D y mediciones."
+      "Pendiente para la revisión de la PR: validación visual del popup sobre el mapa, anchos móviles (360/390/480/700 px), lector de pantalla y confirmación de no regresión en 3D y mediciones.",
+      "Ampliación de usabilidad autorizada por el mantenedor el 2026-12-11 en la misma rama `feat/buscador-usabilidad-ui` y PR #98: texto copiable y enlace a la Sede Electrónica del Catastro.",
+      "Nuevo módulo `src/catastro.ts` con normalización de la referencia, consulta pública `Consulta_DNPRC`, parseo de la respuesta, construcción de `OVCConCiud.aspx` con `UrbRus`, `RefC`, `RCCompleta`, `del` y `mun`, y alternativa `OVCBusqueda.aspx`. Pruebas en `src/catastro.test.ts` y ampliación de `src/viewer-search.test.ts`.",
+      "`npm run check` pasó con 105 tests; `npm run build` pasó. Comprobación real en navegador: selección de `CALLE PLATA 2, Córdoba` (referencia `6250102UG4965S`), enlace resuelto a `OVCConCiud.aspx?...RefC=6250102UG4965S0001UG&RCCompleta=6250102UG4965S&del=14&mun=900`, página del Catastro con «DATOS DESCRIPTIVOS DEL INMUEBLE», y copia con anuncio «Datos copiados al portapapeles».",
+      "Pendiente para la revisión de la PR: comprobación visual del popup y de sus acciones, anchos móviles, lector de pantalla y no regresión en 3D y mediciones."
     ],
-    "notes": "Opción B implementada: buscador como herramienta con panel bajo demanda. El mantenedor autorizó el solapamiento con `buscador-geolocalizador-transversal`, que sigue `in_progress`; esta unidad no modifica las reglas de geocodificación, BBOX, CRS ni corrección catastral. Estado `passing` tras las verificaciones del implementador; la validación independiente y el paso a `accepted` no son automáticos para L1."
+    "notes": "Opción B implementada: buscador como herramienta con panel bajo demanda, texto copiable y enlace externo a la Sede Electrónica del Catastro. El mantenedor autorizó el solapamiento con `buscador-geolocalizador-transversal`, que sigue `in_progress`; esta unidad no modifica las reglas de geocodificación, BBOX, CRS ni corrección catastral. La consulta `Consulta_DNPRC` solo construye el enlace externo y no sustituye la resolución de CartoCiudad. Estado `passing` tras las verificaciones del implementador; la validación independiente y el paso a `accepted` no son automáticos para L1."
   },
   {
     "id": "flujo-issues-sdd",

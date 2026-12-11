@@ -1384,6 +1384,72 @@ main {
   white-space: nowrap;
 }
 
+.viewer-search-selected-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.viewer-search-icon-action {
+  display: inline-grid;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.viewer-search-icon-action:hover {
+  background: var(--mist);
+  color: var(--ink);
+}
+
+.viewer-search-icon-action:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.viewer-search-action-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.viewer-search-catastro {
+  color: var(--signal-ink);
+}
+
+.viewer-search-catastro:hover {
+  background: var(--signal-soft);
+  color: var(--signal-ink);
+}
+
+.viewer-search-catastro[hidden],
+.viewer-search-popup-action[hidden] {
+  display: none;
+}
+
+.viewer-search-icon-action[data-copy-state="copied"],
+.viewer-search-popup-action[data-copy-state="copied"] {
+  color: var(--success);
+}
+
+.viewer-search-icon-action[data-copy-state="error"],
+.viewer-search-popup-action[data-copy-state="error"] {
+  color: var(--error);
+}
+
 @media (max-width: 480px) {
   .viewer-search {
     width: calc(100vw - 3.75rem);
@@ -1462,6 +1528,8 @@ main {
   min-width: min(240px, 70vw);
   max-width: 300px;
   padding: 0.75rem 1.6rem 0.8rem 0.85rem;
+  cursor: text;
+  user-select: text;
 }
 
 .viewer-search-popup-title {
@@ -1496,4 +1564,47 @@ main {
 .viewer-search-popup-rows dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.viewer-search-popup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line-soft);
+}
+
+.viewer-search-popup-action {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+.viewer-search-popup-action:hover {
+  border-color: var(--signal);
+  background: var(--signal-soft);
+  color: var(--signal-ink);
+}
+
+.viewer-search-popup-action:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.viewer-search-popup-action.viewer-search-catastro {
+  color: var(--signal-ink);
 }

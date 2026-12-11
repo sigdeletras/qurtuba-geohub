@@ -266,9 +266,13 @@ describe("Catastro actions", () => {
       addLayer: vi.fn(),
       easeTo: vi.fn(),
       fitBounds: vi.fn(),
+      getZoom: () => 16,
     } as unknown as MapLibreMap;
 
-    const controller = setupViewerSearch(root, map);
+    const onResultChange = vi.fn();
+    const controller = setupViewerSearch(root, map, {
+      onResultChange,
+    });
     const input = root.querySelector<HTMLInputElement>("#viewer-search-input");
     expect(input).not.toBeNull();
     if (!input) return;
@@ -282,6 +286,10 @@ describe("Catastro actions", () => {
     option?.click();
     await new Promise((resolve) => setTimeout(resolve, 40));
 
+    expect(onResultChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ cadastralReference: "6250102UG4965S" }),
+    );
+
     const link = root.querySelector<HTMLAnchorElement>(
       "#viewer-search-selected-catastro",
     );
@@ -293,6 +301,10 @@ describe("Catastro actions", () => {
     expect(href.searchParams.get("RCCompleta")).toBe("6250102UG4965S");
     expect(href.searchParams.get("pest")).toBe("rc");
     expect(href.searchParams.get("tipoCarto")).toBe("nuevo");
+
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(onResultChange).toHaveBeenLastCalledWith(null);
 
     controller.close();
     root.remove();

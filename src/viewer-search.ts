@@ -80,6 +80,8 @@ export type ViewerSearchController = {
 export type ViewerSearchOptions = {
   onOpen?: () => void;
   initialView?: "2d" | "3d";
+  /** Notifica la selección vigente, o `null` al limpiarla, para el resaltado 3D. */
+  onResultChange?: (result: GeoSearchResult | null) => void;
 };
 
 export function candidateSourceForQuery(query: string): "text" | "cadastral" {
@@ -544,6 +546,11 @@ export function setupViewerSearch(
     popup = null;
   };
 
+  const setSelected = (result: GeoSearchResult | null): void => {
+    selected = result;
+    options.onResultChange?.(result);
+  };
+
   const measurementActive = (): boolean =>
     root.querySelector('[data-measure-mode][aria-pressed="true"]') !== null;
 
@@ -599,7 +606,7 @@ export function setupViewerSearch(
   };
 
   const clearSelection = (): void => {
-    selected = null;
+    setSelected(null);
     resultCard.hidden = true;
     if (resultCatastro) {
       resultCatastro.hidden = true;
@@ -649,7 +656,6 @@ export function setupViewerSearch(
         controller.signal,
         source === "cadastral" ? query : undefined,
       );
-      selected = result;
       resultTitle.textContent = result.label;
       resultDetail.textContent = result.meta || result.detail;
       resultCard.hidden = false;
@@ -657,6 +663,7 @@ export function setupViewerSearch(
         applyCadastralLink(resultCatastro, result);
       }
       updateMap(map, result);
+      setSelected(result);
       status.textContent = "Resultado localizado en el visor.";
       closePanel();
     } catch (error) {
@@ -697,7 +704,6 @@ export function setupViewerSearch(
     status.textContent = "Localizando la dirección más próxima…";
     try {
       const result = await reverseGeocode(coordinate, controller.signal);
-      selected = result;
       resultTitle.textContent = result.label;
       resultDetail.textContent = `${
         result.meta || result.detail
@@ -707,6 +713,7 @@ export function setupViewerSearch(
         applyCadastralLink(resultCatastro, result);
       }
       updateMap(map, result);
+      setSelected(result);
       status.textContent = "Geocodificación inversa completada.";
       closePanel();
     } catch (error) {

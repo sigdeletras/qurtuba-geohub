@@ -172,7 +172,8 @@ And un resultado sin referencia catastral no muestra el enlace.
 - Usar `maplibregl.Popup` con contenido DOM construido con `textContent`, no con HTML interpolado de la API.
 - Registrar `click` sobre `geosearch-fill`, `geosearch-line` y `geosearch-point`; en escritorio, `mouseenter`/`mouseleave` sobre el punto para cursor y popup. En móvil, solo tap.
 - No abrir popup para `role=query`, geometrías nulas o resultados sin coordenada verificable. Cerrar al limpiar la selección, al lanzar una nueva consulta y con Escape.
-- Si hay un modo de medición activo, la medición tiene prioridad y el popup no se abre. En 3D se mantiene la ficha del resultado si el popup no es fiable sobre deck.gl.
+- Si hay un modo de medición activo, la medición tiene prioridad y el popup no se abre. En 3D se suprime el popup, se mantiene la ficha del resultado con sus acciones y el resultado se representa con capas deck.gl no seleccionables (`pickable: false`) por encima de las teselas PNOA, para que el punto, la línea o el polígono sigan siendo visibles.
+- La representación 3D reutiliza el contrato `GeoSearchResult` y aplana `GeometryCollection` en puntos, líneas y polígonos simples. No modifica geometrías, coordenadas, cálculos ni el picking PNOA.
 - La ficha compacta y el popup deben compartir los mismos datos para evitar divergencias.
 
 ### 5. Acciones del resultado: copiar y Catastro
@@ -191,10 +192,13 @@ And un resultado sin referencia catastral no muestra el enlace.
 - `src/viewer-search.ts` — modify; apertura/cierre, ayuda, render de `meta`, popup y handlers de mapa.
 - `src/geosearch.ts` — modify; campos opcionales, `meta`, etiquetas de tipo y propiedades saneadas del resultado. Sin cambiar reglas de resolución.
 - `src/catastro.ts` — create; normalización de la referencia de parcela y construcción de `OVCListaBienes.aspx`.
+- `src/viewer-search-3d.ts` — create; capas deck.gl del resultado para la vista 3D, por encima de las teselas PNOA y sin picking.
 - `src/style.css` — modify; panel, botón, ayuda, ficha compacta, acciones de copiar y Catastro, popup y responsive.
 - `src/viewer-search.ts` — modify; texto copiable, portapapeles, acciones del popup y resolución del enlace al Catastro.
 - `src/viewer.ts` — modify; botones de copiar y enlace al Catastro en la ficha compacta, con iconos accesibles.
 - `src/viewer-search.test.ts` — modify; helpers de tipo, `meta`, filas de popup, texto copiable, acciones del popup y resolución del enlace.
+- `src/viewer-search-3d.test.ts` — create; punto, línea, polígono, `GeometryCollection`, punto de consulta, geometrías vacías y capas no seleccionables.
+- `package.json` — modify; declarar `@deck.gl/layers`, subpaquete de deck.gl 9 ya presente en el árbol, para las capas del resaltado 3D.
 - `src/catastro.test.ts` — create; normalización, referencia de parcela y URL de la lista de bienes.
 - `src/geosearch.test.ts` — modify; normalización de campos y `meta`.
 - `src/geosearch-cadastral.test.ts` — modify; conservar `meta` y referencia en el flujo catastral.
@@ -256,7 +260,7 @@ And un resultado sin referencia catastral no muestra el enlace.
 - `./init.sh` — debe ejecutar el gate estándar sin iniciar servidores y terminar correctamente.
 - `npm run check` — lint, Prettier, TypeScript y Vitest.
 - `npm run build` — compilación estática y generación de `dist/`.
-- `npm test -- src/catastro.test.ts src/geosearch.test.ts src/geosearch-cadastral.test.ts src/viewer-search.test.ts` — pruebas focalizadas de normalización, etiquetas, `meta`, filas de popup, texto copiable y URL de la parcela.
+- `npm test -- src/catastro.test.ts src/geosearch.test.ts src/geosearch-cadastral.test.ts src/viewer-search.test.ts src/viewer-search-3d.test.ts` — pruebas focalizadas de normalización, etiquetas, `meta`, filas de popup, texto copiable, URL de la parcela y representación 3D.
 - `npm run dev` — comprobación manual; no forma parte de `./init.sh`.
 - Manual: abrir/cerrar con ratón y teclado; Escape; foco; ayuda; búsqueda textual, portal, referencia catastral y coordenadas; resultado con punto, línea y polígono; hover y clic; copiar desde ficha y popup; enlace a la parcela del Catastro y comprobación de que abre la lista de bienes; limpiar selección; error de red; sin resultados; 2D y 3D; medición activa; anchos de 360, 390, 480, 700 y 1024 px; orientación y zoom de navegador.
 - No existe un comando E2E persistente en el repositorio; la cobertura se resuelve con Vitest/jsdom y comprobaciones manuales proporcionales. Si se añade un harness E2E en el futuro, esta feature deberá incorporar un flujo de apertura, búsqueda, copia, enlace al Catastro y popup.
@@ -265,6 +269,7 @@ And un resultado sin referencia catastral no muestra el enlace.
 
 - Resultado de `./init.sh`, `npm run check`, `npm run build` y pruebas focalizadas.
 - Nombres de los tests nuevos de normalización, etiquetas, `meta`, popup, texto copiable y URL de la parcela.
+- Captura o descripción verificable del resultado seleccionado en 3D, con la marca visible sobre las teselas PNOA y la ficha conservada.
 - Capturas o descripción verificable de escritorio y móvil: panel cerrado, abierto, ayuda, candidato con segunda línea, ficha con acciones, popup y estados de copia.
 - Comprobación de teclado, foco, Escape y lector de pantalla.
 - Comprobación de que el enlace del Catastro abre `OVCListaBienes.aspx` con `RC1`, `RC2` y `RCCompleta` de la parcela seleccionada.
@@ -278,7 +283,7 @@ And un resultado sin referencia catastral no muestra el enlace.
 - El panel y los menús pueden solaparse; la coordinación de cierre es un requisito, no un detalle.
 - Los campos de CartoCiudad pueden variar entre tipologías; el popup debe tolerar ausencias sin romper.
 - El hover no existe en táctil; el clic/tap es la vía principal y el popup no puede ser la única forma de leer los datos.
-- En 3D el popup sobre deck.gl no está garantizado; se acepta la ficha como alternativa.
+- En 3D el popup sobre deck.gl no está garantizado; se acepta la ficha como alternativa y el resultado se representa con capas deck.gl no seleccionables por encima de las teselas. La capa añade el subpaquete `@deck.gl/layers`, ya presente en el árbol de deck.gl 9.
 - `OVCListaBienes.aspx` es una página pública de la Sede, pero puede cambiar sus parámetros o requerir sesión. El enlace se construye de forma determinista y se comprueba manualmente.
 - Una parcela puede contener varias unidades. Por eso el enlace abre la información de la parcela y la lista de bienes, no la ficha de una unidad concreta.
 - El portapapeles puede requerir contexto seguro, foco o permiso. La copia debe informar del fallo y ofrecer el texto seleccionable como alternativa.

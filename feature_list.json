@@ -670,7 +670,7 @@
       "No tratar 0,0, geometrías nulas ni FeatureCollections vacías como localizaciones válidas; resolver candidatos textuales con find antes de modificar el mapa.",
       "Verificar búsqueda por referencia catastral mediante el tipo refcatastral y la integración de CartoCiudad con Catastro.",
       "Implementar geocodificación inversa mediante reverseGeocode, diferenciando coordenada consultada y entidad próxima.",
-      "Restringir búsquedas textuales y catastrales al término municipal de Córdoba con validación posterior verificable; documentar el tratamiento de resultados sin adscripción inequívoca.",
+      "Aplicar la BBOX oficial de Córdoba a las coordenadas de entrada y a los resultados de find/reverseGeocode; mantener municipio_filter y filtrado de candidatos textuales.",
       "Definir y validar sintaxis, orden de ejes y CRS de las coordenadas de entrada.",
       "Integrar un control único reutilizable con autocompletado, candidatos tipados, ficha compacta y estados de carga, vacío y error.",
       "Representar y resaltar puntos, líneas y polígonos sin interferir con capas, mediciones ni consulta PNOA.",
@@ -688,9 +688,11 @@
       "Añadida en la sección 12 de la especificación SDD una matriz reproducible para 14001, Hospital Reina Sofía, Iglesia de San Fernando, N-432 y variantes de PK, además de reglas de normalización y presentación por tipología.",
       "Pendiente: verificar CORS/respuestas reales desde el origen publicado; extraer la geometría municipal oficial del IGN y calcular/versionar su bounding box; implementar el filtro preliminar antes de reverseGeocode; completar pruebas empíricas de Catastro y adscripción municipal. EPSG:25830→4326 ya implementado sin dependencias y con casos de prueba; CI del nuevo cambio pendiente. No se declara D1 ni D2 cerrada.",
       "Matriz empírica ejecutada desde el origen publicado: 15 respuestas candidates HTTP 200 sin errores de transporte. Resultados documentados en la sección 12.3–12.5 de la especificación SDD: 14001=Codpost con coordenadas 0,0; Hospital Reina Sofía=toponimo; Iglesia de San Fernando sin candidatos; N-432 con tipos callejero/portal/toponimo; consulta PK 273 N-432 sin candidatos.",
-      "Resolución real de CALLE PLATA 2 verificada: candidates conserva type=portal e id 01.14.MUN_140210037585; find devuelve GeoJSON Point y reverseGeocode confirma Córdoba, muniCode 14021. La presencia de refCatastral no altera la tipología portal."
+      "Resolución real de CALLE PLATA 2 verificada: candidates conserva type=portal e id 01.14.MUN_140210037585; find devuelve GeoJSON Point y reverseGeocode confirma Córdoba, muniCode 14021. La presencia de refCatastral no altera la tipología portal.",
+      "BBOX calculada sobre el MultiPolygon municipal IGN (OGC API Features, colección administrativeunit, entidad 1174700; nationalcode 34011414021) en OGC:CRS84: [-4.998599390, 37.665625770, -4.351428328, 38.031517133].",
+      "Decisión territorial simplificada: comprobación por BBOX, sin punto-en-polígono ni validación municipal adicional de find/reverseGeocode; se acepta que la envolvente incluya pequeñas áreas exteriores al término."
     ],
-    "notes": "Issue #81. Especificación aprobada e integrada en PR #82; primera vertical implementada. Matriz empírica CartoCiudad cerrada y resultados documentados. Nivel L2. Siguen pendientes la validación territorial completa, referencia catastral, casos fronterizos, integración 3D y evaluación de CSV; no se declara completada GEO-SEARCH-001."
+    "notes": "Issue #81. Especificación aprobada e integrada en PR #82; primera vertical implementada. Matriz empírica CartoCiudad cerrada. Esta PR incorpora la BBOX oficial y su validación en coordenadas de entrada y resultados find/reverseGeocode. Nivel L2; siguen pendientes referencia catastral, integración 3D y evaluación de CSV. No se declara completada GEO-SEARCH-001."
   },
   {
     "id": "flujo-issues-sdd",

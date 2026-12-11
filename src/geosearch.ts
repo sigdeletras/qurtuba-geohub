@@ -31,6 +31,25 @@ type JsonRecord = Record<string, unknown>;
 const GEOCODER_URL = "https://www.cartociudad.es/geocoder/api/geocoder";
 const CORDOBA_CODES = new Set(["14021"]);
 
+// BBOX calculada sobre el MultiPolygon municipal IGN, colección administrativeunit,
+// entidad 1174700 (nationalcode 34011414021), en OGC:CRS84 (longitud, latitud).
+// Fuente: OGC API Features del IGN, entidad municipal 1174700.
+export const CORDOBA_BBOX = [
+  -4.99859939, 37.66562577, -4.351428328, 38.031517133,
+] as const;
+
+export function isWithinCordobaBbox(longitude: number, latitude: number): boolean {
+  const [west, south, east, north] = CORDOBA_BBOX;
+  return (
+    Number.isFinite(longitude) &&
+    Number.isFinite(latitude) &&
+    longitude >= west &&
+    longitude <= east &&
+    latitude >= south &&
+    latitude <= north
+  );
+}
+
 function asRecord(value: unknown): JsonRecord | null {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as JsonRecord)
@@ -363,6 +382,15 @@ function geometryFrom(payload: unknown): GeoJSON.Geometry | null {
   return nested === payload ? null : geometryFrom(nested);
 }
 
+function pointCoordinateFromGeometry(
+  geometry: GeoJSON.Geometry | null,
+): SearchCoordinate | null {
+  if (!geometry || geometry.type !== "Point") return null;
+  const [longitude, latitude] = geometry.coordinates;
+  if (!isWithinCordobaBbox(longitude, latitude)) return null;
+  return { longitude, latitude };
+}
+
 function coordinateFrom(record: JsonRecord): SearchCoordinate | null {
   const longitudeValue = record.lon ?? record.lng ?? record.longitude;
   const latitudeValue = record.lat ?? record.latitude ?? record.y;
@@ -406,16 +434,11 @@ export async function resolveCartoCandidate(
       "CartoCiudad ha devuelto una entidad distinta del candidato seleccionado.",
     );
   }
-  if (!isCordoba(record)) {
-    throw new Error(
-      "CartoCiudad no ha permitido verificar que el resultado pertenece al municipio de Córdoba.",
-    );
-  }
   const geometry = geometryFrom(payload);
-  const coordinate = coordinateFrom(record);
-  if (!geometry && !coordinate) {
+  const coordinate = coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
+  if (!coordinate || !isWithinCordobaBbox(coordinate.longitude, coordinate.latitude)) {
     throw new Error(
-      "CartoCiudad no ha devuelto una geometría o coordenadas utilizables.",
+      "La ubicación devuelta por CartoCiudad está fuera del bounding box de Córdoba o no puede verificarse.",
     );
   }
   return {
@@ -458,18 +481,25 @@ export async function reverseGeocode(
   coordinate: SearchCoordinate,
   signal?: AbortSignal,
 ): Promise<GeoSearchResult> {
+  if (!isWithinCordobaBbox(coordinate.longitude, coordinate.latitude)) {
+    throw new Error("Las coordenadas están fuera del bounding box de Córdoba.");
+  }
   const url = endpoint("reverseGeocode");
   url.searchParams.set("lon", String(coordinate.longitude));
   url.searchParams.set("lat", String(coordinate.latitude));
   const payload = await requestJson(url, signal);
   const record = propertiesOf(payload);
-  if (!isCordoba(record)) {
+  const geometry = geometryFrom(payload) ?? pointGeometryFromWkt(record.geom);
+  const resultCoordinate =
+    coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
+  if (
+    !resultCoordinate ||
+    !isWithinCordobaBbox(resultCoordinate.longitude, resultCoordinate.latitude)
+  ) {
     throw new Error(
-      "No se ha encontrado una dirección verificable dentro del municipio de Córdoba para estas coordenadas.",
+      "La ubicación devuelta por CartoCiudad está fuera del bounding box de Córdoba o no puede verificarse.",
     );
   }
-  const resultCoordinate = coordinateFrom(record);
-  const geometry = geometryFrom(payload) ?? pointGeometryFromWkt(record.geom);
   const label = firstString(record, ["label", "address", "name", "nombre", "toponym"]);
   if (!label)
     throw new Error(

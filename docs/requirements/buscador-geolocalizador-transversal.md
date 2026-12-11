@@ -32,16 +32,15 @@ La inclusión de una operación en este alcance no demuestra que pueda consumirs
 
 ## 3. Ámbito territorial
 
-- Las búsquedas textuales y por referencia catastral se limitarán al término municipal de Córdoba (España).
-- No basta con priorizar Córdoba en la ordenación: los resultados fuera del municipio deberán excluirse.
-- La especificación definirá la combinación de filtros administrativos del proveedor y validación posterior de los atributos o geometrías.
-- Los candidatos sin adscripción municipal inequívoca no se presentarán como resultados válidos.
-- En geocodificación inversa se comprobará que la entidad devuelta pertenece al municipio. El radio de búsqueda del proveedor puede alcanzar entidades próximas situadas fuera del término municipal.
-- Se admitirán coordenadas de entrada en WGS84 geográfico (EPSG:4326, longitud/latitud) y ETRS89 UTM huso 30N (EPSG:25830, X/Y).
-- Antes de consultar CartoCiudad, las coordenadas se normalizarán a EPSG:4326 y se comprobará si la posición está dentro del bounding box del término municipal de Córdoba. Las posiciones exteriores a esa envolvente se rechazarán sin petición al proveedor.
-- El bounding box es un filtro preliminar aproximado: no equivale al límite municipal y puede admitir puntos exteriores al municipio que queden dentro del rectángulo. La adscripción municipal de la entidad devuelta por CartoCiudad se comprobará igualmente.
-- Los cuatro límites del bounding box deberán obtenerse de una fuente municipal oficial, documentada y versionada. No se introducirán valores aproximados sin trazabilidad.
-- La transformación se realizará con un mecanismo geodésico adecuado y documentado. La elección de librería o implementación deberá respetar las restricciones de dependencias y el proceso de aprobación vigente.
+- El ámbito de referencia es el término municipal de Córdoba (España).
+- La validación territorial de coordenadas se realizará mediante una única BBOX oficial en OGC:CRS84, orden longitud/latitud; no se implementará punto-en-polígono.
+- La BBOX procede del MultiPolygon municipal del IGN, colección OGC API Features `administrativeunit`, entidad 1174700 (`nationalcode=34011414021`, `nameunit=Córdoba`). Valores: oeste -4.998599390, sur 37.665625770, este -4.351428328 y norte 38.031517133.
+- En la búsqueda textual se mantiene `municipio_filter=Córdoba` y el filtrado municipal de candidatos que ya realiza CartoCiudad.
+- Se admitirán coordenadas de entrada en WGS84 geográfico (EPSG:4326, longitud/latitud) y ETRS89 UTM huso 30N (EPSG:25830, X/Y); antes de validar se normalizarán a EPSG:4326.
+- Las coordenadas exteriores a la BBOX se rechazarán antes de consultar `reverseGeocode`.
+- Los resultados de `find` y `reverseGeocode` se aceptarán únicamente si su coordenada de localización está dentro de la BBOX y puede verificarse; no se exigirá una comprobación adicional de atributos administrativos.
+- La BBOX es una aproximación deliberada y puede incluir puntos exteriores al límite municipal real. Esta limitación se acepta en esta fase.
+- Fuente y licencia: IGN, OGC API Features, licencia CC BY 4.0. [Registro municipal 1174700](https://api-features.ign.es/collections/administrativeunit/items/1174700?f=json).
 
 ## 4. Interacción y presentación
 

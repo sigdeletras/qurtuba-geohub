@@ -90,7 +90,7 @@ La detección automática se basará en sintaxis y rangos plausibles de cada CRS
 
 **Decisión funcional confirmada para la implementación inicial:** si el punto transformado queda fuera del bounding box del municipio de Córdoba, se rechazará localmente antes de consultar CartoCiudad. La comprobación será contra una envolvente rectangular en EPSG:4326, no mediante punto-en-polígono.
 
-**Limitación aceptada en esta fase:** el bounding box es un filtro aproximado y puede incluir puntos situados fuera del término municipal real. Por tanto, no garantiza por sí solo la pertenencia territorial de la coordenada introducida. Se mantiene la comprobación de adscripción municipal de la entidad devuelta por CartoCiudad.
+**Limitación aceptada en esta fase:** el bounding box es un filtro aproximado y puede incluir puntos situados fuera del término municipal real. Se acepta expresamente esta aproximación: la regla territorial de esta iteración consiste en comprobar que la coordenada de entrada y la ubicación devuelta por CartoCiudad estén dentro de la envolvente. No se aplica punto-en-polígono ni se exige una segunda comprobación mediante atributos municipales en las respuestas de find/reverseGeocode.
 
 **Estado técnico de la transformación:** implementada en `src/geosearch.ts` mediante la transformación inversa Transversa de Mercator para ETRS89 / UTM huso 30N (EPSG:25830), con parámetros del elipsoide GRS80 y meridiano central −3°. No se añade dependencia. La detección usa rangos plausibles para la zona 30N peninsular y conserva el orden X (Este), Y (Norte); el resultado se normaliza a longitud/latitud EPSG:4326. Hay un caso de prueba de referencia en Córdoba. La validación CI de este cambio sigue pendiente.
 
@@ -184,35 +184,39 @@ Es un contrato conceptual para revisión. El tipo final deberá ajustarse a las 
 
 ## 6. Restricción territorial de Córdoba
 
-La restricción territorial es una condición funcional, no un criterio de ordenación.
+La regla territorial se basa en una única envolvente rectangular (BBOX) en OGC:CRS84, con orden longitud/latitud. No se realiza análisis punto-en-polígono ni se añade ninguna dependencia SIG.
 
-### Búsqueda textual
+### BBOX oficial
 
-- Enviar municipio_filter con la denominación oficial verificada de Córdoba cuando la operación lo admita.
-- Comprobar los atributos administrativos de cada candidato.
-- Rechazar candidatos cuyo municipio sea distinto o no pueda verificarse.
-- Confirmar que find resuelve el mismo candidato y no cambia su adscripción municipal.
+La envolvente se ha calculado recorriendo todos los vértices del MultiPolygon municipal del IGN:
 
-### Referencia catastral
+- Colección OGC API Features: [administrativeunit](https://api-features.ign.es/collections/administrativeunit).
+- Entidad: [1174700 — Córdoba](https://api-features.ign.es/collections/administrativeunit/items/1174700?f=json).
+- Código nacional: `34011414021`; nivel: Municipio; nombre: Córdoba.
+- Geometría: MultiPolygon; CRS de coordenadas: OGC:CRS84.
+- Atribución: Instituto Geográfico Nacional (IGN), licencia CC BY 4.0.
 
-- Comprobar la adscripción municipal devuelta por CartoCiudad/Catastro.
-- No presentar como válido un resultado sin evidencia suficiente de pertenencia al término municipal.
-- Verificar cómo se comportan las referencias de parcelas que cruzan límites o que carecen de geometría.
+| Límite | Valor (grados) |
+|---|---:|
+| Oeste | -4.998599390 |
+| Sur | 37.665625770 |
+| Este | -4.351428328 |
+| Norte | 38.031517133 |
 
-### Geocodificación inversa
+Orden de almacenamiento: `[west, south, east, north]`.
 
-- Aceptar coordenadas de entrada en EPSG:4326 (longitud, latitud) y EPSG:25830 (X, Y).
-- Normalizar cualquier entrada admitida a EPSG:4326 antes de la validación espacial.
-- Comprobar la posición de entrada contra el bounding box del término municipal, expresado en EPSG:4326.
-- Si el punto está fuera del bounding box, rechazar la consulta localmente, informar del ámbito territorial admitido y no realizar ninguna petición a CartoCiudad.
-- Si el punto está dentro del bounding box, llamar a reverseGeocode con lon/lat EPSG:4326.
-- Tratar esta comprobación como filtro aproximado: no afirmar que el punto pertenece al municipio solo por estar dentro del bounding box.
-- Validar que la entidad devuelta pertenece a Córdoba antes de mostrarla como resultado.
-- Mantener la coordenada consultada como referencia independiente.
-- Si la entidad más próxima queda fuera del municipio, mostrar un estado explicativo en lugar de presentarla como resultado de Córdoba.
-- Confirmar si el servicio ofrece atributos suficientes o si se necesita una validación espacial adicional. Esta última no se implementará con límites municipales no verificados.
+### Aplicación de la regla
 
-**Pendiente técnico:** obtener y documentar los límites exactos del bounding box a partir de una fuente oficial del término municipal. La verificación de la adscripción municipal de los resultados de CartoCiudad sigue siendo necesaria.
+- Las coordenadas de entrada se normalizan primero a EPSG:4326. Si quedan fuera de la BBOX, se rechazan localmente y no se consulta CartoCiudad.
+- Los resultados de `find` y `reverseGeocode` solo se aceptan cuando su coordenada de localización está dentro de la misma BBOX.
+- Si la respuesta no aporta una coordenada verificable, el resultado se rechaza.
+- En resultados puntuales, si no hay atributos `lat/lng`, se utiliza la coordenada de la geometría GeoJSON Point.
+- En la búsqueda textual, se conserva el filtro `municipio_filter=Córdoba` y la comprobación municipal existente sobre los candidatos de `candidates`; esta fase no altera ese comportamiento.
+- La coordenada consultada en reverseGeocode se conserva separada de la coordenada de la entidad próxima devuelta por el servicio.
+
+La BBOX es una aproximación deliberada: puede incluir posiciones exteriores al término municipal real. En esta iteración basta con estar dentro de la envolvente; no se exige adscripción municipal adicional en las respuestas de `find` o `reverseGeocode`.
+
+**Implementado en esta PR:** BBOX oficial, validación de coordenadas de entrada, resultados de find y reverseGeocode, y pruebas de interior, exterior, límites y valores no finitos.
 
 ## 7. Integración con el visor
 
@@ -271,8 +275,9 @@ La compatibilidad visual del resaltado sobre el modo 3D y la convivencia con dec
 - Interpretación de texto, referencia catastral y coordenadas.
 - Validación de coordenadas, orden de ejes y CRS (EPSG:4326 y EPSG:25830).
 - Transformación de coordenadas UTM a geográficas con casos de referencia conocidos.
-- Comprobación contra el bounding box para puntos interiores, exteriores, sobre sus límites y próximos a ellos.
-- Asegurar que un punto exterior al bounding box no provoca ninguna petición a CartoCiudad.
+- Comprobación contra la BBOX oficial para puntos interiores, exteriores y sobre sus límites, además de coordenadas no finitas.
+- Asegurar que un punto exterior a la BBOX no provoca ninguna petición a CartoCiudad.
+- Rechazar resultados de find y reverseGeocode con coordenadas exteriores o no verificables.
 - Normalización de respuestas de candidates, find y reverseGeocode.
 - Filtrado de candidatos por municipio, incluidos valores ausentes y homónimos.
 - Manejo de respuestas vacías, errores HTTP y JSON inválido.

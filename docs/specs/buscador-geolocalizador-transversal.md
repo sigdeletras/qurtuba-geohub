@@ -454,3 +454,14 @@ Estos resultados cierran la matriz empírica descrita en esta sección, pero no 
 
 - [IDEESpain/Cartociudad — README oficial](https://github.com/IDEESpain/Cartociudad/blob/main/README.md).
 - [IDEESpain/Cartociudad — implementación pública del visualizador](https://github.com/IDEESpain/Cartociudad/blob/main/WebContent/index.html), que configura candidatesJsonp, findJsonp y reverseGeocode. La presencia de endpoints JSONP en el ejemplo no demuestra que los endpoints JSON carezcan de CORS.
+
+
+## 13. Resolución de referencias catastrales: evidencia complementaria (2026-12-11)
+
+La consulta real de referencia catastral `6250102UG4965S` devuelve en `candidates` un candidato con `id=01.14.MUN_140210037585`, `type=portal` y `refCatastral=6250102UG4965S`. La presencia de la referencia no modifica la tipología explícita del proveedor. También se admite el patrón documentado `type=refcatastral` cuando su atributo `refCatastral` coincide exactamente con la consulta normalizada.
+
+Para consultas catastrales, Qurtuba valida primero el formato y utiliza los primeros 14 caracteres en `candidates.q` y `find.q`. La selección de candidatos exige coincidencia exacta del atributo `refCatastral` con esa clave de búsqueda; no se filtra exclusivamente por `type=refcatastral`. La petición de resolución conserva el `id` y el `type` originales e incluye `q` y `outputformat=geojson`.
+
+La respuesta real verificada de `find` para el candidato de Córdoba es una FeatureCollection GeoJSON con una geometría Point en [-4.7503, 37.8879], dentro de la BBOX oficial mantenida por PR #90. La implementación debe seguir rechazando respuestas sin geometría/posición verificable o fuera de dicha BBOX. Esta evidencia acredita el contrato del servicio para el caso comprobado; no sustituye la CI ni la validación funcional del visor 2D/3D.
+
+Fuente de evidencia: petición REST de CartoCiudad comprobada el 2026-12-11 y documentación oficial de [IDEESpain/Cartociudad](https://github.com/IDEESpain/Cartociudad).

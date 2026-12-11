@@ -6,6 +6,7 @@ export type GeoCandidate = {
   municipality: string;
   countryCode?: string;
   portalNumber?: string;
+  cadastralReference?: string;
 };
 
 export type SearchCoordinate = {
@@ -165,6 +166,7 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
     municipality,
     countryCode: countryCodeOf(record) || undefined,
     portalNumber: portalNumber || undefined,
+    cadastralReference: cadastralReference ? cadastralReference.toUpperCase() : undefined,
   };
 }
 
@@ -319,17 +321,18 @@ export async function searchCartoCiudad(
   query: string,
   signal?: AbortSignal,
 ): Promise<GeoCandidate[]> {
+  const cadastralQuery = isCadastralReference(query)
+    ? query.trim().replace(/\s+/g, "").slice(0, 14).toUpperCase()
+    : null;
   const url = endpoint("candidates");
-  url.searchParams.set("q", query);
+  url.searchParams.set("q", cadastralQuery ?? query);
   url.searchParams.set("municipio_filter", "Córdoba");
   url.searchParams.set("limit", "8");
   const payload = await requestJson(url, signal);
   return candidatesFrom(payload)
     .map(normalizeCandidate)
     .filter((candidate): candidate is GeoCandidate => candidate !== null)
-    .filter(
-      (candidate) => !isCadastralReference(query) || candidate.type === "refcatastral",
-    )
+    .filter((candidate) => !cadastralQuery || candidate.cadastralReference === cadastralQuery)
     .slice(0, 8);
 }
 
@@ -414,8 +417,19 @@ export async function resolveCartoCandidate(
   candidate: GeoCandidate,
   source: "text" | "cadastral" = "text",
   signal?: AbortSignal,
+  query?: string,
 ): Promise<GeoSearchResult> {
   const url = endpoint("find");
+  if (source === "cadastral") {
+    const cadastralQuery = query ?? candidate.cadastralReference ?? "";
+    if (!isCadastralReference(cadastralQuery)) {
+      throw new Error("La consulta no tiene un formato de referencia catastral válido.");
+    }
+    url.searchParams.set(
+      "q",
+      cadastralQuery.trim().replace(/\s+/g, "").slice(0, 14).toUpperCase(),
+    );
+  }
   url.searchParams.set("id", candidate.id);
   url.searchParams.set("type", candidate.type);
   if (candidate.type.toLowerCase() === "callejero" && candidate.portalNumber) {

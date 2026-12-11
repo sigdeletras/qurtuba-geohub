@@ -442,12 +442,7 @@ export async function resolveCartoCandidate(
       "La ubicación devuelta por CartoCiudad está fuera del bounding box de Córdoba o no puede verificarse.",
     );
   }
-  if (!geometry && !coordinate) {
-    throw new Error(
-      "CartoCiudad no ha devuelto una geometría o coordenadas utilizables.",
-    );
-  }
-  return {
+return {
     id: candidate.id,
     type: candidate.type,
     label:

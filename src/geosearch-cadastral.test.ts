@@ -116,9 +116,7 @@ describe("cadastral CartoCiudad resolution", () => {
 
     const findUrl = new URL(String(fetchMock.mock.calls[0][0]));
     expect(findUrl.searchParams.get("q")).toBe("6250102UG4965S");
-    expect(findUrl.searchParams.get("id")).toBe(
-      "01.14.MUN_140210037585",
-    );
+    expect(findUrl.searchParams.get("id")).toBe("01.14.MUN_140210037585");
     expect(findUrl.searchParams.get("type")).toBe("portal");
     expect(findUrl.searchParams.get("outputformat")).toBe("geojson");
     expect(result.source).toBe("cadastral");

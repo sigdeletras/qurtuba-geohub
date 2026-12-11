@@ -400,14 +400,19 @@ describe("CartoCiudad client", () => {
     ).rejects.toThrow("entidad distinta");
   });
 
-  it("rejects find results whose returned coordinate is outside the Córdoba BBOX", async () => {
+  it("rejects find results outside BBOX", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
         new Response(
           JSON.stringify({
             type: "Feature",
-            properties: { id: "candidate-1", type: "portal", lat: 37.8847, lng: -5.01 },
+            properties: {
+              id: "candidate-1",
+              type: "portal",
+              lat: 37.8847,
+              lng: -5.01,
+            },
             geometry: { type: "Point", coordinates: [-5.01, 37.8847] },
           }),
           { status: 200, headers: { "Content-Type": "application/geo+json" } },
@@ -422,7 +427,7 @@ describe("CartoCiudad client", () => {
     ).rejects.toThrow("bounding box");
   });
 
-  it("accepts find results inside the BBOX without municipality attributes", async () => {
+  it("accepts find inside BBOX without municipality attributes", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
@@ -448,7 +453,7 @@ describe("CartoCiudad client", () => {
     expect(result.coordinate).toEqual({ longitude: -4.78, latitude: 37.88 });
   });
 
-  it("rejects an input coordinate outside the BBOX without calling CartoCiudad", async () => {
+  it("rejects outside input before calling CartoCiudad", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     await expect(

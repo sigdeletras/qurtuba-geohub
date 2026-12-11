@@ -428,10 +428,7 @@ describe("CartoCiudad client", () => {
     expect(findUrl.searchParams.get("type")).toBe("portal");
     expect(findUrl.searchParams.get("outputformat")).toBe("geojson");
     expect(result.source).toBe("cadastral");
-    expect(result.geometry).toEqual({
-      type: "Point",
-      coordinates: [-4.7503, 37.8879],
-    });
+    expect(result.geometry).toEqual({ type: "Point", coordinates: [-4.7503, 37.8879] });
     expect(result.countryCode).toBe("011");
   });
 

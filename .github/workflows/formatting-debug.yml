@@ -1,0 +1,20 @@
+name: Temporary formatting inspection
+
+on:
+  push:
+    branches:
+      - fix/cartociudad-cordoba-bbox
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Format and show patch
+        run: |
+          npx prettier --write src/geosearch.ts src/geosearch.test.ts
+          git --no-pager diff -- src/geosearch.ts src/geosearch.test.ts

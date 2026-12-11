@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   isCadastralReference,
   isCoordinateInput,
+  isWithinCordobaBbox,
   parseCoordinates,
   reverseGeocode,
   resolveCartoCandidate,
@@ -45,6 +46,21 @@ describe("parseCoordinates", () => {
     expect(isCoordinateInput("1, 2, 3")).toBe(true);
     expect(isCoordinateInput("calle plata 2")).toBe(false);
     expect(isCoordinateInput("plaza 2, Córdoba")).toBe(false);
+  });
+});
+
+describe("isWithinCordobaBbox", () => {
+  it("accepts points inside and on the BBOX boundary", () => {
+    expect(isWithinCordobaBbox(-4.7794, 37.8847)).toBe(true);
+    expect(isWithinCordobaBbox(-4.998599390, 37.665625770)).toBe(true);
+    expect(isWithinCordobaBbox(-4.351428328, 38.031517133)).toBe(true);
+  });
+
+  it("rejects points outside and non-finite coordinates", () => {
+    expect(isWithinCordobaBbox(-5.01, 37.8847)).toBe(false);
+    expect(isWithinCordobaBbox(-4.7794, 38.04)).toBe(false);
+    expect(isWithinCordobaBbox(Number.NaN, 37.88)).toBe(false);
+    expect(isWithinCordobaBbox(-4.78, Number.POSITIVE_INFINITY)).toBe(false);
   });
 });
 
@@ -384,6 +400,28 @@ describe("CartoCiudad client", () => {
     ).rejects.toThrow("entidad distinta");
   });
 
+  it("rejects find results whose returned coordinate is outside the Córdoba BBOX", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            type: "Feature",
+            properties: { id: "candidate-1", type: "portal", lat: 37.8847, lng: -5.01 },
+            geometry: { type: "Point", coordinates: [-5.01, 37.8847] },
+          }),
+          { status: 200, headers: { "Content-Type": "application/geo+json" } },
+        ),
+      ),
+    );
+    await expect(
+      resolveCartoCandidate({
+        id: "candidate-1", type: "portal", label: "Resultado fuera de Córdoba",
+        detail: "", municipality: "",
+      }),
+    ).rejects.toThrow("bounding box");
+  });
+
   it("rejects find results without municipality evidence", async () => {
     vi.stubGlobal(
       "fetch",
@@ -408,6 +446,34 @@ describe("CartoCiudad client", () => {
         municipality: "Córdoba",
       }),
     ).rejects.toThrow("no ha permitido verificar");
+  });
+
+  it("rejects an input coordinate outside the BBOX without calling CartoCiudad", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(
+      reverseGeocode({ longitude: -5.01, latitude: 37.8847 }),
+    ).rejects.toThrow("bounding box");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects a reverseGeocode result outside the BBOX", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            label: "Resultado fuera de Córdoba",
+            muni: "Córdoba", muniCode: "14021",
+            lng: -5.01, lat: 37.8847, geom: "POINT (-5.01 37.8847)",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      ),
+    );
+    await expect(
+      reverseGeocode({ longitude: -4.7794, latitude: 37.8847 }),
+    ).rejects.toThrow("bounding box");
   });
 
   it("normalizes reverseGeocode WKT, countryCode and cadastral reference", async () => {

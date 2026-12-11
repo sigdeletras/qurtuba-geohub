@@ -451,7 +451,7 @@ export async function resolveCartoCandidate(
       "La ubicación devuelta por CartoCiudad está fuera del bounding box de Córdoba o no puede verificarse.",
     );
   }
-return {
+  return {
     id: candidate.id,
     type: candidate.type,
     label:
@@ -504,13 +504,22 @@ export async function reverseGeocode(
     coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
   if (
     !resultCoordinate ||
-    !isWithinCordobaBbox(resultCoordinate.longitude, resultCoordinate.latitude)
+    !isWithinCordobaBbox(
+      resultCoordinate.longitude,
+      resultCoordinate.latitude,
+    )
   ) {
     throw new Error(
       "La ubicación devuelta por CartoCiudad está fuera del bounding box de Córdoba o no puede verificarse.",
     );
   }
-  const label = firstString(record, ["label", "address", "name", "nombre", "toponym"]);
+  const label = firstString(record, [
+    "label",
+    "address",
+    "name",
+    "nombre",
+    "toponym",
+  ]);
   if (!label)
     throw new Error(
       "CartoCiudad no ha devuelto una dirección o entidad identificable.",

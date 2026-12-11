@@ -41,10 +41,7 @@ export const CORDOBA_BBOX = [
   38.031517133,
 ] as const;
 
-export function isWithinCordobaBbox(
-  longitude: number,
-  latitude: number,
-): boolean {
+export function isWithinCordobaBbox(longitude: number, latitude: number): boolean {
   const [west, south, east, north] = CORDOBA_BBOX;
   return (
     Number.isFinite(longitude) &&
@@ -441,8 +438,7 @@ export async function resolveCartoCandidate(
     );
   }
   const geometry = geometryFrom(payload);
-  const coordinate =
-    coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
+  const coordinate = coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
   if (
     !coordinate ||
     !isWithinCordobaBbox(coordinate.longitude, coordinate.latitude)
@@ -504,22 +500,13 @@ export async function reverseGeocode(
     coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
   if (
     !resultCoordinate ||
-    !isWithinCordobaBbox(
-      resultCoordinate.longitude,
-      resultCoordinate.latitude,
-    )
+    !isWithinCordobaBbox(resultCoordinate.longitude, resultCoordinate.latitude)
   ) {
     throw new Error(
       "La ubicación devuelta por CartoCiudad está fuera del bounding box de Córdoba o no puede verificarse.",
     );
   }
-  const label = firstString(record, [
-    "label",
-    "address",
-    "name",
-    "nombre",
-    "toponym",
-  ]);
+  const label = firstString(record, ["label", "address", "name", "nombre", "toponym"]);
   if (!label)
     throw new Error(
       "CartoCiudad no ha devuelto una dirección o entidad identificable.",

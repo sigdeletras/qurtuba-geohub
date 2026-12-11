@@ -6,7 +6,7 @@
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
 - Feature activa: `buscador-geolocalizador-transversal` en estado `in_progress` (Issue #81; corrección catastral Issue #93), con la búsqueda por referencia catastral corregida y pendiente de validación independiente L2. `licencia-ckan-municipal` sigue `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
-- Planificación L1: `buscador-usabilidad-ui` registrada en `feature_list.json` y `docs/specs/buscador-usabilidad-ui.md` (Issue #95), pendiente de aprobación humana; no hay cambios de código.
+- Feature de usabilidad: `buscador-usabilidad-ui` en estado `passing` (Issue #95; rama `feat/buscador-usabilidad-ui`). El mantenedor autorizó el solapamiento con la feature matriz. Implementados el buscador como herramienta del toolbar, la ayuda bajo demanda, la segunda línea de candidato y el popup formateado de CartoCiudad; validación independiente y comprobaciones visuales pendientes de la PR.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
 - URL pública canónica: `https://sigdeletras.com/qurtuba-geohub/`, confirmada por el mantenedor el 2026-12-09. Puede sobrescribirse mediante `SITE_URL` si cambia el dominio.
@@ -15,9 +15,24 @@
 - Feature implementada: `licencia-ckan-municipal` (PR #67, Issue #58) con `license_policy.mode: general_terms`, estado `verified_by_general_terms`, exclusiones, resolución de licencia efectiva y registro municipal migrado; pendiente de validación independiente L2 y aceptación.
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
 - Cuaderno: implementación inicial integrada mediante PR #72 (`62f8367ba1b6b86b1246befc17df5a8c421c08ab)); sincronización post-merge integrada mediante PR #73 (`86b74043847fdd6497273c21f0d5f0a19c489146`). URL canónica confirmada. La feature sigue `in_progress` hasta completar la revisión manual responsive y de accesibilidad; no hay artículos publicados.
-- Última verificación de código: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
+- Última verificación de código: 2026-12-11, `npm run check` (88 tests), `npm run build` y `./init.sh` pasaron en la rama `feat/buscador-usabilidad-ui`; comprobación manual en navegador del panel, la ayuda, los metadatos de candidato y la ficha del resultado. Las comprobaciones visuales del popup y de anchos móviles quedan para la revisión de la PR. Verificación anterior: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
+
+### Sesión 059
+
+- Fecha: 2026-12-11
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: implementar la evolución de usabilidad del buscador transversal autorizada por el mantenedor.
+- Rama: `feat/buscador-usabilidad-ui`, creada desde `origin/master` (`296a44b`). Issue de trazabilidad: #95. Feature: `buscador-usabilidad-ui`.
+- Implementado: buscador como herramienta del toolbar con panel oculto bajo demanda, apertura con foco, cierre con Escape o botón, retorno de foco y coordinación con los menús; ayuda contextual con ejemplos de dirección, portal, referencia catastral, WGS84 y UTM 30N; segunda línea de candidato con tipología legible, CP, contexto territorial y referencia catastral, sin repetir Córdoba ni tratar la etiqueta de dirección de un refcatastral como referencia; ficha compacta del resultado fuera del panel; popup con los datos de CartoCiudad formateados sobre las capas del resultado, con guardas para 3D, mediciones, geometrías nulas, coordenadas 0,0 y punto de consulta.
+- Código: `src/geosearch.ts` amplía el contrato con campos opcionales, `meta`, propiedades saneadas y `cartoTypeLabel`/`formatCandidateMeta`; `src/viewer-search.ts` añade apertura/cierre, ayuda, ficha y popup; `src/viewer.ts` reubica el buscador en el toolbar y coordina menús y vista; `src/style.css` incorpora panel, ayuda, botón, ficha y popup responsive.
+- Pruebas: `npm run check` pasó con 88 tests; `npm run build` y `./init.sh` completaron correctamente. Se añadieron pruebas de etiquetas, metadatos, prioridad de datos del candidato, filas del popup, handlers de mapa, apertura/cierre del panel y ayuda.
+- Comprobación manual en navegador: apertura con foco, cierre con Escape y retorno de foco, ayuda bajo demanda, búsqueda real `calle plata 2` con siete sugerencias y segunda línea enriquecida, selección con cierre del panel y ficha compacta. Quedan para la revisión de la PR la validación visual del popup, los anchos móviles, el lector de pantalla y la no regresión en 3D/mediciones.
+- Documentación: actualizados `feature_list.json` (estado `passing` y evidencias) y este registro. La especificación `docs/specs/buscador-usabilidad-ui.md` permanece como contrato.
+- PR: pendiente de abrir en esta sesión, hacia `master`. No se integra ni se acepta la feature.
+- Siguiente paso: revisar la PR, completar las comprobaciones manuales pendientes y decidir la validación independiente.
 
 ### Sesión 058
 

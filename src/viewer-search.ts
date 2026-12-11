@@ -1,5 +1,11 @@
-import { LngLatBounds, type GeoJSONSource, type Map as MapLibreMap } from "maplibre-gl";
 import {
+  LngLatBounds,
+  Popup,
+  type GeoJSONSource,
+  type Map as MapLibreMap,
+} from "maplibre-gl";
+import {
+  cartoTypeLabel,
   isCadastralReference,
   isCoordinateInput,
   parseCoordinates,
@@ -11,12 +17,28 @@ import {
 } from "./geosearch";
 
 const SOURCE_ID = "geosearch-selection";
-const LAYER_IDS = [
+const RESULT_LAYER_IDS = [
   "geosearch-fill",
   "geosearch-line",
   "geosearch-point",
-  "geosearch-query",
-];
+] as const;
+const LAYER_IDS = [...RESULT_LAYER_IDS, "geosearch-query"] as const;
+
+export type PopupRow = {
+  label: string;
+  value: string;
+};
+
+export type ViewerSearchController = {
+  close: () => void;
+  closePopup: () => void;
+  setView: (view: "2d" | "3d") => void;
+};
+
+export type ViewerSearchOptions = {
+  onOpen?: () => void;
+  initialView?: "2d" | "3d";
+};
 
 export function candidateSourceForQuery(query: string): "text" | "cadastral" {
   return isCadastralReference(query) ? "cadastral" : "text";
@@ -190,15 +212,116 @@ function updateMap(map: MapLibreMap, result: GeoSearchResult | null): void {
   }
 }
 
-export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
+function formatCoordinate(value: number): string {
+  return value.toFixed(6).replace(".", ",");
+}
+
+function propertyValue(result: GeoSearchResult, keys: string[]): string {
+  const properties = result.properties;
+  if (!properties) return "";
+  for (const key of keys) {
+    const value = properties[key];
+    if (value?.trim()) return value.trim();
+  }
+  return "";
+}
+
+/** Pares etiqueta/valor que alimentan el popup del resultado seleccionado. */
+export function resultPopupRows(result: GeoSearchResult): PopupRow[] {
+  const rows: PopupRow[] = [];
+  const seenValues = new Set<string>();
+  const add = (label: string, value: string | undefined): void => {
+    const trimmed = value?.trim();
+    if (!trimmed) return;
+    const key = trimmed.toLocaleLowerCase("es");
+    if (seenValues.has(key)) return;
+    seenValues.add(key);
+    rows.push({ label, value: trimmed });
+  };
+
+  const address = propertyValue(result, ["address", "label"]);
+  if (address.toLocaleLowerCase("es") !== result.label.toLocaleLowerCase("es")) {
+    add("Dirección", address);
+  }
+  add("Municipio", propertyValue(result, ["muni", "municipio", "municipality"]));
+  add("Provincia", propertyValue(result, ["province", "provincia"]));
+  add("Código postal", propertyValue(result, ["postalCode", "codigoPostal", "cp"]));
+  add("Número", propertyValue(result, ["portalNumber", "portal", "numeroPortal"]));
+  add("Tipo de vía", propertyValue(result, ["tip_via", "tipoVia"]));
+
+  if (result.cadastralReference && isCadastralReference(result.cadastralReference)) {
+    add("Referencia catastral", result.cadastralReference.toUpperCase());
+  }
+  if (result.type.toLocaleLowerCase("es") === "refcatastral") {
+    const associated = propertyValue(result, ["refCatastral", "refcatastral"]);
+    if (!isCadastralReference(associated)) add("Dirección asociada", associated);
+  }
+  if (result.coordinate) {
+    add(
+      "Coordenadas",
+      `${formatCoordinate(result.coordinate.longitude)}, ${formatCoordinate(
+        result.coordinate.latitude,
+      )}`,
+    );
+  }
+  return rows;
+}
+
+function popupContent(result: GeoSearchResult): HTMLElement {
+  const container = document.createElement("div");
+  container.className = "viewer-search-popup-body";
+
+  const title = document.createElement("p");
+  title.className = "viewer-search-popup-title";
+  title.textContent = result.label;
+  container.append(title);
+
+  const typeLabel = cartoTypeLabel(result.type);
+  if (typeLabel) {
+    const type = document.createElement("p");
+    type.className = "viewer-search-popup-type";
+    type.textContent = typeLabel;
+    container.append(type);
+  }
+
+  const rows = resultPopupRows(result);
+  if (rows.length > 0) {
+    const list = document.createElement("dl");
+    list.className = "viewer-search-popup-rows";
+    for (const row of rows) {
+      const term = document.createElement("dt");
+      term.textContent = row.label;
+      const description = document.createElement("dd");
+      description.textContent = row.value;
+      list.append(term, description);
+    }
+    container.append(list);
+  }
+  return container;
+}
+
+export function setupViewerSearch(
+  root: HTMLElement,
+  map: MapLibreMap,
+  options: ViewerSearchOptions = {},
+): ViewerSearchController {
+  const toggle = root.querySelector<HTMLButtonElement>("#viewer-search-toggle");
+  const panel = root.querySelector<HTMLElement>("#viewer-search-panel");
+  const panelClose = root.querySelector<HTMLButtonElement>(
+    "#viewer-search-panel-close",
+  );
+  const helpToggle = root.querySelector<HTMLButtonElement>(
+    "#viewer-search-help-toggle",
+  );
+  const help = root.querySelector<HTMLElement>("#viewer-search-help");
   const input = root.querySelector<HTMLInputElement>("#viewer-search-input");
   const list = root.querySelector<HTMLElement>("#viewer-search-results");
   const status = root.querySelector<HTMLElement>("#viewer-search-status");
-  const coordinateHelp = root.querySelector<HTMLElement>(
-    "#viewer-search-coordinate-help",
-  );
   const clear = root.querySelector<HTMLButtonElement>("#viewer-search-clear");
   const resultCard = root.querySelector<HTMLElement>("#viewer-search-selected");
+  const resultOpen = root.querySelector<HTMLButtonElement>(
+    "#viewer-search-selected-open",
+  );
   const resultTitle = root.querySelector<HTMLElement>("#viewer-search-selected-title");
   const resultDetail = root.querySelector<HTMLElement>(
     "#viewer-search-selected-detail",
@@ -215,14 +338,18 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
     !resultTitle ||
     !resultDetail ||
     !resultClear
-  )
-    return;
+  ) {
+    return { close: () => {}, closePopup: () => {}, setView: () => {} };
+  }
 
   let candidates: GeoCandidate[] = [];
   let activeIndex = -1;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let controller: AbortController | undefined;
   let selected: GeoSearchResult | null = null;
+  let popup: Popup | null = null;
+  let activeView: "2d" | "3d" = options.initialView ?? "2d";
+  let mapInteractionsBound = false;
 
   const closeList = (): void => {
     list.hidden = true;
@@ -231,9 +358,59 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
     activeIndex = -1;
   };
 
+  const closePopup = (): void => {
+    popup?.remove();
+    popup = null;
+  };
+
+  const measurementActive = (): boolean =>
+    root.querySelector('[data-measure-mode][aria-pressed="true"]') !== null;
+
+  const openPopup = (): void => {
+    if (!selected || activeView === "3d" || measurementActive()) return;
+    if (!selected.coordinate) return;
+    const { longitude, latitude } = selected.coordinate;
+    if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) return;
+    if (longitude === 0 && latitude === 0) return;
+    closePopup();
+    popup = new Popup({
+      offset: 14,
+      closeButton: true,
+      maxWidth: "320px",
+      className: "viewer-search-popup",
+    })
+      .setLngLat([longitude, latitude])
+      .setDOMContent(popupContent(selected))
+      .addTo(map);
+  };
+
+  const closeHelp = (returnFocus = false): void => {
+    if (!help || !helpToggle) return;
+    help.hidden = true;
+    helpToggle.setAttribute("aria-expanded", "false");
+    if (returnFocus) helpToggle.focus();
+  };
+
+  const closePanel = (returnFocus = false): void => {
+    if (panel) panel.hidden = true;
+    toggle?.setAttribute("aria-expanded", "false");
+    closeList();
+    closeHelp();
+    closePopup();
+    if (returnFocus) toggle?.focus();
+  };
+
+  const openPanel = (focus = true): void => {
+    options.onOpen?.();
+    if (panel) panel.hidden = false;
+    toggle?.setAttribute("aria-expanded", "true");
+    if (focus) input.focus();
+  };
+
   const clearSelection = (): void => {
     selected = null;
     resultCard.hidden = true;
+    closePopup();
     updateMap(map, null);
   };
 
@@ -248,7 +425,9 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
           <span class="viewer-search-option-icon" aria-hidden="true">⌖</span>
           <span class="viewer-search-option-copy">
             <span class="viewer-search-option-title">${escapeHtml(candidate.label)}</span>
-            <span class="viewer-search-option-detail">${escapeHtml(candidate.detail || candidate.type)}</span>
+            <span class="viewer-search-option-detail">${escapeHtml(
+              candidate.meta || candidate.detail || cartoTypeLabel(candidate.type),
+            )}</span>
           </span>
         </button>
       </li>`,
@@ -277,10 +456,11 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
       );
       selected = result;
       resultTitle.textContent = result.label;
-      resultDetail.textContent = result.detail;
+      resultDetail.textContent = result.meta || result.detail;
       resultCard.hidden = false;
       updateMap(map, result);
       status.textContent = "Resultado localizado en el visor.";
+      closePanel();
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       status.textContent =
@@ -321,10 +501,13 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
       const result = await reverseGeocode(coordinate, controller.signal);
       selected = result;
       resultTitle.textContent = result.label;
-      resultDetail.textContent = `${result.detail} · Dirección aproximada al punto consultado`;
+      resultDetail.textContent = `${
+        result.meta || result.detail
+      } · Dirección aproximada al punto consultado`;
       resultCard.hidden = false;
       updateMap(map, result);
       status.textContent = "Geocodificación inversa completada.";
+      closePanel();
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       status.textContent =
@@ -337,7 +520,6 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
   input.addEventListener("input", () => {
     clearSelection();
     const query = input.value.trim();
-    if (coordinateHelp) coordinateHelp.hidden = query.length > 0;
     if (timer) clearTimeout(timer);
     controller?.abort();
     if (isCoordinateInput(query)) {
@@ -399,7 +581,13 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
         void chooseCandidate(candidates[0]);
       }
     } else if (event.key === "Escape") {
-      closeList();
+      if (!list.hidden) {
+        closeList();
+      } else if (help && !help.hidden) {
+        closeHelp(true);
+      } else {
+        closePanel(true);
+      }
     }
   });
 
@@ -416,7 +604,6 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
     if (timer) clearTimeout(timer);
     controller?.abort();
     input.value = "";
-    if (coordinateHelp) coordinateHelp.hidden = false;
     candidates = [];
     list.replaceChildren();
     closeList();
@@ -430,8 +617,97 @@ export function setupViewerSearch(root: HTMLElement, map: MapLibreMap): void {
     status.textContent = "Selección eliminada.";
   });
 
+  toggle?.addEventListener("click", () => {
+    if (panel && !panel.hidden) {
+      closePanel(true);
+    } else {
+      openPanel();
+    }
+  });
+
+  panelClose?.addEventListener("click", () => closePanel(true));
+
+  helpToggle?.addEventListener("click", () => {
+    if (!help) return;
+    const opening = help.hidden;
+    help.hidden = !opening;
+    helpToggle.setAttribute("aria-expanded", String(opening));
+    if (opening) help.focus();
+  });
+
+  resultOpen?.addEventListener("click", () => openPanel());
+
+  root.addEventListener("click", (event) => {
+    if (!panel || panel.hidden) return;
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    if (
+      panel.contains(target) ||
+      toggle?.contains(target) ||
+      resultCard.contains(target)
+    ) {
+      return;
+    }
+    closePanel(false);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!root.isConnected || event.key !== "Escape") return;
+    if (!panel || panel.hidden) {
+      if (popup) {
+        event.stopImmediatePropagation();
+        closePopup();
+      }
+      return;
+    }
+    if (!list.hidden) {
+      event.stopImmediatePropagation();
+      closeList();
+      return;
+    }
+    if (help && !help.hidden) {
+      event.stopImmediatePropagation();
+      closeHelp(true);
+      return;
+    }
+    event.stopImmediatePropagation();
+    closePanel(true);
+  });
+
+  const bindMapInteractions = (): void => {
+    if (mapInteractionsBound) return;
+    mapInteractionsBound = true;
+    for (const layer of RESULT_LAYER_IDS) {
+      map.on("click", layer, () => openPopup());
+    }
+    map.on("mouseenter", "geosearch-point", () => {
+      if (activeView === "3d" || measurementActive()) return;
+      map.getCanvas().style.cursor = "pointer";
+      openPopup();
+    });
+    map.on("mouseleave", "geosearch-point", () => {
+      map.getCanvas().style.cursor = "";
+      closePopup();
+    });
+  };
+
   map.on("load", () => {
     ensureMapLayers(map);
+    bindMapInteractions();
     if (selected) updateMap(map, selected);
   });
+  if (map.isStyleLoaded()) {
+    ensureMapLayers(map);
+    bindMapInteractions();
+  }
+
+  return {
+    close: () => closePanel(),
+    closePopup,
+    setView: (view: "2d" | "3d") => {
+      activeView = view;
+      if (view === "3d") closePopup();
+      map.getCanvas().style.cursor = "";
+    },
+  };
 }

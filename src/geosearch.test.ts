@@ -52,7 +52,7 @@ describe("parseCoordinates", () => {
 describe("isWithinCordobaBbox", () => {
   it("accepts points inside and on the BBOX boundary", () => {
     expect(isWithinCordobaBbox(-4.7794, 37.8847)).toBe(true);
-    expect(isWithinCordobaBbox(-4.998599390, 37.665625770)).toBe(true);
+    expect(isWithinCordobaBbox(-4.99859939, 37.66562577)).toBe(true);
     expect(isWithinCordobaBbox(-4.351428328, 38.031517133)).toBe(true);
   });
 

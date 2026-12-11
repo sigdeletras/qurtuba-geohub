@@ -335,8 +335,7 @@ export async function searchCartoCiudad(
     .map(normalizeCandidate)
     .filter((candidate): candidate is GeoCandidate => candidate !== null)
     .filter(
-      (candidate) =>
-        !cadastralQuery || candidate.cadastralReference === cadastralQuery,
+      (candidate) => !cadastralQuery || candidate.cadastralReference === cadastralQuery,
     )
     .slice(0, 8);
 }

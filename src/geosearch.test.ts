@@ -303,76 +303,75 @@ describe("CartoCiudad client", () => {
   });
 
   it("filters exact cadastral matches across CartoCiudad types", async () => {
-      const fetchMock = vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify([
-            {
-              id: "01.14.MUN_140210037585",
-              type: "portal",
-              address: "CALLE PLATA 2, Córdoba",
-              muni: "Córdoba",
-              muniCode: "14021",
-              refCatastral: "6250102UG4965S",
-            },
-            {
-              id: "cadastral-1",
-              type: "refcatastral",
-              label: "Referencia catastral",
-              muni: "Córdoba",
-              muniCode: "14021",
-              refCatastral: "6250102UG4965S",
-            },
-            {
-              id: "different-reference",
-              type: "portal",
-              address: "Otro portal",
-              muni: "Córdoba",
-              muniCode: "14021",
-              refCatastral: "6250103UG4965S",
-            },
-            {
-              id: "false-positive",
-              type: "toponimo",
-              label: "Resultado sin referencia",
-              muni: "Córdoba",
-              muniCode: "14021",
-            },
-          ]),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        ),
-      );
-      vi.stubGlobal("fetch", fetchMock);
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify([
+          {
+            id: "01.14.MUN_140210037585",
+            type: "portal",
+            address: "CALLE PLATA 2, Córdoba",
+            muni: "Córdoba",
+            muniCode: "14021",
+            refCatastral: "6250102UG4965S",
+          },
+          {
+            id: "cadastral-1",
+            type: "refcatastral",
+            label: "Referencia catastral",
+            muni: "Córdoba",
+            muniCode: "14021",
+            refCatastral: "6250102UG4965S",
+          },
+          {
+            id: "different-reference",
+            type: "portal",
+            address: "Otro portal",
+            muni: "Córdoba",
+            muniCode: "14021",
+            refCatastral: "6250103UG4965S",
+          },
+          {
+            id: "false-positive",
+            type: "toponimo",
+            label: "Resultado sin referencia",
+            muni: "Córdoba",
+            muniCode: "14021",
+          },
+        ]),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
 
-      const candidates = await searchCartoCiudad("6250102UG4965S");
+    const candidates = await searchCartoCiudad("6250102UG4965S");
 
-      expect(
-        candidates.map(({ id, type, cadastralReference }) => ({
-          id,
-          type,
-          cadastralReference,
-        })),
-      ).toEqual([
-        {
-          id: "01.14.MUN_140210037585",
-          type: "portal",
-          cadastralReference: "6250102UG4965S",
-        },
-        {
-          id: "cadastral-1",
-          type: "refcatastral",
-          cadastralReference: "6250102UG4965S",
-        },
-      ]);
-      expect(new URL(String(fetchMock.mock.calls[0][0])).searchParams.get("q")).toBe(
-        "6250102UG4965S",
-      );
-    },
-  );
+    expect(
+      candidates.map(({ id, type, cadastralReference }) => ({
+        id,
+        type,
+        cadastralReference,
+      })),
+    ).toEqual([
+      {
+        id: "01.14.MUN_140210037585",
+        type: "portal",
+        cadastralReference: "6250102UG4965S",
+      },
+      {
+        id: "cadastral-1",
+        type: "refcatastral",
+        cadastralReference: "6250102UG4965S",
+      },
+    ]);
+    expect(new URL(String(fetchMock.mock.calls[0][0])).searchParams.get("q")).toBe(
+      "6250102UG4965S",
+    );
+  });
 
   it("uses the first 14 characters of a valid full cadastral reference", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify([]), { status: 200 }),
-    );
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify([]), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
     await searchCartoCiudad("6250102UG4965S0001AB");

@@ -131,7 +131,7 @@ describe("copyToClipboard", () => {
 });
 
 describe("createResultPopupContent", () => {
-  it("includes copy and Catastro actions with the fallback URL", () => {
+  it("includes copy and Catastro actions with the parcel URL", () => {
     const parts = createResultPopupContent(PORTAL_RESULT);
 
     expect(parts.element.textContent).toContain("CALLE PLATA 2, Córdoba");
@@ -140,7 +140,14 @@ describe("createResultPopupContent", () => {
       "Copiar datos del resultado",
     );
     expect(parts.catastroLink.hidden).toBe(false);
-    expect(parts.catastroLink.href).toBe(CATASTRO_SEARCH_URL);
+    const href = new URL(parts.catastroLink.href);
+    expect(href.pathname).toContain("OVCListaBienes.aspx");
+    expect(href.searchParams.get("RC1")).toBe("6250102");
+    expect(href.searchParams.get("RC2")).toBe("UG4965S");
+    expect(href.searchParams.get("RCCompleta")).toBe("6250102UG4965S");
+    expect(parts.catastroLink.getAttribute("aria-label")).toBe(
+      "Abrir la parcela y sus inmuebles en la Sede Electrónica del Catastro",
+    );
   });
 
   it("hides the Catastro action when the result has no reference", () => {
@@ -200,17 +207,10 @@ describe("Catastro actions", () => {
     root.remove();
   });
 
-  it("resolves the property URL when a result with a reference is selected", async () => {
+  it("sets the parcel URL when a result with a reference is selected", async () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
     renderViewerLayout(root, MEDICIONES);
-
-    const xml = `<?xml version="1.0" encoding="utf-8"?>
-      <consulta_dnp><control><cudnp>1</cudnp></control>
-      <bico><bi><idbi><cn>UR</cn><rc>
-        <pc1>6250102</pc1><pc2>UG4965S</pc2><car>0001</car><cc1>U</cc1><cc2>G</cc2>
-      </rc></idbi><dt><loine><cp>14</cp></loine><cmc>900</cmc></dt></bi></bico>
-      </consulta_dnp>`;
 
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
@@ -252,12 +252,6 @@ describe("Catastro actions", () => {
           { status: 200, headers: { "Content-Type": "application/geo+json" } },
         );
       }
-      if (url.includes("Consulta_DNPRC")) {
-        return new Response(xml, {
-          status: 200,
-          headers: { "Content-Type": "text/xml" },
-        });
-      }
       throw new Error(`Petición inesperada: ${url}`);
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -292,12 +286,13 @@ describe("Catastro actions", () => {
       "#viewer-search-selected-catastro",
     );
     expect(link?.hidden).toBe(false);
-    expect(link?.dataset.cadastralResolved).toBe("true");
     const href = new URL(link?.href ?? "");
-    expect(href.searchParams.get("RefC")).toBe("6250102UG4965S0001UG");
+    expect(href.pathname).toContain("OVCListaBienes.aspx");
+    expect(href.searchParams.get("RC1")).toBe("6250102");
+    expect(href.searchParams.get("RC2")).toBe("UG4965S");
     expect(href.searchParams.get("RCCompleta")).toBe("6250102UG4965S");
-    expect(href.searchParams.get("del")).toBe("14");
-    expect(href.searchParams.get("mun")).toBe("900");
+    expect(href.searchParams.get("pest")).toBe("rc");
+    expect(href.searchParams.get("tipoCarto")).toBe("nuevo");
 
     controller.close();
     root.remove();

@@ -6,6 +6,7 @@
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
 - Feature activa: `buscador-geolocalizador-transversal` en estado `in_progress` (Issue #81; corrección catastral Issue #93), con la búsqueda por referencia catastral corregida y pendiente de validación independiente L2. `licencia-ckan-municipal` sigue `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
+- Planificación L1: `buscador-usabilidad-ui` registrada en `feature_list.json` y `docs/specs/buscador-usabilidad-ui.md` (Issue #95), pendiente de aprobación humana; no hay cambios de código.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
 - URL pública canónica: `https://sigdeletras.com/qurtuba-geohub/`, confirmada por el mantenedor el 2026-12-09. Puede sobrescribirse mediante `SITE_URL` si cambia el dominio.
@@ -17,6 +18,19 @@
 - Última verificación de código: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
+
+### Sesión 058
+
+- Fecha: 2026-12-11
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: planificar la evolución de usabilidad del buscador transversal tras la revisión de la ubicación, la ayuda, los datos de candidato y el popup de resultado.
+- Rama: `docs/buscador-usabilidad-ui`, creada desde `origin/master` (`bd02953`). Issue de trazabilidad: #95.
+- Decisión de producto: opción B, buscador como herramienta del shell con panel bajo demanda, ayuda contextual, segunda línea de candidato enriquecida y popup con datos formateados de CartoCiudad sobre la geometría.
+- Completado: alta de la feature `buscador-usabilidad-ui` en `feature_list.json` (`not_started`, dependiente de `buscador-geolocalizador-transversal`); especificación L1 en `docs/specs/buscador-usabilidad-ui.md` con alcance, escenarios, enfoque técnico, archivos previstos, pruebas, riesgos y checklist; Issue #95 creado con la propuesta y las condiciones de aceptación. Sin cambios de código ni de reglas de geocodificación.
+- Verificación: `npm run check` pasó (78 tests), `npm run build` pasó y `feature_list.json` valida como JSON.
+- Dependencia: la feature matriz sigue `in_progress`; la implementación de esta unidad no debe comenzar hasta que pase a `accepted` o el mantenedor autorice explícitamente el solapamiento.
+- Siguiente paso: revisar y aprobar la especificación, commit y push de la rama, PR documental hacia `master` y, después, implementación en rama propia cuando la dependencia esté resuelta.
 
 ### Sesión 057
 

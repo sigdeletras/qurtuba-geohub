@@ -7,6 +7,7 @@ import { renderViewerLayout } from "./viewer";
 import {
   candidateSourceForQuery,
   copyToClipboard,
+  createPopupHoverControl,
   createResultPopupContent,
   resultCopyText,
   resultPopupRows,
@@ -149,6 +150,33 @@ describe("createResultPopupContent", () => {
     });
 
     expect(parts.catastroLink.hidden).toBe(true);
+  });
+});
+
+describe("createPopupHoverControl", () => {
+  it("defers the close and can be cancelled when the pointer enters the popup", () => {
+    vi.useFakeTimers();
+    try {
+      const close = vi.fn();
+      const control = createPopupHoverControl(close, 260);
+
+      control.schedule();
+      vi.advanceTimersByTime(200);
+      expect(close).not.toHaveBeenCalled();
+
+      control.cancel();
+      vi.advanceTimersByTime(200);
+      expect(close).not.toHaveBeenCalled();
+
+      control.schedule();
+      vi.advanceTimersByTime(259);
+      expect(close).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(1);
+      expect(close).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

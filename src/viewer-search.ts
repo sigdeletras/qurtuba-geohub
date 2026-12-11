@@ -29,6 +29,41 @@ const RESULT_LAYER_IDS = [
 ] as const;
 const LAYER_IDS = [...RESULT_LAYER_IDS, "geosearch-query"] as const;
 
+const POPUP_HOVER_CLOSE_DELAY = 260;
+
+export type PopupHoverControl = {
+  /** Cancela un cierre pendiente, por ejemplo al entrar en el popup. */
+  cancel: () => void;
+  /** Programa el cierre para que dé tiempo a llegar a los botones. */
+  schedule: () => void;
+};
+
+/**
+ * Evita que el popup de hover desaparezca al mover el puntero desde el punto
+ * del mapa hasta sus acciones. El cierre se difiere y se cancela si el puntero
+ * entra en el popup o vuelve al punto.
+ */
+export function createPopupHoverControl(
+  close: () => void,
+  delayMs: number = POPUP_HOVER_CLOSE_DELAY,
+): PopupHoverControl {
+  let timer: number | null = null;
+  const cancel = (): void => {
+    if (timer !== null) {
+      window.clearTimeout(timer);
+      timer = null;
+    }
+  };
+  const schedule = (): void => {
+    cancel();
+    timer = window.setTimeout(() => {
+      timer = null;
+      close();
+    }, delayMs);
+  };
+  return { cancel, schedule };
+}
+
 export const COPY_ICON =
   '<svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>';
 
@@ -484,6 +519,10 @@ export function setupViewerSearch(
   let controller: AbortController | undefined;
   let selected: GeoSearchResult | null = null;
   let popup: Popup | null = null;
+  const popupHover = createPopupHoverControl(() => {
+    popup?.remove();
+    popup = null;
+  });
   let activeView: "2d" | "3d" = options.initialView ?? "2d";
   let mapInteractionsBound = false;
   const cadastralCache = new Map<string, CadastralInfo>();
@@ -495,7 +534,11 @@ export function setupViewerSearch(
     activeIndex = -1;
   };
 
+  const cancelPopupClose = popupHover.cancel;
+  const schedulePopupClose = popupHover.schedule;
+
   const closePopup = (): void => {
+    cancelPopupClose();
     popup?.remove();
     popup = null;
   };
@@ -552,6 +595,9 @@ export function setupViewerSearch(
       .setDOMContent(parts.element)
       .addTo(map);
     popup = nextPopup;
+    const popupElement = nextPopup.getElement();
+    popupElement.addEventListener("mouseenter", cancelPopupClose);
+    popupElement.addEventListener("mouseleave", schedulePopupClose);
     parts.copyButton.addEventListener("click", async () => {
       const ok = await copyToClipboard(resultCopyText(result));
       setCopyFeedback(parts.copyButton, parts.feedback, ok);
@@ -878,12 +924,13 @@ export function setupViewerSearch(
     }
     map.on("mouseenter", "geosearch-point", () => {
       if (activeView === "3d" || measurementActive()) return;
+      cancelPopupClose();
       map.getCanvas().style.cursor = "pointer";
       openPopup();
     });
     map.on("mouseleave", "geosearch-point", () => {
       map.getCanvas().style.cursor = "";
-      closePopup();
+      schedulePopupClose();
     });
   };
 

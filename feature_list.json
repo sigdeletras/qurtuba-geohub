@@ -721,7 +721,8 @@
       "Ejecutar ./init.sh, npm run check, pruebas unitarias y comprobaciones manuales de responsive, teclado y accesibilidad."
     ],
     "evidence": [
-      "Planificación L1 creada el 2026-12-11 a partir de la revisión de usabilidad del buscador; Issue #95 y especificación docs/specs/buscador-usabilidad-ui.md. Pendiente de aprobación humana e implementación."
+      "Planificación L1 creada el 2026-12-11 a partir de la revisión de usabilidad del buscador; Issue #95 y especificación docs/specs/buscador-usabilidad-ui.md.",
+      "PR #96 integrada en master el 2026-12-11 (merge `296a44b`); especificación y unidad de backlog disponibles. Implementación pendiente de la dependencia o de autorización explícita del mantenedor."
     ],
     "notes": "Opción B acordada: buscador como herramienta con panel bajo demanda. Depende de que la feature matriz quede accepted o de una autorización explícita del mantenedor para solapar trabajo. No modifica las reglas de geocodificación ni la corrección catastral."
   },

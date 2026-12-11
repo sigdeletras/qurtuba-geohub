@@ -14,7 +14,7 @@ function jsonResponse(payload: unknown): Response {
 }
 
 describe("cadastral CartoCiudad resolution", () => {
-  it("keeps exact matches for portal and refcatastral candidates", async () => {
+  it("prefers the exact portal over an exact refcatastral candidate", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse([
         {
@@ -56,12 +56,9 @@ describe("cadastral CartoCiudad resolution", () => {
 
     expect(candidates.map((candidate) => candidate.id)).toEqual([
       "01.14.MUN_140210037585",
-      "cadastral-1",
     ]);
-    expect(candidates.map((candidate) => candidate.type)).toEqual([
-      "portal",
-      "refcatastral",
-    ]);
+    expect(candidates.map((candidate) => candidate.type)).toEqual(["portal"]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     const requestUrl = new URL(String(fetchMock.mock.calls[0][0]));
     expect(requestUrl.searchParams.get("q")).toBe("6250102UG4965S");
   });
@@ -212,5 +209,250 @@ describe("cadastral CartoCiudad resolution", () => {
         municipality: "",
       }),
     ).rejects.toThrow("geometría");
+  });
+
+  it("finds the exact portal through the refcatastral address label", async () => {
+    const refcatastral = {
+      id: "6250102UG4965S",
+      type: "refcatastral",
+      address: "6250102UG4965S",
+      muni: null,
+      muniCode: null,
+      lat: 37.8878673296057,
+      lng: -4.75031283741495,
+      geom: "POINT (-4.75031283741495 37.8878673296057)",
+      refCatastral: "CL PLATA 2 CORDOBA (CÓRDOBA)",
+      countryCode: "011",
+    };
+    const exactPortal = {
+      id: "01.14.MUN_140210037585",
+      type: "portal",
+      address: "CALLE PLATA 2, Córdoba",
+      muni: "Córdoba",
+      muniCode: "14021",
+      lat: 37.887908053261654,
+      lng: -4.750339640005234,
+      portalNumber: 2,
+      refCatastral: "6250102UG4965S",
+      countryCode: "011",
+    };
+    const otherPortal = {
+      id: "01.14.MUN_140210037588",
+      type: "portal",
+      address: "CALLE PLATA 1, Córdoba",
+      muni: "Córdoba",
+      muniCode: "14021",
+      refCatastral: "6250101UG4965S",
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse([refcatastral]))
+      .mockResolvedValueOnce(jsonResponse([otherPortal, exactPortal]));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const candidates = await searchCartoCiudad("6250102UG4965S");
+
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0]).toMatchObject({
+      id: "01.14.MUN_140210037585",
+      type: "portal",
+      label: "CALLE PLATA 2, Córdoba",
+      cadastralReference: "6250102UG4965S",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const referenceUrl = new URL(String(fetchMock.mock.calls[0][0]));
+    const addressUrl = new URL(String(fetchMock.mock.calls[1][0]));
+    expect(referenceUrl.searchParams.get("q")).toBe("6250102UG4965S");
+    expect(addressUrl.searchParams.get("q")).toBe("CL PLATA 2 CORDOBA (CÓRDOBA)");
+    expect(referenceUrl.searchParams.get("municipio_filter")).toBe("Córdoba");
+    expect(addressUrl.searchParams.get("municipio_filter")).toBe("Córdoba");
+  });
+
+  it("keeps the exact refcatastral candidate when no portal is returned", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse([
+          {
+            id: "6250102UG4965S",
+            type: "refcatastral",
+            address: "6250102UG4965S",
+            muni: null,
+            muniCode: null,
+            lat: 37.8878673296057,
+            lng: -4.75031283741495,
+            refCatastral: "CL PLATA 2 CORDOBA (CÓRDOBA)",
+          },
+        ]),
+      )
+      .mockResolvedValueOnce(jsonResponse([]));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const candidates = await searchCartoCiudad("6250102UG4965S");
+
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0]).toMatchObject({
+      id: "6250102UG4965S",
+      type: "refcatastral",
+      cadastralReference: "6250102UG4965S",
+      cadastralAddress: "CL PLATA 2 CORDOBA (CÓRDOBA)",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects a refcatastral candidate outside the BBOX when it has no municipality", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse([
+        {
+          id: "6250102UG4965S",
+          type: "refcatastral",
+          address: "6250102UG4965S",
+          muni: null,
+          muniCode: null,
+          lat: 40.4168,
+          lng: -3.7038,
+          geom: "POINT (-3.7038 40.4168)",
+          refCatastral: "CL PLATA 2 CORDOBA (CÓRDOBA)",
+        },
+      ]),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const candidates = await searchCartoCiudad("6250102UG4965S");
+
+    expect(candidates).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to a valid Point geometry when property coordinates are outside", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        type: "Feature",
+        properties: {
+          id: "01.14.MUN_140210037585",
+          type: "portal",
+          muni: "Córdoba",
+          muniCode: "14021",
+          lat: 40.4168,
+          lng: -3.7038,
+        },
+        geometry: {
+          type: "Point",
+          coordinates: [-4.7503, 37.8879],
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await resolveCartoCandidate(
+      {
+        id: "01.14.MUN_140210037585",
+        type: "portal",
+        label: "CALLE PLATA 2, Córdoba",
+        detail: "Córdoba",
+        municipality: "Córdoba",
+        cadastralReference: "6250102UG4965S",
+      },
+      "cadastral",
+      undefined,
+      "6250102UG4965S",
+    );
+
+    expect(result.coordinate).toEqual({
+      longitude: -4.7503,
+      latitude: 37.8879,
+    });
+    expect(result.geometry?.type).toBe("Point");
+  });
+
+  it("keeps the most complete label and the real reference in the result", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              id: "01.14.MUN_140210037585",
+              type: "portal",
+              address: "PLATA",
+              muni: "Córdoba",
+              muniCode: "14021",
+              lat: 37.887908053261654,
+              lng: -4.750339640005234,
+              refCatastral: "6250102UG4965S",
+            },
+            geometry: {
+              type: "Point",
+              coordinates: [-4.7503, 37.8879],
+            },
+          },
+        ],
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await resolveCartoCandidate(
+      {
+        id: "01.14.MUN_140210037585",
+        type: "portal",
+        label: "CALLE PLATA 2, Córdoba",
+        detail: "Córdoba",
+        municipality: "Córdoba",
+        cadastralReference: "6250102UG4965S",
+      },
+      "cadastral",
+      undefined,
+      "6250102UG4965S",
+    );
+
+    expect(result.label).toBe("CALLE PLATA 2, Córdoba");
+    expect(result.cadastralReference).toBe("6250102UG4965S");
+  });
+
+  it("does not expose the refcatastral address label as a cadastral reference", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              id: "6250102UG4965S",
+              type: "refcatastral",
+              address: "6250102UG4965S",
+              muni: null,
+              muniCode: null,
+              lat: 37.8878673296057,
+              lng: -4.75031283741495,
+              refCatastral: "CL PLATA 2 CORDOBA (CÓRDOBA)",
+            },
+            geometry: {
+              type: "Point",
+              coordinates: [-4.7503, 37.8879],
+            },
+          },
+        ],
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await resolveCartoCandidate(
+      {
+        id: "6250102UG4965S",
+        type: "refcatastral",
+        label: "6250102UG4965S",
+        detail: "Córdoba",
+        municipality: "Córdoba",
+        cadastralReference: "6250102UG4965S",
+        cadastralAddress: "CL PLATA 2 CORDOBA (CÓRDOBA)",
+      },
+      "cadastral",
+      undefined,
+      "6250102UG4965S",
+    );
+
+    expect(result.cadastralReference).toBe("6250102UG4965S");
+    expect(result.label).toBe("6250102UG4965S");
   });
 });

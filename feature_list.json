@@ -669,6 +669,8 @@
       "Conservar las tipologías explícitas de CartoCiudad y los atributos opcionales tip_via, portalNumber, noNumber, extension, postalCode, poblacion y refCatastral sin inferir categorías por atributos asociados.",
       "No tratar 0,0, geometrías nulas ni FeatureCollections vacías como localizaciones válidas; resolver candidatos textuales con find antes de modificar el mapa.",
       "Resolver referencias catastrales mediante coincidencia exacta de refCatastral, admitiendo candidatos portal y refcatastral; enviar q (primeros 14 caracteres), id, type y outputformat=geojson en find.",
+      "Cuando candidates solo devuelva un refcatastral sin municipio, aceptar la coincidencia exacta si su coordenada está en la BBOX, usar su etiqueta de dirección para localizar el portal exacto y conservar el refcatastral como alternativa.",
+      "No permitir que una coordenada de propiedad ausente, inválida o exterior oculte una geometría Point válida de find; seguir rechazando geometrías Point exteriores a la BBOX.",
       "Implementar geocodificación inversa mediante reverseGeocode, diferenciando coordenada consultada y entidad próxima.",
       "Aplicar la BBOX oficial de Córdoba a las coordenadas de entrada y a los resultados de find/reverseGeocode; mantener municipio_filter y filtrado de candidatos textuales.",
       "Definir y validar sintaxis, orden de ejes y CRS de las coordenadas de entrada.",
@@ -690,9 +692,14 @@
       "Matriz empírica ejecutada desde el origen publicado: 15 respuestas candidates HTTP 200 sin errores de transporte. Resultados documentados en la sección 12.3–12.5 de la especificación SDD: 14001=Codpost con coordenadas 0,0; Hospital Reina Sofía=toponimo; Iglesia de San Fernando sin candidatos; N-432 con tipos callejero/portal/toponimo; consulta PK 273 N-432 sin candidatos.",
       "Resolución real de CALLE PLATA 2 verificada: candidates conserva type=portal e id 01.14.MUN_140210037585; find devuelve GeoJSON Point y reverseGeocode confirma Córdoba, muniCode 14021. La presencia de refCatastral no altera la tipología portal.",
       "BBOX calculada sobre el MultiPolygon municipal IGN (OGC API Features, colección administrativeunit, entidad 1174700; nationalcode 34011414021) en OGC:CRS84: [-4.998599390, 37.665625770, -4.351428328, 38.031517133].",
-      "Decisión territorial simplificada: comprobación por BBOX, sin punto-en-polígono ni validación municipal adicional de find/reverseGeocode; se acepta que la envolvente incluya pequeñas áreas exteriores al término."
+      "Decisión territorial simplificada: comprobación por BBOX, sin punto-en-polígono ni validación municipal adicional de find/reverseGeocode; se acepta que la envolvente incluya pequeñas áreas exteriores al término.",
+      "Diagnóstico 2026-12-11: candidates?q=6250102UG4965S devuelve type=refcatastral, id=6250102UG4965S, muni=null y refCatastral=CL PLATA 2 CORDOBA (CÓRDOBA). Una segunda consulta con esa etiqueta devuelve el portal 01.14.MUN_140210037585 con refCatastral=6250102UG4965S. find con type=portal devuelve GeoJSON Point [-4.7503, 37.8879].",
+      "Corrección verificada con peticiones reales: searchCartoCiudad('6250102UG4965S') devuelve el portal exacto y resolveCartoCandidate obtiene la geometría Point. La evidencia anterior que atribuía type=portal a la consulta por referencia se corrigió en la sección 13 de la especificación.",
+      "Regresión añadida en src/geosearch-cadastral.test.ts: flujo de dos pasos, alternativa refcatastral sin portal, rechazo fuera de la BBOX, prioridad de geometría Point válida y conservación de etiqueta y referencia reales.",
+      "`./init.sh` pasó completo el 2026-12-11: pre-commit, gates frontend y Python, tests y build estático.",
+      "Validación independiente L2 pendiente en una sesión distinta; tampoco se ha validado el resaltado en el visor 2D/3D ni desde el origen publicado."
     ],
-    "notes": "Issue #81. Especificación aprobada e integrada en PR #82; primera vertical implementada. Matriz empírica CartoCiudad cerrada. Esta PR incorpora la BBOX oficial y su validación en coordenadas de entrada y resultados find/reverseGeocode. Nivel L2; siguen pendientes referencia catastral, integración 3D y evaluación de CSV. No se declara completada GEO-SEARCH-001."
+    "notes": "Issue #81; corrección de resolución catastral trazada en Issue #93. Especificación aprobada e integrada en PR #82; primera vertical implementada. Matriz empírica CartoCiudad cerrada. La búsqueda por referencia catastral se resuelve en dos pasos cuando candidates devuelve un refcatastral sin municipio: aceptación por BBOX, segunda consulta con la etiqueta de dirección y preferencia por el portal exacto, con el refcatastral como alternativa. Nivel L2: validación independiente y paso a accepted pendientes, igual que la integración 3D y la evaluación de CSV. No se declara completada GEO-SEARCH-001."
   },
   {
     "id": "flujo-issues-sdd",

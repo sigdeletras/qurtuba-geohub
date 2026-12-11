@@ -5,7 +5,7 @@
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
-- Feature activa: `licencia-ckan-municipal` en estado `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
+- Feature activa: `buscador-geolocalizador-transversal` en estado `in_progress` (Issue #81; corrección catastral Issue #93), con la búsqueda por referencia catastral corregida y pendiente de validación independiente L2. `licencia-ckan-municipal` sigue `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
 - URL pública canónica: `https://sigdeletras.com/qurtuba-geohub/`, confirmada por el mantenedor el 2026-12-09. Puede sobrescribirse mediante `SITE_URL` si cambia el dominio.
@@ -17,6 +17,21 @@
 - Última verificación de código: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
+
+### Sesión 057
+
+- Fecha: 2026-12-11
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: corregir la búsqueda por referencia catastral `6250102UG4965S`, que devolvía cero candidatos en el visor.
+- Rama: `fix/geosearch-cadastral-resolution-2`, creada desde `origin/master` (`9080ee2`). Issue de trazabilidad: #93.
+- Diagnóstico: la consulta `candidates?q=6250102UG4965S&municipio_filter=Córdoba` devuelve un único candidato `type=refcatastral`, `id=6250102UG4965S`, `muni=null`, `muniCode=null`, `refCatastral=CL PLATA 2 CORDOBA (CÓRDOBA)` y coordenadas dentro de la BBOX. La normalización lo descartaba por no poder acreditar municipio. La evidencia previa de la especificación, que atribuía `type=portal` a esta consulta, era incorrecta: ese portal aparece con la consulta textual `calle plata 2`.
+- Implementado: aceptación del refcatastral exacto sin municipio solo si su coordenada está en la BBOX; segunda consulta a `candidates` usando la etiqueta de dirección para localizar el portal exacto y preferirlo, con el refcatastral como alternativa; en los candidatos `refcatastral`, la referencia se toma del `id` y `refCatastral` se conserva como etiqueta de dirección. Corregida además la prioridad de coordenadas: una coordenada de propiedad inválida o exterior ya no oculta una geometría `Point` válida, y se mantiene el rechazo de geometrías exteriores. El resultado conserva la etiqueta más completa y no expone la etiqueta de dirección como referencia catastral.
+- Evidencia externa: `find?q=6250102UG4965S&id=01.14.MUN_140210037585&type=portal&outputformat=geojson` devuelve `FeatureCollection` con `Point [-4.7503, 37.8879]`; `find` con `type=refcatastral` también devuelve un punto válido. Verificado con peticiones reales desde el entorno de desarrollo: la búsqueda devuelve el portal y su resolución obtiene la geometría.
+- Pruebas: `src/geosearch-cadastral.test.ts` ampliado con el flujo de dos pasos, la alternativa refcatastral, el rechazo fuera de la BBOX, la prioridad de la geometría válida y la conservación de etiqueta y referencia. `./init.sh` pasó completo: pre-commit, lint/formato/tipos/tests frontend, gates Python y build estático.
+- Documentación: corregida la sección 13 de `docs/specs/buscador-geolocalizador-transversal.md` con las peticiones y respuestas reales y el flujo implementado; actualizados requisito, evidencia y notas de la feature.
+- Pendiente: validación independiente L2 en una sesión distinta, comprobación desde el origen publicado y resaltado en el visor 2D/3D. No se marca `accepted`.
+- Siguiente paso: revisar la PR, ejecutar la validación independiente y, si procede, completar la verificación visual.
 
 ### Sesión 056
 

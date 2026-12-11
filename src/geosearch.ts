@@ -35,10 +35,7 @@ const CORDOBA_CODES = new Set(["14021"]);
 // entidad 1174700 (nationalcode 34011414021), en OGC:CRS84 (longitud, latitud).
 // Fuente: OGC API Features del IGN, entidad municipal 1174700.
 export const CORDOBA_BBOX = [
-  -4.998599390,
-  37.665625770,
-  -4.351428328,
-  38.031517133,
+  -4.99859939, 37.66562577, -4.351428328, 38.031517133,
 ] as const;
 
 export function isWithinCordobaBbox(longitude: number, latitude: number): boolean {
@@ -439,10 +436,7 @@ export async function resolveCartoCandidate(
   }
   const geometry = geometryFrom(payload);
   const coordinate = coordinateFrom(record) ?? pointCoordinateFromGeometry(geometry);
-  if (
-    !coordinate ||
-    !isWithinCordobaBbox(coordinate.longitude, coordinate.latitude)
-  ) {
+  if (!coordinate || !isWithinCordobaBbox(coordinate.longitude, coordinate.latitude)) {
     throw new Error(
       "La ubicación devuelta por CartoCiudad está fuera del bounding box de Córdoba o no puede verificarse.",
     );

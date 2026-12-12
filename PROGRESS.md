@@ -15,9 +15,25 @@
 - Feature implementada: `licencia-ckan-municipal` (PR #67, Issue #58) con `license_policy.mode: general_terms`, estado `verified_by_general_terms`, exclusiones, resolución de licencia efectiva y registro municipal migrado; pendiente de validación independiente L2 y aceptación.
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
 - Cuaderno: implementación inicial integrada mediante PR #72 (`62f8367ba1b6b86b1246befc17df5a8c421c08ab)); sincronización post-merge integrada mediante PR #73 (`86b74043847fdd6497273c21f0d5f0a19c489146`). URL canónica confirmada. La feature sigue `in_progress` hasta completar la revisión manual responsive y de accesibilidad; no hay artículos publicados.
+- Cuaderno y Origen: alineación con el diseño editorial de la portada en la rama `feat/cuaderno-origen-diseno-editorial` (seguimiento L0 del Issue #103, PR #107), pendiente de revisión e integración. Cabecera y pie compartidos mediante `src/site-chrome.ts`; Cuaderno incorpora índice local, listado, etiquetas, criterio editorial y ficha de artículo con aside; Origen adopta los capítulos Trayectoria y Criterio.
 - Última verificación de código: 2026-12-11, `npm run check` (105 tests) y `npm run build` pasaron en la rama `feat/buscador-copia-catastro`; comprobación manual en navegador del panel, la ayuda, los metadatos de candidato, la ficha del resultado, la copia al portapapeles y el enlace real a la Sede del Catastro. Las comprobaciones visuales del popup y de anchos móviles quedan para la revisión de la PR #99. Verificación anterior: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
+
+### Sesión 061
+
+- Fecha: 2026-12-12
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: aplicar a Cuaderno y Origen el diseño editorial integrado en la portada, manteniendo contenido, URLs y funcionalidad.
+- Rama: `feat/cuaderno-origen-diseno-editorial`, creada desde `master` (`f3dc3cd`). Issue de trazabilidad: #103, como seguimiento L0 de la feature `vision-modelo-plataforma`.
+- Implementado: cromo compartido en `src/site-chrome.ts` para cabecera y pie, reutilizado por la portada, Origen y el generador estático de Cuaderno; `src/footer.ts` pasa a reexportar el pie compartido. Cuaderno adopta hero editorial, índice local sticky (Artículos, Etiquetas y Criterio), listado de artículos, nube de etiquetas y cierre oscuro de criterio; la ficha incorpora hero, prosa, ficha lateral con fecha y autoría, acciones de compartir y navegación anterior/siguiente. Origen se reorganiza en hero, índice Trayectoria/Criterio, capítulo de trayectoria en niebla y cierre oscuro con acciones.
+- Código: `src/site-chrome.ts`, `src/footer.ts`, `src/app.ts`, `src/origen.ts`, `src/style.css`, `scripts/cuaderno.mjs` y `public/cuaderno.css`. Sin dependencias nuevas ni cambios de arquitectura.
+- Pruebas: `npm run check` pasó con 119 tests; `npm run build` y `./init.sh` completaron correctamente. Se actualizaron `src/origen.test.ts` y `scripts/cuaderno.test.ts` para cubrir el cromo compartido, los capítulos de Origen y la nueva estructura de Cuaderno.
+- Comprobación en navegador: sin errores de consola ni desbordamiento horizontal en 320, 375 y 768 px; la navegación compartida mantiene objetivos de 44 px y pasa a una fila propia en móvil. Lighthouse de accesibilidad, buenas prácticas y SEO con puntuación 1.0 en el índice de Cuaderno, la ficha de artículo y Origen.
+- Documentación: `DESIGN.md` recoge la composición de Cuaderno y Origen y el cromo compartido; `feature_list.json` registra la evidencia del seguimiento y este archivo resume la sesión.
+- PR: [#107](https://github.com/sigdeletras/qurtuba-geohub/pull/107), abierta hacia `master`; no se integra ni se aprueba.
+- Siguiente paso: revisar la PR, comprobar las páginas publicadas y decidir la integración.
 
 ### Sesión 059
 

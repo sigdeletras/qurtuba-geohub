@@ -59,8 +59,29 @@ describe("renderOrigen", () => {
       root.querySelector('.site-nav a[aria-current="page"]')?.getAttribute("href"),
     ).toBe("./origen.html");
     expect(
-      root.querySelector(".sheet-actions .primary-link")?.getAttribute("href"),
+      root.querySelector(".origin-closing .primary-link")?.getAttribute("href"),
     ).toBe("./");
+    expect(
+      root.querySelector(".origin-closing .secondary-link")?.getAttribute("href"),
+    ).toBe(
+      "https://github.com/sigdeletras/qurtuba-geohub/blob/master/docs/project-vision.md",
+    );
+  });
+
+  it("uses the shared editorial chapters and section index", () => {
+    const root = render();
+
+    expect(root.querySelectorAll(".chapter-index--origin a")).toHaveLength(2);
+    expect(root.querySelector(".origin-hero")?.textContent).toContain(
+      "Iniciativa independiente",
+    );
+    expect(
+      root.querySelector("#trayectoria")?.classList.contains("chapter--mist"),
+    ).toBe(true);
+    expect(root.querySelector("#criterio")?.classList.contains("chapter--dark")).toBe(
+      true,
+    );
+    expect(root.querySelector(".site-footer .footer-wordmark")).not.toBeNull();
   });
 
   it("uses secure external URLs", () => {

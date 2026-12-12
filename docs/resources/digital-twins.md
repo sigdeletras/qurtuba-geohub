@@ -40,7 +40,7 @@ El propósito del análisis es identificar aprendizajes y oportunidades que pued
 | [LVSC](https://lvsc.aetheralabs.es/) | Por determinar | [Visor web](https://lvsc.aetheralabs.es/) | Pendiente | Inspección funcional y de diseño |
 | [Experiencia 3D mcode](https://72pk0f2jyz2o9.space.mcode.io/) | Por determinar | [Visor web](https://72pk0f2jyz2o9.space.mcode.io/) | Pendiente | Inspección funcional y de diseño |
 | [Barcelona Digital Twin](https://bcn-digital-twin.pages.dev/) | Barcelona (según identificador del proyecto; por confirmar) | [Visor web](https://bcn-digital-twin.pages.dev/) | Pendiente | Referencia urbana y visualización 3D |
-| [Gemelos digitales urbanos y datos abiertos](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos) | España / enfoque general | [Artículo de datos.gob.es](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos) | Analizado documentalmente | Gobierno del dato, estándares abiertos e interoperabilidad |
+| [Gemelos digitales urbanos y datos abiertos](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos) | España / enfoque general | [Artículo de datos.gob.es](https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos) | Analizado documentalmente | Gobierno del dato, estándares abiertos, interoperabilidad y diferencia entre 3D y gemelo digital |
 | [Gemelo Digital de Madrid](https://gemelo.madrid.es/es/) | Madrid, España | [Plataforma municipal](https://gemelo.madrid.es/es/) | En revisión | GeoDataLake, arquitectura federada, simulación y aplicaciones urbanas |
 | [Málaga Pulse](https://malaga.is/pulse) | Málaga, España | [Mapa urbano en tiempo real](https://malaga.is/pulse) | Analizado documentalmente | Datos abiertos de movilidad, cámaras, aparcamientos y servicios urbanos en un mapa unificado |
 | [Gemelo Digital 3D de Vigo](https://mapas.vigo.org/pages/gemelo-digital-3d-vigo) | Vigo, Galicia, España | [Portal de mapas de Vigo](https://mapas.vigo.org/pages/gemelo-digital-3d-vigo) | Analizado documentalmente | Más de 25 visores 3D en siete temáticas: simulación, analítica urbana, patrimonio, edificios, población, servicios y nubes de puntos |
@@ -374,6 +374,28 @@ La revisión se ha realizado sobre la página institucional. No se han inspeccio
 
 Artículo que aborda el papel de los datos abiertos estandarizados como base de los gemelos digitales urbanos. Defiende que un gemelo digital no debe reducirse a un modelo 3D o a un visor avanzado, sino entenderse como una representación estructurada y dinámica de la ciudad, que integra geometría, semántica, datos geoespaciales de referencia, información temporal y, cuando existe, información operacional procedente de sensores y sistemas municipales.
 
+**Del visor 3D al gemelo digital**
+
+La publicación distingue tres niveles que conviene no confundir:
+
+1. **Visualización 3D:** representación gráfica de geometrías, útil para explorar y comunicar, pero sin semántica ni comportamiento por sí sola.
+2. **Modelo urbano:** añade estructura y significado a los objetos —edificios, infraestructuras, espacios públicos— mediante modelos como CityGML o CityJSON y datos de referencia.
+3. **Gemelo digital:** incorpora además información temporal, procesos de actualización y, cuando existe, datos operacionales de sensores y sistemas municipales. Su valor está en mantener la representación alineada con la ciudad y en permitir análisis o simulación.
+
+Por tanto, un visor 3D no es automáticamente un gemelo digital, y un gemelo digital no se agota en una escena tridimensional.
+
+**Gobierno del dato, interoperabilidad y reutilización**
+
+El artículo sitúa los datos abiertos como infraestructura habilitadora del gemelo digital. Para que esa infraestructura sea útil, la publicación subraya:
+
+- **Gobierno del dato:** disponibilidad, calidad, semántica explícita, trazabilidad y condiciones de acceso definidas.
+- **Interoperabilidad:** estándares abiertos y APIs normalizadas para reducir integraciones específicas y facilitar la combinación de datos.
+- **Trazabilidad:** conservación de procedencia, fecha, calidad y condiciones de uso de la información empleada.
+- **Reutilización:** conjuntos y servicios concebidos para alimentar varios casos de uso, evitando duplicidades y dependencias innecesarias.
+- **Colaboración:** la publicación de datos y el mantenimiento del gemelo requieren coordinación entre productores, mantenedores y consumidores de información.
+
+Estos elementos se recogen como lectura documental del artículo, no como decisión tecnológica ni como arquitectura aprobada para Qurtuba GeoHub.
+
 **Conceptos y estándares destacados**
 
 - **Modelos urbanos semánticos:** CityGML y CityJSON para describir edificios, infraestructuras y espacios públicos, combinando geometría y significado.
@@ -396,6 +418,7 @@ El artículo menciona la regeneración urbana de la Plaza de las Glòries Catala
 4. **Trazabilidad:** conservar procedencia, fecha, calidad y condiciones de uso de los datos utilizados en análisis y visualizaciones.
 5. **Reutilización:** diseñar los conjuntos de datos y servicios para que alimenten distintos casos de uso, no solo una escena 3D.
 6. **Gobierno del dato:** considerar calidad, actualización, licencias, privacidad y sostenibilidad como componentes del gemelo digital.
+7. **Distinción conceptual:** presentar el gemelo digital como horizonte evolutivo y no como sinónimo de visor 3D, evitando prometer simulación o comportamiento operacional antes de verificarlo.
 
 **Propuestas derivadas (no aprobadas)**
 

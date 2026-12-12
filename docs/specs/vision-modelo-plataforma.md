@@ -3,8 +3,9 @@
 - Feature: `vision-modelo-plataforma`
 - Issue: [#103](https://github.com/sigdeletras/qurtuba-geohub/issues/103)
 - Nivel: L2
-- Estado: especificación preparada para revisión; implementación no iniciada.
-- Rama documental: `docs/vision-modelo-plataforma`
+- Estado: implementación completada en la rama `feat/vision-modelo-plataforma`; pendiente de validación independiente L2 y aprobación del mantenedor.
+- Rama documental previa: `docs/vision-modelo-plataforma`, integrada en la PR #104.
+- Rama de implementación: `feat/vision-modelo-plataforma`.
 - Estrategia: una única iniciativa, una única rama de implementación y una única PR.
 - Documento conceptual: [`docs/project-vision.md`](../project-vision.md)
 - Fecha: 2026-12-12
@@ -251,7 +252,8 @@ La CI verde no sustituye la revisión visual ni la verificación de las afirmaci
 
 ## 10. Estado y trazabilidad
 
-- Issue: #103.
-- Feature: `vision-modelo-plataforma`, `not_started` hasta que comience la implementación.
-- Este PR documental prepara la implementación y no declara la feature terminada.
-- No registrar la implementación como integrada ni actualizar el progreso operativo hasta que la PR de implementación se integre.
+- Issue: #103; PR documental integrada: #104.
+- Feature: `vision-modelo-plataforma`, `passing` tras las verificaciones del implementador.
+- La validación independiente L2 y la aprobación corresponden al mantenedor; `passing` no equivale a `accepted`.
+- No registrar la implementación como integrada ni actualizar `PROGRESS.md` hasta que la PR de implementación se integre.
+- Comprobaciones pendientes: contraste sobre PNOA y LOD1 reales encendidos y revisión del wordmark/favicon definitivos.

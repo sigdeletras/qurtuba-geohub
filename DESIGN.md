@@ -1,10 +1,10 @@
 # DESIGN: qurtuba-geohub
 
-Estado: dirección visual adoptada (propuesta 04, archivo y estratos). Implementación global en curso en `feat/identidad-visual-global` (Issue #79); pendiente de integración y validación. Fecha de decisión: 2026-12-08.
+Estado: dirección visual adoptada (propuesta 04, archivo y estratos) e implementación global integrada mediante la PR #80 (Issue #79). El ADR 0010 continúa propuesto. Fecha de decisión: 2026-12-08; actualización: 2026-12-12.
 
 ## Insumos de diseño
 
-- Identidad propia (logo, colores, tipografía): dirección **archivo y estratos** en [brief de identidad visual](docs/design/brand-brief.md) y [ADR 0010](docs/adr/0010-identidad-visual.md), propuesto. La rama `feat/identidad-visual-global` incorpora los tokens globales y el símbolo CSS mínimo; su integración y validación siguen pendientes.
+- Identidad propia (logo, colores, tipografía): dirección **archivo y estratos** en [brief de identidad visual](docs/design/brand-brief.md) y [ADR 0010](docs/adr/0010-identidad-visual.md), propuesto. La PR #80 integró los tokens globales, las fuentes autoalojadas y el símbolo CSS mínimo.
 - Referencias de inspiración: landing, paneles de mando, aplicaciones y mapas de CARTO aportados por el autor (2026-12-08). Se usan como inspiración de estructura y trato del cromo; no se copian marca, azul corporativo, tokens ni componentes.
 - Sistema visual: [tablero de paleta, tipografía, motivo y componentes](docs/design/system/sistema-visual.html) ([captura](docs/design/system/sistema-visual.png)). Es la referencia para validar la dirección.
 - Moodboards: [Ruta C · visor](docs/design/moodboards/ruta-c-visor.png) y [Ruta C · documento](docs/design/moodboards/ruta-c-documento.png) documentan la variante de dos superficies, descartada. Las rutas A y B se conservan como registro de alternativas.
@@ -27,6 +27,30 @@ Paletas, contrastes y reglas de uso en el brief. Durante la implementación, los
 - No introducir colores ni tipografías fuera de los tokens, ni crear un tema oscuro paralelo.
 - La especificación global está en `docs/specs/identidad-visual-global.md`; durante su implementación, los tokens semánticos sustituyen a los provisionales en `src/style.css`.
 - Priorizar claridad de datos y legibilidad sobre decoración.
+
+## Portada editorial
+
+La portada presenta la iniciativa, no un producto comercial ni un portafolio. Su jerarquía es:
+
+1. Cabecera y navegación con acceso al visor y a Cuaderno.
+2. Hero con el propósito territorial y un único CTA principal al visor.
+3. Enfoque: datos abiertos, conocimiento territorial y gemelo digital como horizonte transversal.
+4. Ámbitos Datos, Explorar, Analizar, Laboratorio y Cuaderno, cada uno con su estado real.
+5. Capacidades disponibles, en preparación o propuestas, sin inferir cobertura no implementada.
+6. Bloque breve del impulsor, subordinado al propósito del proyecto.
+7. Acceso a Cuaderno y a las publicaciones realmente disponibles.
+8. Principios de apertura, interoperabilidad, trazabilidad y reutilización.
+9. Pie con repositorio, fuentes, licencias y referencias.
+
+Reglas de la portada:
+
+- El gemelo digital no se presenta como sexta sección ni como sinónimo de visor 3D.
+- La línea de IA aplicada a SIG se describe como experimentación y transferencia, nunca como funcionalidad desplegada.
+- El bloque del impulsor es una ficha editorial sobria, con enlaces verificables; no incluye fotografía, firma, logotipo personal, currículum exhaustivo ni métricas efímeras.
+- El burdeos se limita al ámbito de Laboratorio y a la línea de experimentación; no identifica al impulsor.
+- Los estados de cada ámbito y capacidad deben coincidir con la implementación y con `feature_list.json`.
+
+Capturas de la implementación (2026-12-12): [escritorio](docs/design/screens/portada-editorial-escritorio.jpg) y [móvil](docs/design/screens/portada-editorial-movil.jpg). No son maquetas: muestran la portada real construida.
 
 ## Superficies principales (según el MVP)
 
@@ -64,6 +88,6 @@ Objetivo de diseño de referencia: WCAG 2.1 AA, pendiente de concretar los requi
 ## Pendiente
 
 - Aprobación del [ADR 0010](docs/adr/0010-identidad-visual.md), propuesto, que registra la decisión y sus reglas.
-- Especificación de tokens únicos y sustitución de los provisionales en `src/style.css`.
-- Wordmark, símbolo de estratos, favicon y familias tipográficas con sus licencias.
+- Wordmark definitivo, favicon y revisión del símbolo de estratos a tamaños pequeños.
 - Prueba de contraste sobre PNOA y LOD1 reales encendidos.
+- Validación independiente de la portada editorial antes de su integración.

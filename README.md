@@ -1,18 +1,44 @@
-# Qurtuba Geohub
+# Qurtuba GeoHub
 
-**Qurtuba Geohub** es una plataforma abierta de información geoespacial sobre Córdoba (España), concebida como laboratorio de datos territoriales y base para explorar el concepto de gemelo digital urbano.
+**Qurtuba GeoHub** es una iniciativa abierta de información geoespacial sobre Córdoba (España). Reúne datos territoriales, herramientas de exploración, capacidades de análisis y experiencias tecnológicas para comprender mejor la ciudad y explorar de forma progresiva el concepto de gemelo digital urbano.
 
-El proyecto reúne datos abiertos de fuentes públicas, visualización 3D, información IoT y experimentos geoespaciales. Además de ofrecer recursos reutilizables, documenta las decisiones técnicas y las posibilidades de aplicación de estas tecnologías.
+Es un proyecto propio e independiente, impulsado por **Patricio Soriano Castro**, geógrafo y desarrollador especializado en tecnologías de información geográfica. **No es un portal oficial del Ayuntamiento de Córdoba ni un producto, encargo o proyecto corporativo de Geoinnova.** La referencia a Geoinnova describe el contexto profesional actual de su impulsor.
 
-> Esta implementación añade un visor inicial de Córdoba con ortofotografía PNOA en 2D y teselas PNOA 3D. El catálogo, los edificios LOD1, IoT y el resto de funciones descritas siguen en desarrollo.
+La visión, los principios y el modelo de plataforma se desarrollan en [Visión, principios y modelo de plataforma](docs/project-vision.md).
 
-## Objetivos
+## Propósito
 
-- Explorar y mostrar un gemelo digital de Córdoba mediante visualización 3D y datos dinámicos.
-- Recopilar, procesar y publicar conjuntos de datos geoespaciales de fuentes abiertas, con información sobre su procedencia y licencia.
-- Ofrecer un catálogo público y descargable de datos.
-- Experimentar con sensores IoT, analítica territorial y nuevas formas de visualización.
-- Compartir desarrollos, pruebas y aprendizajes en un laboratorio de ideas.
+Qurtuba GeoHub busca reunir información geoespacial de Córdoba, explicar su procedencia y facilitar su consulta y reutilización. La plataforma conecta datos abiertos, representación cartográfica, análisis territorial y experimentación tecnológica.
+
+Un gemelo digital urbano no es únicamente una representación tridimensional. Requiere datos de calidad, metadatos de procedencia, interoperabilidad, dimensión temporal cuando exista y herramientas para consultar, analizar y experimentar con la información. La plataforma aporta valor antes de alcanzar ese horizonte y distingue con claridad las capacidades implementadas, en desarrollo, propuestas y experimentales.
+
+## Modelo de plataforma
+
+La comunicación del proyecto se organiza en cinco ámbitos. La taxonomía es conceptual y no implica que todos dispongan ya de una sección funcional completa.
+
+| Ámbito          | Estado actual  | Contenido previsto                                                                                     |
+| --------------- | -------------- | ------------------------------------------------------------------------------------------------------ |
+| **Datos**       | En preparación | Catálogo y observatorio de información territorial, procedencia, licencias, caracterización y calidad. |
+| **Explorar**    | Disponible     | Visor 2D/3D, aplicaciones temáticas, búsqueda, localización y consulta del territorio.                 |
+| **Analizar**    | Propuesto      | Indicadores, estadísticas, análisis espacial y conocimiento territorial con método explicable.         |
+| **Laboratorio** | En preparación | Prototipos, datos dinámicos, IoT, 3D e IA aplicada a SIG y desarrollo.                                 |
+| **Cuaderno**    | Disponible     | Metodologías, experiencias, decisiones técnicas, formación y transferencia de conocimiento.            |
+
+El **gemelo digital urbano** es un concepto transversal y un objetivo evolutivo. No es una sexta sección ni debe confundirse con disponer de un visor 3D.
+
+## Estado actual
+
+El visor inicial de Córdoba está disponible con ortofotografía PNOA en 2D y teselas PNOA 3D. Incluye la aplicación **Mediciones** para consultar coordenadas y medir distancias, longitudes, perímetros y superficies en 2D, así como la consulta de coordenadas de intersección sobre el 3D. El buscador y geolocalizador basado en CartoCiudad está en evolución.
+
+El **Cuaderno** ya publica su estructura editorial y una pieza de demostración. El catálogo de datos, el observatorio, los edificios LOD1, la información IoT, los indicadores y las funcionalidades de IA en producción siguen en preparación o forman parte de líneas propuestas. La delimitación de las primeras áreas demostrativas está pendiente; el visor trabaja por ahora con el ámbito municipal.
+
+El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.md](PROGRESS.md) para conocer el estado registrado y [feature_list.json](feature_list.json) para consultar el backlog.
+
+## IA aplicada a SIG y desarrollo
+
+La aplicación profesional de la inteligencia artificial es una línea transversal de experimentación, aprendizaje y transferencia de conocimiento. Comprende el análisis de datos ráster y vectoriales, el desarrollo asistido de software geoespacial, la automatización de procesos SIG, la revisión y validación de código, los agentes especializados, la integración controlada con PostgreSQL/PostGIS y servicios geoespaciales mediante MCP, la evaluación de modelos y herramientas abiertas y la formación de profesionales.
+
+No se presenta como una funcionalidad ya implementada en la plataforma ni sustituye el criterio geográfico y técnico necesario para formular el problema, elegir los datos, interpretar los resultados y validar su calidad. Los detalles se recogen en [Visión, principios y modelo de plataforma](docs/project-vision.md) y en [Desarrollo asistido por IA](docs/ai-development.md).
 
 ## Alcance inicial
 
@@ -43,34 +69,22 @@ Las decisiones técnicas recogidas hasta ahora incluyen:
 
 Consulta los ADR para conocer el alcance y la justificación de cada decisión. Las tecnologías o componentes que todavía figuran como pendientes no deben interpretarse como decisiones cerradas.
 
-## Desarrollo con IA agéntica
-
-El desarrollo del proyecto se realizará mediante flujos de trabajo con agentes de IA y proveedores como ChatGPT, Claude CLI y GitHub Copilot, entre otros que puedan incorporarse.
-
-En la etapa inicial se utilizarán las modalidades y suscripciones gratuitas disponibles. Cuando las necesidades del proyecto lo justifiquen, se podrá valorar la contratación de servicios de pago, inicialmente Claude.
-
-Qurtuba Geohub también servirá como entorno de experimentación para evaluar y documentar cómo puede contribuir la IA al ciclo de vida del software: análisis, diseño, especificación, programación, pruebas, revisión, documentación y mantenimiento. Se registrarán tanto los resultados y mejoras como las limitaciones, errores, costes y necesidades de supervisión humana.
-
-La estrategia, las condiciones de uso y el método de evaluación se describen en [Desarrollo asistido por IA](docs/ai-development.md).
-
-## Estado del proyecto
-
-El proyecto está iniciando su implementación y cuenta con una portada informativa; esta rama incorpora un visor inicial de Córdoba. El visor usa el WMS PNOA en 2D y el servicio de teselas indicado para 3D; no incluye todavía edificios LOD1, una delimitación de zona piloto, datasets ni funciones IoT.
-
-El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.md](PROGRESS.md) para conocer el estado registrado y [feature_list.json](feature_list.json) para consultar el backlog.
-
 ## Documentación
 
 - [Visión, principios y modelo de plataforma](docs/project-vision.md)
+- [Especificación de visión y modelo de plataforma](docs/specs/vision-modelo-plataforma.md)
 - [Contexto y vocabulario](CONTEXT.md)
 - [Build brief: objetivos y MVP](docs/build-brief.md)
 - [Modelo de dominio](docs/domain-model.md)
 - [Descubrimiento técnico](docs/technical-discovery.md)
 - [Riesgos y preguntas abiertas](docs/risks-and-open-questions.md)
 - [Diseño visual y de interfaz](DESIGN.md)
+- [Brief de identidad visual](docs/design/brand-brief.md)
 - [Guía de diseño de interfaces geoespaciales web](docs/design/geospatial-viewer-design.md)
 - [Requisito del buscador y geolocalizador transversal](docs/requirements/buscador-geolocalizador-transversal.md)
 - [Especificación del visor inicial](docs/specs/visor-navegacion-3d.md)
+- [Especificación del Cuaderno](docs/specs/cuaderno.md)
+- [Referencias de gemelos digitales urbanos](docs/resources/digital-twins.md)
 - [Desarrollo asistido por IA](docs/ai-development.md)
 - [Flujo de trabajo mediante GitHub Issues y SDD](docs/development/github-issue-workflow.md)
 - [Decisiones de arquitectura (ADR)](docs/adr/)

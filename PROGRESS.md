@@ -19,6 +19,20 @@
 
 ## Registro de sesiones
 
+### Sesión 062
+
+- Fecha: 2026-12-11
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: preparar como borrador un artículo del Cuaderno sobre el buscador y sus capturas, sin publicarlo.
+- Rama: `docs/articulo-buscador-cartociudad`, creada desde `fix/buscador-resaltado-3d` para no mezclar el contenido editorial con la corrección del resaltado 3D; sin cambios de código. Se entrega con una PR apilada sobre `fix/buscador-enlace-parcela-catastro` (PR #100), que se retargeteará a `master` al integrarse esta. El artículo permanece en `status: draft`.
+- Entregado: `content/cuaderno/buscador-cordoba-cartociudad.md` con `status: draft`, portada y seis capturas reales del visor en `public/media/cuaderno/buscador-cordoba-cartociudad/`. El texto explica el buscador sin entrar en detalles de implementación y destaca el uso de la API REST pública de CartoCiudad (texto, referencia catastral y geocodificación inversa), el enlace a la Sede Electrónica del Catastro y el resaltado 2D/3D.
+- Capturas: Chrome headless y CDP a 1500×950 contra `visor.html` y la API real; ayuda, siete sugerencias para `calle plata 2`, Plaza de las Tendillas en 2D y 3D, globo de datos de Avenida Mozarabes 19 y ficha con referencia `2951101UG4925S` y acceso al Catastro.
+- Verificación: `npm run check` (110 tests) y `npm run build`; el generador del Cuaderno valida el borrador y lo excluye del sitio (1 artículo publicado); previsualización local del artículo con las seis imágenes cargadas, textos alternativos presentes y sin errores de red salvo `favicon.ico`.
+- Hallazgo: `scripts/cuaderno.mjs` vacía `dist/cuaderno` al regenerar, por lo que las imágenes no deben residir en `public/cuaderno/`. Se guardan en `public/media/cuaderno/<slug>/`, como prevé `docs/specs/cuaderno.md`.
+- PR: [#105](https://github.com/sigdeletras/qurtuba-geohub/pull/105), abierta hacia `fix/buscador-enlace-parcela-catastro` (apilada sobre la #100). No se integra, aprueba ni publica el artículo.
+- Siguiente paso: revisión editorial del borrador; si se aprueba, cambiar `status` a `published` y comprobar la página generada.
+
 ### Sesión 061
 
 - Fecha: 2026-12-11

@@ -51,7 +51,7 @@ Reglas de la portada:
 - La línea de IA aplicada a SIG se describe como experimentación y transferencia, nunca como funcionalidad desplegada.
 - La página `origen.html` es una ficha editorial sobria, con enlaces integrados en el texto; no incluye fotografía, firma, logotipo personal, currículum exhaustivo ni métricas efímeras.
 - La portada incorpora una trama de curvas de nivel como textura territorial, teñida con el verde de señal y un acento burdeos. Es decorativa, se marca `aria-hidden`, usa los tokens existentes y no se presenta como un mapa ni como datos reales.
-- Los capítulos alternan papel y niebla, salvo Laboratorio en burdeos y el cierre de Principios en verde profundo; cada uno abre con número y antetítulo. Los números gigantes de fondo son decorativos y se generan con pseudoelementos CSS, fuera del contenido accesible.
+- Los capítulos alternan papel y niebla, salvo Laboratorio en burdeos y el cierre de Principios en verde profundo; cada uno abre con antetítulo, sin prefijo numeral duplicado, y la numeración se mantiene en el índice y como marca de fondo decorativa. Los números gigantes son decorativos y se generan con pseudoelementos CSS, fuera del contenido accesible.
 - El índice de capítulos es una franja sticky de seis columnas en escritorio que pasa a desplazamiento horizontal en móvil. Usa `aria-current="location"` para señalar la lectura y no repite el motivo de líneas.
 - El burdeos se limita al capítulo de Laboratorio y a la línea de experimentación; no identifica al impulsor.
 - Los estados de cada ámbito y capacidad deben coincidir con la implementación y con `feature_list.json`.

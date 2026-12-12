@@ -47,15 +47,21 @@ describe("renderApp", () => {
     expect(root.querySelectorAll("img")).toHaveLength(0);
   });
 
-  it("groups the landing into six numbered chapters with a sticky index", () => {
+  it("groups the landing into six chapters with a sticky numbered index", () => {
     const root = render();
     const chapters = Array.from(root.querySelectorAll(".chapter"));
     const indexLinks = Array.from(root.querySelectorAll(".chapter-index a"));
 
     expect(chapters).toHaveLength(6);
-    expect(
-      chapters.map((chapter) => chapter.querySelector(".chapter-number")?.textContent),
-    ).toEqual(["01", "02", "03", "04", "05", "06"]);
+    expect(chapters.map((chapter) => chapter.getAttribute("data-chapter"))).toEqual([
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+    ]);
+    expect(root.querySelectorAll(".chapter-number")).toHaveLength(0);
     expect(chapters.map((chapter) => chapter.querySelector("h2")?.id)).toEqual([
       "proyecto-title",
       "plataforma-title",

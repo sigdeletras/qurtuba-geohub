@@ -1677,8 +1677,7 @@ main {
   position: sticky;
   z-index: 8;
   top: 0;
-  margin: 0 calc(50% - 50vw) clamp(2rem, 5vw, 3.5rem);
-  padding-inline: max(1.5rem, calc(50vw - 560px));
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
   border-block: 1px solid var(--line);
   background: rgb(255 255 255 / 92%);
   -webkit-backdrop-filter: blur(12px);
@@ -1758,8 +1757,10 @@ main {
 .chapter::before {
   position: absolute;
   z-index: -1;
-  inset: 0 calc(50% - 50vw);
+  inset: 0;
   background: var(--chapter-bg);
+  box-shadow: 0 0 0 100vw var(--chapter-bg);
+  clip-path: inset(0 -100vw);
   content: "";
   pointer-events: none;
 }
@@ -1807,7 +1808,6 @@ main {
 
 .chapter-head {
   display: flex;
-  gap: 0.85rem;
   align-items: center;
   margin-bottom: clamp(2rem, 5vw, 3.5rem);
   padding-top: 0.9rem;
@@ -1817,20 +1817,6 @@ main {
 .chapter--dark .chapter-head,
 .chapter--lab .chapter-head {
   border-top-color: rgb(255 255 255 / 24%);
-}
-
-.chapter-number {
-  color: var(--signal);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-}
-
-.chapter--dark .chapter-number,
-.chapter--lab .chapter-number {
-  color: var(--green-300);
 }
 
 .chapter-head .eyebrow {

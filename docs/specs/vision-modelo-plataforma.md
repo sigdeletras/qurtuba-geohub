@@ -108,7 +108,7 @@ Reorganizar la portada en una jerarquía editorial, sin convertirla en dashboard
 9. **06 Principios**: apertura, interoperabilidad, trazabilidad y reutilización.
 10. Pie editorial con misión, estado, repositorio, fuentes, licencias y referencias.
 
-Los capítulos alternan fondo papel y niebla, salvo Laboratorio en el burdeos de dominio y el cierre de Principios en verde profundo. Cada uno abre con número y antetítulo. El índice es una franja sticky de seis columnas en escritorio que pasa a desplazamiento horizontal en móvil; usa `aria-current="location"` para señalar el capítulo en lectura y no repite el motivo de líneas apiladas. El pie comparte estructura con la ficha de aplicación y concentra los enlaces externos del proyecto.
+Los capítulos alternan fondo papel y niebla, salvo Laboratorio en el burdeos de dominio y el cierre de Principios en verde profundo. Cada uno abre con antetítulo, sin prefijo numeral duplicado; la numeración se mantiene en el índice y como marca de fondo decorativa. El índice es una franja sticky de seis columnas en escritorio que pasa a desplazamiento horizontal en móvil; usa `aria-current="location"` para señalar el capítulo en lectura y no repite el motivo de líneas apiladas. El pie comparte estructura con la ficha de aplicación y concentra los enlaces externos del proyecto.
 
 La portada no incluye un bloque biográfico ni una ficha del impulsor. El origen profesional se enlaza desde la navegación y el pie, y se menciona una sola vez dentro del texto del proyecto con una referencia breve y natural.
 

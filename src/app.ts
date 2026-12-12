@@ -195,7 +195,6 @@ export function renderApp(root: HTMLElement): void {
 
       <section class="chapter chapter--paper purpose" data-chapter="01" id="proyecto" aria-labelledby="proyecto-title">
         <header class="chapter-head">
-          <span class="chapter-number">01</span>
           <p class="eyebrow">El proyecto</p>
         </header>
         <div class="chapter-grid chapter-grid--split">
@@ -230,7 +229,6 @@ export function renderApp(root: HTMLElement): void {
 
       <section class="chapter chapter--mist platform" data-chapter="02" id="plataforma" aria-labelledby="plataforma-title">
         <header class="chapter-head">
-          <span class="chapter-number">02</span>
           <p class="eyebrow">Modelo de plataforma</p>
         </header>
         <div class="chapter-grid chapter-grid--intro">
@@ -246,7 +244,6 @@ export function renderApp(root: HTMLElement): void {
 
       <section class="chapter chapter--lab lab" data-chapter="03" id="laboratorio" aria-labelledby="laboratorio-title">
         <header class="chapter-head">
-          <span class="chapter-number">03</span>
           <p class="eyebrow">Línea transversal · Laboratorio y Cuaderno</p>
         </header>
         <div class="chapter-grid chapter-grid--intro">
@@ -293,7 +290,6 @@ export function renderApp(root: HTMLElement): void {
 
       <section class="chapter chapter--paper capabilities" data-chapter="04" id="capacidades" aria-labelledby="capacidades-title">
         <header class="chapter-head">
-          <span class="chapter-number">04</span>
           <p class="eyebrow">Capacidades actuales</p>
         </header>
         <div class="chapter-grid chapter-grid--intro">
@@ -365,7 +361,6 @@ export function renderApp(root: HTMLElement): void {
 
       <section class="chapter chapter--mist notebook" data-chapter="05" id="cuaderno" aria-labelledby="cuaderno-title">
         <header class="chapter-head">
-          <span class="chapter-number">05</span>
           <p class="eyebrow">Cuaderno</p>
         </header>
         <div class="notebook-grid">
@@ -401,7 +396,6 @@ export function renderApp(root: HTMLElement): void {
 
       <section class="chapter chapter--dark principles" data-chapter="06" id="principios" aria-labelledby="principios-title">
         <header class="chapter-head">
-          <span class="chapter-number">06</span>
           <p class="eyebrow">Cómo se trabaja</p>
         </header>
         <div class="chapter-grid chapter-grid--principles">

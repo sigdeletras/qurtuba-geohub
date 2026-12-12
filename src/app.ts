@@ -1,4 +1,5 @@
 import { construirUrlVisor, getAplicacionesDisponibles } from "./apps";
+import { HERO_CONTOURS } from "./hero-contours";
 
 const REPOSITORIO_URL = "https://github.com/sigdeletras/qurtuba-geohub";
 const VISION_URL =
@@ -151,17 +152,24 @@ export function renderApp(root: HTMLElement): void {
         <a href="#proyecto">Proyecto</a>
         <a href="./visor.html">Explorar</a>
         <a href="./cuaderno/">Cuaderno</a>
+        <a href="./origen.html">Origen</a>
       </nav>
       <span class="project-status">Iniciativa abierta en desarrollo</span>
     </header>
     <main>
       <section class="hero" id="inicio" aria-labelledby="hero-title">
+        ${HERO_CONTOURS}
         <p class="eyebrow">Córdoba · datos abiertos · información geoespacial</p>
         <h1 id="hero-title">Comprender Córdoba a través de sus datos.</h1>
         <p class="hero-copy">
           Una plataforma abierta para explorar, analizar y experimentar con
           información geoespacial de Córdoba. Un laboratorio de datos
-          territoriales y desarrollo progresivo del gemelo digital urbano.
+          territoriales y desarrollo progresivo del
+          <a
+            class="text-link"
+            href="https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos"
+            >gemelo digital urbano</a
+          >.
         </p>
         <div class="hero-actions">
           <a class="primary-link" href="./visor.html">Explorar Córdoba</a>
@@ -178,32 +186,25 @@ export function renderApp(root: HTMLElement): void {
           <p class="eyebrow">El proyecto</p>
           <h2 id="proyecto-title">Un laboratorio abierto de datos territoriales.</h2>
         </div>
-        <div class="purpose-grid">
-          <div class="prose">
-            <p>
-              Qurtuba GeoHub reúne información geoespacial sobre Córdoba para
-              facilitar su consulta, comparación y reutilización. El proyecto
-              conecta datos abiertos, representación cartográfica, análisis
-              territorial y experimentación tecnológica.
-            </p>
-            <p>
-              Un gemelo digital urbano no es solo una vista en 3D. Requiere
-              datos de calidad, metadatos de procedencia, interoperabilidad,
-              dimensión temporal y herramientas para consultar y analizar la
-              ciudad. La plataforma aporta valor antes de alcanzar ese
-              horizonte y declara con claridad qué capacidades existen en cada
-              momento.
-            </p>
-          </div>
-          <aside class="scope-note" aria-labelledby="alcance-title">
-            <h3 id="alcance-title">Una iniciativa propia y abierta</h3>
-            <ul>
-              <li>No es un portal oficial del Ayuntamiento de Córdoba.</li>
-              <li>No es un producto, encargo ni proyecto corporativo de Geoinnova.</li>
-              <li>No es una web personal, un CV ni un portafolio.</li>
-              <li>El gemelo digital urbano es un horizonte transversal, no una sección ni un visor 3D.</li>
-            </ul>
-          </aside>
+        <div class="prose">
+          <p>
+            Qurtuba GeoHub reúne información geoespacial sobre Córdoba para
+            facilitar su consulta, comparación y reutilización. El proyecto
+            conecta datos abiertos, representación cartográfica, análisis
+            territorial y experimentación tecnológica.
+          </p>
+          <p>
+            Un gemelo digital urbano no es solo una vista en 3D. Requiere datos
+            de calidad, metadatos de procedencia, interoperabilidad, dimensión
+            temporal y herramientas para consultar y analizar la ciudad. La
+            plataforma aporta valor antes de alcanzar ese horizonte y declara
+            con claridad qué capacidades existen en cada momento.
+          </p>
+          <p class="origin-reference">
+            Conoce el
+            <a class="text-link" href="./origen.html">origen y el enfoque profesional</a>
+            de esta iniciativa.
+          </p>
         </div>
       </section>
 
@@ -300,53 +301,6 @@ export function renderApp(root: HTMLElement): void {
         </div>
       </section>
 
-      <section class="section profile" id="impulso" aria-labelledby="impulso-title">
-        <div class="profile-grid">
-          <div>
-            <p class="eyebrow">Origen y enfoque profesional</p>
-            <h2 id="impulso-title">Impulsado desde Córdoba.</h2>
-            <p>
-              Qurtuba GeoHub es una iniciativa abierta impulsada por
-              <strong>Patricio Soriano Castro</strong>, geógrafo y desarrollador
-              especializado en tecnologías de información geográfica. Su
-              trayectoria en implantación de SIG, análisis territorial,
-              desarrollo geoespacial open source y dirección de proyectos se
-              combina con la participación en Geoinquietos Córdoba y OSGeo, la
-              formación y la divulgación técnica.
-            </p>
-            <p>
-              Desde su responsabilidad actual en el Área de Sistemas de
-              Información Geográfica y Desarrollo de Geoinnova, y a través de
-              SIGdeletras, impulsa un espacio para explorar el territorio,
-              compartir conocimiento y experimentar con tecnologías
-              geoespaciales abiertas y con la aplicación práctica de la IA a
-              los SIG y al desarrollo de software. Entre sus proyectos públicos
-              se encuentra el complemento QGIS
-              <a class="text-link" href="https://github.com/sigdeletras/Spanish_Inspire_Catastral_Downloader">Spanish INSPIRE Catastral Downloader</a>.
-            </p>
-            <p class="profile-note">
-              La referencia a Geoinnova describe el contexto profesional actual
-              del impulsor. No atribuye a la organización la propiedad,
-              financiación, patrocinio ni ejecución de Qurtuba GeoHub.
-            </p>
-          </div>
-          <aside class="profile-links" aria-labelledby="profile-links-title">
-            <h3 id="profile-links-title">Perfil y proyecto</h3>
-            <ul>
-              <li><a href="https://es.linkedin.com/in/patriciosorianocastro">LinkedIn profesional</a></li>
-              <li><a href="https://geoinnova.org/quienes-somos/">Geoinnova</a></li>
-              <li><a href="https://github.com/sigdeletras">GitHub</a></li>
-              <li><a href="https://sigdeletras.com/sobre-mi/">SIGdeletras</a></li>
-              <li><a href="https://sigdeletras.com/formacion/">Formación</a></li>
-              <li><a href="https://sigdeletras.com/presentaciones/">Ponencias</a></li>
-              <li><a href="https://www.osgeo.org/">OSGeo</a></li>
-              <li><a href="https://geoinquietos.org/grupos/cordoba">Geoinquietos Córdoba</a></li>
-              <li><a href="${REPOSITORIO_URL}">Repositorio del proyecto</a></li>
-            </ul>
-          </aside>
-        </div>
-      </section>
-
       <section class="section notebook" id="cuaderno" aria-labelledby="cuaderno-title">
         <div class="section-heading">
           <p class="eyebrow">Cuaderno</p>
@@ -392,8 +346,8 @@ export function renderApp(root: HTMLElement): void {
       <div class="footer-brand">
         <span class="wordmark">Qurtuba GeoHub</span>
         <p>
-          Iniciativa abierta sobre Córdoba. No es un portal oficial ni un
-          producto de Geoinnova.
+          Iniciativa abierta sobre Córdoba, impulsada desde la experiencia
+          profesional y comunitaria.
         </p>
       </div>
       <nav class="footer-nav" aria-label="Enlaces del proyecto">
@@ -401,6 +355,7 @@ export function renderApp(root: HTMLElement): void {
         <a href="${VISION_URL}">Visión</a>
         <a href="${LICENCIA_URL}">Licencia</a>
         <a href="./cuaderno/">Cuaderno</a>
+        <a href="./origen.html">Origen</a>
       </nav>
     </footer>
   `;

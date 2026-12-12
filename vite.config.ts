@@ -9,6 +9,7 @@ export default defineConfig({
         home: resolve(process.cwd(), "index.html"),
         viewer: resolve(process.cwd(), "visor.html"),
         ficha: resolve(process.cwd(), "ficha.html"),
+        origin: resolve(process.cwd(), "origen.html"),
       },
     },
   },

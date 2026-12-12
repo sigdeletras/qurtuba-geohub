@@ -25,6 +25,9 @@ describe("renderApp", () => {
     expect(root.querySelector(".hero-copy")?.textContent).toContain(
       "gemelo digital urbano",
     );
+    expect(root.querySelector(".hero-copy a")?.getAttribute("href")).toBe(
+      "https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos",
+    );
     expect(root.querySelector(".primary-link")?.textContent).toBe("Explorar Córdoba");
     expect(root.querySelector(".primary-link")?.getAttribute("href")).toBe(
       "./visor.html",
@@ -38,6 +41,9 @@ describe("renderApp", () => {
     expect(root.querySelector(".hero-status")?.textContent).toContain(
       "Catálogo en preparación",
     );
+    const contours = root.querySelector(".hero-contours");
+    expect(contours?.getAttribute("aria-hidden")).toBe("true");
+    expect(contours?.querySelectorAll("path").length).toBeGreaterThan(6);
     expect(root.querySelectorAll("img")).toHaveLength(0);
   });
 
@@ -133,34 +139,16 @@ describe("renderApp", () => {
     expect(pendingNote).toContain("Funcionalidades de IA en producción");
   });
 
-  it("presents the professional origin with attribution and verified links", () => {
+  it("keeps the professional origin in a secondary page without landing prominence", () => {
     const root = render();
-    const profile = root.querySelector(".profile");
+    const originReference = root.querySelector(".origin-reference");
 
-    expect(profile?.querySelector("h2")?.textContent).toBe("Impulsado desde Córdoba.");
-    expect(profile?.textContent).toContain("Patricio Soriano Castro");
-    expect(profile?.textContent).toContain("Geoinquietos Córdoba");
-    expect(profile?.textContent).toContain("OSGeo");
-    expect(profile?.textContent).toContain("Geoinnova");
-    expect(profile?.textContent).toContain(
-      "No atribuye a la organización la propiedad",
+    expect(root.querySelector(".profile")).toBeNull();
+    expect(root.querySelector(".profile-links")).toBeNull();
+    expect(originReference?.querySelector("a")?.getAttribute("href")).toBe(
+      "./origen.html",
     );
-    expect(profile?.textContent).toContain("Spanish INSPIRE Catastral Downloader");
-
-    const links = Array.from(profile?.querySelectorAll(".profile-links a") ?? []).map(
-      (link) => link.getAttribute("href"),
-    );
-    expect(links).toEqual([
-      "https://es.linkedin.com/in/patriciosorianocastro",
-      "https://geoinnova.org/quienes-somos/",
-      "https://github.com/sigdeletras",
-      "https://sigdeletras.com/sobre-mi/",
-      "https://sigdeletras.com/formacion/",
-      "https://sigdeletras.com/presentaciones/",
-      "https://www.osgeo.org/",
-      "https://geoinquietos.org/grupos/cordoba",
-      "https://github.com/sigdeletras/qurtuba-geohub",
-    ]);
+    expect(root.querySelector(".site-nav")?.textContent).toContain("Origen");
   });
 
   it("explains Cuaderno as an editorial memory and links to it", () => {
@@ -190,8 +178,9 @@ describe("renderApp", () => {
       "Calidad y reproducibilidad",
     ]);
     expect(text(footer)).toContain(
-      "No es un portal oficial ni un producto de Geoinnova.",
+      "impulsada desde la experiencia profesional y comunitaria",
     );
+    expect(text(footer)).not.toContain("Geoinnova");
     expect(
       Array.from(footer?.querySelectorAll("a") ?? []).map((link) =>
         link.getAttribute("href"),
@@ -201,6 +190,7 @@ describe("renderApp", () => {
       "https://github.com/sigdeletras/qurtuba-geohub/blob/master/docs/project-vision.md",
       "https://github.com/sigdeletras/qurtuba-geohub/blob/master/LICENSE",
       "./cuaderno/",
+      "./origen.html",
     ]);
   });
 

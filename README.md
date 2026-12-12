@@ -2,7 +2,7 @@
 
 **Qurtuba GeoHub** es una iniciativa abierta de información geoespacial sobre Córdoba (España). Reúne datos territoriales, herramientas de exploración, capacidades de análisis y experiencias tecnológicas para comprender mejor la ciudad y explorar de forma progresiva el concepto de gemelo digital urbano.
 
-Es un proyecto propio e independiente, impulsado por **Patricio Soriano Castro**, geógrafo y desarrollador especializado en tecnologías de información geográfica. **No es un portal oficial del Ayuntamiento de Córdoba ni un producto, encargo o proyecto corporativo de Geoinnova.** La referencia a Geoinnova describe el contexto profesional actual de su impulsor.
+Es un proyecto propio e independiente, impulsado por **Patricio Soriano Castro**, geógrafo y desarrollador especializado en tecnologías de información geográfica. Su contexto profesional actual se sitúa en el Área de SIG y Desarrollo de Geoinnova, mientras que la iniciativa se desarrolla desde SIGdeletras y la comunidad geoespacial abierta. La página [Origen y enfoque](origen.html) reúne su trayectoria, comunidades y enlaces de referencia.
 
 La visión, los principios y el modelo de plataforma se desarrollan en [Visión, principios y modelo de plataforma](docs/project-vision.md).
 

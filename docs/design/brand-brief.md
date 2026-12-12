@@ -199,15 +199,16 @@ Vino y error comparten familia roja. Se separan por uso, no por matiz: el error 
 - **IBM Plex Mono** (400/500) para cifras, fechas, coordenadas, licencias e identificadores. Siempre con `font-variant-numeric: tabular-nums`.
 - Las tres son OFL, se sirven autoalojadas en [`fonts/`](fonts/) con su licencia y no usan CDN. Sin serif.
 
-### Perfil del impulsor en la portada
+### Página de origen
 
-El origen profesional y comunitario del proyecto se explica en una ficha editorial breve, subordinada al propósito territorial. No es una marca personal ni un portafolio:
+El origen profesional y comunitario del proyecto se explica en una página secundaria (`origen.html`), accesible desde la navegación y el pie. La portada solo incluye una referencia breve dentro del texto del proyecto:
 
 - Sin fotografía, firma, iniciales, logotipo personal ni cabecera con el nombre del autor como reclamo.
 - Sin currículum cronológico, contadores de seguidores, métricas efímeras ni listas exhaustivas de proyectos.
-- Con enlaces verificables a perfil profesional, organizaciones y repositorios; la condición de cordobés se declara como información del impulsor, no como hecho inferido de fuentes públicas.
+- Con enlaces verificables integrados en el texto; la condición de cordobés se declara como información del impulsor, no como hecho inferido de fuentes públicas.
 - El burdeos no identifica al impulsor: sigue reservado al ámbito de Laboratorio y a la experimentación.
-- La ficha debe mantenerse comprensible si el proyecto incorpora colaboradores.
+- La trama de curvas de nivel de la portada es una textura vectorial decorativa, no un mapa ni una capa de datos; se oculta a tecnologías de asistencia y no compite con el titular.
+- La página debe mantenerse comprensible si el proyecto incorpora colaboradores.
 
 ### Retícula, radios y elevación
 

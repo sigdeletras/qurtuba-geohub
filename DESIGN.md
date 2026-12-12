@@ -32,21 +32,23 @@ Paletas, contrastes y reglas de uso en el brief. Durante la implementación, los
 
 La portada presenta la iniciativa, no un producto comercial ni un portafolio. Su jerarquía es:
 
-1. Cabecera y navegación con acceso al visor y a Cuaderno.
+1. Cabecera y navegación con acceso al visor, a Cuaderno y a Origen.
 2. Hero con el propósito territorial y un único CTA principal al visor.
 3. Enfoque: datos abiertos, conocimiento territorial y gemelo digital como horizonte transversal.
 4. Ámbitos Datos, Explorar, Analizar, Laboratorio y Cuaderno, cada uno con su estado real.
 5. Capacidades disponibles, en preparación o propuestas, sin inferir cobertura no implementada.
-6. Bloque breve del impulsor, subordinado al propósito del proyecto.
-7. Acceso a Cuaderno y a las publicaciones realmente disponibles.
-8. Principios de apertura, interoperabilidad, trazabilidad y reutilización.
-9. Pie con repositorio, fuentes, licencias y referencias.
+6. Acceso a Cuaderno y a las publicaciones realmente disponibles.
+7. Principios de apertura, interoperabilidad, trazabilidad y reutilización.
+8. Pie con repositorio, fuentes, licencias y referencias.
+
+La portada no incluye un bloque biográfico. El origen profesional se enlaza desde la navegación y el pie, y se menciona una sola vez en el texto del proyecto mediante una referencia breve.
 
 Reglas de la portada:
 
 - El gemelo digital no se presenta como sexta sección ni como sinónimo de visor 3D.
 - La línea de IA aplicada a SIG se describe como experimentación y transferencia, nunca como funcionalidad desplegada.
-- El bloque del impulsor es una ficha editorial sobria, con enlaces verificables; no incluye fotografía, firma, logotipo personal, currículum exhaustivo ni métricas efímeras.
+- La página `origen.html` es una ficha editorial sobria, con enlaces integrados en el texto; no incluye fotografía, firma, logotipo personal, currículum exhaustivo ni métricas efímeras.
+- La portada incorpora una trama vectorial de curvas de nivel como textura territorial. Es decorativa, se marca `aria-hidden`, usa los tokens existentes y no se presenta como un mapa ni como datos reales.
 - El burdeos se limita al ámbito de Laboratorio y a la línea de experimentación; no identifica al impulsor.
 - Los estados de cada ámbito y capacidad deben coincidir con la implementación y con `feature_list.json`.
 

@@ -47,18 +47,19 @@ describe("renderApp", () => {
     expect(root.querySelectorAll("img")).toHaveLength(0);
   });
 
-  it("groups the landing into five numbered chapters with an index", () => {
+  it("groups the landing into six numbered chapters with a sticky index", () => {
     const root = render();
     const chapters = Array.from(root.querySelectorAll(".chapter"));
     const indexLinks = Array.from(root.querySelectorAll(".chapter-index a"));
 
-    expect(chapters).toHaveLength(5);
+    expect(chapters).toHaveLength(6);
     expect(
       chapters.map((chapter) => chapter.querySelector(".chapter-number")?.textContent),
-    ).toEqual(["01", "02", "03", "04", "05"]);
+    ).toEqual(["01", "02", "03", "04", "05", "06"]);
     expect(chapters.map((chapter) => chapter.querySelector("h2")?.id)).toEqual([
       "proyecto-title",
       "plataforma-title",
+      "laboratorio-title",
       "capacidades-title",
       "cuaderno-title",
       "principios-title",
@@ -66,10 +67,13 @@ describe("renderApp", () => {
     expect(indexLinks.map((link) => link.getAttribute("href"))).toEqual([
       "#proyecto",
       "#plataforma",
+      "#laboratorio",
       "#capacidades",
       "#cuaderno",
       "#principios",
     ]);
+    expect(indexLinks).toHaveLength(6);
+    expect(root.querySelector(".chapter-strata")).toBeNull();
   });
 
   it("explains the five platform scopes with their real state", () => {
@@ -105,20 +109,22 @@ describe("renderApp", () => {
     );
   });
 
-  it("presents AI applied to GIS as experimentation, not a production feature", () => {
+  it("presents AI applied to GIS as a lab chapter, not a production feature", () => {
     const root = render();
-    const aiLine = root.querySelector(".ai-line");
+    const lab = root.querySelector("#laboratorio");
 
-    expect(aiLine?.querySelector("h3")?.textContent).toBe(
-      "IA aplicada a SIG y desarrollo",
+    expect(lab?.classList.contains("chapter--lab")).toBe(true);
+    expect(lab?.querySelector("h2")?.textContent).toBe(
+      "IA aplicada a SIG y desarrollo.",
     );
-    expect(text(aiLine)).toContain("no una funcionalidad de producción");
-    expect(text(aiLine)).toContain("PostgreSQL/PostGIS");
-    expect(text(aiLine)).toContain("MCP");
-    expect(text(aiLine)).toContain("criterio geográfico y técnico");
-    expect(aiLine?.querySelector("a")?.getAttribute("href")).toBe(
+    expect(text(lab)).toContain("No es una funcionalidad de producción");
+    expect(text(lab)).toContain("PostgreSQL/PostGIS");
+    expect(text(lab)).toContain("MCP");
+    expect(text(lab)).toContain("criterio geográfico y técnico");
+    expect(lab?.querySelector("a")?.getAttribute("href")).toBe(
       "https://github.com/sigdeletras/qurtuba-geohub/blob/master/docs/project-vision.md",
     );
+    expect(root.querySelector(".ai-line")).toBeNull();
   });
 
   it("lists the available applications with links to open and to the sheet", () => {
@@ -205,17 +211,24 @@ describe("renderApp", () => {
     expect(text(footer)).toContain(
       "impulsada desde la experiencia profesional y comunitaria",
     );
+    expect(text(footer)).toContain("Datos abiertos");
     expect(text(footer)).not.toContain("Geoinnova");
     expect(
       Array.from(footer?.querySelectorAll("a") ?? []).map((link) =>
         link.getAttribute("href"),
       ),
     ).toEqual([
-      "https://github.com/sigdeletras/qurtuba-geohub",
-      "https://github.com/sigdeletras/qurtuba-geohub/blob/master/docs/project-vision.md",
-      "https://github.com/sigdeletras/qurtuba-geohub/blob/master/LICENSE",
+      "#inicio",
+      "./visor.html",
       "./cuaderno/",
+      "./#capacidades",
       "./origen.html",
+      "https://github.com/sigdeletras/qurtuba-geohub/blob/master/docs/project-vision.md",
+      "https://github.com/sigdeletras/qurtuba-geohub",
+      "https://github.com/sigdeletras/qurtuba-geohub/blob/master/LICENSE",
+      "https://github.com/sigdeletras/qurtuba-geohub/issues",
+      "https://github.com/sigdeletras/qurtuba-geohub#readme",
+      "#inicio",
     ]);
   });
 

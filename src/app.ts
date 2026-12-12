@@ -1,10 +1,6 @@
 import { construirUrlVisor, getAplicacionesDisponibles } from "./apps";
-
-const REPOSITORIO_URL = "https://github.com/sigdeletras/qurtuba-geohub";
-const VISION_URL =
-  "https://github.com/sigdeletras/qurtuba-geohub/blob/master/docs/project-vision.md";
-const LICENCIA_URL =
-  "https://github.com/sigdeletras/qurtuba-geohub/blob/master/LICENSE";
+import { renderSiteFooter } from "./footer";
+import { VISION_URL } from "./site-links";
 
 const AMBITOS = [
   {
@@ -40,6 +36,8 @@ const AMBITOS = [
     descripcion:
       "Prototipos, datos dinámicos, IoT, 3D y experimentación con IA aplicada a SIG y al desarrollo geoespacial.",
     estado: "En preparación",
+    enlace: "#laboratorio",
+    enlaceTexto: "Ver laboratorio",
   },
   {
     id: "cuaderno",
@@ -184,13 +182,14 @@ export function renderApp(root: HTMLElement): void {
         </p>
       </section>
 
-      <nav class="chapter-index" aria-label="Índice de la portada">
+      <nav class="chapter-index" aria-label="Capítulos de la portada">
         <ol>
           <li><a href="#proyecto"><span class="chapter-index__number">01</span>Proyecto</a></li>
           <li><a href="#plataforma"><span class="chapter-index__number">02</span>Modelo</a></li>
-          <li><a href="#capacidades"><span class="chapter-index__number">03</span>Capacidades</a></li>
-          <li><a href="#cuaderno"><span class="chapter-index__number">04</span>Cuaderno</a></li>
-          <li><a href="#principios"><span class="chapter-index__number">05</span>Principios</a></li>
+          <li><a href="#laboratorio"><span class="chapter-index__number">03</span>Laboratorio</a></li>
+          <li><a href="#capacidades"><span class="chapter-index__number">04</span>Capacidades</a></li>
+          <li><a href="#cuaderno"><span class="chapter-index__number">05</span>Cuaderno</a></li>
+          <li><a href="#principios"><span class="chapter-index__number">06</span>Principios</a></li>
         </ol>
       </nav>
 
@@ -198,7 +197,6 @@ export function renderApp(root: HTMLElement): void {
         <header class="chapter-head">
           <span class="chapter-number">01</span>
           <p class="eyebrow">El proyecto</p>
-          <span class="chapter-strata" aria-hidden="true"></span>
         </header>
         <div class="chapter-grid chapter-grid--split">
           <div class="chapter-lead">
@@ -234,7 +232,6 @@ export function renderApp(root: HTMLElement): void {
         <header class="chapter-head">
           <span class="chapter-number">02</span>
           <p class="eyebrow">Modelo de plataforma</p>
-          <span class="chapter-strata" aria-hidden="true"></span>
         </header>
         <div class="chapter-grid chapter-grid--intro">
           <h2 id="plataforma-title">Cinco ámbitos, un mismo territorio.</h2>
@@ -245,34 +242,59 @@ export function renderApp(root: HTMLElement): void {
           </p>
         </div>
         <div class="scope-grid">${renderAmbitos()}</div>
-        <aside class="ai-line" aria-labelledby="ia-title">
-          <p class="eyebrow">Línea transversal · Laboratorio y Cuaderno</p>
-          <h3 id="ia-title">IA aplicada a SIG y desarrollo</h3>
-          <p>
-            La aplicación profesional de la inteligencia artificial es una
-            línea de experimentación, aprendizaje y transferencia, no una
-            funcionalidad de producción de esta plataforma.
-          </p>
-          <ul class="ai-list">
-            <li><strong>Análisis geográfico:</strong> exploración de datos ráster y vectoriales, metodologías y documentación territorial.</li>
-            <li><strong>Desarrollo geoespacial:</strong> generación y revisión de código, automatización, pruebas y agentes especializados.</li>
-            <li><strong>Infraestructuras de datos:</strong> integración controlada con PostgreSQL/PostGIS y servicios geoespaciales mediante protocolos como MCP.</li>
-            <li><strong>Evaluación y formación:</strong> modelos y herramientas abiertas, privacidad, reproducibilidad y transferencia a profesionales del sector.</li>
-          </ul>
-          <p class="ai-note">
-            El criterio geográfico y técnico sigue siendo imprescindible para
-            formular el problema, elegir los datos, interpretar los resultados
-            y validar su calidad.
-          </p>
-          <a class="text-link" href="${VISION_URL}">Leer la visión completa en GitHub</a>
-        </aside>
       </section>
 
-      <section class="chapter chapter--paper capabilities" data-chapter="03" id="capacidades" aria-labelledby="capacidades-title">
+      <section class="chapter chapter--lab lab" data-chapter="03" id="laboratorio" aria-labelledby="laboratorio-title">
         <header class="chapter-head">
           <span class="chapter-number">03</span>
+          <p class="eyebrow">Línea transversal · Laboratorio y Cuaderno</p>
+        </header>
+        <div class="chapter-grid chapter-grid--intro">
+          <h2 id="laboratorio-title">IA aplicada a SIG y desarrollo.</h2>
+          <p class="section-intro">
+            Una línea de experimentación, aprendizaje y transferencia. No es una
+            funcionalidad de producción de esta plataforma.
+          </p>
+        </div>
+        <div class="lab-grid">
+          <ul class="lab-list" aria-label="Aplicaciones de la línea de IA">
+            <li>
+              <strong>Análisis geográfico</strong>
+              Exploración de datos ráster y vectoriales, metodologías y
+              documentación territorial.
+            </li>
+            <li>
+              <strong>Desarrollo geoespacial</strong>
+              Generación y revisión de código, automatización, pruebas y agentes
+              especializados.
+            </li>
+            <li>
+              <strong>Infraestructuras de datos</strong>
+              Integración controlada con PostgreSQL/PostGIS y servicios
+              geoespaciales mediante protocolos como MCP.
+            </li>
+            <li>
+              <strong>Evaluación y formación</strong>
+              Modelos y herramientas abiertas, privacidad, reproducibilidad y
+              transferencia a profesionales del sector.
+            </li>
+          </ul>
+          <aside class="lab-note" aria-labelledby="lab-note-title">
+            <h3 id="lab-note-title">Criterio antes que automatización.</h3>
+            <p>
+              El criterio geográfico y técnico sigue siendo imprescindible para
+              formular el problema, elegir los datos, interpretar los resultados
+              y validar su calidad.
+            </p>
+            <a class="text-link" href="${VISION_URL}">Leer la visión completa en GitHub</a>
+          </aside>
+        </div>
+      </section>
+
+      <section class="chapter chapter--paper capabilities" data-chapter="04" id="capacidades" aria-labelledby="capacidades-title">
+        <header class="chapter-head">
+          <span class="chapter-number">04</span>
           <p class="eyebrow">Capacidades actuales</p>
-          <span class="chapter-strata" aria-hidden="true"></span>
         </header>
         <div class="chapter-grid chapter-grid--intro">
           <h2 id="capacidades-title">Lo que ya puedes hacer.</h2>
@@ -341,11 +363,10 @@ export function renderApp(root: HTMLElement): void {
         </section>
       </section>
 
-      <section class="chapter chapter--mist notebook" data-chapter="04" id="cuaderno" aria-labelledby="cuaderno-title">
+      <section class="chapter chapter--mist notebook" data-chapter="05" id="cuaderno" aria-labelledby="cuaderno-title">
         <header class="chapter-head">
-          <span class="chapter-number">04</span>
+          <span class="chapter-number">05</span>
           <p class="eyebrow">Cuaderno</p>
-          <span class="chapter-strata" aria-hidden="true"></span>
         </header>
         <div class="notebook-grid">
           <div class="chapter-lead">
@@ -378,11 +399,10 @@ export function renderApp(root: HTMLElement): void {
         </div>
       </section>
 
-      <section class="chapter chapter--dark principles" data-chapter="05" id="principios" aria-labelledby="principios-title">
+      <section class="chapter chapter--dark principles" data-chapter="06" id="principios" aria-labelledby="principios-title">
         <header class="chapter-head">
-          <span class="chapter-number">05</span>
+          <span class="chapter-number">06</span>
           <p class="eyebrow">Cómo se trabaja</p>
-          <span class="chapter-strata" aria-hidden="true"></span>
         </header>
         <div class="chapter-grid chapter-grid--principles">
           <h2 id="principios-title">Apertura, interoperabilidad y trazabilidad.</h2>
@@ -394,21 +414,64 @@ export function renderApp(root: HTMLElement): void {
         <div class="principle-grid">${renderPrincipios()}</div>
       </section>
     </main>
-    <footer class="site-footer">
-      <div class="footer-brand">
-        <span class="wordmark">Qurtuba GeoHub</span>
-        <p>
-          Iniciativa abierta sobre Córdoba, impulsada desde la experiencia
-          profesional y comunitaria.
-        </p>
-      </div>
-      <nav class="footer-nav" aria-label="Enlaces del proyecto">
-        <a href="${REPOSITORIO_URL}">Repositorio</a>
-        <a href="${VISION_URL}">Visión</a>
-        <a href="${LICENCIA_URL}">Licencia</a>
-        <a href="./cuaderno/">Cuaderno</a>
-        <a href="./origen.html">Origen</a>
-      </nav>
-    </footer>
+    ${renderSiteFooter("#inicio")}
   `;
+
+  initChapterIndex(root);
+}
+
+function initChapterIndex(root: HTMLElement): void {
+  const nav = root.querySelector<HTMLElement>(".chapter-index");
+  if (!nav) {
+    return;
+  }
+
+  const items = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a"))
+    .map((link) => {
+      const href = link.getAttribute("href") ?? "";
+      const target = href.startsWith("#")
+        ? root.querySelector<HTMLElement>(href)
+        : null;
+      return target ? { link, target } : null;
+    })
+    .filter(
+      (item): item is { link: HTMLAnchorElement; target: HTMLElement } => item !== null,
+    );
+
+  if (items.length === 0) {
+    return;
+  }
+
+  let frame = 0;
+
+  const update = () => {
+    frame = 0;
+    const threshold = nav.offsetHeight + 24;
+    let current: (typeof items)[number] | null = null;
+
+    for (const item of items) {
+      if (item.target.getBoundingClientRect().top <= threshold) {
+        current = item;
+      }
+    }
+
+    for (const item of items) {
+      if (item === current) {
+        item.link.setAttribute("aria-current", "location");
+      } else {
+        item.link.removeAttribute("aria-current");
+      }
+    }
+  };
+
+  const schedule = () => {
+    if (frame !== 0) {
+      return;
+    }
+    frame = window.requestAnimationFrame(update);
+  };
+
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  update();
 }

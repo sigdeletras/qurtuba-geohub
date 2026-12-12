@@ -1,8 +1,5 @@
-const REPOSITORIO_URL = "https://github.com/sigdeletras/qurtuba-geohub";
-const VISION_URL =
-  "https://github.com/sigdeletras/qurtuba-geohub/blob/master/docs/project-vision.md";
-const LICENCIA_URL =
-  "https://github.com/sigdeletras/qurtuba-geohub/blob/master/LICENSE";
+import { renderSiteFooter } from "./footer";
+import { VISION_URL } from "./site-links";
 
 export function renderOrigen(root: HTMLElement): void {
   root.innerHTML = `
@@ -89,21 +86,6 @@ export function renderOrigen(root: HTMLElement): void {
         </div>
       </article>
     </main>
-    <footer class="site-footer">
-      <div class="footer-brand">
-        <span class="wordmark">Qurtuba GeoHub</span>
-        <p>
-          Iniciativa abierta sobre Córdoba, impulsada desde la experiencia
-          profesional y comunitaria.
-        </p>
-      </div>
-      <nav class="footer-nav" aria-label="Enlaces del proyecto">
-        <a href="${REPOSITORIO_URL}">Repositorio</a>
-        <a href="${VISION_URL}">Visión</a>
-        <a href="${LICENCIA_URL}">Licencia</a>
-        <a href="./cuaderno/">Cuaderno</a>
-        <a href="./origen.html">Origen</a>
-      </nav>
-    </footer>
+    ${renderSiteFooter("./")}
   `;
 }

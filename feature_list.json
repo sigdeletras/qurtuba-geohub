@@ -1028,15 +1028,18 @@
     ],
     "evidence": [
       "Rama feat/vision-modelo-plataforma desde master tras la integración de la PR documental #104.",
-      "Landing editorial en src/app.ts con cinco capítulos numerados (Proyecto, Modelo, Capacidades, Cuaderno y Principios), índice de capítulos, estados reales, línea de IA y trama de curvas de nivel en el hero con acento burdeos; pruebas de contenido en src/app.test.ts.",
+      "Landing editorial en src/app.ts con seis capítulos numerados (Proyecto, Modelo, Laboratorio, Capacidades, Cuaderno y Principios), índice sticky con scroll-spy y aria-current, estados reales y trama de curvas de nivel en el hero con acento burdeos; se retiran el motivo de líneas del hero, los separadores de estratos y la pila de líneas de las tarjetas. Pruebas de contenido en src/app.test.ts.",
+      "Pie editorial compartido en src/footer.ts (misión, estado, tres columnas de enlaces, atribución y vuelta al inicio), reutilizado por la portada, la ficha de aplicación y origen; URLs externas centralizadas en src/site-links.ts.",
+      "Símbolo Q y favicon: public/favicon.svg con caja verde, anillo Q y punto verde-300, aplicado al wordmark de portada, visor, Cuaderno y pie; favicon.svg y theme-color en index.html, origen.html, visor.html, ficha.html y el Cuaderno generado.",
       "README, CONTEXT, build brief, modelo de dominio, DESIGN, brief de identidad, especificación de Cuaderno y referencias de gemelos digitales alineados.",
       "Referencias de datos.gob.es ampliadas con gobierno del dato, interoperabilidad, trazabilidad y distinción entre visualización 3D, modelo urbano y gemelo digital.",
       "Página secundaria origen.html con src/origen.ts, enlaces profesionales integrados en el texto y navegación activa; pruebas en src/origen.test.ts.",
       "npm run check correcto: 118 tests en 12 archivos; npm run build y ./init.sh completados correctamente.",
-      "Lighthouse: accesibilidad 100, buenas prácticas 100 y SEO 100 en la portada local compilada.",
-      "Comprobación responsive sin desbordamiento horizontal en 320, 375, 768, 1440 y 720 px como equivalente de reflujo al 200 %; foco visible de 2 px en la secuencia de teclado y rutas internas con estado 200. Capturas reales actualizadas a 1440×900 y 375×812.",
+      "Lighthouse: accesibilidad 100, buenas prácticas 100 y SEO 100 en portada, origen y ficha local compiladas tras la revisión de seis capítulos, índice sticky y pie.",
+      "Comprobación responsive sin desbordamiento horizontal en 320, 375, 768, 1440 y 720 px como equivalente de reflujo al 200 %; el índice pasa a desplazamiento horizontal en móvil y mantiene seis columnas desde 768 px; foco visible de 2 px en la secuencia de teclado y rutas internas con estado 200.",
+      "Comprobación con CDP del índice sticky: permanece en el borde superior al hacer scroll, aria-current recorre 01 Proyecto, 02 Modelo, 03 Laboratorio, 04 Capacidades y 06 Principios, y cada enlace deja su capítulo como actual al saltar.",
       "Enlaces externos verificados: 200 salvo LinkedIn, que devuelve 999/403 a peticiones automatizadas por protección anti-bot; el perfil es público.",
-      "Capturas de portada actualizadas en docs/design/screens/portada-editorial-escritorio.jpg y portada-editorial-movil.jpg."
+      "Capturas de portada actualizadas en docs/design/screens/portada-editorial-escritorio.png y portada-editorial-movil.png, de página completa a 1440 y 375 px."
     ],
     "notes": "Issue #103. Nivel L2. Especificación: docs/specs/vision-modelo-plataforma.md. Documento conceptual: docs/project-vision.md. Una única rama y PR para la implementación. La trayectoria del impulsor no convierte el proyecto en web personal ni en producto de Geoinnova. La IA aplicada a SIG y desarrollo es una línea transversal, no una capacidad implementada. passing registra las verificaciones del implementador; la validación independiente L2, la aprobación y la integración corresponden al mantenedor. No actualizar PROGRESS.md como integrado antes del merge."
   }

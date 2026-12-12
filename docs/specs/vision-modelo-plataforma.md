@@ -99,15 +99,16 @@ Reorganizar la portada en una jerarquía editorial, sin convertirla en dashboard
 
 1. Cabecera y navegación.
 2. Hero con propósito y acceso principal al visor.
-3. Índice de capítulos con enlaces ancla.
+3. Índice de capítulos persistente con enlaces ancla que permite saltar a cualquier bloque sin volver al hero.
 4. **01 Proyecto**: datos abiertos, conocimiento territorial y gemelo digital como horizonte.
 5. **02 Modelo**: Datos, Explorar, Analizar, Laboratorio y Cuaderno, con estados reales.
-6. **03 Capacidades**: capacidades disponibles o previstas, aplicaciones del visor, áreas demostrativas y estado de lo pendiente, sin inventar cobertura.
-7. **04 Cuaderno**: acceso a Cuaderno y publicaciones disponibles.
-8. **05 Principios**: apertura, interoperabilidad, trazabilidad y reutilización.
-9. Pie con repositorio, fuentes, licencias y referencias.
+6. **03 Laboratorio**: IA aplicada a SIG y desarrollo como línea transversal de experimentación, aprendizaje y transferencia, en burdeos y texto claro.
+7. **04 Capacidades**: capacidades disponibles o previstas, aplicaciones del visor, áreas demostrativas y estado de lo pendiente, sin inventar cobertura.
+8. **05 Cuaderno**: acceso a Cuaderno y publicaciones disponibles.
+9. **06 Principios**: apertura, interoperabilidad, trazabilidad y reutilización.
+10. Pie editorial con misión, estado, repositorio, fuentes, licencias y referencias.
 
-Los capítulos alternan fondo papel y niebla, salvo el cierre de Principios en verde profundo. Cada uno abre con número, antetítulo y separador de estratos. El índice resume el recorrido en una franja de cinco enlaces.
+Los capítulos alternan fondo papel y niebla, salvo Laboratorio en el burdeos de dominio y el cierre de Principios en verde profundo. Cada uno abre con número y antetítulo. El índice es una franja sticky de seis columnas en escritorio que pasa a desplazamiento horizontal en móvil; usa `aria-current="location"` para señalar el capítulo en lectura y no repite el motivo de líneas apiladas. El pie comparte estructura con la ficha de aplicación y concentra los enlaces externos del proyecto.
 
 La portada no incluye un bloque biográfico ni una ficha del impulsor. El origen profesional se enlaza desde la navegación y el pie, y se menciona una sola vez dentro del texto del proyecto con una referencia breve y natural.
 
@@ -172,6 +173,8 @@ Alinear `DESIGN.md`, `docs/design/brand-brief.md` y la interfaz con «archivo y 
 - El mapa y el dato son protagonistas.
 - La página de origen será una ficha editorial sobria, con enlaces integrados en el texto y sin protagonismo en la portada.
 - La portada podrá usar una trama de curvas de nivel como textura territorial sutil, con los tokens existentes, incluido el acento burdeos, oculta a tecnologías de asistencia y sin presentarla como un mapa o como datos reales.
+- El símbolo de marca es una Q blanca con cola y punto verde sobre caja verde redondeada, compartida por el wordmark, el visor, Cuaderno y el favicon; debe sostenerse a 16 px.
+- No repetir líneas apiladas decorativas en separadores, tarjetas o cabeceras. La profundidad se construye con la trama del hero, la numeración y la jerarquía tipográfica.
 - Los números gigantes de capítulo son decoración tipográfica generada con pseudoelementos CSS; no forman parte del contenido accesible.
 - El burdeos identifica Laboratorio/experimentos, no al impulsor.
 - No incorporar imágenes de smart city, ilustraciones futuristas ni fotografía de autor como decoración.
@@ -240,6 +243,9 @@ No modificar todos los archivos por obligación: cada cambio debe tener justific
 - [ ] Vocabulario distingue Datos, Explorar, Analizar, Laboratorio y Cuaderno.
 - [ ] Gemelo digital se presenta como concepto transversal, no como sinónimo de 3D.
 - [ ] Landing comunica propósito, componentes y estados reales.
+- [ ] La portada permite saltar a cualquiera de sus seis capítulos mediante un índice persistente, sin volver al hero.
+- [ ] El pie editorial es legible, coherente con la identidad y compartido con la ficha de aplicación.
+- [ ] El símbolo Q y el favicon se aplican de forma coherente en portada, visor y Cuaderno, y se sostienen a 16 px.
 - [ ] Página de origen breve y verificable, enlazada desde la navegación y el pie, sin bloque biográfico en la portada.
 - [ ] Trayectoria, comunidades, desarrollos open source, formación y ponencias enlazados a fuentes públicas dentro del texto.
 - [ ] IA aplicada a SIG y desarrollo descrita como experimentación y transferencia, sin funcionalidades ficticias.
@@ -270,7 +276,7 @@ Manuales:
 - Contraste, teclado, foco y zoom.
 - Consistencia editorial y atribución de organizaciones.
 - Revisión de que la página de origen no compite con el propósito territorial y de que la portada mantiene una sola referencia breve.
-- Capturas de portada actualizadas en `docs/design/screens/portada-editorial-escritorio.jpg` (1440×900) y `docs/design/screens/portada-editorial-movil.jpg` (375×812).
+- Capturas de portada actualizadas en `docs/design/screens/portada-editorial-escritorio.png` y `docs/design/screens/portada-editorial-movil.png`, de página completa a 1440 y 375 px.
 
 La CI verde no sustituye la revisión visual ni la verificación de las afirmaciones biográficas.
 
@@ -280,4 +286,4 @@ La CI verde no sustituye la revisión visual ni la verificación de las afirmaci
 - Feature: `vision-modelo-plataforma`, `passing` tras las verificaciones del implementador.
 - La validación independiente L2 y la aprobación corresponden al mantenedor; `passing` no equivale a `accepted`.
 - No registrar la implementación como integrada ni actualizar `PROGRESS.md` hasta que la PR de implementación se integre.
-- Comprobaciones pendientes: contraste sobre PNOA y LOD1 reales encendidos y revisión del wordmark/favicon definitivos.
+- Comprobaciones pendientes: contraste sobre PNOA y LOD1 reales encendidos y revisión del símbolo Q y del favicon en el ADR 0010.

@@ -207,8 +207,12 @@ El origen profesional y comunitario del proyecto se explica en una página secun
 - Sin currículum cronológico, contadores de seguidores, métricas efímeras ni listas exhaustivas de proyectos.
 - Con enlaces verificables integrados en el texto; la condición de cordobés se declara como información del impulsor, no como hecho inferido de fuentes públicas.
 - El burdeos no identifica al impulsor: sigue reservado al ámbito de Laboratorio y a la experimentación.
-- La trama de curvas de nivel de la portada es una textura vectorial decorativa, no un mapa ni una capa de datos; se oculta a tecnologías de asistencia y no compite con el titular.
+- La trama de curvas de nivel de la portada es una textura topográfica decorativa, teñida con los tokens verde y burdeos; no es un mapa ni una capa de datos, se oculta a tecnologías de asistencia y no compite con el titular.
 - La página debe mantenerse comprensible si el proyecto incorpora colaboradores.
+
+### Portada por capítulos
+
+La portada se organiza en cinco capítulos numerados —**01 Proyecto**, **02 Modelo**, **03 Capacidades**, **04 Cuaderno** y **05 Principios**— precedidos por un índice compacto tras el hero. Cada capítulo abre con número, antetítulo y separador de estratos; alternan papel y niebla, y Principios cierra en verde profundo `--green-900` con texto claro. Los números gigantes de fondo son un recurso tipográfico decorativo generado con pseudoelementos CSS: no son contenido accesible ni representan datos. Los estados de ámbitos y capacidades se mantienen dentro de su capítulo y siguen coincidiendo con `feature_list.json`.
 
 ### Retícula, radios y elevación
 
@@ -273,7 +277,7 @@ Estas pantallas permiten revisar la dirección en un contexto parecido al de uso
 
 ## 10. Estado actual y deuda visible
 
-La PR #80 integró los tokens semánticos en `src/style.css`, la carga local de Montserrat, Inter e IBM Plex Mono desde los recursos OFL existentes, la jerarquía tipográfica y el símbolo CSS mínimo. Cuaderno consume los mismos tokens mediante la hoja compartida generada por Vite. La portada editorial reutiliza esos tokens y no introduce paletas ni tipografías nuevas.
+La PR #80 integró los tokens semánticos en `src/style.css`, la carga local de Montserrat, Inter e IBM Plex Mono desde los recursos OFL existentes, la jerarquía tipográfica y el símbolo CSS mínimo. Cuaderno consume los mismos tokens mediante la hoja compartida generada por Vite. La portada editorial reutiliza esos tokens y no introduce paletas ni tipografías nuevas; sus capturas reales están en [`portada-editorial-escritorio.jpg`](screens/portada-editorial-escritorio.jpg) y [`portada-editorial-movil.jpg`](screens/portada-editorial-movil.jpg).
 
 Pendiente: favicon, validación independiente de la portada, comportamiento de la hoja inferior móvil si se aborda en una tarea específica y contraste real sobre PNOA y LOD1 encendidos. El ADR 0010 continúa propuesto.
 

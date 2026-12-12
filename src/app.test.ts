@@ -43,8 +43,33 @@ describe("renderApp", () => {
     );
     const contours = root.querySelector(".hero-contours");
     expect(contours?.getAttribute("aria-hidden")).toBe("true");
-    expect(contours?.querySelectorAll("path").length).toBeGreaterThan(6);
+    expect(contours?.querySelector(".hero-contours__ink")).not.toBeNull();
     expect(root.querySelectorAll("img")).toHaveLength(0);
+  });
+
+  it("groups the landing into five numbered chapters with an index", () => {
+    const root = render();
+    const chapters = Array.from(root.querySelectorAll(".chapter"));
+    const indexLinks = Array.from(root.querySelectorAll(".chapter-index a"));
+
+    expect(chapters).toHaveLength(5);
+    expect(
+      chapters.map((chapter) => chapter.querySelector(".chapter-number")?.textContent),
+    ).toEqual(["01", "02", "03", "04", "05"]);
+    expect(chapters.map((chapter) => chapter.querySelector("h2")?.id)).toEqual([
+      "proyecto-title",
+      "plataforma-title",
+      "capacidades-title",
+      "cuaderno-title",
+      "principios-title",
+    ]);
+    expect(indexLinks.map((link) => link.getAttribute("href"))).toEqual([
+      "#proyecto",
+      "#plataforma",
+      "#capacidades",
+      "#cuaderno",
+      "#principios",
+    ]);
   });
 
   it("explains the five platform scopes with their real state", () => {
@@ -101,7 +126,7 @@ describe("renderApp", () => {
     const cards = root.querySelectorAll(".app-card");
 
     expect(cards).toHaveLength(1);
-    expect(cards[0]?.querySelector("h3")?.textContent).toBe("Mediciones");
+    expect(cards[0]?.querySelector("h4")?.textContent).toBe("Mediciones");
     expect(cards[0]?.querySelector(".card-status")?.textContent).toBe("Disponible");
     expect(cards[0]?.querySelectorAll("a")[0]?.getAttribute("href")).toBe(
       "./visor.html?app=mediciones&view=2d",

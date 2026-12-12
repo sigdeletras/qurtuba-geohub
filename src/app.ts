@@ -1,5 +1,4 @@
 import { construirUrlVisor, getAplicacionesDisponibles } from "./apps";
-import { HERO_CONTOURS } from "./hero-contours";
 
 const REPOSITORIO_URL = "https://github.com/sigdeletras/qurtuba-geohub";
 const VISION_URL =
@@ -87,10 +86,12 @@ function renderAplicaciones(): string {
     .map(
       (aplicacion) => `
         <article class="app-card">
-          <span class="card-number">Aplicación</span>
-          <h3>${aplicacion.nombre}</h3>
+          <div class="app-card__head">
+            <span class="card-number">Aplicación</span>
+            <span class="card-status card-status-available">Disponible</span>
+          </div>
+          <h4>${aplicacion.nombre}</h4>
           <p>${aplicacion.resumen}</p>
-          <span class="card-status card-status-available">Disponible</span>
           <div class="app-card-actions">
             <a class="card-link" href="${construirUrlVisor(aplicacion, aplicacion.vistaInicial)}">Abrir ${aplicacion.nombre}</a>
             <a class="card-link card-link-secondary" href="./ficha.html?app=${aplicacion.id}">Ficha</a>
@@ -101,12 +102,12 @@ function renderAplicaciones(): string {
     .join("");
 
   return `
-    <section class="apps" aria-labelledby="apps-title">
-      <div class="section-heading">
+    <section class="subchapter apps" aria-labelledby="apps-title">
+      <div class="subchapter-head">
         <p class="eyebrow">Aplicaciones del visor</p>
-        <h2 id="apps-title">Empieza por lo que necesitas hacer.</h2>
+        <h3 id="apps-title">Empieza por lo que necesitas hacer.</h3>
       </div>
-      <div class="app-grid">${tarjetas}</div>
+      <div class="app-list">${tarjetas}</div>
     </section>
   `;
 }
@@ -158,7 +159,9 @@ export function renderApp(root: HTMLElement): void {
     </header>
     <main>
       <section class="hero" id="inicio" aria-labelledby="hero-title">
-        ${HERO_CONTOURS}
+        <div class="hero-contours" aria-hidden="true">
+          <div class="hero-contours__ink"></div>
+        </div>
         <p class="eyebrow">Córdoba · datos abiertos · información geoespacial</p>
         <h1 id="hero-title">Comprender Córdoba a través de sus datos.</h1>
         <p class="hero-copy">
@@ -181,43 +184,66 @@ export function renderApp(root: HTMLElement): void {
         </p>
       </section>
 
-      <section class="section purpose" id="proyecto" aria-labelledby="proyecto-title">
-        <div class="section-heading">
+      <nav class="chapter-index" aria-label="Índice de la portada">
+        <ol>
+          <li><a href="#proyecto"><span class="chapter-index__number">01</span>Proyecto</a></li>
+          <li><a href="#plataforma"><span class="chapter-index__number">02</span>Modelo</a></li>
+          <li><a href="#capacidades"><span class="chapter-index__number">03</span>Capacidades</a></li>
+          <li><a href="#cuaderno"><span class="chapter-index__number">04</span>Cuaderno</a></li>
+          <li><a href="#principios"><span class="chapter-index__number">05</span>Principios</a></li>
+        </ol>
+      </nav>
+
+      <section class="chapter chapter--paper purpose" data-chapter="01" id="proyecto" aria-labelledby="proyecto-title">
+        <header class="chapter-head">
+          <span class="chapter-number">01</span>
           <p class="eyebrow">El proyecto</p>
-          <h2 id="proyecto-title">Un laboratorio abierto de datos territoriales.</h2>
-        </div>
-        <div class="prose">
-          <p>
-            Qurtuba GeoHub reúne información geoespacial sobre Córdoba para
-            facilitar su consulta, comparación y reutilización. El proyecto
-            conecta datos abiertos, representación cartográfica, análisis
-            territorial y experimentación tecnológica.
-          </p>
-          <p>
-            Un gemelo digital urbano no es solo una vista en 3D. Requiere datos
-            de calidad, metadatos de procedencia, interoperabilidad, dimensión
-            temporal y herramientas para consultar y analizar la ciudad. La
-            plataforma aporta valor antes de alcanzar ese horizonte y declara
-            con claridad qué capacidades existen en cada momento.
-          </p>
-          <p class="origin-reference">
-            Conoce el
-            <a class="text-link" href="./origen.html">origen y el enfoque profesional</a>
-            de esta iniciativa.
-          </p>
+          <span class="chapter-strata" aria-hidden="true"></span>
+        </header>
+        <div class="chapter-grid chapter-grid--split">
+          <div class="chapter-lead">
+            <h2 id="proyecto-title">Un laboratorio abierto de datos territoriales.</h2>
+            <blockquote class="pull-quote">
+              Un gemelo digital urbano no es solo una vista en 3D.
+            </blockquote>
+          </div>
+          <div class="prose">
+            <p>
+              Qurtuba GeoHub reúne información geoespacial sobre Córdoba para
+              facilitar su consulta, comparación y reutilización. El proyecto
+              conecta datos abiertos, representación cartográfica, análisis
+              territorial y experimentación tecnológica.
+            </p>
+            <p>
+              Requiere datos de calidad, metadatos de procedencia,
+              interoperabilidad, dimensión temporal y herramientas para
+              consultar y analizar la ciudad. La plataforma aporta valor antes
+              de alcanzar ese horizonte y declara con claridad qué capacidades
+              existen en cada momento.
+            </p>
+            <p class="origin-reference">
+              Conoce el
+              <a class="text-link" href="./origen.html">origen y el enfoque profesional</a>
+              de esta iniciativa.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section class="section platform" id="plataforma" aria-labelledby="plataforma-title">
-        <div class="section-heading">
+      <section class="chapter chapter--mist platform" data-chapter="02" id="plataforma" aria-labelledby="plataforma-title">
+        <header class="chapter-head">
+          <span class="chapter-number">02</span>
           <p class="eyebrow">Modelo de plataforma</p>
+          <span class="chapter-strata" aria-hidden="true"></span>
+        </header>
+        <div class="chapter-grid chapter-grid--intro">
           <h2 id="plataforma-title">Cinco ámbitos, un mismo territorio.</h2>
+          <p class="section-intro">
+            Datos, Explorar, Analizar, Laboratorio y Cuaderno organizan la
+            plataforma sin exigir que todas las capacidades estén disponibles a
+            la vez. Los estados indican la situación real de cada ámbito.
+          </p>
         </div>
-        <p class="section-intro">
-          Datos, Explorar, Analizar, Laboratorio y Cuaderno organizan la
-          plataforma sin exigir que todas las capacidades estén disponibles a
-          la vez. Los estados indican la situación real de cada ámbito.
-        </p>
         <div class="scope-grid">${renderAmbitos()}</div>
         <aside class="ai-line" aria-labelledby="ia-title">
           <p class="eyebrow">Línea transversal · Laboratorio y Cuaderno</p>
@@ -242,10 +268,18 @@ export function renderApp(root: HTMLElement): void {
         </aside>
       </section>
 
-      <section class="section capabilities" id="capacidades" aria-labelledby="capacidades-title">
-        <div class="section-heading">
+      <section class="chapter chapter--paper capabilities" data-chapter="03" id="capacidades" aria-labelledby="capacidades-title">
+        <header class="chapter-head">
+          <span class="chapter-number">03</span>
           <p class="eyebrow">Capacidades actuales</p>
+          <span class="chapter-strata" aria-hidden="true"></span>
+        </header>
+        <div class="chapter-grid chapter-grid--intro">
           <h2 id="capacidades-title">Lo que ya puedes hacer.</h2>
+          <p class="section-intro">
+            Las capacidades disponibles o en evolución, las aplicaciones del
+            visor y un estado explícito de lo que todavía falta.
+          </p>
         </div>
         <div class="capability-grid">
           <article class="capability-card">
@@ -280,46 +314,56 @@ export function renderApp(root: HTMLElement): void {
           </article>
         </div>
         ${renderAplicaciones()}
-        <div class="capacity-notes">
-          <aside class="areas-note" aria-labelledby="areas-title">
-            <h3 id="areas-title">Áreas demostrativas</h3>
-            <p>
-              La delimitación de las primeras áreas demostrativas sigue
-              pendiente. El visor trabaja por ahora con el ámbito municipal y
-              no atribuye cobertura temática a barrios concretos.
-            </p>
-          </aside>
-          <aside class="pending-note" aria-labelledby="pendiente-title">
-            <h3 id="pendiente-title">Todavía en preparación</h3>
-            <ul>
-              <li>Catálogo y observatorio de datos abiertos.</li>
-              <li>Edificios LOD1 e información IoT.</li>
-              <li>Indicadores y análisis territorial.</li>
-              <li>Funcionalidades de IA en producción.</li>
-            </ul>
-          </aside>
-        </div>
+        <section class="subchapter status" aria-labelledby="estado-title">
+          <div class="subchapter-head">
+            <p class="eyebrow">Estado del proyecto</p>
+            <h3 id="estado-title">Lo que todavía no está disponible.</h3>
+          </div>
+          <div class="capacity-notes">
+            <aside class="areas-note" aria-labelledby="areas-title">
+              <h4 id="areas-title">Áreas demostrativas</h4>
+              <p>
+                La delimitación de las primeras áreas demostrativas sigue
+                pendiente. El visor trabaja por ahora con el ámbito municipal y
+                no atribuye cobertura temática a barrios concretos.
+              </p>
+            </aside>
+            <aside class="pending-note" aria-labelledby="pendiente-title">
+              <h4 id="pendiente-title">Todavía en preparación</h4>
+              <ul>
+                <li>Catálogo y observatorio de datos abiertos.</li>
+                <li>Edificios LOD1 e información IoT.</li>
+                <li>Indicadores y análisis territorial.</li>
+                <li>Funcionalidades de IA en producción.</li>
+              </ul>
+            </aside>
+          </div>
+        </section>
       </section>
 
-      <section class="section notebook" id="cuaderno" aria-labelledby="cuaderno-title">
-        <div class="section-heading">
+      <section class="chapter chapter--mist notebook" data-chapter="04" id="cuaderno" aria-labelledby="cuaderno-title">
+        <header class="chapter-head">
+          <span class="chapter-number">04</span>
           <p class="eyebrow">Cuaderno</p>
-          <h2 id="cuaderno-title">Memoria de método y aprendizaje.</h2>
-        </div>
+          <span class="chapter-strata" aria-hidden="true"></span>
+        </header>
         <div class="notebook-grid">
-          <div class="prose">
-            <p>
-              Cuaderno es la sección editorial de Qurtuba GeoHub. Recoge
-              metodologías, experiencias profesionales, decisiones técnicas,
-              formación y aplicaciones de la IA a los SIG con contexto y
-              fuentes.
-            </p>
-            <p>
-              No publica automáticamente actividad de redes sociales, no
-              reproduce artículos completos sin revisar derechos y edición y no
-              se convierte en un diario de commits. Cada texto debe aportar
-              conocimiento reutilizable.
-            </p>
+          <div class="chapter-lead">
+            <h2 id="cuaderno-title">Memoria de método y aprendizaje.</h2>
+            <div class="prose">
+              <p>
+                Cuaderno es la sección editorial de Qurtuba GeoHub. Recoge
+                metodologías, experiencias profesionales, decisiones técnicas,
+                formación y aplicaciones de la IA a los SIG con contexto y
+                fuentes.
+              </p>
+              <p>
+                No publica automáticamente actividad de redes sociales, no
+                reproduce artículos completos sin revisar derechos y edición y no
+                se convierte en un diario de commits. Cada texto debe aportar
+                conocimiento reutilizable.
+              </p>
+            </div>
           </div>
           <aside class="notebook-card" aria-labelledby="notebook-card-title">
             <p class="eyebrow">Acceso editorial</p>
@@ -334,10 +378,18 @@ export function renderApp(root: HTMLElement): void {
         </div>
       </section>
 
-      <section class="section principles" id="principios" aria-labelledby="principios-title">
-        <div class="section-heading">
+      <section class="chapter chapter--dark principles" data-chapter="05" id="principios" aria-labelledby="principios-title">
+        <header class="chapter-head">
+          <span class="chapter-number">05</span>
           <p class="eyebrow">Cómo se trabaja</p>
+          <span class="chapter-strata" aria-hidden="true"></span>
+        </header>
+        <div class="chapter-grid chapter-grid--principles">
           <h2 id="principios-title">Apertura, interoperabilidad y trazabilidad.</h2>
+          <p class="chapter-deck">
+            Cuatro criterios que ordenan cómo se publica, se documenta y se
+            valida la información.
+          </p>
         </div>
         <div class="principle-grid">${renderPrincipios()}</div>
       </section>

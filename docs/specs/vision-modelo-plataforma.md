@@ -99,12 +99,15 @@ Reorganizar la portada en una jerarquía editorial, sin convertirla en dashboard
 
 1. Cabecera y navegación.
 2. Hero con propósito y acceso principal al visor.
-3. Presentación del enfoque: datos abiertos, conocimiento territorial y gemelo digital como horizonte.
-4. Ámbitos: Datos, Explorar, Analizar y Laboratorio, con estados reales.
-5. Áreas demostrativas y capacidades disponibles o previstas, sin inventar cobertura.
-6. Acceso a Cuaderno y publicaciones disponibles.
-7. Principios: apertura, interoperabilidad, trazabilidad y reutilización.
-8. Pie con repositorio, fuentes, licencias y referencias.
+3. Índice de capítulos con enlaces ancla.
+4. **01 Proyecto**: datos abiertos, conocimiento territorial y gemelo digital como horizonte.
+5. **02 Modelo**: Datos, Explorar, Analizar, Laboratorio y Cuaderno, con estados reales.
+6. **03 Capacidades**: capacidades disponibles o previstas, aplicaciones del visor, áreas demostrativas y estado de lo pendiente, sin inventar cobertura.
+7. **04 Cuaderno**: acceso a Cuaderno y publicaciones disponibles.
+8. **05 Principios**: apertura, interoperabilidad, trazabilidad y reutilización.
+9. Pie con repositorio, fuentes, licencias y referencias.
+
+Los capítulos alternan fondo papel y niebla, salvo el cierre de Principios en verde profundo. Cada uno abre con número, antetítulo y separador de estratos. El índice resume el recorrido en una franja de cinco enlaces.
 
 La portada no incluye un bloque biográfico ni una ficha del impulsor. El origen profesional se enlaza desde la navegación y el pie, y se menciona una sola vez dentro del texto del proyecto con una referencia breve y natural.
 
@@ -168,7 +171,8 @@ Alinear `DESIGN.md`, `docs/design/brand-brief.md` y la interfaz con «archivo y 
 - La identidad sigue siendo Qurtuba GeoHub; no crear marca personal.
 - El mapa y el dato son protagonistas.
 - La página de origen será una ficha editorial sobria, con enlaces integrados en el texto y sin protagonismo en la portada.
-- La portada podrá usar una trama vectorial de curvas de nivel como textura territorial sutil, con los tokens existentes, oculta a tecnologías de asistencia y sin presentarla como un mapa o como datos reales.
+- La portada podrá usar una trama de curvas de nivel como textura territorial sutil, con los tokens existentes, incluido el acento burdeos, oculta a tecnologías de asistencia y sin presentarla como un mapa o como datos reales.
+- Los números gigantes de capítulo son decoración tipográfica generada con pseudoelementos CSS; no forman parte del contenido accesible.
 - El burdeos identifica Laboratorio/experimentos, no al impulsor.
 - No incorporar imágenes de smart city, ilustraciones futuristas ni fotografía de autor como decoración.
 - Reutilizar tokens existentes; no añadir paletas ni tipografías.
@@ -255,6 +259,7 @@ Automáticas:
 - `npm run check`
 - `npm run build`
 - `./init.sh` (si el entorno está preparado y conforme a `AGENTS.md`).
+- Lighthouse sobre la compilación de producción: accesibilidad, buenas prácticas y SEO.
 
 Manuales:
 
@@ -265,6 +270,7 @@ Manuales:
 - Contraste, teclado, foco y zoom.
 - Consistencia editorial y atribución de organizaciones.
 - Revisión de que la página de origen no compite con el propósito territorial y de que la portada mantiene una sola referencia breve.
+- Capturas de portada actualizadas en `docs/design/screens/portada-editorial-escritorio.jpg` (1440×900) y `docs/design/screens/portada-editorial-movil.jpg` (375×812).
 
 La CI verde no sustituye la revisión visual ni la verificación de las afirmaciones biográficas.
 

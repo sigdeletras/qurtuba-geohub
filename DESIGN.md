@@ -34,21 +34,23 @@ La portada presenta la iniciativa, no un producto comercial ni un portafolio. Su
 
 1. Cabecera y navegación con acceso al visor, a Cuaderno y a Origen.
 2. Hero con el propósito territorial y un único CTA principal al visor.
-3. Enfoque: datos abiertos, conocimiento territorial y gemelo digital como horizonte transversal.
-4. Ámbitos Datos, Explorar, Analizar, Laboratorio y Cuaderno, cada uno con su estado real.
-5. Capacidades disponibles, en preparación o propuestas, sin inferir cobertura no implementada.
-6. Acceso a Cuaderno y a las publicaciones realmente disponibles.
-7. Principios de apertura, interoperabilidad, trazabilidad y reutilización.
-8. Pie con repositorio, fuentes, licencias y referencias.
+3. Índice de capítulos que resume el recorrido y enlaza a cada bloque.
+4. **01 Proyecto**: enfoque de datos abiertos, conocimiento territorial y gemelo digital como horizonte transversal, con una cita destacada.
+5. **02 Modelo**: ámbitos Datos, Explorar, Analizar, Laboratorio y Cuaderno, cada uno con su estado real.
+6. **03 Capacidades**: capacidades disponibles o en preparación, aplicaciones del visor y estado explícito de lo que falta.
+7. **04 Cuaderno**: método y aprendizaje, con acceso a las publicaciones realmente disponibles.
+8. **05 Principios**: apertura, interoperabilidad, trazabilidad y reutilización en un cierre oscuro.
+9. Pie con repositorio, fuentes, licencias y referencias.
 
 La portada no incluye un bloque biográfico. El origen profesional se enlaza desde la navegación y el pie, y se menciona una sola vez en el texto del proyecto mediante una referencia breve.
 
 Reglas de la portada:
 
-- El gemelo digital no se presenta como sexta sección ni como sinónimo de visor 3D.
+- El gemelo digital no se presenta como capítulo propio ni como sinónimo de visor 3D.
 - La línea de IA aplicada a SIG se describe como experimentación y transferencia, nunca como funcionalidad desplegada.
 - La página `origen.html` es una ficha editorial sobria, con enlaces integrados en el texto; no incluye fotografía, firma, logotipo personal, currículum exhaustivo ni métricas efímeras.
-- La portada incorpora una trama vectorial de curvas de nivel como textura territorial. Es decorativa, se marca `aria-hidden`, usa los tokens existentes y no se presenta como un mapa ni como datos reales.
+- La portada incorpora una trama de curvas de nivel como textura territorial, teñida con el verde de señal y un acento burdeos. Es decorativa, se marca `aria-hidden`, usa los tokens existentes y no se presenta como un mapa ni como datos reales.
+- Los capítulos alternan fondo blanco y niebla, con un cierre en verde profundo; cada uno abre con número, antetítulo y separador de estratos. Los números gigantes de fondo son decorativos y se generan con pseudoelementos CSS, fuera del contenido accesible.
 - El burdeos se limita al ámbito de Laboratorio y a la línea de experimentación; no identifica al impulsor.
 - Los estados de cada ámbito y capacidad deben coincidir con la implementación y con `feature_list.json`.
 

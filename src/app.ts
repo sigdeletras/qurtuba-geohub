@@ -1,5 +1,6 @@
 import { construirUrlVisor, getAplicacionesDisponibles } from "./apps";
 import { renderSiteFooter } from "./footer";
+import { renderSiteHeader } from "./site-chrome";
 import { VISION_URL } from "./site-links";
 
 const AMBITOS = [
@@ -145,16 +146,11 @@ function renderPrincipios(): string {
 
 export function renderApp(root: HTMLElement): void {
   root.innerHTML = `
-    <header class="site-header">
-      <a class="wordmark" href="#inicio">Qurtuba GeoHub</a>
-      <nav class="site-nav" aria-label="Navegación principal">
-        <a href="#proyecto">Proyecto</a>
-        <a href="./visor.html">Explorar</a>
-        <a href="./cuaderno/">Cuaderno</a>
-        <a href="./origen.html">Origen</a>
-      </nav>
-      <span class="project-status">Iniciativa abierta en desarrollo</span>
-    </header>
+    ${renderSiteHeader({
+      homeHref: "#inicio",
+      projectHref: "#proyecto",
+      base: "./",
+    })}
     <main>
       <section class="hero" id="inicio" aria-labelledby="hero-title">
         <div class="hero-contours" aria-hidden="true">

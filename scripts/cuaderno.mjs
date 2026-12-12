@@ -2,6 +2,7 @@ import { readdir, readFile, mkdir, rm, writeFile, stat } from "node:fs/promises"
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { marked, Renderer } from "marked";
+import { renderSiteFooter, renderSiteHeader } from "../src/site-chrome.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CONTENT_DIR = path.join(ROOT, "content", "cuaderno");
@@ -205,11 +206,14 @@ function headHtml(title, description, canonical, config, stylesheet, jsonLd, ima
 
 function shell(content, head, config) {
   return '<!doctype html><html lang="es"><head>' + head + '</head><body class="cuaderno-page">'
-    + '<header class="cuaderno-header"><a class="cuaderno-wordmark" href="' + escapeHtml(config.basePath) + '">Qurtuba GeoHub</a>'
-    + '<nav aria-label="Navegación principal"><a href="' + escapeHtml(config.basePath) + '">Inicio</a>'
-    + '<a href="' + escapeHtml(config.basePath) + 'cuaderno/" aria-current="page">Cuaderno</a></nav></header>'
-    + content + '<footer class="cuaderno-footer"><span>Qurtuba GeoHub</span>'
-    + '<a href="https://github.com/sigdeletras/qurtuba-geohub">Código y documentación del proyecto</a></footer>'
+    + renderSiteHeader({
+      homeHref: config.basePath,
+      projectHref: config.basePath + "#proyecto",
+      base: config.basePath,
+      current: "cuaderno",
+    })
+    + content
+    + renderSiteFooter(config.basePath, config.basePath)
     + "</body></html>";
 }
 
@@ -222,9 +226,44 @@ function tagsHtml(tags, config) {
 
 function cardHtml(article, config) {
   return '<article class="cuaderno-card"><p class="cuaderno-date"><time datetime="' + escapeHtml(article.date)
-    + '">' + dateLabel(article.date) + "</time></p><h2><a href=\"" + escapeHtml(config.basePath)
-    + "cuaderno/" + escapeHtml(article.slug) + '/">' + escapeHtml(article.title) + "</a></h2><p>"
-    + escapeHtml(article.description) + "</p>" + tagsHtml(article.tags, config) + "</article>";
+    + '">' + dateLabel(article.date) + "</time></p><div class=\"cuaderno-card-body\"><h2><a href=\""
+    + escapeHtml(config.basePath) + "cuaderno/" + escapeHtml(article.slug) + '/">' + escapeHtml(article.title)
+    + "</a></h2><p>" + escapeHtml(article.description) + "</p>" + tagsHtml(article.tags, config)
+    + "</div></article>";
+}
+
+function tagCloudHtml(articles, config) {
+  const counts = new Map();
+  for (const article of articles) {
+    for (const tag of article.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+  return '<ul class="cuaderno-tag-cloud" aria-label="Etiquetas del Cuaderno">'
+    + [...counts.entries()].sort(([a], [b]) => a.localeCompare(b, "es")).map(([tag, count]) =>
+      '<li><a href="' + escapeHtml(config.basePath) + 'cuaderno/etiquetas/' + encodeURIComponent(tag) + '/">'
+      + escapeHtml(tag) + "<span>" + count + "</span></a></li>").join("") + "</ul>";
+}
+
+function chapterIndexHtml(hasTags) {
+  return '<nav class="chapter-index chapter-index--notebook" aria-label="Apartados del Cuaderno"><ol>'
+    + '<li><a href="#articulos"><span class="chapter-index__number">01</span>Artículos</a></li>'
+    + (hasTags ? '<li><a href="#etiquetas"><span class="chapter-index__number">02</span>Etiquetas</a></li>' : "")
+    + '<li><a href="#criterio"><span class="chapter-index__number">' + (hasTags ? "03" : "02") + '</span>Criterio</a></li>'
+    + "</ol></nav>";
+}
+
+function criteriaHtml(chapterNumber) {
+  return '<section class="chapter chapter--dark cuaderno-criteria" data-chapter="' + chapterNumber + '" id="criterio" aria-labelledby="criterio-title">'
+    + '<header class="chapter-head"><p class="eyebrow">Criterio editorial</p></header>'
+    + '<div class="chapter-grid chapter-grid--principles">'
+    + '<h2 id="criterio-title">Contexto, fuentes y estado explícito.</h2>'
+    + '<p class="chapter-deck">El Cuaderno no publica actividad automática ni reproduce artículos de terceros sin derechos y revisión. Cada texto debe aportar conocimiento reutilizable.</p>'
+    + "</div>"
+    + '<div class="principle-grid">'
+    + '<article class="principle-card"><h3>Autoría identificable</h3><p>Cada texto declara quién lo firma y desde qué experiencia se escribe.</p></article>'
+    + '<article class="principle-card"><h3>Fuentes y trazabilidad</h3><p>Las referencias internas y externas acompañan al contenido cuando aportan contexto verificable.</p></article>'
+    + '<article class="principle-card"><h3>Sin automatismos</h3><p>No se sincronizan perfiles sociales ni se publica actividad de commits sin elaboración editorial.</p></article>'
+    + '<article class="principle-card"><h3>Lectura primero</h3><p>La estructura, el contraste y el HTML semántico se anteponen a cualquier efecto visual.</p></article>'
+    + "</div></section>";
 }
 
 function listingHtml(title, description, articles, config, pathname, stylesheet) {
@@ -236,11 +275,46 @@ function listingHtml(title, description, articles, config, pathname, stylesheet)
       "@type": "ListItem", position: i + 1, url: absolute("cuaderno/" + article.slug + "/", config), name: article.title,
     })) },
   };
+  const isTagPage = pathname.startsWith("cuaderno/etiquetas/");
+  const hasTags = articles.some((article) => article.tags.length > 0);
+  const heading = isTagPage ? escapeHtml(title) : "Método y aprendizaje sobre el territorio.";
+  const eyebrow = isTagPage ? "Cuaderno · Etiqueta" : "Cuaderno · Qurtuba GeoHub";
+  const heroCopy = isTagPage
+    ? "Artículos del Cuaderno relacionados con esta etiqueta."
+    : escapeHtml(description);
+  const articleCount = articles.length === 1 ? "1 artículo publicado" : articles.length + " artículos publicados";
+  const actions = isTagPage
+    ? '<a class="primary-link" href="' + escapeHtml(config.basePath) + 'cuaderno/">Volver al Cuaderno</a>'
+    : '<a class="primary-link" href="#articulos">Ver artículos</a>'
+      + (hasTags ? '<a class="secondary-link" href="#etiquetas">Explorar etiquetas</a>' : "");
   const cards = articles.length
     ? '<div class="cuaderno-list">' + articles.map((article) => cardHtml(article, config)).join("") + "</div>"
     : '<p class="cuaderno-empty">Todavía no hay artículos publicados. El Cuaderno recogerá aquí los procesos, decisiones y experiencias del laboratorio.</p>';
-  const content = '<main class="cuaderno-main"><p class="cuaderno-eyebrow">Qurtuba GeoHub · Córdoba</p><h1>'
-    + escapeHtml(title) + '</h1><p class="cuaderno-intro">' + escapeHtml(description) + "</p>" + cards + "</main>";
+  const tagsSection = !isTagPage && hasTags
+    ? '<section class="chapter chapter--paper cuaderno-topics" data-chapter="02" id="etiquetas" aria-labelledby="etiquetas-title">'
+      + '<header class="chapter-head"><p class="eyebrow">Etiquetas</p></header>'
+      + '<div class="chapter-grid chapter-grid--intro"><h2 id="etiquetas-title">Explorar por tema.</h2>'
+      + '<p class="section-intro">Las etiquetas cruzan los artículos por metodología, territorio, cartografía y experimentación.</p></div>'
+      + tagCloudHtml(articles, config) + "</section>"
+    : "";
+  const content = '<main>'
+    + '<section class="chapter chapter--paper cuaderno-hero" aria-labelledby="cuaderno-title">'
+    + '<p class="eyebrow">' + eyebrow + '</p><h1 id="cuaderno-title">' + heading + "</h1>"
+    + '<p class="hero-copy">' + heroCopy + "</p>"
+    + '<div class="hero-actions">' + actions + "</div>"
+    + '<p class="hero-status"><span class="status-indicator" aria-hidden="true"></span>' + articleCount + '</p></section>'
+    + (isTagPage ? "" : chapterIndexHtml(hasTags))
+    + '<section class="chapter chapter--mist cuaderno-articles" data-chapter="01" id="articulos" aria-labelledby="articulos-title">'
+    + '<header class="chapter-head"><p class="eyebrow">' + (isTagPage ? "Artículos con esta etiqueta" : "Artículos publicados") + "</p></header>"
+    + '<div class="chapter-grid chapter-grid--intro"><h2 id="articulos-title">'
+    + (isTagPage ? "Lecturas relacionadas." : "Leer el proyecto por dentro.") + "</h2>"
+    + '<p class="section-intro">' + (isTagPage
+      ? "Contenidos publicados que comparten esta etiqueta y su contexto editorial."
+      : "Metodologías, decisiones técnicas, formación y experimentación contadas con fuentes y estado explícito.") + "</p></div>"
+    + cards + "</section>"
+    + tagsSection
+    + (isTagPage ? "" : criteriaHtml(hasTags ? "03" : "02"))
+    + "</main>";
   return shell(content, headHtml(title, description, canonical, config, stylesheet, jsonLd, undefined, "website"), config);
 }
 
@@ -265,22 +339,34 @@ function articleHtml(article, index, articles, config, stylesheet) {
     + escapeHtml(previous.slug) + '/">← ' + escapeHtml(previous.title) + "</a>" : "<span></span>";
   const nextLink = next ? '<a rel="next" href="' + escapeHtml(config.basePath) + 'cuaderno/'
     + escapeHtml(next.slug) + '/">' + escapeHtml(next.title) + " →</a>" : "";
-  const content = '<main class="cuaderno-main cuaderno-article"><a class="cuaderno-back" href="'
-    + escapeHtml(config.basePath) + 'cuaderno/">← Volver al Cuaderno</a><header class="cuaderno-article-header">'
-    + '<p class="cuaderno-eyebrow">Cuaderno · <time datetime="' + escapeHtml(article.date) + '">'
-    + dateLabel(article.date) + '</time></p><h1>' + escapeHtml(article.title) + '</h1><p class="cuaderno-intro">'
-    + escapeHtml(article.description) + '</p><p class="cuaderno-byline">Por ' + escapeHtml(article.author)
-    + "</p>" + tagsHtml(article.tags, config) + "</header>" + cover
-    + '<article class="cuaderno-prose">' + renderMarkdown(article.body, config) + "</article>"
-    + '<section class="cuaderno-share" aria-label="Compartir artículo"><span>Compartir</span>'
+  const content = '<main><article class="cuaderno-article">'
+    + '<header class="chapter chapter--paper cuaderno-article-hero" aria-labelledby="article-title">'
+    + '<a class="cuaderno-back" href="' + escapeHtml(config.basePath) + 'cuaderno/">← Volver al Cuaderno</a>'
+    + '<p class="eyebrow">Cuaderno · <time datetime="' + escapeHtml(article.date) + '">'
+    + dateLabel(article.date) + '</time></p><h1 id="article-title">' + escapeHtml(article.title) + '</h1>'
+    + '<p class="hero-copy">' + escapeHtml(article.description) + '</p>'
+    + '<p class="cuaderno-byline">Por ' + escapeHtml(article.author) + "</p>"
+    + tagsHtml(article.tags, config) + "</header>"
+    + '<section class="chapter chapter--mist cuaderno-article-body">'
+    + '<div class="cuaderno-article-layout">'
+    + '<div class="cuaderno-article-main">' + cover
+    + '<article class="cuaderno-prose">' + renderMarkdown(article.body, config) + "</article></div>"
+    + '<aside class="cuaderno-aside" aria-labelledby="article-meta-title">'
+    + '<p class="eyebrow" id="article-meta-title">Ficha del artículo</p>'
+    + '<dl class="cuaderno-meta">'
+    + '<div><dt>Publicado</dt><dd><time datetime="' + escapeHtml(article.date) + '">' + dateLabel(article.date) + "</time></dd></div>"
+    + '<div><dt>Autoría</dt><dd>' + escapeHtml(article.author) + "</dd></div>"
+    + "</dl>"
+    + '<div class="cuaderno-share" aria-label="Compartir artículo"><span>Compartir</span>'
     + '<a href="https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(canonical)
     + '" target="_blank" rel="noopener noreferrer">LinkedIn</a>'
     + '<a href="https://twitter.com/intent/tweet?url=' + encodeURIComponent(canonical) + '&text='
     + encodeURIComponent(article.title) + '" target="_blank" rel="noopener noreferrer">X</a>'
     + '<button type="button" class="cuaderno-copy" data-copy-url="' + escapeHtml(canonical)
-    + '">Copiar enlace</button><span class="cuaderno-copy-status" aria-live="polite"></span></section>'
+    + '">Copiar enlace</button><span class="cuaderno-copy-status" aria-live="polite"></span></div>'
+    + "</aside></div>"
     + '<nav class="cuaderno-article-nav" aria-label="Navegación entre artículos">' + previousLink + nextLink
-    + "</nav></main><script>document.querySelectorAll('[data-copy-url]').forEach((button) => {"
+    + "</nav></section></article></main><script>document.querySelectorAll('[data-copy-url]').forEach((button) => {"
     + "button.addEventListener('click', async () => { const status = button.parentElement.querySelector('.cuaderno-copy-status');"
     + "try { await navigator.clipboard.writeText(button.dataset.copyUrl); status.textContent = 'Enlace copiado'; }"
     + "catch { status.textContent = 'No se pudo copiar. Copia la dirección desde el navegador.'; } }); });</script>";

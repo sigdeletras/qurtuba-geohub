@@ -58,6 +58,15 @@ Reglas de la portada:
 
 Capturas de la implementación (2026-12-12): [escritorio, página completa](docs/design/screens/portada-editorial-escritorio.png) y [móvil, página completa](docs/design/screens/portada-editorial-movil.png). No son maquetas: muestran la portada real construida a 1440 y 375 px.
 
+## Cuaderno y Origen
+
+Cuaderno y Origen comparten el cromo editorial de la portada: la misma cabecera con Proyecto, Explorar, Cuaderno y Origen, el indicador de estado y el pie con misión, tres columnas de enlaces, atribución y vuelta al inicio. La cabecera y el pie se generan desde `src/site-chrome.ts` para que las páginas de la aplicación y las páginas estáticas de Cuaderno utilicen una única fuente.
+
+- **Cuaderno**: hero editorial, índice local sticky (Artículos, Etiquetas y Criterio), listado de artículos en franja de niebla, nube de etiquetas y cierre oscuro de criterio editorial. La ficha de artículo usa hero de papel, banda de lectura en niebla, prosa y ficha lateral sticky con fecha, autoría y acciones de compartir, además de navegación anterior y siguiente.
+- **Origen**: hero editorial, índice local de dos apartados (Trayectoria y Criterio), capítulo de trayectoria en niebla con la prosa profesional y cierre oscuro con acciones.
+- Se reutilizan los tokens, las tipografías, las bandas de capítulo y el pie existentes. No se introduce una identidad paralela ni nuevas dependencias.
+- Los objetivos táctiles de la navegación compartida mantienen al menos 44 px de alto y la navegación se reorganiza en una fila propia en móvil.
+
 ## Superficies principales (según el MVP)
 
 - Visor 3D de la zona piloto: teselas PNOA/LiDAR como contexto y LOD1 de Catastro como capa interactiva.

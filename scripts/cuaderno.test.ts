@@ -57,6 +57,10 @@ describe("buildCuaderno", () => {
       });
       const index = await readFile(path.join(distDir, "cuaderno", "index.html"), "utf8");
       const page = await readFile(path.join(distDir, "cuaderno", "articulo", "index.html"), "utf8");
+      const tagPage = await readFile(
+        path.join(distDir, "cuaderno", "etiquetas", "datos-abiertos", "index.html"),
+        "utf8",
+      );
       const sitemap = await readFile(path.join(distDir, "sitemap.xml"), "utf8");
       const feed = await readFile(path.join(distDir, "feed.xml"), "utf8");
       expect(result).toEqual({ articles: 1, tags: 1 });
@@ -71,6 +75,20 @@ describe("buildCuaderno", () => {
       expect(feed).toContain("Artículo publicado");
       expect(feed).not.toContain("Borrador interno");
       await expect(readFile(path.join(distDir, "robots.txt"), "utf8")).resolves.toContain("Sitemap:");
+      for (const html of [index, page, tagPage]) {
+        expect(html).toContain('class="site-header"');
+        expect(html).toContain('class="site-footer"');
+        expect(html).toContain('href="/qurtuba-geohub/cuaderno/" aria-current="page"');
+        expect(html).not.toContain("cuaderno-header");
+        expect(html).not.toContain("cuaderno-footer");
+      }
+      expect(index).toContain('class="chapter-index chapter-index--notebook"');
+      expect(index).toContain('class="chapter chapter--dark cuaderno-criteria" data-chapter="03"');
+      expect(index).toContain('class="cuaderno-tag-cloud"');
+      expect(page).toContain('class="cuaderno-aside"');
+      expect(page).toContain("Ficha del artículo");
+      expect(page).toContain('class="cuaderno-article-nav"');
+      expect(tagPage).toContain("Lecturas relacionadas.");
     } finally {
       await rm(root, { recursive: true, force: true });
     }

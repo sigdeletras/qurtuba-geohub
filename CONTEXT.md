@@ -6,8 +6,26 @@ Idioma de los documentos del proyecto: español, con términos técnicos en ingl
 
 ## Términos
 
+**Ámbitos de plataforma**
+Etiquetas editoriales que organizan la comunicación pública de Qurtuba GeoHub: **Datos**, **Explorar**, **Analizar**, **Laboratorio** y **Cuaderno**. No son entidades de dominio, servicios ni secciones con paridad funcional; cada una declara su propio estado de disponibilidad.
+
+**Datos**
+Ámbito de plataforma dedicado a las fuentes, conjuntos y metadatos de procedencia: qué información pública existe, de dónde procede y en qué condiciones puede reutilizarse.
+
+**Explorar (ámbito de plataforma)**
+Ámbito de plataforma que reúne el acceso al territorio: el visor 2D/3D, las áreas demostrativas y las capas disponibles. No equivale al estado del visor sin aplicación activa, que se define más abajo.
+
+**Analizar**
+Ámbito de plataforma que agrupa las capacidades de consulta, medición, indicadores y análisis territorial. Su disponibilidad es incremental y no implica simulación ni analítica avanzada.
+
+**Laboratorio**
+Ámbito de plataforma donde se documentan prototipos y experimentos, incluidos los relacionados con IoT, 3D y la aplicación de IA a SIG y al desarrollo. Su materialización actual es el **Laboratorio de ideas**. Un experimento no es una funcionalidad de producción.
+
+**Cuaderno**
+Sección editorial y de memoria técnica del proyecto. Publica artículos revisados sobre metodología, decisiones, desarrollos, formación y experimentación; no es un blog corporativo, un registro de commits ni un canal de publicación automática.
+
 **Gemelo digital**
-Modelo vivo de Córdoba que combina visualización 3D, datos de sensores IoT en tiempo real o casi real y, a futuro, simulación o analítica. En la v1 se materializa como 3D más datos vivos en la zona piloto; la simulación se investiga en el laboratorio de ideas.
+Concepto transversal y horizonte evolutivo de Qurtuba GeoHub, no una sección ni un sinónimo de visor 3D. Designa la representación estructurada de Córdoba que integra geometría, semántica, datos de referencia, información temporal y, cuando exista, datos operativos. La v1 explora 3D y datos vivos en la zona piloto; la simulación y el comportamiento operacional se investigan en el laboratorio de ideas.
 
 **Laboratorio de ideas**
 Sección pública de la plataforma donde se exponen experimentos interactivos acompañados de su explicación escrita (ficha).
@@ -21,8 +39,8 @@ Capacidad concreta que activa una aplicación. Las herramientas de vista (`2D`, 
 **Menú de herramientas**
 Agrupación declarada de herramientas de operación que se despliega desde la barra única del visor. Solo se muestra si tiene herramientas para la vista activa y permanece abierto un menú cada vez. Ejemplo: Mediciones.
 
-**Explorar**
-Estado del visor sin aplicación activa: permite navegar en 2D y 3D y no muestra herramientas de operación.
+**Explorar (estado del visor)**
+Estado del visor sin aplicación activa: permite navegar en 2D y 3D y no muestra herramientas de operación. No debe confundirse con el ámbito de plataforma homónimo.
 
 **Fuente de datos**
 Origen externo de datos, con su licencia y atribución. Ejemplos: Catastro, PNOA, un feed meteorológico.

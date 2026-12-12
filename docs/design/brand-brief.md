@@ -1,6 +1,6 @@
 # Brief de identidad visual: Qurtuba GeoHub
 
-Estado: propuesta 04 «archivo y estratos» adoptada por el mantenedor el 2026-12-08, con verde de señal y burdeos de dominio. Registrada en el [ADR 0010](../adr/0010-identidad-visual.md), propuesto; implementación global en curso mediante la PR #80, aún no integrada. Fecha: 2026-12-08.
+Estado: propuesta 04 «archivo y estratos» adoptada por el mantenedor el 2026-12-08, con verde de señal y burdeos de dominio. Registrada en el [ADR 0010](../adr/0010-identidad-visual.md), propuesto; implementación global integrada mediante la PR #80. La portada editorial se alinea con esta dirección sin crear marca personal. Fecha: 2026-12-08; actualización: 2026-12-12.
 Nivel de cambio: L2 (dirección visual transversal). No es una especificación de implementación ni un ADR.
 
 Base: `docs/build-brief.md` (problema, usuarios, no-metas), `CONTEXT.md` (vocabulario) y `DESIGN.md` (posición provisional).
@@ -199,6 +199,16 @@ Vino y error comparten familia roja. Se separan por uso, no por matiz: el error 
 - **IBM Plex Mono** (400/500) para cifras, fechas, coordenadas, licencias e identificadores. Siempre con `font-variant-numeric: tabular-nums`.
 - Las tres son OFL, se sirven autoalojadas en [`fonts/`](fonts/) con su licencia y no usan CDN. Sin serif.
 
+### Perfil del impulsor en la portada
+
+El origen profesional y comunitario del proyecto se explica en una ficha editorial breve, subordinada al propósito territorial. No es una marca personal ni un portafolio:
+
+- Sin fotografía, firma, iniciales, logotipo personal ni cabecera con el nombre del autor como reclamo.
+- Sin currículum cronológico, contadores de seguidores, métricas efímeras ni listas exhaustivas de proyectos.
+- Con enlaces verificables a perfil profesional, organizaciones y repositorios; la condición de cordobés se declara como información del impulsor, no como hecho inferido de fuentes públicas.
+- El burdeos no identifica al impulsor: sigue reservado al ámbito de Laboratorio y a la experimentación.
+- La ficha debe mantenerse comprensible si el proyecto incorpora colaboradores.
+
 ### Retícula, radios y elevación
 
 - Escala de 4 px: 4, 8, 12, 16, 24, 32, 48.
@@ -262,9 +272,9 @@ Estas pantallas permiten revisar la dirección en un contexto parecido al de uso
 
 ## 10. Estado actual y deuda visible
 
-En la rama `feat/identidad-visual-global` (PR #80) se han incorporado los tokens semánticos en `src/style.css`, la carga local de Montserrat, Inter e IBM Plex Mono desde los recursos OFL existentes, la jerarquía tipográfica y el símbolo CSS mínimo. Cuaderno consume los mismos tokens mediante la hoja compartida generada por Vite.
+La PR #80 integró los tokens semánticos en `src/style.css`, la carga local de Montserrat, Inter e IBM Plex Mono desde los recursos OFL existentes, la jerarquía tipográfica y el símbolo CSS mínimo. Cuaderno consume los mismos tokens mediante la hoja compartida generada por Vite. La portada editorial reutiliza esos tokens y no introduce paletas ni tipografías nuevas.
 
-Pendiente de integración y revisión: favicon, comprobación visual responsive/teclado, comportamiento de la hoja inferior móvil si se aborda en una tarea específica y contraste real sobre PNOA y LOD1 encendidos. El ADR 0010 continúa propuesto.
+Pendiente: favicon, validación independiente de la portada, comportamiento de la hoja inferior móvil si se aborda en una tarea específica y contraste real sobre PNOA y LOD1 encendidos. El ADR 0010 continúa propuesto.
 
 ## 11. Decisiones que este brief no toma
 
@@ -278,7 +288,7 @@ Pendiente de integración y revisión: favicon, comprobación visual responsive/
 
 El brief se considera cerrado con la propuesta 04: nombre y escritura confirmados, papel blanco, señal verde, burdeos de dominio y motivo de archivo y estratos; paletas con contraste verificado, tipografías OFL, tablero de sistema y seis pantallas que aplican la dirección al visor 2D, al 3D, a la portada, al catálogo, al laboratorio y al móvil (2026-12-08).
 
-Siguiente: completar la revisión visual y de accesibilidad de la PR #80, verificar contraste sobre PNOA y LOD1 reales y formalizar la aprobación del ADR 0010 en la revisión correspondiente.
+Siguiente: completar la revisión visual y de accesibilidad de la portada editorial, verificar contraste sobre PNOA y LOD1 reales y formalizar la aprobación del ADR 0010 en la revisión correspondiente.
 
 ## Pendiente
 

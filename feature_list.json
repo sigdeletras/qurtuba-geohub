@@ -1013,7 +1013,7 @@
     "depends_on": [
       "portada-publica-inicial"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Documentar la visión, los principios, el modelo de plataforma y la relación transversal con el gemelo digital urbano.",
       "Alinear README, build brief y vocabulario con la visión acordada.",
@@ -1026,7 +1026,16 @@
       "Actualizar las referencias conceptuales de gemelos digitales y datos abiertos sin modificar ADR técnicos.",
       "Ejecutar npm run check, npm run build e ./init.sh según AGENTS.md y documentar revisión responsive, accesibilidad y editorial."
     ],
-    "evidence": [],
-    "notes": "Issue #103. Nivel L2. Especificación: docs/specs/vision-modelo-plataforma.md. Documento conceptual: docs/project-vision.md. Una única rama y PR para la implementación. La trayectoria del impulsor no convierte el proyecto en web personal ni en producto de Geoinnova. La IA aplicada a SIG y desarrollo es una línea transversal, no una capacidad implementada. No actualizar PROGRESS.md como integrado antes del merge."
+    "evidence": [
+      "Rama feat/vision-modelo-plataforma desde master tras la integración de la PR documental #104.",
+      "Landing editorial en src/app.ts con cinco ámbitos, estados reales, línea de IA y bloque del impulsor; pruebas de contenido en src/app.test.ts.",
+      "README, CONTEXT, build brief, modelo de dominio, DESIGN, brief de identidad, especificación de Cuaderno y referencias de gemelos digitales alineados.",
+      "Referencias de datos.gob.es ampliadas con gobierno del dato, interoperabilidad, trazabilidad y distinción entre visualización 3D, modelo urbano y gemelo digital.",
+      "npm run check correcto: 113 tests en 11 archivos; npm run build y ./init.sh completados correctamente.",
+      "Lighthouse: accesibilidad 100, buenas prácticas 100 y SEO 100 en la portada local.",
+      "Comprobación responsive sin desbordamiento horizontal en 320, 375, 768, 1440 y 720 px como equivalente de reflujo al 200 %; foco visible de 2 px en la secuencia de teclado y rutas internas con estado 200.",
+      "Enlaces externos verificados: 200 salvo LinkedIn, que devuelve 999/403 a peticiones automatizadas por protección anti-bot; el perfil es público."
+    ],
+    "notes": "Issue #103. Nivel L2. Especificación: docs/specs/vision-modelo-plataforma.md. Documento conceptual: docs/project-vision.md. Una única rama y PR para la implementación. La trayectoria del impulsor no convierte el proyecto en web personal ni en producto de Geoinnova. La IA aplicada a SIG y desarrollo es una línea transversal, no una capacidad implementada. passing registra las verificaciones del implementador; la validación independiente L2, la aprobación y la integración corresponden al mantenedor. No actualizar PROGRESS.md como integrado antes del merge."
   }
 ]

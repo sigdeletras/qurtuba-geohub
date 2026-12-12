@@ -2,6 +2,12 @@
 
 Términos definidos en `CONTEXT.md`. Los estados son una propuesta mínima derivada de las decisiones tomadas; se ajustan al implementar.
 
+## Ámbitos de plataforma
+
+Datos, Explorar, Analizar, Laboratorio y Cuaderno son **etiquetas editoriales de comunicación**, no entidades de dominio. Organizan la portada y el relato público del proyecto, pero no crean relaciones persistidas ni exigen paridad funcional entre ámbitos. Su estado de disponibilidad se documenta en la landing y en `feature_list.json`; no se modela como atributo de una entidad.
+
+El **gemelo digital** es un concepto transversal y un horizonte evolutivo, no una entidad ni una sección. Las entidades que lo sostienen —áreas demostrativas, capacidades, datasets, distribuciones, feeds e instantáneas— se definen en las secciones siguientes.
+
 ## Entidades y relaciones
 
 - **Área demostrativa** (1) → (1) **Geometría de delimitación**: cada área tiene un identificador estable, nombre, descripción, geometría y sistema de referencia declarado.

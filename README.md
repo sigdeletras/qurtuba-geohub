@@ -61,6 +61,7 @@ El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.
 
 ## Documentación
 
+- [Visión, principios y modelo de plataforma](docs/project-vision.md)
 - [Contexto y vocabulario](CONTEXT.md)
 - [Build brief: objetivos y MVP](docs/build-brief.md)
 - [Modelo de dominio](docs/domain-model.md)

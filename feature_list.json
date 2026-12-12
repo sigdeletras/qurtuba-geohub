@@ -1004,5 +1004,29 @@
       "CI de la PR #80: quality gate (`npm run check`) y build estático (`npm run build`) completados con SUCCESS en el run pull_request #48414715214 (head cda6f969). `./init.sh` y las comprobaciones visuales/manuales siguen pendientes."
     ],
     "notes": "Issue #79. Nivel L2. Entrega prevista en una única PR. La aprobación del mantenedor permite continuar con la implementación; no implica integración. Sin cambios funcionales, dependencias, servicios ni arquitectura. La verificación técnica y la revisión manual del visor siguen pendientes."
+  },
+  {
+    "id": "vision-modelo-plataforma",
+    "area": "plataforma",
+    "title": "Alinear la visión, el modelo de plataforma y su origen profesional",
+    "user_visible_behavior": "Las personas visitantes comprenden el propósito territorial y tecnológico de Qurtuba GeoHub, distinguen sus ámbitos de plataforma y conocen de forma transparente el origen profesional y comunitario de la iniciativa.",
+    "depends_on": [
+      "portada-publica-inicial"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Documentar la visión, los principios, el modelo de plataforma y la relación transversal con el gemelo digital urbano.",
+      "Alinear README, build brief y vocabulario con la visión acordada.",
+      "Presentar Datos, Explorar, Analizar, Laboratorio y Cuaderno sin atribuirles capacidades que no estén implementadas.",
+      "Incorporar en la landing una presentación breve y enlazada del impulsor, sin convertirla en un portafolio ni atribuir el proyecto a Geoinnova.",
+      "Documentar trayectoria profesional, comunidades, desarrollos open source, formación, ponencias e IA aplicada a SIG mediante fuentes públicas.",
+      "Explicar la IA aplicada a SIG y desarrollo como línea de experimentación y transferencia, sin añadir funcionalidades de IA.",
+      "Alinear Cuaderno y Laboratorio con la visión editorial y experimental, conservando el carácter de Cuaderno.",
+      "Mantener la dirección visual «archivo y estratos», la jerarquía del mapa y los tokens existentes.",
+      "Actualizar las referencias conceptuales de gemelos digitales y datos abiertos sin modificar ADR técnicos.",
+      "Ejecutar npm run check, npm run build e ./init.sh según AGENTS.md y documentar revisión responsive, accesibilidad y editorial."
+    ],
+    "evidence": [],
+    "notes": "Issue #103. Nivel L2. Especificación: docs/specs/vision-modelo-plataforma.md. Documento conceptual: docs/project-vision.md. Una única rama y PR para la implementación. La trayectoria del impulsor no convierte el proyecto en web personal ni en producto de Geoinnova. La IA aplicada a SIG y desarrollo es una línea transversal, no una capacidad implementada. No actualizar PROGRESS.md como integrado antes del merge."
   }
 ]

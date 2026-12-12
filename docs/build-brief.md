@@ -1,6 +1,6 @@
 # Build brief: qurtuba-geohub
 
-Estado: discovery cerrado; implementación de bootstrap iniciada. Fecha: 2026-12-07.
+Estado: discovery cerrado; implementación incremental en curso. Fecha: 2026-12-07; actualización: 2026-12-12.
 Vocabulario en `CONTEXT.md`. Decisiones difíciles de revertir en `docs/adr/`. Restricciones técnicas en `docs/technical-discovery.md`. Dudas abiertas en `docs/risks-and-open-questions.md`.
 
 ## Problema
@@ -9,18 +9,23 @@ El Ayuntamiento de Córdoba no tiene una infraestructura de datos espaciales ni 
 
 ## Qué se construye
 
-Una plataforma personal y pública, de solo lectura, que cubre ese hueco y sirve a la vez de escaparate de los desarrollos e ideas del autor:
+Una iniciativa abierta y pública, de solo lectura, que cubre ese hueco y comparte conocimiento sobre el territorio desde la experiencia profesional y comunitaria de su impulsor:
 
-- Gemelo digital de Córdoba: 3D, sensores IoT en tiempo real o casi real y, más adelante, simulación o analítica.
+- Gemelo digital de Córdoba como horizonte evolutivo: 3D, sensores IoT en tiempo real o casi real y, más adelante, simulación o analítica.
 - Catálogo de datos abiertos de fuentes oficiales de Córdoba, descargable y con metadatos de procedencia.
 - Recolector automático de datos abiertos e instantáneas IoT.
 - Paneles para visualizar los datos.
 - Laboratorio de ideas: experimentos interactivos con su explicación escrita.
+- Cuaderno editorial: artículos revisados sobre metodología, decisiones, desarrollos y experimentación.
+
+Qurtuba GeoHub es una iniciativa propia y no oficial. No es un producto de Geoinnova ni del Ayuntamiento de Córdoba, y no debe presentarse como portal institucional. La trayectoria del impulsor aporta contexto y capacidad de desarrollo, pero el propósito territorial y la utilidad pública prevalecen sobre la difusión profesional.
+
+La **IA aplicada a SIG y desarrollo** se documenta como línea transversal de experimentación, aprendizaje y transferencia en Laboratorio y Cuaderno. No forma parte del MVP ni se presenta como funcionalidad de producción.
 
 ## Usuarios y acceso
 
 - Visitantes públicos: acceso de solo lectura, sin cuenta.
-- Mantenedor único: el autor, único administrador.
+- Mantenedor único: el impulsor, único administrador.
 - No hay autenticación, roles, colaboradores externos ni escritura pública en la v1. Por tanto no hay revocación ni caducidad de accesos que gestionar.
 
 ## Objetivos
@@ -80,7 +85,7 @@ Linting, formato, tipos y tests desde el inicio, aplicados con pre-commit y CI e
 
 ## Diseño visual
 
-El producto tiene interfaz visual. Aún no hay identidad propia; las referencias de inspiración las aportará el autor más adelante. Ver `DESIGN.md`.
+El producto tiene interfaz visual. La dirección **archivo y estratos** está adoptada desde el 2026-12-08 y sus tokens globales se integraron con la PR #80: papel blanco, cromo mínimo, verde de señal y burdeos reservado al ámbito del laboratorio. La identidad pública sigue siendo Qurtuba GeoHub; no se crea una marca personal ni se incorporan fotografía, firma o logotipo del impulsor. El ADR 0010 permanece propuesto. Ver `DESIGN.md` y `docs/design/brand-brief.md`.
 
 
 ## Catálogo enriquecido y observatorio

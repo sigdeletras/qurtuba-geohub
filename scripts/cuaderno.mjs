@@ -196,6 +196,8 @@ function headHtml(title, description, canonical, config, stylesheet, jsonLd, ima
     + (updated ? '<meta property="article:modified_time" content="' + escapeHtml(updated) + '" />' : "")
     + '<title>' + escapeHtml(title) + ' · Qurtuba GeoHub</title>'
     + (stylesheet ? '<link rel="stylesheet" href="' + escapeHtml(stylesheet) + '" />' : "")
+    + '<link rel="icon" href="' + escapeHtml(config.basePath) + 'favicon.svg" type="image/svg+xml" />'
+    + '<meta name="theme-color" content="#075e39" />'
     + '<link rel="alternate" type="application/rss+xml" title="Cuaderno · Qurtuba GeoHub" href="' + escapeHtml(config.basePath) + 'feed.xml" />'
     + '<link rel="stylesheet" href="' + escapeHtml(config.basePath) + 'cuaderno.css" />'
     + '<script type="application/ld+json">' + JSON.stringify(jsonLd).replace(/</g, "\\u003c") + "</script>";

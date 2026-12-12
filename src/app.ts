@@ -1,4 +1,78 @@
 import { construirUrlVisor, getAplicacionesDisponibles } from "./apps";
+import { renderSiteFooter } from "./footer";
+import { VISION_URL } from "./site-links";
+
+const AMBITOS = [
+  {
+    id: "datos",
+    numero: "01",
+    titulo: "Datos",
+    descripcion:
+      "Catálogo y observatorio de información territorial: fuentes, procedencia, licencias, calidad y reutilización.",
+    estado: "En preparación",
+  },
+  {
+    id: "explorar",
+    numero: "02",
+    titulo: "Explorar",
+    descripcion:
+      "Visor geoespacial y aplicaciones temáticas para navegar, localizar y consultar el territorio en 2D y 3D.",
+    estado: "Disponible",
+    enlace: "./visor.html",
+    enlaceTexto: "Abrir visor",
+  },
+  {
+    id: "analizar",
+    numero: "03",
+    titulo: "Analizar",
+    descripcion:
+      "Indicadores, estadísticas y análisis espacial para construir conocimiento territorial con método explicable.",
+    estado: "Propuesto",
+  },
+  {
+    id: "laboratorio",
+    numero: "04",
+    titulo: "Laboratorio",
+    descripcion:
+      "Prototipos, datos dinámicos, IoT, 3D y experimentación con IA aplicada a SIG y al desarrollo geoespacial.",
+    estado: "En preparación",
+    enlace: "#laboratorio",
+    enlaceTexto: "Ver laboratorio",
+  },
+  {
+    id: "cuaderno",
+    numero: "05",
+    titulo: "Cuaderno",
+    descripcion:
+      "Memoria editorial de metodologías, decisiones técnicas, formación y transferencia de conocimiento.",
+    estado: "Disponible",
+    enlace: "./cuaderno/",
+    enlaceTexto: "Abrir Cuaderno",
+  },
+] as const;
+
+const PRINCIPIOS = [
+  {
+    titulo: "Apertura y reutilización",
+    descripcion:
+      "Priorizar datos, formatos y estándares abiertos, respetando en todo momento las licencias y los derechos de cada fuente.",
+  },
+  {
+    titulo: "Interoperabilidad",
+    descripcion:
+      "Separar datos, servicios y aplicaciones, y adoptar estándares cuando exista una necesidad concreta y verificable.",
+  },
+  {
+    titulo: "Trazabilidad",
+    descripcion:
+      "Conservar origen, fecha, licencia, atribución, cobertura, CRS y transformaciones de la información publicada.",
+  },
+  {
+    titulo: "Calidad y reproducibilidad",
+    descripcion:
+      "Documentar métodos, parámetros y limitaciones. La visualización no sustituye la validación del dato.",
+  },
+] as const;
 
 function renderAplicaciones(): string {
   const aplicaciones = getAplicacionesDisponibles();
@@ -10,10 +84,12 @@ function renderAplicaciones(): string {
     .map(
       (aplicacion) => `
         <article class="app-card">
-          <span class="card-number">Aplicación</span>
-          <h3>${aplicacion.nombre}</h3>
+          <div class="app-card__head">
+            <span class="card-number">Aplicación</span>
+            <span class="card-status card-status-available">Disponible</span>
+          </div>
+          <h4>${aplicacion.nombre}</h4>
           <p>${aplicacion.resumen}</p>
-          <span class="card-status card-status-available">Disponible</span>
           <div class="app-card-actions">
             <a class="card-link" href="${construirUrlVisor(aplicacion, aplicacion.vistaInicial)}">Abrir ${aplicacion.nombre}</a>
             <a class="card-link card-link-secondary" href="./ficha.html?app=${aplicacion.id}">Ficha</a>
@@ -24,95 +100,372 @@ function renderAplicaciones(): string {
     .join("");
 
   return `
-    <section class="apps" aria-labelledby="apps-title">
-      <div class="section-heading">
+    <section class="subchapter apps" aria-labelledby="apps-title">
+      <div class="subchapter-head">
         <p class="eyebrow">Aplicaciones del visor</p>
-        <h2 id="apps-title">Empieza por lo que necesitas hacer.</h2>
+        <h3 id="apps-title">Empieza por lo que necesitas hacer.</h3>
       </div>
-      <div class="app-grid">${tarjetas}</div>
+      <div class="app-list">${tarjetas}</div>
     </section>
   `;
+}
+
+function renderAmbitos(): string {
+  return AMBITOS.map((ambito) => {
+    const disponible = ambito.estado === "Disponible";
+    const enlace =
+      "enlace" in ambito
+        ? `<a class="card-link" href="${ambito.enlace}">${ambito.enlaceTexto}</a>`
+        : "";
+
+    return `
+      <article class="scope-card${ambito.id === "laboratorio" ? " scope-card-lab" : ""}">
+        <div class="scope-card-top">
+          <span class="card-number">${ambito.numero}</span>
+          <span class="scope-status${disponible ? " scope-status-available" : ""}">${ambito.estado}</span>
+        </div>
+        <h3>${ambito.titulo}</h3>
+        <p>${ambito.descripcion}</p>
+        ${enlace}
+      </article>
+    `;
+  }).join("");
+}
+
+function renderPrincipios(): string {
+  return PRINCIPIOS.map(
+    (principio) => `
+      <article class="principle-card">
+        <h3>${principio.titulo}</h3>
+        <p>${principio.descripcion}</p>
+      </article>
+    `,
+  ).join("");
 }
 
 export function renderApp(root: HTMLElement): void {
   root.innerHTML = `
     <header class="site-header">
       <a class="wordmark" href="#inicio">Qurtuba GeoHub</a>
-      <nav class="site-nav" aria-label="Navegación principal"><a href="./cuaderno/">Cuaderno</a></nav>
-      <span class="project-status">Proyecto en desarrollo</span>
+      <nav class="site-nav" aria-label="Navegación principal">
+        <a href="#proyecto">Proyecto</a>
+        <a href="./visor.html">Explorar</a>
+        <a href="./cuaderno/">Cuaderno</a>
+        <a href="./origen.html">Origen</a>
+      </nav>
+      <span class="project-status">Iniciativa abierta en desarrollo</span>
     </header>
     <main>
       <section class="hero" id="inicio" aria-labelledby="hero-title">
-        <p class="eyebrow">Datos abiertos · Córdoba, España</p>
-        <h1 id="hero-title">Explora Córdoba a través de sus datos.</h1>
+        <div class="hero-contours" aria-hidden="true">
+          <div class="hero-contours__ink"></div>
+        </div>
+        <p class="eyebrow">Córdoba · datos abiertos · información geoespacial</p>
+        <h1 id="hero-title">Comprender Córdoba a través de sus datos.</h1>
         <p class="hero-copy">
-          Un espacio público para reunir información geoespacial, visualizar el
-          territorio y compartir experimentos sobre la ciudad.
+          Una plataforma abierta para explorar, analizar y experimentar con
+          información geoespacial de Córdoba. Un laboratorio de datos
+          territoriales y desarrollo progresivo del
+          <a
+            class="text-link"
+            href="https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos"
+            >gemelo digital urbano</a
+          >.
         </p>
         <div class="hero-actions">
-          <a class="primary-link" href="./visor.html">Abrir visor de Córdoba</a>
-          <a
-            class="secondary-link"
-            href="https://github.com/sigdeletras/qurtuba-geohub"
-          >
-            Conoce el proyecto en GitHub
-          </a>
+          <a class="primary-link" href="./visor.html">Explorar Córdoba</a>
+          <a class="secondary-link" href="#plataforma">Cómo se organiza</a>
+        </div>
+        <p class="hero-status">
+          <span class="status-indicator" aria-hidden="true"></span>
+          Visor 2D/3D disponible · Cuaderno abierto · Catálogo en preparación
+        </p>
+      </section>
+
+      <nav class="chapter-index" aria-label="Capítulos de la portada">
+        <ol>
+          <li><a href="#proyecto"><span class="chapter-index__number">01</span>Proyecto</a></li>
+          <li><a href="#plataforma"><span class="chapter-index__number">02</span>Modelo</a></li>
+          <li><a href="#laboratorio"><span class="chapter-index__number">03</span>Laboratorio</a></li>
+          <li><a href="#capacidades"><span class="chapter-index__number">04</span>Capacidades</a></li>
+          <li><a href="#cuaderno"><span class="chapter-index__number">05</span>Cuaderno</a></li>
+          <li><a href="#principios"><span class="chapter-index__number">06</span>Principios</a></li>
+        </ol>
+      </nav>
+
+      <section class="chapter chapter--paper purpose" data-chapter="01" id="proyecto" aria-labelledby="proyecto-title">
+        <header class="chapter-head">
+          <p class="eyebrow">El proyecto</p>
+        </header>
+        <div class="chapter-grid chapter-grid--split">
+          <div class="chapter-lead">
+            <h2 id="proyecto-title">Un laboratorio abierto de datos territoriales.</h2>
+            <blockquote class="pull-quote">
+              Un gemelo digital urbano no es solo una vista en 3D.
+            </blockquote>
+          </div>
+          <div class="prose">
+            <p>
+              Qurtuba GeoHub reúne información geoespacial sobre Córdoba para
+              facilitar su consulta, comparación y reutilización. El proyecto
+              conecta datos abiertos, representación cartográfica, análisis
+              territorial y experimentación tecnológica.
+            </p>
+            <p>
+              Requiere datos de calidad, metadatos de procedencia,
+              interoperabilidad, dimensión temporal y herramientas para
+              consultar y analizar la ciudad. La plataforma aporta valor antes
+              de alcanzar ese horizonte y declara con claridad qué capacidades
+              existen en cada momento.
+            </p>
+            <p class="origin-reference">
+              Conoce el
+              <a class="text-link" href="./origen.html">origen y el enfoque profesional</a>
+              de esta iniciativa.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section class="status-panel" aria-labelledby="status-title">
-        <div class="status-indicator" aria-hidden="true"></div>
-        <div>
-          <h2 id="status-title">El visor inicial ya está disponible</h2>
-          <p>
-            Explora Córdoba con ortofotografía PNOA en 2D y contexto de teselas
-            3D. La aplicación Mediciones permite consultar coordenadas y medir
-            sobre el mapa. El catálogo, los edificios LOD1 y las funciones IoT
-            siguen en preparación.
+      <section class="chapter chapter--mist platform" data-chapter="02" id="plataforma" aria-labelledby="plataforma-title">
+        <header class="chapter-head">
+          <p class="eyebrow">Modelo de plataforma</p>
+        </header>
+        <div class="chapter-grid chapter-grid--intro">
+          <h2 id="plataforma-title">Cinco ámbitos, un mismo territorio.</h2>
+          <p class="section-intro">
+            Datos, Explorar, Analizar, Laboratorio y Cuaderno organizan la
+            plataforma sin exigir que todas las capacidades estén disponibles a
+            la vez. Los estados indican la situación real de cada ámbito.
           </p>
         </div>
+        <div class="scope-grid">${renderAmbitos()}</div>
       </section>
 
-      ${renderAplicaciones()}
+      <section class="chapter chapter--lab lab" data-chapter="03" id="laboratorio" aria-labelledby="laboratorio-title">
+        <header class="chapter-head">
+          <p class="eyebrow">Línea transversal · Laboratorio y Cuaderno</p>
+        </header>
+        <div class="chapter-grid chapter-grid--intro">
+          <h2 id="laboratorio-title">IA aplicada a SIG y desarrollo.</h2>
+          <p class="section-intro">
+            Una línea de experimentación, aprendizaje y transferencia. No es una
+            funcionalidad de producción de esta plataforma.
+          </p>
+        </div>
+        <div class="lab-grid">
+          <ul class="lab-list" aria-label="Aplicaciones de la línea de IA">
+            <li>
+              <strong>Análisis geográfico</strong>
+              Exploración de datos ráster y vectoriales, metodologías y
+              documentación territorial.
+            </li>
+            <li>
+              <strong>Desarrollo geoespacial</strong>
+              Generación y revisión de código, automatización, pruebas y agentes
+              especializados.
+            </li>
+            <li>
+              <strong>Infraestructuras de datos</strong>
+              Integración controlada con PostgreSQL/PostGIS y servicios
+              geoespaciales mediante protocolos como MCP.
+            </li>
+            <li>
+              <strong>Evaluación y formación</strong>
+              Modelos y herramientas abiertas, privacidad, reproducibilidad y
+              transferencia a profesionales del sector.
+            </li>
+          </ul>
+          <aside class="lab-note" aria-labelledby="lab-note-title">
+            <h3 id="lab-note-title">Criterio antes que automatización.</h3>
+            <p>
+              El criterio geográfico y técnico sigue siendo imprescindible para
+              formular el problema, elegir los datos, interpretar los resultados
+              y validar su calidad.
+            </p>
+            <a class="text-link" href="${VISION_URL}">Leer la visión completa en GitHub</a>
+          </aside>
+        </div>
+      </section>
 
-      <section class="areas" aria-labelledby="areas-title">
-        <div class="section-heading">
-          <p class="eyebrow">Qué encontrarás aquí</p>
-          <h2 id="areas-title">Una ciudad, muchas capas de información.</h2>
+      <section class="chapter chapter--paper capabilities" data-chapter="04" id="capacidades" aria-labelledby="capacidades-title">
+        <header class="chapter-head">
+          <p class="eyebrow">Capacidades actuales</p>
+        </header>
+        <div class="chapter-grid chapter-grid--intro">
+          <h2 id="capacidades-title">Lo que ya puedes hacer.</h2>
+          <p class="section-intro">
+            Las capacidades disponibles o en evolución, las aplicaciones del
+            visor y un estado explícito de lo que todavía falta.
+          </p>
         </div>
-        <div class="area-grid">
-          <article class="area-card">
-            <span class="card-number">01</span>
-            <h3>Datos abiertos</h3>
+        <div class="capability-grid">
+          <article class="capability-card">
+            <span class="card-status card-status-available">Disponible</span>
+            <h3>Visor PNOA 2D y 3D</h3>
             <p>
-              Conjuntos de datos públicos con información sobre sus fuentes,
-              licencias y procedencia.
+              Navega por Córdoba con ortofotografía PNOA en 2D y contexto de
+              teselas 3D. El ámbito actual es municipal; la delimitación de
+              áreas demostrativas sigue pendiente.
             </p>
-            <span class="card-status">En preparación</span>
+            <a class="card-link" href="./visor.html">Abrir visor de Córdoba</a>
           </article>
-          <article class="area-card">
-            <span class="card-number">02</span>
-            <h3>Gemelo digital</h3>
+          <article class="capability-card">
+            <span class="card-status">En evolución</span>
+            <h3>Buscador y geolocalizador</h3>
             <p>
-              Navega Córdoba en 2D y 3D con servicios públicos del PNOA.
+              Localiza direcciones, entidades geográficas y referencias
+              catastrales mediante CartoCiudad, con resultados representados
+              en el mapa y acceso a la ficha del Catastro cuando procede.
             </p>
-            <a class="card-link" href="./visor.html">Abrir visor</a>
+            <a class="card-link" href="./visor.html">Probar en el visor</a>
           </article>
-          <article class="area-card">
-            <span class="card-number">03</span>
-            <h3>Laboratorio de ideas</h3>
+          <article class="capability-card">
+            <span class="card-status card-status-available">Disponible</span>
+            <h3>Cuaderno editorial</h3>
             <p>
-              Experimentos y aprendizajes sobre datos, tecnología y nuevas
-              formas de entender la ciudad.
+              Publica metodologías, experiencias, decisiones técnicas,
+              formación y aplicaciones profesionales de la IA a los SIG. No es
+              un blog corporativo ni un registro automático de actividad.
             </p>
-            <span class="card-status">En preparación</span>
+            <a class="card-link" href="./cuaderno/">Abrir Cuaderno</a>
           </article>
         </div>
+        ${renderAplicaciones()}
+        <section class="subchapter status" aria-labelledby="estado-title">
+          <div class="subchapter-head">
+            <p class="eyebrow">Estado del proyecto</p>
+            <h3 id="estado-title">Lo que todavía no está disponible.</h3>
+          </div>
+          <div class="capacity-notes">
+            <aside class="areas-note" aria-labelledby="areas-title">
+              <h4 id="areas-title">Áreas demostrativas</h4>
+              <p>
+                La delimitación de las primeras áreas demostrativas sigue
+                pendiente. El visor trabaja por ahora con el ámbito municipal y
+                no atribuye cobertura temática a barrios concretos.
+              </p>
+            </aside>
+            <aside class="pending-note" aria-labelledby="pendiente-title">
+              <h4 id="pendiente-title">Todavía en preparación</h4>
+              <ul>
+                <li>Catálogo y observatorio de datos abiertos.</li>
+                <li>Edificios LOD1 e información IoT.</li>
+                <li>Indicadores y análisis territorial.</li>
+                <li>Funcionalidades de IA en producción.</li>
+              </ul>
+            </aside>
+          </div>
+        </section>
+      </section>
+
+      <section class="chapter chapter--mist notebook" data-chapter="05" id="cuaderno" aria-labelledby="cuaderno-title">
+        <header class="chapter-head">
+          <p class="eyebrow">Cuaderno</p>
+        </header>
+        <div class="notebook-grid">
+          <div class="chapter-lead">
+            <h2 id="cuaderno-title">Memoria de método y aprendizaje.</h2>
+            <div class="prose">
+              <p>
+                Cuaderno es la sección editorial de Qurtuba GeoHub. Recoge
+                metodologías, experiencias profesionales, decisiones técnicas,
+                formación y aplicaciones de la IA a los SIG con contexto y
+                fuentes.
+              </p>
+              <p>
+                No publica automáticamente actividad de redes sociales, no
+                reproduce artículos completos sin revisar derechos y edición y no
+                se convierte en un diario de commits. Cada texto debe aportar
+                conocimiento reutilizable.
+              </p>
+            </div>
+          </div>
+          <aside class="notebook-card" aria-labelledby="notebook-card-title">
+            <p class="eyebrow">Acceso editorial</p>
+            <h3 id="notebook-card-title">Leer, entender, reutilizar.</h3>
+            <p>
+              Una pieza de demostración publicada y un flujo editorial en
+              evolución. El Cuaderno crecerá con metodologías, casos y
+              aprendizajes del proyecto.
+            </p>
+            <a class="primary-link" href="./cuaderno/">Abrir Cuaderno</a>
+          </aside>
+        </div>
+      </section>
+
+      <section class="chapter chapter--dark principles" data-chapter="06" id="principios" aria-labelledby="principios-title">
+        <header class="chapter-head">
+          <p class="eyebrow">Cómo se trabaja</p>
+        </header>
+        <div class="chapter-grid chapter-grid--principles">
+          <h2 id="principios-title">Apertura, interoperabilidad y trazabilidad.</h2>
+          <p class="chapter-deck">
+            Cuatro criterios que ordenan cómo se publica, se documenta y se
+            valida la información.
+          </p>
+        </div>
+        <div class="principle-grid">${renderPrincipios()}</div>
       </section>
     </main>
-    <footer class="site-footer">
-      <span>Qurtuba GeoHub</span>
-      <span>Un proyecto abierto sobre Córdoba.</span>
-    </footer>
+    ${renderSiteFooter("#inicio")}
   `;
+
+  initChapterIndex(root);
+}
+
+function initChapterIndex(root: HTMLElement): void {
+  const nav = root.querySelector<HTMLElement>(".chapter-index");
+  if (!nav) {
+    return;
+  }
+
+  const items = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a"))
+    .map((link) => {
+      const href = link.getAttribute("href") ?? "";
+      const target = href.startsWith("#")
+        ? root.querySelector<HTMLElement>(href)
+        : null;
+      return target ? { link, target } : null;
+    })
+    .filter(
+      (item): item is { link: HTMLAnchorElement; target: HTMLElement } => item !== null,
+    );
+
+  if (items.length === 0) {
+    return;
+  }
+
+  let frame = 0;
+
+  const update = () => {
+    frame = 0;
+    const threshold = nav.offsetHeight + 24;
+    let current: (typeof items)[number] | null = null;
+
+    for (const item of items) {
+      if (item.target.getBoundingClientRect().top <= threshold) {
+        current = item;
+      }
+    }
+
+    for (const item of items) {
+      if (item === current) {
+        item.link.setAttribute("aria-current", "location");
+      } else {
+        item.link.removeAttribute("aria-current");
+      }
+    }
+  };
+
+  const schedule = () => {
+    if (frame !== 0) {
+      return;
+    }
+    frame = window.requestAnimationFrame(update);
+  };
+
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  update();
 }

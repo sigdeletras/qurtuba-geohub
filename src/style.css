@@ -2806,8 +2806,7 @@ main {
 
 .build-steps h3,
 .build-environment-grid h3,
-.build-supervision-grid h3,
-.build-research-grid h3 {
+.build-supervision-grid h3 {
   margin: 0.7rem 0 0.45rem;
   font-family: var(--font-display);
   font-size: 1.15rem;
@@ -2815,16 +2814,14 @@ main {
 }
 
 .build-steps p,
-.build-environment-grid p,
-.build-research-grid p {
+.build-environment-grid p {
   margin: 0;
   color: var(--muted);
   font-size: 0.95rem;
   line-height: 1.7;
 }
 
-.build-environment-grid,
-.build-research-grid {
+.build-environment-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;

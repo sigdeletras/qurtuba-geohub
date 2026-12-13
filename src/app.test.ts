@@ -140,7 +140,9 @@ describe("renderApp", () => {
     ]);
     expect(text(secondary[0])).toContain("transferencia profesional");
     expect(text(secondary[1])).toContain("No hay funcionalidades de IA comprometidas");
-    expect(text(lab)).not.toContain("asistentes conversacionales en producción");
+    expect(text(secondary[1])).toContain(
+      "No hay funcionalidades de IA comprometidas ni asistentes conversacionales en producción",
+    );
     expect(root.querySelector(".ai-line")).toBeNull();
   });
 

@@ -1053,7 +1053,7 @@
       "vision-modelo-plataforma",
       "cuaderno"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Publicar una página secundaria «Cómo se construye Qurtuba» reutilizando la identidad editorial y el cromo compartido.",
       "Explicar el ciclo desde el briefing y los Issues hasta SDD, autorización humana, implementación agéntica, validaciones, Pull Request, revisión y documentación.",
@@ -1068,8 +1068,9 @@
     ],
     "evidence": [
       "Issue #109: https://github.com/sigdeletras/qurtuba-geohub/issues/109.",
-      "Especificación propuesta: docs/specs/como-se-construye-qurtuba.md."
+      "Especificación propuesta: docs/specs/como-se-construye-qurtuba.md.",
+      "Implementación autorizada el 2026-12-13 en feat/como-se-construye-qurtuba; validaciones y CI pendientes."
     ],
-    "notes": "Issue #109. Nivel L1. La metodología agéntica es el enfoque actual de construcción, no una funcionalidad del Laboratorio. La IA aplicada a SIG es una línea diferenciada de experimentación; la IA integrada en la plataforma permanece exploratoria y no comprometida. La especificación está pendiente de revisión y aprobación humana. No implica automatización del lanzamiento de agentes ni cambios de arquitectura."
+    "notes": "Issue #109. Nivel L1. Implementación autorizada por el mantenedor el 2026-12-13. La metodología agéntica es el enfoque actual de construcción, no una funcionalidad del Laboratorio. La IA aplicada a SIG es una línea diferenciada de experimentación; la IA integrada en la plataforma permanece exploratoria y no comprometida. La especificación aprobada se implementa en una página secundaria enlazada desde el pie. Validaciones pendientes."
   }
 ]

@@ -304,7 +304,7 @@ export function renderApp(root: HTMLElement): void {
         </div>
       </section>
 
-      <section class="chapter chapter--paper capabilities"      <section class="chapter chapter--paper capabilities" data-chapter="04" id="capacidades" aria-labelledby="capacidades-title">
+      <section class="chapter chapter--paper capabilities" data-chapter="04" id="capacidades" aria-labelledby="capacidades-title">
         <header class="chapter-head">
           <p class="eyebrow">Capacidades actuales</p>
         </header>

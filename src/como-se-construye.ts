@@ -3,8 +3,8 @@ import { renderSiteHeader } from "./site-chrome";
 import { REPOSITORIO_URL, VISION_URL } from "./site-links";
 
 export function renderComoSeConstruye(root: HTMLElement): void {
-  root.innerHTML = \`
-    \${renderSiteHeader({
+  root.innerHTML = `
+    ${renderSiteHeader({
       homeHref: "./",
       projectHref: "./#proyecto",
       base: "./",
@@ -87,16 +87,16 @@ export function renderComoSeConstruye(root: HTMLElement): void {
         </div>
         <div class="build-research-grid">
           <article><span class="card-number">Línea secundaria</span><h3>IA aplicada a SIG y análisis geográfico</h3><p>Experimentación con datos ráster y vectoriales, automatización de geoprocesos, interpretación territorial y herramientas geoespaciales. Es una línea de aprendizaje y transferencia profesional.</p><a class="text-link" href="./cuaderno/">Consultar el Cuaderno</a></article>
-          <article><span class="card-number">Posibilidad exploratoria</span><h3>IA integrada en la plataforma</h3><p>Podrán estudiarse prototipos en el Laboratorio si aparece un caso de uso justificado y se evalúan su utilidad, coste, privacidad y mantenimiento. No es una capacidad comprometida del visor ni se plantea actualmente un asistente conversacional.</p><a class="text-link" href="\${VISION_URL}">Consultar la visión del proyecto</a></article>
+          <article><span class="card-number">Posibilidad exploratoria</span><h3>IA integrada en la plataforma</h3><p>Podrán estudiarse prototipos en el Laboratorio si aparece un caso de uso justificado y se evalúan su utilidad, coste, privacidad y mantenimiento. No es una capacidad comprometida del visor ni se plantea actualmente un asistente conversacional.</p><a class="text-link" href="${VISION_URL}">Consultar la visión del proyecto</a></article>
         </div>
         <div class="build-references">
           <p>Documentación del método:</p>
-          <a class="text-link" href="\${REPOSITORIO_URL}/blob/master/docs/ai-development.md">Desarrollo agéntico e IA en Qurtuba</a>
-          <a class="text-link" href="\${REPOSITORIO_URL}/blob/master/docs/development/github-issue-workflow.md">Flujo de trabajo SDD</a>
-          <a class="text-link" href="\${REPOSITORIO_URL}/blob/master/AGENTS.md">Instrucciones del repositorio</a>
+          <a class="text-link" href="${REPOSITORIO_URL}/blob/master/docs/ai-development.md">Desarrollo agéntico e IA en Qurtuba</a>
+          <a class="text-link" href="${REPOSITORIO_URL}/blob/master/docs/development/github-issue-workflow.md">Flujo de trabajo SDD</a>
+          <a class="text-link" href="${REPOSITORIO_URL}/blob/master/AGENTS.md">Instrucciones del repositorio</a>
         </div>
       </section>
     </main>
-    \${renderSiteFooter("./")}
-  \`;
+    ${renderSiteFooter("./")}
+  `;
 }

@@ -2845,6 +2845,22 @@ main {
   font-weight: 650;
 }
 
+.build-supervision .build-references {
+  border-top-color: rgb(255 255 255 / 22%);
+}
+
+.build-supervision .build-references p {
+  color: var(--green-100);
+}
+
+.build-supervision .build-references .text-link {
+  color: var(--green-200);
+}
+
+.build-supervision .build-references .text-link:hover {
+  color: var(--paper);
+}
+
 @media (max-width: 700px) {
   .chapter-index--build ol,
   .build-steps,

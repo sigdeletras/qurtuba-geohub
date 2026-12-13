@@ -2774,7 +2774,7 @@ main {
 .build-flow {
   position: relative;
   isolation: isolate;
-  padding: 1.5rem 0 0;
+  padding: 2rem 0 0;
 }
 
 .build-flow__connections {
@@ -2913,7 +2913,7 @@ main {
 }
 
 .build-flow__return-graphic {
-  display: block;
+  display: none;
   width: 100%;
   height: 28px;
   overflow: visible;
@@ -3149,6 +3149,7 @@ main {
   }
 
   .build-flow__return-graphic {
+    display: block;
     max-width: 100%;
   }
 

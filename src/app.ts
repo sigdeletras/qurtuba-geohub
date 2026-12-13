@@ -181,7 +181,7 @@ export function renderApp(root: HTMLElement): void {
         <ol>
           <li><a href="#proyecto"><span class="chapter-index__number">01</span>Proyecto</a></li>
           <li><a href="#plataforma"><span class="chapter-index__number">02</span>Modelo</a></li>
-          <li><a href="#laboratorio"><span class="chapter-index__number">03</span>Laboratorio</a></li>
+          <li><a href="#laboratorio"><span class="chapter-index__number">03</span>IA en Qurtuba</a></li>
           <li><a href="#capacidades"><span class="chapter-index__number">04</span>Capacidades</a></li>
           <li><a href="#cuaderno"><span class="chapter-index__number">05</span>Cuaderno</a></li>
           <li><a href="#principios"><span class="chapter-index__number">06</span>Principios</a></li>

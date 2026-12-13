@@ -24,7 +24,9 @@ describe("renderComoSeConstruye", () => {
     const page = render();
 
     expect(text(page.querySelector("#entorno"))).toContain("harness");
-    expect(text(page.querySelector("#supervision"))).toContain("Validación geoespacial");
+    expect(text(page.querySelector("#supervision"))).toContain(
+      "Validación geoespacial",
+    );
   });
 
   it("keeps the two other AI lines clearly differentiated", () => {

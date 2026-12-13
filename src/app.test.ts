@@ -120,9 +120,7 @@ describe("renderApp", () => {
     const lab = root.querySelector("#laboratorio");
 
     expect(lab?.classList.contains("chapter--lab")).toBe(true);
-    expect(lab?.querySelector("h2")?.textContent).toBe(
-      "IA aplicada a SIG.",
-    );
+    expect(lab?.querySelector("h2")?.textContent).toBe("IA aplicada a SIG.");
     expect(text(lab)).toContain("No es una funcionalidad de producción");
     expect(text(lab)).toContain("Automatización de procesos SIG");
     expect(text(lab)).not.toContain("PostgreSQL/PostGIS");

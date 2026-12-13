@@ -2827,7 +2827,59 @@ main {
   gap: 1rem;
 }
 
-.build-environment-grid article,
+.build-environment-grid article {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+}
+
+.build-environment-grid h3 {
+  margin-top: 1rem;
+}
+
+.build-note {
+  max-width: 820px;
+  margin: 1.75rem 0 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--signal);
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.build-supervision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.build-supervision-grid > div {
+  padding: 1.5rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: var(--radius-card);
+  background: rgb(255 255 255 / 5%);
+}
+
+.build-supervision-grid h3 {
+  margin-top: 0;
+  color: var(--paper);
+}
+
+.build-supervision-grid ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--green-100);
+  line-height: 1.65;
+}
+
+.build-note-dark {
+  border-left-color: var(--green-300);
+  color: var(--green-100);
+}
+
 .build-references {
   display: flex;
   flex-wrap: wrap;

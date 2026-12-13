@@ -20,7 +20,7 @@ Una iniciativa abierta y pública, de solo lectura, que cubre ese hueco y compar
 
 Qurtuba GeoHub es una iniciativa propia y no oficial. No es un producto de Geoinnova ni del Ayuntamiento de Córdoba, y no debe presentarse como portal institucional. La trayectoria del impulsor aporta contexto y capacidad de desarrollo, pero el propósito territorial y la utilidad pública prevalecen sobre la difusión profesional.
 
-La **IA aplicada a SIG y desarrollo** se documenta como línea transversal de experimentación, aprendizaje y transferencia en Laboratorio y Cuaderno. No forma parte del MVP ni se presenta como funcionalidad de producción.
+La inteligencia artificial se aborda en tres planos diferenciados: el **desarrollo agéntico** como metodología actual de construcción de Qurtuba, bajo supervisión humana; la **IA aplicada a SIG y análisis geográfico** como línea de experimentación, aprendizaje y transferencia profesional; y la **IA integrada en la plataforma** como investigación exploratoria, sin funcionalidades comprometidas. La experimentación geoespacial se documenta en Laboratorio y Cuaderno. Ninguna de estas líneas implica por sí misma capacidades de IA en producción.
 
 ## Usuarios y acceso
 

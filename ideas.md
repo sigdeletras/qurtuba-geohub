@@ -8,7 +8,7 @@ Incorporar información de la ficha municipal del SIMA (IECA) como fuente para o
 
 **Posible evolución para el laboratorio:** si se localizan datos con geometría y cobertura adecuadas, representarlos en el visor. Al cambiar la extensión o el nivel de zoom, mostrar tarjetas con indicadores calculados para el ámbito visible, por ejemplo número de colegios, edificios o árboles. La disponibilidad, granularidad y actualización de cada conjunto deberán comprobarse antes de definir los indicadores.
 
-**Recurso:** [Ficha municipal de Córdoba — SIMA (código 14021)](https://www.juntadeandalucia.es/institutodeestadisticaycartografia/sima/ficha.htm?mun=14021).
+**Recurso:** [Ficha municipal de Córdoba — SIMA (código 14021](https://www.juntadeandalucia.es/institutodeestadisticaycartografia/sima/ficha.htm?mun=14021).
 
 ## Datos de movilidad y transporte
 
@@ -29,5 +29,8 @@ La propuesta se plantea como una experiencia de análisis territorial y visualiz
 - [NAP — Nodo de Acceso Nacional de transporte](https://nap.transportes.gob.es/).
 - [Datos abiertos de transporte de la Junta de Andalucía](https://www.juntadeandalucia.es/datosabiertos/portal/catalogo-datos/transporte).
 - [NAP DGT — Mapa de movilidad](https://nap.dgt.es/es/dataset/mapa-de-movilidad).
+- [Catálogo Hermes RTIG — Visor Hermes (Tragsatec)](https://hermes.tragsatec.es/catalogo/es/group/visor-hermes-rtig).
+
+El catálogo Hermes RTIG se incorpora como fuente externa para descubrir posibles conjuntos de datos geográficos de interés. En una fase posterior se revisarán sus fichas y metadatos para identificar recursos con cobertura de Córdoba y determinar si procede mantener una referencia externa, realizar una copia local autorizada o generar productos derivados. No se presupone que el catálogo ofrezca una API interoperable, descarga automatizada ni permisos de redistribución.
 
 La disponibilidad de API, formatos, cobertura, frecuencia de actualización, condiciones de uso y posibilidad de reutilización está pendiente de revisión para cada recurso.

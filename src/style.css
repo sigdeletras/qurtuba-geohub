@@ -2515,6 +2515,7 @@ main {
   text-underline-offset: 0.2em;
 }
 
+/* En espacios estrechos, la secuencia pasa a un recorrido vertical. */
 @media (max-width: 900px) {
   .hero-contours {
     width: min(58vw, 500px);

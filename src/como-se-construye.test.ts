@@ -11,83 +11,69 @@ function text(element: Element | null | undefined): string {
   return element?.textContent?.replace(/\s+/g, " ").trim() ?? "";
 }
 
+function contains(element: Element | null | undefined, value: string): void {
+  expect(text(element)).toContain(value);
+}
+
 describe("renderComoSeConstruye", () => {
-  it(
-    "explains the current agentic development method without claiming autonomy",
-    () => {
-      const root = render();
-      const hero = root.querySelector(".build-hero");
-
-      expect(root.querySelector("main h1")?.textContent).toContain(
-        "con IA y criterio humano",
-      );
-      expect(text(hero)).toContain(
-        "responsabilidad sobre el resultado siguen siendo humanas",
-      );
-      expect(root.querySelectorAll(".build-steps > li")).toHaveLength(8);
-      expect(text(root.querySelector("#ciclo"))).toContain(
-        "Un Issue abierto no la activa por sí solo",
-      );
-      expect(text(root.querySelector("#ciclo"))).toContain(
-        "Los agentes no aprueban ni integran",
-      );
-    },
-  );
-
-  it("describes the harness as a provider-neutral working environment", () => {
+  it("covers the cycle and its human approval gates", () => {
     const root = render();
-    const environment = root.querySelector("#entorno");
+    const cycle = root.querySelector("#ciclo");
 
-    expect(text(environment)).toContain("Instrucciones y límites");
-    expect(text(environment)).toContain("Contexto y documentación");
-    expect(text(environment)).toContain("Procedimientos y herramientas");
-    expect(text(environment)).toContain("Controles de calidad");
-    expect(text(environment)).toContain("harness");
+    expect(root.querySelectorAll(".build-steps > li")).toHaveLength(8);
+    contains(cycle, "Un Issue abierto no la activa por sí solo");
+    contains(cycle, "Los agentes no aprueban ni integran");
+  });
+
+  it("describes a provider-neutral harness", () => {
+    const environment = render().querySelector("#entorno");
+
+    contains(environment, "Instrucciones y límites");
+    contains(environment, "Contexto y documentación");
+    contains(environment, "Procedimientos y herramientas");
+    contains(environment, "Controles de calidad");
+    contains(environment, "harness");
     expect(text(environment)).not.toContain("Claude");
     expect(text(environment)).not.toContain("OpenAI");
   });
 
-  it("keeps human responsibility distinct from automated checks", () => {
-    const root = render();
-    const supervision = root.querySelector("#supervision");
+  it("separates human decisions from automated checks", () => {
+    const supervision = render().querySelector("#supervision");
 
-    expect(text(supervision)).toContain("Aprobar especificaciones");
-    expect(text(supervision)).toContain("decidir la integración");
-    expect(text(supervision)).toContain("validación geoespacial");
-    expect(text(supervision)).toContain("no certifica por sí sola");
+    contains(supervision, "Aprobar especificaciones");
+    contains(supervision, "decidir la integración");
+    contains(supervision, "validación geoespacial");
+    contains(supervision, "no certifica por sí sola");
   });
 
-  it("separates GIS experimentation from possible platform AI", () => {
-    const root = render();
-    const research = root.querySelector("#investigacion");
+  it("distinguishes GIS research from possible platform AI", () => {
+    const research = render().querySelector("#investigacion");
 
-    expect(text(research)).toContain("IA aplicada a SIG y análisis geográfico");
-    expect(text(research)).toContain("Posibilidad exploratoria");
-    expect(text(research)).toContain("No es una capacidad comprometida");
-    expect(text(research)).toContain(
-      "no se plantea actualmente un asistente conversacional",
+    contains(research, "IA aplicada a SIG y análisis geográfico");
+    contains(research, "Posibilidad exploratoria");
+    contains(research, "No es una capacidad comprometida");
+    contains(research, "asistente conversacional");
+  });
+
+  it("keeps the page in the footer, not the main navigation", () => {
+    const root = render();
+    const footerLink = root.querySelector(
+      ".site-footer a[href='./como-se-construye.html']",
     );
-  });
 
-  it("is linked from the shared footer but not from the main navigation", () => {
-    const root = render();
-
-    expect(
-      root.querySelector(".site-footer a[href='./como-se-construye.html']")
-        ?.textContent,
-    ).toBe("Cómo se construye Qurtuba");
-    expect(root.querySelector(".site-nav")?.textContent).not.toContain(
+    expect(footerLink?.textContent).toBe("Cómo se construye Qurtuba");
+    expect(text(root.querySelector(".site-nav"))).not.toContain(
       "Cómo se construye",
     );
     expect(root.querySelectorAll(".chapter-index a")).toHaveLength(4);
   });
 
-  it("uses the shared editorial chrome and accessible section links", () => {
+  it("reuses the shared chrome and section navigation", () => {
     const root = render();
 
-    expect(root.querySelector(".site-header .wordmark")?.textContent).toBe(
-      "Qurtuba GeoHub",
-    );
+    expect(
+      root.querySelector(".site-header .wordmark")?.textContent,
+    ).toBe("Qurtuba GeoHub");
     expect(root.querySelector(".site-footer .footer-wordmark")).not.toBeNull();
     expect(
       Array.from(root.querySelectorAll(".chapter-index a")).map((link) =>

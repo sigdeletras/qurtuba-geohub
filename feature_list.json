@@ -1082,7 +1082,7 @@
     "depends_on": [
       "como-se-construye-qurtuba"
     ],
-    "status": "in_progress",
+    "status": "passing",
     "verification": [
       "Presentar el apartado 03 con el título «IA en Qurtuba».",
       "Dar mayor jerarquía al desarrollo agéntico y explicar la participación activa de IA con supervisión y validación humanas.",
@@ -1094,9 +1094,10 @@
       "Ejecutar npm run check y npm run build; obtener CI verde en la PR."
     ],
     "evidence": [
-      "Issue #113 creada: https://github.com/sigdeletras/qurtuba-geohub/issues/113.",
+      "Issue #113: https://github.com/sigdeletras/qurtuba-geohub/issues/113.",
       "Especificación: docs/specs/ia-en-qurtuba.md.",
-      "Implementación en rama feat/ia-en-qurtuba; validaciones pendientes."
+      "Implementación en feat/ia-en-qurtuba; PR #114 abierta contra master.",
+      "CI GitHub Actions en verde sobre el commit d3eb0c3a459ed2b3f16fe566a3a12f38a0c68952: quality gate (npm run check) y build estático correctos; ejecución pull_request #49145219180."
     ],
     "notes": "Nivel L1. Reorganización editorial y de presentación, sin nuevas funcionalidades de IA, cambios de arquitectura ni modificaciones de ADR. La segunda iteración de rediseño visual de «Cómo se construye Qurtuba» queda fuera de alcance. No actualizar PROGRESS.md como integrado antes del merge."
   }

@@ -29,21 +29,32 @@ La participación en encuentros, talleres y congresos —entre ellos Geocamp ES,
 
 Esta experiencia aporta contexto, criterio técnico y capacidad de experimentación a Qurtuba GeoHub. No limita la futura participación de otras personas ni convierte la plataforma en un portafolio personal: la identidad y los objetivos del proyecto deben poder mantenerse y crecer con independencia de su impulsor.
 
-### 2.1. Inteligencia artificial aplicada a SIG y desarrollo
+### 2.1. Desarrollo agéntico como metodología de construcción
 
-La aplicación profesional de la inteligencia artificial constituye una línea transversal de experimentación, aprendizaje y transferencia de conocimiento.
+Qurtuba GeoHub se desarrolla mediante un enfoque de **ingeniería de software agéntica**. Los agentes de IA participan en tareas de análisis, especificación, implementación, pruebas y documentación dentro de un proceso definido y supervisado por la persona mantenedora.
 
-No se plantea como incorporación indiscriminada de IA ni como sustitución del criterio geográfico o técnico. El objetivo es estudiar qué tareas pueden mejorar mediante modelos y asistentes, cómo integrarlos con herramientas y datos geoespaciales y qué controles hacen falta para obtener resultados reproducibles y seguros.
+El ciclo parte de un briefing y la descomposición funcional en GitHub Issues; continúa con especificaciones SDD y criterios verificables; requiere autorización humana antes de implementar; y combina trabajo de agentes, pruebas automatizadas, validaciones técnicas y geoespaciales, Pull Requests, revisión humana y actualización de la documentación.
 
-Líneas de trabajo:
+El proyecto utiliza un harness que reúne instrucciones, contexto, herramientas, procedimientos y controles de calidad. La metodología no equivale a desarrollo autónomo: las decisiones de alcance, aprobación e integración siguen bajo responsabilidad humana. El inicio de la implementación tampoco se dispara automáticamente desde los Issues.
 
-- **IA para el análisis geográfico:** asistencia en la exploración de datos ráster y vectoriales, interpretación de información territorial, preparación de metodologías y documentación de análisis.
-- **IA para el desarrollo geoespacial:** generación y revisión de código, automatización de procesos, pruebas, documentación y agentes especializados para flujos SIG.
-- **IA conectada a infraestructuras de datos:** integración controlada con PostgreSQL/PostGIS, servicios OGC, APIs, catálogos y herramientas mediante protocolos como MCP.
-- **IA y tecnologías abiertas:** evaluación de modelos, herramientas y arquitecturas abiertas, con atención a privacidad, seguridad, trazabilidad y reproducibilidad.
-- **Formación y transferencia:** experiencias prácticas, guías, talleres y formación orientada a profesionales que trabajan con información geográfica.
+La página [Cómo se construye Qurtuba](./specs/como-se-construye-qurtuba.md) desarrolla este enfoque y su ciclo de trabajo.
+
+### 2.2. IA aplicada a SIG y análisis geográfico
+
+De forma diferenciada, la aplicación profesional de la inteligencia artificial a los SIG y al análisis geográfico constituye una línea secundaria de experimentación, aprendizaje y transferencia.
+
+Sus ámbitos incluyen:
+
+- **Análisis geográfico:** asistencia en la exploración y preparación de datos ráster y vectoriales, interpretación de información territorial y documentación de metodologías.
+- **Automatización de procesos SIG:** apoyo a geoprocesos, generación y revisión de código y desarrollo de herramientas especializadas.
+- **Conexión con infraestructuras geoespaciales:** integración controlada con PostgreSQL/PostGIS, servicios OGC, APIs, catálogos y herramientas mediante protocolos como MCP.
+- **Evaluación y transferencia:** análisis de modelos y herramientas abiertas, formación y publicación de experiencias reproducibles.
 
 El conocimiento profesional sigue siendo imprescindible para formular el problema, seleccionar los datos, elegir los métodos, interpretar los resultados y validar su calidad. En procesos espaciales deben verificarse, según proceda, CRS, unidades, escalas, precisión, topología, procedencia y licencias.
+
+### 2.3. IA como posibilidad de integración en la plataforma
+
+La incorporación de capacidades de IA para interactuar con los datos de Qurtuba —por ejemplo, consultas en lenguaje natural o asistencia a la exploración territorial— queda como una posibilidad de investigación en el Laboratorio. No forma parte de las funcionalidades comprometidas ni del alcance actual del visor. Cualquier prototipo futuro requerirá un caso de uso justificado y una evaluación específica de utilidad, coste, privacidad, seguridad y mantenimiento.
 
 ## 3. Visión y objetivos
 
@@ -55,9 +66,10 @@ Objetivos:
 3. Proporcionar herramientas de exploración y consulta territorial en 2D y 3D.
 4. Incorporar análisis e indicadores espaciales de forma progresiva, con metodologías explicables.
 5. Experimentar con datos dinámicos, IoT, modelos urbanos y nuevas tecnologías cuando existan fuentes y casos de uso adecuados.
-6. Evaluar aplicaciones de IA a los flujos profesionales SIG y al desarrollo de software geoespacial.
-7. Compartir metodologías, desarrollos, decisiones y aprendizajes mediante Cuaderno.
-8. Favorecer la reutilización, la interoperabilidad y la colaboración con el ecosistema geoespacial abierto.
+6. Construir y evolucionar la plataforma mediante ingeniería de software agéntica, con especificaciones, validaciones y supervisión humana.
+7. Investigar aplicaciones de IA a los flujos profesionales SIG y al análisis geográfico.
+8. Compartir metodologías, desarrollos, decisiones y aprendizajes mediante Cuaderno.
+9. Favorecer la reutilización, la interoperabilidad y la colaboración con el ecosistema geoespacial abierto.
 
 ## 4. Principios rectores
 
@@ -87,10 +99,11 @@ Conocimiento territorial: indicadores, estadísticas, análisis espacial, relaci
 
 ### Laboratorio
 
-Experimentación geoespacial y desarrollo tecnológico: prototipos, demostraciones, datos dinámicos, IoT, visualización 3D, pruebas con servicios y modelos, IA aplicada a SIG/PostGIS/desarrollo y evaluación de herramientas y metodologías.
+Experimentación geoespacial y desarrollo tecnológico: prototipos, demostraciones, datos dinámicos, IoT, visualización 3D, pruebas con servicios y modelos e IA aplicada a SIG y análisis geográfico.
 
-Los experimentos deben identificarse como tales y acompañarse de objetivo, datos, método, estado y limitaciones.
+El desarrollo agéntico es la metodología de construcción de la propia plataforma y se explica en el apartado «Cómo se construye Qurtuba»; no debe confundirse con una funcionalidad experimental del Laboratorio.
 
+Los experimentos geoespaciales deben identificarse como tales y acompañarse de objetivo, datos, método, estado y limitaciones.
 ### Cuaderno
 
 Memoria editorial y transferencia de conocimiento: metodologías, experiencias, casos de uso, decisiones técnicas explicadas, desarrollos, pruebas, aprendizajes, formación, divulgación y referencias.

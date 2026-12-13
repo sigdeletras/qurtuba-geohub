@@ -1043,5 +1043,33 @@
       "Capturas de portada actualizadas en docs/design/screens/portada-editorial-escritorio.png y portada-editorial-movil.png, de página completa a 1440 y 375 px."
     ],
     "notes": "Issue #103. Nivel L2. Especificación: docs/specs/vision-modelo-plataforma.md. Documento conceptual: docs/project-vision.md. Una única rama y PR para la implementación. La trayectoria del impulsor no convierte el proyecto en web personal ni en producto de Geoinnova. La IA aplicada a SIG y desarrollo es una línea transversal, no una capacidad implementada. passing registra las verificaciones del implementador; la validación independiente L2, la aprobación y la integración corresponden al mantenedor. No actualizar PROGRESS.md como integrado antes del merge."
+  },
+  {
+    "id": "como-se-construye-qurtuba",
+    "area": "plataforma",
+    "title": "Explicar cómo se construye Qurtuba mediante desarrollo agéntico",
+    "user_visible_behavior": "Las personas interesadas pueden consultar una página secundaria que explica el enfoque de desarrollo agéntico de Qurtuba y su supervisión humana, sin sobrecargar la landing.",
+    "depends_on": [
+      "vision-modelo-plataforma",
+      "cuaderno"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Publicar una página secundaria «Cómo se construye Qurtuba» reutilizando la identidad editorial y el cromo compartido.",
+      "Explicar el ciclo desde el briefing y los Issues hasta SDD, autorización humana, implementación agéntica, validaciones, Pull Request, revisión y documentación.",
+      "Describir el harness como combinación de instrucciones, contexto, herramientas y controles, sin vincularlo a un proveedor concreto.",
+      "Distinguir las tareas automatizadas de las decisiones que siguen bajo supervisión humana.",
+      "Mantener la landing centrada en el propósito geoespacial y describir Laboratorio con lenguaje general.",
+      "Separar el desarrollo agéntico de la experimentación con IA aplicada a SIG y de la posible IA integrada en la plataforma.",
+      "No anunciar un asistente conversacional ni capacidades de IA en producción.",
+      "Enlazar la página desde el pie, sin añadir un capítulo a la landing ni ampliar inicialmente la navegación principal.",
+      "Actualizar pruebas de contenido y navegación y verificar responsive, accesibilidad y enlaces.",
+      "Ejecutar npm run check y npm run build; completar los gates aplicables de AGENTS.md."
+    ],
+    "evidence": [
+      "Issue #109: https://github.com/sigdeletras/qurtuba-geohub/issues/109.",
+      "Especificación propuesta: docs/specs/como-se-construye-qurtuba.md."
+    ],
+    "notes": "Issue #109. Nivel L1. La metodología agéntica es el enfoque actual de construcción, no una funcionalidad del Laboratorio. La IA aplicada a SIG es una línea diferenciada de experimentación; la IA integrada en la plataforma permanece exploratoria y no comprometida. La especificación está pendiente de revisión y aprobación humana. No implica automatización del lanzamiento de agentes ni cambios de arquitectura."
   }
 ]

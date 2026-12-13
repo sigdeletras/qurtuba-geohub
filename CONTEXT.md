@@ -19,7 +19,7 @@ Etiquetas editoriales que organizan la comunicación pública de Qurtuba GeoHub:
 Ámbito de plataforma que agrupa las capacidades de consulta, medición, indicadores y análisis territorial. Su disponibilidad es incremental y no implica simulación ni analítica avanzada.
 
 **Laboratorio**
-Ámbito de plataforma donde se documentan prototipos y experimentos, incluidos los relacionados con IoT, 3D y la aplicación de IA a SIG y al desarrollo. Su materialización actual es el **Laboratorio de ideas**. Un experimento no es una funcionalidad de producción.
+Ámbito de plataforma donde se documentan prototipos y experimentos, incluidos los relacionados con IoT, 3D y tecnologías geoespaciales. En el apartado «IA en Qurtuba» se distinguen tres líneas: desarrollo agéntico como metodología actual de construcción, IA aplicada a SIG como experimentación profesional e IA integrada en la plataforma como investigación exploratoria. Un experimento o una línea de investigación no es una funcionalidad de producción.
 
 **Cuaderno**
 Sección editorial y de memoria técnica del proyecto. Publica artículos revisados sobre metodología, decisiones, desarrollos, formación y experimentación; no es un blog corporativo, un registro de commits ni un canal de publicación automática.

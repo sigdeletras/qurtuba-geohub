@@ -119,9 +119,7 @@ describe("renderApp", () => {
     const root = render();
     const lab = root.querySelector("#laboratorio");
     const primary = lab?.querySelector(".lab-primary");
-    const secondary = Array.from(
-      lab?.querySelectorAll(".lab-secondary-card") ?? [],
-    );
+    const secondary = Array.from(lab?.querySelectorAll(".lab-secondary-card") ?? []);
 
     expect(lab?.classList.contains("chapter--lab")).toBe(true);
     expect(lab?.querySelector("h2")?.textContent).toBe("IA en Qurtuba");
@@ -132,14 +130,11 @@ describe("renderApp", () => {
     expect(primary?.querySelector("a")?.getAttribute("href")).toBe(
       "./como-se-construye.html",
     );
-    expect(
-      secondary.map((card) => card.querySelector("h3")?.textContent),
-    ).toEqual([
+    expect(secondary.map((card) => card.querySelector("h3")?.textContent)).toEqual([
       "IA aplicada a SIG y análisis geográfico",
       "IA integrada en la plataforma",
     ]);
     expect(text(secondary[0])).toContain("transferencia profesional");
-    expect(text(secondary[1])).toContain("No hay funcionalidades de IA comprometidas");
     expect(text(secondary[1])).toContain("No hay funcionalidades de IA comprometidas");
     expect(text(secondary[1])).toContain("asistentes conversacionales en producción");
     expect(root.querySelector(".ai-line")).toBeNull();

@@ -2780,9 +2780,9 @@ main {
 .build-flow__connections {
   position: absolute;
   z-index: -1;
-  inset: 0;
+  inset: 0 0 auto;
   width: 100%;
-  height: 100%;
+  height: 240px;
   overflow: visible;
   color: var(--signal);
   pointer-events: none;
@@ -3069,27 +3069,6 @@ main {
 }
 
 @media (max-width: 900px) {
-  .build-flow__steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: 1.5rem;
-  }
-
-  .build-flow__connections {
-    opacity: 0.55;
-  }
-}
-
-@media (max-width: 700px) {
-  .chapter-index--build ol,
-  .build-environment-grid,
-  .build-supervision-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .build-flow {
-    padding: 0.5rem 0 0;
-  }
-
   .build-flow__connections {
     display: none;
   }
@@ -3176,6 +3155,14 @@ main {
   .build-flow__return p {
     justify-content: flex-start;
     font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .chapter-index--build ol,
+  .build-environment-grid,
+  .build-supervision-grid {
+    grid-template-columns: 1fr;
   }
 
   .build-environment-grid article,

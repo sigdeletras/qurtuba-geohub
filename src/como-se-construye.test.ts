@@ -20,10 +20,9 @@ describe("renderComoSeConstruye", () => {
     expect(text(page.querySelector("#ciclo"))).toContain("Autorizar");
     expect(text(page.querySelector("#ciclo"))).toContain("Pull Request");
     expect(page.querySelectorAll(".build-flow__step--human")).toHaveLength(2);
-    expect(page.querySelector(".build-flow__connections")).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
+    expect(
+      page.querySelector(".build-flow__connections")?.getAttribute("aria-hidden"),
+    ).toBe("true");
     expect(page.querySelector(".build-flow__return")).not.toBeNull();
   });
 

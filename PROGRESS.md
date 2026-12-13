@@ -29,9 +29,9 @@
 - Rama: `feat/como-se-construye-qurtuba`, creada desde `master` (`098ea6b`). Issue #109. Feature `como-se-construye-qurtuba`.
 - Implementación: página estática `como-se-construye.html`, módulo de renderizado y estilos editoriales reutilizando cabecera y pie compartidos; enlace discreto desde la columna Proyecto del pie. La página explica el ciclo SDD, el entorno de trabajo de agentes, la supervisión humana y la separación entre desarrollo agéntico, IA aplicada a SIG e IA exploratoria en la plataforma.
 - Landing y Origen: el Laboratorio se mantiene como espacio de experimentación geoespacial y de IA aplicada a SIG, sin explicaciones de agentes, harness o SDD. Origen deja de mezclar el desarrollo de Qurtuba con la línea profesional de IA aplicada a SIG.
-- Pruebas: añadidas pruebas de contenido, navegación y jerarquía editorial; actualizadas las expectativas de portada y Origen. No se pudieron ejecutar comandos locales en este entorno por falta de resolución DNS hacia GitHub; CI remota pendiente.
+- Pruebas: añadidas pruebas de contenido, navegación y jerarquía editorial; actualizadas las expectativas de portada y Origen. No se pudieron ejecutar comandos locales en este entorno por falta de resolución DNS hacia GitHub. CI remota: `npm run check` y build estático completados correctamente en el run 49080598144 (commit `adae354`).
 - Documentación: README enlaza la página pública; `feature_list.json` pasa a `in_progress`. No se modifican ADR, dependencias ni arquitectura.
-- Siguiente paso: ejecutar CI en la PR y completar comprobaciones responsive, teclado, foco y accesibilidad antes de considerar la feature `passing`.
+- Siguiente paso: completar comprobaciones responsive, teclado, foco, contraste y accesibilidad antes de considerar la feature `passing`.
 
 
 ### Sesión 061

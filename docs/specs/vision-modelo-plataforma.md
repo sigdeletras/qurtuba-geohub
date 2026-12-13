@@ -287,3 +287,13 @@ La CI verde no sustituye la revisión visual ni la verificación de las afirmaci
 - La validación independiente L2 y la aprobación corresponden al mantenedor; `passing` no equivale a `accepted`.
 - No registrar la implementación como integrada ni actualizar `PROGRESS.md` hasta que la PR de implementación se integre.
 - Comprobaciones pendientes: contraste sobre PNOA y LOD1 reales encendidos y revisión del símbolo Q y del favicon en el ADR 0010.
+
+## 11. Evolución editorial posterior (Issue #109)
+
+Tras la integración de esta especificación, se ha precisado la jerarquía de comunicación de la inteligencia artificial en Qurtuba GeoHub:
+
+- El **desarrollo agéntico** es la metodología efectiva de construcción de la plataforma y se explica en una página secundaria propia.
+- La **IA aplicada a SIG y al análisis geográfico** es una línea diferenciada de experimentación y transferencia profesional.
+- La **IA integrada en la plataforma** queda como posibilidad de investigación, sin compromiso funcional ni asistente conversacional previsto para el visor.
+
+Esta precisión evita presentar la metodología de desarrollo como una funcionalidad del Laboratorio. La landing mantiene un lenguaje general y centrado en el propósito geoespacial; los detalles del método se desarrollan en `docs/specs/como-se-construye-qurtuba.md`. La decisión se tramita mediante el Issue [#109](https://github.com/sigdeletras/qurtuba-geohub/issues/109) y no altera retrospectivamente el alcance de la implementación del Issue #103.

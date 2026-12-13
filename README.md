@@ -34,12 +34,13 @@ El **Cuaderno** ya publica su estructura editorial y una pieza de demostración.
 
 El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.md](PROGRESS.md) para conocer el estado registrado y [feature_list.json](feature_list.json) para consultar el backlog.
 
-## IA aplicada a SIG y desarrollo
+## Desarrollo agéntico e IA
 
-La aplicación profesional de la inteligencia artificial es una línea transversal de experimentación, aprendizaje y transferencia de conocimiento. Comprende el análisis de datos ráster y vectoriales, el desarrollo asistido de software geoespacial, la automatización de procesos SIG, la revisión y validación de código, los agentes especializados, la integración controlada con PostgreSQL/PostGIS y servicios geoespaciales mediante MCP, la evaluación de modelos y herramientas abiertas y la formación de profesionales.
+Qurtuba GeoHub se construye mediante ingeniería de software agéntica, con especificaciones SDD, un entorno de trabajo contextualizado, validaciones técnicas y revisión humana. Los agentes participan en el ciclo de desarrollo, pero no sustituyen la responsabilidad del mantenedor ni aprueban o integran sus propios cambios. El flujo actual mantiene decisiones y autorizaciones humanas; no se inicia automáticamente desde los Issues.
 
-No se presenta como una funcionalidad ya implementada en la plataforma ni sustituye el criterio geográfico y técnico necesario para formular el problema, elegir los datos, interpretar los resultados y validar su calidad. Los detalles se recogen en [Visión, principios y modelo de plataforma](docs/project-vision.md) y en [Desarrollo asistido por IA](docs/ai-development.md).
+De forma diferenciada, la IA aplicada a SIG y al análisis geográfico constituye una línea de experimentación y transferencia profesional. La posible incorporación de capacidades de IA en la plataforma queda abierta a investigación y no se presenta como funcionalidad implementada ni comprometida.
 
+Consulta la [especificación de la página «Cómo se construye Qurtuba»](docs/specs/como-se-construye-qurtuba.md) y la documentación de [desarrollo asistido por IA](docs/ai-development.md) para conocer el método y sus controles.
 ## Alcance inicial
 
 El MVP plantea una zona piloto de Córdoba en la que integrar:
@@ -84,6 +85,7 @@ Consulta los ADR para conocer el alcance y la justificación de cada decisión. 
 - [Requisito del buscador y geolocalizador transversal](docs/requirements/buscador-geolocalizador-transversal.md)
 - [Especificación del visor inicial](docs/specs/visor-navegacion-3d.md)
 - [Especificación del Cuaderno](docs/specs/cuaderno.md)
+- [Especificación: Cómo se construye Qurtuba](docs/specs/como-se-construye-qurtuba.md)
 - [Referencias de gemelos digitales urbanos](docs/resources/digital-twins.md)
 - [Desarrollo asistido por IA](docs/ai-development.md)
 - [Flujo de trabajo mediante GitHub Issues y SDD](docs/development/github-issue-workflow.md)

@@ -59,6 +59,7 @@ export function renderSiteFooter(homeHref: string, base = "./"): string {
             <div class="footer-col">
               <h2>Proyecto</h2>
               <a href="${base}origen.html">Origen</a>
+              <a href="${base}como-se-construye.html">Cómo se construye Qurtuba</a>
               <a href="${VISION_URL}">Visión</a>
               <a href="${REPOSITORIO_URL}">Repositorio</a>
             </div>

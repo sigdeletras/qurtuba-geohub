@@ -16,7 +16,7 @@ describe("renderComoSeConstruye", () => {
     const page = render();
 
     expect(page.querySelectorAll(".build-steps li")).toHaveLength(8);
-    expect(text(page.querySelector("#ciclo"))).toContain("autorización humana");
+    expect(text(page.querySelector("#ciclo"))).toContain("Autorización humana");
     expect(text(page.querySelector("#ciclo"))).toContain("Pull Request");
   });
 

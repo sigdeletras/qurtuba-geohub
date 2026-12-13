@@ -35,7 +35,7 @@ const AMBITOS = [
     numero: "04",
     titulo: "Laboratorio",
     descripcion:
-      "Prototipos, datos dinámicos, IoT, 3D y experimentación con IA aplicada a SIG y al desarrollo geoespacial.",
+      "Prototipos, datos dinámicos, IoT, 3D y experimentación con tecnologías geoespaciales.",
     estado: "En preparación",
     enlace: "#laboratorio",
     enlaceTexto: "Ver laboratorio",
@@ -243,7 +243,7 @@ export function renderApp(root: HTMLElement): void {
           <p class="eyebrow">Línea transversal · Laboratorio y Cuaderno</p>
         </header>
         <div class="chapter-grid chapter-grid--intro">
-          <h2 id="laboratorio-title">IA aplicada a SIG y desarrollo.</h2>
+          <h2 id="laboratorio-title">IA aplicada a SIG.</h2>
           <p class="section-intro">
             Una línea de experimentación, aprendizaje y transferencia. No es una
             funcionalidad de producción de esta plataforma.
@@ -257,14 +257,9 @@ export function renderApp(root: HTMLElement): void {
               documentación territorial.
             </li>
             <li>
-              <strong>Desarrollo geoespacial</strong>
-              Generación y revisión de código, automatización, pruebas y agentes
-              especializados.
-            </li>
-            <li>
-              <strong>Infraestructuras de datos</strong>
-              Integración controlada con PostgreSQL/PostGIS y servicios
-              geoespaciales mediante protocolos como MCP.
+              <strong>Automatización de procesos SIG</strong>
+              Apoyo a geoprocesos, preparación de datos y documentación de
+              metodologías reproducibles.
             </li>
             <li>
               <strong>Evaluación y formación</strong>

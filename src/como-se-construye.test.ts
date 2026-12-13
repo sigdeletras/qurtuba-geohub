@@ -51,6 +51,6 @@ describe("renderComoSeConstruye", () => {
 
     expect(footerLink?.textContent).toBe("Cómo se construye Qurtuba");
     expect(text(nav)).not.toContain("Cómo se construye");
-    expect(page.querySelectorAll(".chapter-index a")).toHaveLength(4);
+    expect(page.querySelectorAll(".chapter-index a")).toHaveLength(3);
   });
 });

@@ -3,6 +3,7 @@
 ## Estado verificable actual
 
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
+- Feature implementada e integrada: `ia-en-qurtuba` (Issue #113, PR #114, merge `398ed571`), con el apartado 03 «IA en Qurtuba» reorganizado en tres líneas y Desarrollo agéntico como bloque principal. La página «Cómo se construye Qurtuba» queda dedicada al desarrollo agéntico. CI de la PR en verde (`npm run check` y `npm run build`); pendiente revisión manual responsive y de accesibilidad.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
 - Feature activa: `buscador-geolocalizador-transversal` en estado `in_progress` (Issue #81; corrección catastral Issue #93), con la búsqueda por referencia catastral corregida y pendiente de validación independiente L2. `licencia-ckan-municipal` sigue `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
@@ -19,6 +20,18 @@
 - Última verificación de código: 2026-12-11, `npm run check` (105 tests) y `npm run build` pasaron en la rama `feat/buscador-copia-catastro`; comprobación manual en navegador del panel, la ayuda, los metadatos de candidato, la ficha del resultado, la copia al portapapeles y el enlace real a la Sede del Catastro. Las comprobaciones visuales del popup y de anchos móviles quedan para la revisión de la PR #99. Verificación anterior: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
+
+### Sesión 063
+
+- Fecha: 2026-12-13
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: reorganizar el apartado 03 — Laboratorio para presentar las tres líneas de IA de Qurtuba, con Desarrollo agéntico como línea principal, y centrar «Cómo se construye Qurtuba» exclusivamente en el desarrollo agéntico.
+- Rama de implementación: `feat/ia-en-qurtuba`. Issue #113. Especificación: `docs/specs/ia-en-qurtuba.md`.
+- Implementación integrada mediante PR #114, merge `398ed571e519311da8e71f9b292d52e641676f55`. El apartado 03 pasa a titularse «IA en Qurtuba» y distingue desarrollo agéntico, IA aplicada a SIG y análisis geográfico, e IA integrada en la plataforma como línea exploratoria. Se retiró «Otras líneas de IA» de la página secundaria.
+- Documentación y pruebas actualizadas: especificación de la página secundaria, `CONTEXT.md`, `docs/build-brief.md`, `README.md`, `feature_list.json` y pruebas de ambas páginas. Sin cambios en ADR, arquitectura ni dependencias.
+- Validación: CI de GitHub Actions en verde; `npm run check` y `npm run build` completados correctamente.
+- Pendiente: revisión manual responsive y de accesibilidad (teclado, foco, contraste y desbordamientos). La feature `ia-en-qurtuba` permanece en estado `passing` según el quality gate automatizado; no considerar cerrada la revisión visual/manual hasta completarla.
 
 ### Sesión 062
 

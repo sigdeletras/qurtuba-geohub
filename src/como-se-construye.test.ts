@@ -29,13 +29,17 @@ describe("renderComoSeConstruye", () => {
     );
   });
 
-  it("keeps the two other AI lines clearly differentiated", () => {
+  it("focuses the page on agentic development and removes the other AI lines", () => {
     const page = render();
-    const research = text(page.querySelector("#investigacion"));
 
-    expect(research).toContain("IA aplicada a SIG");
-    expect(research).toContain("Posibilidad exploratoria");
-    expect(research).toContain("asistente conversacional");
+    expect(page.querySelector("#investigacion")).toBeNull();
+    expect(page.querySelectorAll(".chapter-index a")).toHaveLength(3);
+    expect(text(page)).not.toContain("Otras líneas de IA");
+    expect(text(page)).not.toContain("IA aplicada a SIG");
+    expect(text(page)).not.toContain("IA integrada en la plataforma");
+    expect(page.querySelector(".build-references a")?.getAttribute("href")).toContain(
+      "/blob/master/docs/ai-development.md",
+    );
   });
 
   it("links from the footer but not from the main navigation", () => {

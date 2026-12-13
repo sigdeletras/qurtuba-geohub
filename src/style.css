@@ -2714,3 +2714,198 @@ main {
     font-size: clamp(2.4rem, 12vw, 3rem);
   }
 }
+
+/* Página «Cómo se construye Qurtuba» */
+.build-hero h1 {
+  max-width: 900px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 7vw, 5.5rem);
+  font-weight: 650;
+  letter-spacing: -0.07em;
+  line-height: 0.99;
+}
+
+.build-hero .hero-copy {
+  max-width: 720px;
+}
+
+.chapter-index--build ol {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.build-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.build-steps li {
+  position: relative;
+  min-width: 0;
+  padding: 1.5rem 1.5rem 1.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.build-steps li:nth-child(odd) {
+  padding-right: 2rem;
+}
+
+.build-steps li:nth-child(even) {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--line);
+}
+
+.build-step-number {
+  color: var(--signal);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.build-steps h3,
+.build-environment-grid h3,
+.build-supervision-grid h3,
+.build-research-grid h3 {
+  margin: 0.7rem 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+}
+
+.build-steps p,
+.build-environment-grid p,
+.build-research-grid p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.build-environment-grid,
+.build-research-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.build-environment-grid article,
+.build-research-grid article {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+}
+
+.build-environment-grid h3,
+.build-research-grid h3 {
+  margin-top: 1rem;
+}
+
+.build-note {
+  max-width: 820px;
+  margin: 1.75rem 0 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--signal);
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.build-supervision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.build-supervision-grid > div {
+  padding: 1.5rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: var(--radius-card);
+  background: rgb(255 255 255 / 5%);
+}
+
+.build-supervision-grid h3 {
+  margin-top: 0;
+  color: var(--paper);
+}
+
+.build-supervision-grid ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--green-100);
+  line-height: 1.65;
+}
+
+.build-note-dark {
+  border-left-color: var(--green-300);
+  color: var(--green-100);
+}
+
+.build-research-grid article {
+  background: var(--paper);
+}
+
+.build-research-grid .card-number {
+  display: block;
+}
+
+.build-research-grid .text-link {
+  display: inline-block;
+  margin-top: 1rem;
+}
+
+.build-references {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: baseline;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.build-references p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+@media (max-width: 700px) {
+  .chapter-index--build ol,
+  .build-steps,
+  .build-environment-grid,
+  .build-supervision-grid,
+  .build-research-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .build-steps li,
+  .build-steps li:nth-child(odd),
+  .build-steps li:nth-child(even) {
+    padding: 1.25rem 0;
+    border-left: 0;
+  }
+
+  .build-steps li:first-child {
+    padding-top: 1.5rem;
+  }
+
+  .build-environment-grid article,
+  .build-research-grid article,
+  .build-supervision-grid > div {
+    padding: 1.25rem;
+  }
+
+  .build-references {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

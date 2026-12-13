@@ -36,7 +36,7 @@ El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.
 
 ## Desarrollo agéntico e IA
 
-Qurtuba GeoHub se construye mediante ingeniería de software agéntica, con especificaciones SDD, un entorno de trabajo contextualizado, validaciones técnicas y revisión humana. Los agentes participan en el ciclo de desarrollo, pero no sustituyen la responsabilidad del mantenedor ni aprueban o integran sus propios cambios. El flujo actual mantiene decisiones y autorizaciones humanas; no se inicia automáticamente desde los Issues.
+Qurtuba GeoHub se construye mediante ingeniería de software agéntica, con especificaciones SDD, un entorno de trabajo contextualizado, validaciones técnicas y revisión humana. Los agentes participan en el ciclo de desarrollo, pero no sustituyen la responsabilidad del mantenedor ni aprueban o integran sus propios cambios. El flujo actual mantiene decisiones y autorizaciones humanas; no se inicia automáticamente desde los Issues. La explicación pública y sintética de este método está en [Cómo se construye Qurtuba](como-se-construye.html).
 
 De forma diferenciada, la IA aplicada a SIG y al análisis geográfico constituye una línea de experimentación y transferencia profesional. La posible incorporación de capacidades de IA en la plataforma queda abierta a investigación y no se presenta como funcionalidad implementada ni comprometida.
 

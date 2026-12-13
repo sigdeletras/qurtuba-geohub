@@ -45,7 +45,9 @@ describe("renderOrigen", () => {
     const text =
       root.querySelector(".origin-body")?.textContent?.replace(/\s+/g, " ") ?? "";
 
-    expect(text).toContain("experimentación y aprendizaje");
+    expect(text).toContain("experimentación y");
+    expect(text).toContain("análisis geográfico");
+    expect(text).not.toContain("agentes especializados");
     expect(text).toContain("sin convertirla en una funcionalidad de producción");
     expect(text).not.toContain("CV");
     expect(text).not.toContain("portfolio");

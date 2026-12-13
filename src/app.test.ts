@@ -188,10 +188,13 @@ describe("renderApp", () => {
       "./origen.html",
     );
     expect(root.querySelector(".site-nav")?.textContent).toContain("Origen");
-    expect(root.querySelector(".site-nav")?.textContent).not.toContain("Cómo se construye");
-    expect(root.querySelector(".site-footer a[href='./como-se-construye.html']")?.textContent).toBe(
-      "Cómo se construye Qurtuba",
+    expect(root.querySelector(".site-nav")?.textContent).not.toContain(
+      "Cómo se construye",
     );
+    expect(
+      root.querySelector(".site-footer a[href='./como-se-construye.html']")
+        ?.textContent,
+    ).toBe("Cómo se construye Qurtuba");
   });
 
   it("explains Cuaderno as an editorial memory and links to it", () => {

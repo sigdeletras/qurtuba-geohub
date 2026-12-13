@@ -85,10 +85,10 @@ export function renderOrigen(root: HTMLElement): void {
             </p>
             <p>
               La aplicación profesional de la inteligencia artificial a los SIG y
-              al desarrollo es otra línea de experimentación y aprendizaje:
-              análisis de datos ráster y vectoriales, desarrollo asistido,
-              automatización, evaluación de modelos y transferencia. Se documenta
-              en la
+              al análisis geográfico es otra línea de experimentación y
+              aprendizaje: análisis de datos ráster y vectoriales, automatización
+              de geoprocesos y evaluación de herramientas geoespaciales. Se
+              documenta en la
               <a class="text-link" href="${VISION_URL}">visión del proyecto</a> y
               en el <a class="text-link" href="./cuaderno/">Cuaderno</a>, sin
               convertirla en una funcionalidad de producción.

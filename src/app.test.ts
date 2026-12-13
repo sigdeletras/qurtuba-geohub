@@ -121,11 +121,13 @@ describe("renderApp", () => {
 
     expect(lab?.classList.contains("chapter--lab")).toBe(true);
     expect(lab?.querySelector("h2")?.textContent).toBe(
-      "IA aplicada a SIG y desarrollo.",
+      "IA aplicada a SIG.",
     );
     expect(text(lab)).toContain("No es una funcionalidad de producción");
-    expect(text(lab)).toContain("PostgreSQL/PostGIS");
-    expect(text(lab)).toContain("MCP");
+    expect(text(lab)).toContain("Automatización de procesos SIG");
+    expect(text(lab)).not.toContain("PostgreSQL/PostGIS");
+    expect(text(lab)).not.toContain("agentes");
+    expect(text(lab)).not.toContain("MCP");
     expect(text(lab)).toContain("criterio geográfico y técnico");
     expect(lab?.querySelector("a")?.getAttribute("href")).toBe(
       "https://github.com/sigdeletras/qurtuba-geohub/blob/master/docs/project-vision.md",
@@ -186,6 +188,10 @@ describe("renderApp", () => {
       "./origen.html",
     );
     expect(root.querySelector(".site-nav")?.textContent).toContain("Origen");
+    expect(root.querySelector(".site-nav")?.textContent).not.toContain("Cómo se construye");
+    expect(root.querySelector(".site-footer a[href='./como-se-construye.html']")?.textContent).toBe(
+      "Cómo se construye Qurtuba",
+    );
   });
 
   it("explains Cuaderno as an editorial memory and links to it", () => {
@@ -229,6 +235,7 @@ describe("renderApp", () => {
       "./cuaderno/",
       "./#capacidades",
       "./origen.html",
+      "./como-se-construye.html",
       "https://github.com/sigdeletras/qurtuba-geohub/blob/master/docs/project-vision.md",
       "https://github.com/sigdeletras/qurtuba-geohub",
       "https://github.com/sigdeletras/qurtuba-geohub/blob/master/LICENSE",

@@ -21,7 +21,7 @@ La comunicación del proyecto se organiza en cinco ámbitos. La taxonomía es co
 | **Datos**       | En preparación | Catálogo y observatorio de información territorial, procedencia, licencias, caracterización y calidad. |
 | **Explorar**    | Disponible     | Visor 2D/3D, aplicaciones temáticas, búsqueda, localización y consulta del territorio.                 |
 | **Analizar**    | Propuesto      | Indicadores, estadísticas, análisis espacial y conocimiento territorial con método explicable.         |
-| **Laboratorio** | En preparación | Prototipos, datos dinámicos, IoT, 3D e IA aplicada a SIG y desarrollo.                                 |
+| **Laboratorio** | En preparación | Prototipos, datos dinámicos, IoT, 3D y experimentación con IA geoespacial.                                 |
 | **Cuaderno**    | Disponible     | Metodologías, experiencias, decisiones técnicas, formación y transferencia de conocimiento.            |
 
 El **gemelo digital urbano** es un concepto transversal y un objetivo evolutivo. No es una sexta sección ni debe confundirse con disponer de un visor 3D.

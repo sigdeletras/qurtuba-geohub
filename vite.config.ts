@@ -10,6 +10,7 @@ export default defineConfig({
         viewer: resolve(process.cwd(), "visor.html"),
         ficha: resolve(process.cwd(), "ficha.html"),
         origin: resolve(process.cwd(), "origen.html"),
+        buildProcess: resolve(process.cwd(), "como-se-construye.html"),
       },
     },
   },

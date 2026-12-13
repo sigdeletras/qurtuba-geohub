@@ -3,7 +3,7 @@
 - Feature: `como-se-construye-qurtuba`
 - Issue: [#109](https://github.com/sigdeletras/qurtuba-geohub/issues/109)
 - Nivel: L1
-- Estado: propuesta para revisión del mantenedor
+- Estado: implementada; revisión manual responsive y de accesibilidad pendiente
 - Fecha: 2026-12-13
 - Documento relacionado: [visión del proyecto](../project-vision.md)
 
@@ -71,12 +71,9 @@ Se pueden enlazar documentos técnicos del repositorio para quien quiera profund
 
 Dejar claro que la IA participa en tareas de análisis, implementación y documentación, pero no asume la responsabilidad del producto. La persona mantenedora conserva la decisión sobre alcance, aceptación, revisión e integración. Los resultados se evalúan con pruebas y criterio profesional; una CI correcta no sustituye la validación del comportamiento ni, cuando proceda, la comprobación geoespacial.
 
-### 4.5. Otras líneas de investigación con IA
+### 4.5. Límites de contenido
 
-Separar brevemente:
-
-- **IA aplicada a SIG:** investigación profesional sobre datos ráster y vectoriales, análisis territorial, automatización y herramientas geoespaciales. Puede enlazar a artículos del Cuaderno.
-- **IA en la plataforma:** investigación abierta y condicionada a casos de uso, utilidad, coste, privacidad y mantenimiento. No anunciar un asistente conversacional ni capacidades de consulta en lenguaje natural como parte del producto actual.
+La página explica exclusivamente el desarrollo agéntico. La experimentación profesional con IA aplicada a SIG y la investigación sobre posibles capacidades de IA integradas en la plataforma se presentan en el apartado 03 — «IA en Qurtuba» de la landing. No deben duplicarse en esta página.
 
 ## 5. Tono y nivel de detalle
 
@@ -91,7 +88,7 @@ Separar brevemente:
 
 - Nueva página estática `como-se-construye.html` y módulo de renderizado asociado.
 - Enlace discreto en el pie compartido, sin añadir un capítulo a la landing ni ampliar la navegación principal.
-- Descripción general del Laboratorio en `src/app.ts`, centrada en experimentación geoespacial y tecnológica; evitar conceptos específicos de ingeniería agéntica.
+- Mantener la página secundaria centrada exclusivamente en desarrollo agéntico; las otras dos líneas de IA se presentan en el apartado 03 de la landing.
 - Revisión de `src/origen.ts` para distinguir el método de desarrollo de la experimentación profesional en IA aplicada a SIG.
 - Alineación de `docs/project-vision.md`, `README.md` y enlaces documentales con la jerarquía aprobada.
 - Pruebas de contenido, navegación y generación estática; sin nuevas dependencias salvo justificación y aprobación separadas.
@@ -113,8 +110,7 @@ Separar brevemente:
 - [ ] Se diferencia con claridad lo automatizado de las decisiones que siguen siendo manuales y supervisadas.
 - [ ] La responsabilidad de aprobación e integración permanece en una persona.
 - [ ] La landing y su índice no incorporan explicaciones técnicas sobre desarrollo agéntico.
-- [ ] El Laboratorio se presenta en términos generales y mantiene separada la experimentación con IA aplicada a SIG.
-- [ ] La IA integrada en la plataforma se describe únicamente como posibilidad de investigación, sin comprometer un asistente conversacional.
+- [ ] La página secundaria no incluye las líneas de IA aplicada a SIG ni de IA integrada en la plataforma; ambas se presentan en la landing.
 - [ ] La página es accesible desde el pie y no compite con Explorar, Cuaderno ni Origen en la navegación principal.
 - [ ] Cuaderno mantiene su función editorial y puede enlazarse desde la página cuando existan publicaciones pertinentes.
 - [ ] Las páginas y enlaces funcionan en escritorio y móvil; se comprueban teclado, foco, contraste y ausencia de desbordamiento.
@@ -137,7 +133,7 @@ Separar brevemente:
 1. Confirmar esta especificación y su alcance.
 2. Comprobar el estado actualizado de `master`, las PR abiertas y las dependencias de Cuaderno y Origen.
 3. Implementar la página secundaria y el enlace discreto en el pie reutilizando los patrones existentes.
-4. Ajustar los textos de Laboratorio, Origen, README y visión conforme a la jerarquía descrita.
+4. Mantener el apartado 03 de la landing como ubicación de las tres líneas de IA.
 5. Añadir o adaptar pruebas de contenido y navegación.
 6. Ejecutar los checks y las verificaciones responsive y de accesibilidad definidas por `AGENTS.md`.
 7. Abrir una PR hacia `master`; no aprobarla ni integrarla automáticamente.

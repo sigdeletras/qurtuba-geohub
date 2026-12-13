@@ -2118,31 +2118,70 @@ main {
   align-items: start;
 }
 
-.lab-list {
+.lab-primary {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem 2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: minmax(0, 1.45fr) minmax(270px, 0.55fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: var(--radius-card);
+  background: rgb(255 255 255 / 6%);
 }
 
-.lab-list li {
-  padding-top: 1rem;
-  border-top: 1px solid rgb(255 255 255 / 22%);
+.lab-primary__content h3 {
+  margin: 0 0 1rem;
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.lab-primary__content p:not(.eyebrow) {
+  max-width: 68ch;
+  color: var(--domain-line);
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.lab-primary__content .text-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.lab-secondary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.lab-secondary-card {
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(255 255 255 / 28%);
+}
+
+.lab-secondary-card h3 {
+  margin: 0.5rem 0 0.65rem;
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  letter-spacing: -0.03em;
+}
+
+.lab-secondary-card p:not(.eyebrow) {
+  max-width: 62ch;
+  margin: 0;
   color: var(--domain-line);
   font-size: 0.94rem;
   line-height: 1.65;
 }
 
-.lab-list strong {
-  display: block;
-  margin-bottom: 0.35rem;
-  color: var(--paper);
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+.lab-secondary-card .eyebrow {
+  color: var(--green-200);
 }
 
 .lab-note {
@@ -2504,7 +2543,9 @@ main {
     grid-template-columns: 1fr;
   }
 
-  .lab-grid {
+  .lab-grid,
+  .lab-primary,
+  .lab-secondary-grid {
     grid-template-columns: 1fr;
   }
 
@@ -2658,10 +2699,6 @@ main {
     display: none;
   }
 
-  .lab-list {
-    grid-template-columns: 1fr;
-  }
-
   .app-card {
     grid-template-areas:
       "meta"
@@ -2769,8 +2806,7 @@ main {
 
 .build-steps h3,
 .build-environment-grid h3,
-.build-supervision-grid h3,
-.build-research-grid h3 {
+.build-supervision-grid h3 {
   margin: 0.7rem 0 0.45rem;
   font-family: var(--font-display);
   font-size: 1.15rem;
@@ -2778,23 +2814,20 @@ main {
 }
 
 .build-steps p,
-.build-environment-grid p,
-.build-research-grid p {
+.build-environment-grid p {
   margin: 0;
   color: var(--muted);
   font-size: 0.95rem;
   line-height: 1.7;
 }
 
-.build-environment-grid,
-.build-research-grid {
+.build-environment-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
-.build-environment-grid article,
-.build-research-grid article {
+.build-environment-grid article {
   min-width: 0;
   padding: 1.5rem;
   border: 1px solid var(--line);
@@ -2802,8 +2835,7 @@ main {
   background: var(--paper);
 }
 
-.build-environment-grid h3,
-.build-research-grid h3 {
+.build-environment-grid h3 {
   margin-top: 1rem;
 }
 
@@ -2848,19 +2880,6 @@ main {
   color: var(--green-100);
 }
 
-.build-research-grid article {
-  background: var(--paper);
-}
-
-.build-research-grid .card-number {
-  display: block;
-}
-
-.build-research-grid .text-link {
-  display: inline-block;
-  margin-top: 1rem;
-}
-
 .build-references {
   display: flex;
   flex-wrap: wrap;
@@ -2878,12 +2897,27 @@ main {
   font-weight: 650;
 }
 
+.build-supervision .build-references {
+  border-top-color: rgb(255 255 255 / 22%);
+}
+
+.build-supervision .build-references p {
+  color: var(--green-100);
+}
+
+.build-supervision .build-references .text-link {
+  color: var(--green-200);
+}
+
+.build-supervision .build-references .text-link:hover {
+  color: var(--paper);
+}
+
 @media (max-width: 700px) {
   .chapter-index--build ol,
   .build-steps,
   .build-environment-grid,
-  .build-supervision-grid,
-  .build-research-grid {
+  .build-supervision-grid {
     grid-template-columns: 1fr;
   }
 
@@ -2899,7 +2933,6 @@ main {
   }
 
   .build-environment-grid article,
-  .build-research-grid article,
   .build-supervision-grid > div {
     padding: 1.25rem;
   }

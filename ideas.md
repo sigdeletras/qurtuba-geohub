@@ -4,11 +4,11 @@ Notas breves de posibles funcionalidades, fuentes de datos y experimentos para Q
 
 ## Ficha municipal de Córdoba
 
-Incorporar información de la ficha municipal del SIMA (IECA) como fuente para ofrecer una ficha sintética de Córdoba, con indicadores actualizados y contenidos del tipo «¿Sabías que...?».
+Incorporar información de la ficha municipal del SIMA (IECA) como fuente para ofrecer una ficha sintética de Córdoba, con indicadores actualizados y contenidos del tipo «¿Sabías que...?» .
 
 **Posible evolución para el laboratorio:** si se localizan datos con geometría y cobertura adecuadas, representarlos en el visor. Al cambiar la extensión o el nivel de zoom, mostrar tarjetas con indicadores calculados para el ámbito visible, por ejemplo número de colegios, edificios o árboles. La disponibilidad, granularidad y actualización de cada conjunto deberán comprobarse antes de definir los indicadores.
 
-**Recurso:** [Ficha municipal de Córdoba — SIMA (código 14021](https://www.juntadeandalucia.es/institutodeestadisticaycartografia/sima/ficha.htm?mun=14021).
+**Recurso:** [Ficha municipal de Córdoba — SIMA (código 14021)](https://www.juntadeandalucia.es/institutodeestadisticaycartografia/sima/ficha.htm?mun=14021).
 
 ## Datos de movilidad y transporte
 

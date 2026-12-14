@@ -6,12 +6,22 @@ import {
   createLod1SelectionPanel,
   describeLod1Building,
   formatLod1Attributes,
+  lod1DwellingColor,
+  lod1DwellingLegendItems,
+  lod1DwellingScale,
   lod1FillColor,
+  lod1Legend,
   parseLod1Collection,
   type Lod1BuildingFeature,
   type Lod1Collection,
 } from "./viewer-lod1";
-import { LOD1_USE_COLORS } from "./viewer-lod1-legend";
+import {
+  DWELLING_COLORS,
+  DWELLING_NO_DATA_COLOR,
+  LOD1_USE_COLORS,
+  SELECTED_FILL,
+} from "./viewer-lod1-legend";
+import { cadastralParcelUrl } from "./catastro";
 
 function sampleFeature(
   overrides: Partial<Lod1BuildingFeature["properties"]> = {},
@@ -154,7 +164,7 @@ describe("createLod1Layer", () => {
     expect(layer.id).toBe("lod1-noroeste");
     expect(layer.props.extruded).toBe(true);
     expect(layer.props.pickable).toBe(true);
-    expect(layer.props.updateTriggers).toEqual({ getFillColor: null });
+    expect(layer.props.updateTriggers).toEqual({ getFillColor: "use||" });
 
     const getElevation = layer.props.getElevation as (
       feature: Lod1BuildingFeature,
@@ -204,7 +214,77 @@ describe("createLod1Layer", () => {
         sampleFeature({ building_id: "seleccionado" }).properties,
         "seleccionado",
       ),
-    ).toEqual([232, 116, 42, 235]);
+    ).toEqual(SELECTED_FILL);
+    expect(SELECTED_FILL).not.toEqual(LOD1_USE_COLORS.retail);
+  });
+
+  it("colours by dwelling quantile classes and supports switching theme", () => {
+    const collection: Lod1Collection = {
+      type: "FeatureCollection",
+      features: [0, 1, 1, 3, 12, 20, 319].map((dwellings, index) =>
+        sampleFeature({
+          building_id: `B${index}`,
+          dwellings,
+        }),
+      ),
+    };
+    const scale = lod1DwellingScale(collection);
+    expect(scale).not.toBeNull();
+    expect(scale?.breaks).toHaveLength(6);
+    expect(scale?.breaks).toEqual([0, 1, 2, 3, 12, 20]);
+    expect(scale?.min).toBe(0);
+    expect(scale?.max).toBe(319);
+
+    const low = sampleFeature({ dwellings: 0 }).properties;
+    const mid = sampleFeature({ dwellings: 12 }).properties;
+    const high = sampleFeature({ dwellings: 319 }).properties;
+    const missing = sampleFeature({ dwellings: null }).properties;
+    expect(lod1FillColor(low, null, "dwellings", scale)).toEqual(DWELLING_COLORS[0]);
+    expect(lod1FillColor(mid, null, "dwellings", scale)).toEqual(DWELLING_COLORS[4]);
+    expect(lod1FillColor(high, null, "dwellings", scale)).toEqual(DWELLING_COLORS[6]);
+    expect(lod1FillColor(missing, null, "dwellings", scale)).toEqual(
+      DWELLING_NO_DATA_COLOR,
+    );
+    expect(lod1FillColor(high, "1234567AB1234A", "dwellings", scale)).toEqual(
+      SELECTED_FILL,
+    );
+    expect(lod1DwellingColor(null, scale)).toEqual(DWELLING_NO_DATA_COLOR);
+
+    const legend = lod1Legend("dwellings", scale);
+    expect(legend.title).toContain("7 clases por cuantiles");
+    expect(legend.items).toHaveLength(7);
+    expect(legend.items.map((item) => item.label)).toEqual([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4–12",
+      "13–20",
+      "21–319",
+    ]);
+    expect(lod1DwellingLegendItems(scale)).toHaveLength(7);
+    if (!scale) {
+      throw new Error("La escala de viviendas debería existir.");
+    }
+    expect(lod1Legend("dwellings", { ...scale, hasMissing: true }).items).toHaveLength(
+      8,
+    );
+
+    const layer = createLod1Layer(collection, null, vi.fn(), {
+      colorMode: "dwellings",
+      dwellingScale: scale,
+    });
+    const getFillColor = layer.props.getFillColor as unknown as (
+      feature: Lod1BuildingFeature,
+    ) => number[];
+    const firstFeature = collection.features[0];
+    expect(firstFeature).toBeDefined();
+    if (firstFeature) {
+      expect(getFillColor(firstFeature)).toEqual(DWELLING_COLORS[0]);
+    }
+    expect(layer.props.updateTriggers).toEqual({
+      getFillColor: "dwellings||0,1,2,3,12,20",
+    });
   });
 });
 
@@ -215,16 +295,15 @@ describe("selection formatting", () => {
 
     expect(selection.buildingId).toBe("1234567AB1234A");
     expect(selection.useLabel).toBe("Residencial");
-    expect(attributes).toHaveLength(14);
+    expect(attributes).toHaveLength(12);
     expect(attributes).toContainEqual({
       label: "Referencia catastral",
       value: "1234567AB1234A",
     });
     expect(attributes).toContainEqual({ label: "Uso", value: "Residencial" });
-    expect(attributes).toContainEqual({
-      label: "Estado de conservación",
-      value: "Funcional",
-    });
+    const labels = attributes.map((attribute) => attribute.label);
+    expect(labels).not.toContain("Identificador INSPIRE");
+    expect(labels).not.toContain("Estado de conservación");
     expect(attributes).toContainEqual({ label: "Altura", value: "8 m" });
     expect(attributes).toContainEqual({
       label: "Superficie de huella",
@@ -266,10 +345,6 @@ describe("selection formatting", () => {
       value: "No disponible",
     });
     expect(attributes).toContainEqual({
-      label: "Estado de conservación",
-      value: "No disponible",
-    });
-    expect(attributes).toContainEqual({
       label: "Calidad de altura",
       value: "No disponible",
     });
@@ -289,15 +364,21 @@ describe("createLod1SelectionPanel", () => {
 
     const container = root.querySelector<HTMLElement>("#lod1-selection");
     const fields = root.querySelector<HTMLElement>("#lod1-selection-fields");
+    const catastroLink = root.querySelector<HTMLAnchorElement>("#lod1-catastro-link");
     expect(container?.hidden).toBe(false);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(14);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(12);
     expect(fields?.textContent).toContain("Referencia catastral");
     expect(fields?.textContent).toContain("1234567AB1234A");
     expect(fields?.textContent).toContain("Residencial");
+    expect(catastroLink?.hidden).toBe(false);
+    expect(catastroLink?.href).toBe(cadastralParcelUrl("1234567AB1234A"));
+    expect(catastroLink?.getAttribute("target")).toBe("_blank");
+    expect(catastroLink?.getAttribute("rel")).toBe("noopener noreferrer");
 
     root.querySelector<HTMLButtonElement>('[data-lod1-action="clear"]')?.click();
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(fields?.querySelectorAll("dt")).toHaveLength(0);
+    expect(catastroLink?.hidden).toBe(true);
 
     panel.show(selection);
     root.querySelector<HTMLButtonElement>("#lod1-select-toggle")?.click();
@@ -316,5 +397,41 @@ describe("createLod1SelectionPanel", () => {
     expect(root.textContent).toContain("Residencial");
     expect(root.textContent).toContain("Servicios públicos");
     expect(root.textContent).toContain("Sin uso declarado");
+  });
+
+  it("switches the thematic legend between use and dwellings", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(root, EDIFICIOS_NOROESTE, "3d");
+    const onClear = vi.fn();
+    const onThemeChange = vi.fn();
+    const panel = createLod1SelectionPanel(root, { onClear, onThemeChange });
+    const collection: Lod1Collection = {
+      type: "FeatureCollection",
+      features: [0, 1, 1, 3, 12, 20, 319].map((dwellings, index) =>
+        sampleFeature({ building_id: `B${index}`, dwellings }),
+      ),
+    };
+    const scale = lod1DwellingScale(collection);
+    panel.setLegend(lod1Legend("dwellings", scale));
+
+    const title = root.querySelector<HTMLElement>("#lod1-legend-title");
+    const list = root.querySelector<HTMLElement>("#lod1-legend-list");
+    const useButton = root.querySelector<HTMLButtonElement>('[data-lod1-theme="use"]');
+    const dwellingsButton = root.querySelector<HTMLButtonElement>(
+      '[data-lod1-theme="dwellings"]',
+    );
+    expect(title?.textContent).toContain("cuantiles");
+    expect(list?.querySelectorAll("li")).toHaveLength(7);
+    expect(list?.textContent).toContain("21–319");
+    expect(dwellingsButton?.getAttribute("aria-pressed")).toBe("false");
+
+    useButton?.click();
+    expect(onThemeChange).toHaveBeenCalledWith("use");
+    expect(useButton?.getAttribute("aria-pressed")).toBe("true");
+    expect(dwellingsButton?.getAttribute("aria-pressed")).toBe("false");
+
+    dwellingsButton?.click();
+    expect(onThemeChange).toHaveBeenCalledWith("dwellings");
+    expect(dwellingsButton?.getAttribute("aria-pressed")).toBe("true");
   });
 });

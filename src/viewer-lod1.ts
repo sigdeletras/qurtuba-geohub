@@ -2,11 +2,17 @@ import { PolygonLayer } from "@deck.gl/layers";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import type { Layer, PickingInfo } from "@deck.gl/core";
 import {
+  DWELLING_COLORS,
+  DWELLING_NO_DATA_COLOR,
   SELECTED_FILL,
   lod1UseColor,
   lod1UseLabel,
+  lod1UseLegendItems,
+  rgbaCss,
+  type Lod1LegendItem,
   type RgbaColor,
 } from "./viewer-lod1-legend";
+import { cadastralParcelUrl } from "./catastro";
 
 export type Lod1BuildingProperties = {
   building_id: string;
@@ -68,11 +74,29 @@ export type Lod1Selection = {
   volume: number;
 };
 
+export type Lod1ColorMode = "use" | "dwellings";
+
+export type Lod1DwellingScale = {
+  breaks: number[];
+  min: number;
+  max: number;
+  hasMissing: boolean;
+};
+
+export type Lod1Legend = {
+  title: string;
+  items: Lod1LegendItem[];
+};
+
 export type Lod1SelectionPanel = {
   setEnabled: (enabled: boolean) => void;
   show: (selection: Lod1Selection) => void;
   clear: (message?: string) => void;
+  setLegend: (legend: Lod1Legend) => void;
+  setTheme: (mode: Lod1ColorMode) => void;
 };
+
+const DWELLING_CLASS_COUNT = 7;
 
 const DEFAULT_MESSAGE =
   "Haz clic en un edificio del Distrito Noroeste para consultar sus atributos.";
@@ -253,12 +277,120 @@ export async function loadLod1Collection(
   return collection;
 }
 
+function strictlyIncreasingBreaks(raw: number[]): number[] {
+  const breaks: number[] = [];
+  for (const value of raw) {
+    let next = Math.trunc(value);
+    const previous = breaks[breaks.length - 1];
+    if (previous !== undefined && next <= previous) {
+      next = previous + 1;
+    }
+    breaks.push(next);
+  }
+  return breaks;
+}
+
+/**
+ * Cortes de cuantiles para el número de viviendas.
+ *
+ * Se calculan seis cortes que dividen la distribución en siete clases. Como
+ * los valores bajos se repiten, los cortes se elevan al entero estrictamente
+ * creciente más próximo para que cada clase tenga un rango visible.
+ */
+export function lod1DwellingScale(
+  collection: Lod1Collection,
+): Lod1DwellingScale | null {
+  const values: number[] = [];
+  let hasMissing = false;
+  for (const feature of collection.features) {
+    const value = feature.properties.dwellings;
+    if (value === null || !Number.isFinite(value)) {
+      hasMissing = true;
+      continue;
+    }
+    values.push(value);
+  }
+  if (values.length === 0) {
+    return null;
+  }
+  values.sort((a, b) => a - b);
+  const rawBreaks: number[] = [];
+  for (let index = 1; index < DWELLING_CLASS_COUNT; index += 1) {
+    const position = Math.floor((index * (values.length - 1)) / DWELLING_CLASS_COUNT);
+    rawBreaks.push(values[position] ?? 0);
+  }
+  return {
+    breaks: strictlyIncreasingBreaks(rawBreaks),
+    min: values[0] ?? 0,
+    max: values[values.length - 1] ?? 0,
+    hasMissing,
+  };
+}
+
+export function lod1DwellingColor(
+  dwellings: number | null,
+  scale: Lod1DwellingScale | null,
+): RgbaColor {
+  if (dwellings === null || !scale) {
+    return DWELLING_NO_DATA_COLOR;
+  }
+  for (let index = 0; index < scale.breaks.length; index += 1) {
+    const limit = scale.breaks[index];
+    if (limit !== undefined && dwellings <= limit) {
+      return DWELLING_COLORS[index] ?? DWELLING_NO_DATA_COLOR;
+    }
+  }
+  return DWELLING_COLORS[scale.breaks.length] ?? DWELLING_NO_DATA_COLOR;
+}
+
+function dwellingRangeLabel(low: number, high: number): string {
+  return low === high ? String(low) : `${low}–${high}`;
+}
+
+export function lod1DwellingLegendItems(
+  scale: Lod1DwellingScale | null,
+): Lod1LegendItem[] {
+  if (!scale) {
+    return [];
+  }
+  const items: Lod1LegendItem[] = [];
+  for (let index = 0; index < DWELLING_COLORS.length; index += 1) {
+    const previousLimit = scale.breaks[index - 1];
+    const low = previousLimit === undefined ? scale.min : previousLimit + 1;
+    const high = scale.breaks[index] ?? scale.max;
+    const color = DWELLING_COLORS[index] ?? DWELLING_NO_DATA_COLOR;
+    items.push({ label: dwellingRangeLabel(low, high), color: rgbaCss(color) });
+  }
+  if (scale.hasMissing) {
+    items.push({ label: "Sin dato", color: rgbaCss(DWELLING_NO_DATA_COLOR) });
+  }
+  return items;
+}
+
+export function lod1Legend(
+  mode: Lod1ColorMode,
+  scale: Lod1DwellingScale | null,
+): Lod1Legend {
+  if (mode === "dwellings") {
+    return {
+      title: "Nº de viviendas (7 clases por cuantiles)",
+      items: lod1DwellingLegendItems(scale),
+    };
+  }
+  return { title: "Uso del edificio", items: lod1UseLegendItems() };
+}
+
 export function lod1FillColor(
   properties: Lod1BuildingProperties,
   selectedId: string | null,
+  colorMode: Lod1ColorMode = "use",
+  dwellingScale: Lod1DwellingScale | null = null,
 ): RgbaColor {
   if (properties.building_id === selectedId) {
     return SELECTED_FILL;
+  }
+  if (colorMode === "dwellings") {
+    return lod1DwellingColor(properties.dwellings, dwellingScale);
   }
   return lod1UseColor(properties.use);
 }
@@ -289,7 +421,16 @@ export function createLod1Layer(
   collection: Lod1Collection,
   selectedId: string | null,
   onSelect: (buildingId: string | null) => void,
+  options: {
+    colorMode?: Lod1ColorMode;
+    dwellingScale?: Lod1DwellingScale | null;
+  } = {},
 ): PolygonLayer<Lod1PolygonFeature> {
+  const colorMode = options.colorMode ?? "use";
+  const dwellingScale = options.dwellingScale ?? null;
+  const fillTrigger = `${colorMode}|${selectedId ?? ""}|${
+    dwellingScale ? dwellingScale.breaks.join(",") : ""
+  }`;
   return new PolygonLayer<Lod1PolygonFeature>({
     id: "lod1-noroeste",
     data: lod1RenderFeatures(collection),
@@ -300,7 +441,8 @@ export function createLod1Layer(
     wireframe: true,
     getPolygon: (feature) => feature.geometry.coordinates as unknown as number[][][],
     getElevation: (feature) => feature.properties.height_m,
-    getFillColor: (feature) => lod1FillColor(feature.properties, selectedId),
+    getFillColor: (feature) =>
+      lod1FillColor(feature.properties, selectedId, colorMode, dwellingScale),
     getLineColor: [46, 62, 52, 90],
     lineWidthMinPixels: 1,
     elevationScale: 1,
@@ -314,7 +456,7 @@ export function createLod1Layer(
       onSelect(info.object?.properties.building_id ?? null);
       return true;
     },
-    updateTriggers: { getFillColor: selectedId },
+    updateTriggers: { getFillColor: fillTrigger },
   });
 }
 
@@ -357,19 +499,6 @@ function qualityLabel(value: string | null): string {
   }
 }
 
-function conditionLabel(value: string): string {
-  switch (value) {
-    case "functional":
-      return "Funcional";
-    case "declined":
-      return "En declive";
-    case "ruin":
-      return "Ruinoso";
-    default:
-      return "No disponible";
-  }
-}
-
 function countLabel(value: number | null): string {
   return value === null ? "No disponible" : String(value);
 }
@@ -379,9 +508,7 @@ export function formatLod1Attributes(
 ): Array<{ label: string; value: string }> {
   return [
     { label: "Referencia catastral", value: selection.buildingId },
-    { label: "Identificador INSPIRE", value: selection.gmlId },
     { label: "Uso", value: selection.useLabel },
-    { label: "Estado de conservación", value: conditionLabel(selection.condition) },
     { label: "Viviendas", value: countLabel(selection.dwellings) },
     { label: "Unidades del edificio", value: countLabel(selection.units) },
     {
@@ -409,7 +536,10 @@ export function formatLod1Attributes(
 
 export function createLod1SelectionPanel(
   root: HTMLElement,
-  options: { onClear: () => void },
+  options: {
+    onClear: () => void;
+    onThemeChange?: (mode: Lod1ColorMode) => void;
+  },
 ): Lod1SelectionPanel {
   const panel = root.querySelector<HTMLElement>("#lod1-selection");
   const fields = root.querySelector<HTMLElement>("#lod1-selection-fields");
@@ -418,6 +548,13 @@ export function createLod1SelectionPanel(
     '[data-lod1-action="clear"]',
   );
   const selectButton = root.querySelector<HTMLButtonElement>("#lod1-select-toggle");
+  const themeButtons = Array.from(
+    root.querySelectorAll<HTMLButtonElement>("[data-lod1-theme]"),
+  );
+  const legendContainer = root.querySelector<HTMLElement>(".lod1-legend");
+  const legendTitle = root.querySelector<HTMLElement>("#lod1-legend-title");
+  const legendList = root.querySelector<HTMLElement>("#lod1-legend-list");
+  const catastroLink = root.querySelector<HTMLAnchorElement>("#lod1-catastro-link");
 
   if (!panel || !fields || !message || !clearButton) {
     throw new Error("No se encontró el panel LOD1 del visor.");
@@ -428,8 +565,54 @@ export function createLod1SelectionPanel(
   const clear = (nextMessage: string = DEFAULT_MESSAGE): void => {
     fields.replaceChildren();
     clearButton.disabled = true;
+    if (catastroLink) {
+      catastroLink.hidden = true;
+      catastroLink.href = cadastralParcelUrl(null);
+      catastroLink.setAttribute(
+        "aria-label",
+        "Buscar en la Sede Electrónica del Catastro",
+      );
+    }
     message.textContent = nextMessage;
   };
+
+  const setLegend = (legend: Lod1Legend): void => {
+    if (legendTitle) {
+      legendTitle.textContent = legend.title;
+    }
+    if (legendContainer) {
+      legendContainer.setAttribute("aria-label", `Leyenda: ${legend.title}`);
+    }
+    if (!legendList) {
+      return;
+    }
+    legendList.replaceChildren();
+    for (const item of legend.items) {
+      const entry = document.createElement("li");
+      const swatch = document.createElement("span");
+      swatch.className = "lod1-legend-swatch";
+      swatch.style.background = item.color;
+      entry.append(swatch, item.label);
+      legendList.append(entry);
+    }
+  };
+
+  const setTheme = (mode: Lod1ColorMode): void => {
+    for (const button of themeButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.lod1Theme === mode));
+    }
+  };
+
+  for (const button of themeButtons) {
+    button.addEventListener("click", () => {
+      const mode = button.dataset.lod1Theme;
+      if (mode !== "use" && mode !== "dwellings") {
+        return;
+      }
+      setTheme(mode);
+      options.onThemeChange?.(mode);
+    });
+  }
 
   clearButton.addEventListener("click", () => {
     clear();
@@ -463,9 +646,19 @@ export function createLod1SelectionPanel(
         definition.textContent = value;
         fields.append(term, definition);
       }
+      if (catastroLink) {
+        catastroLink.href = cadastralParcelUrl(selection.buildingId);
+        catastroLink.hidden = false;
+        catastroLink.setAttribute(
+          "aria-label",
+          `Abrir la parcela ${selection.buildingId} en la Sede Electrónica del Catastro`,
+        );
+      }
       clearButton.disabled = false;
       message.textContent = `Edificio ${selection.buildingId} seleccionado.`;
     },
     clear,
+    setLegend,
+    setTheme,
   };
 }

@@ -109,7 +109,7 @@ Then el GeoJSON conserva los anillos interiores y publica la referencia catastra
 
 Given la aplicación «Edificios 3D · Noroeste»
 When se abre en vista 3D
-Then los volúmenes aparecen sobre la ortofoto, sin teselas PNOA 3D, coloreados por uso, con leyenda; el clic selecciona un edificio y muestra su ficha completa.
+Then los volúmenes aparecen sobre la ortofoto, sin teselas PNOA 3D, coloreados por uso, con leyenda; el panel permite cambiar a la temática de viviendas en 7 clases por cuantiles con su leyenda; el clic selecciona un edificio, muestra su ficha y ofrece el enlace a su parcela en la Sede Electrónica del Catastro.
 
 ### Scenario 6: Puerta de datum y licencia
 
@@ -217,11 +217,19 @@ El GeoPackage se escribe en `data-pipeline/out/lod1/`, ignorado por Git, y no fo
 - La vista 3D de esta aplicación **no carga** `Tile3DLayer` PNOA 3D: mantiene la ortofoto 2D y añade una `PolygonLayer` de deck.gl.
 - Extrusión relativa desde el plano del mapa con `height_m`; `base_z` y `top_z` se muestran como atributos, no como geometría. Esta decisión evita una escena de edificios flotantes sin modelo de terreno y no reclama corrección vertical.
 - Cada edificio es un `Feature` en el GeoJSON. Para deck.gl, los edificios `MultiPolygon` se descomponen en un polígono de render por parte, todos con el mismo `building_id`: deck.gl `PolygonLayer` no acepta `MultiPolygon` anidado en `getPolygon`. Color, selección y ficha siguen siendo por edificio.
-- Relleno por uso del edificio, con leyenda accesible en el panel; color de selección diferenciado.
-- Clic sobre un volumen: selección por `building_id`, resaltado y ficha con referencia catastral, identificador INSPIRE, uso, estado, viviendas, unidades, plantas, altura, cotas, calidad, superficie de huella, superficie construida y número de partes.
+- Relleno temático con dos modos conmutables en el panel:
+  - **Uso del edificio** (modo inicial): colores por uso catastral (`residential`, `retail`, `office`, `public_services`, `industrial`, `agriculture`, `unknown`) y leyenda accesible.
+  - **Viviendas**: 7 clases por cuantiles sobre `dwellings`. Los cortes se calculan en el cliente con la distribución publicada; si los cuantiles brutos se repiten en los valores bajos, se elevan al entero estrictamente creciente más próximo (en la publicación actual: cortes `1, 2, 3, 4, 12, 20`, con tramos `0–1, 2, 3, 4, 5–12, 13–20, 21–319`). Los edificios sin dato usan un color neutro y se añade «Sin dato» a la leyenda solo si existen.
+- Color de selección cian (`rgba(0, 229, 255, 0.96)`), distinto del color de comercio y de la rampa de viviendas.
+- Clic sobre un volumen: selección por `building_id`, resaltado y ficha con 12 campos: referencia catastral, uso, viviendas, unidades del edificio, plantas sobre rasante, altura, cota base, cota superior, calidad de altura, superficie de huella, superficie construida y partes agregadas. El identificador INSPIRE y el estado de conservación siguen publicados en el GeoJSON pero no se muestran en el panel.
+- Enlace a la Sede Electrónica del Catastro del edificio seleccionado reutilizando `cadastralParcelUrl()` (`OVCListaBienes.aspx` con la referencia de 14 posiciones); se oculta al limpiar la selección y se abre en pestaña nueva con `noopener noreferrer`.
 - Botón para quitar la selección; mensaje de estado accesible.
 - Si el GeoJSON no carga, se informa en el estado y la vista 2D sigue disponible.
 - La búsqueda geográfica existente se mantiene y sus resaltados se combinan con la capa LOD1.
+
+#### Dirección postal (no incluida en esta iteración)
+
+Se evaluó CartoCiudad como fuente de enriquecimiento postal. El servicio REST responde en `https://cartociudad.es/geocoder/api/geocoder/reverseGeocode?lon=…&lat=…` y `…/find?q=<RC>&type=refcatastral` con dirección, código postal y referencia catastral; `api.cartociudad.es` no resuelve y el WSDL/ASMX del Catastro `Consulta_DNPRC` devolvió `LA PROVINCIA NO EXISTE` en las pruebas. No se integra en el visor ni en el pipeline en esta iteración: requiere decidir licencia y atribución, diseñar una caché o fuente derivada versionada para mantener el build offline y determinista, y evitar peticiones por clic desde el navegador.
 
 ### 6. Puertas de datum y licencia
 
@@ -274,9 +282,9 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - Prueba de determinismo sobre el GeoJSON de contenido.
 - Prueba del contrato con GeoPackages sintéticos inválidos.
 - Prueba de recorte por centroide, agregación de partes y conservación de patios y multipolígonos.
-- Prueba de la capa deck.gl: extrusión, colores por uso, selección y callback.
-- Prueba del panel: ficha completa, leyenda, limpieza, estado y ausencia de controles cuando no aplica.
-- Comprobación manual en navegador: carga del GeoJSON, colores por uso, volumen visible, selección, cambio a 2D y a otra aplicación, consola sin errores.
+- Prueba de la capa deck.gl: extrusión, colores por uso, clases por cuantiles de viviendas, color de selección, selección y callback.
+- Prueba del panel: ficha de 12 campos, cambio de temática y leyenda, enlace a la Sede del Catastro, limpieza, estado y ausencia de controles cuando no aplica.
+- Comprobación manual en navegador: carga del GeoJSON, colores por uso, temática de viviendas, volumen visible, selección, enlace al Catastro, cambio a 2D y a otra aplicación, consola sin errores.
 - Validación independiente L2 en sesión distinta antes de `accepted`.
 
 ## Evidence To Capture
@@ -298,8 +306,8 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - [ ] La altura agregada usa mínimo `base_z`, máximo `top_z` y máximo de plantas.
 - [ ] El GeoJSON está ordenado, redondeado y por debajo de 10 MB.
 - [ ] La vista 3D no combina LOD1 con PNOA 3D.
-- [ ] Los colores corresponden al uso del edificio y la leyenda es accesible.
-- [ ] El panel es accesible y el cambio de vista no deja controles huérfanos.
+- [ ] Los colores corresponden al uso del edificio o a las 7 clases por cuantiles de viviendas y la leyenda es accesible.
+- [ ] El panel es accesible, muestra los 12 campos y el enlace al Catastro, y el cambio de vista no deja controles huérfanos.
 - [ ] Licencias y datum quedan registrados como pendientes.
 - [ ] Pasan tests, gates, build y `./init.sh`.
 - [ ] Validación independiente L2 realizada antes de `accepted`.
@@ -313,6 +321,7 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - **Agregación:** un volumen por edificio usa la envolvente de sus partes; no modela cubiertas, cuerpos interiores ni patios con detalle.
 - **Rendimiento:** 1.370 volúmenes, muchos de ellos multipolígono, deben mantener una navegación fluida; se carga bajo demanda y solo en la aplicación del piloto.
 - **Precisión visual:** la extrusión desde el plano del mapa no representa la pendiente del terreno.
+- **Dirección postal:** no se publica; una futura integración con CartoCiudad debe resolver licencia, atribución y determinismo offline antes de incorporarse.
 - **Dependencias:** geopandas, pyogrio y pyproj amplían el pipeline; se fijan en `uv.lock`.
 
 ## References

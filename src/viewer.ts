@@ -29,9 +29,12 @@ import { createMeasurementTools } from "./viewer-measurements-2d";
 import type {
   Lod1BuildingFeature,
   Lod1Collection,
+  Lod1ColorMode,
+  Lod1DwellingScale,
   Lod1SelectionPanel,
 } from "./viewer-lod1";
 import { LOD1_USE_COLORS, LOD1_USE_LEGEND, rgbaCss } from "./viewer-lod1-legend";
+import { cadastralParcelUrl } from "./catastro";
 import {
   CATASTRO_ICON,
   COPY_ICON,
@@ -61,9 +64,9 @@ const SEARCH_ICON =
 
 function renderLod1Legend(): string {
   return `
-    <div class="lod1-legend" role="group" aria-label="Leyenda de uso del edificio">
-      <p class="lod1-legend-title">Uso del edificio</p>
-      <ul class="lod1-legend-list">
+    <div class="lod1-legend" role="group" aria-label="Leyenda: Uso del edificio">
+      <p class="lod1-legend-title" id="lod1-legend-title">Uso del edificio</p>
+      <ul class="lod1-legend-list" id="lod1-legend-list">
         ${LOD1_USE_LEGEND.map(
           ({ use, label }) =>
             `<li><span class="lod1-legend-swatch" style="background:${rgbaCss(
@@ -350,6 +353,11 @@ function renderContextPanels(aplicacion: Aplicacion | null): string {
           <button type="button" data-lod1-action="clear" disabled>Quitar selección</button>
         </div>
         <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
+        <a id="lod1-catastro-link" class="lod1-catastro-link" href="${cadastralParcelUrl(null)}" target="_blank" rel="noopener noreferrer" aria-label="Buscar en la Sede Electrónica del Catastro" hidden>${CATASTRO_ICON}<span>Abrir en la Sede Electrónica del Catastro</span></a>
+        <div class="lod1-theme" role="group" aria-label="Temática de la capa LOD1">
+          <button type="button" class="lod1-theme-button" data-lod1-theme="use" aria-pressed="true">Uso</button>
+          <button type="button" class="lod1-theme-button" data-lod1-theme="dwellings" aria-pressed="false">Viviendas</button>
+        </div>
         ${renderLod1Legend()}
         <dl class="lod1-attributes" id="lod1-selection-fields"></dl>
         <p class="tool-result" id="lod1-selection-status" role="status" aria-live="polite">Haz clic en un edificio del Distrito Noroeste para consultar sus atributos.</p>
@@ -591,6 +599,8 @@ export function renderViewer(root: HTMLElement): void {
   let lod1Collection: Lod1Collection | undefined;
   let lod1Layer: Layer | undefined;
   let lod1SelectedId: string | null = null;
+  let lod1ColorMode: Lod1ColorMode = "use";
+  let lod1DwellingScale: Lod1DwellingScale | null = null;
   let lod1Ui: Lod1SelectionPanel | undefined;
 
   const actualizarResaltadoBusqueda = (): void => {
@@ -629,6 +639,14 @@ export function renderViewer(root: HTMLElement): void {
     actualizarCapaLod1();
   };
 
+  function actualizarLeyendaLod1(): void {
+    if (!lod1Ui || !lod1Api) {
+      return;
+    }
+    lod1Ui.setTheme(lod1ColorMode);
+    lod1Ui.setLegend(lod1Api.lod1Legend(lod1ColorMode, lod1DwellingScale));
+  }
+
   function actualizarCapaLod1(): void {
     if (!esLod1 || !lod1Collection || !lod1Api) {
       return;
@@ -637,6 +655,10 @@ export function renderViewer(root: HTMLElement): void {
       lod1Collection,
       lod1SelectedId,
       seleccionarEdificio,
+      {
+        colorMode: lod1ColorMode,
+        dwellingScale: lod1DwellingScale,
+      },
     );
     actualizarResaltadoBusqueda();
   }
@@ -748,6 +770,7 @@ export function renderViewer(root: HTMLElement): void {
         lod1Api ??= await import("./viewer-lod1");
         if (!lod1Collection) {
           lod1Collection = await lod1Api.loadLod1Collection(LOD1_NOROESTE_URL);
+          lod1DwellingScale = lod1Api.lod1DwellingScale(lod1Collection);
         }
         if (!createSearchHighlightLayers) {
           ({ createSearchHighlightLayers } = await import("./viewer-search-3d"));
@@ -764,8 +787,14 @@ export function renderViewer(root: HTMLElement): void {
             lod1SelectedId = null;
             actualizarCapaLod1();
           },
+          onThemeChange: (mode) => {
+            lod1ColorMode = mode;
+            actualizarLeyendaLod1();
+            actualizarCapaLod1();
+          },
         });
         lod1Ui.setEnabled(true);
+        actualizarLeyendaLod1();
         actualizarCapaLod1();
         if (lod1SelectedId) {
           const feature = lod1Collection.features.find(

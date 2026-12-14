@@ -152,7 +152,7 @@
       "registro-fuentes",
       "validar-registro-fuentes"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Declarar en la fuente municipal la política general con licencia, evidencia, fecha, atribución literal y condiciones.",
       "Aceptar verified_by_general_terms solo en fuentes con términos generales completos y rechazar la evidencia duplicada o divergente.",
@@ -168,9 +168,10 @@
       "Creado licenses.py con resolve_license(); el registro municipal valida y resuelve la licencia CC BY 3.0 con evidencia y fecha.",
       "Migrados la fuente y el recurso «Zonas de carga y descarga» a general_terms y verified_by_general_terms con permisos activados.",
       "46 tests Python en verde, incluidos los 17 nuevos escenarios de registro y los 7 de resolución; ruff, mypy, npm run check (37 tests), npm run build y ./init.sh correctos.",
-      "PR #67 abierta hacia master; validación independiente L2 pendiente."
+      "PR #67 integrada en master (merge 290fb45) con CI en verde.",
+      "Aceptación del mantenedor el 2026-12-14: asume el riesgo documentado por la ausencia de página específica de términos y autoriza usar los datos municipales bajo la licencia general CC BY 3.0 del aviso legal para desarrollar el catálogo."
     ],
-    "notes": "Issue #58. Nivel L2. Implementa el ADR 0009 para la fuente CKAN del Ayuntamiento de Córdoba: licencia general CC BY 3.0 del aviso legal, estado verified_by_general_terms, atribución literal y exclusiones por datos personales, derechos de terceros y logotipos o escudos. No replica el portal completo; la copia local sigue siendo curada. La representación pública de la licencia se verifica en catalogo-metadatos. Especificación: docs/specs/licencia-ckan-municipal.md. Estado passing tras las verificaciones del implementador; pendiente de validación independiente L2 y aceptación."
+    "notes": "Issue #58. Nivel L2. Implementa el ADR 0009 para la fuente CKAN del Ayuntamiento de Córdoba: licencia general CC BY 3.0 del aviso legal, estado verified_by_general_terms, atribución literal y exclusiones por datos personales, derechos de terceros y logotipos o escudos. No replica el portal completo; la copia local es curada. Especificación: docs/specs/licencia-ckan-municipal.md. Cerrada como accepted por decisión del mantenedor el 2026-12-14, con el riesgo jurídico documentado asumido y sin evidencia adicional de la página de términos."
   },
   {
     "id": "recolector-dataset",
@@ -182,14 +183,22 @@
       "validar-registro-fuentes",
       "seleccionar-fuente-dataset"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Ejecutar el recolector para una fuente de prueba.",
       "Comprobar el fichero descargado y su integridad.",
       "Ejecutar otra vez el recolector y demostrar reproducibilidad."
     ],
-    "evidence": [],
-    "notes": "Debe fallar explícitamente ante una fuente no autorizada o una descarga inválida."
+    "evidence": [
+      "Implementado collector.py con collect_registry() y la entrada CLI qurtuba-collect; solo descarga recursos locales con licencia resuelta, sin exclusión y permiso de descarga, y trata las referencias externas sin peticiones HTTP.",
+      "Añadidas 71 pruebas recolectadas en data-pipeline/tests/test_collector.py y 39 casos (34 funciones) en test_registry.py; suite Python completa con 128 tests en verde: captura con manifiesto y SHA-256, reejecución reproducible, referencia externa sin descarga, preservación de la última captura válida ante fallos, errores HTTP y de protocolo/cierre, reintentos con backoff, límites de tamaño y tiempo, validación temporal estricta, HTML en streaming con BOM/comentarios/prólogo, GeoJSON inválido, registro no autorizado/no UTF-8/con URL malformada, manifiesto corrupto, selección combinada --source/--resource, rutas seguras en preflight, consistencia manifiesto-ficheros, reconciliación con respaldo ante fallo de verificación SHA-256, plazo revalidado tras respaldo, fallos de limpieza de temporales en descarga/cierre/manifiesto y CLI.",
+      "Conjunto curado inicial de 6 recursos GeoJSON en 4 datasets del CKAN municipal en data-pipeline/sources/ayuntamiento-cordoba/source.json; el validador qurtuba-validate-registry lo acepta.",
+      "Ejecución real de qurtuba-collect: 6 recursos capturados en data-pipeline/out/collector (4.310.371 bytes) con manifiesto y SHA-256; segunda ejecución: 0 capturados y 6 sin cambios.",
+      "Validaciones independientes L2 en sesión distinta: primera revise por preflight de fuentes inactivas y límite real de max_total_seconds; segunda revise por errores de protocolo/lectura sin control, parámetros temporales inválidos, selección combinada --source/--resource y HTML con BOM; tercera revise por ventana de inconsistencia tras os.replace, error de cierre de respuesta con temporal residual, HTML con comentario/prólogo y registro no UTF-8 en la CLI; cuarta revise por detección HTML limitada a prefijo fijo, plazo no revalidado antes de os.replace, rutas seguras fuera del preflight y manifiesto no UTF-8; quinta revise por excepción tras os.replace efectivo y OSError no controlado al limpiar temporales; sexta revise por fallo de verificación SHA-256 en la reconciliación, avisos de limpieza silenciados en descarga/cierre/manifiesto y URL malformada con traceback; séptima revise por plazo no revalidado tras crear el respaldo antes de os.replace. Corregidos todos los hallazgos con pruebas de regresión.",
+      "Pendiente de nueva revalidación independiente L2 y aceptación por el mantenedor.",
+      "PR #134 abierta hacia master enlazando el Issue #133."
+    ],
+    "notes": "Issue #133. Nivel L2 por afectar a licencias, permisos y redistribución. Especificación: docs/specs/recolector-dataset.md. El recolector no publica ni transforma: deja capturas locales ignoradas por Git para las siguientes features de procedencia, publicación y desarrollo del catálogo. Solo se prueba con el subconjunto curado de 6 recursos."
   },
   {
     "id": "metadatos-procedencia",

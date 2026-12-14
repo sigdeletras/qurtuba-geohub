@@ -12,6 +12,7 @@ dependencies = [
 
 [project.scripts]
 qurtuba-validate-registry = "qurtuba_geohub_data.registry:main"
+qurtuba-collect = "qurtuba_geohub_data.collector:main"
 qurtuba-build-lod1-pilot = "qurtuba_geohub_data.lod1.cli:main"
 
 [build-system]

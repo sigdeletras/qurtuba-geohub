@@ -1,7 +1,8 @@
 export type Vista = "2d" | "3d";
 export type TipoHerramienta = "vista" | "operacion";
-export type MenuHerramientas = "mediciones";
+export type MenuHerramientas = "mediciones" | "edificios";
 export type EstadoAplicacion = "disponible" | "en-preparacion" | "despublicada";
+export type Recurso3D = "pnoa" | "lod1";
 
 export type Herramienta = {
   id: string;
@@ -46,6 +47,7 @@ export type Aplicacion = {
   vistaInicial: Vista;
   vistas: Partial<Record<Vista, ConfiguracionVista>>;
   ambito: Ambito;
+  recurso3d?: Recurso3D;
   contenidoFicha: ContenidoFicha;
 };
 
@@ -55,7 +57,10 @@ export type EstadoVisor = {
   mensaje: string | null;
 };
 
-export const MENUS: Menu[] = [{ id: "mediciones", etiqueta: "Mediciones" }];
+export const MENUS: Menu[] = [
+  { id: "mediciones", etiqueta: "Mediciones" },
+  { id: "edificios", etiqueta: "Edificios" },
+];
 
 export const HERRAMIENTAS: Herramienta[] = [
   {
@@ -111,6 +116,14 @@ export const HERRAMIENTAS: Herramienta[] = [
     etiqueta: "Consulta",
     nombreAccesible: "Consultar coordenadas PNOA 3D",
     menu: "mediciones",
+  },
+  {
+    id: "seleccionar-edificio",
+    tipo: "operacion",
+    vistas: ["2d", "3d"],
+    etiqueta: "Seleccionar",
+    nombreAccesible: "Seleccionar edificio",
+    menu: "edificios",
   },
 ];
 
@@ -189,7 +202,66 @@ export const MEDICIONES: Aplicacion = {
   },
 };
 
-export const APLICACIONES: Aplicacion[] = [MEDICIONES];
+export const EDIFICIOS_NOROESTE: Aplicacion = {
+  id: "edificios-noroeste",
+  nombre: "Edificios 3D",
+  tarea: "Explorar los volúmenes LOD1 del Distrito Noroeste y consultar sus atributos.",
+  resumen:
+    "Piloto de gemelo digital: 1.370 edificios del Distrito Noroeste sobre la ortofotografía PNOA, extruidos en 3D y en vista cenital en 2D, con temáticas por uso, viviendas y fecha de edición, resumen estadístico de la zona visible, ficha catastral y enlaces al Catastro y a la imagen de fachada.",
+  estado: "disponible",
+  herramientas: ["vista-2d", "vista-3d", "seleccionar-edificio"],
+  vistaInicial: "3d",
+  vistas: {
+    "2d": {
+      centro: [-4.79519, 37.8915],
+      zoom: 14.6,
+      pitch: 0,
+      bearing: 0,
+    },
+    "3d": {
+      centro: [-4.79519, 37.8915],
+      zoom: 15.1,
+      pitch: 55,
+      bearing: 18,
+    },
+  },
+  ambito: { tipo: "municipal" },
+  recurso3d: "lod1",
+  contenidoFicha: {
+    quePermite:
+      "Navegar por la muestra del Distrito Noroeste en 3D o en vista cenital 2D, identificar los edificios por uso, viviendas o fecha de edición, consultar un resumen estadístico de los edificios visibles en el encuadre, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, viviendas, plantas, altura, cotas y superficies.",
+    comoSeUsa: [
+      "La capa de edificios se carga sobre la ortofotografía: volúmenes extruidos en 3D y huellas en vista cenital en 2D.",
+      "Haz clic en un edificio para seleccionarlo y leer sus atributos en el panel.",
+      "Cambia la temática entre Uso, Viviendas y Edición para recolorear los edificios y su leyenda.",
+      "Pulsa Resumen para consultar edificios, viviendas y alturas de la zona visible, con gráficos por uso, viviendas y fecha de edición; se actualiza al desplazar o acercar el mapa.",
+      "Pulsa Edificios o Resumen para plegar o desplegar cada panel de forma independiente y ver el que prefieras o ambos.",
+      "Abre la referencia catastral o la imagen de fachada para consultar el edificio en el Catastro.",
+      "Haz clic fuera de los edificios o pulsa Limpiar selección para deseleccionar.",
+      "Cambia a 2D para ver la capa de edificios en vista cenital, sin extrusión, o vuelve a 3D para recuperar los volúmenes.",
+    ],
+    alcance: [
+      "Piloto del 05 Distrito NOROESTE con una delimitación manual de trabajo que no es el límite administrativo oficial.",
+      "Un volumen por edificio: 1.370 con altimetría válida de 1.377 candidatos; 7 quedan fuera por no tener ninguna parte con altura y cota.",
+      "La huella es la del Building del Catastro y la altura se agrega de sus 6.722 partes enlazadas (5.689 con altimetría válida).",
+      "El color representa el uso del edificio o, en las temáticas por viviendas y fecha de edición, siete clases por cuantiles con sendas rampas cálida y fría; la calidad de la altura se indica solo en la ficha.",
+      "El Resumen cuenta en el navegador los edificios publicados cuyo centro de huella cae dentro del encuadre del mapa; no incluye los 7 edificios excluidos del piloto ni constituye una estadística oficial.",
+    ],
+    datos: [
+      "Building de Catastro para huella, uso, superficies, viviendas, fecha de edición y enlaces al Catastro y a la imagen de fachada, y BuildingPart enriquecida con alturas y cotas derivadas de MDT02 (IGN/CNIG).",
+      "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE.",
+      "GeoJSON estático generado a partir de un GeoPackage de validación.",
+    ],
+    limitaciones: [
+      "El datum vertical no está verificado: la escena no se combina con PNOA 3D ni se declara co-registro vertical.",
+      "Las licencias de Catastro y MDT02 están pendientes de registro; el piloto se ofrece para validación.",
+      "La volumetría es aproximada: no modela cubiertas, cuerpos interiores ni patios detallados.",
+      "La extrusión relativa no incorpora la pendiente del terreno y no sustituye a un levantamiento.",
+    ],
+  },
+};
+
+export const APLICACIONES: Aplicacion[] = [MEDICIONES, EDIFICIOS_NOROESTE];
 
 export function getHerramienta(id: string): Herramienta | undefined {
   return HERRAMIENTAS.find((herramienta) => herramienta.id === id);

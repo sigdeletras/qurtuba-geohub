@@ -45,7 +45,11 @@ describe("renderViewerLayout", () => {
     expect(searchToggle?.getAttribute("aria-controls")).toBe("viewer-search-panel");
     expect(searchPanel?.hasAttribute("hidden")).toBe(true);
     expect(searchPanel?.closest(".viewer-tool-dock")).not.toBeNull();
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Explorar", "Mediciones"]);
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      "Explorar",
+      "Mediciones",
+      "Edificios 3D",
+    ]);
     expect(
       root.querySelector('.viewer-app-tabs a[aria-current="page"]')?.textContent,
     ).toBe("Explorar");
@@ -67,6 +71,21 @@ describe("renderViewerLayout", () => {
     expect(root.querySelector("#measurement-context")).toBeNull();
     expect(root.querySelector("#pnoa-coordinate-tools-3d")).toBeNull();
     expect(root.querySelector("#pnoa-coordinate-context")).toBeNull();
+  });
+
+  it("apila buscador, menús y paneles contextuales bajo la barra", () => {
+    const root = document.createElement("div");
+
+    renderViewerLayout(root, MEDICIONES);
+
+    const dock = root.querySelector(".viewer-tool-dock");
+    const stack = dock?.querySelector(".viewer-tool-stack");
+    expect(dock?.querySelector(".viewer-toolbar")).not.toBeNull();
+    expect(stack?.querySelector(".viewer-toolbar")).toBeNull();
+    expect(stack?.querySelector("#viewer-search-panel")).not.toBeNull();
+    expect(stack?.querySelector(".viewer-menu-panels")).not.toBeNull();
+    expect(stack?.querySelector("#viewer-search-selected")).not.toBeNull();
+    expect(stack?.querySelector("#measurement-context")).not.toBeNull();
   });
 
   it("renders the application strip, one toolbar and the measurement menu", () => {

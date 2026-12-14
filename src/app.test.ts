@@ -144,7 +144,7 @@ describe("renderApp", () => {
     const root = render();
     const cards = root.querySelectorAll(".app-card");
 
-    expect(cards).toHaveLength(1);
+    expect(cards).toHaveLength(2);
     expect(cards[0]?.querySelector("h4")?.textContent).toBe("Mediciones");
     expect(cards[0]?.querySelector(".card-status")?.textContent).toBe("Disponible");
     expect(cards[0]?.querySelectorAll("a")[0]?.getAttribute("href")).toBe(
@@ -152,6 +152,13 @@ describe("renderApp", () => {
     );
     expect(cards[0]?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
       "./ficha.html?app=mediciones",
+    );
+    expect(cards[1]?.querySelector("h4")?.textContent).toBe("Edificios 3D");
+    expect(cards[1]?.querySelectorAll("a")[0]?.getAttribute("href")).toBe(
+      "./visor.html?app=edificios-noroeste&view=3d",
+    );
+    expect(cards[1]?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
+      "./ficha.html?app=edificios-noroeste",
     );
     expect(root.querySelector("#apps-title")?.textContent).toBe(
       "Empieza por lo que necesitas hacer.",

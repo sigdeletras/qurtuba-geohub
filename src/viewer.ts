@@ -6,6 +6,7 @@ import {
 } from "maplibre-gl";
 import type { MapboxOverlay } from "@deck.gl/mapbox";
 import type { Tile3DLayer } from "@deck.gl/geo-layers";
+import type { Layer } from "@deck.gl/core";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./style.css";
 import {
@@ -22,9 +23,25 @@ import {
   type Herramienta,
   type Vista,
 } from "./apps";
-import { PNOA_TILESET_URL, PNOA_WMS_URL } from "./viewer-sources";
+import { PNOA_TILESET_URL, PNOA_WMS_URL, LOD1_NOROESTE_URL } from "./viewer-sources";
 import type { GeoSearchResult } from "./geosearch";
 import { createMeasurementTools } from "./viewer-measurements-2d";
+import type {
+  Lod1BuildingFeature,
+  Lod1Collection,
+  Lod1ColorMode,
+  Lod1DwellingScale,
+  Lod1EditionScale,
+  Lod1SelectionPanel,
+} from "./viewer-lod1";
+import { LOD1_USE_COLORS, LOD1_USE_LEGEND, rgbaCss } from "./viewer-lod1-legend";
+import {
+  buildLod1StatsPoints,
+  createLod1StatsPanel,
+  summarizeLod1Visible,
+  type Lod1StatsPanel,
+  type Lod1StatsPoint,
+} from "./viewer-lod1-stats";
 import {
   CATASTRO_ICON,
   COPY_ICON,
@@ -42,6 +59,8 @@ const TOOL_ICONS: Record<string, string> = {
     '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8 11 4l8 3-2 10-9 2z"/></svg>',
   "pnoa-coordinate":
     '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>',
+  "seleccionar-edificio":
+    '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>',
 };
 
 const SHEET_ICON =
@@ -49,6 +68,54 @@ const SHEET_ICON =
 
 const SEARCH_ICON =
   '<svg class="viewer-search-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>';
+
+const STATS_ICON =
+  '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
+
+function renderLod1StatsToggle(): string {
+  return `<button type="button" class="tool-button" id="lod1-stats-toggle" aria-expanded="false" aria-controls="lod1-stats-panel" aria-label="Mostrar u ocultar el resumen de la zona visible" title="Resumen de la zona visible">${STATS_ICON}<span class="tool-label">Resumen</span></button>`;
+}
+
+function renderLod1StatsPanel(aplicacion: Aplicacion | null): string {
+  if (aplicacion?.recurso3d !== "lod1") {
+    return "";
+  }
+  return `
+    <aside class="lod1-stats" id="lod1-stats-panel" aria-labelledby="lod1-stats-heading" hidden>
+      <header class="lod1-stats-header">
+        <div>
+          <p class="lod1-stats-kicker">Zona visible</p>
+          <h2 id="lod1-stats-heading">Resumen de edificios</h2>
+        </div>
+        <button type="button" class="lod1-stats-close" id="lod1-stats-close" aria-label="Cerrar resumen de la zona visible" title="Cerrar">×</button>
+      </header>
+      <p class="lod1-stats-scope" id="lod1-stats-scope" role="status" aria-live="polite"></p>
+      <dl class="lod1-stats-kpis" id="lod1-stats-kpis"></dl>
+      <div class="lod1-stats-charts" id="lod1-stats-charts"></div>
+      <details class="lod1-stats-table" id="lod1-stats-table-details">
+        <summary>Ver datos en tabla</summary>
+        <div class="lod1-stats-table-content" id="lod1-stats-table"></div>
+      </details>
+      <p class="lod1-stats-note">Resumen calculado en tu navegador sobre los edificios publicados del piloto dentro del encuadre. Los 7 edificios excluidos por falta de altimetría no se incluyen; no es una estadística oficial.</p>
+    </aside>
+  `;
+}
+
+function renderLod1Legend(): string {
+  return `
+    <div class="lod1-legend" role="group" aria-label="Leyenda: Uso del edificio">
+      <p class="lod1-legend-title" id="lod1-legend-title">Uso del edificio</p>
+      <ul class="lod1-legend-list" id="lod1-legend-list">
+        ${LOD1_USE_LEGEND.map(
+          ({ use, label }) =>
+            `<li><span class="lod1-legend-swatch" style="background:${rgbaCss(
+              LOD1_USE_COLORS[use],
+            )}"></span>${label}</li>`,
+        ).join("")}
+      </ul>
+    </div>
+  `;
+}
 
 function renderSearchToggle(): string {
   return `
@@ -178,15 +245,24 @@ function renderMenuButtons(aplicacion: Aplicacion, vistaActiva: Vista): string {
     );
 
   return menus
-    .map(
-      (menu) => `
+    .map((menu) => {
+      if (menu.id === "edificios") {
+        return `
+        <div class="tool-group" data-menu="${menu.id}"${disponibles.has(menu.id) ? "" : " hidden"}>
+          <button type="button" class="tool-button" id="lod1-panel-toggle" aria-expanded="false" aria-controls="lod1-selection" aria-label="Mostrar u ocultar el panel de edificios" title="Panel de edificios">
+            ${TOOL_ICONS["seleccionar-edificio"]}<span class="tool-label">${menu.etiqueta}</span>
+          </button>
+        </div>
+      `;
+      }
+      return `
         <div class="tool-group" data-menu="${menu.id}"${disponibles.has(menu.id) ? "" : " hidden"}>
           <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-${menu.id}">
             <span class="tool-group-label">${menu.etiqueta}</span>
           </button>
         </div>
-      `,
-    )
+      `;
+    })
     .join("");
 }
 
@@ -199,7 +275,7 @@ function renderMenuPanel(
   const herramientas = getHerramientasDeAplicacion(aplicacion).filter(
     (herramienta) => herramienta.tipo === "operacion" && herramienta.menu === menuId,
   );
-  if (herramientas.length === 0) {
+  if (menuId === "edificios" || herramientas.length === 0) {
     return "";
   }
 
@@ -256,6 +332,7 @@ function renderToolDock(aplicacion: Aplicacion | null, vistaActiva: Vista): stri
       ${renderSearchToggle()}
       ${renderViewControl(aplicacion, vistaActiva)}
       ${aplicacion ? renderMenuButtons(aplicacion, vistaActiva) : ""}
+      ${aplicacion?.recurso3d === "lod1" ? renderLod1StatsToggle() : ""}
       ${
         aplicacion
           ? `<a class="viewer-app-sheet-link" href="./ficha.html?app=${aplicacion.id}" aria-label="Ficha de ${aplicacion.nombre}">
@@ -269,9 +346,12 @@ function renderToolDock(aplicacion: Aplicacion | null, vistaActiva: Vista): stri
   return `
     <div class="viewer-tool-dock">
       ${toolbar}
-      ${renderSearchPanel()}
-      ${aplicacion ? renderMenuPanels(aplicacion, vistaActiva) : ""}
-      ${renderSelectedResult()}
+      <div class="viewer-tool-stack">
+        ${renderSearchPanel()}
+        ${aplicacion ? renderMenuPanels(aplicacion, vistaActiva) : ""}
+        ${renderSelectedResult()}
+        ${renderContextPanels(aplicacion)}
+      </div>
     </div>
   `;
 }
@@ -283,6 +363,9 @@ function renderContextPanels(aplicacion: Aplicacion | null): string {
   const hasMeasurement2d =
     getHerramientasDeMenu(aplicacion, "mediciones", "2d").length > 0;
   const hasPnoa3d = getHerramientasDeMenu(aplicacion, "mediciones", "3d").length > 0;
+  const hasLod1 =
+    getHerramientasDeMenu(aplicacion, "edificios", "2d").length > 0 ||
+    getHerramientasDeMenu(aplicacion, "edificios", "3d").length > 0;
   const paneles: string[] = [];
 
   if (hasMeasurement2d) {
@@ -311,6 +394,26 @@ function renderContextPanels(aplicacion: Aplicacion | null): string {
         </div>
         <p class="tool-result" id="pnoa-coordinate-result" role="status" aria-live="polite">Haz clic en el terreno 3D para consultar una intersección.</p>
       </div>
+    `);
+  }
+
+  if (hasLod1) {
+    paneles.push(`
+      <section class="tool-context lod1-selection" id="lod1-selection" aria-labelledby="lod1-selection-heading" hidden>
+        <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de la capa LOD1">
+          <button type="button" data-lod1-action="clear" disabled>Limpiar selección</button>
+        </div>
+        <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
+        <div class="lod1-theme" role="group" aria-label="Temática de la capa LOD1">
+          <button type="button" class="lod1-theme-button" data-lod1-theme="use" aria-pressed="true">Uso</button>
+          <button type="button" class="lod1-theme-button" data-lod1-theme="dwellings" aria-pressed="false">Viviendas</button>
+          <button type="button" class="lod1-theme-button" data-lod1-theme="edition" aria-pressed="false">Edición</button>
+        </div>
+        ${renderLod1Legend()}
+        <dl class="lod1-attributes" id="lod1-selection-fields"></dl>
+        <p class="tool-result" id="lod1-selection-status" role="status" aria-live="polite">Haz clic en un edificio del Distrito Noroeste para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.</p>
+        <p class="lod1-note">Un volumen por edificio: huella del Catastro y altura agregada de sus partes. Delimitación manual y datum vertical sin verificar; no se combina con PNOA 3D.</p>
+      </section>
     `);
   }
 
@@ -422,11 +525,11 @@ export function renderViewerLayout(
         <div class="viewer-map" id="cordoba-map" aria-label="Mapa navegable de Córdoba"></div>
         <div class="viewer-tools">
           ${renderToolDock(aplicacion, vistaActiva)}
-          ${renderContextPanels(aplicacion)}
           <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">
             Cargando ortofotografía PNOA…
           </p>
         </div>
+        ${renderLod1StatsPanel(aplicacion)}
       </section>
     </main>
   `;
@@ -452,7 +555,10 @@ export function renderViewer(root: HTMLElement): void {
   const modeButtons = root.querySelectorAll<HTMLButtonElement>(".view-button");
   let searchController: ViewerSearchController | null = null;
   const toolMenus = setupToolMenus(root, {
-    onOpen: () => searchController?.close(),
+    onOpen: () => {
+      searchController?.close();
+      lod1StatsUi?.close();
+    },
   });
 
   if (!status) {
@@ -476,6 +582,7 @@ export function renderViewer(root: HTMLElement): void {
     aplicacion !== null &&
     getHerramientasDeMenu(aplicacion, "mediciones", "3d").length > 0;
   const config = configEfectiva(aplicacion, vista);
+  const esLod1 = aplicacion?.recurso3d === "lod1";
   let activeView: Vista = vista;
 
   const map = new MapLibreMap({
@@ -518,7 +625,9 @@ export function renderViewer(root: HTMLElement): void {
   map.addControl(
     new AttributionControl({
       compact: true,
-      customAttribution: `<a href="${PNOA_TILESET_URL}" target="_blank" rel="noreferrer">Teselas 3D PNOA · IDEE</a>`,
+      customAttribution: esLod1
+        ? 'LOD1 piloto: Catastro (Building y BuildingPart) y MDT02 · IGN/CNIG. <a href="https://www.ign.es/wms-inspire/pnoa-ma">PNOA · IGN</a> · CC BY 4.0'
+        : `<a href="${PNOA_TILESET_URL}" target="_blank" rel="noreferrer">Teselas 3D PNOA · IDEE</a>`,
     }),
   );
 
@@ -540,24 +649,163 @@ export function renderViewer(root: HTMLElement): void {
   let searchResult: GeoSearchResult | null = null;
   let createSearchHighlightLayers:
     typeof import("./viewer-search-3d").createSearchHighlightLayers | undefined;
+  let lod1Api: typeof import("./viewer-lod1") | undefined;
+  let lod1Collection: Lod1Collection | undefined;
+  let lod1Layer: Layer | undefined;
+  let lod1SelectedId: string | null = null;
+  let lod1ColorMode: Lod1ColorMode = "use";
+  let lod1DwellingScale: Lod1DwellingScale | null = null;
+  let lod1EditionScale: Lod1EditionScale | null = null;
+  let lod1Ui: Lod1SelectionPanel | undefined;
+  let lod1StatsPoints: Lod1StatsPoint[] | null = null;
+  let lod1LoadPromise: Promise<void> | null = null;
 
   const actualizarResaltadoBusqueda = (): void => {
-    if (activeView !== "3d" || !overlay || !pnoaLayer || !createSearchHighlightLayers) {
+    if (!overlay) {
       return;
     }
-    overlay.setProps({
-      layers: [pnoaLayer, ...createSearchHighlightLayers(searchResult)],
-    });
+    const layers: Layer[] = [];
+    if (activeView === "3d" && pnoaLayer) {
+      layers.push(pnoaLayer);
+    }
+    if (lod1Layer) {
+      layers.push(lod1Layer);
+    }
+    if (activeView === "3d" && createSearchHighlightLayers) {
+      layers.push(...createSearchHighlightLayers(searchResult));
+    }
+    if (layers.length === 0) {
+      return;
+    }
+    overlay.setProps({ layers });
   };
+
+  const seleccionarEdificio = (buildingId: string | null): void => {
+    lod1SelectedId = buildingId;
+    const feature: Lod1BuildingFeature | undefined = buildingId
+      ? lod1Collection?.features.find(
+          (item) => item.properties.building_id === buildingId,
+        )
+      : undefined;
+    if (feature && lod1Ui && lod1Api) {
+      lod1Ui.show(lod1Api.describeLod1Building(feature));
+      status.textContent = `Edificio ${feature.properties.building_id} seleccionado.`;
+    } else {
+      lod1Ui?.clear();
+    }
+    actualizarCapaLod1();
+  };
+
+  function actualizarLeyendaLod1(): void {
+    if (!lod1Ui || !lod1Api) {
+      return;
+    }
+    lod1Ui.setTheme(lod1ColorMode);
+    lod1Ui.setLegend(
+      lod1Api.lod1Legend(lod1ColorMode, lod1DwellingScale, lod1EditionScale),
+    );
+  }
+
+  function actualizarCapaLod1(): void {
+    if (!esLod1 || !lod1Collection || !lod1Api) {
+      return;
+    }
+    lod1Layer = lod1Api.createLod1Layer(
+      lod1Collection,
+      lod1SelectedId,
+      seleccionarEdificio,
+      {
+        colorMode: lod1ColorMode,
+        dwellingScale: lod1DwellingScale,
+        editionScale: lod1EditionScale,
+        extruded: activeView === "3d",
+      },
+    );
+    actualizarResaltadoBusqueda();
+  }
 
   searchController = setupViewerSearch(root, map, {
     initialView: vista,
-    onOpen: () => toolMenus.close(),
+    onOpen: () => {
+      toolMenus.close();
+      lod1StatsUi?.close();
+    },
     onResultChange: (result) => {
       searchResult = result;
       actualizarResaltadoBusqueda();
     },
   });
+
+  const asegurarLod1Cargado = (): Promise<void> => {
+    if (lod1Api && lod1Collection && lod1StatsPoints) {
+      return Promise.resolve();
+    }
+    if (!lod1LoadPromise) {
+      lod1LoadPromise = (async () => {
+        const api = (lod1Api ??= await import("./viewer-lod1"));
+        let collection = lod1Collection;
+        if (!collection) {
+          collection = await api.loadLod1Collection(LOD1_NOROESTE_URL);
+          lod1DwellingScale = api.lod1DwellingScale(collection);
+          lod1EditionScale = api.lod1EditionScale(collection);
+          lod1Collection = collection;
+        }
+        lod1StatsPoints ??= buildLod1StatsPoints(collection);
+      })().finally(() => {
+        lod1LoadPromise = null;
+      });
+    }
+    return lod1LoadPromise;
+  };
+
+  const actualizarResumenLod1 = (): void => {
+    if (!esLod1 || !lod1StatsUi?.isOpen() || !lod1Collection || !lod1StatsPoints) {
+      return;
+    }
+    const bounds = map.getBounds();
+    lod1StatsUi.update(
+      summarizeLod1Visible(
+        lod1Collection,
+        lod1StatsPoints,
+        {
+          west: bounds.getWest(),
+          south: bounds.getSouth(),
+          east: bounds.getEast(),
+          north: bounds.getNorth(),
+        },
+        {
+          dwellingScale: lod1DwellingScale,
+          editionScale: lod1EditionScale,
+        },
+      ),
+    );
+  };
+
+  const abrirResumenLod1 = (): void => {
+    searchController?.close();
+    if (lod1Collection && lod1StatsPoints) {
+      actualizarResumenLod1();
+      return;
+    }
+    lod1StatsUi?.setLoading();
+    void asegurarLod1Cargado().then(
+      () => {
+        actualizarResumenLod1();
+      },
+      (error: unknown) => {
+        console.error("No se pudo cargar el resumen del LOD1.", error);
+        lod1StatsUi?.setError(
+          "No se pudieron cargar los datos del piloto LOD1. Comprueba la conexión.",
+        );
+      },
+    );
+  };
+
+  const lod1StatsUi: Lod1StatsPanel | undefined = esLod1
+    ? createLod1StatsPanel(root, { onOpen: abrirResumenLod1 })
+    : undefined;
+  map.on("moveend", actualizarResumenLod1);
+  map.on("zoomend", actualizarResumenLod1);
 
   const actualizarGruposVista = (view: Vista): void => {
     if (!aplicacion) {
@@ -579,9 +827,14 @@ export function renderViewer(root: HTMLElement): void {
     }
   };
 
-  map.on("load", () => {
-    if (vista === "3d") {
-      void setView("3d", { immediate: true }).then(() => {
+  let vistaInicializada = false;
+  const inicializarVista = (): void => {
+    if (vistaInicializada) {
+      return;
+    }
+    vistaInicializada = true;
+    if (vista === "3d" || esLod1) {
+      void setView(vista, { immediate: true }).then(() => {
         if (mensaje) {
           status.textContent = mensaje;
         }
@@ -589,11 +842,34 @@ export function renderViewer(root: HTMLElement): void {
       return;
     }
     status.textContent = mensaje ?? "Ortofotografía PNOA cargada. Vista 2D.";
-  });
+  };
+  map.on("style.load", inicializarVista);
+  map.on("load", inicializarVista);
+  if (map.isStyleLoaded()) {
+    inicializarVista();
+  }
   map.on("error", ({ error }) => {
     console.error("Error al cargar los recursos geográficos del visor.", error);
     status.textContent =
       "No se pudieron cargar los recursos del mapa. Comprueba la conexión o el servicio PNOA.";
+  });
+  map.on("click", (event) => {
+    if (!esLod1 || !lod1SelectedId || !overlay || !lod1Layer) {
+      return;
+    }
+    try {
+      const picked = overlay.pickObject({
+        x: event.point.x,
+        y: event.point.y,
+        radius: 0,
+        layerIds: ["lod1-noroeste"],
+      });
+      if (!picked?.object) {
+        seleccionarEdificio(null);
+      }
+    } catch (error) {
+      console.warn("No se pudo comprobar la selección LOD1 en el clic.", error);
+    }
   });
 
   const aplicarConfiguracion = (view: Vista, immediate: boolean): void => {
@@ -626,16 +902,75 @@ export function renderViewer(root: HTMLElement): void {
       button.setAttribute("aria-pressed", String(button.dataset.view === view));
     }
     aplicarConfiguracion(view, Boolean(options.immediate));
+    measurementTools?.setEnabled(!is3d);
+
+    if (esLod1) {
+      pnoaCoordinateTools?.setEnabled(false);
+      if (lod1Collection && lod1Api) {
+        actualizarCapaLod1();
+      }
+      status.textContent = "Cargando LOD1 del Distrito Noroeste…";
+      try {
+        await asegurarLod1Cargado();
+        const api = lod1Api;
+        const collection = lod1Collection;
+        if (!api || !collection) {
+          return;
+        }
+        if (is3d && !createSearchHighlightLayers) {
+          ({ createSearchHighlightLayers } = await import("./viewer-search-3d"));
+        }
+        if (activeView !== view) {
+          return;
+        }
+        overlay ??= api.createLod1Overlay();
+        if (!map.hasControl(overlay)) {
+          map.addControl(overlay);
+        }
+        lod1Ui ??= api.createLod1SelectionPanel(root, {
+          onClear: () => {
+            lod1SelectedId = null;
+            actualizarCapaLod1();
+          },
+          onThemeChange: (mode) => {
+            lod1ColorMode = mode;
+            actualizarLeyendaLod1();
+            actualizarCapaLod1();
+          },
+        });
+        lod1Ui.setEnabled(true);
+        actualizarLeyendaLod1();
+        actualizarCapaLod1();
+        if (lod1SelectedId) {
+          const feature = collection.features.find(
+            (item) => item.properties.building_id === lod1SelectedId,
+          );
+          if (feature) {
+            lod1Ui.show(api.describeLod1Building(feature));
+          }
+        }
+        actualizarResumenLod1();
+        status.textContent = is3d
+          ? `LOD1 del Distrito Noroeste cargado: ${collection.features.length} edificios. Haz clic en un volumen para consultar la ficha del edificio.`
+          : `LOD1 del Distrito Noroeste cargado: ${collection.features.length} edificios en vista cenital. Haz clic en un edificio para consultar su ficha.`;
+      } catch (error) {
+        console.error("No se pudo cargar el LOD1 del Distrito Noroeste.", error);
+        if (activeView === view) {
+          status.textContent = is3d
+            ? "No se pudo cargar el LOD1 del Distrito Noroeste. La vista 2D sigue disponible."
+            : "No se pudo cargar el LOD1 del Distrito Noroeste. Comprueba la conexión.";
+        }
+      }
+      return;
+    }
 
     if (!is3d) {
-      measurementTools?.setEnabled(true);
       pnoaCoordinateTools?.setEnabled(false);
       overlay?.setProps({ layers: [] });
       status.textContent = "Ortofotografía PNOA · vista 2D.";
       return;
     }
 
-    measurementTools?.setEnabled(false);
     if (hasPnoa && !pnoaCoordinateTools) {
       const { createPnoa3DCoordinateTools } = await import("./viewer-3d");
       if (activeView !== "3d") {

@@ -1,0 +1,3 @@
+# Los GeoJSON publicados se comparan por SHA-256 con el manifiesto.
+# Forzar LF en el árbol de trabajo mantiene el checksum estable en cualquier sistema.
+*.geojson text eol=lf

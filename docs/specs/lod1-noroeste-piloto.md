@@ -18,7 +18,7 @@ Rebanada vertical autorizada por el mantenedor para validar el flujo completo co
 
 ## Goal
 
-Generar y publicar un LOD1 de prueba del **05 Distrito NOROESTE** con **un volumen por edificio**, usando la huella y los atributos de `Building` del Catastro y la altimetría agregada de sus `BuildingPart` enriquecidas con MDT02. Los volúmenes se extruyen sobre la ortofotografía PNOA 2D, se colorean por uso del edificio o por las temáticas de viviendas y fecha de edición, permiten seleccionar y consultar la ficha catastral del edificio y ofrecen un resumen estadístico de los edificios visibles en el encuadre del mapa.
+Generar y publicar un LOD1 de prueba del **05 Distrito NOROESTE** con **un volumen por edificio**, usando la huella y los atributos de `Building` del Catastro y la altimetría agregada de sus `BuildingPart` enriquecidas con MDT02. Los volúmenes se extruyen sobre la ortofotografía PNOA en 3D y se muestran planos en vista cenital 2D, se colorean por uso del edificio o por las temáticas de viviendas y fecha de edición, permiten seleccionar y consultar la ficha catastral del edificio y ofrecen un resumen estadístico de los edificios visibles en el encuadre del mapa. Los paneles «Edificios» y «Resumen» se pliegan y despliegan de forma independiente desde la barra de herramientas.
 
 El resultado demuestra el flujo `GeoPackage → derivado validado → GeoJSON estático → capa deck.gl → interacción`, sin 3D Tiles y sin combinar la escena con PNOA 3D.
 
@@ -112,14 +112,14 @@ Then el GeoJSON conserva los anillos interiores y publica la referencia catastra
 ### Scenario 5: Publicación en el visor
 
 Given la aplicación «Edificios 3D · Noroeste»
-When se abre en vista 3D
-Then los volúmenes aparecen sobre la ortofoto, sin teselas PNOA 3D, coloreados por uso, con leyenda; el panel permite cambiar a las temáticas de viviendas y fecha de edición en 7 clases por cuantiles con sus leyendas; el clic selecciona un edificio, muestra su ficha con enlaces a la referencia catastral y a la imagen de fachada, y la selección se deshace pulsando «Limpiar selección» o haciendo clic en una zona sin edificio.
+When se abre en vista 3D o se cambia a 2D
+Then los edificios aparecen sobre la ortofoto, sin teselas PNOA 3D: como volúmenes extruidos en 3D y como huellas planas en vista cenital 2D; se colorean por uso con leyenda y el panel Edificios permite cambiar a las temáticas de viviendas y fecha de edición en 7 clases por cuantiles con sus leyendas; el clic sobre un edificio, en 2D o en 3D, lo selecciona, muestra su ficha con enlaces a la referencia catastral y a la imagen de fachada, y la selección se deshace pulsando «Limpiar selección» o haciendo clic en una zona sin edificio.
 
 ### Scenario 8: Resumen estadístico de la zona visible
 
 Given la aplicación «Edificios 3D · Noroeste» con el botón «Resumen» en la barra de herramientas
 When el visitante abre el panel y desplaza o acerca el mapa
-Then el panel independiente muestra, calculados en el navegador y sin peticiones al servidor, los edificios publicados cuyo centro de la envolvente de su huella cae dentro de `map.getBounds()`, con tres tarjetas KPI (edificios visibles y porcentaje del piloto, viviendas totales y mediana, altura mediana y máxima), gráficos de uso, viviendas por los mismos tramos cuantílicos del mapa (incluido «0 viviendas») y fecha de edición anual con la rampa BuPu, tablas de datos accesibles, estado vacío cuando no hay edificios visibles y una nota que excluye los 7 edificios sin altimetría y aclara que no es una estadística oficial.
+Then el panel independiente muestra, calculados en el navegador y sin peticiones al servidor, los edificios publicados cuyo centro de la envolvente de su huella cae dentro de `map.getBounds()`, con tres tarjetas KPI (edificios visibles y porcentaje del piloto, viviendas totales y mediana, altura mediana y máxima), gráficos de uso, viviendas por los mismos tramos cuantílicos del mapa (incluido «0 viviendas») y fecha de edición anual con la rampa BuPu, tablas de datos accesibles, estado vacío cuando no hay edificios visibles y una nota que excluye los 7 edificios sin altimetría y aclara que no es una estadística oficial. El botón «Resumen» pliega y despliega su propio panel sin abrir ni cerrar el panel Edificios; ambos pueden estar abiertos a la vez.
 
 ### Scenario 6: Puerta de datum y licencia
 
@@ -127,11 +127,19 @@ Given que el datum vertical y las licencias no están verificados
 When se genera el manifiesto
 Then `vertical_datum_status = "unverified"` y `license_status = "pending"`; la escena combinada con PNOA 3D no se ofrece y la publicación se presenta como piloto de validación.
 
-### Scenario 7: Vista 2D y cambio de aplicación
+### Scenario 7: Vista 2D cenital y cambio de aplicación
 
-Given la aplicación LOD1 abierta en 3D
-When se cambia a 2D o a otra aplicación
-Then la capa LOD1 y su panel desaparecen, la ortofoto sigue disponible y no queda ningún control huérfano.
+Given la aplicación LOD1 abierta en 3D o en 2D
+When se cambia entre 3D y 2D
+Then la capa LOD1 permanece visible, extruida en 3D y plana en vista cenital 2D, con las mismas temáticas, leyenda, selección y panel; la ortofoto sigue disponible.
+When se cambia a otra aplicación
+Then la capa LOD1 y sus paneles desaparecen y no queda ningún control huérfano.
+
+### Scenario 9: Paneles Edificios y Resumen plegables e independientes
+
+Given la aplicación «Edificios 3D · Noroeste» con la capa LOD1 cargada
+When el visitante pulsa el botón «Edificios» de la barra de herramientas
+Then el panel «Edificio seleccionado» con su selector de temática y su leyenda se pliega o se despliega sin cerrar el panel «Resumen»; el botón refleja el estado con `aria-expanded` y no existe ningún desplegable duplicado que se superponga al panel. Al pulsar «Resumen» se pliega o despliega solo el panel de resumen, de modo que el visitante puede ver solo uno de los dos o ambos.
 
 ## Technical Approach
 
@@ -217,20 +225,22 @@ El GeoPackage se escribe en `data-pipeline/out/lod1/`, ignorado por Git, y no fo
 ### 5. Visor
 
 - Nueva aplicación `edificios-noroeste` («Edificios 3D · Noroeste») con vistas 2D y 3D, vista inicial 3D.
-- Menú «Edificios» con la herramienta «Seleccionar».
+- Barra de herramientas con dos botones de panel independientes: «Edificios» (icono de edificio, controla el panel de selección, temáticas y leyenda) y «Resumen» (controla el panel estadístico). Ambos usan `aria-expanded` y `aria-controls`, pueden plegarse y desplegarse por separado y no se cierran entre sí. Se elimina el desplegable `#menu-edificios` y la herramienta «Seleccionar»: no hay ningún cuadro superpuesto al panel «Edificio seleccionado». El botón «Edificios» está disponible en 2D y 3D.
 - La vista 3D de esta aplicación **no carga** `Tile3DLayer` PNOA 3D: mantiene la ortofoto 2D y añade una `PolygonLayer` de deck.gl.
-- Extrusión relativa desde el plano del mapa con `height_m`; `base_z` y `top_z` se muestran como atributos, no como geometría. Esta decisión evita una escena de edificios flotantes sin modelo de terreno y no reclama corrección vertical.
+- La vista 2D muestra la misma capa LOD1 en vista cenital, plana y sin extrusión (`extruded: false`), sobre la ortofotografía, con las mismas temáticas, leyenda, selección por clic y ficha. La capa se carga también al abrir directamente en 2D y al alternar 2D/3D se reconstruye en el modo correspondiente (extruida o plana).
+- Extrusión relativa desde el plano del mapa con `height_m` en 3D; `base_z` y `top_z` se muestran como atributos, no como geometría. Esta decisión evita una escena de edificios flotantes sin modelo de terreno y no reclama corrección vertical.
 - Cada edificio es un `Feature` en el GeoJSON. Para deck.gl, los edificios `MultiPolygon` se descomponen en un polígono de render por parte, todos con el mismo `building_id`: deck.gl `PolygonLayer` no acepta `MultiPolygon` anidado en `getPolygon`. Color, selección y ficha siguen siendo por edificio.
 - Relleno temático con tres modos conmutables en el panel:
   - **Uso del edificio** (modo inicial): colores por uso catastral (`residential`, `retail`, `office`, `public_services`, `industrial`, `agriculture`, `unknown`) y leyenda accesible.
   - **Viviendas**: los edificios con 0 viviendas se separan en una clase propia con color diferenciado y no participan en el cálculo de cuantiles; sobre los edificios con al menos una vivienda se calculan 7 clases por cuantiles. Los cortes se calculan en el cliente con la distribución publicada; si los cuantiles brutos se repiten en los valores bajos, se elevan al entero estrictamente creciente más próximo (en la publicación actual: cortes `1, 2, 3, 4, 13, 20`, con tramos `1, 2, 3, 4, 5–13, 14–20, 21–319`, más `0 viviendas`). Los edificios sin dato usan un color neutro y se añade «Sin dato» a la leyenda solo si existen.
   - **Edición**: colorea por el año de `edit_date` (procedente de `beginLifespanVersion` del Building) con 7 clases por cuantiles calculadas en el cliente y la misma elevación a enteros estrictamente crecientes. En la publicación actual: cortes `2001, 2002, 2003, 2007, 2012, 2015`, tramos `2001, 2002, 2003, 2004–2007, 2008–2012, 2013–2015, 2016–2026`. Usa una rampa secuencial fría BuPu (`EDITION_COLORS`), distinta de la rampa cálida de viviendas; los edificios sin fecha usan un color neutro y se añade «Sin dato» a la leyenda solo si existen.
 - Color de selección cian (`rgba(0, 229, 255, 0.96)`), distinto del color de comercio y de las rampas de viviendas y edición.
-- Clic sobre un volumen: selección por `building_id`, resaltado y ficha con 14 campos: referencia catastral, fecha de edición, uso, viviendas, unidades del edificio, plantas sobre rasante, altura, cota base, cota superior, calidad de altura, superficie de huella, superficie construida, partes agregadas e imagen de fachada. El identificador INSPIRE y el estado de conservación siguen publicados en el GeoJSON pero no se muestran en el panel.
+- Clic sobre un edificio en 2D o en 3D: selección por `building_id`, resaltado y ficha con 14 campos: referencia catastral, fecha de edición, uso, viviendas, unidades del edificio, plantas sobre rasante, altura, cota base, cota superior, calidad de altura, superficie de huella, superficie construida, partes agregadas e imagen de fachada. El identificador INSPIRE y el estado de conservación siguen publicados en el GeoJSON pero no se muestran en el panel.
 - La **referencia catastral** de la ficha es el único enlace a la Sede Electrónica del Catastro del edificio seleccionado (`target="_blank"`, `rel="noopener noreferrer"`), usando `cadastre_url` del Building o, si falta, `cadastralParcelUrl()`; no hay botón independiente duplicado. La fila «Imagen de fachada» enlaza a `facade_image_url` del Building en pestaña nueva (si no hay URL muestra «No disponible»). Al limpiar la selección se vacía la ficha y desaparecen ambos enlaces.
-- La selección se deshace de tres formas: pulsando el botón «Limpiar selección», usando el botón «Seleccionar» de la barra o haciendo clic en el mapa 3D en una zona sin edificio (comprobación con `MapboxOverlay.pickObject` sobre la capa `lod1-noroeste`). Mensaje de estado accesible.
-- **Resumen de la zona visible:** botón «Resumen» en la barra de herramientas que abre un panel flotante independiente del panel de selección, cerrado por defecto. En escritorio ocupa el lado derecho del mapa; en móvil se presenta como hoja inferior. Se cierra con su botón o con `Escape`, devuelve el foco al botón y se coordina con el buscador y los menús para no solaparse.
-  - Ámbito: edificios publicados cuyo centro del rectángulo envolvente de su huella cae dentro de `map.getBounds()`; se recalcula en `moveend`/`zoomend`, únicamente con los datos ya descargados del GeoJSON y sin peticiones al servidor. En 2D carga el GeoJSON bajo demanda si aún no estaba cargado.
+- La selección se deshace de dos formas: pulsando el botón «Limpiar selección» o haciendo clic en el mapa, en 2D o en 3D, en una zona sin edificio (comprobación con `MapboxOverlay.pickObject` sobre la capa `lod1-noroeste`). Mensaje de estado accesible.
+- El panel «Edificio seleccionado» está desplegado por defecto cuando la capa está activa; si el visitante lo pliega con el botón «Edificios», su preferencia se recuerda al cambiar entre 2D y 3D. Plegar el panel no borra la selección ni cambia la temática.
+- **Resumen de la zona visible:** botón «Resumen» en la barra de herramientas que pliega y despliega un panel flotante independiente del panel de selección, cerrado por defecto. Abrir «Resumen» no cierra «Edificios» y viceversa; ambos pueden mostrarse a la vez. En escritorio ocupa el lado derecho del mapa; en móvil se presenta como hoja inferior. Se cierra con su botón o con `Escape` y devuelve el foco al botón; se coordina con el buscador para no solaparse.
+  - Ámbito: edificios publicados cuyo centro del rectángulo envolvente de su huella cae dentro de `map.getBounds()`; se recalcula en `moveend`/`zoomend`, únicamente con los datos ya descargados del GeoJSON y sin peticiones al servidor. En 2D comparte la carga perezosa del GeoJSON con la capa y lo carga bajo demanda si aún no estaba cargado.
   - Tarjetas KPI: edificios visibles y porcentaje sobre los 1.370 del piloto; viviendas totales y mediana; altura mediana y máxima.
   - Gráficos sin dependencias nuevas (barras CSS e SVG en línea): uso del edificio con barras horizontales ordenadas por recuento y los colores del mapa; viviendas con barras verticales que reutilizan los tramos cuantílicos del mapa, incluida la clase «0 viviendas» y «Sin dato» si existe; fecha de edición con histograma anual del rango publicado (2001–2026) y los colores BuPu de la temática, indicando que es fecha administrativa del Catastro y no de construcción.
   - Tablas de datos equivalentes dentro de un `<details>` accesible; estado vacío cuando no hay edificios visibles; nota que indica que los 7 edificios excluidos por falta de altimetría no se cuentan y que el resumen no es una estadística oficial.
@@ -271,7 +281,7 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - UI involved: sí, visor y ficha de la nueva aplicación.
 - Perfil: visitante general; interacción principal clic sobre volumen.
 - Se reutilizan la cabecera, la botonera y los paneles contextuales existentes.
-- Requisitos: foco visible, panel operable con teclado, texto alternativo en el estado, contraste suficiente y diseño responsive del panel, la leyenda y el resumen (panel lateral en escritorio y hoja inferior en móvil).
+- Requisitos: foco visible, paneles operables con teclado, dos botones de barra «Edificios» y «Resumen» que pliegan y despliegan cada panel de forma independiente con `aria-expanded`, sin desplegables superpuestos, texto alternativo en el estado, contraste suficiente y diseño responsive del panel, la leyenda y el resumen (panel lateral en escritorio y hoja inferior en móvil).
 - El cambio no altera la dirección visual global ni introduce componentes de diseño nuevos fuera del panel de atributos, su leyenda y el resumen estadístico.
 
 ## Durable Documentation Impact
@@ -294,10 +304,10 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - Prueba de determinismo sobre el GeoJSON de contenido.
 - Prueba del contrato con GeoPackages sintéticos inválidos.
 - Prueba de recorte por centroide, agregación de partes y conservación de patios y multipolígonos.
-- Prueba de la capa deck.gl: extrusión, colores por uso, clases por cuantiles de viviendas y de fecha de edición, color de selección, selección y callback.
-- Prueba del panel: ficha de 14 campos, cambio de las tres temáticas y leyendas, enlace único a la Sede del Catastro en la referencia catastral, enlace a la imagen de fachada, limpieza, estado y ausencia de controles cuando no aplica.
-- Prueba del resumen: cálculo del centro de huella, filtrado por límites, KPIs y medianas, tramos de viviendas coincidentes con el mapa, histograma anual y colores de edición, estado vacío, apertura/cierre con botón y Escape, carga y error, tablas accesibles y ausencia del control fuera de la aplicación LOD1.
-- Comprobación manual en navegador: carga del GeoJSON, colores por uso, temáticas de viviendas y edición, volumen visible, selección, enlaces al Catastro y a la fachada, clic en zona vacía para deseleccionar, botón «Limpiar selección», panel «Resumen» en escritorio y móvil con actualización al mover o acercar el mapa, cambio a 2D y a otra aplicación, consola sin errores.
+- Prueba de la capa deck.gl: extrusión en 3D, opción plana `extruded: false` para la vista cenital 2D, colores por uso, clases por cuantiles de viviendas y de fecha de edición, color de selección, selección y callback.
+- Prueba del panel: ficha de 14 campos, cambio de las tres temáticas y leyendas, enlace único a la Sede del Catastro en la referencia catastral, enlace a la imagen de fachada, limpieza, plegado y desplegado independiente desde `#lod1-panel-toggle` con `aria-expanded`, ausencia de `#menu-edificios` y `#lod1-select-toggle`, disponibilidad en 2D, estado y ausencia de controles cuando no aplica.
+- Prueba del resumen: cálculo del centro de huella, filtrado por límites, KPIs y medianas, tramos de viviendas coincidentes con el mapa, histograma anual y colores de edición, estado vacío, apertura/cierre con botón y Escape, independencia de los paneles Edificios y Resumen (cada uno se pliega sin cerrar el otro y pueden estar abiertos a la vez), carga y error, tablas accesibles y ausencia del control fuera de la aplicación LOD1.
+- Comprobación manual en navegador: carga del GeoJSON en 3D y en 2D, colores por uso, temáticas de viviendas y edición, volumen visible en 3D y huellas planas en 2D, selección en ambas vistas, enlaces al Catastro y a la fachada, clic en zona vacía para deseleccionar, botón «Limpiar selección», paneles «Edificios» y «Resumen» plegados y desplegados por separado y ambos a la vez, panel «Resumen» en escritorio y móvil con actualización al mover o acercar el mapa, cambio a otra aplicación, consola sin errores.
 - Validación independiente L2 en sesión distinta antes de `accepted`.
 
 ## Evidence To Capture
@@ -305,7 +315,8 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - Salida de los gates y de `./init.sh`.
 - Recuentos, histogramas, checksums y `content_sha256` del manifiesto.
 - Tamaño del GeoJSON y del GeoPackage derivado.
-- Captura o descripción de la vista 3D con usos coloreados y un edificio seleccionado.
+- Captura o descripción de la vista 3D con usos coloreados y un edificio seleccionado, y de la vista 2D cenital con la capa LOD1 plana.
+- Descripción de los paneles «Edificios» y «Resumen» plegados y desplegados de forma independiente, incluidos ambos abiertos a la vez.
 - Confirmación de que la aplicación no solicita el tileset PNOA 3D.
 - Enlaces a Issue #126, especificación y PR.
 
@@ -319,9 +330,10 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - [ ] La altura agregada usa mínimo `base_z`, máximo `top_z` y máximo de plantas.
 - [ ] El GeoJSON está ordenado, redondeado y por debajo de 10 MB.
 - [ ] La vista 3D no combina LOD1 con PNOA 3D.
+- [ ] La vista 2D muestra la capa LOD1 plana en vista cenital, con las mismas temáticas, leyenda y selección, y el cambio de vista no deja controles huérfanos.
 - [ ] Los colores corresponden al uso del edificio o a las 7 clases por cuantiles de viviendas o fecha de edición, con rampas distintas, y la leyenda es accesible.
-- [ ] El panel es accesible, muestra los 14 campos, enlaza la referencia catastral y la imagen de fachada, permite deseleccionar con clic fuera o con «Limpiar selección», y el cambio de vista no deja controles huérfanos.
-- [ ] El resumen de la zona visible es independiente, se actualiza al mover o acercar el mapa sin peticiones al servidor, reutiliza los colores y tramos de las leyendas, ofrece tablas accesibles, estado vacío y nota de exclusión de los 7 edificios y de que no es estadística oficial.
+- [ ] El panel es accesible, muestra los 14 campos, enlaza la referencia catastral y la imagen de fachada, permite deseleccionar con clic fuera o con «Limpiar selección», se pliega y despliega de forma independiente desde el botón «Edificios» sin desplegable duplicado, y el cambio de aplicación no deja controles huérfanos.
+- [ ] El resumen de la zona visible es independiente, se pliega y despliega desde el botón «Resumen» sin cerrar el panel Edificios, se actualiza al mover o acercar el mapa sin peticiones al servidor, reutiliza los colores y tramos de las leyendas, ofrece tablas accesibles, estado vacío y nota de exclusión de los 7 edificios y de que no es estadística oficial.
 - [ ] Licencias y datum quedan registrados como pendientes.
 - [ ] Pasan tests, gates, build y `./init.sh`.
 - [ ] Validación independiente L2 realizada antes de `accepted`.

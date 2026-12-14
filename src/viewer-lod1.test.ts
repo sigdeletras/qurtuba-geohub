@@ -213,6 +213,19 @@ describe("createLod1Layer", () => {
     expect(onSelect).toHaveBeenCalledWith("1234567AB1234A");
   });
 
+  it("renders the buildings flat for the 2D cenital view", () => {
+    const layer = createLod1Layer(sampleCollection(), null, vi.fn(), {
+      extruded: false,
+    });
+
+    expect(layer.id).toBe("lod1-noroeste");
+    expect(layer.props.extruded).toBe(false);
+    expect(layer.props.filled).toBe(true);
+    expect(layer.props.stroked).toBe(true);
+    expect(layer.props.pickable).toBe(true);
+    expect(layer.props.updateTriggers).toEqual({ getFillColor: "use|||" });
+  });
+
   it("flattens multi-polygon buildings into render polygons per building", () => {
     const collection = sampleCollection(multiPolygonFeature());
     const layer = createLod1Layer(collection, null, vi.fn());
@@ -500,13 +513,45 @@ describe("selection formatting", () => {
   });
 });
 
+describe("renderViewerLayout del piloto LOD1 en 2D", () => {
+  it("muestra Edificios y Resumen sin el desplegable de selección", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(root, EDIFICIOS_NOROESTE, "2d");
+
+    expect(root.querySelector("#menu-edificios")).toBeNull();
+    expect(root.querySelector("#lod1-select-toggle")).toBeNull();
+    const group = root.querySelector<HTMLElement>('.tool-group[data-menu="edificios"]');
+    expect(group?.hidden).toBe(false);
+    const toggle = root.querySelector<HTMLButtonElement>("#lod1-panel-toggle");
+    expect(toggle?.getAttribute("aria-controls")).toBe("lod1-selection");
+    expect(
+      root
+        .querySelector<HTMLButtonElement>("#lod1-stats-toggle")
+        ?.getAttribute("aria-controls"),
+    ).toBe("lod1-stats-panel");
+    expect(root.querySelector("#lod1-selection")).not.toBeNull();
+    expect(root.querySelector("#lod1-stats-panel")).not.toBeNull();
+    expect(
+      root
+        .querySelector<HTMLButtonElement>('.view-button[data-view="2d"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true");
+  });
+});
+
 describe("createLod1SelectionPanel", () => {
-  it("shows attributes, clears the selection and resets from the toolbar", () => {
+  it("shows attributes, clears the selection and collapses from the toolbar", () => {
     const root = document.createElement("div");
     renderViewerLayout(root, EDIFICIOS_NOROESTE, "3d");
     const onClear = vi.fn();
     const panel = createLod1SelectionPanel(root, { onClear });
     const selection = describeLod1Building(sampleFeature());
+
+    expect(root.querySelector("#menu-edificios")).toBeNull();
+    expect(root.querySelector("#lod1-select-toggle")).toBeNull();
+    const toggle = root.querySelector<HTMLButtonElement>("#lod1-panel-toggle");
+    expect(toggle?.getAttribute("aria-controls")).toBe("lod1-selection");
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
 
     panel.setEnabled(true);
     panel.show(selection);
@@ -517,6 +562,8 @@ describe("createLod1SelectionPanel", () => {
       '[data-lod1-action="clear"]',
     );
     expect(container?.hidden).toBe(false);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(panel.isOpen()).toBe(true);
     expect(fields?.querySelectorAll("dt")).toHaveLength(14);
     expect(fields?.textContent).toContain("Referencia catastral");
     expect(fields?.textContent).toContain("1234567AB1234A");
@@ -546,11 +593,29 @@ describe("createLod1SelectionPanel", () => {
     expect(fields?.querySelectorAll("a")).toHaveLength(0);
 
     panel.show(selection);
-    root.querySelector<HTMLButtonElement>("#lod1-select-toggle")?.click();
-    expect(onClear).toHaveBeenCalledTimes(2);
+    toggle?.click();
+    expect(container?.hidden).toBe(true);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(panel.isOpen()).toBe(false);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(14);
+
+    panel.show(selection);
+    expect(container?.hidden).toBe(true);
+
+    toggle?.click();
+    expect(container?.hidden).toBe(false);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(panel.isOpen()).toBe(true);
+
+    panel.setOpen(false);
+    expect(container?.hidden).toBe(true);
+    panel.setOpen(true);
+    expect(container?.hidden).toBe(false);
 
     panel.setEnabled(false);
     expect(container?.hidden).toBe(true);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(panel.isOpen()).toBe(false);
   });
 
   it("renders the use legend in the LOD1 panel", () => {

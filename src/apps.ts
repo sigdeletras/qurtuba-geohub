@@ -120,7 +120,7 @@ export const HERRAMIENTAS: Herramienta[] = [
   {
     id: "seleccionar-edificio",
     tipo: "operacion",
-    vistas: ["3d"],
+    vistas: ["2d", "3d"],
     etiqueta: "Seleccionar",
     nombreAccesible: "Seleccionar edificio",
     menu: "edificios",
@@ -207,7 +207,7 @@ export const EDIFICIOS_NOROESTE: Aplicacion = {
   nombre: "Edificios 3D",
   tarea: "Explorar los volúmenes LOD1 del Distrito Noroeste y consultar sus atributos.",
   resumen:
-    "Piloto de gemelo digital: 1.370 edificios del Distrito Noroeste extruidos sobre la ortofotografía PNOA, con temáticas por uso, viviendas y fecha de edición, resumen estadístico de la zona visible, ficha catastral y enlaces al Catastro y a la imagen de fachada.",
+    "Piloto de gemelo digital: 1.370 edificios del Distrito Noroeste sobre la ortofotografía PNOA, extruidos en 3D y en vista cenital en 2D, con temáticas por uso, viviendas y fecha de edición, resumen estadístico de la zona visible, ficha catastral y enlaces al Catastro y a la imagen de fachada.",
   estado: "disponible",
   herramientas: ["vista-2d", "vista-3d", "seleccionar-edificio"],
   vistaInicial: "3d",
@@ -229,15 +229,16 @@ export const EDIFICIOS_NOROESTE: Aplicacion = {
   recurso3d: "lod1",
   contenidoFicha: {
     quePermite:
-      "Navegar por una muestra 3D del Distrito Noroeste, identificar los edificios por uso, viviendas o fecha de edición, consultar un resumen estadístico de los edificios visibles en el encuadre, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, viviendas, plantas, altura, cotas y superficies.",
+      "Navegar por la muestra del Distrito Noroeste en 3D o en vista cenital 2D, identificar los edificios por uso, viviendas o fecha de edición, consultar un resumen estadístico de los edificios visibles en el encuadre, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, viviendas, plantas, altura, cotas y superficies.",
     comoSeUsa: [
-      "Abre la vista 3D para cargar los volúmenes del piloto sobre la ortofotografía.",
+      "La capa de edificios se carga sobre la ortofotografía: volúmenes extruidos en 3D y huellas en vista cenital en 2D.",
       "Haz clic en un edificio para seleccionarlo y leer sus atributos en el panel.",
-      "Cambia la temática entre Uso, Viviendas y Edición para recolorear los volúmenes y su leyenda.",
+      "Cambia la temática entre Uso, Viviendas y Edición para recolorear los edificios y su leyenda.",
       "Pulsa Resumen para consultar edificios, viviendas y alturas de la zona visible, con gráficos por uso, viviendas y fecha de edición; se actualiza al desplazar o acercar el mapa.",
+      "Pulsa Edificios o Resumen para plegar o desplegar cada panel de forma independiente y ver el que prefieras o ambos.",
       "Abre la referencia catastral o la imagen de fachada para consultar el edificio en el Catastro.",
-      "Haz clic fuera de los edificios, pulsa Limpiar selección o usa el botón Seleccionar para deseleccionar.",
-      "Cambia a 2D para consultar la ortofotografía sin los volúmenes.",
+      "Haz clic fuera de los edificios o pulsa Limpiar selección para deseleccionar.",
+      "Cambia a 2D para ver la capa de edificios en vista cenital, sin extrusión, o vuelve a 3D para recuperar los volúmenes.",
     ],
     alcance: [
       "Piloto del 05 Distrito NOROESTE con una delimitación manual de trabajo que no es el límite administrativo oficial.",

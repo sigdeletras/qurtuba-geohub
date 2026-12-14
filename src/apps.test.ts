@@ -57,7 +57,13 @@ describe("registro de aplicaciones", () => {
     expect(getMenusDeAplicacion(EDIFICIOS_NOROESTE, "3d")).toEqual([
       { id: "edificios", etiqueta: "Edificios" },
     ]);
+    expect(getMenusDeAplicacion(EDIFICIOS_NOROESTE, "2d")).toEqual([
+      { id: "edificios", etiqueta: "Edificios" },
+    ]);
     expect(getHerramientasDeMenu(EDIFICIOS_NOROESTE, "edificios", "3d")).toHaveLength(
+      1,
+    );
+    expect(getHerramientasDeMenu(EDIFICIOS_NOROESTE, "edificios", "2d")).toHaveLength(
       1,
     );
     expect(getHerramientasDeAplicacion(EDIFICIOS_NOROESTE)).toHaveLength(3);

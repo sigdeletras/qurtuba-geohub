@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { EDIFICIOS_NOROESTE, MEDICIONES } from "./apps";
 import { renderViewerLayout } from "./viewer";
 import {
+  createLod1SelectionPanel,
   lod1EditionColor,
   type Lod1BuildingFeature,
   type Lod1Collection,
@@ -251,6 +252,50 @@ describe("panel de resumen LOD1", () => {
     renderViewerLayout(otras, MEDICIONES, "2d");
     expect(otras.querySelector("#lod1-stats-toggle")).toBeNull();
     expect(otras.querySelector("#lod1-stats-panel")).toBeNull();
+  });
+
+  it("pliega y despliega Edificios y Resumen de forma independiente", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(root, EDIFICIOS_NOROESTE, "3d");
+    const selectionPanel = createLod1SelectionPanel(root, { onClear: vi.fn() });
+    const statsPanel = createLod1StatsPanel(root);
+    const selectionToggle = root.querySelector<HTMLButtonElement>("#lod1-panel-toggle");
+    const statsToggle = root.querySelector<HTMLButtonElement>("#lod1-stats-toggle");
+    const selectionContainer = root.querySelector<HTMLElement>("#lod1-selection");
+    const statsContainer = root.querySelector<HTMLElement>("#lod1-stats-panel");
+
+    expect(root.querySelector("#menu-edificios")).toBeNull();
+    expect(selectionToggle?.getAttribute("aria-controls")).toBe("lod1-selection");
+    expect(statsToggle?.getAttribute("aria-controls")).toBe("lod1-stats-panel");
+
+    selectionPanel.setEnabled(true);
+    expect(selectionContainer?.hidden).toBe(false);
+    expect(selectionToggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(statsContainer?.hidden).toBe(true);
+
+    statsToggle?.click();
+    expect(statsPanel.isOpen()).toBe(true);
+    expect(statsContainer?.hidden).toBe(false);
+    expect(statsToggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(selectionContainer?.hidden).toBe(false);
+    expect(selectionToggle?.getAttribute("aria-expanded")).toBe("true");
+
+    selectionToggle?.click();
+    expect(selectionPanel.isOpen()).toBe(false);
+    expect(selectionContainer?.hidden).toBe(true);
+    expect(selectionToggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(statsPanel.isOpen()).toBe(true);
+    expect(statsContainer?.hidden).toBe(false);
+
+    selectionToggle?.click();
+    expect(selectionPanel.isOpen()).toBe(true);
+    expect(selectionContainer?.hidden).toBe(false);
+    expect(statsPanel.isOpen()).toBe(true);
+
+    statsToggle?.click();
+    expect(statsPanel.isOpen()).toBe(false);
+    expect(statsContainer?.hidden).toBe(true);
+    expect(selectionContainer?.hidden).toBe(false);
   });
 
   it("abre, carga, actualiza y cierra con botón, Escape y estado vacío", () => {

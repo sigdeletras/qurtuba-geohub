@@ -116,6 +116,8 @@ export type Lod1Attribute = {
 
 export type Lod1SelectionPanel = {
   setEnabled: (enabled: boolean) => void;
+  setOpen: (open: boolean) => void;
+  isOpen: () => boolean;
   show: (selection: Lod1Selection) => void;
   clear: (message?: string) => void;
   setLegend: (legend: Lod1Legend) => void;
@@ -455,11 +457,13 @@ export function createLod1Layer(
     colorMode?: Lod1ColorMode;
     dwellingScale?: Lod1DwellingScale | null;
     editionScale?: Lod1EditionScale | null;
+    extruded?: boolean;
   } = {},
 ): PolygonLayer<Lod1PolygonFeature> {
   const colorMode = options.colorMode ?? "use";
   const dwellingScale = options.dwellingScale ?? null;
   const editionScale = options.editionScale ?? null;
+  const extruded = options.extruded ?? true;
   const fillTrigger = `${colorMode}|${selectedId ?? ""}|${
     dwellingScale ? dwellingScale.breaks.join(",") : ""
   }|${editionScale ? editionScale.breaks.join(",") : ""}`;
@@ -467,7 +471,7 @@ export function createLod1Layer(
     id: "lod1-noroeste",
     data: lod1RenderFeatures(collection),
     pickable: true,
-    extruded: true,
+    extruded,
     filled: true,
     stroked: true,
     wireframe: true,
@@ -607,7 +611,7 @@ export function createLod1SelectionPanel(
   const clearButton = root.querySelector<HTMLButtonElement>(
     '[data-lod1-action="clear"]',
   );
-  const selectButton = root.querySelector<HTMLButtonElement>("#lod1-select-toggle");
+  const panelToggle = root.querySelector<HTMLButtonElement>("#lod1-panel-toggle");
   const themeButtons = Array.from(
     root.querySelectorAll<HTMLButtonElement>("[data-lod1-theme]"),
   );
@@ -620,6 +624,12 @@ export function createLod1SelectionPanel(
   }
 
   let enabled = false;
+  let openState = true;
+
+  const syncVisibility = (): void => {
+    panel.hidden = !(enabled && openState);
+    panelToggle?.setAttribute("aria-expanded", String(enabled && openState));
+  };
 
   const clear = (nextMessage: string = DEFAULT_MESSAGE): void => {
     fields.replaceChildren();
@@ -669,26 +679,34 @@ export function createLod1SelectionPanel(
     clear();
     options.onClear();
   });
-  selectButton?.addEventListener("click", () => {
-    clear("Selección reiniciada. Haz clic en un edificio del Distrito Noroeste.");
-    options.onClear();
+  panelToggle?.addEventListener("click", () => {
+    if (!enabled) {
+      return;
+    }
+    openState = !openState;
+    syncVisibility();
   });
 
   clear();
+  syncVisibility();
 
   return {
     setEnabled: (nextEnabled: boolean): void => {
       enabled = nextEnabled;
-      panel.hidden = !nextEnabled;
       if (!nextEnabled) {
         clear();
       }
+      syncVisibility();
     },
+    setOpen: (nextOpen: boolean): void => {
+      openState = nextOpen;
+      syncVisibility();
+    },
+    isOpen: (): boolean => enabled && openState,
     show: (selection: Lod1Selection): void => {
       if (!enabled) {
         return;
       }
-      panel.hidden = false;
       fields.replaceChildren();
       for (const { label, value, href } of formatLod1Attributes(selection)) {
         const term = document.createElement("dt");

@@ -147,7 +147,7 @@ export const MEDICIONES: Aplicacion = {
   nombre: "Mediciones",
   tarea: "Consultar coordenadas y medir sobre el mapa.",
   resumen:
-    "Consulta coordenadas, distancias, longitudes y superficies sobre la ortofotografía 2D de Córdoba, y consulta coordenadas de intersección sobre las teselas 3D del PNOA.",
+    "Consulta coordenadas, distancias, longitudes y superficies sobre el mapa base seleccionado (PNOA por defecto) en 2D, y consulta coordenadas de intersección sobre las teselas 3D del PNOA.",
   estado: "disponible",
   herramientas: [
     "vista-2d",
@@ -176,9 +176,10 @@ export const MEDICIONES: Aplicacion = {
   ambito: { tipo: "municipal" },
   contenidoFicha: {
     quePermite:
-      "Consultar coordenadas y medir distancias, longitudes, perímetros y superficies sobre la ortofotografía 2D de Córdoba. En 3D permite consultar la coordenada de intersección sobre las teselas PNOA.",
+      "Consultar coordenadas y medir distancias, longitudes, perímetros y superficies sobre el mapa base seleccionado en 2D, con PNOA, OpenStreetMap o Mapa Base IGN. En 3D permite consultar la coordenada de intersección sobre las teselas PNOA.",
     comoSeUsa: [
       "Elige la vista 2D o 3D en la botonera del visor.",
+      "Cambia el mapa base desde la barra de herramientas entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG.",
       "En 2D, activa coordenadas, distancia, longitud o área y añade puntos sobre el mapa.",
       "Usa Terminar para cerrar una medición, Deshacer para retirar el último punto y Limpiar para empezar de nuevo.",
       "Copia el resultado desde el panel contextual si necesitas reutilizarlo.",
@@ -190,10 +191,13 @@ export const MEDICIONES: Aplicacion = {
       "La vista 3D se limita a la consulta de coordenadas sobre teselas PNOA; no incluye mediciones métricas en 3D.",
     ],
     datos: [
-      "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE.",
+      "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE (mapa base por defecto).",
+      "OpenStreetMap Standard Tile Layer, datos © OpenStreetMap contributors, ODbL 1.0, conforme a la política de uso de teselas de OSM.",
+      "Mapa Base del IGN/CNIG (WMTS IGNBaseTodo), con licencia CC BY 4.0.",
       "Teselas 3D PNOA publicadas por IDEE.",
     ],
     limitaciones: [
+      "El mapa base seleccionado no se guarda al recargar la página ni al cambiar de aplicación.",
       "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen.",
       "El valor Z devuelto por PNOA 3D se muestra como valor bruto del servicio; no se etiqueta como altitud ni se usa para mediciones verticales.",
       "Los resultados no se guardan al recargar la página ni al cambiar de aplicación.",
@@ -207,7 +211,7 @@ export const EDIFICIOS_NOROESTE: Aplicacion = {
   nombre: "Edificios 3D",
   tarea: "Explorar los volúmenes LOD1 del Distrito Noroeste y consultar sus atributos.",
   resumen:
-    "Piloto de gemelo digital: 1.370 edificios del Distrito Noroeste sobre la ortofotografía PNOA, extruidos en 3D y en vista cenital en 2D, con temáticas por uso, viviendas y fecha de edición, resumen estadístico de la zona visible, ficha catastral y enlaces al Catastro y a la imagen de fachada.",
+    "Piloto de gemelo digital: 1.370 edificios del Distrito Noroeste sobre el mapa base seleccionado (PNOA por defecto), extruidos en 3D y en vista cenital en 2D, con temáticas por uso, viviendas y fecha de edición, resumen estadístico de la zona visible, ficha catastral y enlaces al Catastro y a la imagen de fachada.",
   estado: "disponible",
   herramientas: ["vista-2d", "vista-3d", "seleccionar-edificio"],
   vistaInicial: "3d",
@@ -231,7 +235,8 @@ export const EDIFICIOS_NOROESTE: Aplicacion = {
     quePermite:
       "Navegar por la muestra del Distrito Noroeste en 3D o en vista cenital 2D, identificar los edificios por uso, viviendas o fecha de edición, consultar un resumen estadístico de los edificios visibles en el encuadre, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, viviendas, plantas, altura, cotas y superficies.",
     comoSeUsa: [
-      "La capa de edificios se carga sobre la ortofotografía: volúmenes extruidos en 3D y huellas en vista cenital en 2D.",
+      "La capa de edificios se carga sobre el mapa base: volúmenes extruidos en 3D y huellas en vista cenital en 2D.",
+      "Cambia el mapa base desde la barra de herramientas entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG sin perder la selección.",
       "Haz clic en un edificio para seleccionarlo y leer sus atributos en el panel.",
       "Cambia la temática entre Uso, Viviendas y Edición para recolorear los edificios y su leyenda.",
       "Pulsa Resumen para consultar edificios, viviendas y alturas de la zona visible, con gráficos por uso, viviendas y fecha de edición; se actualiza al desplazar o acercar el mapa.",
@@ -249,7 +254,9 @@ export const EDIFICIOS_NOROESTE: Aplicacion = {
     ],
     datos: [
       "Building de Catastro para huella, uso, superficies, viviendas, fecha de edición y enlaces al Catastro y a la imagen de fachada, y BuildingPart enriquecida con alturas y cotas derivadas de MDT02 (IGN/CNIG).",
-      "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE.",
+      "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE (mapa base por defecto).",
+      "OpenStreetMap Standard Tile Layer, datos © OpenStreetMap contributors, ODbL 1.0, conforme a la política de uso de teselas de OSM.",
+      "Mapa Base del IGN/CNIG (WMTS IGNBaseTodo), con licencia CC BY 4.0.",
       "GeoJSON estático generado a partir de un GeoPackage de validación.",
     ],
     limitaciones: [

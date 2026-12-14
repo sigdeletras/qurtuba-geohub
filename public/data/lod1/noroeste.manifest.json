@@ -1,0 +1,70 @@
+{
+  "attribution": "BuildingPart de Catastro y cotas derivadas de MDT02 (IGN/CNIG); ortofotografía PNOA (IGN, CC BY 4.0). Condiciones de reutilización del derivado pendientes de registro.",
+  "boundary": {
+    "area_m2": 2088720.5,
+    "clip_rule": "centroid_within_boundary",
+    "consulted_at": "2026-12-14 00:00:00",
+    "consulted_license": "El recurso consultado no declaraba licencia; no se redistribuye.",
+    "consulted_source": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/b12bf527-ea7e-4e17-bfdc-2e9e0172e834/download/distritos.geojson",
+    "crs": "EPSG:4326",
+    "derivation": "Contorno simplificado con tolerancia aproximada de 100 m a partir del contorno consultado del distrito 05 el 2026-12-14; solo para orientar el recorte del piloto.",
+    "kind": "manual-working-boundary",
+    "name": "05 Distrito NOROESTE",
+    "note": "Delimitación manual de trabajo para el piloto LOD1. No es el límite administrativo oficial del distrito.",
+    "projected_crs": "EPSG:25830",
+    "vertex_count": 10
+  },
+  "counts": {
+    "candidates": 6715,
+    "eligible": 5684,
+    "excluded": 1031
+  },
+  "crs": {
+    "source": "EPSG:25830",
+    "vertical": "not_declared",
+    "web": "EPSG:4326"
+  },
+  "dataset": "lod1-noroeste-piloto",
+  "exclusions": {
+    "missing_base_z": 88,
+    "missing_height": 943
+  },
+  "extrusion": {
+    "field": "height_m",
+    "method": "relative_from_map_plane",
+    "note": "base_z y top_z se publican como atributos. La vista 3D extruye desde el plano del mapa y no declara corrección vertical."
+  },
+  "feature": "lod1-noroeste-piloto",
+  "files": {
+    "geojson": {
+      "bytes": 3009567,
+      "features": 5684,
+      "path": "noroeste.geojson",
+      "sha256": "44199616ed4daf042fd7da34d3b85b4c245484e5cbdd4d9648ec439193f245e3"
+    },
+    "gpkg": {
+      "layers": [
+        "lod1_pilot",
+        "lod1_pilot_excluded"
+      ],
+      "path": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-geohub\\data-pipeline\\out\\lod1\\lod1_noroeste_piloto.gpkg"
+    }
+  },
+  "generated_at": "2026-12-14T13:25:17Z",
+  "issue": 126,
+  "license_status": "pending",
+  "limitations": [
+    "Delimitación manual de trabajo; no es el límite administrativo oficial.",
+    "Datum vertical no verificado; no se combina con PNOA 3D Tiles.",
+    "Volumetría aproximada basada en altura derivada de MDS y cota MDT02.",
+    "Licencias de Catastro y MDT02 pendientes de registro antes de publicar."
+  ],
+  "pipeline_version": "0.1.0",
+  "source": {
+    "features": 155670,
+    "file": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-data\\BuildingPart_MDT02.gpkg",
+    "layer": "buildingpart_mdt02",
+    "sha256": "34b321673542a494f4519a07996fc2597b8439d2d751dea73e5a5f149114cff4"
+  },
+  "vertical_datum_status": "unverified"
+}

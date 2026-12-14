@@ -3,6 +3,7 @@ dist/
 coverage/
 .venv/
 data-pipeline/.venv/
+data-pipeline/out/
 __pycache__/
 .pytest_cache/
 .mypy_cache/

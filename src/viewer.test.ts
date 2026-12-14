@@ -45,7 +45,11 @@ describe("renderViewerLayout", () => {
     expect(searchToggle?.getAttribute("aria-controls")).toBe("viewer-search-panel");
     expect(searchPanel?.hasAttribute("hidden")).toBe(true);
     expect(searchPanel?.closest(".viewer-tool-dock")).not.toBeNull();
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Explorar", "Mediciones"]);
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      "Explorar",
+      "Mediciones",
+      "Edificios 3D",
+    ]);
     expect(
       root.querySelector('.viewer-app-tabs a[aria-current="page"]')?.textContent,
     ).toBe("Explorar");

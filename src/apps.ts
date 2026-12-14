@@ -1,7 +1,8 @@
 export type Vista = "2d" | "3d";
 export type TipoHerramienta = "vista" | "operacion";
-export type MenuHerramientas = "mediciones";
+export type MenuHerramientas = "mediciones" | "edificios";
 export type EstadoAplicacion = "disponible" | "en-preparacion" | "despublicada";
+export type Recurso3D = "pnoa" | "lod1";
 
 export type Herramienta = {
   id: string;
@@ -46,6 +47,7 @@ export type Aplicacion = {
   vistaInicial: Vista;
   vistas: Partial<Record<Vista, ConfiguracionVista>>;
   ambito: Ambito;
+  recurso3d?: Recurso3D;
   contenidoFicha: ContenidoFicha;
 };
 
@@ -55,7 +57,10 @@ export type EstadoVisor = {
   mensaje: string | null;
 };
 
-export const MENUS: Menu[] = [{ id: "mediciones", etiqueta: "Mediciones" }];
+export const MENUS: Menu[] = [
+  { id: "mediciones", etiqueta: "Mediciones" },
+  { id: "edificios", etiqueta: "Edificios" },
+];
 
 export const HERRAMIENTAS: Herramienta[] = [
   {
@@ -111,6 +116,14 @@ export const HERRAMIENTAS: Herramienta[] = [
     etiqueta: "Consulta",
     nombreAccesible: "Consultar coordenadas PNOA 3D",
     menu: "mediciones",
+  },
+  {
+    id: "seleccionar-edificio",
+    tipo: "operacion",
+    vistas: ["3d"],
+    etiqueta: "Seleccionar",
+    nombreAccesible: "Seleccionar edificio",
+    menu: "edificios",
   },
 ];
 
@@ -189,7 +202,60 @@ export const MEDICIONES: Aplicacion = {
   },
 };
 
-export const APLICACIONES: Aplicacion[] = [MEDICIONES];
+export const EDIFICIOS_NOROESTE: Aplicacion = {
+  id: "edificios-noroeste",
+  nombre: "Edificios 3D",
+  tarea: "Explorar los volúmenes LOD1 del Distrito Noroeste y consultar sus atributos.",
+  resumen:
+    "Piloto de gemelo digital: 5.684 edificios del Distrito Noroeste extruidos sobre la ortofotografía PNOA, con selección y ficha de atributos catastrales básicos.",
+  estado: "disponible",
+  herramientas: ["vista-2d", "vista-3d", "seleccionar-edificio"],
+  vistaInicial: "3d",
+  vistas: {
+    "2d": {
+      centro: [-4.79519, 37.8915],
+      zoom: 14.6,
+      pitch: 0,
+      bearing: 0,
+    },
+    "3d": {
+      centro: [-4.79519, 37.8915],
+      zoom: 15.1,
+      pitch: 55,
+      bearing: 18,
+    },
+  },
+  ambito: { tipo: "municipal" },
+  recurso3d: "lod1",
+  contenidoFicha: {
+    quePermite:
+      "Navegar por una muestra 3D del Distrito Noroeste, identificar los volúmenes de los edificios y consultar su altura, cotas, plantas, superficie y referencia catastral.",
+    comoSeUsa: [
+      "Abre la vista 3D para cargar los volúmenes del piloto sobre la ortofotografía.",
+      "Haz clic en un edificio para seleccionarlo y leer sus atributos en el panel.",
+      "Usa Quitar selección o el botón Seleccionar para reiniciar la consulta.",
+      "Cambia a 2D para consultar la ortofotografía sin los volúmenes.",
+    ],
+    alcance: [
+      "Piloto del 05 Distrito NOROESTE con una delimitación manual de trabajo que no es el límite administrativo oficial.",
+      "5.684 edificios con altimetría completa; los 1.031 elementos sin altura o cota base quedan fuera de la publicación.",
+      "Los volúmenes se extruyen desde el plano del mapa; las cotas base y superior se muestran como atributos.",
+    ],
+    datos: [
+      "BuildingPart de Catastro enriquecida con alturas y cotas derivadas de MDT02 (IGN/CNIG).",
+      "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE.",
+      "GeoJSON estático generado a partir de un GeoPackage de validación.",
+    ],
+    limitaciones: [
+      "El datum vertical no está verificado: la escena no se combina con PNOA 3D ni se declara co-registro vertical.",
+      "Las licencias de Catastro y MDT02 están pendientes de registro; el piloto se ofrece para validación.",
+      "La volumetría es aproximada y no representa tejados, patios interiores detallados ni el estado de conservación.",
+      "La extrusión relativa no incorpora la pendiente del terreno y no sustituye a un levantamiento.",
+    ],
+  },
+};
+
+export const APLICACIONES: Aplicacion[] = [MEDICIONES, EDIFICIOS_NOROESTE];
 
 export function getHerramienta(id: string): Herramienta | undefined {
   return HERRAMIENTAS.find((herramienta) => herramienta.id === id);

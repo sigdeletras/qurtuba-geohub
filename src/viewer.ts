@@ -6,6 +6,7 @@ import {
 } from "maplibre-gl";
 import type { MapboxOverlay } from "@deck.gl/mapbox";
 import type { Tile3DLayer } from "@deck.gl/geo-layers";
+import type { Layer } from "@deck.gl/core";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./style.css";
 import {
@@ -22,9 +23,14 @@ import {
   type Herramienta,
   type Vista,
 } from "./apps";
-import { PNOA_TILESET_URL, PNOA_WMS_URL } from "./viewer-sources";
+import { PNOA_TILESET_URL, PNOA_WMS_URL, LOD1_NOROESTE_URL } from "./viewer-sources";
 import type { GeoSearchResult } from "./geosearch";
 import { createMeasurementTools } from "./viewer-measurements-2d";
+import type {
+  Lod1BuildingFeature,
+  Lod1Collection,
+  Lod1SelectionPanel,
+} from "./viewer-lod1";
 import {
   CATASTRO_ICON,
   COPY_ICON,
@@ -42,6 +48,8 @@ const TOOL_ICONS: Record<string, string> = {
     '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8 11 4l8 3-2 10-9 2z"/></svg>',
   "pnoa-coordinate":
     '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>',
+  "seleccionar-edificio":
+    '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>',
 };
 
 const SHEET_ICON =
@@ -114,6 +122,9 @@ function renderToolButton(tool: Herramienta): string {
   const content = `${icon}<span class="tool-label">${tool.etiqueta}</span>`;
   if (tool.id === "pnoa-coordinate") {
     return `<button type="button" class="tool-button" id="pnoa-coordinate-toggle" aria-expanded="false" aria-controls="pnoa-coordinate-context" aria-label="${tool.nombreAccesible}" title="${tool.etiqueta}">${content}</button>`;
+  }
+  if (tool.id === "seleccionar-edificio") {
+    return `<button type="button" class="tool-button" id="lod1-select-toggle" aria-pressed="true" aria-label="${tool.nombreAccesible}" title="${tool.etiqueta}">${content}</button>`;
   }
   return `<button type="button" class="tool-button" data-measure-mode="${tool.id}" aria-pressed="false" aria-label="${tool.nombreAccesible}" title="${tool.etiqueta}">${content}</button>`;
 }
@@ -283,6 +294,7 @@ function renderContextPanels(aplicacion: Aplicacion | null): string {
   const hasMeasurement2d =
     getHerramientasDeMenu(aplicacion, "mediciones", "2d").length > 0;
   const hasPnoa3d = getHerramientasDeMenu(aplicacion, "mediciones", "3d").length > 0;
+  const hasLod1 = getHerramientasDeMenu(aplicacion, "edificios", "3d").length > 0;
   const paneles: string[] = [];
 
   if (hasMeasurement2d) {
@@ -311,6 +323,20 @@ function renderContextPanels(aplicacion: Aplicacion | null): string {
         </div>
         <p class="tool-result" id="pnoa-coordinate-result" role="status" aria-live="polite">Haz clic en el terreno 3D para consultar una intersección.</p>
       </div>
+    `);
+  }
+
+  if (hasLod1) {
+    paneles.push(`
+      <section class="tool-context lod1-selection" id="lod1-selection" aria-labelledby="lod1-selection-heading" hidden>
+        <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de la capa LOD1">
+          <button type="button" data-lod1-action="clear" disabled>Quitar selección</button>
+        </div>
+        <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
+        <dl class="lod1-attributes" id="lod1-selection-fields"></dl>
+        <p class="tool-result" id="lod1-selection-status" role="status" aria-live="polite">Haz clic en un edificio del Distrito Noroeste para consultar sus atributos.</p>
+        <p class="lod1-note">Piloto LOD1 con delimitación manual y volumetría aproximada. No se combina con PNOA 3D.</p>
+      </section>
     `);
   }
 
@@ -476,6 +502,7 @@ export function renderViewer(root: HTMLElement): void {
     aplicacion !== null &&
     getHerramientasDeMenu(aplicacion, "mediciones", "3d").length > 0;
   const config = configEfectiva(aplicacion, vista);
+  const esLod1 = aplicacion?.recurso3d === "lod1";
   let activeView: Vista = vista;
 
   const map = new MapLibreMap({
@@ -518,7 +545,9 @@ export function renderViewer(root: HTMLElement): void {
   map.addControl(
     new AttributionControl({
       compact: true,
-      customAttribution: `<a href="${PNOA_TILESET_URL}" target="_blank" rel="noreferrer">Teselas 3D PNOA · IDEE</a>`,
+      customAttribution: esLod1
+        ? 'LOD1 piloto: Catastro (BuildingPart) y MDT02 · IGN/CNIG. <a href="https://www.ign.es/wms-inspire/pnoa-ma">PNOA · IGN</a> · CC BY 4.0'
+        : `<a href="${PNOA_TILESET_URL}" target="_blank" rel="noreferrer">Teselas 3D PNOA · IDEE</a>`,
     }),
   );
 
@@ -540,15 +569,57 @@ export function renderViewer(root: HTMLElement): void {
   let searchResult: GeoSearchResult | null = null;
   let createSearchHighlightLayers:
     typeof import("./viewer-search-3d").createSearchHighlightLayers | undefined;
+  let lod1Api: typeof import("./viewer-lod1") | undefined;
+  let lod1Collection: Lod1Collection | undefined;
+  let lod1Layer: Layer | undefined;
+  let lod1SelectedId: string | null = null;
+  let lod1Ui: Lod1SelectionPanel | undefined;
 
   const actualizarResaltadoBusqueda = (): void => {
-    if (activeView !== "3d" || !overlay || !pnoaLayer || !createSearchHighlightLayers) {
+    if (activeView !== "3d" || !overlay) {
       return;
     }
-    overlay.setProps({
-      layers: [pnoaLayer, ...createSearchHighlightLayers(searchResult)],
-    });
+    const layers: Layer[] = [];
+    if (pnoaLayer) {
+      layers.push(pnoaLayer);
+    }
+    if (lod1Layer) {
+      layers.push(lod1Layer);
+    }
+    if (createSearchHighlightLayers) {
+      layers.push(...createSearchHighlightLayers(searchResult));
+    }
+    if (layers.length === 0) {
+      return;
+    }
+    overlay.setProps({ layers });
   };
+
+  const seleccionarEdificio = (gmlId: string | null): void => {
+    lod1SelectedId = gmlId;
+    const feature: Lod1BuildingFeature | undefined = gmlId
+      ? lod1Collection?.features.find((item) => item.properties.gml_id === gmlId)
+      : undefined;
+    if (feature && lod1Ui && lod1Api) {
+      lod1Ui.show(lod1Api.describeLod1Building(feature));
+      status.textContent = `Edificio ${feature.properties.gml_id} seleccionado.`;
+    } else {
+      lod1Ui?.clear();
+    }
+    actualizarCapaLod1();
+  };
+
+  function actualizarCapaLod1(): void {
+    if (!esLod1 || !lod1Collection || !lod1Api) {
+      return;
+    }
+    lod1Layer = lod1Api.createLod1Layer(
+      lod1Collection,
+      lod1SelectedId,
+      seleccionarEdificio,
+    );
+    actualizarResaltadoBusqueda();
+  }
 
   searchController = setupViewerSearch(root, map, {
     initialView: vista,
@@ -579,7 +650,12 @@ export function renderViewer(root: HTMLElement): void {
     }
   };
 
-  map.on("load", () => {
+  let vistaInicializada = false;
+  const inicializarVista = (): void => {
+    if (vistaInicializada) {
+      return;
+    }
+    vistaInicializada = true;
     if (vista === "3d") {
       void setView("3d", { immediate: true }).then(() => {
         if (mensaje) {
@@ -589,7 +665,12 @@ export function renderViewer(root: HTMLElement): void {
       return;
     }
     status.textContent = mensaje ?? "Ortofotografía PNOA cargada. Vista 2D.";
-  });
+  };
+  map.on("style.load", inicializarVista);
+  map.on("load", inicializarVista);
+  if (map.isStyleLoaded()) {
+    inicializarVista();
+  }
   map.on("error", ({ error }) => {
     console.error("Error al cargar los recursos geográficos del visor.", error);
     status.textContent =
@@ -630,12 +711,61 @@ export function renderViewer(root: HTMLElement): void {
     if (!is3d) {
       measurementTools?.setEnabled(true);
       pnoaCoordinateTools?.setEnabled(false);
+      lod1Ui?.setEnabled(false);
       overlay?.setProps({ layers: [] });
-      status.textContent = "Ortofotografía PNOA · vista 2D.";
+      status.textContent = esLod1
+        ? "Ortofotografía PNOA · vista 2D. Cambia a 3D para ver los volúmenes LOD1."
+        : "Ortofotografía PNOA · vista 2D.";
       return;
     }
 
     measurementTools?.setEnabled(false);
+
+    if (esLod1) {
+      pnoaCoordinateTools?.setEnabled(false);
+      status.textContent = "Cargando LOD1 del Distrito Noroeste…";
+      try {
+        lod1Api ??= await import("./viewer-lod1");
+        if (!lod1Collection) {
+          lod1Collection = await lod1Api.loadLod1Collection(LOD1_NOROESTE_URL);
+        }
+        if (!createSearchHighlightLayers) {
+          ({ createSearchHighlightLayers } = await import("./viewer-search-3d"));
+        }
+        if (activeView !== "3d") {
+          return;
+        }
+        overlay ??= lod1Api.createLod1Overlay();
+        if (!map.hasControl(overlay)) {
+          map.addControl(overlay);
+        }
+        lod1Ui ??= lod1Api.createLod1SelectionPanel(root, {
+          onClear: () => {
+            lod1SelectedId = null;
+            actualizarCapaLod1();
+          },
+        });
+        lod1Ui.setEnabled(true);
+        actualizarCapaLod1();
+        if (lod1SelectedId) {
+          const feature = lod1Collection.features.find(
+            (item) => item.properties.gml_id === lod1SelectedId,
+          );
+          if (feature) {
+            lod1Ui.show(lod1Api.describeLod1Building(feature));
+          }
+        }
+        status.textContent = `LOD1 del Distrito Noroeste cargado: ${lod1Collection.features.length} edificios. Haz clic en un volumen para consultar sus atributos.`;
+      } catch (error) {
+        console.error("No se pudo cargar el LOD1 del Distrito Noroeste.", error);
+        if (activeView === "3d") {
+          status.textContent =
+            "No se pudo cargar el LOD1 del Distrito Noroeste. La vista 2D sigue disponible.";
+        }
+      }
+      return;
+    }
+
     if (hasPnoa && !pnoaCoordinateTools) {
       const { createPnoa3DCoordinateTools } = await import("./viewer-3d");
       if (activeView !== "3d") {

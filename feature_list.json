@@ -483,7 +483,7 @@
     "id": "lod1-noroeste-piloto",
     "area": "gemelo-digital",
     "title": "Piloto LOD1 del Distrito Noroeste en el visor",
-    "user_visible_behavior": "El visitante abre la aplicación Edificios 3D del Distrito Noroeste, navega sobre la ortofotografía PNOA con volúmenes LOD1 extruidos, selecciona un edificio y consulta altura, cotas, plantas, calidad y referencia catastral sin combinar la escena con PNOA 3D.",
+    "user_visible_behavior": "El visitante abre la aplicación Edificios 3D del Distrito Noroeste, navega sobre la ortofotografía PNOA con un volumen LOD1 por edificio, distingue los usos por color, selecciona un edificio y consulta su ficha catastral completa sin combinar la escena con PNOA 3D.",
     "depends_on": [
       "bootstrap-tecnico",
       "visor-navegacion-3d",
@@ -491,32 +491,31 @@
     ],
     "status": "passing",
     "verification": [
-      "Ejecutar el pipeline sobre BuildingPart_MDT02.gpkg y el polígono manual del Noroeste, comprobando 6.715 candidatos, 5.684 elegibles y 1.031 excluidos (missing_height 943, missing_base_z 88).",
-      "Verificar que el insumo conserva su checksum y que el GeoPackage derivado y el GeoJSON se escriben fuera y dentro de public/ según el contrato.",
-      "Comprobar que el GeoJSON está ordenado por gml_id, redondeado a 6 decimales, conserva patios e identificadores y pesa menos de 10 MB.",
-      "Cargar la aplicación Edificios 3D en el visor y comprobar que no solicita el tileset PNOA 3D.",
-      "Seleccionar edificios y verificar el panel de atributos, el resaltado, el botón de limpieza y el cambio a 2D.",
+      "Ejecutar el pipeline sobre Building_INSPIRE.gpkg, BuildingPart_MDT02.gpkg y el polígono manual del Noroeste, comprobando 1.377 edificios candidatos, 1.370 con volumen y 7 excluidos (no_eligible_part 7), con 6.722 partes enlazadas, 5.689 elegibles y 1.033 excluidas (missing_height 945, missing_base_z 88).",
+      "Verificar que ambos insumos conservan su checksum y que el GeoPackage derivado y el GeoJSON se escriben fuera y dentro de public/ según el contrato.",
+      "Comprobar que el GeoJSON está ordenado por building_id, redondeado a 6 decimales, admite Polygon y MultiPolygon, conserva patios e identificadores y pesa menos de 10 MB.",
+      "Cargar la aplicación Edificios 3D en el visor y comprobar que colorea por uso, muestra la leyenda y no solicita el tileset PNOA 3D.",
+      "Seleccionar edificios y verificar la ficha completa del Building, el resaltado, el botón de limpieza y el cambio a 2D.",
       "Ejecutar los gates Python, npm run check, npm run build y ./init.sh.",
       "Registrar licencias y datum vertical como pendientes en el manifiesto.",
       "Completar la validación independiente L2 antes de accepted."
     ],
     "evidence": [
       "Rama feat/lod1-noroeste-piloto creada desde master (ed8df4f) y ./init.sh ejecutado antes de los cambios funcionales.",
-      "Issue #126 (https://github.com/sigdeletras/qurtuba-geohub/issues/126) y especificación docs/specs/lod1-noroeste-piloto.md.",
+      "Issue #126 (https://github.com/sigdeletras/qurtuba-geohub/issues/126) y especificación docs/specs/lod1-noroeste-piloto.md actualizada al modelo Building.",
+      "Insumo Building incorporado desde el ATOM oficial A.ES.SDGC.BU.14900.zip (municipio 14900, actualizado 2026-08-21; reutilización gratuita citando a la D.G. del Catastro) a qurtuba-data/Building_INSPIRE.gpkg, capa building: 37.850 edificios, EPSG:25830, sha256 957e43946324c8675c83bc9b6f55c2c50a80cb9da79851e7e249f3f81ced0738.",
       "Polígono manual de trabajo en data-pipeline/sources/lod1/noroeste-boundary.geojson (EPSG:4326, 10 vértices, 2.088.720,5 m²); documentado como ámbito de trabajo y no como límite administrativo oficial.",
-      "Pipeline ejecutado sobre el insumo real: 6.715 candidatos, 5.684 elegibles y 1.031 excluidos (missing_height 943, missing_base_z 88); source_sha256 34b321673542a494f4519a07996fc2597b8439d2d751dea73e5a5f149114cff4 sin cambios antes y después.",
-      "GeoJSON publicado en public/data/lod1/noroeste.geojson: 5.684 features, 356 con patios, coordenadas de 6 decimales, 3.009.567 bytes (límite 10 MB); content_sha256 44199616ed4daf042fd7da34d3b85b4c245484e5cbdd4d9648ec439193f245e3.",
-      "Manifiesto public/data/lod1/noroeste.manifest.json con recuentos, histograma, checksums, vertical_datum_status unverified y license_status pending.",
-      "GeoPackage derivado en data-pipeline/out/lod1/lod1_noroeste_piloto.gpkg (capas lod1_pilot y lod1_pilot_excluded), fuera de public/ y añadido a .gitignore.",
-      "Gates Python: ruff check, ruff format --check, mypy strict y 49 tests en verde (test_lod1_pilot: contrato, CRS, recorte por centroide, patios, determinismo y salidas).",
-      "Gates frontend: npm run check con 138 tests en verde y npm run build correcto; ./init.sh completo sin errores.",
-      "Visor: aplicación edificios-noroeste con vista inicial 3D, menú Edificios, PolygonLayer extruida por height_m, panel de 8 atributos y ausencia de Tile3DLayer PNOA 3D en esa aplicación.",
-      "Comprobación en navegador embebido: GET ./data/lod1/noroeste.geojson 200 con 5.684 features, 356 patios y coordenadas 2D; manifiesto servido con datum unverified y licencia pending; 0 peticiones a servicios3d.idee.es; consola sin errores.",
-      "Confirmación visual del mantenedor (2026-12-14): volúmenes visibles sobre la ortofoto en dos tonos por calidad, selección con resaltado y panel de atributos, limpieza y reinicio de la selección, cambio a 2D sin volúmenes y recarga al volver a 3D, sin escena PNOA 3D.",
-      "Pre-commit completo en el commit c752d77 y blob del GeoJSON verificado con eol=lf y el content_sha256 del manifiesto.",
-      "PR #127 abierta hacia master; validación independiente L2 pendiente."
+      "Pipeline ejecutado sobre los insumos reales: 1.377 edificios candidatos, 1.370 con volumen y 7 excluidos (no_eligible_part 7); 6.722 partes enlazadas, 5.689 elegibles y 1.033 excluidas (missing_height 945, missing_base_z 88); parts_sha256 34b321673542a494f4519a07996fc2597b8439d2d751dea73e5a5f149114cff4 y buildings_sha256 957e43946324c8675c83bc9b6f55c2c50a80cb9da79851e7e249f3f81ced0738 sin cambios antes y después.",
+      "GeoJSON publicado en public/data/lod1/noroeste.geojson: 1.370 edificios, un volumen por Building, coordenadas de 6 decimales, 1.222.625 bytes (límite 10 MB); content_sha256 924dd2d1e9ac10856c2c70e85b7cd2b7d68ad0ec2f761947e342065cbbca117b. Usos: residencial 1.286, servicios públicos 39, industrial 19, comercio 16, oficinas 5, sin uso 5.",
+      "Manifiesto public/data/lod1/noroeste.manifest.json con unit=building, recuentos de edificios y partes, histogramas de exclusión, usos, checksums, vertical_datum_status unverified y license_status pending.",
+      "GeoPackage derivado en data-pipeline/out/lod1/lod1_noroeste_piloto.gpkg (6,8 MB; capas lod1_buildings, lod1_buildings_excluded y lod1_parts), fuera de public/ y añadido a .gitignore.",
+      "Gates Python: ruff check, ruff format --check, mypy strict y 54 tests en verde (test_lod1_pilot: contrato, CRS, recorte por centroide, agregación de partes, multipolígonos, determinismo y salidas).",
+      "Gates frontend: npm run check con 141 tests en verde y npm run build correcto; ./init.sh completo sin errores.",
+      "Visor: aplicación edificios-noroeste con vista inicial 3D, menú Edificios, PolygonLayer extruida por height_m que admite Polygon y MultiPolygon, colores por uso con leyenda de 7 categorías y ficha de 14 atributos del Building; ausencia de Tile3DLayer PNOA 3D en esa aplicación.",
+      "Pre-commit completo y blob del GeoJSON verificado con eol=lf y el content_sha256 del manifiesto.",
+      "PR #127 abierta hacia master; validación independiente L2 y comprobación visual de los nuevos colores y la ficha pendientes."
     ],
-    "notes": "Issue #126. Nivel L2. Rebanada vertical autorizada por el mantenedor sobre el polígono manual del 05 Distrito NOROESTE; no cierra lod1-buildingpart, lod1-catastral ni lod1-interactivo. Especificación: docs/specs/lod1-noroeste-piloto.md. Sin 3D Tiles ni escena combinada con PNOA 3D. Estado passing tras las verificaciones del implementador y la confirmación visual del mantenedor; pendiente de validación independiente L2 en sesión distinta antes de accepted y del registro de licencias de Catastro, MDT02 y PNOA."
+    "notes": "Issue #126. Nivel L2. Rebanada vertical autorizada por el mantenedor sobre el polígono manual del 05 Distrito NOROESTE; no cierra lod1-buildingpart, lod1-catastral ni lod1-interactivo. Especificación: docs/specs/lod1-noroeste-piloto.md. Sin 3D Tiles ni escena combinada con PNOA 3D. La unidad publicada es el Building: huella catastral y atributos del edificio, altura agregada de sus partes y color por uso. Estado passing tras las verificaciones del implementador; pendiente la confirmación visual del mantenedor, la validación independiente L2 en sesión distinta antes de accepted y el registro de licencias de Catastro, MDT02 y PNOA."
   },
   {
     "id": "seleccionar-feed-iot",

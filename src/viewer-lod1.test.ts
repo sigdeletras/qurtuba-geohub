@@ -18,6 +18,7 @@ import {
 import {
   DWELLING_COLORS,
   DWELLING_NO_DATA_COLOR,
+  DWELLING_ZERO_COLOR,
   LOD1_USE_COLORS,
   SELECTED_FILL,
 } from "./viewer-lod1-legend";
@@ -231,15 +232,18 @@ describe("createLod1Layer", () => {
     const scale = lod1DwellingScale(collection);
     expect(scale).not.toBeNull();
     expect(scale?.breaks).toHaveLength(6);
-    expect(scale?.breaks).toEqual([0, 1, 2, 3, 12, 20]);
-    expect(scale?.min).toBe(0);
+    expect(scale?.breaks).toEqual([1, 2, 3, 4, 12, 20]);
+    expect(scale?.min).toBe(1);
     expect(scale?.max).toBe(319);
+    expect(scale?.hasZero).toBe(true);
 
-    const low = sampleFeature({ dwellings: 0 }).properties;
+    const zero = sampleFeature({ dwellings: 0 }).properties;
+    const one = sampleFeature({ dwellings: 1 }).properties;
     const mid = sampleFeature({ dwellings: 12 }).properties;
     const high = sampleFeature({ dwellings: 319 }).properties;
     const missing = sampleFeature({ dwellings: null }).properties;
-    expect(lod1FillColor(low, null, "dwellings", scale)).toEqual(DWELLING_COLORS[0]);
+    expect(lod1FillColor(zero, null, "dwellings", scale)).toEqual(DWELLING_ZERO_COLOR);
+    expect(lod1FillColor(one, null, "dwellings", scale)).toEqual(DWELLING_COLORS[0]);
     expect(lod1FillColor(mid, null, "dwellings", scale)).toEqual(DWELLING_COLORS[4]);
     expect(lod1FillColor(high, null, "dwellings", scale)).toEqual(DWELLING_COLORS[6]);
     expect(lod1FillColor(missing, null, "dwellings", scale)).toEqual(
@@ -249,25 +253,31 @@ describe("createLod1Layer", () => {
       SELECTED_FILL,
     );
     expect(lod1DwellingColor(null, scale)).toEqual(DWELLING_NO_DATA_COLOR);
+    expect(DWELLING_ZERO_COLOR).not.toEqual(DWELLING_COLORS[0]);
+    expect(DWELLING_ZERO_COLOR).not.toEqual(DWELLING_NO_DATA_COLOR);
 
     const legend = lod1Legend("dwellings", scale);
     expect(legend.title).toContain("7 clases por cuantiles");
-    expect(legend.items).toHaveLength(7);
+    expect(legend.items).toHaveLength(8);
     expect(legend.items.map((item) => item.label)).toEqual([
-      "0",
+      "0 viviendas",
       "1",
       "2",
       "3",
-      "4–12",
+      "4",
+      "5–12",
       "13–20",
       "21–319",
     ]);
-    expect(lod1DwellingLegendItems(scale)).toHaveLength(7);
+    expect(legend.items[0]?.color).toBe(
+      `rgba(${DWELLING_ZERO_COLOR[0]}, ${DWELLING_ZERO_COLOR[1]}, ${DWELLING_ZERO_COLOR[2]}, ${DWELLING_ZERO_COLOR[3] / 255})`,
+    );
+    expect(lod1DwellingLegendItems(scale)).toHaveLength(8);
     if (!scale) {
       throw new Error("La escala de viviendas debería existir.");
     }
     expect(lod1Legend("dwellings", { ...scale, hasMissing: true }).items).toHaveLength(
-      8,
+      9,
     );
 
     const layer = createLod1Layer(collection, null, vi.fn(), {
@@ -280,10 +290,10 @@ describe("createLod1Layer", () => {
     const firstFeature = collection.features[0];
     expect(firstFeature).toBeDefined();
     if (firstFeature) {
-      expect(getFillColor(firstFeature)).toEqual(DWELLING_COLORS[0]);
+      expect(getFillColor(firstFeature)).toEqual(DWELLING_ZERO_COLOR);
     }
     expect(layer.props.updateTriggers).toEqual({
-      getFillColor: "dwellings||0,1,2,3,12,20",
+      getFillColor: "dwellings||1,2,3,4,12,20",
     });
   });
 });
@@ -421,7 +431,8 @@ describe("createLod1SelectionPanel", () => {
       '[data-lod1-theme="dwellings"]',
     );
     expect(title?.textContent).toContain("cuantiles");
-    expect(list?.querySelectorAll("li")).toHaveLength(7);
+    expect(list?.querySelectorAll("li")).toHaveLength(8);
+    expect(list?.textContent).toContain("0 viviendas");
     expect(list?.textContent).toContain("21–319");
     expect(dwellingsButton?.getAttribute("aria-pressed")).toBe("false");
 

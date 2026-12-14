@@ -4,6 +4,7 @@ import type { Layer, PickingInfo } from "@deck.gl/core";
 import {
   DWELLING_COLORS,
   DWELLING_NO_DATA_COLOR,
+  DWELLING_ZERO_COLOR,
   SELECTED_FILL,
   lod1UseColor,
   lod1UseLabel,
@@ -80,6 +81,7 @@ export type Lod1DwellingScale = {
   breaks: number[];
   min: number;
   max: number;
+  hasZero: boolean;
   hasMissing: boolean;
 };
 
@@ -293,14 +295,17 @@ function strictlyIncreasingBreaks(raw: number[]): number[] {
 /**
  * Cortes de cuantiles para el número de viviendas.
  *
- * Se calculan seis cortes que dividen la distribución en siete clases. Como
- * los valores bajos se repiten, los cortes se elevan al entero estrictamente
+ * Los edificios con 0 viviendas se separan en una clase propia y no participan
+ * en el cálculo de cuantiles. Sobre los edificios con al menos una vivienda se
+ * calculan seis cortes que dividen la distribución en siete clases. Como los
+ * valores bajos se repiten, los cortes se elevan al entero estrictamente
  * creciente más próximo para que cada clase tenga un rango visible.
  */
 export function lod1DwellingScale(
   collection: Lod1Collection,
 ): Lod1DwellingScale | null {
-  const values: number[] = [];
+  const positiveValues: number[] = [];
+  let hasZero = false;
   let hasMissing = false;
   for (const feature of collection.features) {
     const value = feature.properties.dwellings;
@@ -308,21 +313,28 @@ export function lod1DwellingScale(
       hasMissing = true;
       continue;
     }
-    values.push(value);
+    if (value <= 0) {
+      hasZero = true;
+      continue;
+    }
+    positiveValues.push(value);
   }
-  if (values.length === 0) {
+  if (positiveValues.length === 0) {
     return null;
   }
-  values.sort((a, b) => a - b);
+  positiveValues.sort((a, b) => a - b);
   const rawBreaks: number[] = [];
   for (let index = 1; index < DWELLING_CLASS_COUNT; index += 1) {
-    const position = Math.floor((index * (values.length - 1)) / DWELLING_CLASS_COUNT);
-    rawBreaks.push(values[position] ?? 0);
+    const position = Math.floor(
+      (index * (positiveValues.length - 1)) / DWELLING_CLASS_COUNT,
+    );
+    rawBreaks.push(positiveValues[position] ?? 1);
   }
   return {
     breaks: strictlyIncreasingBreaks(rawBreaks),
-    min: values[0] ?? 0,
-    max: values[values.length - 1] ?? 0,
+    min: positiveValues[0] ?? 1,
+    max: positiveValues[positiveValues.length - 1] ?? 1,
+    hasZero,
     hasMissing,
   };
 }
@@ -331,7 +343,10 @@ export function lod1DwellingColor(
   dwellings: number | null,
   scale: Lod1DwellingScale | null,
 ): RgbaColor {
-  if (dwellings === null || !scale) {
+  if (dwellings === 0) {
+    return DWELLING_ZERO_COLOR;
+  }
+  if (dwellings === null || !scale || dwellings < 0) {
     return DWELLING_NO_DATA_COLOR;
   }
   for (let index = 0; index < scale.breaks.length; index += 1) {
@@ -354,6 +369,9 @@ export function lod1DwellingLegendItems(
     return [];
   }
   const items: Lod1LegendItem[] = [];
+  if (scale.hasZero) {
+    items.push({ label: "0 viviendas", color: rgbaCss(DWELLING_ZERO_COLOR) });
+  }
   for (let index = 0; index < DWELLING_COLORS.length; index += 1) {
     const previousLimit = scale.breaks[index - 1];
     const low = previousLimit === undefined ? scale.min : previousLimit + 1;
@@ -373,7 +391,7 @@ export function lod1Legend(
 ): Lod1Legend {
   if (mode === "dwellings") {
     return {
-      title: "Nº de viviendas (7 clases por cuantiles)",
+      title: "Nº de viviendas (0 separado + 7 clases por cuantiles)",
       items: lod1DwellingLegendItems(scale),
     };
   }

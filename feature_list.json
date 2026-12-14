@@ -483,7 +483,7 @@
     "id": "lod1-noroeste-piloto",
     "area": "gemelo-digital",
     "title": "Piloto LOD1 del Distrito Noroeste en el visor",
-    "user_visible_behavior": "El visitante abre la aplicación Edificios 3D del Distrito Noroeste, navega sobre la ortofotografía PNOA con un volumen LOD1 por edificio, cambia entre la temática de uso y la de viviendas en 7 clases por cuantiles, selecciona un edificio, consulta su ficha catastral de 12 campos y abre su parcela en la Sede Electrónica del Catastro sin combinar la escena con PNOA 3D.",
+    "user_visible_behavior": "El visitante abre la aplicación Edificios 3D del Distrito Noroeste, navega sobre la ortofotografía PNOA con un volumen LOD1 por edificio, cambia entre la temática de uso y la de viviendas con 0 viviendas separado y 7 clases por cuantiles, selecciona un edificio, consulta su ficha catastral de 12 campos y abre su parcela en la Sede Electrónica del Catastro sin combinar la escena con PNOA 3D.",
     "depends_on": [
       "bootstrap-tecnico",
       "visor-navegacion-3d",
@@ -511,7 +511,7 @@
       "GeoPackage derivado en data-pipeline/out/lod1/lod1_noroeste_piloto.gpkg (6,8 MB; capas lod1_buildings, lod1_buildings_excluded y lod1_parts), fuera de public/ y añadido a .gitignore.",
       "Gates Python: ruff check, ruff format --check, mypy strict y 54 tests en verde (test_lod1_pilot: contrato, CRS, recorte por centroide, agregación de partes, multipolígonos, determinismo y salidas).",
       "Gates frontend: npm run check con 144 tests en verde y npm run build correcto; ./init.sh completo sin errores.",
-      "Visor: aplicación edificios-noroeste con vista inicial 3D, menú Edificios, PolygonLayer extruida por height_m, temáticas conmutables de uso (7 categorías) y viviendas (7 clases por cuantiles con cortes 1,2,3,4,12,20 y tramos 0–1, 2, 3, 4, 5–12, 13–20, 21–319), selección cian, ficha de 12 campos y enlace a la Sede del Catastro mediante cadastralParcelUrl; los edificios MultiPolygon se descomponen en polígonos de render con el mismo building_id; ausencia de Tile3DLayer PNOA 3D en esa aplicación.",
+      "Visor: aplicación edificios-noroeste con vista inicial 3D, menú Edificios, PolygonLayer extruida por height_m, temáticas conmutables de uso (7 categorías) y viviendas (0 viviendas separado y 7 clases por cuantiles sobre edificios con al menos una vivienda, cortes 1,2,3,4,13,20 y tramos 1, 2, 3, 4, 5–13, 14–20, 21–319), selección cian, ficha de 12 campos y enlace a la Sede del Catastro mediante cadastralParcelUrl; los edificios MultiPolygon se descomponen en polígonos de render con el mismo building_id; ausencia de Tile3DLayer PNOA 3D en esa aplicación.",
       "Corrección tras la prueba local del mantenedor: deck.gl SolidPolygonLayer fallaba con MultiPolygon anidado en getPolygon; resuelto descomponiendo cada MultiPolygon en polígonos de render con el mismo building_id y añadiendo prueba específica.",
       "Evaluación de dirección postal: CartoCiudad reverseGeocode y find por referencia catastral responden con dirección y CP, pero no se integra por requerir decisión de licencia/atribución y caché offline determinista; propuesto como enriquecimiento de pipeline.",
       "Pre-commit completo y blob del GeoJSON verificado con eol=lf y el content_sha256 del manifiesto.",

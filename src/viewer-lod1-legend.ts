@@ -46,6 +46,8 @@ export const LOD1_USE_LEGEND: Array<{ use: Lod1Use; label: string }> = [
   { use: "unknown", label: LOD1_USE_LABELS.unknown },
 ];
 
+export const DWELLING_ZERO_COLOR: RgbaColor = [72, 102, 128, 210];
+
 export const DWELLING_NO_DATA_COLOR: RgbaColor = [130, 130, 130, 195];
 
 export const DWELLING_COLORS: RgbaColor[] = [

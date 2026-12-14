@@ -242,7 +242,7 @@ export const EDIFICIOS_NOROESTE: Aplicacion = {
       "Piloto del 05 Distrito NOROESTE con una delimitación manual de trabajo que no es el límite administrativo oficial.",
       "Un volumen por edificio: 1.370 con altimetría válida de 1.377 candidatos; 7 quedan fuera por no tener ninguna parte con altura y cota.",
       "La huella es la del Building del Catastro y la altura se agrega de sus 6.722 partes enlazadas (5.689 con altimetría válida).",
-      "El color representa el uso del edificio o, en la vista temática por viviendas, siete clases por cuantiles; la calidad de la altura se indica solo en la ficha.",
+      "El color representa el uso del edificio o, en la vista temática por viviendas, siete clases por cuantiles con los edificios de 0 viviendas separados; la calidad de la altura se indica solo en la ficha.",
     ],
     datos: [
       "Building de Catastro para huella, uso, superficies y viviendas, y BuildingPart enriquecida con alturas y cotas derivadas de MDT02 (IGN/CNIG).",

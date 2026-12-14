@@ -1,8 +1,8 @@
 # Especificación: recolector reproducible de recursos curados
 
-Estado: implementada; pendiente de validación independiente L2 y aceptación.  
-Feature: `recolector-dataset`.  
-Fecha: 2026-12-14.  
+Estado: implementada; pendiente de validación independiente L2 y aceptación.
+Feature: `recolector-dataset`.
+Fecha: 2026-12-14.
 Relacionado con: ADR 0005, ADR 0009, Issue #133, `docs/specs/catalogo-integracion-hibrida-municipal.md`, `docs/specs/licencia-ckan-municipal.md` y `docs/specs/validar-registro-fuentes.md`.
 
 ## Objetivo
@@ -30,7 +30,7 @@ Como responsable del catálogo quiero ejecutar un comando que descargue solo los
 3. **Reproducibilidad.** Dado un recurso ya capturado con el mismo contenido, cuando se vuelve a ejecutar el recolector, entonces se conservan el fichero y su `captured_at`, se informa como «sin cambios» y el manifiesto no cambia.
 4. **Fallo sin pérdida.** Dado un fallo HTTP, una respuesta HTML, un GeoJSON inválido o un exceso de tamaño, cuando existe una captura válida anterior, entonces el fichero y la entrada previos del manifiesto permanecen intactos y no quedan temporales en el directorio de salida.
 5. **Autorización.** Dado un registro inválido o una fuente inactiva, cuando se ejecuta el recolector, entonces falla con un error explícito y no descarga ningún recurso.
-6. **Subconjunto limitado.** Dadas las opciones repetibles `--resource` y `--source`, cuando se seleccionan identificadores concretos, entonces solo se procesan esos; un identificador inexistente produce error explícito.
+6. **Subconjunto limitado.** Dadas las opciones repetibles `--resource` y `--source`, cuando se seleccionan identificadores concretos, entonces solo se procesan esos; un identificador inexistente, una selección vacía o un recurso fuera del ámbito de las fuentes seleccionadas produce error explícito. Sin filtros se consideran todas las fuentes y cualquiera inactiva bloquea; con `--source` solo cuentan las fuentes seleccionadas; con `--resource` solo cuentan las fuentes que contienen esos recursos (combinado con `--source`, la intersección).
 7. **Respuestas peligrosas o anómalas.** Dados reintentos limitados con backoff para errores transitorios, límites de tamaño y tiempo, y rechazo de HTML inesperado, cuando la respuesta supera el límite o no es válida, entonces se rechaza sin escribir el fichero destino.
 8. **Selección curada inicial.** El registro municipal incluye un conjunto limitado de recursos para desarrollar el catálogo; el recolector procesa solo esos recursos y nunca el portal completo.
 
@@ -64,7 +64,9 @@ El dataset `zonas-carga-descarga-cordoba` se alinea con su paquete CKAN `movilid
 - Opciones: `--registry`, `--output-dir`, `--source`, `--resource`, `--max-bytes`, `--timeout`, `--max-attempts`, `--retry-backoff`, `--max-seconds`.
 - Salida: fichero por recurso en ruta estable `<source_id>/<dataset_id>/<resource_id>.<extensión>` y `manifest.json` con `schema_version`, `pipeline_version` y entradas ordenadas con identificadores CKAN, URL, licencia resuelta, atribución, `status`, `file`, `bytes`, `sha256`, `content_type`, `format_detected` y `captured_at`.
 - Preflight de autorización antes de cargar el manifiesto o iniciar descargas: comprueba las selecciones solicitadas y que todas las fuentes aplicables estén activas; si alguna no lo está, falla sin peticiones HTTP ni escrituras.
-- Descarga en streaming con `urllib.request`, límite de bytes, timeout, reintentos limitados con backoff para errores de red/5xx/429, rechazo de `text/html`, JSON y GeoJSON básicos validados antes de publicar la captura, y sustitución atómica mediante `os.replace`.
+- Descarga en streaming con `urllib.request`, límite de bytes, timeout, reintentos limitados con backoff para errores de red/5xx/429 y excepciones de protocolo (`http.client.HTTPException`), rechazo de `text/html` por cabecera o por contenido (incluido BOM UTF-8/UTF-16), JSON y GeoJSON básicos validados antes de publicar la captura, y sustitución atómica mediante `os.replace`.
+- Los parámetros temporales se validan estrictamente: `timeout_seconds` y `max_total_seconds` deben ser finitos y positivos, y `retry_backoff_seconds` finito y no negativo; un valor inválido falla antes de cualquier petición HTTP o escritura.
+- La escritura del manifiesto y las operaciones de fichero por recurso convierten errores `OSError` en errores controlados; si ocurre una excepción inesperada tras capturas previas, el manifiesto actualizado se persiste antes de relanzarla para mantener la coherencia entre ficheros y manifiesto.
 - El presupuesto total `max_total_seconds` (`--max-seconds`) acota el timeout de cada intento y se comprueba antes de cada recurso, durante la lectura por bloques y antes de sustituir el destino; al agotarse detiene la ejecución sin reemplazar la última captura válida ni dejar temporales.
 - Manifiesto escrito de forma atómica; si el contenido no cambia se conserva la entrada y el `captured_at` anteriores. Los identificadores usados en rutas se validan contra un patrón seguro.
 - Sin dependencias nuevas.

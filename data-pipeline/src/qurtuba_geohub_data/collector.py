@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
+import math
 import os
 import re
 import sys
@@ -204,7 +206,7 @@ def _read_json(path: Path, expected_format: str) -> object:
     try:
         with path.open("r", encoding="utf-8-sig") as handle:
             return json.load(handle)
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise CollectorError(
             f"El recurso no es {expected_format} válido: {exc}"
         ) from exc
@@ -230,9 +232,18 @@ def _validate_downloaded_format(path: Path, expected_format: str) -> str:
     if expected == "json":
         _read_json(path, "JSON")
         return "json"
-    with path.open("rb") as handle:
-        prefix = handle.read(512).lstrip().lower()
-    if prefix.startswith(b"<!doctype html") or prefix.startswith(b"<html"):
+    try:
+        with path.open("rb") as handle:
+            raw_prefix = handle.read(512)
+    except OSError as exc:
+        raise CollectorError(f"No se puede leer el recurso descargado: {exc}") from exc
+    if raw_prefix.startswith((b"\xff\xfe", b"\xfe\xff")):
+        prefix = raw_prefix.decode("utf-16", errors="ignore").lstrip().lower()
+    else:
+        if raw_prefix.startswith(b"\xef\xbb\xbf"):
+            raw_prefix = raw_prefix[3:]
+        prefix = raw_prefix.decode("utf-8", errors="ignore").lstrip().lower()
+    if prefix.startswith("<!doctype html") or prefix.startswith("<html"):
         raise CollectorError(
             f"La respuesta no es un {expected_format} válido: parece HTML."
         )
@@ -272,7 +283,12 @@ def _download_once(
         if exc.code in RETRYABLE_HTTP_CODES:
             raise _RetryableDownloadError(f"HTTP {exc.code}") from exc
         raise _PermanentDownloadError(f"HTTP {exc.code} al descargar {url}") from exc
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        OSError,
+        http.client.HTTPException,
+    ) as exc:
         raise _RetryableDownloadError(
             f"Error de red al descargar {url}: {exc}"
         ) from exc
@@ -318,7 +334,11 @@ def _download_once(
                     ensure_within_deadline()
                     try:
                         chunk = response.read(CHUNK_SIZE)
-                    except (TimeoutError, OSError) as exc:
+                    except (
+                        TimeoutError,
+                        OSError,
+                        http.client.HTTPException,
+                    ) as exc:
                         raise _RetryableDownloadError(
                             f"Error de red durante la descarga de {url}: {exc}"
                         ) from exc
@@ -438,8 +458,14 @@ def collect_registry(
         raise CollectorError("max_bytes debe ser positivo.")
     if max_attempts <= 0:
         raise CollectorError("max_attempts debe ser positivo.")
-    if timeout_seconds <= 0:
-        raise CollectorError("timeout_seconds debe ser positivo.")
+    if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
+        raise CollectorError("timeout_seconds debe ser un número finito y positivo.")
+    if not math.isfinite(retry_backoff_seconds) or retry_backoff_seconds < 0:
+        raise CollectorError(
+            "retry_backoff_seconds debe ser un número finito y no negativo."
+        )
+    if not math.isfinite(max_total_seconds) or max_total_seconds <= 0:
+        raise CollectorError("max_total_seconds debe ser un número finito y positivo.")
     try:
         validate_registry(registry)
     except RegistryValidationError as exc:
@@ -455,31 +481,63 @@ def collect_registry(
     sources = cast(list[object], registry.get("sources"))
     known_source_ids: set[str] = set()
     known_resource_ids: set[str] = set()
-    applicable_sources: list[tuple[dict[str, object], str]] = []
-    errors: list[str] = []
+    resource_sources: dict[str, set[str]] = {}
     for source_item in sources:
         source = cast(dict[str, object], source_item)
         source_id = cast(str, source.get("id"))
         known_source_ids.add(source_id)
-        if selected_sources is None or source_id in selected_sources:
-            if source.get("status") != "active":
-                errors.append(f"La fuente '{source_id}' no está activa.")
-            else:
-                applicable_sources.append((source, source_id))
         datasets = cast(list[object], source.get("datasets"))
         for dataset_item in datasets:
             dataset_record = cast(dict[str, object], dataset_item)
             resources = cast(list[object], dataset_record.get("resources"))
             for resource_item in resources:
                 resource_record = cast(dict[str, object], resource_item)
-                known_resource_ids.add(cast(str, resource_record.get("id")))
+                resource_id = cast(str, resource_record.get("id"))
+                known_resource_ids.add(resource_id)
+                resource_sources.setdefault(resource_id, set()).add(source_id)
 
+    errors: list[str] = []
     if selected_sources is not None:
+        if not selected_sources:
+            errors.append("La selección de fuentes está vacía.")
         for missing in sorted(selected_sources - known_source_ids):
             errors.append(f"No se encuentra la fuente '{missing}'.")
     if selected_resources is not None:
+        if not selected_resources:
+            errors.append("La selección de recursos está vacía.")
         for missing in sorted(selected_resources - known_resource_ids):
             errors.append(f"No se encuentra el recurso '{missing}'.")
+
+    applicable_source_ids: set[str] = set()
+    if selected_resources is not None:
+        for resource_id in sorted(selected_resources & known_resource_ids):
+            owners = resource_sources.get(resource_id, set())
+            if selected_sources is not None:
+                owners_in_scope = owners & selected_sources
+                if not owners_in_scope:
+                    errors.append(
+                        f"El recurso '{resource_id}' no pertenece a las "
+                        "fuentes seleccionadas."
+                    )
+                    continue
+                applicable_source_ids.update(owners_in_scope)
+            else:
+                applicable_source_ids.update(owners)
+    elif selected_sources is not None:
+        applicable_source_ids.update(selected_sources & known_source_ids)
+    else:
+        applicable_source_ids.update(known_source_ids)
+
+    applicable_sources: list[tuple[dict[str, object], str]] = []
+    for source_item in sources:
+        source = cast(dict[str, object], source_item)
+        source_id = cast(str, source.get("id"))
+        if source_id not in applicable_source_ids:
+            continue
+        if source.get("status") != "active":
+            errors.append(f"La fuente '{source_id}' no está activa.")
+        else:
+            applicable_sources.append((source, source_id))
     if errors:
         raise CollectorError("\n".join(errors))
 
@@ -491,8 +549,9 @@ def collect_registry(
     unchanged: list[CaptureRecord] = []
     external_references: list[str] = []
     started_at = monotonic_fn()
-    deadline = started_at + max_total_seconds if max_total_seconds > 0 else float("inf")
+    deadline = started_at + max_total_seconds
 
+    unexpected_error: BaseException | None = None
     try:
         for source, source_id in applicable_sources:
             datasets = cast(list[object], source.get("datasets"))
@@ -636,19 +695,35 @@ def collect_registry(
                                 size_bytes=downloaded_size,
                             )
                         )
-                    except (CollectorError, RegistryValidationError) as exc:
+                    except (
+                        CollectorError,
+                        RegistryValidationError,
+                        OSError,
+                    ) as exc:
                         if downloaded is not None:
                             downloaded.path.unlink(missing_ok=True)
-                        errors.append(f"{resource_id}: {exc}")
+                        if isinstance(exc, OSError):
+                            errors.append(f"{resource_id}: error de fichero: {exc}")
+                        else:
+                            errors.append(f"{resource_id}: {exc}")
                     except BaseException:
                         if downloaded is not None:
                             downloaded.path.unlink(missing_ok=True)
                         raise
     except _TimeBudgetExceededError as exc:
         errors.append(str(exc))
+    except BaseException as exc:
+        unexpected_error = exc
 
     if manifest_changed:
-        _write_manifest(manifest_path, manifest_entries)
+        try:
+            _write_manifest(manifest_path, manifest_entries)
+        except OSError as exc:
+            raise CollectorError(
+                f"No se pudo escribir el manifiesto {manifest_path}: {exc}"
+            ) from exc
+    if unexpected_error is not None:
+        raise unexpected_error
     if errors:
         raise CollectorError("\n".join(errors))
     return CollectionSummary(

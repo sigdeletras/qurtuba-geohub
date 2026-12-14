@@ -1,4 +1,5 @@
 import hashlib
+import http.client
 import json
 import urllib.error
 from datetime import UTC, datetime
@@ -22,6 +23,18 @@ GEOJSON_PAYLOAD = json.dumps(
                 "type": "Feature",
                 "geometry": {"type": "Point", "coordinates": [-4.78, 37.88]},
                 "properties": {"name": "Prueba"},
+            }
+        ],
+    }
+).encode("utf-8")
+ALT_GEOJSON_PAYLOAD = json.dumps(
+    {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [-4.79, 37.89]},
+                "properties": {"name": "Prueba actualizada"},
             }
         ],
     }
@@ -699,7 +712,17 @@ def test_failures_preserve_previous_capture(
     assert not list(tmp_path.rglob(".part-*"))
 
 
-def test_html_body_without_content_type_is_rejected(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"<!doctype html><html>Error</html>",
+        b"\xef\xbb\xbf<!doctype html><html>Error</html>",
+        "<!doctype html><html>Error</html>".encode("utf-16"),
+    ],
+)
+def test_html_body_without_content_type_is_rejected(
+    tmp_path: Path, body: bytes
+) -> None:
     registry = build_registry([local_resource(format="CSV")])
 
     with pytest.raises(CollectorError, match="parece HTML"):
@@ -707,11 +730,280 @@ def test_html_body_without_content_type_is_rejected(tmp_path: Path) -> None:
             registry,
             tmp_path,
             opener=FakeOpener(
-                FakeResponse(
-                    b"<!doctype html><html>Error</html>",
-                    content_type="application/octet-stream",
-                )
+                FakeResponse(body, content_type="application/octet-stream")
             ),
         )
 
     assert [path for path in tmp_path.rglob("*") if path.is_file()] == []
+
+
+def test_protocol_errors_are_retried_and_controlled(tmp_path: Path) -> None:
+    class TruncatedResponse(FakeResponse):
+        def read(self, size: int = -1) -> bytes:
+            raise http.client.IncompleteRead(b"parcial", 100)
+
+    sleeps: list[float] = []
+    opener = FakeOpener(
+        TruncatedResponse(GEOJSON_PAYLOAD),
+        FakeResponse(GEOJSON_PAYLOAD),
+    )
+    summary = collect_registry(
+        build_registry(),
+        tmp_path / "retry",
+        opener=opener,
+        sleep=sleeps.append,
+        retry_backoff_seconds=0.5,
+    )
+
+    assert len(summary.captured) == 1
+    assert len(opener.calls) == 2
+    assert sleeps == [0.5]
+
+    exhausted = FakeOpener(
+        TruncatedResponse(GEOJSON_PAYLOAD),
+        TruncatedResponse(GEOJSON_PAYLOAD),
+    )
+    with pytest.raises(CollectorError, match="tras 2 intentos"):
+        collect_registry(
+            build_registry(),
+            tmp_path / "exhausted",
+            opener=exhausted,
+            max_attempts=2,
+            retry_backoff_seconds=0.0,
+        )
+    assert len(exhausted.calls) == 2
+    assert [
+        path for path in (tmp_path / "exhausted").rglob("*") if path.is_file()
+    ] == []
+
+    with pytest.raises(CollectorError, match="tras 1 intentos"):
+        collect_registry(
+            build_registry(),
+            tmp_path / "bad-status",
+            opener=FakeOpener(http.client.BadStatusLine("respuesta inválida")),
+            max_attempts=1,
+        )
+    assert [
+        path for path in (tmp_path / "bad-status").rglob("*") if path.is_file()
+    ] == []
+
+
+def test_cli_reports_protocol_errors_without_traceback(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    registry_path = tmp_path / "source.json"
+    registry_path.write_text(json.dumps(build_registry()), encoding="utf-8")
+    output_dir = tmp_path / "out"
+
+    def failing_urlopen(request: Any, timeout: float) -> Any:
+        raise http.client.BadStatusLine("respuesta inválida")
+
+    monkeypatch.setattr(
+        "qurtuba_geohub_data.collector.urllib.request.urlopen",
+        failing_urlopen,
+    )
+
+    exit_code = main(
+        [
+            "--registry",
+            str(registry_path),
+            "--output-dir",
+            str(output_dir),
+            "--max-attempts",
+            "1",
+            "--retry-backoff",
+            "0",
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert "Error:" in captured.err
+    assert "Traceback" not in captured.err
+    if output_dir.exists():
+        assert [path for path in output_dir.rglob("*") if path.is_file()] == []
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"max_total_seconds": 0.0},
+        {"max_total_seconds": -1.0},
+        {"max_total_seconds": float("nan")},
+        {"max_total_seconds": float("inf")},
+        {"timeout_seconds": 0.0},
+        {"timeout_seconds": float("nan")},
+        {"timeout_seconds": float("inf")},
+        {"retry_backoff_seconds": -1.0},
+        {"retry_backoff_seconds": float("nan")},
+        {"retry_backoff_seconds": float("inf")},
+    ],
+)
+def test_invalid_time_parameters_are_rejected(
+    tmp_path: Path, kwargs: dict[str, float]
+) -> None:
+    opener = FakeOpener()
+    field = next(iter(kwargs))
+
+    with pytest.raises(CollectorError, match=field):
+        collect_registry(
+            build_registry(),
+            tmp_path,
+            opener=opener,
+            **kwargs,
+        )
+
+    assert opener.calls == []
+    assert [path for path in tmp_path.rglob("*") if path.is_file()] == []
+
+
+def test_resource_selection_uses_only_related_sources_and_rejects_scope_mismatch(
+    tmp_path: Path,
+) -> None:
+    registry = build_registry(
+        [local_resource("principal", url="https://example.org/principal.geojson")]
+    )
+    registry_sources(registry).append(
+        build_source(
+            "inactive-src",
+            [local_resource("inactivo", url="https://example.org/inactivo.geojson")],
+            status="inactive",
+            dataset_id="ds-inactivo",
+            package_id="ckan-package-002",
+            package_name="inactivo",
+            title="Inactivo",
+        )
+    )
+
+    opener = FakeOpener()
+    summary = collect_registry(
+        registry,
+        tmp_path / "selected-resource",
+        resource_ids={"principal"},
+        opener=opener,
+    )
+    assert opener.calls == ["https://example.org/principal.geojson"]
+    assert [record.resource_id for record in summary.captured] == ["principal"]
+
+    scoped_opener = FakeOpener()
+    with pytest.raises(
+        CollectorError, match="no pertenece a las fuentes seleccionadas"
+    ):
+        collect_registry(
+            registry,
+            tmp_path / "scope-mismatch",
+            source_ids={"test-ckan"},
+            resource_ids={"inactivo"},
+            opener=scoped_opener,
+        )
+    assert scoped_opener.calls == []
+    assert not (tmp_path / "scope-mismatch").exists()
+
+    inactive_opener = FakeOpener()
+    with pytest.raises(CollectorError, match="'inactive-src' no está activa"):
+        collect_registry(
+            registry,
+            tmp_path / "inactive-resource",
+            resource_ids={"inactivo"},
+            opener=inactive_opener,
+        )
+    assert inactive_opener.calls == []
+
+    with pytest.raises(CollectorError, match="selección de recursos está vacía"):
+        collect_registry(registry, tmp_path / "empty", resource_ids=set())
+
+
+def test_protocol_failure_after_first_capture_keeps_manifest_consistent(
+    tmp_path: Path,
+) -> None:
+    class TruncatedResponse(FakeResponse):
+        def read(self, size: int = -1) -> bytes:
+            raise http.client.IncompleteRead(b"parcial", 100)
+
+    registry = build_registry(
+        [
+            local_resource("primero", url="https://example.org/primero.geojson"),
+            local_resource("segundo", url="https://example.org/segundo.geojson"),
+        ]
+    )
+    first = collect_registry(
+        registry,
+        tmp_path,
+        opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD), FakeResponse(GEOJSON_PAYLOAD)),
+        clock=lambda: datetime(2026, 12, 14, 10, 0, tzinfo=UTC),
+    )
+
+    with pytest.raises(CollectorError, match="tras 1 intentos"):
+        collect_registry(
+            registry,
+            tmp_path,
+            opener=FakeOpener(
+                FakeResponse(ALT_GEOJSON_PAYLOAD),
+                TruncatedResponse(GEOJSON_PAYLOAD),
+            ),
+            max_attempts=1,
+        )
+
+    target = tmp_path / "test-ckan" / "movilidad" / "primero.geojson"
+    assert target.read_bytes() == ALT_GEOJSON_PAYLOAD
+    manifest = json.loads(first.manifest_path.read_text(encoding="utf-8"))
+    entries = {entry["resource_id"]: entry for entry in manifest["resources"]}
+    assert (
+        entries["primero"]["sha256"] == hashlib.sha256(ALT_GEOJSON_PAYLOAD).hexdigest()
+    )
+    assert entries["primero"]["bytes"] == len(ALT_GEOJSON_PAYLOAD)
+    assert entries["segundo"]["sha256"] == hashlib.sha256(GEOJSON_PAYLOAD).hexdigest()
+    assert not list(tmp_path.rglob(".part-*"))
+
+
+def test_unexpected_exception_still_persists_consistent_manifest(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    registry = build_registry(
+        [
+            local_resource("primero", url="https://example.org/primero.geojson"),
+            local_resource("segundo", url="https://example.org/segundo.geojson"),
+        ]
+    )
+    first = collect_registry(
+        registry,
+        tmp_path,
+        opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD), FakeResponse(GEOJSON_PAYLOAD)),
+        clock=lambda: datetime(2026, 12, 14, 10, 0, tzinfo=UTC),
+    )
+    calls = 0
+
+    def failing_validation(path: Path, expected_format: str) -> str:
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise RuntimeError("fallo inesperado de validación")
+        return "geojson"
+
+    monkeypatch.setattr(
+        "qurtuba_geohub_data.collector._validate_downloaded_format",
+        failing_validation,
+    )
+
+    with pytest.raises(RuntimeError, match="fallo inesperado"):
+        collect_registry(
+            registry,
+            tmp_path,
+            opener=FakeOpener(
+                FakeResponse(ALT_GEOJSON_PAYLOAD),
+                FakeResponse(ALT_GEOJSON_PAYLOAD),
+            ),
+        )
+
+    target = tmp_path / "test-ckan" / "movilidad" / "primero.geojson"
+    assert target.read_bytes() == ALT_GEOJSON_PAYLOAD
+    manifest = json.loads(first.manifest_path.read_text(encoding="utf-8"))
+    entries = {entry["resource_id"]: entry for entry in manifest["resources"]}
+    assert (
+        entries["primero"]["sha256"] == hashlib.sha256(ALT_GEOJSON_PAYLOAD).hexdigest()
+    )
+    assert entries["segundo"]["sha256"] == hashlib.sha256(GEOJSON_PAYLOAD).hexdigest()
+    assert not list(tmp_path.rglob(".part-*"))

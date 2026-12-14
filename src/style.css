@@ -3010,7 +3010,8 @@ main {
     opacity: 0.75;
     transform: scale(0.92);
   }
-  75%, 100% {
+  75%,
+  100% {
     opacity: 0;
     transform: scale(1.22);
   }
@@ -3144,7 +3145,9 @@ main {
     height: 10px;
     border-radius: 50%;
     background: var(--signal);
-    box-shadow: 0 0 0 3px var(--green-100), 0 0 8px rgb(11 122 75 / 45%);
+    box-shadow:
+      0 0 0 3px var(--green-100),
+      0 0 8px rgb(11 122 75 / 45%);
     content: "";
     animation: build-flow-mobile-particle 12s linear infinite;
   }

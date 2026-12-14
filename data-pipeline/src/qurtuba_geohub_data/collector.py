@@ -212,6 +212,38 @@ def _read_json(path: Path, expected_format: str) -> object:
         ) from exc
 
 
+_XML_DECLARATION_PREFIX = re.compile(r"<\?xml\b.*?\?>", re.IGNORECASE | re.DOTALL)
+_HTML_START_PREFIX = re.compile(
+    r"(?:<!doctype\s+html|<html\b|<head\b|<body\b|<script\b|<meta\b)"
+)
+
+
+def _looks_like_html(raw_prefix: bytes) -> bool:
+    if raw_prefix.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = raw_prefix.decode("utf-16", errors="ignore")
+    else:
+        if raw_prefix.startswith(b"\xef\xbb\xbf"):
+            raw_prefix = raw_prefix[3:]
+        text = raw_prefix.decode("utf-8", errors="ignore")
+    text = text.lower().lstrip()
+    while True:
+        previous = text
+        text = text.lstrip()
+        xml_declaration = _XML_DECLARATION_PREFIX.match(text)
+        if xml_declaration:
+            text = text[xml_declaration.end() :]
+            continue
+        if text.startswith("<!--"):
+            comment_end = text.find("-->")
+            if comment_end == -1:
+                return True
+            text = text[comment_end + 3 :]
+            continue
+        if text == previous:
+            break
+    return bool(_HTML_START_PREFIX.match(text))
+
+
 def _validate_downloaded_format(path: Path, expected_format: str) -> str:
     expected = expected_format.strip().lower()
     if expected == "geojson":
@@ -234,16 +266,10 @@ def _validate_downloaded_format(path: Path, expected_format: str) -> str:
         return "json"
     try:
         with path.open("rb") as handle:
-            raw_prefix = handle.read(512)
+            raw_prefix = handle.read(2048)
     except OSError as exc:
         raise CollectorError(f"No se puede leer el recurso descargado: {exc}") from exc
-    if raw_prefix.startswith((b"\xff\xfe", b"\xfe\xff")):
-        prefix = raw_prefix.decode("utf-16", errors="ignore").lstrip().lower()
-    else:
-        if raw_prefix.startswith(b"\xef\xbb\xbf"):
-            raw_prefix = raw_prefix[3:]
-        prefix = raw_prefix.decode("utf-8", errors="ignore").lstrip().lower()
-    if prefix.startswith("<!doctype html") or prefix.startswith("<html"):
+    if _looks_like_html(raw_prefix):
         raise CollectorError(
             f"La respuesta no es un {expected_format} válido: parece HTML."
         )
@@ -293,7 +319,17 @@ def _download_once(
             f"Error de red al descargar {url}: {exc}"
         ) from exc
 
-    with response_context as response:
+    temp_path: Path | None = None
+    entered = False
+    completed = False
+    try:
+        try:
+            response = response_context.__enter__()
+            entered = True
+        except (TimeoutError, OSError, http.client.HTTPException) as exc:
+            raise _RetryableDownloadError(
+                f"Error de red al abrir la respuesta de {url}: {exc}"
+            ) from exc
         ensure_within_deadline()
         status = getattr(response, "status", None)
         if status is None:
@@ -326,42 +362,57 @@ def _download_once(
 
         descriptor, temp_name = tempfile.mkstemp(prefix=".part-", dir=destination_dir)
         temp_path = Path(temp_name)
-        try:
-            digest = hashlib.sha256()
-            total = 0
-            with os.fdopen(descriptor, "wb") as handle:
-                while True:
-                    ensure_within_deadline()
-                    try:
-                        chunk = response.read(CHUNK_SIZE)
-                    except (
-                        TimeoutError,
-                        OSError,
-                        http.client.HTTPException,
-                    ) as exc:
-                        raise _RetryableDownloadError(
-                            f"Error de red durante la descarga de {url}: {exc}"
-                        ) from exc
-                    ensure_within_deadline()
-                    if not chunk:
-                        break
-                    if not isinstance(chunk, (bytes, bytearray)):
-                        raise _PermanentDownloadError(
-                            f"Respuesta binaria inválida al descargar {url}."
-                        )
-                    total += len(chunk)
-                    if total > max_bytes:
-                        raise _PermanentDownloadError(
-                            f"El recurso {url} supera el límite de {max_bytes} bytes."
-                        )
-                    digest.update(chunk)
-                    handle.write(chunk)
-            if total == 0:
-                raise _PermanentDownloadError(f"La descarga de {url} está vacía.")
-            return _DownloadedTemp(temp_path, total, digest.hexdigest(), content_type)
-        except BaseException:
+        digest = hashlib.sha256()
+        total = 0
+        with os.fdopen(descriptor, "wb") as handle:
+            while True:
+                ensure_within_deadline()
+                try:
+                    chunk = response.read(CHUNK_SIZE)
+                except (
+                    TimeoutError,
+                    OSError,
+                    http.client.HTTPException,
+                ) as exc:
+                    raise _RetryableDownloadError(
+                        f"Error de red durante la descarga de {url}: {exc}"
+                    ) from exc
+                ensure_within_deadline()
+                if not chunk:
+                    break
+                if not isinstance(chunk, (bytes, bytearray)):
+                    raise _PermanentDownloadError(
+                        f"Respuesta binaria inválida al descargar {url}."
+                    )
+                total += len(chunk)
+                if total > max_bytes:
+                    raise _PermanentDownloadError(
+                        f"El recurso {url} supera el límite de {max_bytes} bytes."
+                    )
+                digest.update(chunk)
+                handle.write(chunk)
+        if total == 0:
+            raise _PermanentDownloadError(f"La descarga de {url} está vacía.")
+        completed = True
+        return _DownloadedTemp(temp_path, total, digest.hexdigest(), content_type)
+    finally:
+        close_error: BaseException | None = None
+        if entered:
+            try:
+                response_context.__exit__(None, None, None)
+            except (TimeoutError, OSError, http.client.HTTPException) as exc:
+                close_error = _RetryableDownloadError(
+                    f"Error de red al cerrar la respuesta de {url}: {exc}"
+                )
+                close_error.__cause__ = exc
+            except BaseException as exc:  # pragma: no cover - defensivo
+                close_error = exc
+        if close_error is not None:
+            if temp_path is not None:
+                temp_path.unlink(missing_ok=True)
+            raise close_error
+        if not completed and temp_path is not None:
             temp_path.unlink(missing_ok=True)
-            raise
 
 
 def _download_with_retries(
@@ -662,8 +713,6 @@ def collect_registry(
                         downloaded_size = downloaded.size
                         downloaded_sha = downloaded.sha256
                         content_type = downloaded.content_type
-                        os.replace(downloaded.path, target)
-                        downloaded = None
                         captured_at = _format_timestamp(now())
                         entry = _common_entry(
                             source,
@@ -682,19 +731,20 @@ def collect_registry(
                                 "captured_at": captured_at,
                             }
                         )
+                        capture_record = CaptureRecord(
+                            source_id=source_id,
+                            dataset_id=dataset_id,
+                            resource_id=resource_id,
+                            path=target,
+                            sha256=downloaded_sha,
+                            size_bytes=downloaded_size,
+                        )
+                        os.replace(downloaded.path, target)
+                        downloaded = None
                         if manifest_entries.get(key) != entry:
                             manifest_entries[key] = entry
                             manifest_changed = True
-                        captured.append(
-                            CaptureRecord(
-                                source_id=source_id,
-                                dataset_id=dataset_id,
-                                resource_id=resource_id,
-                                path=target,
-                                sha256=downloaded_sha,
-                                size_bytes=downloaded_size,
-                            )
-                        )
+                        captured.append(capture_record)
                     except (
                         CollectorError,
                         RegistryValidationError,
@@ -803,8 +853,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         registry = load_registry(args.registry)
-    except RegistryValidationError as exc:
-        print(f"Error: {exc}", file=sys.stderr)
+    except (RegistryValidationError, OSError, UnicodeDecodeError) as exc:
+        print(f"Error: no se pudo cargar el registro: {exc}", file=sys.stderr)
         return 1
     try:
         summary = collect_registry(

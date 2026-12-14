@@ -718,6 +718,18 @@ def test_failures_preserve_previous_capture(
         b"<!doctype html><html>Error</html>",
         b"\xef\xbb\xbf<!doctype html><html>Error</html>",
         "<!doctype html><html>Error</html>".encode("utf-16"),
+        b"<!-- cache -->\n<html><body>Error</body></html>",
+        b"  \n\t<!-- uno --><!-- dos --> <!DOCTYPE HTML><html>",
+        b"\xef\xbb\xbf  <!-- cache --><html>Error</html>",
+        b"\xfe\xff"
+        + "  <!-- cache --><html>Error</html>".encode("utf-16-be", errors="ignore"),
+        "  <!-- cache --><html>Error</html>".encode("utf-16"),
+        b"<?xml version='1.0'?>\n<!-- cache --><!doctype html><html>Error</html>",
+        b"<?xml version='1.0'?><html><body>Error</body></html>",
+        b"<HEAD><TITLE>Error</TITLE></HEAD>",
+        b"<body>Error</body>",
+        b"<script>alert(1)</script>",
+        b"<meta charset='utf-8'>",
     ],
 )
 def test_html_body_without_content_type_is_rejected(
@@ -786,6 +798,131 @@ def test_protocol_errors_are_retried_and_controlled(tmp_path: Path) -> None:
     assert [
         path for path in (tmp_path / "bad-status").rglob("*") if path.is_file()
     ] == []
+
+
+def test_response_close_errors_are_retried_without_leaving_temp_files(
+    tmp_path: Path,
+) -> None:
+    class CloseFailingResponse(FakeResponse):
+        def __exit__(self, *args: object) -> bool:
+            raise http.client.BadStatusLine("cierre fallido")
+
+    sleeps: list[float] = []
+    opener = FakeOpener(
+        CloseFailingResponse(GEOJSON_PAYLOAD),
+        FakeResponse(GEOJSON_PAYLOAD),
+    )
+    summary = collect_registry(
+        build_registry(),
+        tmp_path / "retry",
+        opener=opener,
+        sleep=sleeps.append,
+        retry_backoff_seconds=0.5,
+    )
+    assert len(summary.captured) == 1
+    assert len(opener.calls) == 2
+    assert sleeps == [0.5]
+    assert not list(tmp_path.rglob(".part-*"))
+
+    exhausted = FakeOpener(
+        CloseFailingResponse(GEOJSON_PAYLOAD),
+        CloseFailingResponse(GEOJSON_PAYLOAD),
+    )
+    with pytest.raises(CollectorError, match="tras 2 intentos"):
+        collect_registry(
+            build_registry(),
+            tmp_path / "exhausted",
+            opener=exhausted,
+            max_attempts=2,
+            retry_backoff_seconds=0.0,
+        )
+    assert len(exhausted.calls) == 2
+    assert [
+        path for path in (tmp_path / "exhausted").rglob("*") if path.is_file()
+    ] == []
+    assert not list(tmp_path.rglob(".part-*"))
+
+    first = collect_registry(
+        build_registry(),
+        tmp_path / "previous",
+        opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD)),
+        clock=lambda: datetime(2026, 12, 14, 10, 0, tzinfo=UTC),
+    )
+    manifest_before = first.manifest_path.read_bytes()
+    target = (
+        tmp_path / "previous" / "test-ckan" / "movilidad" / "carga-descarga.geojson"
+    )
+    with pytest.raises(CollectorError, match="tras 1 intentos"):
+        collect_registry(
+            build_registry(),
+            tmp_path / "previous",
+            opener=FakeOpener(CloseFailingResponse(ALT_GEOJSON_PAYLOAD)),
+            max_attempts=1,
+        )
+    assert target.read_bytes() == GEOJSON_PAYLOAD
+    assert first.manifest_path.read_bytes() == manifest_before
+    assert not list(tmp_path.rglob(".part-*"))
+
+
+def test_cli_reports_response_close_errors_without_traceback(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class CloseFailingResponse(FakeResponse):
+        def __exit__(self, *args: object) -> bool:
+            raise http.client.BadStatusLine("cierre fallido")
+
+    registry_path = tmp_path / "source.json"
+    registry_path.write_text(json.dumps(build_registry()), encoding="utf-8")
+    output_dir = tmp_path / "out"
+
+    def failing_urlopen(request: Any, timeout: float) -> Any:
+        return CloseFailingResponse(GEOJSON_PAYLOAD)
+
+    monkeypatch.setattr(
+        "qurtuba_geohub_data.collector.urllib.request.urlopen",
+        failing_urlopen,
+    )
+
+    exit_code = main(
+        [
+            "--registry",
+            str(registry_path),
+            "--output-dir",
+            str(output_dir),
+            "--max-attempts",
+            "1",
+            "--retry-backoff",
+            "0",
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert "Error:" in captured.err
+    assert "Traceback" not in captured.err
+    if output_dir.exists():
+        assert [path for path in output_dir.rglob("*") if path.is_file()] == []
+
+
+def test_cli_reports_invalid_encoding_registry_without_traceback(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    registry_path = tmp_path / "source.json"
+    registry_path.write_bytes(b"\xff\xfe{}")
+    output_dir = tmp_path / "out"
+
+    exit_code = main(
+        ["--registry", str(registry_path), "--output-dir", str(output_dir)]
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert "Error:" in captured.err
+    assert "Traceback" not in captured.err
+    assert not output_dir.exists()
 
 
 def test_cli_reports_protocol_errors_without_traceback(
@@ -955,6 +1092,56 @@ def test_protocol_failure_after_first_capture_keeps_manifest_consistent(
     )
     assert entries["primero"]["bytes"] == len(ALT_GEOJSON_PAYLOAD)
     assert entries["segundo"]["sha256"] == hashlib.sha256(GEOJSON_PAYLOAD).hexdigest()
+    assert not list(tmp_path.rglob(".part-*"))
+
+
+def test_unexpected_exception_before_replace_preserves_target_and_manifest(
+    tmp_path: Path,
+) -> None:
+    registry = build_registry(
+        [
+            local_resource("primero", url="https://example.org/primero.geojson"),
+            local_resource("segundo", url="https://example.org/segundo.geojson"),
+        ]
+    )
+    first = collect_registry(
+        registry,
+        tmp_path,
+        opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD), FakeResponse(GEOJSON_PAYLOAD)),
+        clock=lambda: datetime(2026, 12, 14, 10, 0, tzinfo=UTC),
+    )
+    calls = 0
+
+    def failing_clock() -> datetime:
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise RuntimeError("fallo inesperado de reloj")
+        return datetime(2026, 12, 14, 11, 0, tzinfo=UTC)
+
+    with pytest.raises(RuntimeError, match="fallo inesperado de reloj"):
+        collect_registry(
+            registry,
+            tmp_path,
+            opener=FakeOpener(
+                FakeResponse(ALT_GEOJSON_PAYLOAD),
+                FakeResponse(ALT_GEOJSON_PAYLOAD),
+            ),
+            clock=failing_clock,
+        )
+
+    first_target = tmp_path / "test-ckan" / "movilidad" / "primero.geojson"
+    second_target = tmp_path / "test-ckan" / "movilidad" / "segundo.geojson"
+    assert first_target.read_bytes() == ALT_GEOJSON_PAYLOAD
+    assert second_target.read_bytes() == GEOJSON_PAYLOAD
+    manifest = json.loads(first.manifest_path.read_text(encoding="utf-8"))
+    entries = {entry["resource_id"]: entry for entry in manifest["resources"]}
+    assert (
+        entries["primero"]["sha256"] == hashlib.sha256(ALT_GEOJSON_PAYLOAD).hexdigest()
+    )
+    assert entries["segundo"]["sha256"] == hashlib.sha256(GEOJSON_PAYLOAD).hexdigest()
+    assert entries["primero"]["bytes"] == len(ALT_GEOJSON_PAYLOAD)
+    assert entries["segundo"]["bytes"] == len(GEOJSON_PAYLOAD)
     assert not list(tmp_path.rglob(".part-*"))
 
 

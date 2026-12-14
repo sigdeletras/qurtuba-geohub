@@ -40,7 +40,8 @@
 - Verificación: gates Python (`ruff check`, `ruff format --check`, `mypy` strict y 49 tests), `npm run check` (138 tests), `npm run build` y `./init.sh` en verde. Comprobación en navegador embebido: el GeoJSON y el manifiesto se sirven con 200 y los recuentos esperados, sin peticiones a `servicios3d.idee.es` y con la consola limpia.
 - Comprobación visual (mantenedor, 2026-12-14): el navegador embebido no generaba frames con la ventana no visible (`requestAnimationFrame` detenido), de modo que MapLibre no disparaba `style.load` ni deck.gl pintaba; el mantenedor verificó la escena en el panel con la ventana visible. Volúmenes visibles sobre la ortofoto en dos tonos por calidad, selección con resaltado y panel de ocho atributos, limpieza y reinicio de la selección, cambio a 2D sin volúmenes y recarga al volver a 3D, sin escena PNOA 3D.
 - Pendiente: completar la validación independiente L2 en sesión distinta y registrar la reutilización de Catastro, MDT02 y PNOA antes de presentar el piloto como publicación municipal.
-- Siguiente paso: abrir la PR hacia `master` con la unidad en `passing` y, tras la validación independiente, pasar a `accepted`.
+- PR: [#127](https://github.com/sigdeletras/qurtuba-geohub/pull/127), abierta hacia `master` sobre el commit `c752d77`; no se integra ni se aprueba desde esta sesión.
+- Siguiente paso: esperar la revisión humana y la validación independiente L2; tras ella, pasar la unidad a `accepted`.
 
 ### Sesión 066
 

@@ -512,7 +512,9 @@
       "Gates frontend: npm run check con 138 tests en verde y npm run build correcto; ./init.sh completo sin errores.",
       "Visor: aplicación edificios-noroeste con vista inicial 3D, menú Edificios, PolygonLayer extruida por height_m, panel de 8 atributos y ausencia de Tile3DLayer PNOA 3D en esa aplicación.",
       "Comprobación en navegador embebido: GET ./data/lod1/noroeste.geojson 200 con 5.684 features, 356 patios y coordenadas 2D; manifiesto servido con datum unverified y licencia pending; 0 peticiones a servicios3d.idee.es; consola sin errores.",
-      "Confirmación visual del mantenedor (2026-12-14): volúmenes visibles sobre la ortofoto en dos tonos por calidad, selección con resaltado y panel de atributos, limpieza y reinicio de la selección, cambio a 2D sin volúmenes y recarga al volver a 3D, sin escena PNOA 3D."
+      "Confirmación visual del mantenedor (2026-12-14): volúmenes visibles sobre la ortofoto en dos tonos por calidad, selección con resaltado y panel de atributos, limpieza y reinicio de la selección, cambio a 2D sin volúmenes y recarga al volver a 3D, sin escena PNOA 3D.",
+      "Pre-commit completo en el commit c752d77 y blob del GeoJSON verificado con eol=lf y el content_sha256 del manifiesto.",
+      "PR #127 abierta hacia master; validación independiente L2 pendiente."
     ],
     "notes": "Issue #126. Nivel L2. Rebanada vertical autorizada por el mantenedor sobre el polígono manual del 05 Distrito NOROESTE; no cierra lod1-buildingpart, lod1-catastral ni lod1-interactivo. Especificación: docs/specs/lod1-noroeste-piloto.md. Sin 3D Tiles ni escena combinada con PNOA 3D. Estado passing tras las verificaciones del implementador y la confirmación visual del mantenedor; pendiente de validación independiente L2 en sesión distinta antes de accepted y del registro de licencias de Catastro, MDT02 y PNOA."
   },

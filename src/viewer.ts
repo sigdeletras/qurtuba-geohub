@@ -23,6 +23,7 @@ import {
   type Vista,
 } from "./apps";
 import { PNOA_TILESET_URL, PNOA_WMS_URL } from "./viewer-sources";
+import type { GeoSearchResult } from "./geosearch";
 import { createMeasurementTools } from "./viewer-measurements-2d";
 import {
   CATASTRO_ICON,
@@ -505,11 +506,6 @@ export function renderViewer(root: HTMLElement): void {
     },
   });
 
-  searchController = setupViewerSearch(root, map, {
-    initialView: vista,
-    onOpen: () => toolMenus.close(),
-  });
-
   if (config.zoomMin !== undefined) {
     map.setMinZoom(config.zoomMin);
   }
@@ -541,6 +537,27 @@ export function renderViewer(root: HTMLElement): void {
         clearNoIntersection: () => void;
       }
     | undefined;
+  let searchResult: GeoSearchResult | null = null;
+  let createSearchHighlightLayers:
+    typeof import("./viewer-search-3d").createSearchHighlightLayers | undefined;
+
+  const actualizarResaltadoBusqueda = (): void => {
+    if (activeView !== "3d" || !overlay || !pnoaLayer || !createSearchHighlightLayers) {
+      return;
+    }
+    overlay.setProps({
+      layers: [pnoaLayer, ...createSearchHighlightLayers(searchResult)],
+    });
+  };
+
+  searchController = setupViewerSearch(root, map, {
+    initialView: vista,
+    onOpen: () => toolMenus.close(),
+    onResultChange: (result) => {
+      searchResult = result;
+      actualizarResaltadoBusqueda();
+    },
+  });
 
   const actualizarGruposVista = (view: Vista): void => {
     if (!aplicacion) {
@@ -630,6 +647,9 @@ export function renderViewer(root: HTMLElement): void {
     status.textContent = "Cargando teselas 3D PNOA…";
     try {
       const { createPnoa3DLayer, createPnoa3DOverlay } = await import("./viewer-3d");
+      if (!createSearchHighlightLayers) {
+        ({ createSearchHighlightLayers } = await import("./viewer-search-3d"));
+      }
       if (activeView !== "3d") {
         return;
       }
@@ -643,7 +663,7 @@ export function renderViewer(root: HTMLElement): void {
       if (!map.hasControl(overlay)) {
         map.addControl(overlay);
       }
-      overlay.setProps({ layers: [pnoaLayer] });
+      actualizarResaltadoBusqueda();
     } catch (error) {
       console.error("No se pudo iniciar la vista 3D del visor.", error);
       if (activeView === "3d") {

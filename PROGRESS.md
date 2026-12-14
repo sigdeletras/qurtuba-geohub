@@ -22,7 +22,7 @@
 
 ## Registro de sesiones
 
-### Sesión 064
+### Sesión 062
 
 - Fecha: 2026-12-12
 - Proveedor de IA: DevExpert (OpenCode).
@@ -50,7 +50,7 @@
 - Validación: CI de GitHub Actions en verde; `npm run check` y `npm run build` completados correctamente.
 - Pendiente: revisión manual responsive y de accesibilidad (teclado, foco, contraste y desbordamientos). La feature `ia-en-qurtuba` permanece en estado `passing` según el quality gate automatizado; no considerar cerrada la revisión visual/manual hasta completarla.
 
-### Sesión 062
+### Sesión 064
 
 - Fecha: 2026-12-13
 - Proveedor de IA: ChatGPT.
@@ -63,7 +63,7 @@
 - Documentación: README enlaza la página pública; `feature_list.json` pasa a `in_progress`. No se modifican ADR, dependencias ni arquitectura.
 - Siguiente paso: completar comprobaciones responsive, teclado, foco, contraste y accesibilidad antes de considerar la feature `passing`.
 
-### Sesión 061
+### Sesión 065
 
 - Fecha: 2026-12-12
 - Proveedor de IA: DevExpert (OpenCode).
@@ -94,23 +94,6 @@
 - Documentación: actualizados `feature_list.json` (estado `passing` y evidencias) y este registro. La especificación `docs/specs/buscador-usabilidad-ui.md` permanece como contrato.
 - PR: pendiente de abrir en esta sesión, hacia `master`. No se integra ni se acepta la feature.
 - Siguiente paso: revisar la PR, completar las comprobaciones manuales pendientes y decidir la validación independiente.
-
-### Sesión 060
-
-- Fecha: 2026-12-11
-- Proveedor de IA: DevExpert (OpenCode).
-- Modelo: DevExpert Chat.
-- Objetivo: añadir texto copiable a los resultados y un enlace a la Sede Electrónica del Catastro cuando exista referencia catastral.
-- Rama: la mejora se inició en `feat/buscador-usabilidad-ui`, pero la PR #98 se integró en `master` (`ef31f1f`) antes de publicar el follow-up; los cambios se trasladaron a `feat/buscador-copia-catastro` (PR #99), creada desde `origin/master`. Misma unidad `buscador-usabilidad-ui`.
-- Decisión: enlace externo a la Sede como opción preferida; se descarta mostrar la ficha del Catastro dentro del visor por mantenimiento, exactitud y responsabilidad sobre los datos. Se usa la consulta pública `Consulta_DNPRC` solo para resolver la referencia completa de 20 posiciones, `del` y `mun`; no sustituye la resolución catastral de CartoCiudad.
-- Implementado: texto plano copiable con la denominación, la tipología y los mismos pares etiqueta/valor del popup; acción de copiar en la ficha compacta y en el popup, con Clipboard API, alternativa `execCommand`, anuncio `role="status"` y cambio temporal de la etiqueta accesible; texto del popup seleccionable; enlace a la Sede en ficha y popup, visible solo con referencia válida, abierto en pestaña nueva y resuelto de forma asíncrona con caché por referencia; alternativa `OVCBusqueda.aspx` si la consulta falla. El enlace obsoleto no se aplica si cambia la selección.
-- Código: nuevo `src/catastro.ts` con normalización, `cadastralLookupUrl`, `parseCadastralLookup`, `cadastralPropertyUrl` y `resolveCadastralInfo`; `src/viewer-search.ts` añade `resultCopyText`, `copyToClipboard`, acciones del popup y resolución del enlace; `src/viewer.ts` incorpora los botones e iconos en la ficha; `src/style.css` estiliza acciones, estados de copia, enlace y texto seleccionable.
-- Pruebas: `src/catastro.test.ts` cubre normalización, referencias urbana y rural, error, URLs y alternativa; `src/viewer-search.test.ts` añade texto copiable, portapapeles, contenido del popup y resolución real del enlace con `fetch` simulado. `npm run check` pasó con 105 tests y `npm run build` completó correctamente.
-- Comprobación manual en navegador: búsqueda real de `calle plata 2`, selección de `CALLE PLATA 2, Córdoba` (referencia `6250102UG4965S`), enlace resuelto a `OVCConCiud.aspx?UrbRus=U&RefC=6250102UG4965S0001UG&RCCompleta=6250102UG4965S&del=14&mun=900`; apertura de la página del Catastro con «DATOS DESCRIPTIVOS DEL INMUEBLE»; copia con anuncio «Datos copiados al portapapeles». La lectura del portapapeles no se pudo verificar por la restricción de foco del navegador, pero la escritura y el anuncio funcionaron.
-- Pendiente para la revisión de la PR: comprobación visual del popup y de sus acciones, anchos móviles, lector de pantalla y no regresión en 3D y mediciones.
-- Corrección posterior: el popup abierto por hover se cerraba al mover el puntero hacia sus acciones. El cierre se difiere 260 ms y se cancela al entrar en el popup (`createPopupHoverControl`), con test de temporizadores y comprobación en navegador del popup abierto, la copia y el enlace al Catastro.
-- Documentación: actualizados `docs/specs/buscador-usabilidad-ui.md`, `feature_list.json` y este registro. La PR #99 sigue abierta; no se integra ni se acepta.
-- Siguiente paso: revisar la PR #99, completar las comprobaciones visuales y de accesibilidad pendientes y decidir la validación independiente.
 
 ### Sesión 058
 

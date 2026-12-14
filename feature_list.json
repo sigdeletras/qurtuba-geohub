@@ -417,23 +417,49 @@
     "notes": "El visor inicial ya incorpora ortofotografía WMS y teselas 3D PNOA. Esta feature sigue pendiente para validar fuentes LiDAR/contexto, cobertura y sus condiciones de atribución."
   },
   {
-    "id": "lod1-catastral",
+    "id": "lod1-buildingpart",
     "area": "gemelo-digital",
-    "title": "Generar el LOD1 de la zona piloto",
-    "user_visible_behavior": "Los edificios piloto se generan como objetos 3D vectoriales con atributos.",
+    "title": "Generar el LOD1 volumétrico desde las BuildingPart catastrales",
+    "user_visible_behavior": "La plataforma dispone de un modelo LOD1 reproducible y validado, con un prisma por BuildingPart elegible, cota absoluta base_z/top_z, atributos catastrales conservados y un registro explícito de los edificios excluidos por falta de altimetría o geometría no válida.",
     "depends_on": [
       "bootstrap-tecnico",
-      "definir-areas-demostrativas",
       "seleccionar-fuente-dataset"
     ],
     "status": "not_started",
     "verification": [
-      "Procesar una muestra catastral de la zona piloto.",
-      "Validar geometrías y atributos.",
-      "Comprobar que la salida puede publicarse como fichero estático."
+      "Leer la capa buildingpart_mdt02 como insumo de solo lectura y verificar CRS, geometría, columnas e identificadores antes de escribir.",
+      "Aplicar la política de elegibilidad documentada: exigir height_m, base_z y top_z válidos, top_z > base_z y consistencia con base_z + height_m dentro de 0,01 m.",
+      "Excluir los elementos sin altimetría o con geometría no válida en una capa paralela con códigos de motivo, sin inventar alturas ni reparar geometrías en silencio.",
+      "Conservar gml_id, localId, namespace, catastro_ref y todos los atributos originales de Catastro.",
+      "Generar un GeoPackage intermedio con las capas de elegibles, excluidos y metadatos de ejecución.",
+      "Registrar área, volumen, anillos, vértices, hash de geometría, duplicados exactos y marcas de área diminuta o extrema.",
+      "Validar que las geometrías con patios conservan los huecos y que la extrusión genera una malla cerrada y sin autointersecciones.",
+      "Documentar y bloquear la publicación combinada con PNOA 3D Tiles mientras el datum vertical no esté validado empíricamente.",
+      "Registrar licencias, atribución, checksums y limitaciones en el manifiesto antes de publicar.",
+      "Ejecutar ./init.sh, los gates Python y la validación independiente L2 antes de accepted."
     ],
     "evidence": [],
-    "notes": "Sigue la separación entre contexto visual y capa analítica del ADR 0003."
+    "notes": "Issue #118. Nivel L2 por CRS, datum vertical, topología y 3D. La generación es municipal y no requiere áreas demostrativas; la publicación en el visor y el recorte territorial corresponden a lod1-catastral. Especificación: docs/specs/lod1-buildingpart.md. No recalcula MDSnE2.5 ni MDT02."
+  },
+  {
+    "id": "lod1-catastral",
+    "area": "gemelo-digital",
+    "title": "Publicar el LOD1 en la zona piloto",
+    "user_visible_behavior": "Los edificios piloto se publican como objetos 3D vectoriales con atributos.",
+    "depends_on": [
+      "bootstrap-tecnico",
+      "definir-areas-demostrativas",
+      "seleccionar-fuente-dataset",
+      "lod1-buildingpart"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Seleccionar la muestra catastral de la zona piloto a partir de la salida de lod1-buildingpart.",
+      "Validar geometrías y atributos de la muestra publicada.",
+      "Comprobar que la salida puede publicarse como fichero estático compatible con el visor."
+    ],
+    "evidence": [],
+    "notes": "Consume la salida de lod1-buildingpart; el recorte y la publicación requieren definir-areas-demostrativas. Sigue la separación entre contexto visual y capa analítica del ADR 0003."
   },
   {
     "id": "lod1-interactivo",
@@ -1008,5 +1034,102 @@
       "CI de la PR #80: quality gate (`npm run check`) y build estático (`npm run build`) completados con SUCCESS en el run pull_request #48414715214 (head cda6f969). `./init.sh` y las comprobaciones visuales/manuales siguen pendientes."
     ],
     "notes": "Issue #79. Nivel L2. Entrega prevista en una única PR. La aprobación del mantenedor permite continuar con la implementación; no implica integración. Sin cambios funcionales, dependencias, servicios ni arquitectura. La verificación técnica y la revisión manual del visor siguen pendientes."
+  },
+  {
+    "id": "vision-modelo-plataforma",
+    "area": "plataforma",
+    "title": "Alinear la visión, el modelo de plataforma y su origen profesional",
+    "user_visible_behavior": "Las personas visitantes comprenden el propósito territorial y tecnológico de Qurtuba GeoHub, distinguen sus ámbitos de plataforma y pueden consultar el origen profesional y comunitario de la iniciativa en una página secundaria, sin que domine la portada.",
+    "depends_on": [
+      "portada-publica-inicial"
+    ],
+    "status": "passing",
+    "verification": [
+      "Documentar la visión, los principios, el modelo de plataforma y la relación transversal con el gemelo digital urbano.",
+      "Alinear README, build brief y vocabulario con la visión acordada.",
+      "Presentar Datos, Explorar, Analizar, Laboratorio y Cuaderno sin atribuirles capacidades que no estén implementadas.",
+      "Crear una página secundaria de origen enlazada desde la navegación y el pie, con los enlaces profesionales integrados en el texto y una única referencia breve en la portada.",
+      "Documentar trayectoria profesional, comunidades, desarrollos open source, formación, ponencias e IA aplicada a SIG mediante fuentes públicas.",
+      "Explicar la IA aplicada a SIG y desarrollo como línea de experimentación y transferencia, sin añadir funcionalidades de IA.",
+      "Alinear Cuaderno y Laboratorio con la visión editorial y experimental, conservando el carácter de Cuaderno.",
+      "Mantener la dirección visual «archivo y estratos», la jerarquía del mapa y los tokens existentes.",
+      "Actualizar las referencias conceptuales de gemelos digitales y datos abiertos sin modificar ADR técnicos.",
+      "Ejecutar npm run check, npm run build e ./init.sh según AGENTS.md y documentar revisión responsive, accesibilidad y editorial."
+    ],
+    "evidence": [
+      "Rama feat/vision-modelo-plataforma desde master tras la integración de la PR documental #104.",
+      "Landing editorial en src/app.ts con seis capítulos numerados (Proyecto, Modelo, Laboratorio, Capacidades, Cuaderno y Principios), índice sticky con scroll-spy y aria-current, estados reales y trama de curvas de nivel en el hero con acento burdeos; las cabeceras no repiten el número como prefijo y la numeración queda en el índice y en el número decorativo de fondo. Se retiran el motivo de líneas del hero, los separadores de estratos y la pila de líneas de las tarjetas. Pruebas de contenido en src/app.test.ts.",
+      "Pie editorial compartido en src/footer.ts (misión, estado, tres columnas de enlaces, atribución y vuelta al inicio), reutilizado por la portada, la ficha de aplicación y origen; URLs externas centralizadas en src/site-links.ts.",
+      "Símbolo Q y favicon: public/favicon.svg con caja verde, anillo Q y punto verde-300, aplicado al wordmark de portada, visor, Cuaderno y pie; favicon.svg y theme-color en index.html, origen.html, visor.html, ficha.html y el Cuaderno generado.",
+      "README, CONTEXT, build brief, modelo de dominio, DESIGN, brief de identidad, especificación de Cuaderno y referencias de gemelos digitales alineados.",
+      "Referencias de datos.gob.es ampliadas con gobierno del dato, interoperabilidad, trazabilidad y distinción entre visualización 3D, modelo urbano y gemelo digital.",
+      "Página secundaria origen.html con src/origen.ts, enlaces profesionales integrados en el texto y navegación activa; pruebas en src/origen.test.ts.",
+      "Seguimiento L0 del Issue #103 en la rama feat/cuaderno-origen-diseno-editorial (PR #107, 2026-12-12): cromo compartido en src/site-chrome.ts para cabecera y pie; Cuaderno y Origen adoptan los capítulos, bandas, tipografía display, índices locales y cierre oscuro de la portada. El generador estático usa el mismo cromo y se actualizaron las pruebas de Cuaderno y Origen.",
+      "Corrección del índice sticky (2026-12-14, PR #120): franja a todo el ancho que adopta fondo, texto, numeración, separadores y foco del capítulo inferior (papel, burdeos de Laboratorio o verde profundo del cierre). Lógica compartida en src/chapter-index.ts y script estático equivalente en el generador del Cuaderno; src/chapter-index.test.ts cubre la derivación de tono y el scroll-spy. Revisión visual validada por el mantenedor.",
+      "npm run check correcto: 123 tests en 13 archivos; npm run build y ./init.sh completados correctamente.",
+      "Lighthouse: accesibilidad 100, buenas prácticas 100 y SEO 100 en portada, origen y ficha local compiladas tras la revisión de seis capítulos, índice sticky y pie.",
+      "Comprobación responsive sin desbordamiento horizontal en 320, 375, 768, 1440 y 720 px como equivalente de reflujo al 200 %; el índice pasa a desplazamiento horizontal en móvil y mantiene seis columnas desde 768 px; foco visible de 2 px en la secuencia de teclado y rutas internas con estado 200.",
+      "Comprobación con CDP del índice sticky: permanece en el borde superior al hacer scroll, aria-current recorre 01 Proyecto, 02 Modelo, 03 Laboratorio, 04 Capacidades y 06 Principios, y cada enlace deja su capítulo como actual al saltar.",
+      "Enlaces externos verificados: 200 salvo LinkedIn, que devuelve 999/403 a peticiones automatizadas por protección anti-bot; el perfil es público.",
+      "Capturas de portada actualizadas en docs/design/screens/portada-editorial-escritorio.png y portada-editorial-movil.png, de página completa a 1440 y 375 px."
+    ],
+    "notes": "Issue #103. Nivel L2. Especificación: docs/specs/vision-modelo-plataforma.md. Documento conceptual: docs/project-vision.md. Una única rama y PR para la implementación. La trayectoria del impulsor no convierte el proyecto en web personal ni en producto de Geoinnova. La IA aplicada a SIG y desarrollo es una línea transversal, no una capacidad implementada. passing registra las verificaciones del implementador; la validación independiente L2, la aprobación y la integración corresponden al mantenedor. No actualizar PROGRESS.md como integrado antes del merge."
+  },
+  {
+    "id": "como-se-construye-qurtuba",
+    "area": "plataforma",
+    "title": "Explicar cómo se construye Qurtuba mediante desarrollo agéntico",
+    "user_visible_behavior": "Las personas interesadas pueden consultar una página secundaria que explica el enfoque de desarrollo agéntico de Qurtuba y su supervisión humana, sin sobrecargar la landing.",
+    "depends_on": [
+      "vision-modelo-plataforma",
+      "cuaderno"
+    ],
+    "status": "in_progress",
+    "verification": [
+      "Publicar una página secundaria «Cómo se construye Qurtuba» reutilizando la identidad editorial y el cromo compartido.",
+      "Explicar el ciclo desde el briefing y los Issues hasta SDD, autorización humana, implementación agéntica, validaciones, Pull Request, revisión y documentación.",
+      "Describir el harness como combinación de instrucciones, contexto, herramientas y controles, sin vincularlo a un proveedor concreto.",
+      "Distinguir las tareas automatizadas de las decisiones que siguen bajo supervisión humana.",
+      "Mantener la landing centrada en el propósito geoespacial y describir Laboratorio con lenguaje general.",
+      "Mantener la página secundaria centrada en ciclo de desarrollo, entorno de trabajo y supervisión humana; las otras dos líneas se presentan en la landing.",
+      "No anunciar un asistente conversacional ni capacidades de IA en producción.",
+      "Enlazar la página desde el pie, sin añadir un capítulo a la landing ni ampliar inicialmente la navegación principal.",
+      "Actualizar pruebas de contenido y navegación y verificar responsive, accesibilidad y enlaces.",
+      "Ejecutar npm run check y npm run build; completar los gates aplicables de AGENTS.md."
+    ],
+    "evidence": [
+      "Issue #109: https://github.com/sigdeletras/qurtuba-geohub/issues/109.",
+      "Especificación propuesta: docs/specs/como-se-construye-qurtuba.md.",
+      "Implementación autorizada el 2026-12-13 en feat/como-se-construye-qurtuba; validaciones y CI pendientes.",
+      "CI GitHub Actions en verde para el commit adae354b68e17e4677bcefef91a75510fd0e7dda: pre-commit quality gate y build estático completados correctamente (run 49080598144)."
+    ],
+    "notes": "Issue #109. Nivel L1. Implementación autorizada por el mantenedor el 2026-12-13. La metodología agéntica es el enfoque actual de construcción, no una funcionalidad del Laboratorio. La IA aplicada a SIG es una línea diferenciada de experimentación; la IA integrada en la plataforma permanece exploratoria y no comprometida. La página secundaria y el enlace desde el pie están implementados. CI remota en verde; pendiente la comprobación manual responsive, teclado, foco, contraste y accesibilidad. En la rama feat/ia-en-qurtuba se retira la sección «Otras líneas de IA» para que la página secundaria quede dedicada exclusivamente al desarrollo agéntico; la reorganización se registra en la Issue #113 y se valida mediante su propia feature."
+  },
+  {
+    "id": "ia-en-qurtuba",
+    "area": "publicacion",
+    "title": "Presentar las tres líneas de IA en Qurtuba",
+    "user_visible_behavior": "Las personas visitantes pueden distinguir el desarrollo agéntico como metodología actual de construcción, la experimentación profesional de IA aplicada a SIG y la investigación exploratoria sobre IA integrada en la plataforma.",
+    "depends_on": [
+      "como-se-construye-qurtuba"
+    ],
+    "status": "passing",
+    "verification": [
+      "Presentar el apartado 03 con el título «IA en Qurtuba».",
+      "Dar mayor jerarquía al desarrollo agéntico y explicar la participación activa de IA con supervisión y validación humanas.",
+      "Presentar IA aplicada a SIG y análisis geográfico como experimentación y transferencia profesional.",
+      "Presentar IA integrada en la plataforma como línea exploratoria, sin comprometer funcionalidades.",
+      "Enlazar desde el bloque principal a «Cómo se construye Qurtuba».",
+      "Retirar las otras dos líneas de IA de la página secundaria y conservar allí ciclo, entorno y supervisión.",
+      "Actualizar pruebas, especificaciones y documentación contextual.",
+      "Ejecutar npm run check y npm run build; obtener CI verde en la PR."
+    ],
+    "evidence": [
+      "Issue #113: https://github.com/sigdeletras/qurtuba-geohub/issues/113.",
+      "Especificación: docs/specs/ia-en-qurtuba.md.",
+      "PR #114 integrada en master el 2026-12-13; merge 398ed571e519311da8e71f9b292d52e641676f55.",
+      "CI de GitHub Actions en verde para push y pull_request; quality gate (npm run check) y build estático correctos."
+    ],
+    "notes": "Nivel L1. Reorganización editorial y de presentación, sin nuevas funcionalidades de IA, cambios de arquitectura ni modificaciones de ADR. La segunda iteración de rediseño visual de «Cómo se construye Qurtuba» queda fuera de alcance. Integrada en master mediante PR #114. Pendiente revisión manual responsive y de accesibilidad."
   }
 ]

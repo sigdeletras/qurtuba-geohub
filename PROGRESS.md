@@ -3,10 +3,12 @@
 ## Estado verificable actual
 
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
+- Feature implementada e integrada: `ia-en-qurtuba` (Issue #113, PR #114, merge `398ed571`), con el apartado 03 «IA en Qurtuba» reorganizado en tres líneas y Desarrollo agéntico como bloque principal. La página «Cómo se construye Qurtuba» queda dedicada al desarrollo agéntico. CI de la PR en verde (`npm run check` y `npm run build`); pendiente revisión manual responsive y de accesibilidad.
+- Modelo 3D: feature L2 `lod1-buildingpart` registrada y especificada en `docs/specs/lod1-buildingpart.md` (Issue #118, PR #119, rama `docs/lod1-buildingpart`), pendiente de aprobación humana y validación independiente. No se ha generado geometría ni modificado el insumo; `lod1-catastral` queda como publicación en la zona piloto y depende de la nueva feature.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
 - Feature activa: `buscador-geolocalizador-transversal` en estado `in_progress` (Issue #81; corrección catastral Issue #93), con la búsqueda por referencia catastral corregida y pendiente de validación independiente L2. `licencia-ckan-municipal` sigue `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
-- Feature de usabilidad: `buscador-usabilidad-ui` en estado `passing` (Issue #95). La base del buscador se integró con la PR #98 y la ampliación de texto copiable y enlace a la Sede Electrónica del Catastro con la PR #99 (`17bcac9`). La corrección del enlace para abrir la parcela y su lista de inmuebles está en la rama `fix/buscador-enlace-parcela-catastro` y la PR #100. El resaltado del resultado en la vista 3D se aborda en la rama apilada `fix/buscador-resaltado-3d` (Issue #101, PR #102). El mantenedor autorizó el solapamiento con la feature matriz. Implementados el buscador como herramienta del toolbar, la ayuda bajo demanda, la segunda línea de candidato, el popup formateado de CartoCiudad, el texto copiable, el enlace a la parcela en la Sede Electrónica del Catastro y la representación 3D con capas deck.gl; validación independiente y comprobaciones visuales pendientes de las PR #100 y #102.
+- Planificación L1: `buscador-usabilidad-ui` registrada en `feature_list.json` y `docs/specs/buscador-usabilidad-ui.md` (Issue #95), integrada mediante PR #96 (merge `296a44b`). La implementación sigue pendiente de que la feature matriz pase a `accepted` o de autorización explícita; no hay cambios de código.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
 - URL pública canónica: `https://sigdeletras.com/qurtuba-geohub/`, confirmada por el mantenedor el 2026-12-09. Puede sobrescribirse mediante `SITE_URL` si cambia el dominio.
@@ -15,56 +17,68 @@
 - Feature implementada: `licencia-ckan-municipal` (PR #67, Issue #58) con `license_policy.mode: general_terms`, estado `verified_by_general_terms`, exclusiones, resolución de licencia efectiva y registro municipal migrado; pendiente de validación independiente L2 y aceptación.
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
 - Cuaderno: implementación inicial integrada mediante PR #72 (`62f8367ba1b6b86b1246befc17df5a8c421c08ab)); sincronización post-merge integrada mediante PR #73 (`86b74043847fdd6497273c21f0d5f0a19c489146`). URL canónica confirmada. La feature sigue `in_progress` hasta completar la revisión manual responsive y de accesibilidad; no hay artículos publicados.
-- Última verificación de código: 2026-12-11, `npm run check` (110 tests) y `npm run build` pasaron en la rama `fix/buscador-resaltado-3d`; verificación en Chrome headless a 1400×900 de la búsqueda de `2951101UG4925S`, el cambio a 3D con teselas PNOA cargadas y la marca verde del resultado visible sobre la composición, con la ficha y sus acciones conservadas. La comprobación manual del popup y de anchos móviles sigue pendiente para la revisión de la PR #100. Verificación anterior: 2026-12-11, `npm run check` (101 tests) y `npm run build` en la rama `fix/buscador-enlace-parcela-catastro`; comprobación en navegador del panel, la ayuda, los metadatos de candidato, la ficha del resultado, la copia al portapapeles y el enlace real a la parcela en la Sede del Catastro. Verificación anterior: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
+- Cuaderno y Origen: alineación con el diseño editorial de la portada integrada mediante la PR #107 (merge 2026-12-12). Cabecera y pie compartidos mediante `src/site-chrome.ts`; Cuaderno incorpora índice local, listado, etiquetas, criterio editorial y ficha de artículo con aside; Origen adopta los capítulos Trayectoria y Criterio. El índice sticky compartido ocupa todo el ancho y adopta el tono del capítulo inferior (papel, burdeos de Laboratorio o verde profundo del cierre) para no dejar bandas claras sobre superficies de contraste; esta corrección se integró mediante la PR #120 (merge `2b3a663`, 2026-12-14).
+- Última verificación de código: 2026-12-14, `npm run check` (123 tests), `npm run build` y `./init.sh` pasaron en la rama `fix/indice-sticky-contraste`, con revisión visual del índice sticky sobre los capítulos de contraste. Verificación anterior: 2026-12-11, `npm run check` (105 tests) y `npm run build` pasaron en la rama `feat/buscador-copia-catastro`; comprobación manual en navegador del panel, la ayuda, los metadatos de candidato, la ficha del resultado, la copia al portapapeles y el enlace real a la Sede del Catastro. Las comprobaciones visuales del popup y de anchos móviles quedan para la revisión de la PR #99. Verificación anterior: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
 
 ### Sesión 062
 
-- Fecha: 2026-12-11
+- Fecha: 2026-12-12
 - Proveedor de IA: DevExpert (OpenCode).
 - Modelo: DevExpert Chat.
-- Objetivo: preparar como borrador un artículo del Cuaderno sobre el buscador y sus capturas, sin publicarlo.
-- Rama: `docs/articulo-buscador-cartociudad`, creada desde `fix/buscador-resaltado-3d` para no mezclar el contenido editorial con la corrección del resaltado 3D; sin cambios de código. Se entrega con una PR apilada sobre `fix/buscador-enlace-parcela-catastro` (PR #100), que se retargeteará a `master` al integrarse esta. El artículo permanece en `status: draft`.
-- Entregado: `content/cuaderno/buscador-cordoba-cartociudad.md` con `status: draft`, portada y seis capturas reales del visor en `public/media/cuaderno/buscador-cordoba-cartociudad/`. El texto explica el buscador sin entrar en detalles de implementación y destaca el uso de la API REST pública de CartoCiudad (texto, referencia catastral y geocodificación inversa), el enlace a la Sede Electrónica del Catastro y el resaltado 2D/3D.
-- Capturas: Chrome headless y CDP a 1500×950 contra `visor.html` y la API real; ayuda, siete sugerencias para `calle plata 2`, Plaza de las Tendillas en 2D y 3D, globo de datos de Avenida Mozarabes 19 y ficha con referencia `2951101UG4925S` y acceso al Catastro.
-- Verificación: `npm run check` (110 tests) y `npm run build`; el generador del Cuaderno valida el borrador y lo excluye del sitio (1 artículo publicado); previsualización local del artículo con las seis imágenes cargadas, textos alternativos presentes y sin errores de red salvo `favicon.ico`.
-- Hallazgo: `scripts/cuaderno.mjs` vacía `dist/cuaderno` al regenerar, por lo que las imágenes no deben residir en `public/cuaderno/`. Se guardan en `public/media/cuaderno/<slug>/`, como prevé `docs/specs/cuaderno.md`.
-- PR: [#105](https://github.com/sigdeletras/qurtuba-geohub/pull/105), abierta hacia `fix/buscador-enlace-parcela-catastro` (apilada sobre la #100). No se integra, aprueba ni publica el artículo.
-- Siguiente paso: revisión editorial del borrador; si se aprueba, cambiar `status` a `published` y comprobar la página generada.
+- Objetivo: analizar la capa `BuildingPart` enriquecida y especificar el LOD1 volumétrico con cotas absolutas `base_z`/`top_z`, sin generar geometría ni alterar los datos de origen.
+- Rama: `docs/lod1-buildingpart`, creada desde `origin/master` (`f3dc3cd`). Sin cambios de código de producto, datos ni dependencias.
+- Insumo verificado: `qurtuba-data/BuildingPart_MDT02.gpkg`, capa `buildingpart_mdt02`, 155.670 polígonos 2D en EPSG:25830, todos válidos, sin Z, 1.357.265 vértices y 4.568 polígonos con patios. Altimetría completa en 136.039 elementos (87,4 %); 19.631 sin `height_m` o `base_z`; `top_z` coherente con `base_z + height_m` (máximo 0,001 m). Se identificaron 7 pares de huellas exactamente duplicadas, 23 polígonos menores de 0,01 m² y un máximo de 121.399,7 m².
+- Completado: alta de la feature L2 `lod1-buildingpart` en `feature_list.json`; especificación `docs/specs/lod1-buildingpart.md` con contrato de entrada, elegibilidad, extrusión, patios, duplicados, salidas GeoPackage/GLB/3D Tiles, puerta de datum vertical, licencias, QA y criterios de aceptación. `lod1-catastral` se reorienta a la publicación en la zona piloto y pasa a depender de `lod1-buildingpart`.
+- Decisiones propuestas: unidad geométrica `BuildingPart`; exigir `height_m`, `base_z` y `top_z` válidos y `top_z > base_z`; no inventar alturas; incluir calidad `baja` con banderas y no aplicar umbral por defecto; conservar todos los registros y resolver duplicados solo en la malla; GeoPackage como intermedio de validación y 3D Tiles 1.1 como publicación; bloqueo de la escena combinada con PNOA mientras el datum vertical no se valide empíricamente.
+- Verificación: `feature_list.json` valida como JSON; `git diff --check` sin errores; no se ejecutan tests de código porque no hay cambios funcionales. La comprobación de enlaces y la revisión humana de la especificación quedan pendientes.
+- Riesgos conocidos: el datum vertical de MDT02 frente a PNOA 3D Tiles sigue sin verificar; las licencias de Catastro, MDT02 y PNOA deben registrarse antes de publicar; no hay áreas demostrativas definidas; las nuevas dependencias geoespaciales y el volumen de teselas requieren aprobación y control de tamaño.
+- Actualización: la rama se fusiona con `origin/master` (`a9f8152`) para incorporar los cambios de IA, «Cómo se construye» y la integración de Cuaderno y Origen; el conflicto de este registro se resuelve renumerando esta sesión como 064. Issue de trazabilidad: #118.
+- PR: [#119](https://github.com/sigdeletras/qurtuba-geohub/pull/119), abierta hacia `master`; no se integra ni se aprueba.
+- Siguiente paso: revisar y aprobar el alcance y la especificación; decidir si se requiere un ADR para el formato y la puerta vertical; completar la validación independiente L2. No implementar hasta la autorización humana.
 
-### Sesión 061
+### Sesión 063
 
-- Fecha: 2026-12-11
+- Fecha: 2026-12-13
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: reorganizar el apartado 03 — Laboratorio para presentar las tres líneas de IA de Qurtuba, con Desarrollo agéntico como línea principal, y centrar «Cómo se construye Qurtuba» exclusivamente en el desarrollo agéntico.
+- Rama de implementación: `feat/ia-en-qurtuba`. Issue #113. Especificación: `docs/specs/ia-en-qurtuba.md`.
+- Implementación integrada mediante PR #114, merge `398ed571e519311da8e71f9b292d52e641676f55`. El apartado 03 pasa a titularse «IA en Qurtuba» y distingue desarrollo agéntico, IA aplicada a SIG y análisis geográfico, e IA integrada en la plataforma como línea exploratoria. Se retiró «Otras líneas de IA» de la página secundaria.
+- Documentación y pruebas actualizadas: especificación de la página secundaria, `CONTEXT.md`, `docs/build-brief.md`, `README.md`, `feature_list.json` y pruebas de ambas páginas. Sin cambios en ADR, arquitectura ni dependencias.
+- Validación: CI de GitHub Actions en verde; `npm run check` y `npm run build` completados correctamente.
+- Pendiente: revisión manual responsive y de accesibilidad (teclado, foco, contraste y desbordamientos). La feature `ia-en-qurtuba` permanece en estado `passing` según el quality gate automatizado; no considerar cerrada la revisión visual/manual hasta completarla.
+
+### Sesión 064
+
+- Fecha: 2026-12-13
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: implementar la página secundaria «Cómo se construye Qurtuba» conforme a la especificación aprobada en la PR #110.
+- Rama: `feat/como-se-construye-qurtuba`, creada desde `master` (`098ea6b`). Issue #109. Feature `como-se-construye-qurtuba`.
+- Implementación: página estática `como-se-construye.html`, módulo de renderizado y estilos editoriales reutilizando cabecera y pie compartidos; enlace discreto desde la columna Proyecto del pie. La página explica el ciclo SDD, el entorno de trabajo de agentes, la supervisión humana y la separación entre desarrollo agéntico, IA aplicada a SIG e IA exploratoria en la plataforma.
+- Landing y Origen: el Laboratorio se mantiene como espacio de experimentación geoespacial y de IA aplicada a SIG, sin explicaciones de agentes, harness o SDD. Origen deja de mezclar el desarrollo de Qurtuba con la línea profesional de IA aplicada a SIG.
+- Pruebas: añadidas pruebas de contenido, navegación y jerarquía editorial; actualizadas las expectativas de portada y Origen. No se pudieron ejecutar comandos locales en este entorno por falta de resolución DNS hacia GitHub. CI remota: `npm run check` y build estático completados correctamente en el run 49080598144 (commit `adae354`).
+- Documentación: README enlaza la página pública; `feature_list.json` pasa a `in_progress`. No se modifican ADR, dependencias ni arquitectura.
+- Siguiente paso: completar comprobaciones responsive, teclado, foco, contraste y accesibilidad antes de considerar la feature `passing`.
+
+### Sesión 065
+
+- Fecha: 2026-12-12
 - Proveedor de IA: DevExpert (OpenCode).
 - Modelo: DevExpert Chat.
-- Objetivo: corregir la ausencia de representación del resultado del buscador en la vista 3D.
-- Rama: `fix/buscador-resaltado-3d`, creada desde `fix/buscador-enlace-parcela-catastro` (PR #100) para mantener el cambio separado y apilado; Issue de trazabilidad: #101. Unidad `buscador-usabilidad-ui`; el mantenedor autorizó el solapamiento con la feature matriz.
-- Diagnóstico: el resaltado del resultado usa capas GeoJSON de MapLibre a ras de suelo. En la vista 3D, las teselas PNOA se dibujan con `Tile3DLayer` dentro de un `MapboxOverlay` interleaved y ocultan esas capas, por lo que la ficha aparecía pero el punto, la línea o el polígono no. No había errores de consola.
-- Implementado: nuevo `src/viewer-search-3d.ts` con `searchHighlightData` (punto, línea, polígono, `MultiPoint`/`MultiLineString`/`MultiPolygon`, `GeometryCollection` y punto de consulta) y `createSearchHighlightLayers` (`PolygonLayer`, `PathLayer` y `ScatterplotLayer`). Las capas se añaden después de la capa de teselas con `depthCompare: "always"`, sin escritura de profundidad y `pickable: false`, para verse por encima de la composición 3D sin capturar el picking PNOA. Se añade `onResultChange` a `ViewerSearchOptions`; `viewer.ts` conserva la última selección, actualiza las capas deck.gl al cambiar el resultado y las reconstruye al entrar en 3D. La representación 2D de MapLibre no cambia y el popup sigue suprimiéndose en 3D.
-- Dependencia: `@deck.gl/layers` se declara en `package.json`; es un subpaquete de deck.gl 9.4.2 ya presente en el árbol por las dependencias existentes, sin cambio de motor ni arquitectura.
-- Pruebas: nuevas en `src/viewer-search-3d.test.ts` (punto, geometría preferente, línea, `GeometryCollection`, geometría vacía con coordenada de respaldo, coordenadas inválidas, capas por encima de las teselas y solo las capas necesarias) y ampliación de `src/viewer-search.test.ts` para `onResultChange`. `npm run check` pasó con 110 tests; `npm run build` pasó y generó el chunk bajo demanda `viewer-search-3d`.
-- Comprobación visual: el navegador de la aplicación no producía frames (rAF bloqueado pese a la pestaña visible), así que la verificación se hizo con Chrome headless y CDP a 1400×900. La búsqueda real de `2951101UG4925S` seleccionó «AVENIDA MOZARABES (DE LOS ...)», la vista 3D cargó las teselas PNOA y la captura muestra la marca verde del resultado sobre la composición, con la ficha y los botones de copiar y Catastro visibles.
-- Documentación: actualizados `docs/specs/buscador-geolocalizador-transversal.md` (D6 y sección 7), `docs/specs/buscador-usabilidad-ui.md`, `feature_list.json` y este registro.
-- PR: [#102](https://github.com/sigdeletras/qurtuba-geohub/pull/102), abierta hacia `fix/buscador-enlace-parcela-catastro` (apilada sobre #100). No se integra, aprueba ni cierra ninguna PR.
-- Siguiente paso: revisar la PR apilada, repetir la comprobación visual del popup y de anchos móviles de la PR #100 y, cuando se integre, retargetar esta PR a `master`. Mantener pendiente la validación independiente L2 de la feature matriz.
+- Objetivo: aplicar a Cuaderno y Origen el diseño editorial integrado en la portada, manteniendo contenido, URLs y funcionalidad.
+- Rama: `feat/cuaderno-origen-diseno-editorial`, creada desde `master` (`f3dc3cd`). Issue de trazabilidad: #103, como seguimiento L0 de la feature `vision-modelo-plataforma`.
+- Implementado: cromo compartido en `src/site-chrome.ts` para cabecera y pie, reutilizado por la portada, Origen y el generador estático de Cuaderno; `src/footer.ts` pasa a reexportar el pie compartido. Cuaderno adopta hero editorial, índice local sticky (Artículos, Etiquetas y Criterio), listado de artículos, nube de etiquetas y cierre oscuro de criterio; la ficha incorpora hero, prosa, ficha lateral con fecha y autoría, acciones de compartir y navegación anterior/siguiente. Origen se reorganiza en hero, índice Trayectoria/Criterio, capítulo de trayectoria en niebla y cierre oscuro con acciones.
+- Código: `src/site-chrome.ts`, `src/footer.ts`, `src/app.ts`, `src/origen.ts`, `src/style.css`, `scripts/cuaderno.mjs` y `public/cuaderno.css`. Sin dependencias nuevas ni cambios de arquitectura.
+- Pruebas: `npm run check` pasó con 119 tests; `npm run build` y `./init.sh` completaron correctamente. Se actualizaron `src/origen.test.ts` y `scripts/cuaderno.test.ts` para cubrir el cromo compartido, los capítulos de Origen y la nueva estructura de Cuaderno.
+- Comprobación en navegador: sin errores de consola ni desbordamiento horizontal en 320, 375 y 768 px; la navegación compartida mantiene objetivos de 44 px y pasa a una fila propia en móvil. Lighthouse de accesibilidad, buenas prácticas y SEO con puntuación 1.0 en el índice de Cuaderno, la ficha de artículo y Origen.
+- Corrección posterior (2026-12-14, PR #120): el índice sticky de portada, Cuaderno y Origen ocupa todo el ancho del viewport y adapta fondo, texto, numeración, separadores y anillo de foco al tono del capítulo inferior —papel, burdeos de Laboratorio o verde profundo del cierre—. La lógica compartida vive en `src/chapter-index.ts`; el generador estático del Cuaderno emite un script equivalente. `src/chapter-index.test.ts` cubre la derivación de tono y el scroll-spy. Revisión visual validada por el mantenedor. `npm run check` pasó con 123 tests; `npm run build` y `./init.sh` completaron correctamente.
+- Documentación: `DESIGN.md` recoge la composición de Cuaderno y Origen y el cromo compartido; `feature_list.json` registra la evidencia del seguimiento y este archivo resume la sesión.
+- PR: la alineación se integró con la PR #107 (merge del 2026-12-12). La corrección del índice sticky se integró mediante la PR [#120](https://github.com/sigdeletras/qurtuba-geohub/pull/120), merge `2b3a663` del 2026-12-14.
+- Siguiente paso: ninguna acción pendiente en esta unidad; seleccionar la siguiente feature pendiente del backlog de `feature_list.json`.
 
-### Sesión 060
-
-- Fecha: 2026-12-11
-- Proveedor de IA: DevExpert (OpenCode).
-- Modelo: DevExpert Chat.
-- Objetivo: añadir texto copiable a los resultados y un enlace a la Sede Electrónica del Catastro cuando exista referencia catastral.
-- Rama: la mejora se inició en `feat/buscador-usabilidad-ui`, pero la PR #98 se integró en `master` (`ef31f1f`) antes de publicar el follow-up; los cambios se trasladaron a `feat/buscador-copia-catastro` (PR #99), creada desde `origin/master`. La PR #99 se integró en `master` (`17bcac9`); la corrección del enlace a la parcela se trasladó a `fix/buscador-enlace-parcela-catastro` (PR #100), creada desde `origin/master`. Misma unidad `buscador-usabilidad-ui`.
-- Decisión: enlace externo a la Sede como opción preferida; se descarta mostrar el Catastro dentro del visor por mantenimiento, exactitud y responsabilidad sobre los datos. El enlace abre la información de la parcela y la lista de sus inmuebles (`OVCListaBienes.aspx`), no la ficha de una unidad concreta, porque una parcela puede contener varias. Se construye de forma determinista con la referencia de 14 posiciones y no consulta servicios del Catastro.
-- Implementado: texto plano copiable con la denominación, la tipología y los mismos pares etiqueta/valor del popup; acción de copiar en la ficha compacta y en el popup, con Clipboard API, alternativa `execCommand`, anuncio `role="status"` y cambio temporal de la etiqueta accesible; texto del popup seleccionable; enlace a la parcela en ficha y popup, visible solo con referencia válida, abierto en pestaña nueva y construido de forma síncrona.
-- Código: nuevo `src/catastro.ts` con `normalizeCadastralReference`, `parcelCadastralReference` y `cadastralParcelUrl`; `src/viewer-search.ts` añade `resultCopyText`, `copyToClipboard`, acciones del popup y el enlace de parcela; `src/viewer.ts` incorpora los botones e iconos en la ficha; `src/style.css` estiliza acciones, estados de copia, enlace y texto seleccionable.
-- Pruebas: `src/catastro.test.ts` cubre normalización, referencia de parcela, URL exacta de `OVCListaBienes.aspx` y alternativa para referencias inválidas; `src/viewer-search.test.ts` añade texto copiable, portapapeles, contenido del popup y enlace de parcela al seleccionar. `npm run check` pasó con 101 tests y `npm run build` completó correctamente.
-- Comprobación manual en navegador: la URL de parcela `2951101UG4925S` abre «Lista de inmuebles» con «Información de parcela e inmuebles» y el aviso «Parcela con varios inmuebles (division horizontal)»; la selección de resultados con referencia genera `OVCListaBienes.aspx?RC1=…&RC2=…&RCCompleta=…`; la copia anuncia «Datos copiados al portapapeles».
-- Pendiente para la revisión de la PR: comprobación visual del popup y de sus acciones, anchos móviles, lector de pantalla y no regresión en 3D y mediciones.
-- Corrección posterior: el popup abierto por hover se cerraba al mover el puntero hacia sus acciones. El cierre se difiere 260 ms y se cancela al entrar en el popup (`createPopupHoverControl`), con test de temporizadores y comprobación en navegador del popup abierto, la copia y el enlace al Catastro.
-- Documentación: actualizados `docs/specs/buscador-usabilidad-ui.md`, `feature_list.json` y este registro. La PR #99 se integró en `master` (`17bcac9`) con el enlace a la ficha del inmueble; la corrección a la parcela se entrega en la PR #100, que no se integra ni se acepta sin revisión.
-- Siguiente paso: revisar la PR #100, completar las comprobaciones visuales y de accesibilidad pendientes y decidir la validación independiente.
 
 ### Sesión 059
 
@@ -90,9 +104,10 @@
 - Rama: `docs/buscador-usabilidad-ui`, creada desde `origin/master` (`bd02953`). Issue de trazabilidad: #95.
 - Decisión de producto: opción B, buscador como herramienta del shell con panel bajo demanda, ayuda contextual, segunda línea de candidato enriquecida y popup con datos formateados de CartoCiudad sobre la geometría.
 - Completado: alta de la feature `buscador-usabilidad-ui` en `feature_list.json` (`not_started`, dependiente de `buscador-geolocalizador-transversal`); especificación L1 en `docs/specs/buscador-usabilidad-ui.md` con alcance, escenarios, enfoque técnico, archivos previstos, pruebas, riesgos y checklist; Issue #95 creado con la propuesta y las condiciones de aceptación. Sin cambios de código ni de reglas de geocodificación.
-- Verificación: `npm run check` pasó (78 tests), `npm run build` pasó y `feature_list.json` valida como JSON.
+- Verificación: `./init.sh` pasó completo; `npm run check` pasó (78 tests), `npm run build` pasó y `feature_list.json` valida como JSON.
+- Integración: PR #96 fusionada en `master` el 2026-12-11 (merge `296a44b`); el Issue #95 permanece abierto para la implementación.
 - Dependencia: la feature matriz sigue `in_progress`; la implementación de esta unidad no debe comenzar hasta que pase a `accepted` o el mantenedor autorice explícitamente el solapamiento.
-- Siguiente paso: revisar y aprobar la especificación, commit y push de la rama, PR documental hacia `master` y, después, implementación en rama propia cuando la dependencia esté resuelta.
+- Siguiente paso: resolver la dependencia de `buscador-geolocalizador-transversal` o autorizar el solapamiento, y después implementar `buscador-usabilidad-ui` en una rama propia con la especificación ya integrada.
 
 ### Sesión 057
 

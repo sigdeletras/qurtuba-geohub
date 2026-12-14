@@ -5,6 +5,7 @@ import {
   getVistasDeAplicacion,
   type Aplicacion,
 } from "./apps";
+import { renderSiteFooter } from "./footer";
 
 function renderLista(items: string[], ordered = false): string {
   const tag = ordered ? "ol" : "ul";
@@ -76,10 +77,7 @@ function renderFichaEncontrada(aplicacion: Aplicacion): string {
         </div>
       </article>
     </main>
-    <footer class="site-footer">
-      <span>Qurtuba GeoHub</span>
-      <span>Un proyecto abierto sobre Córdoba.</span>
-    </footer>
+    ${renderSiteFooter("./")}
   `;
 }
 
@@ -103,10 +101,7 @@ function renderFichaNoEncontrada(): string {
         </div>
       </article>
     </main>
-    <footer class="site-footer">
-      <span>Qurtuba GeoHub</span>
-      <span>Un proyecto abierto sobre Córdoba.</span>
-    </footer>
+    ${renderSiteFooter("./")}
   `;
 }
 

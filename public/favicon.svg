@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Qurtuba GeoHub">
+  <rect width="32" height="32" rx="7" fill="#075e39" />
+  <circle cx="15.5" cy="15" r="7.4" fill="none" stroke="#ffffff" stroke-width="2.8" />
+  <path d="m20.4 19.6 4.6 4.6" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" />
+  <circle cx="15.5" cy="15" r="2" fill="#b7d7c6" />
+</svg>

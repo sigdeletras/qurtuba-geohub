@@ -132,6 +132,14 @@ def _validate_path_segment(value: str, label: str) -> None:
         )
 
 
+def _remove_temp(path: Path) -> str | None:
+    try:
+        path.unlink(missing_ok=True)
+    except OSError as exc:
+        return f"No se pudo eliminar el temporal {path.name}: {exc}"
+    return None
+
+
 def _load_manifest(path: Path) -> dict[tuple[str, str], dict[str, object]]:
     if not path.exists():
         return {}
@@ -173,7 +181,7 @@ def _write_manifest(
             handle.write("\n")
         os.replace(temp_path, path)
     except BaseException:
-        temp_path.unlink(missing_ok=True)
+        _remove_temp(temp_path)
         raise
 
 
@@ -429,8 +437,11 @@ def _download_once(
                 handle.write(chunk)
         if total == 0:
             raise _PermanentDownloadError(f"La descarga de {url} está vacía.")
+        downloaded_temp = _DownloadedTemp(
+            temp_path, total, digest.hexdigest(), content_type
+        )
         completed = True
-        return _DownloadedTemp(temp_path, total, digest.hexdigest(), content_type)
+        return downloaded_temp
     finally:
         close_error: BaseException | None = None
         if entered:
@@ -445,10 +456,10 @@ def _download_once(
                 close_error = exc
         if close_error is not None:
             if temp_path is not None:
-                temp_path.unlink(missing_ok=True)
+                _remove_temp(temp_path)
             raise close_error
         if not completed and temp_path is not None:
-            temp_path.unlink(missing_ok=True)
+            _remove_temp(temp_path)
 
 
 def _download_with_retries(
@@ -759,15 +770,20 @@ def collect_registry(
                         previous = manifest_entries.get(key)
                         relative_file = target.relative_to(output_dir).as_posix()
                         if _matches_previous(previous, downloaded, target):
-                            downloaded.path.unlink(missing_ok=True)
+                            unchanged_sha = downloaded.sha256
+                            unchanged_size = downloaded.size
+                            cleanup_error = _remove_temp(downloaded.path)
+                            downloaded = None
+                            if cleanup_error is not None:
+                                raise CollectorError(cleanup_error)
                             unchanged.append(
                                 CaptureRecord(
                                     source_id=source_id,
                                     dataset_id=dataset_id,
                                     resource_id=resource_id,
                                     path=target,
-                                    sha256=downloaded.sha256,
-                                    size_bytes=downloaded.size,
+                                    sha256=unchanged_sha,
+                                    size_bytes=unchanged_size,
                                 )
                             )
                             continue
@@ -805,26 +821,54 @@ def collect_registry(
                                 f"{resource_id}: se superó el tiempo máximo de "
                                 "ejecución."
                             )
-                        os.replace(downloaded.path, target)
-                        downloaded = None
-                        if manifest_entries.get(key) != entry:
+                        previous_entry = manifest_entries.get(key)
+                        previous_manifest_changed = manifest_changed
+                        entry_changed = previous_entry != entry
+                        if entry_changed:
                             manifest_entries[key] = entry
                             manifest_changed = True
+                        try:
+                            os.replace(downloaded.path, target)
+                        except BaseException:
+                            target_matches = False
+                            try:
+                                target_matches = (
+                                    target.is_file()
+                                    and _sha256_file(target) == downloaded_sha
+                                )
+                            except OSError:
+                                target_matches = False
+                            if not target_matches and entry_changed:
+                                if previous_entry is None:
+                                    manifest_entries.pop(key, None)
+                                else:
+                                    manifest_entries[key] = previous_entry
+                                manifest_changed = previous_manifest_changed
+                            raise
+                        downloaded = None
                         captured.append(capture_record)
                     except (
                         CollectorError,
                         RegistryValidationError,
                         OSError,
                     ) as exc:
+                        cleanup_error = None
                         if downloaded is not None:
-                            downloaded.path.unlink(missing_ok=True)
+                            cleanup_error = _remove_temp(downloaded.path)
+                            downloaded = None
                         if isinstance(exc, OSError):
                             errors.append(f"{resource_id}: error de fichero: {exc}")
                         else:
                             errors.append(f"{resource_id}: {exc}")
-                    except BaseException:
+                        if cleanup_error is not None:
+                            errors.append(f"{resource_id}: {cleanup_error}")
+                    except BaseException as exc:
+                        cleanup_error = None
                         if downloaded is not None:
-                            downloaded.path.unlink(missing_ok=True)
+                            cleanup_error = _remove_temp(downloaded.path)
+                            downloaded = None
+                        if cleanup_error is not None:
+                            exc.add_note(cleanup_error)
                         raise
     except _TimeBudgetExceededError as exc:
         errors.append(str(exc))

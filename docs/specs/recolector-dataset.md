@@ -64,9 +64,9 @@ El dataset `zonas-carga-descarga-cordoba` se alinea con su paquete CKAN `movilid
 - Opciones: `--registry`, `--output-dir`, `--source`, `--resource`, `--max-bytes`, `--timeout`, `--max-attempts`, `--retry-backoff`, `--max-seconds`.
 - Salida: fichero por recurso en ruta estable `<source_id>/<dataset_id>/<resource_id>.<extensión>` y `manifest.json` con `schema_version`, `pipeline_version` y entradas ordenadas con identificadores CKAN, URL, licencia resuelta, atribución, `status`, `file`, `bytes`, `sha256`, `content_type`, `format_detected` y `captured_at`.
 - Preflight de autorización antes de cargar el manifiesto o iniciar descargas: comprueba las selecciones solicitadas, que todas las fuentes aplicables estén activas y que los identificadores de ruta de los recursos locales aplicables a la selección sean seguros; si algo falla, no realiza peticiones HTTP ni escrituras.
-- Descarga en streaming con `urllib.request`, límite de bytes, timeout, reintentos limitados con backoff para errores de red/5xx/429 y excepciones de protocolo (`http.client.HTTPException`) durante apertura, lectura y cierre de la respuesta; cualquier fallo elimina el temporal `.part-*`. Se rechaza `text/html` por cabecera o por contenido mediante un escáner en streaming sin prefijo fijo (BOM UTF-8/UTF-16, espacios, comentarios iniciales y prólogo XML antes de `doctype`/`html`/`head`/`body`/`script`/`meta`, incluso si cruzan bloques), se validan JSON y GeoJSON básicos antes de publicar la captura y se sustituye el destino de forma atómica mediante `os.replace`.
+- Descarga en streaming con `urllib.request`, límite de bytes, timeout, reintentos limitados con backoff para errores de red, códigos HTTP `408`, `425`, `429`, `500`, `502`, `503` y `504`, y excepciones de protocolo (`http.client.HTTPException`) durante apertura, lectura y cierre de la respuesta; cualquier fallo intenta eliminar el temporal `.part-*` y convierte un fallo de limpieza en error controlado sin enmascarar el error original. Se rechaza `text/html` por cabecera o por contenido mediante un escáner en streaming sin prefijo fijo (BOM UTF-8/UTF-16, espacios, comentarios iniciales y prólogo XML antes de `doctype`/`html`/`head`/`body`/`script`/`meta`, incluso si cruzan bloques), se validan JSON y GeoJSON básicos antes de publicar la captura y se sustituye el destino de forma atómica mediante `os.replace`.
 - Los parámetros temporales se validan estrictamente: `timeout_seconds` y `max_total_seconds` deben ser finitos y positivos, y `retry_backoff_seconds` finito y no negativo; un valor inválido falla antes de cualquier petición HTTP o escritura.
-- La entrada completa del manifiesto (metadatos, hash, tamaño y `captured_at`) y el registro de captura se calculan antes de `os.replace`; el presupuesto total se revalida inmediatamente antes de sustituir el destino y, tras sustituir el fichero, solo se actualizan estructuras en memoria. La escritura del manifiesto y las operaciones de fichero por recurso convierten errores `OSError` en errores controlados; si ocurre una excepción inesperada tras capturas previas, el manifiesto actualizado se persiste antes de relanzarla para mantener la coherencia entre ficheros y manifiesto.
+- La entrada completa del manifiesto (metadatos, hash, tamaño y `captured_at`) y el registro de captura se calculan antes de `os.replace`; el presupuesto total se revalida inmediatamente antes de sustituir el destino. La entrada se registra en memoria antes del reemplazo y, si `os.replace` lanza una excepción, se reconcilia comprobando el SHA-256 del destino: si el reemplazo se aplicó se conserva la entrada nueva; si no, se restaura la anterior. La escritura del manifiesto y las operaciones de fichero por recurso, incluidas las limpiezas de temporales, convierten errores `OSError` en errores controlados sin enmascarar el error original; si ocurre una excepción inesperada tras capturas previas, el manifiesto actualizado se persiste antes de relanzarla para mantener la coherencia entre ficheros y manifiesto.
 - La CLI convierte registros o manifiestos ilegibles o con codificación UTF-8 inválida en errores controlados sin traceback.
 - El presupuesto total `max_total_seconds` (`--max-seconds`) acota el timeout de cada intento y se comprueba antes de cada recurso, durante la lectura por bloques y antes de sustituir el destino; al agotarse detiene la ejecución sin reemplazar la última captura válida ni dejar temporales.
 - Manifiesto escrito de forma atómica; si el contenido no cambia se conserva la entrada y el `captured_at` anteriores. Los identificadores usados en rutas se validan contra un patrón seguro.
@@ -111,10 +111,10 @@ El dataset `zonas-carga-descarga-cordoba` se alinea con su paquete CKAN `movilid
 
 ## Lista de comprobación para validación
 
-- [ ] Solo se descargan recursos locales con licencia verificada, sin exclusión y con permiso de descarga.
-- [ ] Las referencias externas no generan peticiones HTTP ni ficheros.
-- [ ] La captura valida tamaño, HTML/JSON inválido y formato GeoJSON antes de sustituir el destino.
-- [ ] Un fallo no borra ni sustituye la última captura válida y no deja temporales.
-- [ ] La reejecución conserva SHA-256, fichero, manifiesto y `captured_at`.
-- [ ] El registro curado inicial valida y queda limitado a los seis recursos documentados.
-- [ ] Tests, gates y `./init.sh` en verde.
+- [x] Solo se descargan recursos locales con licencia verificada, sin exclusión y con permiso de descarga.
+- [x] Las referencias externas no generan peticiones HTTP ni ficheros.
+- [x] La captura valida tamaño, HTML/JSON inválido y formato GeoJSON antes de sustituir el destino.
+- [x] Un fallo no borra ni sustituye la última captura válida y no deja temporales.
+- [x] La reejecución conserva SHA-256, fichero, manifiesto y `captured_at`.
+- [x] El registro curado inicial valida y queda limitado a los seis recursos documentados.
+- [x] Tests, gates y `./init.sh` en verde.

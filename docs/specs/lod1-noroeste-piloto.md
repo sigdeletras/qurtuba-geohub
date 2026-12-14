@@ -216,7 +216,7 @@ El GeoPackage se escribe en `data-pipeline/out/lod1/`, ignorado por Git, y no fo
 - Menú «Edificios» con la herramienta «Seleccionar».
 - La vista 3D de esta aplicación **no carga** `Tile3DLayer` PNOA 3D: mantiene la ortofoto 2D y añade una `PolygonLayer` de deck.gl.
 - Extrusión relativa desde el plano del mapa con `height_m`; `base_z` y `top_z` se muestran como atributos, no como geometría. Esta decisión evita una escena de edificios flotantes sin modelo de terreno y no reclama corrección vertical.
-- `getPolygon` admite `Polygon` y `MultiPolygon` de deck.gl.
+- Cada edificio es un `Feature` en el GeoJSON. Para deck.gl, los edificios `MultiPolygon` se descomponen en un polígono de render por parte, todos con el mismo `building_id`: deck.gl `PolygonLayer` no acepta `MultiPolygon` anidado en `getPolygon`. Color, selección y ficha siguen siendo por edificio.
 - Relleno por uso del edificio, con leyenda accesible en el panel; color de selección diferenciado.
 - Clic sobre un volumen: selección por `building_id`, resaltado y ficha con referencia catastral, identificador INSPIRE, uso, estado, viviendas, unidades, plantas, altura, cotas, calidad, superficie de huella, superficie construida y número de partes.
 - Botón para quitar la selección; mensaje de estado accesible.

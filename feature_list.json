@@ -510,8 +510,9 @@
       "Manifiesto public/data/lod1/noroeste.manifest.json con unit=building, recuentos de edificios y partes, histogramas de exclusión, usos, checksums, vertical_datum_status unverified y license_status pending.",
       "GeoPackage derivado en data-pipeline/out/lod1/lod1_noroeste_piloto.gpkg (6,8 MB; capas lod1_buildings, lod1_buildings_excluded y lod1_parts), fuera de public/ y añadido a .gitignore.",
       "Gates Python: ruff check, ruff format --check, mypy strict y 54 tests en verde (test_lod1_pilot: contrato, CRS, recorte por centroide, agregación de partes, multipolígonos, determinismo y salidas).",
-      "Gates frontend: npm run check con 141 tests en verde y npm run build correcto; ./init.sh completo sin errores.",
-      "Visor: aplicación edificios-noroeste con vista inicial 3D, menú Edificios, PolygonLayer extruida por height_m que admite Polygon y MultiPolygon, colores por uso con leyenda de 7 categorías y ficha de 14 atributos del Building; ausencia de Tile3DLayer PNOA 3D en esa aplicación.",
+      "Gates frontend: npm run check con 142 tests en verde y npm run build correcto; ./init.sh completo sin errores.",
+      "Visor: aplicación edificios-noroeste con vista inicial 3D, menú Edificios, PolygonLayer extruida por height_m, colores por uso con leyenda de 7 categorías y ficha de 14 atributos del Building; los edificios MultiPolygon se descomponen en polígonos de render con el mismo building_id; ausencia de Tile3DLayer PNOA 3D en esa aplicación.",
+      "Corrección tras la prueba local del mantenedor: deck.gl SolidPolygonLayer fallaba con MultiPolygon anidado en getPolygon; resuelto descomponiendo cada MultiPolygon en polígonos de render con el mismo building_id y añadiendo prueba específica.",
       "Pre-commit completo y blob del GeoJSON verificado con eol=lf y el content_sha256 del manifiesto.",
       "PR #127 abierta hacia master; validación independiente L2 y comprobación visual de los nuevos colores y la ficha pendientes."
     ],

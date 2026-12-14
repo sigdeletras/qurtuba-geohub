@@ -169,6 +169,26 @@ describe("createLod1Layer", () => {
     expect(onSelect).toHaveBeenCalledWith("1234567AB1234A");
   });
 
+  it("flattens multi-polygon buildings into render polygons per building", () => {
+    const collection = sampleCollection(multiPolygonFeature());
+    const layer = createLod1Layer(collection, null, vi.fn());
+    const data = layer.props.data as Lod1BuildingFeature[];
+
+    expect(data).toHaveLength(2);
+    expect(data[0]?.geometry.type).toBe("Polygon");
+    expect(data[1]?.geometry.type).toBe("Polygon");
+    expect(data[0]?.properties.building_id).toBe("1234567AB1234A");
+    expect(data[1]?.properties.building_id).toBe("1234567AB1234A");
+    expect(data[0]?.geometry.coordinates).toHaveLength(1);
+
+    const getPolygon = layer.props.getPolygon as (
+      feature: Lod1BuildingFeature,
+    ) => number[][][];
+    const rings = getPolygon(data[1] as Lod1BuildingFeature);
+    expect(rings).toHaveLength(1);
+    expect(rings[0]?.[0]).toEqual([-4.79, 37.891]);
+  });
+
   it("colours by building use and highlights the selection", () => {
     expect(lod1FillColor(sampleFeature().properties, null)).toEqual(
       LOD1_USE_COLORS.residential,

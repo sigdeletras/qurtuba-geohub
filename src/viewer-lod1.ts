@@ -40,6 +40,10 @@ export type Lod1BuildingFeature = {
   properties: Lod1BuildingProperties;
 };
 
+export type Lod1PolygonFeature = Lod1BuildingFeature & {
+  geometry: { type: "Polygon"; coordinates: Lod1PolygonCoordinates };
+};
+
 export type Lod1Collection = {
   type: "FeatureCollection";
   features: Lod1BuildingFeature[];
@@ -259,14 +263,36 @@ export function lod1FillColor(
   return lod1UseColor(properties.use);
 }
 
+export function lod1RenderFeatures(collection: Lod1Collection): Lod1PolygonFeature[] {
+  const renderFeatures: Lod1PolygonFeature[] = [];
+  for (const feature of collection.features) {
+    if (feature.geometry.type === "Polygon") {
+      renderFeatures.push({
+        type: "Feature",
+        geometry: feature.geometry,
+        properties: feature.properties,
+      });
+      continue;
+    }
+    for (const polygon of feature.geometry.coordinates) {
+      renderFeatures.push({
+        type: "Feature",
+        geometry: { type: "Polygon", coordinates: polygon },
+        properties: feature.properties,
+      });
+    }
+  }
+  return renderFeatures;
+}
+
 export function createLod1Layer(
   collection: Lod1Collection,
   selectedId: string | null,
   onSelect: (buildingId: string | null) => void,
-): PolygonLayer<Lod1BuildingFeature> {
-  return new PolygonLayer<Lod1BuildingFeature>({
+): PolygonLayer<Lod1PolygonFeature> {
+  return new PolygonLayer<Lod1PolygonFeature>({
     id: "lod1-noroeste",
-    data: collection.features,
+    data: lod1RenderFeatures(collection),
     pickable: true,
     extruded: true,
     filled: true,
@@ -284,7 +310,7 @@ export function createLod1Layer(
       shininess: 32,
       specularColor: [60, 64, 70],
     },
-    onClick: (info: PickingInfo<Lod1BuildingFeature>) => {
+    onClick: (info: PickingInfo<Lod1PolygonFeature>) => {
       onSelect(info.object?.properties.building_id ?? null);
       return true;
     },

@@ -63,7 +63,9 @@ El dataset `zonas-carga-descarga-cordoba` se alinea con su paquete CKAN `movilid
 - Entrada CLI `qurtuba-collect` en `data-pipeline/pyproject.toml`; por defecto lee el registro municipal y escribe en `data-pipeline/out/collector/`.
 - Opciones: `--registry`, `--output-dir`, `--source`, `--resource`, `--max-bytes`, `--timeout`, `--max-attempts`, `--retry-backoff`, `--max-seconds`.
 - Salida: fichero por recurso en ruta estable `<source_id>/<dataset_id>/<resource_id>.<extensión>` y `manifest.json` con `schema_version`, `pipeline_version` y entradas ordenadas con identificadores CKAN, URL, licencia resuelta, atribución, `status`, `file`, `bytes`, `sha256`, `content_type`, `format_detected` y `captured_at`.
+- Preflight de autorización antes de cargar el manifiesto o iniciar descargas: comprueba las selecciones solicitadas y que todas las fuentes aplicables estén activas; si alguna no lo está, falla sin peticiones HTTP ni escrituras.
 - Descarga en streaming con `urllib.request`, límite de bytes, timeout, reintentos limitados con backoff para errores de red/5xx/429, rechazo de `text/html`, JSON y GeoJSON básicos validados antes de publicar la captura, y sustitución atómica mediante `os.replace`.
+- El presupuesto total `max_total_seconds` (`--max-seconds`) acota el timeout de cada intento y se comprueba antes de cada recurso, durante la lectura por bloques y antes de sustituir el destino; al agotarse detiene la ejecución sin reemplazar la última captura válida ni dejar temporales.
 - Manifiesto escrito de forma atómica; si el contenido no cambia se conserva la entrada y el `captured_at` anteriores. Los identificadores usados en rutas se validan contra un patrón seguro.
 - Sin dependencias nuevas.
 

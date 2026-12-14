@@ -66,6 +66,10 @@ class _PermanentDownloadError(Exception):
     """Error no recuperable que no debe reintentarse."""
 
 
+class _TimeBudgetExceededError(Exception):
+    """Se agotó el tiempo máximo total de ejecución del recolector."""
+
+
 @dataclass(frozen=True)
 class _DownloadedTemp:
     path: Path
@@ -241,11 +245,19 @@ def _download_once(
     *,
     max_bytes: int,
     timeout_seconds: float,
+    deadline: float,
+    monotonic: Callable[[], float],
     opener: Callable[..., Any],
 ) -> _DownloadedTemp:
     parsed = urlparse(url)
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
         raise _PermanentDownloadError(f"URL no permitida: {url}")
+
+    def ensure_within_deadline() -> None:
+        if monotonic() >= deadline:
+            raise _TimeBudgetExceededError(
+                f"Se superó el tiempo máximo de ejecución al descargar {url}."
+            )
 
     request = urllib.request.Request(
         url,
@@ -266,6 +278,7 @@ def _download_once(
         ) from exc
 
     with response_context as response:
+        ensure_within_deadline()
         status = getattr(response, "status", None)
         if status is None:
             getcode = getattr(response, "getcode", None)
@@ -302,12 +315,14 @@ def _download_once(
             total = 0
             with os.fdopen(descriptor, "wb") as handle:
                 while True:
+                    ensure_within_deadline()
                     try:
                         chunk = response.read(CHUNK_SIZE)
                     except (TimeoutError, OSError) as exc:
                         raise _RetryableDownloadError(
                             f"Error de red durante la descarga de {url}: {exc}"
                         ) from exc
+                    ensure_within_deadline()
                     if not chunk:
                         break
                     if not isinstance(chunk, (bytes, bytearray)):
@@ -337,23 +352,46 @@ def _download_with_retries(
     timeout_seconds: float,
     max_attempts: int,
     retry_backoff_seconds: float,
+    deadline: float,
+    monotonic: Callable[[], float],
     sleep: Callable[[float], None],
     opener: Callable[..., Any],
 ) -> _DownloadedTemp:
     last_error = ""
     for attempt in range(1, max_attempts + 1):
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise _TimeBudgetExceededError(
+                f"Se superó el tiempo máximo de ejecución al descargar {url}."
+            )
         try:
             return _download_once(
                 url,
                 destination_dir,
                 max_bytes=max_bytes,
-                timeout_seconds=timeout_seconds,
+                timeout_seconds=min(timeout_seconds, remaining),
+                deadline=deadline,
+                monotonic=monotonic,
                 opener=opener,
             )
         except _RetryableDownloadError as exc:
             last_error = str(exc)
+            if monotonic() >= deadline:
+                raise _TimeBudgetExceededError(
+                    f"Se superó el tiempo máximo de ejecución al descargar {url}."
+                ) from exc
             if attempt < max_attempts and retry_backoff_seconds > 0:
-                sleep(retry_backoff_seconds * (2 ** (attempt - 1)))
+                wait = retry_backoff_seconds * (2 ** (attempt - 1))
+                remaining = deadline - monotonic()
+                if wait >= remaining:
+                    raise _TimeBudgetExceededError(
+                        f"Se superó el tiempo máximo de ejecución al descargar {url}."
+                    ) from exc
+                sleep(wait)
+                if monotonic() >= deadline:
+                    raise _TimeBudgetExceededError(
+                        f"Se superó el tiempo máximo de ejecución al descargar {url}."
+                    ) from exc
         except _PermanentDownloadError as exc:
             raise CollectorError(str(exc)) from exc
     raise CollectorError(
@@ -385,6 +423,7 @@ def collect_registry(
     retry_backoff_seconds: float = DEFAULT_RETRY_BACKOFF_SECONDS,
     max_total_seconds: float = DEFAULT_MAX_TOTAL_SECONDS,
     clock: Callable[[], datetime] | None = None,
+    monotonic: Callable[[], float] | None = None,
     sleep: Callable[[float], None] | None = None,
     opener: Callable[..., Any] | None = None,
 ) -> CollectionSummary:
@@ -410,19 +449,24 @@ def collect_registry(
     selected_resources = frozenset(resource_ids) if resource_ids is not None else None
     now = clock or (lambda: datetime.now(UTC))
     sleep_fn = sleep or time.sleep
+    monotonic_fn = monotonic or time.monotonic
     open_fn: Callable[..., Any] = opener or urllib.request.urlopen
-    manifest_path = output_dir / "manifest.json"
-    manifest_entries = _load_manifest(manifest_path)
-    manifest_changed = False
 
     sources = cast(list[object], registry.get("sources"))
     known_source_ids: set[str] = set()
     known_resource_ids: set[str] = set()
+    applicable_sources: list[tuple[dict[str, object], str]] = []
+    errors: list[str] = []
     for source_item in sources:
-        source_record = cast(dict[str, object], source_item)
-        source_id = cast(str, source_record.get("id"))
+        source = cast(dict[str, object], source_item)
+        source_id = cast(str, source.get("id"))
         known_source_ids.add(source_id)
-        datasets = cast(list[object], source_record.get("datasets"))
+        if selected_sources is None or source_id in selected_sources:
+            if source.get("status") != "active":
+                errors.append(f"La fuente '{source_id}' no está activa.")
+            else:
+                applicable_sources.append((source, source_id))
+        datasets = cast(list[object], source.get("datasets"))
         for dataset_item in datasets:
             dataset_record = cast(dict[str, object], dataset_item)
             resources = cast(list[object], dataset_record.get("resources"))
@@ -430,7 +474,6 @@ def collect_registry(
                 resource_record = cast(dict[str, object], resource_item)
                 known_resource_ids.add(cast(str, resource_record.get("id")))
 
-    errors: list[str] = []
     if selected_sources is not None:
         for missing in sorted(selected_sources - known_source_ids):
             errors.append(f"No se encuentra la fuente '{missing}'.")
@@ -440,161 +483,169 @@ def collect_registry(
     if errors:
         raise CollectorError("\n".join(errors))
 
+    manifest_path = output_dir / "manifest.json"
+    manifest_entries = _load_manifest(manifest_path)
+    manifest_changed = False
+
     captured: list[CaptureRecord] = []
     unchanged: list[CaptureRecord] = []
     external_references: list[str] = []
-    started_at = time.monotonic()
+    started_at = monotonic_fn()
     deadline = started_at + max_total_seconds if max_total_seconds > 0 else float("inf")
 
-    for source_item in sources:
-        source = cast(dict[str, object], source_item)
-        source_id = cast(str, source.get("id"))
-        if selected_sources is not None and source_id not in selected_sources:
-            continue
-        if source.get("status") != "active":
-            errors.append(f"La fuente '{source_id}' no está activa.")
-            continue
-        datasets = cast(list[object], source.get("datasets"))
-        for dataset_item in datasets:
-            dataset = cast(dict[str, object], dataset_item)
-            dataset_id = cast(str, dataset.get("id"))
-            resources = cast(list[object], dataset.get("resources"))
-            for resource_item in resources:
-                resource = cast(dict[str, object], resource_item)
-                resource_id = cast(str, resource.get("id"))
-                if (
-                    selected_resources is not None
-                    and resource_id not in selected_resources
-                ):
-                    continue
-                if time.monotonic() > deadline:
-                    errors.append(
-                        f"{resource_id}: se superó el tiempo máximo de ejecución."
-                    )
-                    break
-                target: Path | None = None
-                downloaded: _DownloadedTemp | None = None
-                try:
-                    resolved = resolve_license(registry, source_id, resource_id)
-                    mode = resource.get("integration_mode")
-                    if mode == "external_reference":
+    try:
+        for source, source_id in applicable_sources:
+            datasets = cast(list[object], source.get("datasets"))
+            for dataset_item in datasets:
+                dataset = cast(dict[str, object], dataset_item)
+                dataset_id = cast(str, dataset.get("id"))
+                resources = cast(list[object], dataset.get("resources"))
+                for resource_item in resources:
+                    resource = cast(dict[str, object], resource_item)
+                    resource_id = cast(str, resource.get("id"))
+                    if (
+                        selected_resources is not None
+                        and resource_id not in selected_resources
+                    ):
+                        continue
+                    if monotonic_fn() >= deadline:
+                        raise _TimeBudgetExceededError(
+                            f"{resource_id}: se superó el tiempo máximo de ejecución."
+                        )
+                    target: Path | None = None
+                    downloaded: _DownloadedTemp | None = None
+                    try:
+                        resolved = resolve_license(registry, source_id, resource_id)
+                        mode = resource.get("integration_mode")
+                        if mode == "external_reference":
+                            key = (source_id, resource_id)
+                            entry = _common_entry(
+                                source,
+                                dataset,
+                                resource,
+                                resolved,
+                                "external_reference",
+                            )
+                            if manifest_entries.get(key) != entry:
+                                manifest_entries[key] = entry
+                                manifest_changed = True
+                            external_references.append(resource_id)
+                            continue
+                        if mode not in {"local_copy", "local_derivative"}:
+                            raise CollectorError(
+                                "modalidad de integración no recolectable."
+                            )
+                        permissions = resource.get("permissions")
+                        if (
+                            not isinstance(permissions, dict)
+                            or cast(dict[str, object], permissions).get("download")
+                            is not True
+                        ):
+                            raise CollectorError(
+                                "el recurso no tiene permiso de descarga."
+                            )
+                        if (
+                            resolved.get("status")
+                            not in {"verified", "verified_by_general_terms"}
+                            or resolved.get("exclusion") is not None
+                        ):
+                            raise CollectorError(
+                                "el recurso no tiene licencia verificada sin exclusión."
+                            )
+                        _validate_path_segment(source_id, "fuente")
+                        _validate_path_segment(dataset_id, "dataset")
+                        _validate_path_segment(resource_id, "recurso")
+                        format_name = str(resource.get("format") or "").strip()
+                        extension = FORMAT_EXTENSIONS.get(format_name.lower(), ".dat")
+                        target = (
+                            output_dir
+                            / source_id
+                            / dataset_id
+                            / f"{resource_id}{extension}"
+                        )
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        downloaded = _download_with_retries(
+                            str(resource.get("url")),
+                            target.parent,
+                            max_bytes=max_bytes,
+                            timeout_seconds=timeout_seconds,
+                            max_attempts=max_attempts,
+                            retry_backoff_seconds=retry_backoff_seconds,
+                            deadline=deadline,
+                            monotonic=monotonic_fn,
+                            sleep=sleep_fn,
+                            opener=open_fn,
+                        )
+                        detected_format = _validate_downloaded_format(
+                            downloaded.path, format_name
+                        )
+                        if monotonic_fn() >= deadline:
+                            raise _TimeBudgetExceededError(
+                                f"{resource_id}: se superó el tiempo máximo de "
+                                "ejecución."
+                            )
                         key = (source_id, resource_id)
+                        previous = manifest_entries.get(key)
+                        relative_file = target.relative_to(output_dir).as_posix()
+                        if _matches_previous(previous, downloaded, target):
+                            downloaded.path.unlink(missing_ok=True)
+                            unchanged.append(
+                                CaptureRecord(
+                                    source_id=source_id,
+                                    dataset_id=dataset_id,
+                                    resource_id=resource_id,
+                                    path=target,
+                                    sha256=downloaded.sha256,
+                                    size_bytes=downloaded.size,
+                                )
+                            )
+                            continue
+                        downloaded_size = downloaded.size
+                        downloaded_sha = downloaded.sha256
+                        content_type = downloaded.content_type
+                        os.replace(downloaded.path, target)
+                        downloaded = None
+                        captured_at = _format_timestamp(now())
                         entry = _common_entry(
                             source,
                             dataset,
                             resource,
                             resolved,
-                            "external_reference",
+                            "captured",
+                        )
+                        entry.update(
+                            {
+                                "file": relative_file,
+                                "bytes": downloaded_size,
+                                "sha256": downloaded_sha,
+                                "content_type": content_type,
+                                "format_detected": detected_format,
+                                "captured_at": captured_at,
+                            }
                         )
                         if manifest_entries.get(key) != entry:
                             manifest_entries[key] = entry
                             manifest_changed = True
-                        external_references.append(resource_id)
-                        continue
-                    if mode not in {"local_copy", "local_derivative"}:
-                        raise CollectorError(
-                            "modalidad de integración no recolectable."
-                        )
-                    permissions = resource.get("permissions")
-                    if (
-                        not isinstance(permissions, dict)
-                        or cast(dict[str, object], permissions).get("download")
-                        is not True
-                    ):
-                        raise CollectorError("el recurso no tiene permiso de descarga.")
-                    if (
-                        resolved.get("status")
-                        not in {"verified", "verified_by_general_terms"}
-                        or resolved.get("exclusion") is not None
-                    ):
-                        raise CollectorError(
-                            "el recurso no tiene licencia verificada sin exclusión."
-                        )
-                    _validate_path_segment(source_id, "fuente")
-                    _validate_path_segment(dataset_id, "dataset")
-                    _validate_path_segment(resource_id, "recurso")
-                    format_name = str(resource.get("format") or "").strip()
-                    extension = FORMAT_EXTENSIONS.get(format_name.lower(), ".dat")
-                    target = (
-                        output_dir
-                        / source_id
-                        / dataset_id
-                        / f"{resource_id}{extension}"
-                    )
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    downloaded = _download_with_retries(
-                        str(resource.get("url")),
-                        target.parent,
-                        max_bytes=max_bytes,
-                        timeout_seconds=timeout_seconds,
-                        max_attempts=max_attempts,
-                        retry_backoff_seconds=retry_backoff_seconds,
-                        sleep=sleep_fn,
-                        opener=open_fn,
-                    )
-                    detected_format = _validate_downloaded_format(
-                        downloaded.path, format_name
-                    )
-                    key = (source_id, resource_id)
-                    previous = manifest_entries.get(key)
-                    relative_file = target.relative_to(output_dir).as_posix()
-                    if _matches_previous(previous, downloaded, target):
-                        downloaded.path.unlink(missing_ok=True)
-                        unchanged.append(
+                        captured.append(
                             CaptureRecord(
                                 source_id=source_id,
                                 dataset_id=dataset_id,
                                 resource_id=resource_id,
                                 path=target,
-                                sha256=downloaded.sha256,
-                                size_bytes=downloaded.size,
+                                sha256=downloaded_sha,
+                                size_bytes=downloaded_size,
                             )
                         )
-                        continue
-                    downloaded_size = downloaded.size
-                    downloaded_sha = downloaded.sha256
-                    content_type = downloaded.content_type
-                    os.replace(downloaded.path, target)
-                    downloaded = None
-                    captured_at = _format_timestamp(now())
-                    entry = _common_entry(
-                        source,
-                        dataset,
-                        resource,
-                        resolved,
-                        "captured",
-                    )
-                    entry.update(
-                        {
-                            "file": relative_file,
-                            "bytes": downloaded_size,
-                            "sha256": downloaded_sha,
-                            "content_type": content_type,
-                            "format_detected": detected_format,
-                            "captured_at": captured_at,
-                        }
-                    )
-                    if manifest_entries.get(key) != entry:
-                        manifest_entries[key] = entry
-                        manifest_changed = True
-                    captured.append(
-                        CaptureRecord(
-                            source_id=source_id,
-                            dataset_id=dataset_id,
-                            resource_id=resource_id,
-                            path=target,
-                            sha256=downloaded_sha,
-                            size_bytes=downloaded_size,
-                        )
-                    )
-                except (CollectorError, RegistryValidationError) as exc:
-                    if downloaded is not None:
-                        downloaded.path.unlink(missing_ok=True)
-                    errors.append(f"{resource_id}: {exc}")
-                except BaseException:
-                    if downloaded is not None:
-                        downloaded.path.unlink(missing_ok=True)
-                    raise
+                    except (CollectorError, RegistryValidationError) as exc:
+                        if downloaded is not None:
+                            downloaded.path.unlink(missing_ok=True)
+                        errors.append(f"{resource_id}: {exc}")
+                    except BaseException:
+                        if downloaded is not None:
+                            downloaded.path.unlink(missing_ok=True)
+                        raise
+    except _TimeBudgetExceededError as exc:
+        errors.append(str(exc))
 
     if manifest_changed:
         _write_manifest(manifest_path, manifest_entries)

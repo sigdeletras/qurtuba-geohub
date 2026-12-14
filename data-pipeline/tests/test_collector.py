@@ -3,7 +3,7 @@ import json
 import urllib.error
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -122,54 +122,76 @@ def external_resource(resource_id: str = "externo") -> dict[str, object]:
     }
 
 
-def build_registry(
+def build_source(
+    source_id: str = "test-ckan",
     resources: list[dict[str, object]] | None = None,
+    *,
+    status: str = "active",
+    dataset_id: str = "movilidad",
+    package_id: str = "ckan-package-001",
+    package_name: str = "movilidad",
+    title: str = "Movilidad",
 ) -> dict[str, object]:
     return {
-        "schema_version": "1.0",
-        "sources": [
+        "id": source_id,
+        "name": "Catálogo de prueba",
+        "organization": "Organismo de prueba",
+        "catalog_type": "ckan",
+        "base_url": "https://example.org/ckan",
+        "api_base_url": "https://example.org/ckan/api/3/action",
+        "attribution": "Organismo de prueba",
+        "license_policy": {
+            "mode": "general_terms",
+            "require_verified_for_local_publication": True,
+            "unknown_license_mode": "external_reference_only",
+            "general_license": {
+                "identifier": "CC-BY-3.0",
+                "name": "Creative Commons Atribución 3.0",
+                "evidence_url": "https://example.org/aviso-legal",
+                "evidence_checked_at": "2026-12-08",
+                "attribution": GENERAL_ATTRIBUTION,
+                "conditions": "Citar la fuente y mantener la obligación.",
+            },
+        },
+        "discovery": {
+            "action": "package_search",
+            "query_params": {"fq": "res_format:GeoJSON", "rows": 100},
+            "selection_mode": "curated_allowlist",
+            "automatic_publication": False,
+        },
+        "check_interval_days": 30,
+        "status": status,
+        "datasets": [
             {
-                "id": "test-ckan",
-                "name": "Catálogo de prueba",
-                "organization": "Organismo de prueba",
-                "catalog_type": "ckan",
-                "base_url": "https://example.org/ckan",
-                "api_base_url": "https://example.org/ckan/api/3/action",
-                "attribution": "Organismo de prueba",
-                "license_policy": {
-                    "mode": "general_terms",
-                    "require_verified_for_local_publication": True,
-                    "unknown_license_mode": "external_reference_only",
-                    "general_license": {
-                        "identifier": "CC-BY-3.0",
-                        "name": "Creative Commons Atribución 3.0",
-                        "evidence_url": "https://example.org/aviso-legal",
-                        "evidence_checked_at": "2026-12-08",
-                        "attribution": GENERAL_ATTRIBUTION,
-                        "conditions": "Citar la fuente y mantener la obligación.",
-                    },
-                },
-                "discovery": {
-                    "action": "package_search",
-                    "query_params": {"fq": "res_format:GeoJSON", "rows": 100},
-                    "selection_mode": "curated_allowlist",
-                    "automatic_publication": False,
-                },
-                "check_interval_days": 30,
-                "status": "active",
-                "datasets": [
-                    {
-                        "id": "movilidad",
-                        "package_id": "ckan-package-001",
-                        "package_name": "movilidad",
-                        "title": "Movilidad",
-                        "source_url": "https://example.org/dataset/movilidad",
-                        "resources": resources or [local_resource()],
-                    }
-                ],
+                "id": dataset_id,
+                "package_id": package_id,
+                "package_name": package_name,
+                "title": title,
+                "source_url": f"https://example.org/dataset/{package_name}",
+                "resources": resources or [local_resource()],
             }
         ],
     }
+
+
+def build_registry(
+    resources: list[dict[str, object]] | None = None,
+) -> dict[str, object]:
+    return {"schema_version": "1.0", "sources": [build_source(resources=resources)]}
+
+
+def registry_sources(registry: dict[str, object]) -> list[dict[str, object]]:
+    sources = registry["sources"]
+    assert isinstance(sources, list)
+    return cast(list[dict[str, object]], sources)
+
+
+class FakeClock:
+    def __init__(self, start: float = 0.0) -> None:
+        self.now = start
+
+    def __call__(self) -> float:
+        return self.now
 
 
 def test_collects_authorized_local_copy_and_writes_manifest(tmp_path: Path) -> None:
@@ -419,3 +441,277 @@ def test_raises_collector_error_on_urlerror(tmp_path: Path) -> None:
             opener=FakeOpener(error),
             max_attempts=1,
         )
+
+
+def test_inactive_source_blocks_all_downloads_in_mixed_registry(
+    tmp_path: Path,
+) -> None:
+    registry = build_registry(
+        [local_resource("principal", url="https://example.org/principal.geojson")]
+    )
+    registry_sources(registry).insert(
+        0,
+        build_source(
+            "inactive-src",
+            [local_resource("inactivo", url="https://example.org/inactivo.geojson")],
+            status="inactive",
+            dataset_id="ds-inactivo",
+            package_id="ckan-package-002",
+            package_name="inactivo",
+            title="Inactivo",
+        ),
+    )
+    opener = FakeOpener()
+
+    with pytest.raises(CollectorError, match="'inactive-src' no está activa"):
+        collect_registry(registry, tmp_path, opener=opener)
+
+    assert opener.calls == []
+    assert [path for path in tmp_path.rglob("*") if path.is_file()] == []
+
+
+def test_source_selection_and_missing_source(tmp_path: Path) -> None:
+    registry = build_registry(
+        [local_resource("principal", url="https://example.org/principal.geojson")]
+    )
+    sources = registry_sources(registry)
+    sources.insert(
+        0,
+        build_source(
+            "inactive-src",
+            [local_resource("inactivo", url="https://example.org/inactivo.geojson")],
+            status="inactive",
+            dataset_id="ds-inactivo",
+            package_id="ckan-package-002",
+            package_name="inactivo",
+            title="Inactivo",
+        ),
+    )
+    sources.append(
+        build_source(
+            "otra-src",
+            [local_resource("otro", url="https://example.org/otro.geojson")],
+            dataset_id="ds-otra",
+            package_id="ckan-package-003",
+            package_name="otra",
+            title="Otra",
+        )
+    )
+    opener = FakeOpener()
+
+    summary = collect_registry(
+        registry,
+        tmp_path,
+        source_ids={"otra-src"},
+        opener=opener,
+    )
+
+    assert opener.calls == ["https://example.org/otro.geojson"]
+    assert [record.resource_id for record in summary.captured] == ["otro"]
+    manifest = json.loads(summary.manifest_path.read_text(encoding="utf-8"))
+    assert [entry["resource_id"] for entry in manifest["resources"]] == ["otro"]
+
+    with pytest.raises(CollectorError, match="No se encuentra la fuente 'missing'"):
+        collect_registry(
+            registry,
+            tmp_path / "missing",
+            source_ids={"missing"},
+            opener=FakeOpener(),
+        )
+    with pytest.raises(CollectorError, match="'inactive-src' no está activa"):
+        collect_registry(
+            registry,
+            tmp_path / "inactive",
+            source_ids={"inactive-src"},
+            opener=FakeOpener(),
+        )
+
+
+def test_max_total_seconds_aborts_and_bounds_attempt_timeout(
+    tmp_path: Path,
+) -> None:
+    clock = FakeClock()
+
+    class SlowOpener:
+        def __init__(self) -> None:
+            self.timeouts: list[float] = []
+
+        def __call__(self, request: Any, timeout: float) -> Any:
+            self.timeouts.append(timeout)
+            clock.now += 0.25
+            return FakeResponse(GEOJSON_PAYLOAD)
+
+    opener = SlowOpener()
+    with pytest.raises(CollectorError, match="tiempo máximo de ejecución"):
+        collect_registry(
+            build_registry(),
+            tmp_path,
+            opener=opener,
+            max_total_seconds=0.05,
+            monotonic=clock,
+        )
+
+    assert len(opener.timeouts) == 1
+    assert opener.timeouts[0] == pytest.approx(0.05)
+    assert [path for path in tmp_path.rglob("*") if path.is_file()] == []
+
+
+def test_max_total_seconds_during_streaming_preserves_previous_capture(
+    tmp_path: Path,
+) -> None:
+    first = collect_registry(
+        build_registry(),
+        tmp_path,
+        opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD)),
+        clock=lambda: datetime(2026, 12, 14, 10, 0, tzinfo=UTC),
+    )
+    manifest_before = first.manifest_path.read_bytes()
+    target = tmp_path / "test-ckan" / "movilidad" / "carga-descarga.geojson"
+    clock = FakeClock()
+
+    class SlowStreamResponse(FakeResponse):
+        def read(self, size: int = -1) -> bytes:
+            clock.now += 0.1
+            return super().read(size)
+
+    with pytest.raises(CollectorError, match="tiempo máximo de ejecución"):
+        collect_registry(
+            build_registry(),
+            tmp_path,
+            opener=FakeOpener(SlowStreamResponse(GEOJSON_PAYLOAD)),
+            max_total_seconds=0.05,
+            monotonic=clock,
+        )
+
+    assert target.read_bytes() == GEOJSON_PAYLOAD
+    assert first.manifest_path.read_bytes() == manifest_before
+    assert not list(tmp_path.rglob(".part-*"))
+
+
+def test_retry_backoff_respects_total_time_budget(tmp_path: Path) -> None:
+    clock = FakeClock()
+    sleeps: list[float] = []
+    opener = FakeOpener(FakeResponse(b"error", status=503))
+
+    with pytest.raises(CollectorError, match="tiempo máximo de ejecución"):
+        collect_registry(
+            build_registry(),
+            tmp_path,
+            opener=opener,
+            max_total_seconds=0.5,
+            monotonic=clock,
+            sleep=sleeps.append,
+            retry_backoff_seconds=1.0,
+        )
+
+    assert len(opener.calls) == 1
+    assert sleeps == []
+    assert [path for path in tmp_path.rglob("*") if path.is_file()] == []
+
+
+@pytest.mark.parametrize(
+    ("target_field", "unsafe_id", "label"),
+    [
+        ("source", "../escape-src", "fuente"),
+        ("dataset", "a/b", "dataset"),
+        ("resource", "../escape", "recurso"),
+    ],
+)
+def test_unsafe_path_identifiers_are_rejected(
+    tmp_path: Path,
+    target_field: str,
+    unsafe_id: str,
+    label: str,
+) -> None:
+    registry = build_registry()
+    sources = registry_sources(registry)
+    if target_field == "source":
+        sources[0]["id"] = unsafe_id
+    else:
+        datasets = sources[0]["datasets"]
+        assert isinstance(datasets, list)
+        dataset = cast(dict[str, object], datasets[0])
+        if target_field == "dataset":
+            dataset["id"] = unsafe_id
+        else:
+            resources = dataset["resources"]
+            assert isinstance(resources, list)
+            cast(dict[str, object], resources[0])["id"] = unsafe_id
+    output_dir = tmp_path / "out"
+    opener = FakeOpener()
+
+    with pytest.raises(CollectorError, match=label):
+        collect_registry(registry, output_dir, opener=opener)
+
+    assert opener.calls == []
+    assert not output_dir.exists()
+    assert [path for path in tmp_path.rglob("*") if path.is_file()] == []
+
+
+@pytest.mark.parametrize(
+    ("case", "collect_kwargs", "expected_error"),
+    [
+        ("http_404", {}, "HTTP 404"),
+        ("http_503", {"max_attempts": 1}, "tras 1 intentos"),
+        ("html_header", {}, "HTML"),
+        ("oversize_declared", {"max_bytes": 100}, "supera el límite"),
+        ("oversize_stream", {"max_bytes": 10}, "límite de 10 bytes"),
+    ],
+)
+def test_failures_preserve_previous_capture(
+    tmp_path: Path,
+    case: str,
+    collect_kwargs: dict[str, Any],
+    expected_error: str,
+) -> None:
+    first = collect_registry(
+        build_registry(),
+        tmp_path,
+        opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD)),
+        clock=lambda: datetime(2026, 12, 14, 10, 0, tzinfo=UTC),
+    )
+    manifest_before = first.manifest_path.read_bytes()
+    target = tmp_path / "test-ckan" / "movilidad" / "carga-descarga.geojson"
+
+    if case == "http_404":
+        opener = FakeOpener(FakeResponse(b"", status=404))
+    elif case == "http_503":
+        opener = FakeOpener(FakeResponse(b"error", status=503))
+    elif case == "html_header":
+        opener = FakeOpener(
+            FakeResponse(b"<html>Error</html>", content_type="text/html")
+        )
+    elif case == "oversize_declared":
+        opener = FakeOpener(FakeResponse(GEOJSON_PAYLOAD, content_length=100000))
+    else:
+        opener = FakeOpener(FakeResponse(GEOJSON_PAYLOAD))
+
+    with pytest.raises(CollectorError, match=expected_error):
+        collect_registry(
+            build_registry(),
+            tmp_path,
+            opener=opener,
+            **collect_kwargs,
+        )
+
+    assert target.read_bytes() == GEOJSON_PAYLOAD
+    assert first.manifest_path.read_bytes() == manifest_before
+    assert not list(tmp_path.rglob(".part-*"))
+
+
+def test_html_body_without_content_type_is_rejected(tmp_path: Path) -> None:
+    registry = build_registry([local_resource(format="CSV")])
+
+    with pytest.raises(CollectorError, match="parece HTML"):
+        collect_registry(
+            registry,
+            tmp_path,
+            opener=FakeOpener(
+                FakeResponse(
+                    b"<!doctype html><html>Error</html>",
+                    content_type="application/octet-stream",
+                )
+            ),
+        )
+
+    assert [path for path in tmp_path.rglob("*") if path.is_file()] == []

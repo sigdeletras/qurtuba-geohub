@@ -19,6 +19,20 @@
 
 ## Registro de sesiones
 
+### Sesión 063
+
+- Fecha: 2026-12-12
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: analizar la capa `BuildingPart` enriquecida y especificar el LOD1 volumétrico con cotas absolutas `base_z`/`top_z`, sin generar geometría ni alterar los datos de origen.
+- Rama: `docs/lod1-buildingpart`, creada desde `origin/master` (`f3dc3cd`). Sin cambios de código de producto, datos ni dependencias.
+- Insumo verificado: `qurtuba-data/BuildingPart_MDT02.gpkg`, capa `buildingpart_mdt02`, 155.670 polígonos 2D en EPSG:25830, todos válidos, sin Z, 1.357.265 vértices y 4.568 polígonos con patios. Altimetría completa en 136.039 elementos (87,4 %); 19.631 sin `height_m` o `base_z`; `top_z` coherente con `base_z + height_m` (máximo 0,001 m). Se identificaron 7 pares de huellas exactamente duplicadas, 23 polígonos menores de 0,01 m² y un máximo de 121.399,7 m².
+- Completado: alta de la feature L2 `lod1-buildingpart` en `feature_list.json`; especificación `docs/specs/lod1-buildingpart.md` con contrato de entrada, elegibilidad, extrusión, patios, duplicados, salidas GeoPackage/GLB/3D Tiles, puerta de datum vertical, licencias, QA y criterios de aceptación. `lod1-catastral` se reorienta a la publicación en la zona piloto y pasa a depender de `lod1-buildingpart`.
+- Decisiones propuestas: unidad geométrica `BuildingPart`; exigir `height_m`, `base_z` y `top_z` válidos y `top_z > base_z`; no inventar alturas; incluir calidad `baja` con banderas y no aplicar umbral por defecto; conservar todos los registros y resolver duplicados solo en la malla; GeoPackage como intermedio de validación y 3D Tiles 1.1 como publicación; bloqueo de la escena combinada con PNOA mientras el datum vertical no se valide empíricamente.
+- Verificación: `feature_list.json` valida como JSON; `git diff --check` sin errores; no se ejecutan tests de código porque no hay cambios funcionales. La comprobación de enlaces y la revisión humana de la especificación quedan pendientes.
+- Riesgos conocidos: el datum vertical de MDT02 frente a PNOA 3D Tiles sigue sin verificar; las licencias de Catastro, MDT02 y PNOA deben registrarse antes de publicar; no hay áreas demostrativas definidas; las nuevas dependencias geoespaciales y el volumen de teselas requieren aprobación y control de tamaño.
+- Siguiente paso: revisar y aprobar el alcance y la especificación; decidir si se requiere un ADR para el formato y la puerta vertical; crear el Issue de trazabilidad y la PR documental. No implementar hasta la autorización humana.
+
 ### Sesión 059
 
 - Fecha: 2026-12-11

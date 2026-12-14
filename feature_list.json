@@ -417,23 +417,49 @@
     "notes": "El visor inicial ya incorpora ortofotografía WMS y teselas 3D PNOA. Esta feature sigue pendiente para validar fuentes LiDAR/contexto, cobertura y sus condiciones de atribución."
   },
   {
-    "id": "lod1-catastral",
+    "id": "lod1-buildingpart",
     "area": "gemelo-digital",
-    "title": "Generar el LOD1 de la zona piloto",
-    "user_visible_behavior": "Los edificios piloto se generan como objetos 3D vectoriales con atributos.",
+    "title": "Generar el LOD1 volumétrico desde las BuildingPart catastrales",
+    "user_visible_behavior": "La plataforma dispone de un modelo LOD1 reproducible y validado, con un prisma por BuildingPart elegible, cota absoluta base_z/top_z, atributos catastrales conservados y un registro explícito de los edificios excluidos por falta de altimetría o geometría no válida.",
     "depends_on": [
       "bootstrap-tecnico",
-      "definir-areas-demostrativas",
       "seleccionar-fuente-dataset"
     ],
     "status": "not_started",
     "verification": [
-      "Procesar una muestra catastral de la zona piloto.",
-      "Validar geometrías y atributos.",
-      "Comprobar que la salida puede publicarse como fichero estático."
+      "Leer la capa buildingpart_mdt02 como insumo de solo lectura y verificar CRS, geometría, columnas e identificadores antes de escribir.",
+      "Aplicar la política de elegibilidad documentada: exigir height_m, base_z y top_z válidos, top_z > base_z y consistencia con base_z + height_m dentro de 0,01 m.",
+      "Excluir los elementos sin altimetría o con geometría no válida en una capa paralela con códigos de motivo, sin inventar alturas ni reparar geometrías en silencio.",
+      "Conservar gml_id, localId, namespace, catastro_ref y todos los atributos originales de Catastro.",
+      "Generar un GeoPackage intermedio con las capas de elegibles, excluidos y metadatos de ejecución.",
+      "Registrar área, volumen, anillos, vértices, hash de geometría, duplicados exactos y marcas de área diminuta o extrema.",
+      "Validar que las geometrías con patios conservan los huecos y que la extrusión genera una malla cerrada y sin autointersecciones.",
+      "Documentar y bloquear la publicación combinada con PNOA 3D Tiles mientras el datum vertical no esté validado empíricamente.",
+      "Registrar licencias, atribución, checksums y limitaciones en el manifiesto antes de publicar.",
+      "Ejecutar ./init.sh, los gates Python y la validación independiente L2 antes de accepted."
     ],
     "evidence": [],
-    "notes": "Sigue la separación entre contexto visual y capa analítica del ADR 0003."
+    "notes": "Issue de trazabilidad pendiente de crear con la PR. Nivel L2 por CRS, datum vertical, topología y 3D. La generación es municipal y no requiere áreas demostrativas; la publicación en el visor y el recorte territorial corresponden a lod1-catastral. Especificación: docs/specs/lod1-buildingpart.md. No recalcula MDSnE2.5 ni MDT02."
+  },
+  {
+    "id": "lod1-catastral",
+    "area": "gemelo-digital",
+    "title": "Publicar el LOD1 en la zona piloto",
+    "user_visible_behavior": "Los edificios piloto se publican como objetos 3D vectoriales con atributos.",
+    "depends_on": [
+      "bootstrap-tecnico",
+      "definir-areas-demostrativas",
+      "seleccionar-fuente-dataset",
+      "lod1-buildingpart"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Seleccionar la muestra catastral de la zona piloto a partir de la salida de lod1-buildingpart.",
+      "Validar geometrías y atributos de la muestra publicada.",
+      "Comprobar que la salida puede publicarse como fichero estático compatible con el visor."
+    ],
+    "evidence": [],
+    "notes": "Consume la salida de lod1-buildingpart; el recorte y la publicación requieren definir-areas-demostrativas. Sigue la separación entre contexto visual y capa analítica del ADR 0003."
   },
   {
     "id": "lod1-interactivo",

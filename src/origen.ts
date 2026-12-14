@@ -1,3 +1,4 @@
+import { initChapterIndex } from "./chapter-index";
 import { renderSiteFooter } from "./footer";
 import { renderSiteHeader } from "./site-chrome";
 import { VISION_URL } from "./site-links";
@@ -117,4 +118,6 @@ export function renderOrigen(root: HTMLElement): void {
     </main>
     ${renderSiteFooter("./")}
   `;
+
+  initChapterIndex(root);
 }

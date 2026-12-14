@@ -83,6 +83,8 @@ describe("buildCuaderno", () => {
         expect(html).not.toContain("cuaderno-footer");
       }
       expect(index).toContain('class="chapter-index chapter-index--notebook"');
+      expect(index).toContain("nav.dataset.tone = tone");
+      expect(index).toContain("chapter--dark");
       expect(index).toContain('class="chapter chapter--dark cuaderno-criteria" data-chapter="03"');
       expect(index).toContain('class="cuaderno-tag-cloud"');
       expect(page).toContain('class="cuaderno-aside"');

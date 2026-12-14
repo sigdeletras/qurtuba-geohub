@@ -314,8 +314,46 @@ function listingHtml(title, description, articles, config, pathname, stylesheet)
     + cards + "</section>"
     + tagsSection
     + (isTagPage ? "" : criteriaHtml(hasTags ? "03" : "02"))
-    + "</main>";
+    + "</main>"
+    + (isTagPage ? "" : chapterIndexScript());
   return shell(content, headHtml(title, description, canonical, config, stylesheet, jsonLd, undefined, "website"), config);
+}
+
+function chapterIndexScript() {
+  // Equivalente estático de initChapterIndex (src/chapter-index.ts): señala el
+  // apartado en lectura y adapta el tono de la franja al capítulo inferior.
+  return "<script>(function () {"
+    + "var nav = document.querySelector('.chapter-index');"
+    + "if (!nav) { return; }"
+    + "var items = Array.prototype.map.call(nav.querySelectorAll('a'), function (link) {"
+    + "var target = document.querySelector(link.getAttribute('href'));"
+    + "return target ? { link: link, target: target } : null;"
+    + "}).filter(Boolean);"
+    + "if (!items.length) { return; }"
+    + "var frame = 0;"
+    + "var update = function () {"
+    + "frame = 0;"
+    + "var threshold = nav.offsetHeight + 24;"
+    + "var current = null;"
+    + "items.forEach(function (item) {"
+    + "if (item.target.getBoundingClientRect().top <= threshold) { current = item; }"
+    + "});"
+    + "items.forEach(function (item) {"
+    + "if (item === current) { item.link.setAttribute('aria-current', 'location'); }"
+    + "else { item.link.removeAttribute('aria-current'); }"
+    + "});"
+    + "var tone = current && current.target.classList.contains('chapter--lab') ? 'lab'"
+    + " : current && current.target.classList.contains('chapter--dark') ? 'dark' : 'paper';"
+    + "nav.dataset.tone = tone;"
+    + "};"
+    + "var schedule = function () {"
+    + "if (frame) { return; }"
+    + "frame = window.requestAnimationFrame(update);"
+    + "};"
+    + "window.addEventListener('scroll', schedule, { passive: true });"
+    + "window.addEventListener('resize', schedule);"
+    + "update();"
+    + "})();</script>";
 }
 
 function articleHtml(article, index, articles, config, stylesheet) {

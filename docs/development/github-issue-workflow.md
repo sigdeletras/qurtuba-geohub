@@ -117,6 +117,8 @@ Todos los niveles requieren pruebas pertinentes, CI, revisión humana y comproba
 
 Un resultado `accept` no integra la PR. El mantenedor confirma el resultado y persiste `accepted` en `feature_list.json` con evidencia. `revise` requiere corregir los hallazgos; `block` requiere resolver el impedimento. Para L0/L1 sin validator independiente, el mantenedor determina la aceptación mediante la revisión y las evidencias disponibles.
 
+El diagnóstico y la corrección de checks fallidos, conflictos con `master` o fallos del hook local se detallan en [Flujo de revisión y corrección de Pull Requests](review-and-fix-flow.md).
+
 ### 7. Pull Request, integración y cierre
 
 La PR debe resumir el cambio, nivel asignado y motivo, archivos afectados, pruebas ejecutadas, evidencias, limitaciones y relación con Issue/feature/especificación. Debe solicitar revisión humana.

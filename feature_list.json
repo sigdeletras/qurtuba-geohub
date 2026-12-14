@@ -183,7 +183,7 @@
       "validar-registro-fuentes",
       "seleccionar-fuente-dataset"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Ejecutar el recolector para una fuente de prueba.",
       "Comprobar el fichero descargado y su integridad.",
@@ -195,10 +195,10 @@
       "Conjunto curado inicial de 6 recursos GeoJSON en 4 datasets del CKAN municipal en data-pipeline/sources/ayuntamiento-cordoba/source.json; el validador qurtuba-validate-registry lo acepta.",
       "Ejecución real de qurtuba-collect: 6 recursos capturados en data-pipeline/out/collector (4.310.371 bytes) con manifiesto y SHA-256; segunda ejecución: 0 capturados y 6 sin cambios.",
       "Validaciones independientes L2 en sesión distinta: primera revise por preflight de fuentes inactivas y límite real de max_total_seconds; segunda revise por errores de protocolo/lectura sin control, parámetros temporales inválidos, selección combinada --source/--resource y HTML con BOM; tercera revise por ventana de inconsistencia tras os.replace, error de cierre de respuesta con temporal residual, HTML con comentario/prólogo y registro no UTF-8 en la CLI; cuarta revise por detección HTML limitada a prefijo fijo, plazo no revalidado antes de os.replace, rutas seguras fuera del preflight y manifiesto no UTF-8; quinta revise por excepción tras os.replace efectivo y OSError no controlado al limpiar temporales; sexta revise por fallo de verificación SHA-256 en la reconciliación, avisos de limpieza silenciados en descarga/cierre/manifiesto y URL malformada con traceback; séptima revise por plazo no revalidado tras crear el respaldo antes de os.replace. Corregidos todos los hallazgos con pruebas de regresión.",
-      "Pendiente de nueva revalidación independiente L2 y aceptación por el mantenedor.",
-      "PR #134 abierta hacia master enlazando el Issue #133."
+      "Octava validación independiente L2 en sesión distinta (2026-12-14): veredicto accept, sin hallazgos bloqueantes; verificaciones adversariales del plazo tras respaldo, reconciliación, limpieza, URL malformada y HTML en streaming correctas, y manifiesto real coherente con las 6 capturas. Aceptación confirmada por el mantenedor el 2026-12-14; PR #134 integrada en master (merge f522663, 2026-12-14).",
+      "PR #134 integrada en master (merge f522663, 2026-12-14) enlazando el Issue #133. Siguiente feature dependency-ready del área de datos: metadatos-procedencia."
     ],
-    "notes": "Issue #133. Nivel L2 por afectar a licencias, permisos y redistribución. Especificación: docs/specs/recolector-dataset.md. El recolector no publica ni transforma: deja capturas locales ignoradas por Git para las siguientes features de procedencia, publicación y desarrollo del catálogo. Solo se prueba con el subconjunto curado de 6 recursos."
+    "notes": "Issue #133. Nivel L2 por afectar a licencias, permisos y redistribución. Especificación: docs/specs/recolector-dataset.md. Estado accepted tras validación independiente L2 en sesión distinta aceptada y confirmada por el mantenedor el 2026-12-14; integrada en master mediante PR #134 (merge f522663, 2026-12-14). El recolector no publica ni transforma: deja capturas locales ignoradas por Git para las siguientes features de procedencia, publicación y desarrollo del catálogo. Solo se prueba con el subconjunto curado de 6 recursos."
   },
   {
     "id": "metadatos-procedencia",

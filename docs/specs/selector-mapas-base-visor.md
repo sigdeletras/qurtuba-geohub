@@ -1,6 +1,6 @@
 # Especificación: selector de mapas base en el visor
 
-Estado: `passing` (verificaciones del implementador completadas el 2026-12-14); validación independiente L2 pendiente.
+Estado: `accepted`; validación independiente L2 aceptada por el mantenedor el 2026-12-14. Integrada en `master` mediante PR #129 (merge `887f554`, 2026-12-14).
 Feature: `selector-mapas-base-visor`.
 Nivel: L2 (integra nuevos servicios externos y requiere documentar sus licencias y atribuciones).
 Issue: #128.
@@ -11,7 +11,7 @@ Relacionado con: ADR 0001, ADR 0002, ADR 0006, ADR 0007; `aplicaciones-visor`; `
 - `id`: `selector-mapas-base-visor`
 - `area`: `gemelo-digital`
 - `depends_on`: `bootstrap-tecnico`, `aplicaciones-visor`
-- `status`: `passing`
+- `status`: `accepted`
 - `source`: `feature_list.json`
 
 ## Goal
@@ -140,8 +140,8 @@ Las URLs se centralizan en `src/viewer-sources.ts`; las definiciones y su atribu
 ## Documentation And Evidence
 
 - [x] Actualizar `feature_list.json` (estado `passing` tras verificaciones del implementador; `accepted` solo tras validación independiente L2), `PROGRESS.md` (sesión 074 y evidencias) y la ficha de las aplicaciones.
-- [x] La validación independiente L2 se realizará en sesión distinta antes de pasar a `accepted`; la aprobación e integración de la PR corresponden al mantenedor.
-- [ ] Validación independiente L2 y paso a `accepted`.
+- [x] La validación independiente L2 se realizó en sesión distinta y fue aceptada por el mantenedor el 2026-12-14; la aprobación e integración de la PR corresponden al mantenedor.
+- [x] Validación independiente L2 y paso a `accepted`.
 
 ## Checklist
 
@@ -155,4 +155,4 @@ Las URLs se centralizan en `src/viewer-sources.ts`; las definiciones y su atribu
 - [x] Pruebas frontend nuevas y `npm run check` en verde.
 - [x] `npm run build`, gates Python y `./init.sh` correctos.
 - [x] `PROGRESS.md` actualizado con evidencias y riesgos/pendientes.
-- [ ] Validación independiente L2 pendiente para `accepted`.
+- [x] Validación independiente L2 completada y aceptada para `accepted`.

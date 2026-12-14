@@ -73,6 +73,21 @@ describe("renderViewerLayout", () => {
     expect(root.querySelector("#pnoa-coordinate-context")).toBeNull();
   });
 
+  it("apila buscador, menús y paneles contextuales bajo la barra", () => {
+    const root = document.createElement("div");
+
+    renderViewerLayout(root, MEDICIONES);
+
+    const dock = root.querySelector(".viewer-tool-dock");
+    const stack = dock?.querySelector(".viewer-tool-stack");
+    expect(dock?.querySelector(".viewer-toolbar")).not.toBeNull();
+    expect(stack?.querySelector(".viewer-toolbar")).toBeNull();
+    expect(stack?.querySelector("#viewer-search-panel")).not.toBeNull();
+    expect(stack?.querySelector(".viewer-menu-panels")).not.toBeNull();
+    expect(stack?.querySelector("#viewer-search-selected")).not.toBeNull();
+    expect(stack?.querySelector("#measurement-context")).not.toBeNull();
+  });
+
   it("renders the application strip, one toolbar and the measurement menu", () => {
     const root = document.createElement("div");
 

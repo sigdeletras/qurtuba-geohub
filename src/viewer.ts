@@ -346,9 +346,12 @@ function renderToolDock(aplicacion: Aplicacion | null, vistaActiva: Vista): stri
   return `
     <div class="viewer-tool-dock">
       ${toolbar}
-      ${renderSearchPanel()}
-      ${aplicacion ? renderMenuPanels(aplicacion, vistaActiva) : ""}
-      ${renderSelectedResult()}
+      <div class="viewer-tool-stack">
+        ${renderSearchPanel()}
+        ${aplicacion ? renderMenuPanels(aplicacion, vistaActiva) : ""}
+        ${renderSelectedResult()}
+        ${renderContextPanels(aplicacion)}
+      </div>
     </div>
   `;
 }
@@ -522,7 +525,6 @@ export function renderViewerLayout(
         <div class="viewer-map" id="cordoba-map" aria-label="Mapa navegable de Córdoba"></div>
         <div class="viewer-tools">
           ${renderToolDock(aplicacion, vistaActiva)}
-          ${renderContextPanels(aplicacion)}
           <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">
             Cargando ortofotografía PNOA…
           </p>

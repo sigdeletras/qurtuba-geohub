@@ -628,17 +628,39 @@ main {
   z-index: 2;
   top: max(0.75rem, env(safe-area-inset-top));
   left: max(0.75rem, env(safe-area-inset-left));
+  display: flex;
   max-width: calc(100% - 4.5rem);
+  max-height: calc(100% - max(0.75rem, env(safe-area-inset-top)) - 0.75rem);
+  flex-direction: column;
 }
 
 .viewer-tool-dock {
   position: relative;
+  display: flex;
   max-width: 100%;
+  min-height: 0;
+  flex: 0 1 auto;
+  flex-direction: column;
+}
+
+.viewer-tool-stack {
+  display: flex;
+  min-height: 0;
+  flex: 0 1 auto;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.viewer-tool-stack > * {
+  flex: none;
 }
 
 .viewer-toolbar {
   display: flex;
   max-width: 100%;
+  flex: none;
   align-items: center;
   gap: 0.15rem;
   padding: 0.2rem;
@@ -662,11 +684,8 @@ main {
 }
 
 .viewer-menu-panels {
-  position: absolute;
-  z-index: 3;
-  top: calc(100% + 0.4rem);
-  left: 0;
   max-width: 100%;
+  margin-top: 0.4rem;
 }
 
 .tool-group {
@@ -1640,11 +1659,8 @@ main {
 }
 
 .viewer-search {
-  position: absolute;
-  z-index: 6;
-  top: calc(100% + 0.4rem);
-  left: 0;
   width: min(390px, calc(100vw - 5.25rem));
+  margin-top: 0.4rem;
   color: var(--ink);
   font-family: var(--font-ui);
 }

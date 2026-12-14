@@ -529,7 +529,9 @@ describe("renderViewerLayout del piloto LOD1 en 2D", () => {
         .querySelector<HTMLButtonElement>("#lod1-stats-toggle")
         ?.getAttribute("aria-controls"),
     ).toBe("lod1-stats-panel");
-    expect(root.querySelector("#lod1-selection")).not.toBeNull();
+    const stack = root.querySelector(".viewer-tool-stack");
+    expect(stack?.querySelector("#viewer-search-panel")).not.toBeNull();
+    expect(stack?.querySelector("#lod1-selection")).not.toBeNull();
     expect(root.querySelector("#lod1-stats-panel")).not.toBeNull();
     expect(
       root

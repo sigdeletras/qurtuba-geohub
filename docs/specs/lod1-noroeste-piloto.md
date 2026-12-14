@@ -1,6 +1,6 @@
 # Especificación: piloto LOD1 del Distrito Noroeste en el visor
 
-Estado: implementado; pendiente de revisión humana y validación independiente L2.
+Estado: aceptado; validación independiente L2 aceptada por el mantenedor el 2026-12-14.
 Feature: `lod1-noroeste-piloto`.
 Nivel: L2 (3D, CRS, cotas, topología y publicación de derivados).
 Issue: #126.
@@ -310,7 +310,7 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - Prueba de apilado de la interfaz: buscador, menús desplegables, resultado seleccionado y paneles contextuales quedan dentro de `.viewer-tool-stack` bajo la barra de herramientas, sin superponerse entre sí.
 - Prueba del resumen: cálculo del centro de huella, filtrado por límites, KPIs y medianas, tramos de viviendas coincidentes con el mapa, histograma anual y colores de edición, estado vacío, apertura/cierre con botón y Escape, independencia de los paneles Edificios y Resumen (cada uno se pliega sin cerrar el otro y pueden estar abiertos a la vez), carga y error, tablas accesibles y ausencia del control fuera de la aplicación LOD1.
 - Comprobación manual en navegador: carga del GeoJSON en 3D y en 2D, colores por uso, temáticas de viviendas y edición, volumen visible en 3D y huellas planas en 2D, selección en ambas vistas, enlaces al Catastro y a la fachada, clic en zona vacía para deseleccionar, botón «Limpiar selección», paneles «Edificios» y «Resumen» plegados y desplegados por separado y ambos a la vez, panel «Resumen» en escritorio y móvil con actualización al mover o acercar el mapa, cambio a otra aplicación, consola sin errores.
-- Validación independiente L2 en sesión distinta antes de `accepted`.
+- Validación independiente L2 en sesión distinta: aceptada por el mantenedor el 2026-12-14.
 
 ## Evidence To Capture
 
@@ -324,21 +324,21 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 
 ## Validator Checklist
 
-- [ ] La unidad se mantiene como piloto y no cierra las features municipales pendientes.
-- [ ] El polígono se documenta como manual y no como límite oficial.
-- [ ] El contrato falla antes de escribir y los insumos no se modifican.
-- [ ] La elegibilidad y las exclusiones coinciden con la especificación.
-- [ ] Se conservan identificadores, atributos, patios y multipolígonos.
-- [ ] La altura agregada usa mínimo `base_z`, máximo `top_z` y máximo de plantas.
-- [ ] El GeoJSON está ordenado, redondeado y por debajo de 10 MB.
-- [ ] La vista 3D no combina LOD1 con PNOA 3D.
-- [ ] La vista 2D muestra la capa LOD1 plana en vista cenital, con las mismas temáticas, leyenda y selección, y el cambio de vista no deja controles huérfanos.
-- [ ] Los colores corresponden al uso del edificio o a las 7 clases por cuantiles de viviendas o fecha de edición, con rampas distintas, y la leyenda es accesible.
-- [ ] El panel es accesible, muestra los 14 campos, enlaza la referencia catastral y la imagen de fachada, permite deseleccionar con clic fuera o con «Limpiar selección», se pliega y despliega de forma independiente desde el botón «Edificios» sin desplegable duplicado, no se superpone con el buscador ni con los menús de herramientas, y el cambio de aplicación no deja controles huérfanos.
-- [ ] El resumen de la zona visible es independiente, se pliega y despliega desde el botón «Resumen» sin cerrar el panel Edificios, se actualiza al mover o acercar el mapa sin peticiones al servidor, reutiliza los colores y tramos de las leyendas, ofrece tablas accesibles, estado vacío y nota de exclusión de los 7 edificios y de que no es estadística oficial.
-- [ ] Licencias y datum quedan registrados como pendientes.
-- [ ] Pasan tests, gates, build y `./init.sh`.
-- [ ] Validación independiente L2 realizada antes de `accepted`.
+- [x] La unidad se mantiene como piloto y no cierra las features municipales pendientes.
+- [x] El polígono se documenta como manual y no como límite oficial.
+- [x] El contrato falla antes de escribir y los insumos no se modifican.
+- [x] La elegibilidad y las exclusiones coinciden con la especificación.
+- [x] Se conservan identificadores, atributos, patios y multipolígonos.
+- [x] La altura agregada usa mínimo `base_z`, máximo `top_z` y máximo de plantas.
+- [x] El GeoJSON está ordenado, redondeado y por debajo de 10 MB.
+- [x] La vista 3D no combina LOD1 con PNOA 3D.
+- [x] La vista 2D muestra la capa LOD1 plana en vista cenital, con las mismas temáticas, leyenda y selección, y el cambio de vista no deja controles huérfanos.
+- [x] Los colores corresponden al uso del edificio o a las 7 clases por cuantiles de viviendas o fecha de edición, con rampas distintas, y la leyenda es accesible.
+- [x] El panel es accesible, muestra los 14 campos, enlaza la referencia catastral y la imagen de fachada, permite deseleccionar con clic fuera o con «Limpiar selección», se pliega y despliega de forma independiente desde el botón «Edificios» sin desplegable duplicado, no se superpone con el buscador ni con los menús de herramientas, y el cambio de aplicación no deja controles huérfanos.
+- [x] El resumen de la zona visible es independiente, se pliega y despliega desde el botón «Resumen» sin cerrar el panel Edificios, se actualiza al mover o acercar el mapa sin peticiones al servidor, reutiliza los colores y tramos de las leyendas, ofrece tablas accesibles, estado vacío y nota de exclusión de los 7 edificios y de que no es estadística oficial.
+- [x] Licencias y datum quedan registrados como pendientes.
+- [x] Pasan tests, gates, build y `./init.sh`.
+- [x] Validación independiente L2 realizada antes de `accepted`.
 
 ## Risks
 

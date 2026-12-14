@@ -489,7 +489,7 @@
       "visor-navegacion-3d",
       "lod1-buildingpart"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Ejecutar el pipeline sobre Building_INSPIRE.gpkg, BuildingPart_MDT02.gpkg y el polígono manual del Noroeste, comprobando 1.377 edificios candidatos, 1.370 con volumen y 7 excluidos (no_eligible_part 7), con 6.722 partes enlazadas, 5.689 elegibles y 1.033 excluidas (missing_height 945, missing_base_z 88).",
       "Verificar que ambos insumos conservan su checksum y que el GeoPackage derivado y el GeoJSON se escriben fuera y dentro de public/ según el contrato.",
@@ -500,7 +500,7 @@
       "Abrir el panel Resumen y comprobar que calcula en el navegador edificios visibles y porcentaje del piloto, viviendas totales y mediana, altura mediana y máxima, gráficos de uso, viviendas y fecha de edición con los colores y tramos de la leyenda, tablas accesibles, estado vacío y nota de exclusión de los 7 edificios, y que se actualiza al mover o acercar el mapa sin peticiones al servidor.",
       "Ejecutar los gates Python, npm run check, npm run build y ./init.sh.",
       "Registrar licencias y datum vertical como pendientes en el manifiesto.",
-      "Completar la validación independiente L2 antes de accepted."
+      "Validación independiente L2 aceptada por el mantenedor el 2026-12-14."
     ],
     "evidence": [
       "Rama feat/lod1-noroeste-piloto creada desde master (ed8df4f) y ./init.sh ejecutado antes de los cambios funcionales.",
@@ -522,9 +522,9 @@
       "Corrección tras la prueba local del mantenedor: deck.gl SolidPolygonLayer fallaba con MultiPolygon anidado en getPolygon; resuelto descomponiendo cada MultiPolygon en polígonos de render con el mismo building_id y añadiendo prueba específica.",
       "Evaluación de dirección postal: CartoCiudad reverseGeocode y find por referencia catastral responden con dirección y CP, pero no se integra por requerir decisión de licencia/atribución y caché offline determinista; propuesto como enriquecimiento de pipeline.",
       "Pre-commit completo y blob del GeoJSON verificado con eol=lf y el content_sha256 del manifiesto.",
-      "PR #127 abierta hacia master; validación independiente L2 y comprobación visual de las temáticas de viviendas y fecha de edición, el color de selección, los enlaces al Catastro y a la fachada, la deselección con clic fuera, la capa LOD1 plana en vista cenital 2D, los paneles Edificios y Resumen plegados y desplegados de forma independiente y el panel Resumen (escritorio y móvil, actualización al mover o acercar el mapa) pendientes."
+      "PR #127 abierta hacia master; validación independiente L2 aceptada por el mantenedor el 2026-12-14, junto con la comprobación visual de las temáticas de viviendas y fecha de edición, el color de selección, los enlaces al Catastro y a la fachada, la deselección con clic fuera, la capa LOD1 plana en vista cenital 2D, los paneles Edificios y Resumen plegados y desplegados de forma independiente y el apilado sin superposiciones."
     ],
-    "notes": "Issue #126. Nivel L2. Rebanada vertical autorizada por el mantenedor sobre el polígono manual del 05 Distrito NOROESTE; no cierra lod1-buildingpart, lod1-catastral ni lod1-interactivo. Especificación: docs/specs/lod1-noroeste-piloto.md. Sin 3D Tiles ni escena combinada con PNOA 3D. La unidad publicada es el Building: huella catastral y atributos del edificio, fecha de edición (beginLifespanVersion), enlaces de Sede y fachada, altura agregada de sus partes, temáticas por uso, viviendas y fecha de edición, vista cenital 2D plana, paneles Edificios y Resumen plegables e independientes y resumen estadístico local de la zona visible. Estado passing tras las verificaciones del implementador; pendiente la confirmación visual del mantenedor, la validación independiente L2 en sesión distinta antes de accepted, el registro de licencias de Catastro, MDT02 y PNOA y la decisión sobre la dirección postal vía CartoCiudad."
+    "notes": "Issue #126. Nivel L2. Rebanada vertical autorizada por el mantenedor sobre el polígono manual del 05 Distrito NOROESTE; no cierra lod1-buildingpart, lod1-catastral ni lod1-interactivo. Especificación: docs/specs/lod1-noroeste-piloto.md. Sin 3D Tiles ni escena combinada con PNOA 3D. La unidad publicada es el Building: huella catastral y atributos del edificio, fecha de edición (beginLifespanVersion), enlaces de Sede y fachada, altura agregada de sus partes, temáticas por uso, viviendas y fecha de edición, vista cenital 2D plana, paneles Edificios y Resumen plegables e independientes y resumen estadístico local de la zona visible. Estado accepted tras la validación independiente L2 y la confirmación del mantenedor el 2026-12-14; siguen pendientes el registro de licencias de Catastro, MDT02 y PNOA y la decisión sobre la dirección postal vía CartoCiudad."
   },
   {
     "id": "seleccionar-feed-iot",

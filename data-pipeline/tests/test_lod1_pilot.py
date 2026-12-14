@@ -1,4 +1,4 @@
-"""Pruebas del pipeline del piloto LOD1 del Distrito Noroeste."""
+"""Pruebas del pipeline del piloto LOD1 con el edificio como unidad."""
 
 from __future__ import annotations
 
@@ -8,12 +8,14 @@ from pathlib import Path
 import geopandas as gpd
 import pytest
 from pyproj import Transformer
-from shapely.geometry import Polygon, box
+from shapely.geometry import MultiPolygon, Polygon, box
 
 from qurtuba_geohub_data.lod1 import (
     PilotError,
     build_pilot,
     exclusion_reason,
+    normalize_condition,
+    normalize_use,
     sha256_file,
 )
 
@@ -51,183 +53,258 @@ def write_boundary(path: Path) -> None:
     frame.to_file(path, driver="GeoJSON")
 
 
-def write_source(path: Path, crs: str = "EPSG:25830") -> None:
-    rows = [
-        {
-            "gml_id": "a",
-            "localId": "a",
-            "namespace": "test",
-            "catastro_ref": "000A",
-            "height_m": 8.0,
-            "base_z": 100.0,
-            "top_z": 108.0,
-            "height_quality": "suficiente",
-            "base_z_quality": "suficiente",
-            "numberOfFloorsAboveGround": 2,
-            "geometry": square_with_patio(),
-        },
-        {
-            "gml_id": "b",
-            "localId": "b",
-            "namespace": "test",
-            "catastro_ref": "000B",
-            "height_m": None,
-            "base_z": 100.0,
-            "top_z": 108.0,
-            "height_quality": "sin_datos",
-            "base_z_quality": "suficiente",
-            "numberOfFloorsAboveGround": 2,
-            "geometry": square(30.0, 0.0),
-        },
-        {
-            "gml_id": "c",
-            "localId": "c",
-            "namespace": "test",
-            "catastro_ref": "000C",
-            "height_m": 8.0,
-            "base_z": None,
-            "top_z": 108.0,
-            "height_quality": "suficiente",
-            "base_z_quality": "sin_datos",
-            "numberOfFloorsAboveGround": 2,
-            "geometry": square(50.0, 0.0),
-        },
-        {
-            "gml_id": "d",
-            "localId": "d",
-            "namespace": "test",
-            "catastro_ref": "000D",
-            "height_m": 8.0,
-            "base_z": 100.0,
-            "top_z": 108.0,
-            "height_quality": "suficiente",
-            "base_z_quality": "suficiente",
-            "numberOfFloorsAboveGround": 2,
-            "geometry": square(5_000.0, 5_000.0),
-        },
-        {
-            "gml_id": "e",
-            "localId": "e",
-            "namespace": "test",
-            "catastro_ref": "000E",
-            "height_m": 4.0,
-            "base_z": 100.0,
-            "top_z": 104.0,
-            "height_quality": "suficiente",
-            "base_z_quality": "suficiente",
-            "numberOfFloorsAboveGround": 1,
-            "geometry": square(70.0, 0.0, 0.05),
-        },
-        {
-            "gml_id": "f",
-            "localId": "f",
-            "namespace": "test",
-            "catastro_ref": "000F",
-            "height_m": 5.0,
-            "base_z": 100.0,
-            "top_z": 120.0,
-            "height_quality": "baja",
-            "base_z_quality": "suficiente",
-            "numberOfFloorsAboveGround": 1,
-            "geometry": square(90.0, 0.0),
-        },
+def part(
+    gml_id: str,
+    reference: str,
+    geometry: Polygon,
+    height_m: float | None = 8.0,
+    base_z: float | None = 100.0,
+    top_z: float | None = 108.0,
+    quality: str = "suficiente",
+    floors: int = 2,
+) -> dict[str, object]:
+    return {
+        "gml_id": gml_id,
+        "localId": gml_id,
+        "namespace": "test",
+        "catastro_ref": reference,
+        "height_m": height_m,
+        "base_z": base_z,
+        "top_z": top_z,
+        "height_quality": quality,
+        "base_z_quality": "suficiente",
+        "numberOfFloorsAboveGround": floors,
+        "geometry": geometry,
+    }
+
+
+def building(
+    reference: str,
+    geometry: Polygon | MultiPolygon,
+    use: str | None = "1_residential",
+    condition: str = "functional",
+    units: int | None = 4,
+    dwellings: int | None = 4,
+    value: float | None = 300.0,
+) -> dict[str, object]:
+    return {
+        "gml_id": f"ES.SDGC.BU.{reference}",
+        "localId": reference,
+        "reference": reference,
+        "currentUse": use,
+        "conditionOfConstruction": condition,
+        "numberOfBuildingUnits": units,
+        "numberOfDwellings": dwellings,
+        "value": value,
+        "geometry": geometry,
+    }
+
+
+def write_sources(
+    parts_path: Path, buildings_path: Path, parts_crs: str = "EPSG:25830"
+) -> None:
+    parts = [
+        # Edificio A: dos partes elegibles con cotas distintas y una de calidad baja.
+        part(
+            "a_part1",
+            "A",
+            square_with_patio(),
+            height_m=8.0,
+            base_z=100.0,
+            top_z=108.0,
+            floors=2,
+        ),
+        part(
+            "a_part2",
+            "A",
+            square(30.0, 0.0),
+            height_m=12.0,
+            base_z=102.0,
+            top_z=114.0,
+            quality="baja",
+            floors=3,
+        ),
+        # Edificio B: sin altimetría en su única parte.
+        part("b_part1", "B", square(60.0, 0.0), height_m=None, quality="sin_datos"),
+        # Edificio C: sin partes enlazadas.
+        # Edificio D: fuera del ámbito.
+        part("d_part1", "D", square(5_000.0, 5_000.0)),
     ]
-    frame = gpd.GeoDataFrame(rows, crs=crs)
-    frame.to_file(path, layer="test", driver="GPKG")
-
-
-def test_build_pilot_generates_outputs_and_is_deterministic(tmp_path: Path) -> None:
-    source = tmp_path / "source.gpkg"
-    boundary = tmp_path / "boundary.geojson"
-    write_source(source)
-    write_boundary(boundary)
-    source_checksum = sha256_file(source)
-
-    summary = build_pilot(
-        input_path=source,
-        layer="test",
-        boundary_path=boundary,
-        output_dir=tmp_path / "out",
-        public_dir=tmp_path / "public",
-        dataset_name="test",
+    gpd.GeoDataFrame(parts, crs=parts_crs).to_file(
+        parts_path, layer="parts", driver="GPKG"
     )
 
-    assert summary.candidates == 5
-    assert summary.eligible == 1
-    assert summary.excluded == 4
-    assert summary.exclusion_counts == {
-        "missing_height": 1,
-        "missing_base_z": 1,
-        "inconsistent_altimetry": 1,
-        "degenerate_area": 1,
+    buildings = [
+        building("A", square(0.0, 0.0, 40.0)),
+        building(
+            "B",
+            square(60.0, 0.0),
+            use="4_2_retail",
+            condition="ruin",
+            units=1,
+            dwellings=0,
+        ),
+        building(
+            "C", square(90.0, 0.0), use=None, condition="-", units=None, dwellings=None
+        ),
+        building(
+            "D",
+            MultiPolygon([square(5_000.0, 5_000.0), square(5_100.0, 5_000.0)]),
+            use="3_industrial",
+        ),
+    ]
+    gpd.GeoDataFrame(buildings, crs="EPSG:25830").to_file(
+        buildings_path, layer="building", driver="GPKG"
+    )
+
+
+def source_arguments(tmp_path: Path) -> dict[str, object]:
+    parts_path = tmp_path / "parts.gpkg"
+    buildings_path = tmp_path / "buildings.gpkg"
+    boundary = tmp_path / "boundary.geojson"
+    write_sources(parts_path, buildings_path)
+    write_boundary(boundary)
+    return {
+        "parts_path": parts_path,
+        "parts_layer": "parts",
+        "buildings_path": buildings_path,
+        "buildings_layer": "building",
+        "boundary_path": boundary,
+        "output_dir": tmp_path / "out",
+        "public_dir": tmp_path / "public",
+        "dataset_name": "test",
     }
+
+
+def build(tmp_path: Path, **overrides: object):
+    arguments = source_arguments(tmp_path)
+    arguments.update(overrides)
+    return build_pilot(**arguments)  # type: ignore[arg-type]
+
+
+def test_build_pilot_aggregates_parts_into_one_building(tmp_path: Path) -> None:
+    summary = build(tmp_path)
+
+    assert summary.buildings_candidates == 3
+    assert summary.buildings_eligible == 1
+    assert summary.buildings_excluded == 2
+    assert summary.building_exclusions == {"no_parts": 1, "no_eligible_part": 1}
+    assert summary.parts_total == 3
+    assert summary.parts_eligible == 2
+    assert summary.part_exclusions == {"missing_height": 1}
+    assert summary.uses == {"residential": 1}
 
     collection = json.loads(summary.geojson_path.read_text(encoding="utf-8"))
-    assert collection["type"] == "FeatureCollection"
     assert len(collection["features"]) == 1
     feature = collection["features"][0]
-    assert feature["properties"]["gml_id"] == "a"
-    assert feature["properties"]["height_m"] == 8.0
-    assert feature["properties"]["area_m2"] == 96.0
-    assert feature["properties"]["volume_m3"] == 768.0
-    assert feature["properties"]["floors"] == 2
-    assert len(feature["geometry"]["coordinates"]) == 2
-    assert all(
-        len(position) == 2
-        for ring in feature["geometry"]["coordinates"]
-        for position in ring
-    )
+    properties = feature["properties"]
+
+    assert properties["building_id"] == "A"
+    assert properties["gml_id"] == "ES.SDGC.BU.A"
+    assert properties["use"] == "residential"
+    assert properties["use_label"] == "Residencial"
+    assert properties["condition"] == "functional"
+    assert properties["parts"] == 2
+    assert properties["base_z"] == 100.0
+    assert properties["top_z"] == 114.0
+    assert properties["height_m"] == 14.0
+    assert properties["floors"] == 3
+    assert properties["height_quality"] == "baja"
+    assert properties["footprint_m2"] == 1600.0
+    assert properties["volume_m3"] == 22400.0
+    assert properties["units"] == 4
+    assert properties["dwellings"] == 4
+    assert properties["gross_area_m2"] == 300.0
+
+    assert feature["geometry"]["type"] == "Polygon"
+    assert len(feature["geometry"]["coordinates"]) == 1
+    assert all(len(position) == 2 for position in feature["geometry"]["coordinates"][0])
+
+    excluded = gpd.read_file(summary.gpkg_path, layer="lod1_buildings_excluded")
+    assert set(excluded["lod1_reason"]) == {"no_parts", "no_eligible_part"}
+    parts = gpd.read_file(summary.gpkg_path, layer="lod1_parts")
+    assert len(parts) == 3
+    assert set(parts["lod1_status"]) == {"eligible", "excluded"}
 
     manifest = json.loads(summary.manifest_path.read_text(encoding="utf-8"))
-    assert manifest["counts"] == {
-        "candidates": 5,
+    assert manifest["unit"] == "building"
+    assert manifest["counts"]["buildings"] == {
+        "candidates": 3,
         "eligible": 1,
-        "excluded": 4,
+        "excluded": 2,
     }
+    assert manifest["counts"]["parts"] == {
+        "linked": 3,
+        "eligible": 2,
+        "excluded": 1,
+    }
+    assert manifest["uses"]["counts"] == {"residential": 1}
     assert manifest["vertical_datum_status"] == "unverified"
     assert manifest["license_status"] == "pending"
-    assert manifest["boundary"]["clip_rule"] == "centroid_within_boundary"
     assert manifest["files"]["geojson"]["sha256"] == summary.content_sha256
     assert manifest["files"]["geojson"]["sha256"] == sha256_file(summary.geojson_path)
-    assert source_checksum == summary.source_sha256
-    assert sha256_file(source) == source_checksum
 
-    excluded = gpd.read_file(summary.gpkg_path, layer="lod1_pilot_excluded")
-    assert len(excluded) == 4
-    assert set(excluded["lod1_reason"]) == {
-        "missing_height",
-        "missing_base_z",
-        "inconsistent_altimetry",
-        "degenerate_area",
-    }
-    assert (
-        gpd.read_file(summary.gpkg_path, layer="lod1_pilot").geometry.iloc[0].area
-        == 96.0
+
+def test_build_is_deterministic_and_keeps_sources_untouched(tmp_path: Path) -> None:
+    arguments = source_arguments(tmp_path)
+    parts_checksum = sha256_file(tmp_path / "parts.gpkg")
+    buildings_checksum = sha256_file(tmp_path / "buildings.gpkg")
+
+    first = build_pilot(**arguments)  # type: ignore[arg-type]
+    first_bytes = first.geojson_path.read_bytes()
+
+    second = build_pilot(**arguments)  # type: ignore[arg-type]
+
+    assert second.content_sha256 == first.content_sha256
+    assert second.geojson_path.read_bytes() == first_bytes
+    assert sha256_file(tmp_path / "parts.gpkg") == parts_checksum
+    assert sha256_file(tmp_path / "buildings.gpkg") == buildings_checksum
+
+
+def test_multipolygon_building_is_published_as_multipolygon(tmp_path: Path) -> None:
+    parts_path = tmp_path / "parts.gpkg"
+    buildings_path = tmp_path / "buildings.gpkg"
+    write_sources(parts_path, buildings_path)
+
+    buildings = gpd.read_file(buildings_path, layer="building")
+    buildings.loc[buildings["localId"] == "A", "geometry"] = MultiPolygon(
+        [square(0.0, 0.0, 40.0), square(60.0, 60.0)]
     )
+    buildings.to_file(buildings_path, layer="building", driver="GPKG")
 
-    first_content = summary.geojson_path.read_bytes()
-    second = build_pilot(
-        input_path=source,
-        layer="test",
+    boundary = tmp_path / "boundary.geojson"
+    write_boundary(boundary)
+    summary = build_pilot(
+        parts_path=parts_path,
+        parts_layer="parts",
+        buildings_path=buildings_path,
+        buildings_layer="building",
         boundary_path=boundary,
         output_dir=tmp_path / "out",
         public_dir=tmp_path / "public",
         dataset_name="test",
     )
-    assert second.content_sha256 == summary.content_sha256
-    assert second.geojson_path.read_bytes() == first_content
+
+    geometry = json.loads(summary.geojson_path.read_text(encoding="utf-8"))["features"][
+        0
+    ]["geometry"]
+    assert geometry["type"] == "MultiPolygon"
+    assert len(geometry["coordinates"]) == 2
 
 
-def test_wrong_crs_fails_without_writing_outputs(tmp_path: Path) -> None:
-    source = tmp_path / "source.gpkg"
+def test_parts_crs_mismatch_fails_before_writing(tmp_path: Path) -> None:
+    parts_path = tmp_path / "parts.gpkg"
+    buildings_path = tmp_path / "buildings.gpkg"
+    write_sources(parts_path, buildings_path, parts_crs="EPSG:4326")
     boundary = tmp_path / "boundary.geojson"
-    write_source(source, crs="EPSG:4326")
     write_boundary(boundary)
 
     with pytest.raises(PilotError, match="EPSG:25830"):
         build_pilot(
-            input_path=source,
-            layer="test",
+            parts_path=parts_path,
+            parts_layer="parts",
+            buildings_path=buildings_path,
+            buildings_layer="building",
             boundary_path=boundary,
             output_dir=tmp_path / "out",
             public_dir=tmp_path / "public",
@@ -236,6 +313,64 @@ def test_wrong_crs_fails_without_writing_outputs(tmp_path: Path) -> None:
 
     assert not (tmp_path / "public").exists()
     assert not (tmp_path / "out").exists()
+
+
+def test_buildings_with_line_geometry_are_rejected(tmp_path: Path) -> None:
+    parts_path = tmp_path / "parts.gpkg"
+    buildings_path = tmp_path / "buildings.gpkg"
+    write_sources(parts_path, buildings_path)
+
+    buildings = gpd.read_file(buildings_path, layer="building")
+    buildings.loc[buildings["localId"] == "A", "geometry"] = square(0.0, 0.0).exterior
+    buildings.to_file(buildings_path, layer="building", driver="GPKG")
+
+    boundary = tmp_path / "boundary.geojson"
+    write_boundary(boundary)
+
+    with pytest.raises(PilotError, match="Polygon o MultiPolygon"):
+        build_pilot(
+            parts_path=parts_path,
+            parts_layer="parts",
+            buildings_path=buildings_path,
+            buildings_layer="building",
+            boundary_path=boundary,
+            output_dir=tmp_path / "out",
+            public_dir=tmp_path / "public",
+            dataset_name="test",
+        )
+
+
+def test_missing_part_columns_are_reported(tmp_path: Path) -> None:
+    parts_path = tmp_path / "parts.gpkg"
+    buildings_path = tmp_path / "buildings.gpkg"
+    write_sources(parts_path, buildings_path)
+    parts = gpd.read_file(parts_path, layer="parts").drop(columns=["base_z_quality"])
+    parts.to_file(parts_path, layer="parts", driver="GPKG")
+    boundary = tmp_path / "boundary.geojson"
+    write_boundary(boundary)
+
+    with pytest.raises(PilotError, match="base_z_quality"):
+        build_pilot(
+            parts_path=parts_path,
+            parts_layer="parts",
+            buildings_path=buildings_path,
+            buildings_layer="building",
+            boundary_path=boundary,
+            output_dir=tmp_path / "out",
+            public_dir=tmp_path / "public",
+            dataset_name="test",
+        )
+
+
+def test_use_and_condition_normalization() -> None:
+    assert normalize_use("1_residential") == "residential"
+    assert normalize_use("4_3_publicServices") == "public_services"
+    assert normalize_use("4_2_retail") == "retail"
+    assert normalize_use(None) == "unknown"
+    assert normalize_use("9_other") == "unknown"
+    assert normalize_condition("functional") == "functional"
+    assert normalize_condition("ruin") == "ruin"
+    assert normalize_condition("-") == "unknown"
 
 
 def test_exclusion_reason_precedence() -> None:

@@ -11,6 +11,7 @@ import {
   type Lod1BuildingFeature,
   type Lod1Collection,
 } from "./viewer-lod1";
+import { LOD1_USE_COLORS } from "./viewer-lod1-legend";
 
 function sampleFeature(
   overrides: Partial<Lod1BuildingFeature["properties"]> = {},
@@ -35,14 +36,21 @@ function sampleFeature(
       ],
     },
     properties: {
-      gml_id: "ES.SDGC.BU.TEST",
-      catastro_ref: "1234567AB1234A",
+      building_id: "1234567AB1234A",
+      gml_id: "ES.SDGC.BU.1234567AB1234A",
+      use: "residential",
+      use_label: "Residencial",
+      condition: "functional",
       height_m: 8,
       base_z: 100,
       top_z: 108,
       height_quality: "baja",
       floors: 2,
-      area_m2: 96,
+      footprint_m2: 96,
+      gross_area_m2: 300,
+      dwellings: 4,
+      units: 5,
+      parts: 2,
       volume_m3: 768,
       ...overrides,
     },
@@ -53,14 +61,52 @@ function sampleCollection(feature = sampleFeature()): Lod1Collection {
   return { type: "FeatureCollection", features: [feature] };
 }
 
+function multiPolygonFeature(): Lod1BuildingFeature {
+  return {
+    ...sampleFeature(),
+    geometry: {
+      type: "MultiPolygon",
+      coordinates: [
+        [
+          [
+            [-4.795, 37.891],
+            [-4.795, 37.8912],
+            [-4.7948, 37.8912],
+            [-4.795, 37.891],
+          ],
+        ],
+        [
+          [
+            [-4.79, 37.891],
+            [-4.79, 37.8912],
+            [-4.7898, 37.8912],
+            [-4.79, 37.891],
+          ],
+        ],
+      ],
+    },
+  };
+}
+
 describe("parseLod1Collection", () => {
   it("accepts a polygon collection and preserves inner rings", () => {
     const parsed = parseLod1Collection(sampleCollection());
 
     expect(parsed?.features).toHaveLength(1);
+    expect(parsed?.features[0]?.properties.building_id).toBe("1234567AB1234A");
+    expect(parsed?.features[0]?.properties.use).toBe("residential");
+    expect(parsed?.features[0]?.properties.parts).toBe(2);
+    const geometry = parsed?.features[0]?.geometry;
+    expect(geometry?.type).toBe("Polygon");
+    expect(geometry?.coordinates).toHaveLength(2);
+  });
+
+  it("accepts multi-polygon buildings and keeps every part", () => {
+    const parsed = parseLod1Collection(sampleCollection(multiPolygonFeature()));
+
+    expect(parsed?.features[0]?.geometry.type).toBe("MultiPolygon");
     expect(parsed?.features[0]?.geometry.coordinates).toHaveLength(2);
-    expect(parsed?.features[0]?.properties.gml_id).toBe("ES.SDGC.BU.TEST");
-    expect(parsed?.features[0]?.properties.floors).toBe(2);
+    expect(parsed?.features[0]?.properties.building_id).toBe("1234567AB1234A");
   });
 
   it("rejects malformed collections and geometries", () => {
@@ -78,12 +124,6 @@ describe("parseLod1Collection", () => {
     expect(
       parseLod1Collection({
         type: "FeatureCollection",
-        features: [sampleFeature()],
-      }),
-    ).not.toBeNull();
-    expect(
-      parseLod1Collection({
-        type: "FeatureCollection",
         features: [
           {
             ...sampleFeature(),
@@ -92,11 +132,22 @@ describe("parseLod1Collection", () => {
         ],
       }),
     ).toBeNull();
+    expect(
+      parseLod1Collection({
+        type: "FeatureCollection",
+        features: [
+          {
+            ...sampleFeature(),
+            properties: { ...sampleFeature().properties, building_id: null },
+          },
+        ],
+      }),
+    ).toBeNull();
   });
 });
 
 describe("createLod1Layer", () => {
-  it("configures extruded picking and an on-click callback", () => {
+  it("configures extruded picking and selects by building id", () => {
     const onSelect = vi.fn();
     const layer = createLod1Layer(sampleCollection(), null, onSelect);
 
@@ -115,19 +166,22 @@ describe("createLod1Layer", () => {
       event: never,
     ) => boolean;
     expect(onClick({ object: sampleFeature() }, {} as never)).toBe(true);
-    expect(onSelect).toHaveBeenCalledWith("ES.SDGC.BU.TEST");
+    expect(onSelect).toHaveBeenCalledWith("1234567AB1234A");
   });
 
-  it("highlights the selection and the low quality buildings", () => {
-    expect(lod1FillColor(sampleFeature().properties, null)).toEqual([
-      196, 146, 74, 200,
-    ]);
+  it("colours by building use and highlights the selection", () => {
+    expect(lod1FillColor(sampleFeature().properties, null)).toEqual(
+      LOD1_USE_COLORS.residential,
+    );
+    expect(lod1FillColor(sampleFeature({ use: "retail" }).properties, null)).toEqual(
+      LOD1_USE_COLORS.retail,
+    );
     expect(
-      lod1FillColor(sampleFeature({ height_quality: "suficiente" }).properties, null),
-    ).toEqual([92, 130, 108, 190]);
+      lod1FillColor(sampleFeature({ use: "desconocido" }).properties, null),
+    ).toEqual(LOD1_USE_COLORS.unknown);
     expect(
       lod1FillColor(
-        sampleFeature({ gml_id: "seleccionado" }).properties,
+        sampleFeature({ building_id: "seleccionado" }).properties,
         "seleccionado",
       ),
     ).toEqual([232, 116, 42, 235]);
@@ -135,26 +189,69 @@ describe("createLod1Layer", () => {
 });
 
 describe("selection formatting", () => {
-  it("describes a building and formats its attributes in Spanish", () => {
+  it("describes a building and formats its full attributes in Spanish", () => {
     const selection = describeLod1Building(sampleFeature());
     const attributes = formatLod1Attributes(selection);
 
-    expect(selection.gmlId).toBe("ES.SDGC.BU.TEST");
+    expect(selection.buildingId).toBe("1234567AB1234A");
+    expect(selection.useLabel).toBe("Residencial");
+    expect(attributes).toHaveLength(14);
     expect(attributes).toContainEqual({
-      label: "Altura",
-      value: "8 m",
+      label: "Referencia catastral",
+      value: "1234567AB1234A",
     });
+    expect(attributes).toContainEqual({ label: "Uso", value: "Residencial" });
+    expect(attributes).toContainEqual({
+      label: "Estado de conservación",
+      value: "Funcional",
+    });
+    expect(attributes).toContainEqual({ label: "Altura", value: "8 m" });
     expect(attributes).toContainEqual({
       label: "Superficie de huella",
       value: "96 m²",
     });
     expect(attributes).toContainEqual({
+      label: "Superficie construida",
+      value: "300 m²",
+    });
+    expect(attributes).toContainEqual({
+      label: "Partes agregadas",
+      value: "2",
+    });
+    expect(attributes).toContainEqual({
       label: "Calidad de altura",
       value: "Baja",
     });
+  });
+
+  it("reports missing optional values as not available", () => {
+    const selection = describeLod1Building(
+      sampleFeature({
+        condition: "-",
+        floors: null,
+        gross_area_m2: null,
+        dwellings: null,
+        units: null,
+        height_quality: null,
+      }),
+    );
+    const attributes = formatLod1Attributes(selection);
+
     expect(attributes).toContainEqual({
-      label: "Referencia catastral",
-      value: "1234567AB1234A",
+      label: "Viviendas",
+      value: "No disponible",
+    });
+    expect(attributes).toContainEqual({
+      label: "Superficie construida",
+      value: "No disponible",
+    });
+    expect(attributes).toContainEqual({
+      label: "Estado de conservación",
+      value: "No disponible",
+    });
+    expect(attributes).toContainEqual({
+      label: "Calidad de altura",
+      value: "No disponible",
     });
   });
 });
@@ -173,9 +270,10 @@ describe("createLod1SelectionPanel", () => {
     const container = root.querySelector<HTMLElement>("#lod1-selection");
     const fields = root.querySelector<HTMLElement>("#lod1-selection-fields");
     expect(container?.hidden).toBe(false);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(8);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(14);
     expect(fields?.textContent).toContain("Referencia catastral");
     expect(fields?.textContent).toContain("1234567AB1234A");
+    expect(fields?.textContent).toContain("Residencial");
 
     root.querySelector<HTMLButtonElement>('[data-lod1-action="clear"]')?.click();
     expect(onClear).toHaveBeenCalledTimes(1);
@@ -187,5 +285,16 @@ describe("createLod1SelectionPanel", () => {
 
     panel.setEnabled(false);
     expect(container?.hidden).toBe(true);
+  });
+
+  it("renders the use legend in the LOD1 panel", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(root, EDIFICIOS_NOROESTE, "3d");
+
+    const swatches = root.querySelectorAll(".lod1-legend-swatch");
+    expect(swatches).toHaveLength(7);
+    expect(root.textContent).toContain("Residencial");
+    expect(root.textContent).toContain("Servicios públicos");
+    expect(root.textContent).toContain("Sin uso declarado");
   });
 });

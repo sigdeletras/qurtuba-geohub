@@ -17,20 +17,35 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="qurtuba-build-lod1-pilot",
         description=(
-            "Genera el LOD1 del piloto del Distrito Noroeste a partir de "
-            "BuildingPart_MDT02.gpkg y publica un GeoJSON estático."
+            "Genera el LOD1 del piloto del Distrito Noroeste con un volumen por "
+            "edificio a partir de Building y BuildingPart de Catastro, y publica "
+            "un GeoJSON estático."
         ),
     )
     parser.add_argument(
-        "--input",
+        "--parts",
         type=Path,
         default=REPOSITORY_ROOT.parent / "qurtuba-data" / "BuildingPart_MDT02.gpkg",
-        help="GeoPackage de entrada (por defecto, el insumo local de qurtuba-data).",
+        help=(
+            "GeoPackage de partes de edificio enriquecidas "
+            "(por defecto, el insumo local)."
+        ),
     )
     parser.add_argument(
-        "--layer",
+        "--parts-layer",
         default="buildingpart_mdt02",
-        help="Capa del GeoPackage de entrada.",
+        help="Capa de partes de edificio del GeoPackage.",
+    )
+    parser.add_argument(
+        "--buildings",
+        type=Path,
+        default=REPOSITORY_ROOT.parent / "qurtuba-data" / "Building_INSPIRE.gpkg",
+        help="GeoPackage de edificios INSPIRE (huella y uso) del municipio.",
+    )
+    parser.add_argument(
+        "--buildings-layer",
+        default="building",
+        help="Capa de edificios del GeoPackage.",
     )
     parser.add_argument(
         "--boundary",
@@ -62,8 +77,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         summary = build_pilot(
-            input_path=args.input,
-            layer=args.layer,
+            parts_path=args.parts,
+            parts_layer=args.parts_layer,
+            buildings_path=args.buildings,
+            buildings_layer=args.buildings_layer,
             boundary_path=args.boundary,
             output_dir=args.output_dir,
             public_dir=args.public_dir,
@@ -73,22 +90,33 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Error: {error}", file=sys.stderr)
         return 1
 
-    exclusions = ", ".join(
-        f"{reason}={count}"
-        for reason, count in sorted(summary.exclusion_counts.items())
+    part_exclusions = ", ".join(
+        f"{reason}={count}" for reason, count in sorted(summary.part_exclusions.items())
     )
+    building_exclusions = ", ".join(
+        f"{reason}={count}"
+        for reason, count in sorted(summary.building_exclusions.items())
+    )
+    uses = ", ".join(f"{use}={count}" for use, count in sorted(summary.uses.items()))
     print(
         "Piloto LOD1: "
-        f"{summary.candidates} candidatos, {summary.eligible} elegibles, "
-        f"{summary.excluded} excluidos."
+        f"{summary.buildings_candidates} edificios candidatos, "
+        f"{summary.buildings_eligible} con volumen, "
+        f"{summary.buildings_excluded} excluidos."
     )
-    print(f"Exclusiones: {exclusions or 'ninguna'}")
+    print(
+        f"Partes enlazadas: {summary.parts_total}, elegibles {summary.parts_eligible}."
+    )
+    print(f"Exclusiones de partes: {part_exclusions or 'ninguna'}")
+    print(f"Exclusiones de edificios: {building_exclusions or 'ninguna'}")
+    print(f"Usos: {uses or 'ninguno'}")
     print(
         f"GeoJSON: {summary.geojson_path} ({summary.geojson_bytes / 1_000_000:.2f} MB)"
     )
     print(f"Manifiesto: {summary.manifest_path}")
     print(f"GeoPackage: {summary.gpkg_path}")
-    print(f"source_sha256={summary.source_sha256}")
+    print(f"parts_sha256={summary.source_sha256}")
+    print(f"buildings_sha256={summary.buildings_sha256}")
     print(f"content_sha256={summary.content_sha256}")
     return 0
 

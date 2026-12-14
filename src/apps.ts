@@ -207,7 +207,7 @@ export const EDIFICIOS_NOROESTE: Aplicacion = {
   nombre: "Edificios 3D",
   tarea: "Explorar los volúmenes LOD1 del Distrito Noroeste y consultar sus atributos.",
   resumen:
-    "Piloto de gemelo digital: 5.684 edificios del Distrito Noroeste extruidos sobre la ortofotografía PNOA, con selección y ficha de atributos catastrales básicos.",
+    "Piloto de gemelo digital: 1.370 edificios del Distrito Noroeste extruidos sobre la ortofotografía PNOA, coloreados por uso y con ficha catastral del edificio.",
   estado: "disponible",
   herramientas: ["vista-2d", "vista-3d", "seleccionar-edificio"],
   vistaInicial: "3d",
@@ -229,7 +229,7 @@ export const EDIFICIOS_NOROESTE: Aplicacion = {
   recurso3d: "lod1",
   contenidoFicha: {
     quePermite:
-      "Navegar por una muestra 3D del Distrito Noroeste, identificar los volúmenes de los edificios y consultar su altura, cotas, plantas, superficie y referencia catastral.",
+      "Navegar por una muestra 3D del Distrito Noroeste, identificar los edificios por uso y consultar su referencia catastral, estado, viviendas, plantas, altura, cotas y superficies.",
     comoSeUsa: [
       "Abre la vista 3D para cargar los volúmenes del piloto sobre la ortofotografía.",
       "Haz clic en un edificio para seleccionarlo y leer sus atributos en el panel.",
@@ -238,18 +238,19 @@ export const EDIFICIOS_NOROESTE: Aplicacion = {
     ],
     alcance: [
       "Piloto del 05 Distrito NOROESTE con una delimitación manual de trabajo que no es el límite administrativo oficial.",
-      "5.684 edificios con altimetría completa; los 1.031 elementos sin altura o cota base quedan fuera de la publicación.",
-      "Los volúmenes se extruyen desde el plano del mapa; las cotas base y superior se muestran como atributos.",
+      "Un volumen por edificio: 1.370 con altimetría válida de 1.377 candidatos; 7 quedan fuera por no tener ninguna parte con altura y cota.",
+      "La huella es la del Building del Catastro y la altura se agrega de sus 6.722 partes enlazadas (5.689 con altimetría válida).",
+      "El color representa el uso del edificio; la calidad de la altura se indica solo en la ficha.",
     ],
     datos: [
-      "BuildingPart de Catastro enriquecida con alturas y cotas derivadas de MDT02 (IGN/CNIG).",
+      "Building de Catastro para huella, uso, estado y superficies, y BuildingPart enriquecida con alturas y cotas derivadas de MDT02 (IGN/CNIG).",
       "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE.",
       "GeoJSON estático generado a partir de un GeoPackage de validación.",
     ],
     limitaciones: [
       "El datum vertical no está verificado: la escena no se combina con PNOA 3D ni se declara co-registro vertical.",
       "Las licencias de Catastro y MDT02 están pendientes de registro; el piloto se ofrece para validación.",
-      "La volumetría es aproximada y no representa tejados, patios interiores detallados ni el estado de conservación.",
+      "La volumetría es aproximada: no modela cubiertas, cuerpos interiores ni patios detallados.",
       "La extrusión relativa no incorpora la pendiente del terreno y no sustituye a un levantamiento.",
     ],
   },

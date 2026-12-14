@@ -1,25 +1,42 @@
 import { PolygonLayer } from "@deck.gl/layers";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import type { Layer, PickingInfo } from "@deck.gl/core";
+import {
+  SELECTED_FILL,
+  lod1UseColor,
+  lod1UseLabel,
+  type RgbaColor,
+} from "./viewer-lod1-legend";
 
 export type Lod1BuildingProperties = {
+  building_id: string;
   gml_id: string;
-  catastro_ref: string | null;
+  use: string;
+  use_label: string;
+  condition: string;
+  floors: number | null;
   height_m: number;
   base_z: number;
   top_z: number;
   height_quality: string | null;
-  floors: number | null;
-  area_m2: number;
+  footprint_m2: number;
+  gross_area_m2: number | null;
+  dwellings: number | null;
+  units: number | null;
+  parts: number;
   volume_m3: number;
 };
 
+export type Lod1PolygonCoordinates = [number, number][][];
+export type Lod1MultiPolygonCoordinates = [number, number][][][];
+
+export type Lod1Geometry =
+  | { type: "Polygon"; coordinates: Lod1PolygonCoordinates }
+  | { type: "MultiPolygon"; coordinates: Lod1MultiPolygonCoordinates };
+
 export type Lod1BuildingFeature = {
   type: "Feature";
-  geometry: {
-    type: "Polygon";
-    coordinates: [number, number][][];
-  };
+  geometry: Lod1Geometry;
   properties: Lod1BuildingProperties;
 };
 
@@ -29,14 +46,21 @@ export type Lod1Collection = {
 };
 
 export type Lod1Selection = {
+  buildingId: string;
   gmlId: string;
-  catastroRef: string | null;
+  use: string;
+  useLabel: string;
+  condition: string;
   floors: number | null;
   height: number;
   baseZ: number;
   topZ: number;
   quality: string | null;
-  area: number;
+  footprint: number;
+  grossArea: number | null;
+  dwellings: number | null;
+  units: number | null;
+  parts: number;
   volume: number;
 };
 
@@ -46,9 +70,6 @@ export type Lod1SelectionPanel = {
   clear: (message?: string) => void;
 };
 
-const BASE_FILL: [number, number, number, number] = [92, 130, 108, 190];
-const LOW_QUALITY_FILL: [number, number, number, number] = [196, 146, 74, 200];
-const SELECTED_FILL: [number, number, number, number] = [232, 116, 42, 235];
 const DEFAULT_MESSAGE =
   "Haz clic en un edificio del Distrito Noroeste para consultar sus atributos.";
 
@@ -63,70 +84,130 @@ function finiteNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+function integerOrNull(value: unknown): number | null {
+  const number = finiteNumber(value);
+  return number === null ? null : Math.trunc(number);
+}
+
+function stringOrNull(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
 function parseProperties(value: unknown): Lod1BuildingProperties | null {
   if (!isRecord(value)) {
     return null;
   }
+  const buildingId = value.building_id;
   const gmlId = value.gml_id;
+  const use = value.use;
   const height = finiteNumber(value.height_m);
   const baseZ = finiteNumber(value.base_z);
   const topZ = finiteNumber(value.top_z);
-  const area = finiteNumber(value.area_m2);
+  const footprint = finiteNumber(value.footprint_m2);
   const volume = finiteNumber(value.volume_m3);
+  const parts = finiteNumber(value.parts);
   if (
+    typeof buildingId !== "string" ||
     typeof gmlId !== "string" ||
+    typeof use !== "string" ||
     height === null ||
     baseZ === null ||
     topZ === null ||
-    area === null ||
-    volume === null
+    footprint === null ||
+    volume === null ||
+    parts === null
   ) {
     return null;
   }
-  const floors = finiteNumber(value.floors);
   return {
+    building_id: buildingId,
     gml_id: gmlId,
-    catastro_ref: typeof value.catastro_ref === "string" ? value.catastro_ref : null,
+    use,
+    use_label: stringOrNull(value.use_label) ?? lod1UseLabel(use),
+    condition: stringOrNull(value.condition) ?? "unknown",
+    floors: integerOrNull(value.floors),
     height_m: height,
     base_z: baseZ,
     top_z: topZ,
-    height_quality:
-      typeof value.height_quality === "string" ? value.height_quality : null,
-    floors: floors === null ? null : Math.trunc(floors),
-    area_m2: area,
+    height_quality: stringOrNull(value.height_quality),
+    footprint_m2: footprint,
+    gross_area_m2: finiteNumber(value.gross_area_m2),
+    dwellings: integerOrNull(value.dwellings),
+    units: integerOrNull(value.units),
+    parts: Math.trunc(parts),
     volume_m3: volume,
   };
 }
 
-function parsePolygonCoordinates(value: unknown): [number, number][][] | null {
+function parseRing(value: unknown): [number, number][] | null {
+  if (!Array.isArray(value) || value.length < 3) {
+    return null;
+  }
+  const positions: [number, number][] = [];
+  for (const position of value) {
+    if (!Array.isArray(position) || position.length < 2) {
+      return null;
+    }
+    const longitude = position[0];
+    const latitude = position[1];
+    if (
+      typeof longitude !== "number" ||
+      typeof latitude !== "number" ||
+      !Number.isFinite(longitude) ||
+      !Number.isFinite(latitude)
+    ) {
+      return null;
+    }
+    positions.push([longitude, latitude]);
+  }
+  return positions;
+}
+
+function parsePolygonCoordinates(value: unknown): Lod1PolygonCoordinates | null {
   if (!Array.isArray(value) || value.length === 0) {
     return null;
   }
-  const rings: [number, number][][] = [];
+  const rings: Lod1PolygonCoordinates = [];
   for (const ring of value) {
-    if (!Array.isArray(ring) || ring.length < 3) {
+    const parsed = parseRing(ring);
+    if (!parsed) {
       return null;
     }
-    const positions: [number, number][] = [];
-    for (const position of ring) {
-      if (!Array.isArray(position) || position.length < 2) {
-        return null;
-      }
-      const longitude = position[0];
-      const latitude = position[1];
-      if (
-        typeof longitude !== "number" ||
-        typeof latitude !== "number" ||
-        !Number.isFinite(longitude) ||
-        !Number.isFinite(latitude)
-      ) {
-        return null;
-      }
-      positions.push([longitude, latitude]);
-    }
-    rings.push(positions);
+    rings.push(parsed);
   }
   return rings;
+}
+
+function parseMultiPolygonCoordinates(
+  value: unknown,
+): Lod1MultiPolygonCoordinates | null {
+  if (!Array.isArray(value) || value.length === 0) {
+    return null;
+  }
+  const polygons: Lod1MultiPolygonCoordinates = [];
+  for (const polygon of value) {
+    const parsed = parsePolygonCoordinates(polygon);
+    if (!parsed) {
+      return null;
+    }
+    polygons.push(parsed);
+  }
+  return polygons;
+}
+
+function parseGeometry(value: unknown): Lod1Geometry | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  if (value.type === "Polygon") {
+    const coordinates = parsePolygonCoordinates(value.coordinates);
+    return coordinates ? { type: "Polygon", coordinates } : null;
+  }
+  if (value.type === "MultiPolygon") {
+    const coordinates = parseMultiPolygonCoordinates(value.coordinates);
+    return coordinates ? { type: "MultiPolygon", coordinates } : null;
+  }
+  return null;
 }
 
 export function parseLod1Collection(value: unknown): Lod1Collection | null {
@@ -139,22 +220,15 @@ export function parseLod1Collection(value: unknown): Lod1Collection | null {
   }
   const features: Lod1BuildingFeature[] = [];
   for (const item of value.features) {
-    if (!isRecord(item) || item.type !== "Feature" || !isRecord(item.geometry)) {
+    if (!isRecord(item) || item.type !== "Feature") {
       return null;
     }
-    if (item.geometry.type !== "Polygon") {
-      return null;
-    }
-    const coordinates = parsePolygonCoordinates(item.geometry.coordinates);
+    const geometry = parseGeometry(item.geometry);
     const properties = parseProperties(item.properties);
-    if (!coordinates || !properties) {
+    if (!geometry || !properties) {
       return null;
     }
-    features.push({
-      type: "Feature",
-      geometry: { type: "Polygon", coordinates },
-      properties,
-    });
+    features.push({ type: "Feature", geometry, properties });
   }
   return { type: "FeatureCollection", features };
 }
@@ -178,17 +252,17 @@ export async function loadLod1Collection(
 export function lod1FillColor(
   properties: Lod1BuildingProperties,
   selectedId: string | null,
-): [number, number, number, number] {
-  if (properties.gml_id === selectedId) {
+): RgbaColor {
+  if (properties.building_id === selectedId) {
     return SELECTED_FILL;
   }
-  return properties.height_quality === "baja" ? LOW_QUALITY_FILL : BASE_FILL;
+  return lod1UseColor(properties.use);
 }
 
 export function createLod1Layer(
   collection: Lod1Collection,
   selectedId: string | null,
-  onSelect: (gmlId: string | null) => void,
+  onSelect: (buildingId: string | null) => void,
 ): PolygonLayer<Lod1BuildingFeature> {
   return new PolygonLayer<Lod1BuildingFeature>({
     id: "lod1-noroeste",
@@ -198,7 +272,7 @@ export function createLod1Layer(
     filled: true,
     stroked: true,
     wireframe: true,
-    getPolygon: (feature) => feature.geometry.coordinates,
+    getPolygon: (feature) => feature.geometry.coordinates as unknown as number[][][],
     getElevation: (feature) => feature.properties.height_m,
     getFillColor: (feature) => lod1FillColor(feature.properties, selectedId),
     getLineColor: [46, 62, 52, 90],
@@ -211,7 +285,7 @@ export function createLod1Layer(
       specularColor: [60, 64, 70],
     },
     onClick: (info: PickingInfo<Lod1BuildingFeature>) => {
-      onSelect(info.object?.properties.gml_id ?? null);
+      onSelect(info.object?.properties.building_id ?? null);
       return true;
     },
     updateTriggers: { getFillColor: selectedId },
@@ -223,16 +297,24 @@ export function createLod1Overlay(): MapboxOverlay {
 }
 
 export function describeLod1Building(feature: Lod1BuildingFeature): Lod1Selection {
+  const properties = feature.properties;
   return {
-    gmlId: feature.properties.gml_id,
-    catastroRef: feature.properties.catastro_ref,
-    floors: feature.properties.floors,
-    height: feature.properties.height_m,
-    baseZ: feature.properties.base_z,
-    topZ: feature.properties.top_z,
-    quality: feature.properties.height_quality,
-    area: feature.properties.area_m2,
-    volume: feature.properties.volume_m3,
+    buildingId: properties.building_id,
+    gmlId: properties.gml_id,
+    use: properties.use,
+    useLabel: properties.use_label,
+    condition: properties.condition,
+    floors: properties.floors,
+    height: properties.height_m,
+    baseZ: properties.base_z,
+    topZ: properties.top_z,
+    quality: properties.height_quality,
+    footprint: properties.footprint_m2,
+    grossArea: properties.gross_area_m2,
+    dwellings: properties.dwellings,
+    units: properties.units,
+    parts: properties.parts,
+    volume: properties.volume_m3,
   };
 }
 
@@ -249,24 +331,53 @@ function qualityLabel(value: string | null): string {
   }
 }
 
+function conditionLabel(value: string): string {
+  switch (value) {
+    case "functional":
+      return "Funcional";
+    case "declined":
+      return "En declive";
+    case "ruin":
+      return "Ruinoso";
+    default:
+      return "No disponible";
+  }
+}
+
+function countLabel(value: number | null): string {
+  return value === null ? "No disponible" : String(value);
+}
+
 export function formatLod1Attributes(
   selection: Lod1Selection,
 ): Array<{ label: string; value: string }> {
   return [
-    { label: "Identificador", value: selection.gmlId },
-    {
-      label: "Referencia catastral",
-      value: selection.catastroRef ?? "No disponible",
-    },
+    { label: "Referencia catastral", value: selection.buildingId },
+    { label: "Identificador INSPIRE", value: selection.gmlId },
+    { label: "Uso", value: selection.useLabel },
+    { label: "Estado de conservación", value: conditionLabel(selection.condition) },
+    { label: "Viviendas", value: countLabel(selection.dwellings) },
+    { label: "Unidades del edificio", value: countLabel(selection.units) },
     {
       label: "Plantas sobre rasante",
-      value: selection.floors === null ? "No disponible" : String(selection.floors),
+      value: countLabel(selection.floors),
     },
     { label: "Altura", value: `${numberFormat.format(selection.height)} m` },
     { label: "Cota base", value: `${numberFormat.format(selection.baseZ)} m` },
     { label: "Cota superior", value: `${numberFormat.format(selection.topZ)} m` },
     { label: "Calidad de altura", value: qualityLabel(selection.quality) },
-    { label: "Superficie de huella", value: `${areaFormat.format(selection.area)} m²` },
+    {
+      label: "Superficie de huella",
+      value: `${areaFormat.format(selection.footprint)} m²`,
+    },
+    {
+      label: "Superficie construida",
+      value:
+        selection.grossArea === null
+          ? "No disponible"
+          : `${areaFormat.format(selection.grossArea)} m²`,
+    },
+    { label: "Partes agregadas", value: String(selection.parts) },
   ];
 }
 
@@ -327,7 +438,7 @@ export function createLod1SelectionPanel(
         fields.append(term, definition);
       }
       clearButton.disabled = false;
-      message.textContent = `Edificio ${selection.gmlId} seleccionado.`;
+      message.textContent = `Edificio ${selection.buildingId} seleccionado.`;
     },
     clear,
   };

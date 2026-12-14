@@ -31,6 +31,7 @@ import type {
   Lod1Collection,
   Lod1SelectionPanel,
 } from "./viewer-lod1";
+import { LOD1_USE_COLORS, LOD1_USE_LEGEND, rgbaCss } from "./viewer-lod1-legend";
 import {
   CATASTRO_ICON,
   COPY_ICON,
@@ -57,6 +58,22 @@ const SHEET_ICON =
 
 const SEARCH_ICON =
   '<svg class="viewer-search-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>';
+
+function renderLod1Legend(): string {
+  return `
+    <div class="lod1-legend" role="group" aria-label="Leyenda de uso del edificio">
+      <p class="lod1-legend-title">Uso del edificio</p>
+      <ul class="lod1-legend-list">
+        ${LOD1_USE_LEGEND.map(
+          ({ use, label }) =>
+            `<li><span class="lod1-legend-swatch" style="background:${rgbaCss(
+              LOD1_USE_COLORS[use],
+            )}"></span>${label}</li>`,
+        ).join("")}
+      </ul>
+    </div>
+  `;
+}
 
 function renderSearchToggle(): string {
   return `
@@ -333,9 +350,10 @@ function renderContextPanels(aplicacion: Aplicacion | null): string {
           <button type="button" data-lod1-action="clear" disabled>Quitar selección</button>
         </div>
         <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
+        ${renderLod1Legend()}
         <dl class="lod1-attributes" id="lod1-selection-fields"></dl>
         <p class="tool-result" id="lod1-selection-status" role="status" aria-live="polite">Haz clic en un edificio del Distrito Noroeste para consultar sus atributos.</p>
-        <p class="lod1-note">Piloto LOD1 con delimitación manual y volumetría aproximada. No se combina con PNOA 3D.</p>
+        <p class="lod1-note">Un volumen por edificio: huella del Catastro y altura agregada de sus partes. Delimitación manual y datum vertical sin verificar; no se combina con PNOA 3D.</p>
       </section>
     `);
   }
@@ -546,7 +564,7 @@ export function renderViewer(root: HTMLElement): void {
     new AttributionControl({
       compact: true,
       customAttribution: esLod1
-        ? 'LOD1 piloto: Catastro (BuildingPart) y MDT02 · IGN/CNIG. <a href="https://www.ign.es/wms-inspire/pnoa-ma">PNOA · IGN</a> · CC BY 4.0'
+        ? 'LOD1 piloto: Catastro (Building y BuildingPart) y MDT02 · IGN/CNIG. <a href="https://www.ign.es/wms-inspire/pnoa-ma">PNOA · IGN</a> · CC BY 4.0'
         : `<a href="${PNOA_TILESET_URL}" target="_blank" rel="noreferrer">Teselas 3D PNOA · IDEE</a>`,
     }),
   );
@@ -595,14 +613,16 @@ export function renderViewer(root: HTMLElement): void {
     overlay.setProps({ layers });
   };
 
-  const seleccionarEdificio = (gmlId: string | null): void => {
-    lod1SelectedId = gmlId;
-    const feature: Lod1BuildingFeature | undefined = gmlId
-      ? lod1Collection?.features.find((item) => item.properties.gml_id === gmlId)
+  const seleccionarEdificio = (buildingId: string | null): void => {
+    lod1SelectedId = buildingId;
+    const feature: Lod1BuildingFeature | undefined = buildingId
+      ? lod1Collection?.features.find(
+          (item) => item.properties.building_id === buildingId,
+        )
       : undefined;
     if (feature && lod1Ui && lod1Api) {
       lod1Ui.show(lod1Api.describeLod1Building(feature));
-      status.textContent = `Edificio ${feature.properties.gml_id} seleccionado.`;
+      status.textContent = `Edificio ${feature.properties.building_id} seleccionado.`;
     } else {
       lod1Ui?.clear();
     }
@@ -749,13 +769,13 @@ export function renderViewer(root: HTMLElement): void {
         actualizarCapaLod1();
         if (lod1SelectedId) {
           const feature = lod1Collection.features.find(
-            (item) => item.properties.gml_id === lod1SelectedId,
+            (item) => item.properties.building_id === lod1SelectedId,
           );
           if (feature) {
             lod1Ui.show(lod1Api.describeLod1Building(feature));
           }
         }
-        status.textContent = `LOD1 del Distrito Noroeste cargado: ${lod1Collection.features.length} edificios. Haz clic en un volumen para consultar sus atributos.`;
+        status.textContent = `LOD1 del Distrito Noroeste cargado: ${lod1Collection.features.length} edificios. Haz clic en un volumen para consultar la ficha del edificio.`;
       } catch (error) {
         console.error("No se pudo cargar el LOD1 del Distrito Noroeste.", error);
         if (activeView === "3d") {

@@ -41,7 +41,7 @@
 - Evidencias reales: `qurtuba-collect` capturó los 6 recursos (4.310.371 bytes) con SHA-256 registrados en `docs/specs/recolector-dataset.md` y `feature_list.json`; segunda ejecución: 0 capturados, 6 sin cambios; `qurtuba-validate-registry` válido. Capturas en `data-pipeline/out/collector` (ignorado por Git; no se versionan binarios).
 - Verificación: `pytest` (68 tests), `ruff check`, `ruff format --check`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` completo en verde.
 - Pendiente: validación independiente L2 de `recolector-dataset` en sesión distinta y paso a `accepted`; la PR no se integra ni aprueba desde esta sesión.
-- PR: se abrirá hacia `master` enlazando el Issue #133; no se integra ni se aprueba desde esta sesión.
+- PR: #134 abierta hacia `master` enlazando el Issue #133; no se integra ni se aprueba desde esta sesión.
 - Siguiente paso: validar la PR del recolector y continuar con `metadatos-procedencia`, siguiente feature dependency-ready del área de datos.
 
 ### Sesión 077

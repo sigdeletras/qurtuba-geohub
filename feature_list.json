@@ -194,7 +194,8 @@
       "Añadidas 12 pruebas en data-pipeline/tests/test_collector.py: captura con manifiesto y SHA-256, reejecución reproducible, referencia externa sin descarga, preservación de la última captura válida ante fallos, errores HTTP, reintentos con backoff, límites de tamaño, HTML/GeoJSON inválidos, registro no autorizado, fuente inactiva, selección por recurso y CLI.",
       "Conjunto curado inicial de 6 recursos GeoJSON en 4 datasets del CKAN municipal en data-pipeline/sources/ayuntamiento-cordoba/source.json; el validador qurtuba-validate-registry lo acepta.",
       "Ejecución real de qurtuba-collect: 6 recursos capturados en data-pipeline/out/collector (4.310.371 bytes) con manifiesto y SHA-256; segunda ejecución: 0 capturados y 6 sin cambios.",
-      "Pendiente de validación independiente L2 y aceptación."
+      "Pendiente de validación independiente L2 y aceptación.",
+      "PR #134 abierta hacia master enlazando el Issue #133."
     ],
     "notes": "Issue #133. Nivel L2 por afectar a licencias, permisos y redistribución. Especificación: docs/specs/recolector-dataset.md. El recolector no publica ni transforma: deja capturas locales ignoradas por Git para las siguientes features de procedencia, publicación y desarrollo del catálogo. Solo se prueba con el subconjunto curado de 6 recursos."
   },

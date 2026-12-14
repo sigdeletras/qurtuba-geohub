@@ -1,0 +1,421 @@
+import hashlib
+import json
+import urllib.error
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from qurtuba_geohub_data.collector import (
+    CollectorError,
+    collect_registry,
+    main,
+)
+
+GENERAL_ATTRIBUTION = "Información obtenida del Portal del Ayuntamiento de Córdoba"
+GEOJSON_PAYLOAD = json.dumps(
+    {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [-4.78, 37.88]},
+                "properties": {"name": "Prueba"},
+            }
+        ],
+    }
+).encode("utf-8")
+
+
+class FakeResponse:
+    def __init__(
+        self,
+        body: bytes,
+        *,
+        status: int = 200,
+        content_type: str = "application/geo+json",
+        content_length: int | None = None,
+    ) -> None:
+        self._body = body
+        self._offset = 0
+        self.status = status
+        headers: dict[str, str] = {"Content-Type": content_type}
+        if content_length is not None:
+            headers["Content-Length"] = str(content_length)
+        self.headers = headers
+
+    def __enter__(self) -> "FakeResponse":
+        return self
+
+    def __exit__(self, *args: object) -> bool:
+        return False
+
+    def read(self, size: int = -1) -> bytes:
+        if size < 0:
+            size = len(self._body) - self._offset
+        chunk = self._body[self._offset : self._offset + size]
+        self._offset += len(chunk)
+        return chunk
+
+    def getcode(self) -> int:
+        return self.status
+
+
+class FakeOpener:
+    def __init__(self, *responses: FakeResponse | Exception) -> None:
+        self._responses = list(responses)
+        self.calls: list[str] = []
+
+    def __call__(self, request: Any, timeout: float) -> Any:
+        self.calls.append(request.full_url)
+        if self._responses:
+            response = self._responses.pop(0)
+            if isinstance(response, Exception):
+                raise response
+            return response
+        return FakeResponse(GEOJSON_PAYLOAD)
+
+
+def local_resource(
+    resource_id: str = "carga-descarga",
+    *,
+    url: str = "https://example.org/carga.geojson",
+    **overrides: object,
+) -> dict[str, object]:
+    resource: dict[str, object] = {
+        "id": resource_id,
+        "resource_id": f"ckan-{resource_id}",
+        "name": "Recurso de prueba",
+        "url": url,
+        "format": "GeoJSON",
+        "integration_mode": "local_copy",
+        "attribution": GENERAL_ATTRIBUTION,
+        "metadata_publication_allowed": True,
+        "license": {"status": "verified_by_general_terms"},
+        "permissions": {
+            "download": True,
+            "redistribute": True,
+            "transform": True,
+        },
+    }
+    resource.update(overrides)
+    return resource
+
+
+def external_resource(resource_id: str = "externo") -> dict[str, object]:
+    return {
+        "id": resource_id,
+        "resource_id": f"ckan-{resource_id}",
+        "name": "Recurso externo",
+        "url": "https://example.org/documento.pdf",
+        "format": "PDF",
+        "integration_mode": "external_reference",
+        "attribution": "Ayuntamiento de Córdoba",
+        "metadata_publication_allowed": True,
+        "license": {"status": "unknown"},
+        "permissions": {
+            "download": False,
+            "redistribute": False,
+            "transform": False,
+        },
+    }
+
+
+def build_registry(
+    resources: list[dict[str, object]] | None = None,
+) -> dict[str, object]:
+    return {
+        "schema_version": "1.0",
+        "sources": [
+            {
+                "id": "test-ckan",
+                "name": "Catálogo de prueba",
+                "organization": "Organismo de prueba",
+                "catalog_type": "ckan",
+                "base_url": "https://example.org/ckan",
+                "api_base_url": "https://example.org/ckan/api/3/action",
+                "attribution": "Organismo de prueba",
+                "license_policy": {
+                    "mode": "general_terms",
+                    "require_verified_for_local_publication": True,
+                    "unknown_license_mode": "external_reference_only",
+                    "general_license": {
+                        "identifier": "CC-BY-3.0",
+                        "name": "Creative Commons Atribución 3.0",
+                        "evidence_url": "https://example.org/aviso-legal",
+                        "evidence_checked_at": "2026-12-08",
+                        "attribution": GENERAL_ATTRIBUTION,
+                        "conditions": "Citar la fuente y mantener la obligación.",
+                    },
+                },
+                "discovery": {
+                    "action": "package_search",
+                    "query_params": {"fq": "res_format:GeoJSON", "rows": 100},
+                    "selection_mode": "curated_allowlist",
+                    "automatic_publication": False,
+                },
+                "check_interval_days": 30,
+                "status": "active",
+                "datasets": [
+                    {
+                        "id": "movilidad",
+                        "package_id": "ckan-package-001",
+                        "package_name": "movilidad",
+                        "title": "Movilidad",
+                        "source_url": "https://example.org/dataset/movilidad",
+                        "resources": resources or [local_resource()],
+                    }
+                ],
+            }
+        ],
+    }
+
+
+def test_collects_authorized_local_copy_and_writes_manifest(tmp_path: Path) -> None:
+    opener = FakeOpener(FakeResponse(GEOJSON_PAYLOAD))
+    summary = collect_registry(
+        build_registry(),
+        tmp_path,
+        opener=opener,
+        clock=lambda: datetime(2026, 12, 14, 10, 0, tzinfo=UTC),
+    )
+
+    target = tmp_path / "test-ckan" / "movilidad" / "carga-descarga.geojson"
+    digest = hashlib.sha256(GEOJSON_PAYLOAD).hexdigest()
+    assert target.read_bytes() == GEOJSON_PAYLOAD
+    assert len(summary.captured) == 1
+    assert summary.captured[0].path == target
+    assert summary.captured[0].sha256 == digest
+    assert summary.captured[0].size_bytes == len(GEOJSON_PAYLOAD)
+    assert summary.unchanged == ()
+    assert opener.calls == ["https://example.org/carga.geojson"]
+
+    manifest = json.loads(summary.manifest_path.read_text(encoding="utf-8"))
+    entry = manifest["resources"][0]
+    assert entry["status"] == "captured"
+    assert entry["file"] == "test-ckan/movilidad/carga-descarga.geojson"
+    assert entry["bytes"] == len(GEOJSON_PAYLOAD)
+    assert entry["sha256"] == digest
+    assert entry["captured_at"] == "2026-12-14T10:00:00Z"
+    assert entry["license"]["identifier"] == "CC-BY-3.0"
+    assert entry["license"]["source"] == "general_terms"
+    assert not list(tmp_path.rglob(".part-*"))
+
+
+def test_second_run_is_reproducible_and_preserves_capture(tmp_path: Path) -> None:
+    first = collect_registry(
+        build_registry(),
+        tmp_path,
+        opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD)),
+        clock=lambda: datetime(2026, 12, 14, 10, 0, tzinfo=UTC),
+    )
+    first_manifest = first.manifest_path.read_bytes()
+    target = tmp_path / "test-ckan" / "movilidad" / "carga-descarga.geojson"
+
+    second = collect_registry(
+        build_registry(),
+        tmp_path,
+        opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD)),
+        clock=lambda: datetime(2026, 12, 15, 11, 30, tzinfo=UTC),
+    )
+
+    assert second.captured == ()
+    assert len(second.unchanged) == 1
+    assert second.unchanged[0].sha256 == hashlib.sha256(GEOJSON_PAYLOAD).hexdigest()
+    assert target.read_bytes() == GEOJSON_PAYLOAD
+    assert second.manifest_path.read_bytes() == first_manifest
+    manifest = json.loads(second.manifest_path.read_text(encoding="utf-8"))
+    assert manifest["resources"][0]["captured_at"] == "2026-12-14T10:00:00Z"
+
+
+def test_external_reference_is_not_downloaded(tmp_path: Path) -> None:
+    opener = FakeOpener()
+    registry = build_registry([local_resource(), external_resource()])
+
+    summary = collect_registry(registry, tmp_path, opener=opener)
+
+    assert opener.calls == ["https://example.org/carga.geojson"]
+    assert summary.external_references == ("externo",)
+    manifest = json.loads(summary.manifest_path.read_text(encoding="utf-8"))
+    entries = {entry["resource_id"]: entry for entry in manifest["resources"]}
+    assert entries["externo"]["status"] == "external_reference"
+    assert "file" not in entries["externo"]
+    assert not (tmp_path / "test-ckan" / "movilidad" / "externo.pdf").exists()
+
+
+def test_failed_download_preserves_previous_valid_capture(tmp_path: Path) -> None:
+    first = collect_registry(
+        build_registry(),
+        tmp_path,
+        opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD)),
+        clock=lambda: datetime(2026, 12, 14, 10, 0, tzinfo=UTC),
+    )
+    manifest_before = first.manifest_path.read_bytes()
+    target = tmp_path / "test-ckan" / "movilidad" / "carga-descarga.geojson"
+
+    with pytest.raises(CollectorError, match="no es GeoJSON válido"):
+        collect_registry(
+            build_registry(),
+            tmp_path,
+            opener=FakeOpener(
+                FakeResponse(b"{invalid", content_type="application/json")
+            ),
+        )
+
+    assert target.read_bytes() == GEOJSON_PAYLOAD
+    assert first.manifest_path.read_bytes() == manifest_before
+    assert not list(tmp_path.rglob(".part-*"))
+
+
+def test_http_error_does_not_create_files(tmp_path: Path) -> None:
+    with pytest.raises(CollectorError, match="HTTP 404"):
+        collect_registry(
+            build_registry(),
+            tmp_path,
+            opener=FakeOpener(FakeResponse(b"", status=404)),
+        )
+
+    assert [path for path in tmp_path.rglob("*") if path.is_file()] == []
+
+
+def test_transient_http_error_is_retried(tmp_path: Path) -> None:
+    sleeps: list[float] = []
+    opener = FakeOpener(
+        FakeResponse(b"error", status=503),
+        FakeResponse(GEOJSON_PAYLOAD),
+    )
+
+    summary = collect_registry(
+        build_registry(),
+        tmp_path,
+        opener=opener,
+        sleep=sleeps.append,
+        retry_backoff_seconds=0.5,
+    )
+
+    assert len(summary.captured) == 1
+    assert len(opener.calls) == 2
+    assert sleeps == [0.5]
+
+
+def test_oversize_download_is_rejected(tmp_path: Path) -> None:
+    with pytest.raises(CollectorError, match="supera el límite"):
+        collect_registry(
+            build_registry(),
+            tmp_path,
+            opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD, content_length=100000)),
+            max_bytes=100,
+        )
+
+    with pytest.raises(CollectorError, match="límite de 10 bytes"):
+        collect_registry(
+            build_registry(),
+            tmp_path,
+            opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD)),
+            max_bytes=10,
+        )
+
+    assert [path for path in tmp_path.rglob("*") if path.is_file()] == []
+
+
+def test_html_and_invalid_geojson_are_rejected(tmp_path: Path) -> None:
+    with pytest.raises(CollectorError, match="HTML"):
+        collect_registry(
+            build_registry(),
+            tmp_path,
+            opener=FakeOpener(
+                FakeResponse(b"<html>Error</html>", content_type="text/html")
+            ),
+        )
+
+    with pytest.raises(CollectorError, match="FeatureCollection requiere"):
+        collect_registry(
+            build_registry(),
+            tmp_path,
+            opener=FakeOpener(FakeResponse(b'{"type":"FeatureCollection"}')),
+        )
+
+    assert [path for path in tmp_path.rglob("*") if path.is_file()] == []
+
+
+def test_unauthorized_registry_and_inactive_source_fail_explicitly(
+    tmp_path: Path,
+) -> None:
+    unauthorized = build_registry(
+        [
+            local_resource(
+                license={"status": "pending"},
+                permissions={
+                    "download": False,
+                    "redistribute": False,
+                    "transform": False,
+                },
+            )
+        ]
+    )
+    opener = FakeOpener()
+    with pytest.raises(CollectorError, match="Registro no válido"):
+        collect_registry(unauthorized, tmp_path, opener=opener)
+    assert opener.calls == []
+
+    inactive = build_registry()
+    sources = inactive["sources"]
+    assert isinstance(sources, list)
+    source = sources[0]
+    assert isinstance(source, dict)
+    source["status"] = "inactive"
+    with pytest.raises(CollectorError, match="no está activa"):
+        collect_registry(inactive, tmp_path, opener=opener)
+    assert opener.calls == []
+
+
+def test_resource_selection_limits_collection(tmp_path: Path) -> None:
+    registry = build_registry(
+        [
+            local_resource("primero", url="https://example.org/primero.geojson"),
+            local_resource("segundo", url="https://example.org/segundo.geojson"),
+        ]
+    )
+    opener = FakeOpener()
+
+    summary = collect_registry(
+        registry,
+        tmp_path,
+        resource_ids={"segundo"},
+        opener=opener,
+    )
+
+    assert opener.calls == ["https://example.org/segundo.geojson"]
+    assert [record.resource_id for record in summary.captured] == ["segundo"]
+    manifest = json.loads(summary.manifest_path.read_text(encoding="utf-8"))
+    assert [entry["resource_id"] for entry in manifest["resources"]] == ["segundo"]
+
+    with pytest.raises(CollectorError, match="No se encuentra el recurso 'missing'"):
+        collect_registry(
+            registry,
+            tmp_path,
+            resource_ids={"missing"},
+            opener=FakeOpener(),
+        )
+
+
+def test_cli_reports_invalid_registry_and_http_errors(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    registry_path = tmp_path / "source.json"
+    registry_path.write_text("{}", encoding="utf-8")
+
+    assert main(["--registry", str(registry_path)]) == 1
+    assert "Error:" in capsys.readouterr().err
+
+
+def test_raises_collector_error_on_urlerror(tmp_path: Path) -> None:
+    error = urllib.error.URLError("sin conexión")
+    with pytest.raises(CollectorError, match="tras 1 intentos"):
+        collect_registry(
+            build_registry(),
+            tmp_path,
+            opener=FakeOpener(error),
+            max_attempts=1,
+        )

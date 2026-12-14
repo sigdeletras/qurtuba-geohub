@@ -35,10 +35,10 @@
       "status": "active",
       "datasets": [
         {
-          "id": "zonas-carga-descarga-cordoba",
+          "id": "movilidad-cartografia",
           "package_id": "26295d6b-02a8-4a77-93a0-8e8f45bd36fb",
           "package_name": "movilidad-cartografia",
-          "title": "Zonas de carga y descarga",
+          "title": "Recursos Cartográficos",
           "source_url": "https://datosabiertos.cordoba.es/ckan/dataset/movilidad-cartografia",
           "resources": [
             {
@@ -47,7 +47,124 @@
               "name": "Zonas de carga y descarga",
               "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/2acd72b7-f921-4cd6-a54a-dd716283c0d6/download/carga_descarga.json",
               "format": "GeoJSON",
-              "integration_mode": "external_reference",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "distritos",
+              "resource_id": "b12bf527-ea7e-4e17-bfdc-2e9e0172e834",
+              "name": "Distritos",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/b12bf527-ea7e-4e17-bfdc-2e9e0172e834/download/distritos.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "paradas-de-taxi",
+              "resource_id": "63a97450-8e6b-457f-aca9-7d443cabfb8d",
+              "name": "Paradas de Taxi",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/63a97450-8e6b-457f-aca9-7d443cabfb8d/download/taxis.json",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "zonas-verdes-por-distritos",
+          "package_id": "c771b677-cf63-47b9-8390-e93ac77771c6",
+          "package_name": "zonas-verdes-por-distritos",
+          "title": "Zonas verdes por distritos",
+          "source_url": "https://datosabiertos.cordoba.es/ckan/dataset/zonas-verdes-por-distritos",
+          "resources": [
+            {
+              "id": "zonas-verdes-visualizacion",
+              "resource_id": "cb3e5952-8027-4f46-9547-387ce3026bf5",
+              "name": "Localización Zonas Verdes (VISUALIZACIÓN)",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/c771b677-cf63-47b9-8390-e93ac77771c6/resource/cb3e5952-8027-4f46-9547-387ce3026bf5/download/zonas_verdes.json",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "fuentes-de-agua-para-beber",
+          "package_id": "b9b9e2bd-3b1f-46b4-84b1-386e88fe5266",
+          "package_name": "fuentes-de-agua-para-beber",
+          "title": "Fuentes de agua para beber",
+          "source_url": "https://datosabiertos.cordoba.es/ckan/dataset/fuentes-de-agua-para-beber",
+          "resources": [
+            {
+              "id": "fuentes-de-agua-visualizacion",
+              "resource_id": "48ebe3e7-923c-40b4-aba8-140bb8c13579",
+              "name": "Localización fuentes de agua para beber (VISUALIZACIÓN)",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/b9b9e2bd-3b1f-46b4-84b1-386e88fe5266/resource/48ebe3e7-923c-40b4-aba8-140bb8c13579/download/fuentes-de-agua.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "ecoparques",
+          "package_id": "a5e8190c-9270-4690-8164-a235c77ab7d2",
+          "package_name": "ecoparques",
+          "title": "Ecoparques",
+          "source_url": "https://datosabiertos.cordoba.es/ckan/dataset/ecoparques",
+          "resources": [
+            {
+              "id": "ecoparques-visualizacion",
+              "resource_id": "3f71d08b-525c-45c9-ab1c-c15e370be21e",
+              "name": "Localización ecoparques (VISUALIZACIÓN)",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/a5e8190c-9270-4690-8164-a235c77ab7d2/resource/3f71d08b-525c-45c9-ab1c-c15e370be21e/download/ecoparques.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
               "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
               "metadata_publication_allowed": true,
               "license": {

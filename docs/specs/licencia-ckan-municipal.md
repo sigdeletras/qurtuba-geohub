@@ -1,6 +1,6 @@
 # Especificación: licencia general del CKAN municipal
 
-Estado: implementada; pendiente de validación independiente L2 y aceptación.
+Estado: implementada y aceptada por el mantenedor el 2026-12-14; riesgo jurídico documentado asumido para usar los datos con la licencia general del aviso legal aunque no exista evidencia específica de términos del catálogo.
 Feature: `licencia-ckan-municipal`.
 Relacionado con: ADR 0009, ADR 0005, Issue #58, `docs/specs/validar-registro-fuentes.md` y `docs/specs/catalogo-integracion-hibrida-municipal.md`.
 
@@ -212,6 +212,7 @@ La ficha mostrará el identificador y nombre de la licencia, el enlace a la evid
 - **Permisos amplios por defecto:** activar descarga, redistribución y transformación para todos los recursos no excluidos puede ser excesivo si la revisión es incompleta. Se mitiga con exclusión explícita, evidencia fechada y retirada.
 - **Cambio de la fuente:** el aviso legal o los términos del catálogo pueden cambiar sin aviso. Hay que revisar la evidencia y actualizar la política.
 - **Página de términos no localizada:** no se ha encontrado una página específica de «Términos de usos y licencias» del catálogo; el ADR 0009 la deja como decisión pendiente.
+- **Decisión de cierre (2026-12-14):** el mantenedor asume el riesgo anterior y autoriza usar los datos municipales bajo la licencia general CC BY 3.0 del aviso legal aunque no exista evidencia específica adicional; la feature se cierra como aceptada para desbloquear el desarrollo del catálogo.
 
 ## Fuera de alcance
 

@@ -4,6 +4,7 @@
 
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Feature implementada e integrada: `ia-en-qurtuba` (Issue #113, PR #114, merge `398ed571`), con el apartado 03 «IA en Qurtuba» reorganizado en tres líneas y Desarrollo agéntico como bloque principal. La página «Cómo se construye Qurtuba» queda dedicada al desarrollo agéntico. CI de la PR en verde (`npm run check` y `npm run build`); pendiente revisión manual responsive y de accesibilidad.
+- Modelo 3D: feature L2 `lod1-buildingpart` registrada y especificada en `docs/specs/lod1-buildingpart.md` (Issue #118, PR #119, rama `docs/lod1-buildingpart`), pendiente de aprobación humana y validación independiente. No se ha generado geometría ni modificado el insumo; `lod1-catastral` queda como publicación en la zona piloto y depende de la nueva feature.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
 - Feature activa: `buscador-geolocalizador-transversal` en estado `in_progress` (Issue #81; corrección catastral Issue #93), con la búsqueda por referencia catastral corregida y pendiente de validación independiente L2. `licencia-ckan-municipal` sigue `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
@@ -20,6 +21,22 @@
 - Última verificación de código: 2026-12-14, `npm run check` (123 tests), `npm run build` y `./init.sh` pasaron en la rama `fix/indice-sticky-contraste`, con revisión visual del índice sticky sobre los capítulos de contraste. Verificación anterior: 2026-12-11, `npm run check` (105 tests) y `npm run build` pasaron en la rama `feat/buscador-copia-catastro`; comprobación manual en navegador del panel, la ayuda, los metadatos de candidato, la ficha del resultado, la copia al portapapeles y el enlace real a la Sede del Catastro. Las comprobaciones visuales del popup y de anchos móviles quedan para la revisión de la PR #99. Verificación anterior: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
+
+### Sesión 064
+
+- Fecha: 2026-12-12
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: analizar la capa `BuildingPart` enriquecida y especificar el LOD1 volumétrico con cotas absolutas `base_z`/`top_z`, sin generar geometría ni alterar los datos de origen.
+- Rama: `docs/lod1-buildingpart`, creada desde `origin/master` (`f3dc3cd`). Sin cambios de código de producto, datos ni dependencias.
+- Insumo verificado: `qurtuba-data/BuildingPart_MDT02.gpkg`, capa `buildingpart_mdt02`, 155.670 polígonos 2D en EPSG:25830, todos válidos, sin Z, 1.357.265 vértices y 4.568 polígonos con patios. Altimetría completa en 136.039 elementos (87,4 %); 19.631 sin `height_m` o `base_z`; `top_z` coherente con `base_z + height_m` (máximo 0,001 m). Se identificaron 7 pares de huellas exactamente duplicadas, 23 polígonos menores de 0,01 m² y un máximo de 121.399,7 m².
+- Completado: alta de la feature L2 `lod1-buildingpart` en `feature_list.json`; especificación `docs/specs/lod1-buildingpart.md` con contrato de entrada, elegibilidad, extrusión, patios, duplicados, salidas GeoPackage/GLB/3D Tiles, puerta de datum vertical, licencias, QA y criterios de aceptación. `lod1-catastral` se reorienta a la publicación en la zona piloto y pasa a depender de `lod1-buildingpart`.
+- Decisiones propuestas: unidad geométrica `BuildingPart`; exigir `height_m`, `base_z` y `top_z` válidos y `top_z > base_z`; no inventar alturas; incluir calidad `baja` con banderas y no aplicar umbral por defecto; conservar todos los registros y resolver duplicados solo en la malla; GeoPackage como intermedio de validación y 3D Tiles 1.1 como publicación; bloqueo de la escena combinada con PNOA mientras el datum vertical no se valide empíricamente.
+- Verificación: `feature_list.json` valida como JSON; `git diff --check` sin errores; no se ejecutan tests de código porque no hay cambios funcionales. La comprobación de enlaces y la revisión humana de la especificación quedan pendientes.
+- Riesgos conocidos: el datum vertical de MDT02 frente a PNOA 3D Tiles sigue sin verificar; las licencias de Catastro, MDT02 y PNOA deben registrarse antes de publicar; no hay áreas demostrativas definidas; las nuevas dependencias geoespaciales y el volumen de teselas requieren aprobación y control de tamaño.
+- Actualización: la rama se fusiona con `origin/master` (`a9f8152`) para incorporar los cambios de IA, «Cómo se construye» y la integración de Cuaderno y Origen; el conflicto de este registro se resuelve renumerando esta sesión como 064. Issue de trazabilidad: #118.
+- PR: [#119](https://github.com/sigdeletras/qurtuba-geohub/pull/119), abierta hacia `master`; no se integra ni se aprueba.
+- Siguiente paso: revisar y aprobar el alcance y la especificación; decidir si se requiere un ADR para el formato y la puerta vertical; completar la validación independiente L2. No implementar hasta la autorización humana.
 
 ### Sesión 063
 
@@ -46,7 +63,6 @@
 - Documentación: README enlaza la página pública; `feature_list.json` pasa a `in_progress`. No se modifican ADR, dependencias ni arquitectura.
 - Siguiente paso: completar comprobaciones responsive, teclado, foco, contraste y accesibilidad antes de considerar la feature `passing`.
 
-
 ### Sesión 061
 
 - Fecha: 2026-12-12
@@ -62,6 +78,7 @@
 - Documentación: `DESIGN.md` recoge la composición de Cuaderno y Origen y el cromo compartido; `feature_list.json` registra la evidencia del seguimiento y este archivo resume la sesión.
 - PR: la alineación se integró con la PR #107 (merge del 2026-12-12). La corrección del índice sticky se integró mediante la PR [#120](https://github.com/sigdeletras/qurtuba-geohub/pull/120), merge `2b3a663` del 2026-12-14.
 - Siguiente paso: ninguna acción pendiente en esta unidad; seleccionar la siguiente feature pendiente del backlog de `feature_list.json`.
+
 
 ### Sesión 059
 

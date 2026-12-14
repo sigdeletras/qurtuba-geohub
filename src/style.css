@@ -1677,14 +1677,55 @@ main {
 
 /* Capítulos de la portada editorial */
 .chapter-index {
+  --index-bg: var(--paper);
+  --index-ink: var(--ink);
+  --index-line: var(--line);
+  --index-accent: var(--signal);
+  --index-current: var(--signal-strong);
+  --index-focus: var(--focus-ring);
   position: sticky;
   z-index: 8;
   top: 0;
+  isolation: isolate;
   margin-bottom: clamp(2rem, 5vw, 3.5rem);
-  border-block: 1px solid var(--line);
-  background: rgb(255 255 255 / 92%);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  color: var(--index-ink);
+  transition: color 180ms ease;
+}
+
+/*
+ * La franja ocupa todo el ancho del viewport y adopta el tono del capítulo que
+ * queda debajo: papel, burdeos de Laboratorio o verde profundo del cierre.
+ * Así el índice no deja una banda clara flotando sobre superficies oscuras.
+ */
+.chapter-index::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-block: 1px solid var(--index-line);
+  background: var(--index-bg);
+  box-shadow: 0 0 0 100vw var(--index-bg);
+  clip-path: inset(0 -100vw);
+  content: "";
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.chapter-index[data-tone="lab"],
+.chapter-index[data-tone="dark"] {
+  --index-ink: var(--paper);
+  --index-line: rgb(255 255 255 / 24%);
+  --index-accent: var(--green-200);
+  --index-current: var(--green-200);
+  --index-focus: var(--green-200);
+}
+
+.chapter-index[data-tone="lab"] {
+  --index-bg: var(--domain-ink);
+}
+
+.chapter-index[data-tone="dark"] {
+  --index-bg: var(--green-900);
 }
 
 .chapter-index ol {
@@ -1697,7 +1738,7 @@ main {
 }
 
 .chapter-index li + li {
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--index-line);
 }
 
 .chapter-index a {
@@ -1707,7 +1748,7 @@ main {
   align-items: center;
   gap: 0.5rem;
   padding: 0.65rem 0.7rem;
-  color: var(--ink);
+  color: var(--index-ink);
   font-size: 0.83rem;
   font-weight: 650;
   text-decoration: none;
@@ -1719,11 +1760,11 @@ main {
 }
 
 .chapter-index a:hover {
-  color: var(--signal);
+  color: var(--index-accent);
 }
 
 .chapter-index a[aria-current="location"] {
-  color: var(--signal-strong);
+  color: var(--index-current);
 }
 
 .chapter-index a[aria-current="location"]::after {
@@ -1732,12 +1773,12 @@ main {
   bottom: -1px;
   left: 0;
   height: 2px;
-  background: var(--signal);
+  background: var(--index-accent);
   content: "";
 }
 
 .chapter-index__number {
-  color: var(--signal);
+  color: var(--index-accent);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
@@ -1745,7 +1786,7 @@ main {
 }
 
 .chapter-index a:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--index-focus);
   outline-offset: -2px;
 }
 
@@ -2666,7 +2707,7 @@ main {
   }
 
   .chapter-index li + li {
-    border-left: 1px solid var(--line);
+    border-left: 1px solid var(--index-line);
   }
 
   .chapter-index a {

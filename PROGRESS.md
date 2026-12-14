@@ -4,11 +4,13 @@
 
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Feature implementada e integrada: `ia-en-qurtuba` (Issue #113, PR #114, merge `398ed571`), con el apartado 03 «IA en Qurtuba» reorganizado en tres líneas y Desarrollo agéntico como bloque principal. La página «Cómo se construye Qurtuba» queda dedicada al desarrollo agéntico. CI de la PR en verde (`npm run check` y `npm run build`); pendiente revisión manual responsive y de accesibilidad.
-- Modelo 3D: especificación L2 `lod1-buildingpart` integrada en `master` mediante la PR #119 (merge `f7e11df`, 2026-12-14), con la feature en estado `not_started` a la espera de autorización explícita para implementar y de la validación independiente L2. No se ha generado geometría ni modificado el insumo; `lod1-catastral` queda como publicación en la zona piloto y depende de la nueva feature.
+- Modelo 3D: feature L2 `lod1-buildingpart` registrada y especificada en `docs/specs/lod1-buildingpart.md` (Issue #118, PR #119, rama `docs/lod1-buildingpart`), pendiente de aprobación humana y validación independiente. No se ha generado geometría ni modificado el insumo; `lod1-catastral` queda como publicación en la zona piloto y depende de la nueva feature.
+- Piloto LOD1: rama `feat/lod1-noroeste-piloto` (Issue #126, especificación `docs/specs/lod1-noroeste-piloto.md`) con el pipeline reproducible y la aplicación «Edificios 3D» que publica **un volumen por Building** del 05 Distrito NOROESTE sobre un polígono manual de trabajo: 1.370 edificios con volumen de 1.377 candidatos, temáticas por uso catastral, por nº de viviendas y por fecha de edición (`beginLifespanVersion`) en 7 clases por cuantiles con rampas diferenciadas, ficha de 14 campos con enlace único a la Sede del Catastro en la referencia catastral y enlace a la imagen de fachada, deselección con clic fuera o botón «Limpiar selección», capa LOD1 también en vista cenital 2D (plana, sin extrusión, seleccionable) y paneles «Edificios» y «Resumen» plegables y desplegables de forma independiente desde la barra de herramientas (sin desplegable duplicado). El panel «Resumen» de la zona visible muestra KPIs, gráficos y tablas accesibles calculados en el navegador y actualizados al mover o acercar el mapa. Estado `accepted` tras la validación independiente L2 y la confirmación visual del mantenedor el 2026-12-14. Datum vertical `unverified` y licencias `pending`; no se combina con PNOA 3D.
+- Selector de mapas base: integrado en `master` mediante la PR #129 (merge `887f554`, 2026-12-14; Issue #128, especificación `docs/specs/selector-mapas-base-visor.md`), con un selector global en la barra de herramientas de Explorar, Mediciones y Edificios 3D, en vistas 2D y 3D, para alternar entre PNOA (por defecto), OpenStreetMap y Mapa Base IGN/CNIG conservando cámara, capas superpuestas, selección LOD1 y mediciones en curso, con atribución dinámica por fuente activa y panel apilado sin superposiciones con buscador, menús, paneles contextuales ni Resumen LOD1. Feature `selector-mapas-base-visor` en estado `accepted` tras la validación independiente L2 aceptada por el mantenedor el 2026-12-14.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
 - Feature activa: `buscador-geolocalizador-transversal` en estado `in_progress` (Issue #81; corrección catastral Issue #93), con la búsqueda por referencia catastral corregida y pendiente de validación independiente L2. `licencia-ckan-municipal` sigue `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
-- Feature de usabilidad: `buscador-usabilidad-ui` en estado `passing` (Issue #95). La base del buscador se integró con la PR #98; la ampliación de texto copiable y enlace a la Sede del Catastro está en la rama `feat/buscador-copia-catastro` y la PR #99. El mantenedor autorizó el solapamiento con la feature matriz. Implementados el buscador como herramienta del toolbar, la ayuda bajo demanda, la segunda línea de candidato, el popup formateado de CartoCiudad, el texto copiable y el enlace a la Sede Electrónica del Catastro; validación independiente y comprobaciones visuales pendientes de la PR #99.
+- Planificación L1: `buscador-usabilidad-ui` registrada en `feature_list.json` y `docs/specs/buscador-usabilidad-ui.md` (Issue #95), integrada mediante PR #96 (merge `296a44b`). La implementación sigue pendiente de que la feature matriz pase a `accepted` o de autorización explícita; no hay cambios de código.
 - Estado de bootstrap: `accepted`; validación independiente aceptada, PR #4 integrado en `master` y CI remota en verde.
 - Decisión operativa: GitHub Pages como hosting inicial revisable para la plataforma estática.
 - URL pública canónica: `https://sigdeletras.com/qurtuba-geohub/`, confirmada por el mantenedor el 2026-12-09. Puede sobrescribirse mediante `SITE_URL` si cambia el dominio.
@@ -18,11 +20,181 @@
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
 - Cuaderno: implementación inicial integrada mediante PR #72 (`62f8367ba1b6b86b1246befc17df5a8c421c08ab)); sincronización post-merge integrada mediante PR #73 (`86b74043847fdd6497273c21f0d5f0a19c489146`). URL canónica confirmada. La feature sigue `in_progress` hasta completar la revisión manual responsive y de accesibilidad; no hay artículos publicados.
 - Cuaderno y Origen: alineación con el diseño editorial de la portada integrada mediante la PR #107 (merge 2026-12-12). Cabecera y pie compartidos mediante `src/site-chrome.ts`; Cuaderno incorpora índice local, listado, etiquetas, criterio editorial y ficha de artículo con aside; Origen adopta los capítulos Trayectoria y Criterio. El índice sticky compartido ocupa todo el ancho y adopta el tono del capítulo inferior (papel, burdeos de Laboratorio o verde profundo del cierre) para no dejar bandas claras sobre superficies de contraste; esta corrección se integró mediante la PR #120 (merge `2b3a663`, 2026-12-14).
-- Última verificación de código: 2026-12-14, `npm run check` (123 tests), `npm run build` y `./init.sh` pasaron en la rama `fix/indice-sticky-contraste`, con revisión visual del índice sticky sobre los capítulos de contraste. Verificación anterior: 2026-12-11, `npm run check` (105 tests) y `npm run build` pasaron en la rama `feat/buscador-copia-catastro`; comprobación manual en navegador del panel, la ayuda, los metadatos de candidato, la ficha del resultado, la copia al portapapeles y el enlace real a la Sede del Catastro. Las comprobaciones visuales del popup y de anchos móviles quedan para la revisión de la PR #99. Verificación anterior: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
+- Desarrollo de «Cómo se construye Qurtuba»: el flujo animado de seis etapas se integró mediante la PR #117 (merge `920a37b`, 2026-12-14) y está desplegado en GitHub Pages.
+- Bootstrap y flujo de trabajo: `init.sh` instala el hook de pre-commit desde el worktree principal, aunque se ejecute en uno enlazado, y el diagnóstico y corrección de PR queda documentado en `docs/development/review-and-fix-flow.md` (Issue #123, PR #124, merge `4025cf6`, 2026-12-14).
+- Última verificación de código: 2026-12-14, en la rama `feat/mapas-base-visor` pasaron `ruff check`, `ruff format --check`, `mypy`, `pytest` (56 tests), `npm run check` (166 tests en 18 ficheros), `npm run build` y `./init.sh`; verificación en navegador del selector de mapas base con PNOA, OpenStreetMap y Mapa Base IGN/CNIG en 2D y 3D, atribución dinámica, apilado sin superposiciones, teclado y responsive de 320 a 1280 px. Verificación anterior: 2026-12-14, en la rama `feat/lod1-noroeste-piloto` pasaron `ruff check`, `ruff format --check`, `mypy`, `pytest` (56 tests), `npm run check` (156 tests en 17 ficheros), `npm run build` y `./init.sh`; los paneles plegables independientes, la capa LOD1 plana en vista cenital 2D y el apilado sin superposición de buscador, menús y paneles añaden 4 pruebas frontend (total 156) sobre el resumen estadístico local de la zona visible, que se calcula sobre el GeoJSON publicado. El pipeline real (versión 0.3.0) generó 1.370 edificios con volumen, 7 excluidos, 5.689 partes elegibles, 1.370 fechas de edición válidas y 1.370 enlaces de Sede y de fachada, con `buildings_sha256` `4d36738293d15dd4defe8a15989153e4f3c83bea8219af4c5a55c581d8bc13e7` y `content_sha256` `f32862264f769a9e7c0c919c512572a8c92bb37006febbe73ceb81e370f7abe7`. Verificación anterior: en la misma rama, temáticas de uso y viviendas con 54 tests Python y 144 frontend. Verificación anterior: en la misma rama, modelo BuildingPart con 5.684 edificios elegibles y 1.031 excluidos. Verificación anterior: CI en verde sobre `master` (`4025cf6`) y despliegue correcto en GitHub Pages; `npm run check` (123 tests), `npm run build` y `pre-commit run --all-files` pasaron en la rama `docs/flujo-revision-y-hook`. Verificación anterior: `npm run check` (123 tests), `npm run build` y `./init.sh` pasaron en la rama `fix/indice-sticky-contraste`, con revisión visual del índice sticky sobre los capítulos de contraste. Verificación anterior: 2026-12-11, `npm run check` (105 tests) y `npm run build` pasaron en la rama `feat/buscador-copia-catastro`; comprobación manual en navegador del panel, la ayuda, los metadatos de candidato, la ficha del resultado, la copia al portapapeles y el enlace real a la Sede del Catastro. Las comprobaciones visuales del popup y de anchos móviles quedan para la revisión de la PR #99. Verificación anterior: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
 
-### Sesión 064
+### Sesión 076
+
+- Fecha: 2026-12-14
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: registrar la validación independiente L2 y la aceptación de `selector-mapas-base-visor`.
+- Resultado: el mantenedor confirma la validación independiente L2 de la PR #129 (integrada en `master` como `887f554`); `selector-mapas-base-visor` pasa a `accepted` en `feature_list.json` y se actualiza `docs/specs/selector-mapas-base-visor.md`. Issue #128 cerrado.
+- Pendiente: registro de licencias de Catastro, MDT02 y PNOA; decisión sobre la dirección postal vía CartoCiudad; selección de la siguiente unidad del backlog.
+- Siguiente paso: continuar con la siguiente feature dependency-ready del backlog o los pendientes de licencias.
+
+### Sesión 075
+
+- Fecha: 2026-12-14
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: registrar la integración de la PR #129 del selector de mapas base en `master`.
+- Resultado: PR #129 integrada por el mantenedor en `master` como `887f554` (2026-12-14). La feature `selector-mapas-base-visor` permanece en estado `passing` en `feature_list.json`; la validación independiente L2 en sesión distinta y el paso a `accepted` siguen pendientes. Issue #128 abierto con la validación como tarea pendiente.
+- Pendiente: validación independiente L2 y `accepted`; registro de licencias de Catastro, MDT02 y PNOA; decisión sobre la dirección postal vía CartoCiudad.
+- Siguiente paso: validación independiente L2 del selector de mapas base.
+
+### Sesión 074
+
+- Fecha: 2026-12-14
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: añadir en el visor un selector de mapa base disponible en Explorar y en todas las aplicaciones, en vistas 2D y 3D, con PNOA, OpenStreetMap y Mapa Base IGN/CNIG.
+- Rama: `feat/mapas-base-visor`, creada desde `origin/master` (`a58ce0d`). Issue #128. Especificación: `docs/specs/selector-mapas-base-visor.md`. Nivel L2 por integrar servicios externos y documentar licencias y atribuciones; sin `build-brief` por alcance claro y solicitud directa del mantenedor.
+- Implementado: `src/viewer-basemaps.ts` centraliza `BASEMAPS`, `BASEMAP_IDS`, `DEFAULT_BASEMAP_ID`, `getBasemap`, `getBasemapSource`, `applyBasemap`, `renderBasemapToggle`, `renderBasemapPanel` y `setupBasemapSelector`; `src/viewer-sources.ts` añade `OSM_TILES_URL` e `IGN_BASE_WMTS_URL`; `src/viewer.ts` crea la capa/fuente `base-map` con PNOA por defecto, inserta el botón `#basemap-toggle` en la barra y el panel `#basemap-panel` en `.viewer-tool-stack`, coordina la apertura y cierre con buscador, menús y Resumen LOD1, mantiene la selección al cambiar de vista y difiere la aplicación de la fuente elegida a `style.load`/`load` si el estilo aún no está cargado. La atribución visible pasa a ser dinámica por fuente activa: se retira PNOA del `customAttribution` LOD1 y Teselas 3D PNOA solo se muestra en vista 3D; `src/style.css` añade estilos responsive y de foco; `src/apps.ts` actualiza las fichas de Mediciones y Edificios 3D con fuentes, licencias y atribuciones.
+- Fuentes verificadas: PNOA WMS (`OI.OrthoimageCoverage`, CC BY 4.0 IGN/SCNE), OpenStreetMap Standard Tile Layer (`tile.openstreetmap.org`, ODbL 1.0, © OpenStreetMap contributors, política de uso de teselas OSM) y WMTS `ign-base` del IGN/CNIG (`IGNBaseTodo`, `GoogleMapsCompatible`, CC BY 4.0). Teselas OSM e IGN devolvieron HTTP 200 `image/png` e `image/jpeg`; PNOA WMS carga teselas 200.
+- Pruebas: nuevo `src/viewer-basemaps.test.ts` y ampliaciones en `src/viewer.test.ts` y `src/viewer-lod1.test.ts`; `npm run check` con 166 tests en verde en 18 ficheros (antes 156 en 17). Gates Python: `ruff check`, `ruff format --check`, `mypy src` y `pytest` (56 tests) en verde; `npm run build` y `./init.sh` correctos.
+- Verificación en navegador: Explorar 2D con PNOA por defecto y atribución PNOA; Mediciones 2D con herramienta de distancia activa conserva herramienta, contexto y vértice al cambiar a Mapa Base IGN; OSM carga teselas de `tile.openstreetmap.org`; en 3D se carga el WMTS `ign-base` y la atribución muestra Teselas 3D PNOA solo en 3D; en Edificios 3D (LOD1) se conservan edificios, paneles y temática con OSM e IGN y la atribución muestra LOD1 + fuente activa sin PNOA residual; paneles apilados sin superposición (barra 68–120, panel de mapa base 127–319, panel Edificios desde 327; en Mediciones el contexto desde 334) y coordinación con buscador, menús y Resumen; teclado Enter/Espacio/Escape con foco visible y retorno al botón, clic exterior cierra; responsive comprobado a 320, 375, 700 y 1280 px sin desbordamiento horizontal y con opciones de 49 px de alto; consola sin errores. Se corrigió el error «Style is not done loading» al elegir mapa base antes de cargar el estilo, verificando después que la selección temprana de IGN carga sus teselas sin errores.
+- Pendiente: validación independiente L2 en sesión distinta antes de `accepted`; registro de licencias de Catastro, MDT02 y PNOA; decisión sobre la dirección postal vía CartoCiudad.
+- PR: se abrirá hacia `master` con el Issue #128; no se integra ni se aprueba desde esta sesión.
+- Siguiente paso: revisión visual y validación independiente L2 de la PR del selector de mapas base.
+
+### Sesión 073
+
+- Fecha: 2026-12-14
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: registrar la validación aceptada del piloto LOD1 del Noroeste.
+- Rama: `feat/lod1-noroeste-piloto` (PR #127 abierta, sin integrar). Issue #126.
+- Resultado: el mantenedor confirma la validación independiente L2 y la revisión visual; `lod1-noroeste-piloto` pasa a `accepted` en `feature_list.json`, con la especificación `docs/specs/lod1-noroeste-piloto.md` actualizada.
+- Pendiente: registro de licencias de Catastro, MDT02 y PNOA; decisión sobre la dirección postal vía CartoCiudad; integración de la PR #127 por el mantenedor.
+- PR: [#127](https://github.com/sigdeletras/qurtuba-geohub/pull/127), abierta hacia `master`; no se integra ni se aprueba desde esta sesión.
+- Siguiente paso: revisión e integración de la PR #127 por el mantenedor y planificación de las licencias pendientes.
+
+### Sesión 072
+
+- Fecha: 2026-12-14
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: corregir la superposición del buscador y de los menús desplegables de herramientas sobre los paneles contextuales (por ejemplo, el panel «Edificios»), detectada en revisión visual del mantenedor.
+- Rama: `feat/lod1-noroeste-piloto` (PR #127 abierta, sin integrar). Issue #126. Especificación actualizada: `docs/specs/lod1-noroeste-piloto.md`.
+- Implementado: `src/viewer.ts` agrupa buscador, menús desplegables, resultado seleccionado y paneles contextuales (mediciones, consulta y `#lod1-selection`) en `.viewer-tool-stack`, dentro de `.viewer-tool-dock` y bajo la barra de herramientas. En `src/style.css` se elimina el posicionamiento absoluto de `.viewer-search` y `.viewer-menu-panels` y pasan a fluir en la pila con separación vertical; `.viewer-tools` y `.viewer-tool-stack` limitan su alto al mapa con desplazamiento vertical interno si el contenido no cabe. Así las opciones de las herramientas no tapan el panel de edificios ni los paneles de mediciones o consulta en ninguna aplicación.
+- Pruebas: nueva prueba de estructura de la pila en `src/viewer.test.ts` y ampliación de la prueba de layout 2D en `src/viewer-lod1.test.ts`; `npm run check` con 156 tests en verde en 17 ficheros. Gates Python sin cambios (56 tests).
+- Verificación: `ruff check`, `ruff format --check`, `mypy` strict, `pytest` (56 tests), `npm run check` (156 tests), `npm run build` y `./init.sh` correctos.
+- Pendiente: confirmación visual del mantenedor del nuevo apilado sin superposiciones; validación independiente L2 en sesión distinta antes de `accepted`; registro de licencias de Catastro, MDT02 y PNOA.
+- PR: [#127](https://github.com/sigdeletras/qurtuba-geohub/pull/127), abierta hacia `master`; no se integra ni se aprueba desde esta sesión.
+- Siguiente paso: revisar visualmente el buscador y los menús con los paneles abiertos y completar la validación independiente L2.
+
+### Sesión 071
+
+- Fecha: 2026-12-14
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: hacer que los paneles «Edificios» y «Resumen» se plieguen y desplieguen de forma independiente desde la barra de herramientas, eliminar el desplegable «Edificios» que se superponía al panel «Edificio seleccionado» y mostrar la capa LOD1 también en la vista 2D como capa plana en vista cenital.
+- Rama: `feat/lod1-noroeste-piloto` (PR #127 abierta, sin integrar). Issue #126. Especificación actualizada: `docs/specs/lod1-noroeste-piloto.md`.
+- Paneles independientes: `src/viewer.ts` sustituye el grupo desplegable de «Edificios» por un botón de barra `#lod1-panel-toggle` (icono de edificio, `aria-controls="lod1-selection"`, `aria-expanded` sincronizado) y deja de renderizar `#menu-edificios`; se elimina `#lod1-select-toggle` y la herramienta «Seleccionar» del menú. `createLod1SelectionPanel` (`src/viewer-lod1.ts`) gestiona `enabled` y `openState` con `setOpen`/`isOpen`, de modo que `show()` ya no fuerza la apertura, plegar no borra la selección ni la temática y el estado se conserva al cambiar de vista. Abrir o cerrar «Resumen» ya no cierra «Edificios» y ambos pueden mostrarse a la vez; se mantiene la coordinación con el buscador y el cierre con Escape/foco.
+- Capa LOD1 en 2D: `createLod1Layer` admite la opción `extruded` (verdadero por defecto) y en 2D se pasa `false`, de modo que se dibuja plano en vista cenital con las mismas temáticas, leyenda y colores. La aplicación `edificios-noroeste` carga el LOD1 también al abrir o cambiar a 2D (incluida la apertura directa con `view=2d`), mantiene la selección por clic y la deselección por clic fuera en 2D y 3D, reconstruye la capa al alternar 2D/3D con guardas de carrera y muestra el botón «Edificios» y «Resumen» en ambas vistas. `src/apps.ts` actualiza la ficha y el estado informa de la vista cenital.
+- Pruebas: 3 pruebas frontend nuevas (capa plana con `extruded: false`, layout 2D con Edificios/Resumen y sin desplegable de selección, y plegado/desplegado independiente de ambos paneles); `npm run check` con 155 tests en verde en 17 ficheros. Gates Python sin cambios (56 tests).
+- Documentación: actualizados `docs/specs/lod1-noroeste-piloto.md` (escenarios 5, 7, 8 y 9, sección del visor, verificación y checklist) y `feature_list.json`.
+- Verificación: `ruff check`, `ruff format --check`, `mypy` strict, `pytest` (56 tests), `npm run check` (155 tests), `npm run build` y `./init.sh` correctos.
+- Sustituye comportamiento anterior: la vista 2D ocultaba la capa LOD1 y el panel «Resumen» cerraba los menús abiertos; ahora la capa 2D es cenital y los paneles son independientes.
+- Pendiente: confirmación visual del mantenedor de los paneles plegables y de la capa LOD1 en vista cenital 2D; validación independiente L2 en sesión distinta antes de `accepted`; registro de licencias de Catastro, MDT02 y PNOA.
+- PR: [#127](https://github.com/sigdeletras/qurtuba-geohub/pull/127), abierta hacia `master`; no se integra ni se aprueba desde esta sesión.
+- Siguiente paso: revisar visualmente los paneles y la vista 2D cenital, y completar la validación independiente L2.
+
+### Sesión 070
+
+- Fecha: 2026-12-14
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: añadir al piloto LOD1 del Noroeste un panel de resumen estadístico de los edificios visibles en el mapa que se actualiza al hacer zoom o desplazar la vista, sin dependencias nuevas ni peticiones al servidor.
+- Rama: `feat/lod1-noroeste-piloto` (PR #127 abierta, sin integrar). Issue #126. Especificación actualizada: `docs/specs/lod1-noroeste-piloto.md`.
+- Implementado: `src/viewer-lod1-stats.ts` calcula el centro de la envolvente de la huella por edificio, filtra los edificios publicados dentro de `map.getBounds()`, obtiene KPIs (edificios visibles y % del piloto, viviendas totales y mediana, altura mediana y máxima) y reutiliza los tramos cuantílicos del mapa para viviendas y la rampa BuPu para la fecha de edición. El panel flotante independiente se abre con el botón «Resumen» de la barra, se presenta a la derecha en escritorio y como hoja inferior en móvil, se cierra con botón o Escape devolviendo el foco y se coordina con menús y buscador.
+- Gráficos y accesibilidad: barras horizontales CSS de uso ordenadas por recuento con los colores del mapa; barras verticales SVG de viviendas con los tramos del mapa incluida «0 viviendas» y «Sin dato»; histograma anual SVG de fecha de edición del rango publicado (2001–2026) con aviso de fecha administrativa del Catastro y no de construcción; tablas de datos equivalentes en `<details>`, estado vacío, mensajes de carga/error y nota que excluye los 7 edificios sin altimetría y aclara que no es una estadística oficial.
+- Integración en `src/viewer.ts`: carga perezosa compartida del GeoJSON también desde 2D, actualización en `moveend`/`zoomend` solo con el panel abierto y sin peticiones adicionales; `src/style.css` con estilos responsive y `src/apps.ts` con la ficha actualizada. Las funciones puras de escalas y color de edición se extraen a `src/viewer-lod1-scale.ts` (reexportadas por `viewer-lod1.ts`) para que el resumen no arrastre deck.gl al bundle inicial y la vista 3D mantenga su carga bajo demanda. Sin dependencias nuevas.
+- Pruebas: nuevo `src/viewer-lod1-stats.test.ts` con 6 tests (centro de huella, filtrado, KPIs/medianas, tramos, edición, estados, interacción y ausencia del control fuera de LOD1); `npm run check` con 152 tests en verde. Gates Python sin cambios funcionales (56 tests).
+- Documentación: actualizados esta sesión, `feature_list.json` y `docs/specs/lod1-noroeste-piloto.md`.
+- Verificación: `ruff check`, `ruff format --check`, `mypy` strict, `pytest` (56 tests), `npm run check` (152 tests), `npm run build` y `./init.sh` correctos.
+- Pendiente: confirmación visual del mantenedor del panel «Resumen» en escritorio y móvil y de su actualización al mover o acercar el mapa; validación independiente L2 en sesión distinta antes de `accepted`; registro de licencias de Catastro, MDT02 y PNOA.
+- PR: [#127](https://github.com/sigdeletras/qurtuba-geohub/pull/127), abierta hacia `master`; no se integra ni se aprueba desde esta sesión.
+- Siguiente paso: revisar visualmente el resumen y el resto del piloto y completar la validación independiente L2.
+
+### Sesión 069
+
+- Fecha: 2026-12-14
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: añadir tres mejoras solicitadas al piloto LOD1 del Noroeste: deseleccionar haciendo clic fuera de los edificios o con botón de limpiar, enlazar la referencia catastral y la imagen de fachada, y una temática por fecha de edición con cuantiles y rampa distinta.
+- Rama: `feat/lod1-noroeste-piloto` (PR #127 abierta, sin integrar). Issue #126. Especificación actualizada: `docs/specs/lod1-noroeste-piloto.md`.
+- Fecha de edición: se usa `beginLifespanVersion` del `Building` del GML oficial `A.ES.SDGC.BU.14900.building.gml` (fecha administrativa de edición; no se usa `dateOfConstruction` por años incompletos o anómalos).
+- Insumo `Building_INSPIRE.gpkg` enriquecido desde el GML por `localId` con tres columnas nuevas: `beginLifespanVersion` (fecha ISO), `sedecatastro_url` (`externalReference` → `informationSystem`) y `facade_image_url` (`documentLink`, normalizado de `http://` a `https://`); 37.850 edificios emparejados, 0 valores ausentes. Nuevo sha256 `4d36738293d15dd4defe8a15989153e4f3c83bea8219af4c5a55c581d8bc13e7`, 35.274.752 bytes (sustituye al anterior `957e4394…0738`).
+- Pipeline versión `0.3.0`: nuevas columnas obligatorias en `BUILDING_REQUIRED_COLUMNS`, propiedades publicadas `edit_date`, `cadastre_url` y `facade_image_url`; fechas fuera de formato ISO y URLs no `http(s)` se publican como `null`. Pruebas añadidas para columnas ausentes y valores inválidos.
+- Resultado sobre los insumos reales: 1.377 candidatos, 1.370 edificios con volumen, 7 excluidos; 6.722 partes enlazadas, 5.689 elegibles y 1.033 excluidas (`missing_height` 945, `missing_base_z` 88); `parts_sha256` `34b32167…cff4` sin cambios y `buildings_sha256` `4d367382…13e7`. GeoJSON de 1.614.445 bytes con 1.370 features y `content_sha256` `f32862264f769a9e7c0c919c512572a8c92bb37006febbe73ceb81e370f7abe7`; manifiesto con `pipeline_version` `0.3.0`.
+- Fecha de edición en el piloto: 1.370 fechas válidas, 397 fechas distintas, años 2001–2026, 0 nulos; 1.370 enlaces de Sede y 1.370 de fachada. Cuantiles brutos `2001, 2001, 2003, 2007, 2012, 2015`, elevados a enteros estrictamente crecientes `2001, 2002, 2003, 2007, 2012, 2015`; tramos `2001` (558), `2002` (9), `2003` (43), `2004–2007` (213), `2008–2012` (176), `2013–2015` (178), `2016–2026` (193). Rampa secuencial fría BuPu (`EDITION_COLORS`) distinta de la rampa cálida de viviendas; color neutro para sin dato.
+- Visor: tercera temática «Edición» con leyenda; ficha ampliada a 14 campos (fecha de edición en `DD/MM/YYYY` y «Imagen de fachada»); «Referencia catastral» convertida en enlace a la Sede del Catastro usando `cadastre_url` o, en su defecto, `cadastralParcelUrl()`; fila de fachada enlazada a `facade_image_url`; enlaces con `target="_blank"` y `rel="noopener noreferrer"`. Ajuste posterior tras revisión del mantenedor: eliminado el botón independiente «Abrir en la Sede Electrónica del Catastro» para no duplicar el enlace, que queda solo en «Referencia catastral». Botón renombrado a «Limpiar selección» y deselección al hacer clic en zona sin edificio mediante `map.on("click")` + `overlay.pickObject({ x, y, radius: 0, layerIds: ["lod1-noroeste"] })`.
+- Fachada: endpoint `RecuperarFotoFachadaGet` comprobado con respuesta GET 200 `image/jpeg` (96.842 bytes para la referencia de ejemplo) usando User-Agent de navegador; no se descarga, copia ni incrusta en el piloto, solo se enlaza. Riesgo anotado en la especificación junto con la revisión de licencias.
+- Dirección postal (evaluación, no integrada): CartoCiudad sigue pendiente de decidir licencia/atribución y caché offline; se documenta en la especificación.
+- Verificación: `ruff check`, `ruff format --check`, `mypy` strict y `pytest` (56 tests) en verde; `npm run check` (146 tests), `npm run build` y `./init.sh` correctos.
+- Pendiente: confirmación visual del mantenedor (temáticas de viviendas y edición, enlaces a referencia y fachada, clic fuera y botón de limpieza); validación independiente L2 en sesión distinta antes de `accepted`; registro de licencias de Catastro, MDT02 y PNOA, incluida la revisión del enlace externo de fachada.
+- PR: [#127](https://github.com/sigdeletras/qurtuba-geohub/pull/127), abierta hacia `master`; no se integra ni se aprueba desde esta sesión.
+- Siguiente paso: revisar visualmente los cambios y completar la validación independiente L2.
+
+### Sesión 068
+
+- Fecha: 2026-12-14
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: corregir la unidad del piloto LOD1 del Noroeste para que represente el **Building** catastral y no el BuildingPart, y colorear los volúmenes por uso del edificio.
+- Rama: `feat/lod1-noroeste-piloto` (PR #127 abierta, sin integrar). Issue #126. Especificación actualizada: `docs/specs/lod1-noroeste-piloto.md`.
+- Motivo: el mantenedor indicó que la información de interés para el usuario final es la del Building y que los colores deben distinguir el uso.
+- Insumo nuevo: `Building` no existía en `qurtuba-data` y `BuildingPart` no trae uso. Se descargó el ATOM oficial `A.ES.SDGC.BU.14900.zip` (24 MB; `building.gml` 176 MB; actualizado 2026-08-21; municipio 14900, no 14021) y se convirtió a `qurtuba-data/Building_INSPIRE.gpkg`, capa `building`: 37.850 edificios, EPSG:25830, sha256 `957e43946324c8675c83bc9b6f55c2c50a80cb9da79851e7e249f3f81ced0738`. Reutilización gratuita citando a la D.G. del Catastro.
+- Modelo: un volumen por edificio. Huella y atributos de `Building`; altura agregada de sus `BuildingPart` enlazadas por `catastro_ref = localId`: `base_z` mínimo, `top_z` máximo, `height_m = top_z − base_z`, plantas máximas y calidad `baja` si alguna parte elegible lo es. Los edificios sin ninguna parte elegible salen con `no_eligible_part` (o `no_parts`) a la capa de excluidos.
+- Colores: solo por uso (`residential`, `retail`, `office`, `public_services`, `industrial`, `agriculture`, `unknown`), con leyenda de 7 categorías en el panel. La calidad de altura se conserva únicamente en la ficha.
+- Resultado sobre los insumos reales: 1.377 edificios candidatos, 1.370 con volumen y 7 excluidos (`no_eligible_part` 7); 6.722 partes enlazadas, 5.689 elegibles y 1.033 excluidas (`missing_height` 945, `missing_base_z` 88). Usos: residencial 1.286, servicios públicos 39, industrial 19, comercio 16, oficinas 5, sin uso 5. GeoJSON de 1.222.625 bytes con 1.370 features; `content_sha256` `924dd2d1e9ac10856c2c70e85b7cd2b7d68ad0ec2f761947e342065cbbca117b`. GeoPackage derivado de 6,8 MB con capas `lod1_buildings`, `lod1_buildings_excluded` y `lod1_parts`.
+- Geometría: todas las huellas de `Building` llegan como `MultiPolygon`; los de un solo polígono se normalizan a `Polygon` en el GeoJSON y el resto se publica como `MultiPolygon`.
+- Corrección tras la prueba visual del mantenedor: deck.gl `SolidPolygonLayer` fallaba al recibir un `MultiPolygon` anidado en `getPolygon`; `createLod1Layer` descompone cada `MultiPolygon` en polígonos de render que comparten `building_id`, manteniendo color, selección y ficha por edificio. Prueba añadida.
+- Ajustes solicitados por el mantenedor: color de selección cian (`SELECTED_FILL = [0, 229, 255, 245]`) para distinguirlo del comercio naranja; eliminados de la ficha «Identificador INSPIRE» y «Estado de conservación» (quedan 12 campos); temática conmutable «Uso» / «Viviendas» con 7 clases por cuantiles sobre `dwellings`; ajuste posterior: los edificios con 0 viviendas se separan en su propia clase y color, y los cuantiles se calculan sobre los edificios con al menos una vivienda (publicación actual: cortes `1, 2, 3, 4, 13, 20`; tramos `1, 2, 3, 4, 5–13, 14–20, 21–319`, más `0 viviendas`; color neutro para sin dato); enlace a la Sede Electrónica del Catastro para la parcela seleccionada con `cadastralParcelUrl()`.
+- Dirección postal (evaluación, no integrada): CartoCiudad responde en `https://cartociudad.es/geocoder/api/geocoder/reverseGeocode?lon=…&lat=…` y `…/find?q=<RC>&type=refcatastral` con dirección, CP y referencia catastral (probado con RC `1249401UG4914N`: calle Isla Graciosa 1, 14011 Córdoba); `api.cartociudad.es` no resuelve y `Consulta_DNPRC` del Catastro devolvió `LA PROVINCIA NO EXISTE`. No se integra sin decidir licencia/atribución y una caché versionada que mantenga el build offline y determinista; se propone enriquecimiento en pipeline con fuente cacheada, no peticiones desde el navegador.
+- Visor: `src/viewer-lod1.ts` con ficha de 12 campos, temática y enlace al Catastro; `src/viewer-lod1-legend.ts` con paleta de selección, uso y viviendas; `src/viewer.ts` con botones de temática y leyenda dinámica; `src/style.css` y textos de `src/apps.ts` actualizados.
+- Verificación: `ruff check`, `ruff format --check`, `mypy` strict y `pytest` (54 tests) en verde; `npm run check` (144 tests) y `npm run build` correctos; `./init.sh` completo.
+- Pendiente: confirmar en local la temática de viviendas y el enlace al Catastro; validación independiente L2 en sesión distinta antes de `accepted`; registro de licencias de Catastro, MDT02 y PNOA; decidir sobre la integración de direcciones postales con CartoCiudad.
+- PR: [#127](https://github.com/sigdeletras/qurtuba-geohub/pull/127), abierta hacia `master`; no se integra ni se aprueba desde esta sesión.
+- Siguiente paso: revisar visualmente el piloto y completar la validación independiente L2.
+
+### Sesión 067
+
+- Fecha: 2026-12-14
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: generar y publicar un piloto LOD1 del 05 Distrito NOROESTE desde `BuildingPart_MDT02.gpkg`, con volúmenes extruidos y consulta de atributos en el visor estático, como rebanada vertical del flujo completo.
+- Rama: `feat/lod1-noroeste-piloto`, creada desde `master` (`ed8df4f`) con `./init.sh` ejecutado antes de los cambios funcionales. Issue #126. Especificación: `docs/specs/lod1-noroeste-piloto.md`.
+- Nivel y alcance: L2. La unidad `lod1-noroeste-piloto` no cierra `lod1-buildingpart`, `lod1-catastral` ni `lod1-interactivo`; mantiene `vertical_datum_status: unverified` y `license_status: pending`.
+- Delimitación: polígono manual de trabajo en `data-pipeline/sources/lod1/noroeste-boundary.geojson` (EPSG:4326, 10 vértices, 2.088.720,5 m²), simplificado a partir del contorno consultado del distrito; no es el límite administrativo oficial y el recurso consultado no se redistribuye porque no declaraba licencia. Recorte determinista por centroide de la huella en EPSG:25830.
+- Pipeline: módulo `data-pipeline/src/qurtuba_geohub_data/lod1/` con comando `qurtuba-build-lod1-pilot`; dependencias `geopandas`, `pyogrio`, `pyproj` y `shapely` fijadas en `uv.lock`; GeoPackage derivado en `data-pipeline/out/lod1/` (ignorado por Git) y publicación estática en `public/data/lod1/`.
+- Resultado sobre el insumo real: 6.715 candidatos, 5.684 elegibles y 1.031 excluidos (`missing_height` 943, `missing_base_z` 88); `source_sha256` 34b321673542a494f4519a07996fc2597b8439d2d751dea73e5a5f149114cff4 sin cambios antes y después. GeoJSON de 3.009.567 bytes con 5.684 features, 356 con patios y coordenadas de 6 decimales; `content_sha256` 44199616ed4daf042fd7da34d3b85b4c245484e5cbdd4d9648ec439193f245e3.
+- Visor: nueva aplicación `edificios-noroeste` («Edificios 3D») con vista inicial 3D y menú «Edificios»; `src/viewer-lod1.ts` carga el GeoJSON, crea una `PolygonLayer` extruida por `height_m` y gestiona selección, resaltado y panel de ocho atributos. Esa aplicación no instancia el `Tile3DLayer` del PNOA 3D y la escena combinada sigue bloqueada. La inicialización 3D pasa de `load` a `style.load` con guarda para no depender de las teselas ráster externas.
+- Verificación: gates Python (`ruff check`, `ruff format --check`, `mypy` strict y 49 tests), `npm run check` (138 tests), `npm run build` y `./init.sh` en verde. Comprobación en navegador embebido: el GeoJSON y el manifiesto se sirven con 200 y los recuentos esperados, sin peticiones a `servicios3d.idee.es` y con la consola limpia.
+- Comprobación visual (mantenedor, 2026-12-14): el navegador embebido no generaba frames con la ventana no visible (`requestAnimationFrame` detenido), de modo que MapLibre no disparaba `style.load` ni deck.gl pintaba; el mantenedor verificó la escena en el panel con la ventana visible. Volúmenes visibles sobre la ortofoto en dos tonos por calidad, selección con resaltado y panel de ocho atributos, limpieza y reinicio de la selección, cambio a 2D sin volúmenes y recarga al volver a 3D, sin escena PNOA 3D.
+- Pendiente: completar la validación independiente L2 en sesión distinta y registrar la reutilización de Catastro, MDT02 y PNOA antes de presentar el piloto como publicación municipal.
+- PR: [#127](https://github.com/sigdeletras/qurtuba-geohub/pull/127), abierta hacia `master` sobre el commit `c752d77`; no se integra ni se aprueba desde esta sesión.
+- Siguiente paso: esperar la revisión humana y la validación independiente L2; tras ella, pasar la unidad a `accepted`.
+
+### Sesión 066
+
+- Fecha: 2026-12-14
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: registrar la integración de las PR #117 y #124, verificar la publicación en GitHub Pages y depurar ramas, worktrees y caches del repositorio.
+- Integración: PR #117 «visualizar el flujo de desarrollo animado» mergeada en `master` (`920a37b`, 12:00); PR #124 «blindar el hook de pre-commit y documentar el flujo de revisión» mergeada en `master` (`4025cf6`, 12:25), con Issue #123 y el procedimiento `docs/development/review-and-fix-flow.md`. Sin dependencias nuevas ni cambios de arquitectura.
+- Producción: el workflow «Deploy to GitHub Pages» finalizó correctamente sobre `4025cf6`; `https://sigdeletras.com/qurtuba-geohub/` responde 200 y «Cómo se construye» carga `buildProcess-BinvQMwf.js`, que incluye el flujo animado.
+- Verificación: CI en verde en ambas PR; `npm run check` (123 tests), `npm run build` y `uv run --directory data-pipeline pre-commit run --all-files` en local; prueba del hook desde un worktree enlazado comprobando que `INSTALL_PYTHON` apunta al repositorio principal.
+- Depuración: 44 ramas remotas reducidas a 4 y 20 locales a 1, conservando solo `master` y las ramas de PR abiertas; 3 worktrees temporales retirados; 2 stashes exportados a parches y descartados; caches de Actions reducidas de 1,04 GB a 88,8 MB; `git gc` dejó los objetos sueltos a cero.
+- Pendiente: revisar e integrar, en su caso, #122 (documentación de continuidad) y #112 (ideas), ambas con CI en verde; activar «delete branch on merge» para evitar la reacumulación de ramas; completar la revisión visual responsive y de accesibilidad de #117 si no se ha registrado.
+- Siguiente paso: cerrar la revisión humana de las PR abiertas y seleccionar la siguiente unidad de `feature_list.json`.
+
+### Sesión 062
 
 - Fecha: 2026-12-12
 - Proveedor de IA: DevExpert (OpenCode).
@@ -51,7 +223,7 @@
 - Validación: CI de GitHub Actions en verde; `npm run check` y `npm run build` completados correctamente.
 - Pendiente: revisión manual responsive y de accesibilidad (teclado, foco, contraste y desbordamientos). La feature `ia-en-qurtuba` permanece en estado `passing` según el quality gate automatizado; no considerar cerrada la revisión visual/manual hasta completarla.
 
-### Sesión 062
+### Sesión 064
 
 - Fecha: 2026-12-13
 - Proveedor de IA: ChatGPT.
@@ -64,7 +236,7 @@
 - Documentación: README enlaza la página pública; `feature_list.json` pasa a `in_progress`. No se modifican ADR, dependencias ni arquitectura.
 - Siguiente paso: completar comprobaciones responsive, teclado, foco, contraste y accesibilidad antes de considerar la feature `passing`.
 
-### Sesión 061
+### Sesión 065
 
 - Fecha: 2026-12-12
 - Proveedor de IA: DevExpert (OpenCode).
@@ -96,23 +268,6 @@
 - PR: pendiente de abrir en esta sesión, hacia `master`. No se integra ni se acepta la feature.
 - Siguiente paso: revisar la PR, completar las comprobaciones manuales pendientes y decidir la validación independiente.
 
-### Sesión 060
-
-- Fecha: 2026-12-11
-- Proveedor de IA: DevExpert (OpenCode).
-- Modelo: DevExpert Chat.
-- Objetivo: añadir texto copiable a los resultados y un enlace a la Sede Electrónica del Catastro cuando exista referencia catastral.
-- Rama: la mejora se inició en `feat/buscador-usabilidad-ui`, pero la PR #98 se integró en `master` (`ef31f1f`) antes de publicar el follow-up; los cambios se trasladaron a `feat/buscador-copia-catastro` (PR #99), creada desde `origin/master`. Misma unidad `buscador-usabilidad-ui`.
-- Decisión: enlace externo a la Sede como opción preferida; se descarta mostrar la ficha del Catastro dentro del visor por mantenimiento, exactitud y responsabilidad sobre los datos. Se usa la consulta pública `Consulta_DNPRC` solo para resolver la referencia completa de 20 posiciones, `del` y `mun`; no sustituye la resolución catastral de CartoCiudad.
-- Implementado: texto plano copiable con la denominación, la tipología y los mismos pares etiqueta/valor del popup; acción de copiar en la ficha compacta y en el popup, con Clipboard API, alternativa `execCommand`, anuncio `role="status"` y cambio temporal de la etiqueta accesible; texto del popup seleccionable; enlace a la Sede en ficha y popup, visible solo con referencia válida, abierto en pestaña nueva y resuelto de forma asíncrona con caché por referencia; alternativa `OVCBusqueda.aspx` si la consulta falla. El enlace obsoleto no se aplica si cambia la selección.
-- Código: nuevo `src/catastro.ts` con normalización, `cadastralLookupUrl`, `parseCadastralLookup`, `cadastralPropertyUrl` y `resolveCadastralInfo`; `src/viewer-search.ts` añade `resultCopyText`, `copyToClipboard`, acciones del popup y resolución del enlace; `src/viewer.ts` incorpora los botones e iconos en la ficha; `src/style.css` estiliza acciones, estados de copia, enlace y texto seleccionable.
-- Pruebas: `src/catastro.test.ts` cubre normalización, referencias urbana y rural, error, URLs y alternativa; `src/viewer-search.test.ts` añade texto copiable, portapapeles, contenido del popup y resolución real del enlace con `fetch` simulado. `npm run check` pasó con 105 tests y `npm run build` completó correctamente.
-- Comprobación manual en navegador: búsqueda real de `calle plata 2`, selección de `CALLE PLATA 2, Córdoba` (referencia `6250102UG4965S`), enlace resuelto a `OVCConCiud.aspx?UrbRus=U&RefC=6250102UG4965S0001UG&RCCompleta=6250102UG4965S&del=14&mun=900`; apertura de la página del Catastro con «DATOS DESCRIPTIVOS DEL INMUEBLE»; copia con anuncio «Datos copiados al portapapeles». La lectura del portapapeles no se pudo verificar por la restricción de foco del navegador, pero la escritura y el anuncio funcionaron.
-- Pendiente para la revisión de la PR: comprobación visual del popup y de sus acciones, anchos móviles, lector de pantalla y no regresión en 3D y mediciones.
-- Corrección posterior: el popup abierto por hover se cerraba al mover el puntero hacia sus acciones. El cierre se difiere 260 ms y se cancela al entrar en el popup (`createPopupHoverControl`), con test de temporizadores y comprobación en navegador del popup abierto, la copia y el enlace al Catastro.
-- Documentación: actualizados `docs/specs/buscador-usabilidad-ui.md`, `feature_list.json` y este registro. La PR #99 sigue abierta; no se integra ni se acepta.
-- Siguiente paso: revisar la PR #99, completar las comprobaciones visuales y de accesibilidad pendientes y decidir la validación independiente.
-
 ### Sesión 058
 
 - Fecha: 2026-12-11
@@ -122,9 +277,10 @@
 - Rama: `docs/buscador-usabilidad-ui`, creada desde `origin/master` (`bd02953`). Issue de trazabilidad: #95.
 - Decisión de producto: opción B, buscador como herramienta del shell con panel bajo demanda, ayuda contextual, segunda línea de candidato enriquecida y popup con datos formateados de CartoCiudad sobre la geometría.
 - Completado: alta de la feature `buscador-usabilidad-ui` en `feature_list.json` (`not_started`, dependiente de `buscador-geolocalizador-transversal`); especificación L1 en `docs/specs/buscador-usabilidad-ui.md` con alcance, escenarios, enfoque técnico, archivos previstos, pruebas, riesgos y checklist; Issue #95 creado con la propuesta y las condiciones de aceptación. Sin cambios de código ni de reglas de geocodificación.
-- Verificación: `npm run check` pasó (78 tests), `npm run build` pasó y `feature_list.json` valida como JSON.
+- Verificación: `./init.sh` pasó completo; `npm run check` pasó (78 tests), `npm run build` pasó y `feature_list.json` valida como JSON.
+- Integración: PR #96 fusionada en `master` el 2026-12-11 (merge `296a44b`); el Issue #95 permanece abierto para la implementación.
 - Dependencia: la feature matriz sigue `in_progress`; la implementación de esta unidad no debe comenzar hasta que pase a `accepted` o el mantenedor autorice explícitamente el solapamiento.
-- Siguiente paso: revisar y aprobar la especificación, commit y push de la rama, PR documental hacia `master` y, después, implementación en rama propia cuando la dependencia esté resuelta.
+- Siguiente paso: resolver la dependencia de `buscador-geolocalizador-transversal` o autorizar el solapamiento, y después implementar `buscador-usabilidad-ui` en una rama propia con la especificación ya integrada.
 
 ### Sesión 057
 

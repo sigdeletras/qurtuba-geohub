@@ -15,9 +15,15 @@ describe("renderComoSeConstruye", () => {
   it("renders the complete development cycle", () => {
     const page = render();
 
-    expect(page.querySelectorAll(".build-steps li")).toHaveLength(8);
-    expect(text(page.querySelector("#ciclo"))).toContain("Autorización humana");
+    expect(page.querySelectorAll(".build-flow__step")).toHaveLength(6);
+    expect(text(page.querySelector("#ciclo"))).toContain("Descubrir");
+    expect(text(page.querySelector("#ciclo"))).toContain("Autorizar");
     expect(text(page.querySelector("#ciclo"))).toContain("Pull Request");
+    expect(page.querySelectorAll(".build-flow__step--human")).toHaveLength(2);
+    expect(
+      page.querySelector(".build-flow__connections")?.getAttribute("aria-hidden"),
+    ).toBe("true");
+    expect(page.querySelector(".build-flow__return")).not.toBeNull();
   });
 
   it("explains the harness and human supervision", () => {

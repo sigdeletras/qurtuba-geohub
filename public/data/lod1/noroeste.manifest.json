@@ -1,0 +1,111 @@
+{
+  "attribution": "Building y BuildingPart de la Dirección General del Catastro; cotas derivadas de MDT02 (IGN/CNIG); ortofotografía PNOA (IGN, CC BY 4.0). Condiciones de reutilización del derivado pendientes de registro.",
+  "boundary": {
+    "area_m2": 2088720.5,
+    "clip_rule": "building_centroid_within_boundary",
+    "consulted_at": "2026-12-14 00:00:00",
+    "consulted_license": "El recurso consultado no declaraba licencia; no se redistribuye.",
+    "consulted_source": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/b12bf527-ea7e-4e17-bfdc-2e9e0172e834/download/distritos.geojson",
+    "crs": "EPSG:4326",
+    "derivation": "Contorno simplificado con tolerancia aproximada de 100 m a partir del contorno consultado del distrito 05 el 2026-12-14; solo para orientar el recorte del piloto.",
+    "kind": "manual-working-boundary",
+    "name": "05 Distrito NOROESTE",
+    "note": "Delimitación manual de trabajo para el piloto LOD1. No es el límite administrativo oficial del distrito.",
+    "projected_crs": "EPSG:25830",
+    "vertex_count": 10
+  },
+  "counts": {
+    "buildings": {
+      "candidates": 1377,
+      "eligible": 1370,
+      "excluded": 7
+    },
+    "parts": {
+      "eligible": 5689,
+      "excluded": 1033,
+      "linked": 6722
+    }
+  },
+  "crs": {
+    "source": "EPSG:25830",
+    "vertical": "not_declared",
+    "web": "EPSG:4326"
+  },
+  "dataset": "lod1-noroeste-piloto",
+  "exclusions": {
+    "buildings": {
+      "no_eligible_part": 7
+    },
+    "parts": {
+      "missing_base_z": 88,
+      "missing_height": 945
+    }
+  },
+  "extrusion": {
+    "field": "height_m",
+    "method": "relative_from_map_plane",
+    "note": "La huella del edificio se extruye desde el plano del mapa con la altura agregada de sus partes (top_z máximo menos base_z mínimo). base_z y top_z se publican como atributos y no se declara corrección vertical."
+  },
+  "feature": "lod1-noroeste-piloto",
+  "files": {
+    "geojson": {
+      "bytes": 1614445,
+      "features": 1370,
+      "path": "noroeste.geojson",
+      "sha256": "f32862264f769a9e7c0c919c512572a8c92bb37006febbe73ceb81e370f7abe7"
+    },
+    "gpkg": {
+      "layers": [
+        "lod1_buildings",
+        "lod1_buildings_excluded",
+        "lod1_parts"
+      ],
+      "path": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-geohub\\data-pipeline\\out\\lod1\\lod1_noroeste_piloto.gpkg"
+    }
+  },
+  "generated_at": "2026-12-14T16:32:21Z",
+  "issue": 126,
+  "license_status": "pending",
+  "limitations": [
+    "Delimitación manual de trabajo; no es el límite administrativo oficial.",
+    "Datum vertical no verificado; no se combina con PNOA 3D Tiles.",
+    "Un volumen por edificio: la huella es la del Catastro y la altura es la envolvente de sus partes, sin modelar cubiertas ni cuerpos interiores.",
+    "Volumetría aproximada basada en altura derivada de MDS y cota MDT02.",
+    "Licencias de Catastro, MDT02 y PNOA pendientes de registro antes de publicar."
+  ],
+  "pipeline_version": "0.3.0",
+  "sources": {
+    "buildings": {
+      "features": 37850,
+      "file": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-data\\Building_INSPIRE.gpkg",
+      "layer": "building",
+      "sha256": "4d36738293d15dd4defe8a15989153e4f3c83bea8219af4c5a55c581d8bc13e7"
+    },
+    "parts": {
+      "features": 6722,
+      "file": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-data\\BuildingPart_MDT02.gpkg",
+      "layer": "buildingpart_mdt02",
+      "sha256": "34b321673542a494f4519a07996fc2597b8439d2d751dea73e5a5f149114cff4"
+    }
+  },
+  "unit": "building",
+  "uses": {
+    "counts": {
+      "industrial": 19,
+      "office": 5,
+      "public_services": 39,
+      "residential": 1286,
+      "retail": 16,
+      "unknown": 5
+    },
+    "labels": {
+      "industrial": "Industrial",
+      "office": "Oficinas",
+      "public_services": "Servicios públicos",
+      "residential": "Residencial",
+      "retail": "Comercio",
+      "unknown": "Sin uso declarado"
+    }
+  },
+  "vertical_datum_status": "unverified"
+}

@@ -8,6 +8,7 @@ La consulta documental debe ser proporcional al nivel y al ámbito; esta lista n
 
 - `CONTEXT.md`: vocabulario estable del dominio.
 - `docs/development/change-planning.md`: referencia principal para clasificar el cambio.
+- `docs/development/review-and-fix-flow.md`: al diagnosticar checks de CI, conflictos con `master` o fallos del hook local.
 - `docs/ai-development.md`: estrategia de desarrollo asistido por IA y reglas de supervisión.
 - `docs/adr/`: consultar las decisiones aceptadas relacionadas con el área afectada.
 - `docs/build-brief.md`: objetivos, MVP y criterios de éxito; especialmente para descubrimiento L2 o ambigüedad de producto.
@@ -82,7 +83,7 @@ El ADR 0006 exige linting, formato, comprobación de tipos y tests desde el inic
 - Runtime de tareas de datos: Python 3.12 o posterior, con dependencias gestionadas por uv.
 - Frontend: `npm run check` ejecuta lint, formato, tipos y tests; `npm run build` también valida tipos antes de generar `dist/`.
 - Python: `uv run --directory data-pipeline ruff check src tests`, `uv run --directory data-pipeline ruff format --check src tests`, `uv run --directory data-pipeline mypy src` y `uv run --directory data-pipeline pytest`.
-- Pre-commit: `uv run --directory data-pipeline pre-commit run --all-files`. El hook `frontend-format` aplica Prettier a los archivos frontend preparados para commit antes de `frontend-quality`; si los modifica, hay que volver a prepararlos y repetir el commit.
+- Pre-commit: `uv run --directory data-pipeline pre-commit run --all-files`. El hook `frontend-format` aplica Prettier a los archivos frontend preparados para commit antes de `frontend-quality`; si los modifica, hay que volver a prepararlos y repetir el commit. Si el commit falla porque el hook apunta a una ruta inexistente o no encuentra `pre-commit`, reinstalar el hook desde el worktree principal con `uv run --directory data-pipeline pre-commit install`; ver `docs/development/review-and-fix-flow.md`.
 - CI: GitHub Actions ejecuta los checks y la compilación en cada push y pull request. Omite solo el hook autofix `frontend-format` para que la CI no modifique archivos y `npm run check` informe de los errores de formato.
 - `./init.sh` instala desde los lockfiles, instala el hook de pre-commit y ejecuta los checks y el build. No inicia servidores; necesita Node.js 24+, npm, uv y acceso a los registros de paquetes.
 

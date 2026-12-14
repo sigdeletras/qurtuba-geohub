@@ -1,0 +1,36 @@
+{
+  "type": "FeatureCollection",
+  "name": "lod1-noroeste-working-boundary",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "05 Distrito NOROESTE",
+        "kind": "manual-working-boundary",
+        "note": "Delimitación manual de trabajo para el piloto LOD1. No es el límite administrativo oficial del distrito.",
+        "crs": "EPSG:4326",
+        "derivation": "Contorno simplificado con tolerancia aproximada de 100 m a partir del contorno consultado del distrito 05 el 2026-12-14; solo para orientar el recorte del piloto.",
+        "consulted_source": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/b12bf527-ea7e-4e17-bfdc-2e9e0172e834/download/distritos.geojson",
+        "consulted_at": "2026-12-14",
+        "consulted_license": "El recurso consultado no declaraba licencia; no se redistribuye."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-4.80175, 37.89327],
+            [-4.80669, 37.891827],
+            [-4.80604, 37.88765],
+            [-4.80763, 37.88623],
+            [-4.804158, 37.882225],
+            [-4.783398, 37.891899],
+            [-4.786123, 37.897538],
+            [-4.798998, 37.898296],
+            [-4.799293, 37.893652],
+            [-4.80175, 37.89327]
+          ]
+        ]
+      }
+    }
+  ]
+}

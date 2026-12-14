@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  EDIFICIOS_NOROESTE,
   HERRAMIENTAS,
   MEDICIONES,
   configEfectiva,
@@ -29,10 +30,11 @@ function crearAplicacion(overrides: Partial<Aplicacion> = {}): Aplicacion {
 }
 
 describe("registro de aplicaciones", () => {
-  it("declara un registro válido y publica solo Mediciones", () => {
+  it("declara un registro válido y publica las aplicaciones disponibles", () => {
     expect(validarAplicaciones()).toEqual([]);
     expect(getAplicacionesDisponibles().map((aplicacion) => aplicacion.id)).toEqual([
       "mediciones",
+      "edificios-noroeste",
     ]);
     expect(getAplicacion("mediciones")).toBe(MEDICIONES);
     expect(getVistasDeAplicacion(MEDICIONES)).toEqual(["2d", "3d"]);
@@ -45,6 +47,26 @@ describe("registro de aplicaciones", () => {
     expect(getHerramientasDeMenu(MEDICIONES, "mediciones", "2d")).toHaveLength(4);
     expect(getHerramientasDeMenu(MEDICIONES, "mediciones", "3d")).toHaveLength(1);
     expect(getHerramientasDeAplicacion(MEDICIONES)).toHaveLength(7);
+  });
+
+  it("registra el piloto LOD1 con su menú de edificios y recurso 3D", () => {
+    expect(getAplicacion("edificios-noroeste")).toBe(EDIFICIOS_NOROESTE);
+    expect(getVistasDeAplicacion(EDIFICIOS_NOROESTE)).toEqual(["2d", "3d"]);
+    expect(EDIFICIOS_NOROESTE.vistaInicial).toBe("3d");
+    expect(EDIFICIOS_NOROESTE.recurso3d).toBe("lod1");
+    expect(getMenusDeAplicacion(EDIFICIOS_NOROESTE, "3d")).toEqual([
+      { id: "edificios", etiqueta: "Edificios" },
+    ]);
+    expect(getMenusDeAplicacion(EDIFICIOS_NOROESTE, "2d")).toEqual([
+      { id: "edificios", etiqueta: "Edificios" },
+    ]);
+    expect(getHerramientasDeMenu(EDIFICIOS_NOROESTE, "edificios", "3d")).toHaveLength(
+      1,
+    );
+    expect(getHerramientasDeMenu(EDIFICIOS_NOROESTE, "edificios", "2d")).toHaveLength(
+      1,
+    );
+    expect(getHerramientasDeAplicacion(EDIFICIOS_NOROESTE)).toHaveLength(3);
   });
 
   it("admite una aplicación de una sola vista", () => {

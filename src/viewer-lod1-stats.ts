@@ -1,0 +1,881 @@
+import {
+  DWELLING_COLORS,
+  DWELLING_NO_DATA_COLOR,
+  DWELLING_ZERO_COLOR,
+  isLod1Use,
+  lod1UseColor,
+  lod1UseLabel,
+  rgbaCss,
+} from "./viewer-lod1-legend";
+import {
+  lod1DwellingScale,
+  lod1EditionColor,
+  lod1EditionScale,
+  lod1EditionYear,
+  type Lod1DwellingScale,
+  type Lod1EditionScale,
+} from "./viewer-lod1-scale";
+import type { Lod1BuildingFeature, Lod1Collection } from "./viewer-lod1";
+
+export type Lod1StatsBounds = {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+};
+
+export type Lod1StatsPoint = {
+  feature: Lod1BuildingFeature;
+  lon: number;
+  lat: number;
+};
+
+export type Lod1StatsBar = {
+  label: string;
+  shortLabel?: string;
+  count: number;
+  color: string;
+};
+
+export type Lod1StatsUseBar = {
+  use: string;
+  label: string;
+  count: number;
+  color: string;
+};
+
+export type Lod1StatsEditionBar = {
+  year: number;
+  count: number;
+  color: string;
+};
+
+export type Lod1StatsSummary = {
+  totalPilot: number;
+  visible: number;
+  visiblePercent: number;
+  dwellingsTotal: number;
+  dwellingsMedian: number | null;
+  dwellingsMissing: number;
+  heightMedian: number | null;
+  heightMax: number | null;
+  uses: Lod1StatsUseBar[];
+  dwellings: Lod1StatsBar[];
+  editions: {
+    bars: Lod1StatsEditionBar[];
+    minYear: number | null;
+    maxYear: number | null;
+    medianYear: number | null;
+    missing: number;
+  };
+};
+
+export type Lod1StatsPanel = {
+  open: () => void;
+  close: () => void;
+  isOpen: () => boolean;
+  setLoading: () => void;
+  setError: (message: string) => void;
+  update: (summary: Lod1StatsSummary) => void;
+};
+
+export type Lod1StatsPanelOptions = {
+  onOpen?: () => void;
+};
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const NUMBER_FORMAT = new Intl.NumberFormat("es-ES");
+const DECIMAL_FORMAT = new Intl.NumberFormat("es-ES", {
+  maximumFractionDigits: 1,
+});
+const PERCENT_FORMAT = new Intl.NumberFormat("es-ES", {
+  maximumFractionDigits: 0,
+});
+
+const EMPTY_MESSAGE = "Acerca o desplaza el mapa para ver edificios.";
+const NO_DATA_MESSAGE = "Sin edificios visibles.";
+
+function median(values: number[]): number | null {
+  if (values.length === 0) {
+    return null;
+  }
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 1) {
+    return sorted[middle] ?? null;
+  }
+  const low = sorted[middle - 1];
+  const high = sorted[middle];
+  return low === undefined || high === undefined ? null : (low + high) / 2;
+}
+
+function visitRing(
+  ring: [number, number][],
+  box: { minLon: number; maxLon: number; minLat: number; maxLat: number },
+): void {
+  for (const position of ring) {
+    const [lon, lat] = position;
+    if (lon < box.minLon) {
+      box.minLon = lon;
+    }
+    if (lon > box.maxLon) {
+      box.maxLon = lon;
+    }
+    if (lat < box.minLat) {
+      box.minLat = lat;
+    }
+    if (lat > box.maxLat) {
+      box.maxLat = lat;
+    }
+  }
+}
+
+/** Centro del rectángulo envolvente de la huella, en longitud y latitud. */
+export function lod1FeatureCenter(feature: Lod1BuildingFeature): [number, number] {
+  const box = {
+    minLon: Infinity,
+    maxLon: -Infinity,
+    minLat: Infinity,
+    maxLat: -Infinity,
+  };
+  if (feature.geometry.type === "Polygon") {
+    for (const ring of feature.geometry.coordinates) {
+      visitRing(ring, box);
+    }
+  } else {
+    for (const polygon of feature.geometry.coordinates) {
+      for (const ring of polygon) {
+        visitRing(ring, box);
+      }
+    }
+  }
+  return [(box.minLon + box.maxLon) / 2, (box.minLat + box.maxLat) / 2];
+}
+
+export function buildLod1StatsPoints(collection: Lod1Collection): Lod1StatsPoint[] {
+  return collection.features.map((feature) => {
+    const [lon, lat] = lod1FeatureCenter(feature);
+    return { feature, lon, lat };
+  });
+}
+
+export function lod1PointInBounds(
+  lon: number,
+  lat: number,
+  bounds: Lod1StatsBounds,
+): boolean {
+  const inLongitude =
+    bounds.west <= bounds.east
+      ? lon >= bounds.west && lon <= bounds.east
+      : lon >= bounds.west || lon <= bounds.east;
+  return inLongitude && lat >= bounds.south && lat <= bounds.north;
+}
+
+function dwellingRangeLabel(low: number, high: number): string {
+  return low === high ? String(low) : `${low}–${high}`;
+}
+
+function buildDwellingBins(
+  visibleFeatures: Lod1BuildingFeature[],
+  scale: Lod1DwellingScale | null,
+): { bins: Lod1StatsBar[]; missing: number } {
+  const bins: Lod1StatsBar[] = [];
+  const counts: number[] = [];
+  let missing = 0;
+  const hasZeroBin =
+    Boolean(scale?.hasZero) ||
+    visibleFeatures.some((feature) => feature.properties.dwellings === 0);
+  const positiveStart = hasZeroBin ? 1 : 0;
+  if (hasZeroBin) {
+    bins.push({
+      label: "0 viviendas",
+      shortLabel: "0",
+      count: 0,
+      color: rgbaCss(DWELLING_ZERO_COLOR),
+    });
+    counts.push(0);
+  }
+  if (scale) {
+    for (let index = 0; index < 7; index += 1) {
+      const previousLimit = scale.breaks[index - 1];
+      const low = previousLimit === undefined ? scale.min : previousLimit + 1;
+      const high = scale.breaks[index] ?? scale.max;
+      const range = dwellingRangeLabel(low, high);
+      bins.push({
+        label: range === "1" ? "1 vivienda" : `${range} viviendas`,
+        shortLabel: range,
+        count: 0,
+        color: rgbaCss(DWELLING_COLORS[index] ?? DWELLING_NO_DATA_COLOR),
+      });
+      counts.push(0);
+    }
+  }
+
+  for (const feature of visibleFeatures) {
+    const value = feature.properties.dwellings;
+    if (value === null || !Number.isFinite(value) || value < 0) {
+      missing += 1;
+      continue;
+    }
+    if (value === 0) {
+      if (hasZeroBin) {
+        counts[0] = (counts[0] ?? 0) + 1;
+      }
+      continue;
+    }
+    if (!scale) {
+      continue;
+    }
+    let classIndex = scale.breaks.length;
+    for (let index = 0; index < scale.breaks.length; index += 1) {
+      const limit = scale.breaks[index];
+      if (limit !== undefined && value <= limit) {
+        classIndex = index;
+        break;
+      }
+    }
+    const target = positiveStart + classIndex;
+    counts[target] = (counts[target] ?? 0) + 1;
+  }
+
+  for (let index = 0; index < bins.length; index += 1) {
+    const bin = bins[index];
+    if (bin) {
+      bin.count = counts[index] ?? 0;
+    }
+  }
+  return { bins, missing };
+}
+
+export function summarizeLod1Visible(
+  collection: Lod1Collection,
+  points: Lod1StatsPoint[],
+  bounds: Lod1StatsBounds,
+  scales: {
+    dwellingScale?: Lod1DwellingScale | null;
+    editionScale?: Lod1EditionScale | null;
+  } = {},
+): Lod1StatsSummary {
+  const dwellingScale =
+    scales.dwellingScale === undefined
+      ? lod1DwellingScale(collection)
+      : scales.dwellingScale;
+  const editionScale =
+    scales.editionScale === undefined
+      ? lod1EditionScale(collection)
+      : scales.editionScale;
+
+  const globalYears = collection.features
+    .map((feature) => lod1EditionYear(feature.properties.edit_date))
+    .filter((year): year is number => year !== null);
+  const minYear = globalYears.length > 0 ? Math.min(...globalYears) : null;
+  const maxYear = globalYears.length > 0 ? Math.max(...globalYears) : null;
+
+  const visibleFeatures: Lod1BuildingFeature[] = [];
+  for (const point of points) {
+    if (lod1PointInBounds(point.lon, point.lat, bounds)) {
+      visibleFeatures.push(point.feature);
+    }
+  }
+
+  const useCounts = new Map<string, { count: number; label: string }>();
+  const dwellingValues: number[] = [];
+  const heights: number[] = [];
+  const visibleYears: number[] = [];
+  let dwellingsTotal = 0;
+  let editionMissing = 0;
+
+  for (const feature of visibleFeatures) {
+    const properties = feature.properties;
+    const use = isLod1Use(properties.use) ? properties.use : "unknown";
+    const current = useCounts.get(use);
+    if (current) {
+      current.count += 1;
+    } else {
+      useCounts.set(use, {
+        count: 1,
+        label: properties.use_label || lod1UseLabel(use),
+      });
+    }
+    if (properties.dwellings !== null && properties.dwellings >= 0) {
+      dwellingsTotal += properties.dwellings;
+      dwellingValues.push(properties.dwellings);
+    }
+    heights.push(properties.height_m);
+    const year = lod1EditionYear(properties.edit_date);
+    if (year === null) {
+      editionMissing += 1;
+    } else {
+      visibleYears.push(year);
+    }
+  }
+
+  const uses: Lod1StatsUseBar[] = Array.from(useCounts.entries())
+    .map(([use, data]) => ({
+      use,
+      label: data.label,
+      count: data.count,
+      color: rgbaCss(lod1UseColor(use)),
+    }))
+    .sort(
+      (a, b) =>
+        b.count - a.count ||
+        a.label.localeCompare(b.label, "es") ||
+        a.use.localeCompare(b.use, "es"),
+    );
+
+  const dwellingData = buildDwellingBins(visibleFeatures, dwellingScale);
+
+  const editionCounts = new Map<number, number>();
+  for (const year of visibleYears) {
+    editionCounts.set(year, (editionCounts.get(year) ?? 0) + 1);
+  }
+  const editionBars: Lod1StatsEditionBar[] = [];
+  if (minYear !== null && maxYear !== null) {
+    for (let year = minYear; year <= maxYear; year += 1) {
+      editionBars.push({
+        year,
+        count: editionCounts.get(year) ?? 0,
+        color: rgbaCss(lod1EditionColor(`${year}-01-01`, editionScale)),
+      });
+    }
+  }
+
+  return {
+    totalPilot: collection.features.length,
+    visible: visibleFeatures.length,
+    visiblePercent:
+      collection.features.length > 0
+        ? (visibleFeatures.length / collection.features.length) * 100
+        : 0,
+    dwellingsTotal,
+    dwellingsMedian: median(dwellingValues),
+    dwellingsMissing: visibleFeatures.length - dwellingValues.length,
+    heightMedian: median(heights),
+    heightMax: heights.length > 0 ? Math.max(...heights) : null,
+    uses,
+    dwellings: dwellingData.bins,
+    editions: {
+      bars: editionBars,
+      minYear,
+      maxYear,
+      medianYear: median(visibleYears),
+      missing: editionMissing,
+    },
+  };
+}
+
+function formatHeight(value: number | null): string {
+  return value === null ? "—" : `${DECIMAL_FORMAT.format(value)} m`;
+}
+
+function createSvgElement<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attributes: Record<string, string | number>,
+): SVGElementTagNameMap[K] {
+  const element = document.createElementNS(SVG_NS, tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    element.setAttribute(name, String(value));
+  }
+  return element;
+}
+
+type VerticalBar = {
+  label: string;
+  value: number;
+  color: string;
+  title: string;
+  showValue?: boolean;
+  showLabel?: boolean;
+};
+
+function createVerticalBarChart(options: {
+  ariaLabel: string;
+  bars: VerticalBar[];
+  axisLabels: Array<{ position: number; label: string; anchor: string }>;
+}): SVGSVGElement {
+  const width = 320;
+  const height = 112;
+  const left = 8;
+  const right = 312;
+  const top = 16;
+  const baseline = 86;
+  const plotHeight = baseline - top;
+  const svg = createSvgElement("svg", {
+    viewBox: `0 0 ${width} ${height}`,
+    class: "lod1-stats-svg",
+    role: "img",
+    "aria-label": options.ariaLabel,
+    preserveAspectRatio: "xMidYMid meet",
+  });
+  const maxValue = Math.max(1, ...options.bars.map((bar) => bar.value));
+  const slot = options.bars.length > 0 ? (right - left) / options.bars.length : 1;
+  const barWidth = Math.max(3, Math.min(22, slot * 0.62));
+
+  for (const fraction of [0.5, 1]) {
+    const y = baseline - plotHeight * fraction;
+    svg.append(
+      createSvgElement("line", {
+        x1: left,
+        x2: right,
+        y1: y,
+        y2: y,
+        class: "lod1-stats-svg-grid",
+      }),
+    );
+  }
+  svg.append(
+    createSvgElement("line", {
+      x1: left,
+      x2: right,
+      y1: baseline,
+      y2: baseline,
+      class: "lod1-stats-svg-axis",
+    }),
+  );
+
+  options.bars.forEach((bar, index) => {
+    const centerX = left + slot * index + slot / 2;
+    const barHeight = (bar.value / maxValue) * plotHeight;
+    const x = centerX - barWidth / 2;
+    const y = baseline - barHeight;
+    if (bar.value > 0) {
+      const rect = createSvgElement("rect", {
+        x: x.toFixed(2),
+        y: y.toFixed(2),
+        width: barWidth.toFixed(2),
+        height: Math.max(1, barHeight).toFixed(2),
+        rx: 2,
+        fill: bar.color,
+        class: "lod1-stats-svg-bar",
+        "data-label": bar.label,
+        "data-value": bar.value,
+      });
+      const title = createSvgElement("title", {});
+      title.textContent = bar.title;
+      rect.append(title);
+      svg.append(rect);
+    } else {
+      const empty = createSvgElement("circle", {
+        cx: centerX.toFixed(2),
+        cy: baseline - 1,
+        r: 1,
+        class: "lod1-stats-svg-empty-bar",
+        "data-label": bar.label,
+        "data-value": 0,
+      });
+      const title = createSvgElement("title", {});
+      title.textContent = bar.title;
+      empty.append(title);
+      svg.append(empty);
+    }
+    if (bar.showValue && bar.value > 0) {
+      const valueText = createSvgElement("text", {
+        x: centerX.toFixed(2),
+        y: Math.max(9, y - 3).toFixed(2),
+        "text-anchor": "middle",
+        class: "lod1-stats-svg-value",
+      });
+      valueText.textContent = NUMBER_FORMAT.format(bar.value);
+      svg.append(valueText);
+    }
+    if (bar.showLabel !== false) {
+      const label = createSvgElement("text", {
+        x: centerX.toFixed(2),
+        y: baseline + 14,
+        "text-anchor": "middle",
+        class: "lod1-stats-svg-label",
+      });
+      label.textContent = bar.label;
+      svg.append(label);
+    }
+  });
+
+  for (const tick of options.axisLabels) {
+    const x = left + (right - left) * tick.position;
+    const label = createSvgElement("text", {
+      x: x.toFixed(2),
+      y: baseline + 14,
+      "text-anchor": tick.anchor,
+      class: "lod1-stats-svg-tick",
+    });
+    label.textContent = tick.label;
+    svg.append(label);
+  }
+
+  return svg;
+}
+
+function createChartSection(
+  titleId: string,
+  title: string,
+  meta: string,
+  chart: Node,
+  note?: string,
+): HTMLElement {
+  const section = document.createElement("section");
+  section.className = "lod1-stats-chart";
+  const headingId = `lod1-stats-${titleId}`;
+  section.setAttribute("aria-labelledby", headingId);
+  const header = document.createElement("div");
+  header.className = "lod1-stats-chart-head";
+  const heading = document.createElement("h3");
+  heading.id = headingId;
+  heading.textContent = title;
+  const metaSpan = document.createElement("span");
+  metaSpan.className = "lod1-stats-chart-meta";
+  metaSpan.textContent = meta;
+  header.append(heading, metaSpan);
+  section.append(header, chart);
+  if (note) {
+    const noteElement = document.createElement("p");
+    noteElement.className = "lod1-stats-chart-note";
+    noteElement.textContent = note;
+    section.append(noteElement);
+  }
+  return section;
+}
+
+function renderUseChart(summary: Lod1StatsSummary): HTMLElement {
+  const total = summary.uses.reduce((sum, item) => sum + item.count, 0);
+  const maxCount = Math.max(1, ...summary.uses.map((item) => item.count));
+  const container = document.createElement("div");
+  container.className = "lod1-stats-bars";
+  container.setAttribute("role", "group");
+  container.setAttribute("aria-label", "Distribución por uso del edificio");
+  for (const item of summary.uses) {
+    const row = document.createElement("div");
+    row.className = "lod1-stats-bar-row";
+    const label = document.createElement("span");
+    label.className = "lod1-stats-bar-label";
+    label.textContent = item.label;
+    const track = document.createElement("span");
+    track.className = "lod1-stats-bar-track";
+    const fill = document.createElement("span");
+    fill.className = "lod1-stats-bar-fill";
+    fill.style.width = `${Math.max(2, (item.count / maxCount) * 100)}%`;
+    fill.style.background = item.color;
+    track.append(fill);
+    const value = document.createElement("span");
+    value.className = "lod1-stats-bar-value";
+    value.textContent = NUMBER_FORMAT.format(item.count);
+    const share = total > 0 ? (item.count / total) * 100 : 0;
+    row.title = `${item.label}: ${NUMBER_FORMAT.format(item.count)} edificios (${PERCENT_FORMAT.format(share)} %)`;
+    row.setAttribute(
+      "aria-label",
+      `${item.label}: ${NUMBER_FORMAT.format(item.count)} edificios, ${PERCENT_FORMAT.format(share)} %`,
+    );
+    row.append(label, track, value);
+    container.append(row);
+  }
+  const meta = `${NUMBER_FORMAT.format(total)} edificios`;
+  return createChartSection("use-title", "Uso del edificio", meta, container);
+}
+
+function renderDwellingChart(summary: Lod1StatsSummary): HTMLElement {
+  const bars: VerticalBar[] = summary.dwellings.map((bin) => ({
+    label: bin.shortLabel ?? bin.label,
+    value: bin.count,
+    color: bin.color,
+    title: `${bin.label}: ${NUMBER_FORMAT.format(bin.count)} edificios`,
+    showValue: true,
+  }));
+  if (summary.dwellingsMissing > 0) {
+    bars.push({
+      label: "Sin dato",
+      value: summary.dwellingsMissing,
+      color: rgbaCss(DWELLING_NO_DATA_COLOR),
+      title: `Sin dato: ${NUMBER_FORMAT.format(summary.dwellingsMissing)} edificios`,
+      showValue: true,
+    });
+  }
+  const ariaLabel = `Viviendas por tramos: ${bars
+    .map((bar) => `${bar.title.replace(" edificios", "")}`)
+    .join("; ")}`;
+  const chart = createVerticalBarChart({
+    ariaLabel,
+    bars,
+    axisLabels: [],
+  });
+  const meta = `${NUMBER_FORMAT.format(summary.dwellingsTotal)} viviendas${
+    summary.dwellingsMedian === null
+      ? ""
+      : ` · mediana ${DECIMAL_FORMAT.format(summary.dwellingsMedian)}`
+  }`;
+  return createChartSection("dwellings-title", "Viviendas por tramos", meta, chart);
+}
+
+function renderEditionChart(summary: Lod1StatsSummary): HTMLElement {
+  const { bars: editionBars, minYear, maxYear, medianYear, missing } = summary.editions;
+  const showAnnualLabels = editionBars.length <= 12;
+  const bars: VerticalBar[] = editionBars.map((bar) => ({
+    label: String(bar.year),
+    value: bar.count,
+    color: bar.color,
+    title: `${bar.year}: ${NUMBER_FORMAT.format(bar.count)} edificios`,
+    showLabel: showAnnualLabels,
+  }));
+  const axisLabels: Array<{ position: number; label: string; anchor: string }> = [];
+  if (minYear !== null && maxYear !== null && editionBars.length > 0) {
+    const yearSpan = Math.max(1, editionBars.length - 1);
+    const tickYears = [minYear, Math.round((minYear + maxYear) / 2), maxYear];
+    const uniqueTickYears = Array.from(new Set(tickYears));
+    for (const year of uniqueTickYears) {
+      const position = (year - minYear) / yearSpan;
+      axisLabels.push({
+        position,
+        label: String(year),
+        anchor: position === 0 ? "start" : position === 1 ? "end" : "middle",
+      });
+    }
+  }
+  const yearWithMax = editionBars.reduce<Lod1StatsEditionBar | null>(
+    (best, bar) => (best === null || bar.count > best.count ? bar : best),
+    null,
+  );
+  const ariaLabel =
+    minYear === null || maxYear === null
+      ? "Fecha de edición sin datos"
+      : `Fecha de edición entre ${minYear} y ${maxYear}${
+          medianYear === null ? "" : `, mediana ${Math.round(medianYear)}`
+        }${
+          yearWithMax
+            ? `; año con más edificios: ${yearWithMax.year} (${NUMBER_FORMAT.format(yearWithMax.count)})`
+            : ""
+        }`;
+  const chart = createVerticalBarChart({
+    ariaLabel,
+    bars,
+    axisLabels,
+  });
+  const meta = `Mediana ${medianYear === null ? "—" : Math.round(medianYear)}`;
+  const note =
+    missing > 0
+      ? `Fecha administrativa del Catastro, no de construcción. Sin dato: ${NUMBER_FORMAT.format(missing)} edificios.`
+      : "Fecha administrativa del Catastro, no de construcción.";
+  return createChartSection("edition-title", "Fecha de edición", meta, chart, note);
+}
+
+function createKpi(label: string, value: string, detail: string): HTMLElement {
+  const wrapper = document.createElement("div");
+  wrapper.className = "lod1-stats-kpi";
+  const term = document.createElement("dt");
+  term.textContent = label;
+  const definition = document.createElement("dd");
+  const strong = document.createElement("strong");
+  strong.textContent = value;
+  const span = document.createElement("span");
+  span.textContent = detail;
+  definition.append(strong, span);
+  wrapper.append(term, definition);
+  return wrapper;
+}
+
+function createDataTable(
+  captionText: string,
+  headers: [string, string],
+  rows: Array<[string, string]>,
+): HTMLTableElement {
+  const table = document.createElement("table");
+  const caption = document.createElement("caption");
+  caption.textContent = captionText;
+  table.append(caption);
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  for (const header of headers) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = header;
+    headRow.append(th);
+  }
+  thead.append(headRow);
+  const tbody = document.createElement("tbody");
+  for (const [label, value] of rows) {
+    const row = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = label;
+    const td = document.createElement("td");
+    td.textContent = value;
+    row.append(th, td);
+    tbody.append(row);
+  }
+  table.append(thead, tbody);
+  return table;
+}
+
+function renderTables(summary: Lod1StatsSummary): DocumentFragment {
+  const fragment = document.createDocumentFragment();
+  const total = Math.max(1, summary.visible);
+  const useRows: Array<[string, string]> = summary.uses.map((item) => [
+    item.label,
+    `${NUMBER_FORMAT.format(item.count)} (${PERCENT_FORMAT.format(
+      (item.count / total) * 100,
+    )} %)`,
+  ]);
+  const dwellingRows: Array<[string, string]> = summary.dwellings.map((item) => [
+    item.label,
+    NUMBER_FORMAT.format(item.count),
+  ]);
+  if (summary.dwellingsMissing > 0) {
+    dwellingRows.push(["Sin dato", NUMBER_FORMAT.format(summary.dwellingsMissing)]);
+  }
+  fragment.append(
+    createDataTable("Uso del edificio", ["Uso", "Edificios"], useRows),
+    createDataTable("Viviendas por tramos", ["Tramo", "Edificios"], dwellingRows),
+  );
+  const editionRows: Array<[string, string]> = summary.editions.bars.map((bar) => [
+    String(bar.year),
+    NUMBER_FORMAT.format(bar.count),
+  ]);
+  if (summary.editions.missing > 0) {
+    editionRows.push(["Sin dato", NUMBER_FORMAT.format(summary.editions.missing)]);
+  }
+  fragment.append(
+    createDataTable("Fecha de edición", ["Año", "Edificios"], editionRows),
+  );
+  return fragment;
+}
+
+export function createLod1StatsPanel(
+  root: HTMLElement,
+  options: Lod1StatsPanelOptions = {},
+): Lod1StatsPanel {
+  const panel = root.querySelector<HTMLElement>("#lod1-stats-panel");
+  const toggle = root.querySelector<HTMLButtonElement>("#lod1-stats-toggle");
+  const closeButton = root.querySelector<HTMLButtonElement>("#lod1-stats-close");
+  const scope = root.querySelector<HTMLElement>("#lod1-stats-scope");
+  const kpis = root.querySelector<HTMLElement>("#lod1-stats-kpis");
+  const charts = root.querySelector<HTMLElement>("#lod1-stats-charts");
+  const table = root.querySelector<HTMLElement>("#lod1-stats-table");
+  const tableDetails = root.querySelector<HTMLElement>("#lod1-stats-table-details");
+
+  if (!panel || !toggle || !scope || !kpis || !charts || !table || !tableDetails) {
+    throw new Error("No se encontró el panel de resumen LOD1 del visor.");
+  }
+
+  let openState = false;
+
+  const setOpen = (open: boolean, focusToggle = false): void => {
+    openState = open;
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (!open && focusToggle) {
+      toggle.focus();
+    }
+  };
+
+  const open = (): void => {
+    setOpen(true);
+    options.onOpen?.();
+  };
+
+  const close = (focusToggle = false): void => {
+    setOpen(false, focusToggle);
+  };
+
+  toggle.addEventListener("click", () => {
+    if (openState) {
+      close();
+    } else {
+      open();
+    }
+  });
+  closeButton?.addEventListener("click", () => close(true));
+  panel.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      close(true);
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!openState || !root.isConnected || event.key !== "Escape") {
+      return;
+    }
+    event.stopPropagation();
+    close(true);
+  });
+
+  const showMessage = (message: string): void => {
+    kpis.replaceChildren();
+    charts.replaceChildren();
+    const empty = document.createElement("p");
+    empty.className = "lod1-stats-empty";
+    empty.textContent = message;
+    charts.append(empty);
+    table.replaceChildren();
+    tableDetails.hidden = true;
+  };
+
+  const setLoading = (): void => {
+    scope.textContent = "Cargando datos del piloto…";
+    showMessage("Cargando datos del piloto…");
+  };
+
+  const setError = (message: string): void => {
+    scope.textContent = "Resumen no disponible";
+    showMessage(message);
+  };
+
+  const update = (summary: Lod1StatsSummary): void => {
+    scope.textContent =
+      summary.visible === 0
+        ? `0 edificios visibles de ${NUMBER_FORMAT.format(summary.totalPilot)} del piloto`
+        : `${NUMBER_FORMAT.format(summary.visible)} edificios visibles · ${PERCENT_FORMAT.format(summary.visiblePercent)} % del piloto (${NUMBER_FORMAT.format(summary.totalPilot)})`;
+
+    kpis.replaceChildren(
+      createKpi(
+        "Edificios",
+        NUMBER_FORMAT.format(summary.visible),
+        `${PERCENT_FORMAT.format(summary.visiblePercent)} % del piloto`,
+      ),
+      createKpi(
+        "Viviendas",
+        summary.dwellingsMedian === null
+          ? "—"
+          : NUMBER_FORMAT.format(summary.dwellingsTotal),
+        summary.dwellingsMedian === null
+          ? "Sin datos"
+          : `Mediana ${DECIMAL_FORMAT.format(summary.dwellingsMedian)}`,
+      ),
+      createKpi(
+        "Altura",
+        formatHeight(summary.heightMedian),
+        summary.heightMax === null
+          ? "Sin datos"
+          : `Máx. ${formatHeight(summary.heightMax)}`,
+      ),
+    );
+
+    charts.replaceChildren();
+    if (summary.visible === 0) {
+      const empty = document.createElement("p");
+      empty.className = "lod1-stats-empty";
+      empty.textContent = EMPTY_MESSAGE;
+      charts.append(empty);
+      table.replaceChildren();
+      tableDetails.hidden = true;
+      return;
+    }
+
+    charts.append(
+      renderUseChart(summary),
+      renderDwellingChart(summary),
+      renderEditionChart(summary),
+    );
+    table.replaceChildren(renderTables(summary));
+    tableDetails.hidden = false;
+  };
+
+  setOpen(false);
+  showMessage(NO_DATA_MESSAGE);
+
+  return {
+    open: () => open(),
+    close: () => close(),
+    isOpen: () => openState,
+    setLoading,
+    setError,
+    update,
+  };
+}

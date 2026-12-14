@@ -1,6 +1,6 @@
 # Especificación: recolector reproducible de recursos curados
 
-Estado: implementada; pendiente de validación independiente L2 y aceptación.
+Estado: `accepted`; validación independiente L2 aceptada y confirmada por el mantenedor el 2026-12-14. Integrada en `master` mediante la PR #134 (merge `f522663`, 2026-12-14).
 Feature: `recolector-dataset`.
 Fecha: 2026-12-14.
 Relacionado con: ADR 0005, ADR 0009, Issue #133, `docs/specs/catalogo-integracion-hibrida-municipal.md`, `docs/specs/licencia-ckan-municipal.md` y `docs/specs/validar-registro-fuentes.md`.
@@ -118,3 +118,4 @@ El dataset `zonas-carga-descarga-cordoba` se alinea con su paquete CKAN `movilid
 - [x] La reejecución conserva SHA-256, fichero, manifiesto y `captured_at`.
 - [x] El registro curado inicial valida y queda limitado a los seis recursos documentados.
 - [x] Tests, gates y `./init.sh` en verde.
+- [x] Validación independiente L2 en sesión distinta aceptada y confirmada por el mantenedor el 2026-12-14; PR #134 integrada en `master` (merge `f522663`).

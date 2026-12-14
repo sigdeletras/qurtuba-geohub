@@ -438,7 +438,12 @@
       "Registrar licencias, atribución, checksums y limitaciones en el manifiesto antes de publicar.",
       "Ejecutar ./init.sh, los gates Python y la validación independiente L2 antes de accepted."
     ],
-    "evidence": [],
+    "evidence": [
+      "Especificación `docs/specs/lod1-buildingpart.md` integrada en `master` mediante la PR #119 (merge `f7e11df`, 2026-12-14).",
+      "La PR #119 solo modifica documentación y backlog: no añade código, dependencias ni datos.",
+      "El insumo se verificó en solo lectura: 155.670 `BuildingPart` en EPSG:25830, geometrías 2D válidas, 136.039 con altimetría completa y `top_z` coherente con `base_z + height_m` (máximo 0,001 m).",
+      "Estado `not_started`: la generación de geometría requiere autorización humana y aprobación del alcance."
+    ],
     "notes": "Issue #118. Nivel L2 por CRS, datum vertical, topología y 3D. La generación es municipal y no requiere áreas demostrativas; la publicación en el visor y el recorte territorial corresponden a lod1-catastral. Especificación: docs/specs/lod1-buildingpart.md. No recalcula MDSnE2.5 ni MDT02."
   },
   {

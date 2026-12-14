@@ -4,7 +4,7 @@
 
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Feature implementada e integrada: `ia-en-qurtuba` (Issue #113, PR #114, merge `398ed571`), con el apartado 03 «IA en Qurtuba» reorganizado en tres líneas y Desarrollo agéntico como bloque principal. La página «Cómo se construye Qurtuba» queda dedicada al desarrollo agéntico. CI de la PR en verde (`npm run check` y `npm run build`); pendiente revisión manual responsive y de accesibilidad.
-- Modelo 3D: feature L2 `lod1-buildingpart` registrada y especificada en `docs/specs/lod1-buildingpart.md` (Issue #118, PR #119, rama `docs/lod1-buildingpart`), pendiente de aprobación humana y validación independiente. No se ha generado geometría ni modificado el insumo; `lod1-catastral` queda como publicación en la zona piloto y depende de la nueva feature.
+- Modelo 3D: especificación L2 `lod1-buildingpart` integrada en `master` mediante la PR #119 (merge `f7e11df`, 2026-12-14), con la feature en estado `not_started` a la espera de autorización explícita para implementar y de la validación independiente L2. No se ha generado geometría ni modificado el insumo; `lod1-catastral` queda como publicación en la zona piloto y depende de la nueva feature.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
 - Feature activa: `buscador-geolocalizador-transversal` en estado `in_progress` (Issue #81; corrección catastral Issue #93), con la búsqueda por referencia catastral corregida y pendiente de validación independiente L2. `licencia-ckan-municipal` sigue `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
@@ -35,8 +35,9 @@
 - Verificación: `feature_list.json` valida como JSON; `git diff --check` sin errores; no se ejecutan tests de código porque no hay cambios funcionales. La comprobación de enlaces y la revisión humana de la especificación quedan pendientes.
 - Riesgos conocidos: el datum vertical de MDT02 frente a PNOA 3D Tiles sigue sin verificar; las licencias de Catastro, MDT02 y PNOA deben registrarse antes de publicar; no hay áreas demostrativas definidas; las nuevas dependencias geoespaciales y el volumen de teselas requieren aprobación y control de tamaño.
 - Actualización: la rama se fusiona con `origin/master` (`a9f8152`) para incorporar los cambios de IA, «Cómo se construye» y la integración de Cuaderno y Origen; el conflicto de este registro se resuelve renumerando esta sesión como 064. Issue de trazabilidad: #118.
-- PR: [#119](https://github.com/sigdeletras/qurtuba-geohub/pull/119), abierta hacia `master`; no se integra ni se aprueba.
-- Siguiente paso: revisar y aprobar el alcance y la especificación; decidir si se requiere un ADR para el formato y la puerta vertical; completar la validación independiente L2. No implementar hasta la autorización humana.
+- PR: [#119](https://github.com/sigdeletras/qurtuba-geohub/pull/119), integrada en `master` mediante merge `f7e11df` del 2026-12-14; CI `quality` en verde.
+- Integración: la especificación, la unidad de backlog y este registro están en `master` desde `f7e11df`. `lod1-buildingpart` permanece `not_started` porque no hay implementación; la validación independiente L2 se aplicará sobre el código cuando exista.
+- Siguiente paso: decisión humana sobre el alcance y la especificación, valoración de un ADR para el formato de publicación y la puerta de datum vertical, y autorización explícita para iniciar la implementación por fases. No implementar hasta entonces.
 
 ### Sesión 063
 

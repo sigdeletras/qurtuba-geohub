@@ -39,7 +39,10 @@ def _is_non_empty_string(record: dict[str, object], key: str) -> bool:
 def _is_http_url(value: object) -> bool:
     if not isinstance(value, str):
         return False
-    parsed = urlparse(value)
+    try:
+        parsed = urlparse(value)
+    except ValueError:
+        return False
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
 
 

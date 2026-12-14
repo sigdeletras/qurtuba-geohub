@@ -1300,7 +1300,7 @@ def test_temp_cleanup_permission_error_is_controlled_in_cli(
     real_unlink = Path.unlink
 
     def failing_part_unlink(self: Path, missing_ok: bool = False) -> None:
-        if self.name.startswith(".part-"):
+        if self.name.startswith((".part-", ".manifest-")):
             raise PermissionError("temporal bloqueado")
         real_unlink(self, missing_ok=missing_ok)
 
@@ -1347,8 +1347,25 @@ def test_temp_cleanup_permission_error_is_controlled_in_cli(
     exit_code, stderr = run_main(download_dir)
     assert exit_code == 1
     assert "Error:" in stderr
+    assert "No se pudo eliminar el temporal" in stderr
     assert "Traceback" not in stderr
     assert not list(download_dir.rglob("*.geojson"))
+
+    class CloseFailingResponse(FakeResponse):
+        def __exit__(self, *args: object) -> bool:
+            raise http.client.BadStatusLine("cierre fallido")
+
+    close_dir = tmp_path / "close"
+    monkeypatch.setattr(
+        "qurtuba_geohub_data.collector.urllib.request.urlopen",
+        lambda request, timeout: CloseFailingResponse(GEOJSON_PAYLOAD),
+    )
+    exit_code, stderr = run_main(close_dir)
+    assert exit_code == 1
+    assert "Error:" in stderr
+    assert "No se pudo eliminar el temporal" in stderr
+    assert "Traceback" not in stderr
+    assert not list(close_dir.rglob("*.geojson"))
 
     monkeypatch.setattr(
         "qurtuba_geohub_data.collector.urllib.request.urlopen",
@@ -1361,6 +1378,153 @@ def test_temp_cleanup_permission_error_is_controlled_in_cli(
     assert "Traceback" not in stderr
     assert target.read_bytes() == GEOJSON_PAYLOAD
     assert manifest_path.read_bytes() == manifest_before
+
+    manifest_dir = tmp_path / "manifest-failure"
+    real_replace = os.replace
+
+    def fail_manifest_replace(source: object, destination: object) -> None:
+        if str(destination).endswith("manifest.json"):
+            raise PermissionError("manifiesto bloqueado")
+        real_replace(source, destination)
+
+    monkeypatch.setattr(
+        "qurtuba_geohub_data.collector.os.replace", fail_manifest_replace
+    )
+    exit_code, stderr = run_main(manifest_dir)
+    assert exit_code == 1
+    assert "Error:" in stderr
+    assert "No se pudo escribir el manifiesto" in stderr
+    assert "No se pudo eliminar el temporal" in stderr
+    assert "Traceback" not in stderr
+
+
+def test_reconciliation_hash_failure_restores_previous_capture_and_manifest(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    registry = build_registry()
+    first = collect_registry(
+        registry,
+        tmp_path,
+        opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD)),
+        clock=lambda: datetime(2026, 12, 14, 10, 0, tzinfo=UTC),
+    )
+    manifest_before = first.manifest_path.read_bytes()
+    target = tmp_path / "test-ckan" / "movilidad" / "carga-descarga.geojson"
+    real_replace = os.replace
+    hash_failing = False
+
+    def replace_then_fail(source: object, destination: object) -> None:
+        nonlocal hash_failing
+        real_replace(source, destination)
+        if str(destination).endswith(".geojson"):
+            hash_failing = True
+            raise RuntimeError("fallo inesperado tras reemplazo")
+
+    def failing_hash(path: Path) -> str:
+        if hash_failing and path == target:
+            raise PermissionError("destino bloqueado")
+        digest = hashlib.sha256()
+        with path.open("rb") as handle:
+            digest.update(handle.read())
+        return digest.hexdigest()
+
+    monkeypatch.setattr("qurtuba_geohub_data.collector.os.replace", replace_then_fail)
+    monkeypatch.setattr("qurtuba_geohub_data.collector._sha256_file", failing_hash)
+
+    with pytest.raises(RuntimeError, match="fallo inesperado tras reemplazo"):
+        collect_registry(
+            registry,
+            tmp_path,
+            opener=FakeOpener(FakeResponse(ALT_GEOJSON_PAYLOAD)),
+            clock=lambda: datetime(2026, 12, 14, 11, 0, tzinfo=UTC),
+        )
+
+    assert target.read_bytes() == GEOJSON_PAYLOAD
+    manifest = json.loads(first.manifest_path.read_text(encoding="utf-8"))
+    entries = {entry["resource_id"]: entry for entry in manifest["resources"]}
+    assert (
+        entries["carga-descarga"]["sha256"]
+        == hashlib.sha256(GEOJSON_PAYLOAD).hexdigest()
+    )
+    assert entries["carga-descarga"]["bytes"] == len(GEOJSON_PAYLOAD)
+    assert first.manifest_path.read_bytes() == manifest_before
+    assert not list(tmp_path.rglob(".part-*"))
+    assert not list(tmp_path.rglob(".backup-*"))
+
+
+def test_reconciliation_hash_failure_without_previous_capture_leaves_no_file(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    registry = build_registry()
+    target = tmp_path / "test-ckan" / "movilidad" / "carga-descarga.geojson"
+    real_replace = os.replace
+    hash_failing = False
+
+    def replace_then_fail(source: object, destination: object) -> None:
+        nonlocal hash_failing
+        real_replace(source, destination)
+        if str(destination).endswith(".geojson"):
+            hash_failing = True
+            raise RuntimeError("fallo inesperado tras reemplazo")
+
+    def failing_hash(path: Path) -> str:
+        if hash_failing and path == target:
+            raise PermissionError("destino bloqueado")
+        digest = hashlib.sha256()
+        with path.open("rb") as handle:
+            digest.update(handle.read())
+        return digest.hexdigest()
+
+    monkeypatch.setattr("qurtuba_geohub_data.collector.os.replace", replace_then_fail)
+    monkeypatch.setattr("qurtuba_geohub_data.collector._sha256_file", failing_hash)
+
+    with pytest.raises(RuntimeError, match="fallo inesperado tras reemplazo"):
+        collect_registry(
+            registry,
+            tmp_path,
+            opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD)),
+        )
+
+    assert not target.exists()
+    assert not (tmp_path / "manifest.json").exists()
+    assert not list(tmp_path.rglob(".part-*"))
+    assert not list(tmp_path.rglob(".backup-*"))
+
+
+def test_malformed_url_is_controlled_without_http_or_files(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    registry = build_registry([local_resource(url="http://[::1")])
+
+    with pytest.raises(CollectorError, match="url debe ser una URL HTTP"):
+        collect_registry(registry, tmp_path / "api", opener=FakeOpener())
+
+    assert not (tmp_path / "api").exists()
+
+    registry_path = tmp_path / "source.json"
+    registry_path.write_text(json.dumps(registry), encoding="utf-8")
+
+    def forbidden_urlopen(request: Any, timeout: float) -> Any:
+        raise AssertionError("no debe realizarse ninguna petición HTTP")
+
+    monkeypatch.setattr(
+        "qurtuba_geohub_data.collector.urllib.request.urlopen", forbidden_urlopen
+    )
+    output_dir = tmp_path / "cli"
+    exit_code = main(
+        ["--registry", str(registry_path), "--output-dir", str(output_dir)]
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert "Error:" in captured.err
+    assert "url debe ser una URL HTTP" in captured.err
+    assert "Traceback" not in captured.err
+    assert not output_dir.exists()
 
 
 def test_unexpected_exception_before_replace_preserves_target_and_manifest(

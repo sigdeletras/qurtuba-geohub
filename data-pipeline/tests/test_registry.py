@@ -92,6 +92,14 @@ def test_local_publication_requires_verified_license_policy(
         validate_registry(valid_registry)
 
 
+def test_malformed_url_is_rejected(valid_registry: dict[str, object]) -> None:
+    resource = valid_resource(url="http://[::1")
+    add_valid_dataset(valid_registry, resource)
+
+    with pytest.raises(RegistryValidationError, match="url debe ser una URL HTTP"):
+        validate_registry(valid_registry)
+
+
 def test_load_registry_reads_and_validates_json(tmp_path: Path) -> None:
     registry_path = tmp_path / "source.json"
     registry_path.write_text(

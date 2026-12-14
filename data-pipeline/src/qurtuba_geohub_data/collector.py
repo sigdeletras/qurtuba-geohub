@@ -10,6 +10,7 @@ import json
 import math
 import os
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -140,6 +141,29 @@ def _remove_temp(path: Path) -> str | None:
     return None
 
 
+def _format_error(exc: BaseException) -> str:
+    message = str(exc)
+    notes = getattr(exc, "__notes__", ())
+    if notes:
+        extra = "; ".join(str(note) for note in notes)
+        message = f"{message}; {extra}" if message else extra
+    return message
+
+
+def _create_backup(target: Path) -> Path:
+    descriptor, backup_name = tempfile.mkstemp(prefix=".backup-", dir=target.parent)
+    os.close(descriptor)
+    backup_path = Path(backup_name)
+    try:
+        shutil.copyfile(target, backup_path)
+    except BaseException as exc:
+        cleanup_error = _remove_temp(backup_path)
+        if cleanup_error is not None:
+            exc.add_note(cleanup_error)
+        raise
+    return backup_path
+
+
 def _load_manifest(path: Path) -> dict[tuple[str, str], dict[str, object]]:
     if not path.exists():
         return {}
@@ -180,8 +204,10 @@ def _write_manifest(
             json.dump(payload, handle, ensure_ascii=False, indent=2, sort_keys=True)
             handle.write("\n")
         os.replace(temp_path, path)
-    except BaseException:
-        _remove_temp(temp_path)
+    except BaseException as exc:
+        cleanup_error = _remove_temp(temp_path)
+        if cleanup_error is not None:
+            exc.add_note(cleanup_error)
         raise
 
 
@@ -456,10 +482,16 @@ def _download_once(
                 close_error = exc
         if close_error is not None:
             if temp_path is not None:
-                _remove_temp(temp_path)
+                cleanup_error = _remove_temp(temp_path)
+                if cleanup_error is not None:
+                    close_error.add_note(cleanup_error)
             raise close_error
         if not completed and temp_path is not None:
-            _remove_temp(temp_path)
+            cleanup_error = _remove_temp(temp_path)
+            if cleanup_error is not None:
+                active_error = sys.exc_info()[1]
+                if active_error is not None:
+                    active_error.add_note(cleanup_error)
 
 
 def _download_with_retries(
@@ -493,25 +525,28 @@ def _download_with_retries(
                 opener=opener,
             )
         except _RetryableDownloadError as exc:
-            last_error = str(exc)
+            last_error = _format_error(exc)
             if monotonic() >= deadline:
                 raise _TimeBudgetExceededError(
-                    f"Se superó el tiempo máximo de ejecución al descargar {url}."
+                    f"Se superó el tiempo máximo de ejecución al descargar {url}: "
+                    f"{last_error}"
                 ) from exc
             if attempt < max_attempts and retry_backoff_seconds > 0:
                 wait = retry_backoff_seconds * (2 ** (attempt - 1))
                 remaining = deadline - monotonic()
                 if wait >= remaining:
                     raise _TimeBudgetExceededError(
-                        f"Se superó el tiempo máximo de ejecución al descargar {url}."
+                        f"Se superó el tiempo máximo de ejecución al descargar {url}: "
+                        f"{last_error}"
                     ) from exc
                 sleep(wait)
                 if monotonic() >= deadline:
                     raise _TimeBudgetExceededError(
-                        f"Se superó el tiempo máximo de ejecución al descargar {url}."
+                        f"Se superó el tiempo máximo de ejecución al descargar {url}: "
+                        f"{last_error}"
                     ) from exc
         except _PermanentDownloadError as exc:
-            raise CollectorError(str(exc)) from exc
+            raise CollectorError(_format_error(exc)) from exc
     raise CollectorError(
         f"No se pudo descargar {url} tras {max_attempts} intentos: {last_error}"
     )
@@ -566,7 +601,7 @@ def collect_registry(
         raise CollectorError("max_total_seconds debe ser un número finito y positivo.")
     try:
         validate_registry(registry)
-    except RegistryValidationError as exc:
+    except (RegistryValidationError, ValueError) as exc:
         raise CollectorError(f"Registro no válido: {exc}") from exc
 
     selected_sources = frozenset(source_ids) if source_ids is not None else None
@@ -821,32 +856,80 @@ def collect_registry(
                                 f"{resource_id}: se superó el tiempo máximo de "
                                 "ejecución."
                             )
-                        previous_entry = manifest_entries.get(key)
-                        previous_manifest_changed = manifest_changed
-                        entry_changed = previous_entry != entry
-                        if entry_changed:
-                            manifest_entries[key] = entry
-                            manifest_changed = True
+                        backup_path: Path | None = None
+                        if target.is_file():
+                            backup_path = _create_backup(target)
                         try:
-                            os.replace(downloaded.path, target)
-                        except BaseException:
-                            target_matches = False
+                            previous_entry = manifest_entries.get(key)
+                            previous_manifest_changed = manifest_changed
+                            entry_changed = previous_entry != entry
+                            if entry_changed:
+                                manifest_entries[key] = entry
+                                manifest_changed = True
                             try:
-                                target_matches = (
-                                    target.is_file()
-                                    and _sha256_file(target) == downloaded_sha
-                                )
-                            except OSError:
+                                os.replace(downloaded.path, target)
+                            except BaseException as exc:
                                 target_matches = False
-                            if not target_matches and entry_changed:
-                                if previous_entry is None:
-                                    manifest_entries.pop(key, None)
-                                else:
-                                    manifest_entries[key] = previous_entry
-                                manifest_changed = previous_manifest_changed
+                                verification_failed = False
+                                try:
+                                    target_matches = (
+                                        target.is_file()
+                                        and _sha256_file(target) == downloaded_sha
+                                    )
+                                except OSError:
+                                    verification_failed = True
+                                restored = False
+                                if not target_matches:
+                                    if verification_failed:
+                                        try:
+                                            if backup_path is not None:
+                                                shutil.copyfile(backup_path, target)
+                                                restored = True
+                                            else:
+                                                removal_error = _remove_temp(target)
+                                                if removal_error is None:
+                                                    restored = True
+                                                else:
+                                                    exc.add_note(removal_error)
+                                        except OSError as rollback_exc:
+                                            exc.add_note(
+                                                "No se pudo restaurar la captura "
+                                                f"previa: {rollback_exc}"
+                                            )
+                                    else:
+                                        restored = True
+                                if (
+                                    not target_matches
+                                    and entry_changed
+                                    and (not verification_failed or restored)
+                                ):
+                                    if previous_entry is None:
+                                        manifest_entries.pop(key, None)
+                                    else:
+                                        manifest_entries[key] = previous_entry
+                                    manifest_changed = previous_manifest_changed
+                                if backup_path is not None:
+                                    backup_cleanup_error = _remove_temp(backup_path)
+                                    backup_path = None
+                                    if backup_cleanup_error is not None:
+                                        exc.add_note(backup_cleanup_error)
+                                raise
+                            downloaded = None
+                            if backup_path is not None:
+                                backup_cleanup_error = _remove_temp(backup_path)
+                                backup_path = None
+                                if backup_cleanup_error is not None:
+                                    raise CollectorError(backup_cleanup_error)
+                            captured.append(capture_record)
+                        except BaseException:
+                            if backup_path is not None:
+                                backup_cleanup_error = _remove_temp(backup_path)
+                                backup_path = None
+                                if backup_cleanup_error is not None:
+                                    active = sys.exc_info()[1]
+                                    if active is not None:
+                                        active.add_note(backup_cleanup_error)
                             raise
-                        downloaded = None
-                        captured.append(capture_record)
                     except (
                         CollectorError,
                         RegistryValidationError,
@@ -857,9 +940,11 @@ def collect_registry(
                             cleanup_error = _remove_temp(downloaded.path)
                             downloaded = None
                         if isinstance(exc, OSError):
-                            errors.append(f"{resource_id}: error de fichero: {exc}")
+                            errors.append(
+                                f"{resource_id}: error de fichero: {_format_error(exc)}"
+                            )
                         else:
-                            errors.append(f"{resource_id}: {exc}")
+                            errors.append(f"{resource_id}: {_format_error(exc)}")
                         if cleanup_error is not None:
                             errors.append(f"{resource_id}: {cleanup_error}")
                     except BaseException as exc:
@@ -871,7 +956,7 @@ def collect_registry(
                             exc.add_note(cleanup_error)
                         raise
     except _TimeBudgetExceededError as exc:
-        errors.append(str(exc))
+        errors.append(_format_error(exc))
     except BaseException as exc:
         unexpected_error = exc
 
@@ -880,7 +965,8 @@ def collect_registry(
             _write_manifest(manifest_path, manifest_entries)
         except OSError as exc:
             raise CollectorError(
-                f"No se pudo escribir el manifiesto {manifest_path}: {exc}"
+                f"No se pudo escribir el manifiesto {manifest_path}: "
+                f"{_format_error(exc)}"
             ) from exc
     if unexpected_error is not None:
         raise unexpected_error
@@ -963,8 +1049,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         registry = load_registry(args.registry)
-    except (RegistryValidationError, OSError, UnicodeDecodeError) as exc:
-        print(f"Error: no se pudo cargar el registro: {exc}", file=sys.stderr)
+    except (RegistryValidationError, ValueError, OSError, UnicodeDecodeError) as exc:
+        print(
+            f"Error: no se pudo cargar el registro: {_format_error(exc)}",
+            file=sys.stderr,
+        )
         return 1
     try:
         summary = collect_registry(

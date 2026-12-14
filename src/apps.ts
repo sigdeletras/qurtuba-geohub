@@ -207,7 +207,7 @@ export const EDIFICIOS_NOROESTE: Aplicacion = {
   nombre: "Edificios 3D",
   tarea: "Explorar los volúmenes LOD1 del Distrito Noroeste y consultar sus atributos.",
   resumen:
-    "Piloto de gemelo digital: 1.370 edificios del Distrito Noroeste extruidos sobre la ortofotografía PNOA, con temáticas por uso, viviendas y fecha de edición, ficha catastral y enlaces al Catastro y a la imagen de fachada.",
+    "Piloto de gemelo digital: 1.370 edificios del Distrito Noroeste extruidos sobre la ortofotografía PNOA, con temáticas por uso, viviendas y fecha de edición, resumen estadístico de la zona visible, ficha catastral y enlaces al Catastro y a la imagen de fachada.",
   estado: "disponible",
   herramientas: ["vista-2d", "vista-3d", "seleccionar-edificio"],
   vistaInicial: "3d",
@@ -229,11 +229,12 @@ export const EDIFICIOS_NOROESTE: Aplicacion = {
   recurso3d: "lod1",
   contenidoFicha: {
     quePermite:
-      "Navegar por una muestra 3D del Distrito Noroeste, identificar los edificios por uso, viviendas o fecha de edición, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, viviendas, plantas, altura, cotas y superficies.",
+      "Navegar por una muestra 3D del Distrito Noroeste, identificar los edificios por uso, viviendas o fecha de edición, consultar un resumen estadístico de los edificios visibles en el encuadre, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, viviendas, plantas, altura, cotas y superficies.",
     comoSeUsa: [
       "Abre la vista 3D para cargar los volúmenes del piloto sobre la ortofotografía.",
       "Haz clic en un edificio para seleccionarlo y leer sus atributos en el panel.",
       "Cambia la temática entre Uso, Viviendas y Edición para recolorear los volúmenes y su leyenda.",
+      "Pulsa Resumen para consultar edificios, viviendas y alturas de la zona visible, con gráficos por uso, viviendas y fecha de edición; se actualiza al desplazar o acercar el mapa.",
       "Abre la referencia catastral o la imagen de fachada para consultar el edificio en el Catastro.",
       "Haz clic fuera de los edificios, pulsa Limpiar selección o usa el botón Seleccionar para deseleccionar.",
       "Cambia a 2D para consultar la ortofotografía sin los volúmenes.",
@@ -243,6 +244,7 @@ export const EDIFICIOS_NOROESTE: Aplicacion = {
       "Un volumen por edificio: 1.370 con altimetría válida de 1.377 candidatos; 7 quedan fuera por no tener ninguna parte con altura y cota.",
       "La huella es la del Building del Catastro y la altura se agrega de sus 6.722 partes enlazadas (5.689 con altimetría válida).",
       "El color representa el uso del edificio o, en las temáticas por viviendas y fecha de edición, siete clases por cuantiles con sendas rampas cálida y fría; la calidad de la altura se indica solo en la ficha.",
+      "El Resumen cuenta en el navegador los edificios publicados cuyo centro de huella cae dentro del encuadre del mapa; no incluye los 7 edificios excluidos del piloto ni constituye una estadística oficial.",
     ],
     datos: [
       "Building de Catastro para huella, uso, superficies, viviendas, fecha de edición y enlaces al Catastro y a la imagen de fachada, y BuildingPart enriquecida con alturas y cotas derivadas de MDT02 (IGN/CNIG).",

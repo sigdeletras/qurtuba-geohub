@@ -18,7 +18,7 @@ Rebanada vertical autorizada por el mantenedor para validar el flujo completo co
 
 ## Goal
 
-Generar y publicar un LOD1 de prueba del **05 Distrito NOROESTE** con **un volumen por edificio**, usando la huella y los atributos de `Building` del Catastro y la altimetría agregada de sus `BuildingPart` enriquecidas con MDT02. Los volúmenes se extruyen sobre la ortofotografía PNOA 2D, se colorean por uso del edificio y permiten seleccionar y consultar la ficha catastral del edificio en el visor estático.
+Generar y publicar un LOD1 de prueba del **05 Distrito NOROESTE** con **un volumen por edificio**, usando la huella y los atributos de `Building` del Catastro y la altimetría agregada de sus `BuildingPart` enriquecidas con MDT02. Los volúmenes se extruyen sobre la ortofotografía PNOA 2D, se colorean por uso del edificio o por las temáticas de viviendas y fecha de edición, permiten seleccionar y consultar la ficha catastral del edificio y ofrecen un resumen estadístico de los edificios visibles en el encuadre del mapa.
 
 El resultado demuestra el flujo `GeoPackage → derivado validado → GeoJSON estático → capa deck.gl → interacción`, sin 3D Tiles y sin combinar la escena con PNOA 3D.
 
@@ -43,7 +43,7 @@ para validar el flujo de extremo a extremo antes de generalizar la publicación 
 
 - **Mantenedor:** autoriza el piloto, revisa recuentos, exclusiones, licencias y resultado visual; no se apoya en esta unidad para declarar la publicación municipal.
 - **Agente implementador:** trabaja en rama, añade pipeline, capa y pruebas, ejecuta `./init.sh` y entrega una PR; no integra ni aprueba.
-- **Visitante:** navega en 3D por el distrito, distingue usos por color, selecciona un edificio y lee su ficha catastral.
+- **Visitante:** navega en 3D por el distrito, distingue usos y temáticas por color, selecciona un edificio, lee su ficha catastral y consulta el resumen estadístico de la zona visible sin salir del visor.
 - **Validador independiente L2:** contrasta contrato, recorte, CRS, cotas, atributos, licencias y comportamiento del visor en una sesión distinta.
 
 ## Ámbito del piloto
@@ -114,6 +114,12 @@ Then el GeoJSON conserva los anillos interiores y publica la referencia catastra
 Given la aplicación «Edificios 3D · Noroeste»
 When se abre en vista 3D
 Then los volúmenes aparecen sobre la ortofoto, sin teselas PNOA 3D, coloreados por uso, con leyenda; el panel permite cambiar a las temáticas de viviendas y fecha de edición en 7 clases por cuantiles con sus leyendas; el clic selecciona un edificio, muestra su ficha con enlaces a la referencia catastral y a la imagen de fachada, y la selección se deshace pulsando «Limpiar selección» o haciendo clic en una zona sin edificio.
+
+### Scenario 8: Resumen estadístico de la zona visible
+
+Given la aplicación «Edificios 3D · Noroeste» con el botón «Resumen» en la barra de herramientas
+When el visitante abre el panel y desplaza o acerca el mapa
+Then el panel independiente muestra, calculados en el navegador y sin peticiones al servidor, los edificios publicados cuyo centro de la envolvente de su huella cae dentro de `map.getBounds()`, con tres tarjetas KPI (edificios visibles y porcentaje del piloto, viviendas totales y mediana, altura mediana y máxima), gráficos de uso, viviendas por los mismos tramos cuantílicos del mapa (incluido «0 viviendas») y fecha de edición anual con la rampa BuPu, tablas de datos accesibles, estado vacío cuando no hay edificios visibles y una nota que excluye los 7 edificios sin altimetría y aclara que no es una estadística oficial.
 
 ### Scenario 6: Puerta de datum y licencia
 
@@ -223,7 +229,13 @@ El GeoPackage se escribe en `data-pipeline/out/lod1/`, ignorado por Git, y no fo
 - Clic sobre un volumen: selección por `building_id`, resaltado y ficha con 14 campos: referencia catastral, fecha de edición, uso, viviendas, unidades del edificio, plantas sobre rasante, altura, cota base, cota superior, calidad de altura, superficie de huella, superficie construida, partes agregadas e imagen de fachada. El identificador INSPIRE y el estado de conservación siguen publicados en el GeoJSON pero no se muestran en el panel.
 - La **referencia catastral** de la ficha es el único enlace a la Sede Electrónica del Catastro del edificio seleccionado (`target="_blank"`, `rel="noopener noreferrer"`), usando `cadastre_url` del Building o, si falta, `cadastralParcelUrl()`; no hay botón independiente duplicado. La fila «Imagen de fachada» enlaza a `facade_image_url` del Building en pestaña nueva (si no hay URL muestra «No disponible»). Al limpiar la selección se vacía la ficha y desaparecen ambos enlaces.
 - La selección se deshace de tres formas: pulsando el botón «Limpiar selección», usando el botón «Seleccionar» de la barra o haciendo clic en el mapa 3D en una zona sin edificio (comprobación con `MapboxOverlay.pickObject` sobre la capa `lod1-noroeste`). Mensaje de estado accesible.
-- Si el GeoJSON no carga, se informa en el estado y la vista 2D sigue disponible.
+- **Resumen de la zona visible:** botón «Resumen» en la barra de herramientas que abre un panel flotante independiente del panel de selección, cerrado por defecto. En escritorio ocupa el lado derecho del mapa; en móvil se presenta como hoja inferior. Se cierra con su botón o con `Escape`, devuelve el foco al botón y se coordina con el buscador y los menús para no solaparse.
+  - Ámbito: edificios publicados cuyo centro del rectángulo envolvente de su huella cae dentro de `map.getBounds()`; se recalcula en `moveend`/`zoomend`, únicamente con los datos ya descargados del GeoJSON y sin peticiones al servidor. En 2D carga el GeoJSON bajo demanda si aún no estaba cargado.
+  - Tarjetas KPI: edificios visibles y porcentaje sobre los 1.370 del piloto; viviendas totales y mediana; altura mediana y máxima.
+  - Gráficos sin dependencias nuevas (barras CSS e SVG en línea): uso del edificio con barras horizontales ordenadas por recuento y los colores del mapa; viviendas con barras verticales que reutilizan los tramos cuantílicos del mapa, incluida la clase «0 viviendas» y «Sin dato» si existe; fecha de edición con histograma anual del rango publicado (2001–2026) y los colores BuPu de la temática, indicando que es fecha administrativa del Catastro y no de construcción.
+  - Tablas de datos equivalentes dentro de un `<details>` accesible; estado vacío cuando no hay edificios visibles; nota que indica que los 7 edificios excluidos por falta de altimetría no se cuentan y que el resumen no es una estadística oficial.
+  - El panel usa markup con `role="status"` para el ámbito y los mensajes, foco visible y objetivos táctiles; en móvil limita su altura y permite desplazamiento interno.
+- Si el GeoJSON no carga, se informa en el estado y la vista 2D sigue disponible; si falla la carga al abrir el resumen, el panel muestra un error accesible.
 - La búsqueda geográfica existente se mantiene y sus resaltados se combinan con la capa LOD1.
 
 #### Dirección postal (no incluida en esta iteración)
@@ -249,8 +261,8 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - `data-pipeline/src/qurtuba_geohub_data/lod1/` — módulo del piloto y CLI.
 - `data-pipeline/tests/test_lod1_pilot.py` — contrato, recorte, agregación, determinismo y salidas.
 - `public/data/lod1/noroeste.geojson` y `noroeste.manifest.json` — publicación estática.
-- `src/apps.ts`, `src/viewer.ts`, `src/viewer-lod1.ts`, `src/viewer-lod1-legend.ts`, `src/viewer-sources.ts`, `src/style.css` — aplicación, capa, leyenda y panel.
-- `src/apps.test.ts`, `src/app.test.ts`, `src/viewer-lod1.test.ts` — pruebas.
+- `src/apps.ts`, `src/viewer.ts`, `src/viewer-lod1.ts`, `src/viewer-lod1-scale.ts`, `src/viewer-lod1-legend.ts`, `src/viewer-lod1-stats.ts`, `src/viewer-sources.ts`, `src/style.css` — aplicación, capa, escalas y leyenda, panel y resumen de la zona visible.
+- `src/apps.test.ts`, `src/app.test.ts`, `src/viewer-lod1.test.ts`, `src/viewer-lod1-stats.test.ts` — pruebas.
 - `qurtuba-data/Building_INSPIRE.gpkg` (externo al repositorio): insumo enriquecido con `beginLifespanVersion`, `sedecatastro_url` y `facade_image_url` extraídos del GML del ATOM.
 - `feature_list.json`, `PROGRESS.md`, esta especificación.
 
@@ -259,8 +271,8 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - UI involved: sí, visor y ficha de la nueva aplicación.
 - Perfil: visitante general; interacción principal clic sobre volumen.
 - Se reutilizan la cabecera, la botonera y los paneles contextuales existentes.
-- Requisitos: foco visible, panel operable con teclado, texto alternativo en el estado, contraste suficiente y diseño responsive del panel y la leyenda en móvil.
-- El cambio no altera la dirección visual global ni introduce componentes de diseño nuevos fuera del panel de atributos y su leyenda.
+- Requisitos: foco visible, panel operable con teclado, texto alternativo en el estado, contraste suficiente y diseño responsive del panel, la leyenda y el resumen (panel lateral en escritorio y hoja inferior en móvil).
+- El cambio no altera la dirección visual global ni introduce componentes de diseño nuevos fuera del panel de atributos, su leyenda y el resumen estadístico.
 
 ## Durable Documentation Impact
 
@@ -284,7 +296,8 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - Prueba de recorte por centroide, agregación de partes y conservación de patios y multipolígonos.
 - Prueba de la capa deck.gl: extrusión, colores por uso, clases por cuantiles de viviendas y de fecha de edición, color de selección, selección y callback.
 - Prueba del panel: ficha de 14 campos, cambio de las tres temáticas y leyendas, enlace único a la Sede del Catastro en la referencia catastral, enlace a la imagen de fachada, limpieza, estado y ausencia de controles cuando no aplica.
-- Comprobación manual en navegador: carga del GeoJSON, colores por uso, temáticas de viviendas y edición, volumen visible, selección, enlaces al Catastro y a la fachada, clic en zona vacía para deseleccionar, botón «Limpiar selección», cambio a 2D y a otra aplicación, consola sin errores.
+- Prueba del resumen: cálculo del centro de huella, filtrado por límites, KPIs y medianas, tramos de viviendas coincidentes con el mapa, histograma anual y colores de edición, estado vacío, apertura/cierre con botón y Escape, carga y error, tablas accesibles y ausencia del control fuera de la aplicación LOD1.
+- Comprobación manual en navegador: carga del GeoJSON, colores por uso, temáticas de viviendas y edición, volumen visible, selección, enlaces al Catastro y a la fachada, clic en zona vacía para deseleccionar, botón «Limpiar selección», panel «Resumen» en escritorio y móvil con actualización al mover o acercar el mapa, cambio a 2D y a otra aplicación, consola sin errores.
 - Validación independiente L2 en sesión distinta antes de `accepted`.
 
 ## Evidence To Capture
@@ -308,6 +321,7 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - [ ] La vista 3D no combina LOD1 con PNOA 3D.
 - [ ] Los colores corresponden al uso del edificio o a las 7 clases por cuantiles de viviendas o fecha de edición, con rampas distintas, y la leyenda es accesible.
 - [ ] El panel es accesible, muestra los 14 campos, enlaza la referencia catastral y la imagen de fachada, permite deseleccionar con clic fuera o con «Limpiar selección», y el cambio de vista no deja controles huérfanos.
+- [ ] El resumen de la zona visible es independiente, se actualiza al mover o acercar el mapa sin peticiones al servidor, reutiliza los colores y tramos de las leyendas, ofrece tablas accesibles, estado vacío y nota de exclusión de los 7 edificios y de que no es estadística oficial.
 - [ ] Licencias y datum quedan registrados como pendientes.
 - [ ] Pasan tests, gates, build y `./init.sh`.
 - [ ] Validación independiente L2 realizada antes de `accepted`.
@@ -324,6 +338,7 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - **Dirección postal:** no se publica; una futura integración con CartoCiudad debe resolver licencia, atribución y determinismo offline antes de incorporarse.
 - **Enlaces externos de fachada y Sede:** la imagen de fachada es un enlace al servicio del Catastro (`sourceStatus = NotOfficial` en el GML), no se descarga, copia ni incrusta en el piloto; su disponibilidad, condiciones de uso y posible caché deberán revisarse junto con la licencia de Catastro.
 - **Fecha de edición:** se usa `beginLifespanVersion` del Building como fecha de edición administrativa del Catastro; no representa la fecha de construcción (`dateOfConstruction`, con años incompletos o anómalos) y no se usa para datar el edificio.
+- **Resumen estadístico:** se calcula en el cliente sobre la envolvente de los edificios publicados y el encuadre actual; excluye los 7 edificios sin altimetría, depende del nivel de zoom y no constituye una estadística oficial ni una desagregación censal.
 - **Dependencias:** geopandas, pyogrio y pyproj amplían el pipeline; se fijan en `uv.lock`.
 
 ## References

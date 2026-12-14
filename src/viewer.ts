@@ -36,6 +36,13 @@ import type {
 } from "./viewer-lod1";
 import { LOD1_USE_COLORS, LOD1_USE_LEGEND, rgbaCss } from "./viewer-lod1-legend";
 import {
+  buildLod1StatsPoints,
+  createLod1StatsPanel,
+  summarizeLod1Visible,
+  type Lod1StatsPanel,
+  type Lod1StatsPoint,
+} from "./viewer-lod1-stats";
+import {
   CATASTRO_ICON,
   COPY_ICON,
   setupViewerSearch,
@@ -61,6 +68,38 @@ const SHEET_ICON =
 
 const SEARCH_ICON =
   '<svg class="viewer-search-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>';
+
+const STATS_ICON =
+  '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
+
+function renderLod1StatsToggle(): string {
+  return `<button type="button" class="tool-button" id="lod1-stats-toggle" aria-expanded="false" aria-controls="lod1-stats-panel" aria-label="Mostrar u ocultar el resumen de la zona visible" title="Resumen de la zona visible">${STATS_ICON}<span class="tool-label">Resumen</span></button>`;
+}
+
+function renderLod1StatsPanel(aplicacion: Aplicacion | null): string {
+  if (aplicacion?.recurso3d !== "lod1") {
+    return "";
+  }
+  return `
+    <aside class="lod1-stats" id="lod1-stats-panel" aria-labelledby="lod1-stats-heading" hidden>
+      <header class="lod1-stats-header">
+        <div>
+          <p class="lod1-stats-kicker">Zona visible</p>
+          <h2 id="lod1-stats-heading">Resumen de edificios</h2>
+        </div>
+        <button type="button" class="lod1-stats-close" id="lod1-stats-close" aria-label="Cerrar resumen de la zona visible" title="Cerrar">×</button>
+      </header>
+      <p class="lod1-stats-scope" id="lod1-stats-scope" role="status" aria-live="polite"></p>
+      <dl class="lod1-stats-kpis" id="lod1-stats-kpis"></dl>
+      <div class="lod1-stats-charts" id="lod1-stats-charts"></div>
+      <details class="lod1-stats-table" id="lod1-stats-table-details">
+        <summary>Ver datos en tabla</summary>
+        <div class="lod1-stats-table-content" id="lod1-stats-table"></div>
+      </details>
+      <p class="lod1-stats-note">Resumen calculado en tu navegador sobre los edificios publicados del piloto dentro del encuadre. Los 7 edificios excluidos por falta de altimetría no se incluyen; no es una estadística oficial.</p>
+    </aside>
+  `;
+}
 
 function renderLod1Legend(): string {
   return `
@@ -287,6 +326,7 @@ function renderToolDock(aplicacion: Aplicacion | null, vistaActiva: Vista): stri
       ${renderSearchToggle()}
       ${renderViewControl(aplicacion, vistaActiva)}
       ${aplicacion ? renderMenuButtons(aplicacion, vistaActiva) : ""}
+      ${aplicacion?.recurso3d === "lod1" ? renderLod1StatsToggle() : ""}
       ${
         aplicacion
           ? `<a class="viewer-app-sheet-link" href="./ficha.html?app=${aplicacion.id}" aria-label="Ficha de ${aplicacion.nombre}">
@@ -479,6 +519,7 @@ export function renderViewerLayout(
             Cargando ortofotografía PNOA…
           </p>
         </div>
+        ${renderLod1StatsPanel(aplicacion)}
       </section>
     </main>
   `;
@@ -504,7 +545,10 @@ export function renderViewer(root: HTMLElement): void {
   const modeButtons = root.querySelectorAll<HTMLButtonElement>(".view-button");
   let searchController: ViewerSearchController | null = null;
   const toolMenus = setupToolMenus(root, {
-    onOpen: () => searchController?.close(),
+    onOpen: () => {
+      searchController?.close();
+      lod1StatsUi?.close();
+    },
   });
 
   if (!status) {
@@ -603,6 +647,8 @@ export function renderViewer(root: HTMLElement): void {
   let lod1DwellingScale: Lod1DwellingScale | null = null;
   let lod1EditionScale: Lod1EditionScale | null = null;
   let lod1Ui: Lod1SelectionPanel | undefined;
+  let lod1StatsPoints: Lod1StatsPoint[] | null = null;
+  let lod1LoadPromise: Promise<void> | null = null;
 
   const actualizarResaltadoBusqueda = (): void => {
     if (activeView !== "3d" || !overlay) {
@@ -669,12 +715,87 @@ export function renderViewer(root: HTMLElement): void {
 
   searchController = setupViewerSearch(root, map, {
     initialView: vista,
-    onOpen: () => toolMenus.close(),
+    onOpen: () => {
+      toolMenus.close();
+      lod1StatsUi?.close();
+    },
     onResultChange: (result) => {
       searchResult = result;
       actualizarResaltadoBusqueda();
     },
   });
+
+  const asegurarLod1Cargado = (): Promise<void> => {
+    if (lod1Api && lod1Collection && lod1StatsPoints) {
+      return Promise.resolve();
+    }
+    if (!lod1LoadPromise) {
+      lod1LoadPromise = (async () => {
+        const api = (lod1Api ??= await import("./viewer-lod1"));
+        let collection = lod1Collection;
+        if (!collection) {
+          collection = await api.loadLod1Collection(LOD1_NOROESTE_URL);
+          lod1DwellingScale = api.lod1DwellingScale(collection);
+          lod1EditionScale = api.lod1EditionScale(collection);
+          lod1Collection = collection;
+        }
+        lod1StatsPoints ??= buildLod1StatsPoints(collection);
+      })().finally(() => {
+        lod1LoadPromise = null;
+      });
+    }
+    return lod1LoadPromise;
+  };
+
+  const actualizarResumenLod1 = (): void => {
+    if (!esLod1 || !lod1StatsUi?.isOpen() || !lod1Collection || !lod1StatsPoints) {
+      return;
+    }
+    const bounds = map.getBounds();
+    lod1StatsUi.update(
+      summarizeLod1Visible(
+        lod1Collection,
+        lod1StatsPoints,
+        {
+          west: bounds.getWest(),
+          south: bounds.getSouth(),
+          east: bounds.getEast(),
+          north: bounds.getNorth(),
+        },
+        {
+          dwellingScale: lod1DwellingScale,
+          editionScale: lod1EditionScale,
+        },
+      ),
+    );
+  };
+
+  const abrirResumenLod1 = (): void => {
+    toolMenus.close();
+    searchController?.close();
+    if (lod1Collection && lod1StatsPoints) {
+      actualizarResumenLod1();
+      return;
+    }
+    lod1StatsUi?.setLoading();
+    void asegurarLod1Cargado().then(
+      () => {
+        actualizarResumenLod1();
+      },
+      (error: unknown) => {
+        console.error("No se pudo cargar el resumen del LOD1.", error);
+        lod1StatsUi?.setError(
+          "No se pudieron cargar los datos del piloto LOD1. Comprueba la conexión.",
+        );
+      },
+    );
+  };
+
+  const lod1StatsUi: Lod1StatsPanel | undefined = esLod1
+    ? createLod1StatsPanel(root, { onOpen: abrirResumenLod1 })
+    : undefined;
+  map.on("moveend", actualizarResumenLod1);
+  map.on("zoomend", actualizarResumenLod1);
 
   const actualizarGruposVista = (view: Vista): void => {
     if (!aplicacion) {
@@ -789,11 +910,11 @@ export function renderViewer(root: HTMLElement): void {
       pnoaCoordinateTools?.setEnabled(false);
       status.textContent = "Cargando LOD1 del Distrito Noroeste…";
       try {
-        lod1Api ??= await import("./viewer-lod1");
-        if (!lod1Collection) {
-          lod1Collection = await lod1Api.loadLod1Collection(LOD1_NOROESTE_URL);
-          lod1DwellingScale = lod1Api.lod1DwellingScale(lod1Collection);
-          lod1EditionScale = lod1Api.lod1EditionScale(lod1Collection);
+        await asegurarLod1Cargado();
+        const api = lod1Api;
+        const collection = lod1Collection;
+        if (!api || !collection) {
+          return;
         }
         if (!createSearchHighlightLayers) {
           ({ createSearchHighlightLayers } = await import("./viewer-search-3d"));
@@ -801,11 +922,11 @@ export function renderViewer(root: HTMLElement): void {
         if (activeView !== "3d") {
           return;
         }
-        overlay ??= lod1Api.createLod1Overlay();
+        overlay ??= api.createLod1Overlay();
         if (!map.hasControl(overlay)) {
           map.addControl(overlay);
         }
-        lod1Ui ??= lod1Api.createLod1SelectionPanel(root, {
+        lod1Ui ??= api.createLod1SelectionPanel(root, {
           onClear: () => {
             lod1SelectedId = null;
             actualizarCapaLod1();
@@ -820,14 +941,15 @@ export function renderViewer(root: HTMLElement): void {
         actualizarLeyendaLod1();
         actualizarCapaLod1();
         if (lod1SelectedId) {
-          const feature = lod1Collection.features.find(
+          const feature = collection.features.find(
             (item) => item.properties.building_id === lod1SelectedId,
           );
           if (feature) {
-            lod1Ui.show(lod1Api.describeLod1Building(feature));
+            lod1Ui.show(api.describeLod1Building(feature));
           }
         }
-        status.textContent = `LOD1 del Distrito Noroeste cargado: ${lod1Collection.features.length} edificios. Haz clic en un volumen para consultar la ficha del edificio.`;
+        actualizarResumenLod1();
+        status.textContent = `LOD1 del Distrito Noroeste cargado: ${collection.features.length} edificios. Haz clic en un volumen para consultar la ficha del edificio.`;
       } catch (error) {
         console.error("No se pudo cargar el LOD1 del Distrito Noroeste.", error);
         if (activeView === "3d") {

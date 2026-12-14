@@ -9,6 +9,7 @@ from typing import Any, cast
 
 import pytest
 
+from qurtuba_geohub_data import collector as collector_module
 from qurtuba_geohub_data.collector import (
     CollectorError,
     collect_registry,
@@ -1174,6 +1175,45 @@ def test_deadline_rechecked_immediately_before_replace(
     assert target.read_bytes() == GEOJSON_PAYLOAD
     assert first.manifest_path.read_bytes() == manifest_before
     assert not list(tmp_path.rglob(".part-*"))
+
+
+def test_deadline_rechecked_after_backup_before_replace(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    registry = build_registry()
+    first = collect_registry(
+        registry,
+        tmp_path,
+        opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD)),
+        clock=lambda: datetime(2026, 12, 14, 10, 0, tzinfo=UTC),
+    )
+    manifest_before = first.manifest_path.read_bytes()
+    target = tmp_path / "test-ckan" / "movilidad" / "carga-descarga.geojson"
+    clock = FakeClock()
+    real_create_backup = collector_module._create_backup
+
+    def slow_create_backup(path: Path) -> Path:
+        clock.now += 10
+        return real_create_backup(path)
+
+    monkeypatch.setattr(
+        "qurtuba_geohub_data.collector._create_backup", slow_create_backup
+    )
+
+    with pytest.raises(CollectorError, match="tiempo máximo de ejecución"):
+        collect_registry(
+            registry,
+            tmp_path,
+            opener=FakeOpener(FakeResponse(ALT_GEOJSON_PAYLOAD)),
+            max_total_seconds=5,
+            monotonic=clock,
+        )
+
+    assert target.read_bytes() == GEOJSON_PAYLOAD
+    assert first.manifest_path.read_bytes() == manifest_before
+    assert not list(tmp_path.rglob(".part-*"))
+    assert not list(tmp_path.rglob(".backup-*"))
 
 
 def test_preflight_rejects_unsafe_path_without_partial_capture(

@@ -860,6 +860,11 @@ def collect_registry(
                         if target.is_file():
                             backup_path = _create_backup(target)
                         try:
+                            if monotonic_fn() >= deadline:
+                                raise _TimeBudgetExceededError(
+                                    f"{resource_id}: se superó el tiempo máximo de "
+                                    "ejecución."
+                                )
                             previous_entry = manifest_entries.get(key)
                             previous_manifest_changed = manifest_changed
                             entry_changed = previous_entry != entry

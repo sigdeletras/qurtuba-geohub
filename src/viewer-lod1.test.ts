@@ -531,6 +531,10 @@ describe("renderViewerLayout del piloto LOD1 en 2D", () => {
     ).toBe("lod1-stats-panel");
     const stack = root.querySelector(".viewer-tool-stack");
     expect(stack?.querySelector("#viewer-search-panel")).not.toBeNull();
+    expect(stack?.querySelector("#basemap-panel")).not.toBeNull();
+    expect(
+      root.querySelector("#basemap-toggle")?.closest(".viewer-toolbar"),
+    ).not.toBeNull();
     expect(stack?.querySelector("#lod1-selection")).not.toBeNull();
     expect(root.querySelector("#lod1-stats-panel")).not.toBeNull();
     expect(

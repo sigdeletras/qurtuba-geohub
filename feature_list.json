@@ -1178,5 +1178,38 @@
       "CI de GitHub Actions en verde para push y pull_request; quality gate (npm run check) y build estático correctos."
     ],
     "notes": "Nivel L1. Reorganización editorial y de presentación, sin nuevas funcionalidades de IA, cambios de arquitectura ni modificaciones de ADR. La segunda iteración de rediseño visual de «Cómo se construye Qurtuba» queda fuera de alcance. Integrada en master mediante PR #114. Pendiente revisión manual responsive y de accesibilidad."
+  },
+  {
+    "id": "selector-mapas-base-visor",
+    "area": "gemelo-digital",
+    "title": "Selector de mapas base en el visor",
+    "user_visible_behavior": "El visitante dispone en la barra de herramientas del visor de un selector de mapa base en Explorar y en todas las aplicaciones, en vistas 2D y 3D, para cambiar entre la ortofotografía PNOA, OpenStreetMap y el Mapa Base oficial del IGN/CNIG sin perder cámara, capas superpuestas, selección ni mediciones, con atribución dinámica por fuente activa y sin superposiciones con otros paneles.",
+    "depends_on": [
+      "bootstrap-tecnico",
+      "aplicaciones-visor"
+    ],
+    "status": "passing",
+    "verification": [
+      "Registrar la feature en feature_list.json y la especificación docs/specs/selector-mapas-base-visor.md con fuentes, URLs, licencias y atribuciones.",
+      "Añadir un botón global Mapa base en la barra de herramientas y un panel apilado en .viewer-tool-stack con PNOA, OpenStreetMap y Mapa Base IGN/CNIG.",
+      "Sustituir la capa ráster base conservando cámara, overlays, selección LOD1 y mediciones en 2D y 3D.",
+      "Actualizar la atribución visible a la fuente activa sin atribuciones falsas de fuentes inactivas.",
+      "Coordinar el selector con buscador, menús de herramientas, paneles contextuales y resumen LOD1 sin superposiciones.",
+      "Cumplir teclado, foco visible, aria-pressed, Escape, clic exterior, objetivos táctiles y responsive a 320 px.",
+      "Añadir pruebas unitarias y de layout del selector, del cambio de fuente y de la coordinación de paneles.",
+      "Ejecutar npm run check, npm run build, gates Python y ./init.sh; comprobar en navegador las tres fuentes y la actualización de atribución.",
+      "Validación independiente L2 en sesión distinta antes de accepted."
+    ],
+    "evidence": [
+      "Issue #128: https://github.com/sigdeletras/qurtuba-geohub/issues/128.",
+      "Especificación: docs/specs/selector-mapas-base-visor.md.",
+      "Servicios verificados empíricamente el 2026-12-14: tesela OSM 200 image/png; WMTS ign-base IGNBaseTodo 200 image/jpeg; capacidades PNOA WMS e ign-base accesibles.",
+      "Implementación en rama feat/mapas-base-visor: selector en src/viewer-basemaps.ts, integración y atribución dinámica en src/viewer.ts, URLs en src/viewer-sources.ts, estilos en src/style.css y fichas en src/apps.ts.",
+      "Pruebas: src/viewer-basemaps.test.ts nuevo y ampliaciones en src/viewer.test.ts y src/viewer-lod1.test.ts; npm run check con 166 tests en verde en 18 ficheros; npm run build correcto.",
+      "Gates: ruff check, ruff format --check, mypy src y pytest (56 tests) en verde; ./init.sh completo correcto.",
+      "Navegador: PNOA por defecto en Explorar 2D; OSM e IGN cargan teselas en 2D y 3D; Mediciones conserva herramienta, contexto y vértice; Edificios 3D conserva edificios, paneles y temática; atribución dinámica sin PNOA residual; apilado sin superposiciones; teclado, Escape, clic exterior y responsive 320/375/700/1280 px; consola sin errores.",
+      "Corrección: selección de mapa base antes de cargar el estilo diferida a style.load/load; verificado que la elección temprana de IGN carga sus teselas sin errores."
+    ],
+    "notes": "Issue #128. Nivel L2 por integrar nuevos servicios externos de mapa base y documentar sus licencias y atribuciones; afecta al shell compartido del visor. Fuentes: PNOA WMS (CC BY 4.0, IGN/SCNE), OpenStreetMap Standard Tile Layer (ODbL 1.0, © OpenStreetMap contributors, política de uso de teselas OSM) y Mapa Base IGN/CNIG WMTS IGNBaseTodo (CC BY 4.0). No cambia CRS/datum, teselas 3D PNOA ni pipeline; no añade dependencias. Estado passing tras verificaciones del implementador; validación independiente L2 y paso a accepted pendientes; PR pendiente de abrir hacia master."
   }
 ]

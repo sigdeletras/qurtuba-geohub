@@ -39,12 +39,23 @@ describe("renderViewerLayout", () => {
     );
     const searchToggle = root.querySelector<HTMLButtonElement>("#viewer-search-toggle");
     const searchPanel = root.querySelector<HTMLElement>("#viewer-search-panel");
+    const basemapToggle = root.querySelector<HTMLButtonElement>("#basemap-toggle");
+    const basemapPanel = root.querySelector<HTMLElement>("#basemap-panel");
 
     expect(nav?.getAttribute("tabindex")).toBe("0");
     expect(searchToggle?.closest(".viewer-toolbar")).not.toBeNull();
     expect(searchToggle?.getAttribute("aria-controls")).toBe("viewer-search-panel");
     expect(searchPanel?.hasAttribute("hidden")).toBe(true);
     expect(searchPanel?.closest(".viewer-tool-dock")).not.toBeNull();
+    expect(basemapToggle?.closest(".viewer-toolbar")).not.toBeNull();
+    expect(basemapToggle?.getAttribute("aria-controls")).toBe("basemap-panel");
+    expect(basemapPanel?.hasAttribute("hidden")).toBe(true);
+    expect(basemapPanel?.closest(".viewer-tool-stack")).not.toBeNull();
+    expect(
+      Array.from(root.querySelectorAll("[data-basemap]")).map((button) =>
+        button.getAttribute("data-basemap"),
+      ),
+    ).toEqual(["pnoa", "osm", "ign-base"]);
     expect(tabs.map((tab) => tab.textContent)).toEqual([
       "Explorar",
       "Mediciones",
@@ -83,9 +94,27 @@ describe("renderViewerLayout", () => {
     expect(dock?.querySelector(".viewer-toolbar")).not.toBeNull();
     expect(stack?.querySelector(".viewer-toolbar")).toBeNull();
     expect(stack?.querySelector("#viewer-search-panel")).not.toBeNull();
+    expect(stack?.querySelector("#basemap-panel")).not.toBeNull();
     expect(stack?.querySelector(".viewer-menu-panels")).not.toBeNull();
     expect(stack?.querySelector("#viewer-search-selected")).not.toBeNull();
     expect(stack?.querySelector("#measurement-context")).not.toBeNull();
+  });
+
+  it("muestra el selector de mapa base en cualquier aplicación y vista", () => {
+    for (const aplicacion of [null, MEDICIONES, APLICACION_SOLO_3D]) {
+      for (const vista of ["2d", "3d"] as const) {
+        const root = document.createElement("div");
+        renderViewerLayout(root, aplicacion, vista);
+
+        expect(
+          root.querySelector("#basemap-toggle")?.closest(".viewer-toolbar"),
+        ).not.toBeNull();
+        expect(
+          root.querySelector("#basemap-panel")?.closest(".viewer-tool-stack"),
+        ).not.toBeNull();
+        expect(root.querySelectorAll("[data-basemap]")).toHaveLength(3);
+      }
+    }
   });
 
   it("renders the application strip, one toolbar and the measurement menu", () => {
@@ -123,6 +152,7 @@ describe("renderViewerLayout", () => {
     );
     expect(toolbar?.getAttribute("aria-label")).toBe("Herramientas del visor");
     expect(toolbar?.contains(root.querySelector(".viewer-app-sheet-link"))).toBe(true);
+    expect(toolbar?.contains(root.querySelector("#basemap-toggle"))).toBe(true);
     expect(viewSwitch).not.toBeNull();
     expect(toolbar?.contains(viewSwitch)).toBe(true);
     expect(toolbar?.contains(groupToggle)).toBe(true);

@@ -23,7 +23,20 @@ import {
   type Herramienta,
   type Vista,
 } from "./apps";
-import { PNOA_TILESET_URL, PNOA_WMS_URL, LOD1_NOROESTE_URL } from "./viewer-sources";
+import { PNOA_TILESET_URL, LOD1_NOROESTE_URL } from "./viewer-sources";
+import {
+  BASEMAP_LAYER_ID,
+  BASEMAP_SOURCE_ID,
+  DEFAULT_BASEMAP_ID,
+  applyBasemap,
+  getBasemap,
+  getBasemapSource,
+  renderBasemapPanel,
+  renderBasemapToggle,
+  setupBasemapSelector,
+  type BasemapId,
+  type BasemapSelector,
+} from "./viewer-basemaps";
 import type { GeoSearchResult } from "./geosearch";
 import { createMeasurementTools } from "./viewer-measurements-2d";
 import type {
@@ -331,6 +344,7 @@ function renderToolDock(aplicacion: Aplicacion | null, vistaActiva: Vista): stri
     <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
       ${renderSearchToggle()}
       ${renderViewControl(aplicacion, vistaActiva)}
+      ${renderBasemapToggle()}
       ${aplicacion ? renderMenuButtons(aplicacion, vistaActiva) : ""}
       ${aplicacion?.recurso3d === "lod1" ? renderLod1StatsToggle() : ""}
       ${
@@ -348,6 +362,7 @@ function renderToolDock(aplicacion: Aplicacion | null, vistaActiva: Vista): stri
       ${toolbar}
       <div class="viewer-tool-stack">
         ${renderSearchPanel()}
+        ${renderBasemapPanel()}
         ${aplicacion ? renderMenuPanels(aplicacion, vistaActiva) : ""}
         ${renderSelectedResult()}
         ${renderContextPanels(aplicacion)}
@@ -526,7 +541,7 @@ export function renderViewerLayout(
         <div class="viewer-tools">
           ${renderToolDock(aplicacion, vistaActiva)}
           <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">
-            Cargando ortofotografía PNOA…
+            Cargando mapa base…
           </p>
         </div>
         ${renderLod1StatsPanel(aplicacion)}
@@ -557,6 +572,7 @@ export function renderViewer(root: HTMLElement): void {
   const toolMenus = setupToolMenus(root, {
     onOpen: () => {
       searchController?.close();
+      basemapUi?.close();
       lod1StatsUi?.close();
     },
   });
@@ -583,6 +599,7 @@ export function renderViewer(root: HTMLElement): void {
     getHerramientasDeMenu(aplicacion, "mediciones", "3d").length > 0;
   const config = configEfectiva(aplicacion, vista);
   const esLod1 = aplicacion?.recurso3d === "lod1";
+  const initialBasemap = DEFAULT_BASEMAP_ID;
   let activeView: Vista = vista;
 
   const map = new MapLibreMap({
@@ -595,19 +612,13 @@ export function renderViewer(root: HTMLElement): void {
     style: {
       version: 8,
       sources: {
-        "pnoa-ortho": {
-          type: "raster",
-          tiles: [PNOA_WMS_URL],
-          tileSize: 256,
-          attribution:
-            '<a href="https://www.ign.es/wms-inspire/pnoa-ma">PNOA · IGN</a> · CC BY 4.0 <a href="https://www.scne.es/">SCNE</a>',
-        },
+        [BASEMAP_SOURCE_ID]: getBasemapSource(initialBasemap),
       },
       layers: [
         {
-          id: "pnoa-ortho",
+          id: BASEMAP_LAYER_ID,
           type: "raster",
-          source: "pnoa-ortho",
+          source: BASEMAP_SOURCE_ID,
         },
       ],
     },
@@ -620,16 +631,65 @@ export function renderViewer(root: HTMLElement): void {
     map.setMaxZoom(config.zoomMax);
   }
 
+  let attributionControl: AttributionControl | null = null;
+  let currentCustomAttribution: string | undefined;
+  const sincronizarAtribucion = (view: Vista, force = false): void => {
+    const next = esLod1
+      ? "LOD1 piloto: Catastro (Building y BuildingPart) y MDT02 · IGN/CNIG."
+      : view === "3d"
+        ? `<a href="${PNOA_TILESET_URL}" target="_blank" rel="noreferrer">Teselas 3D PNOA · IDEE</a>`
+        : undefined;
+    if (!force && attributionControl && next === currentCustomAttribution) {
+      return;
+    }
+    if (attributionControl) {
+      map.removeControl(attributionControl);
+    }
+    currentCustomAttribution = next;
+    attributionControl = new AttributionControl({
+      compact: true,
+      customAttribution: next,
+    });
+    map.addControl(attributionControl);
+  };
+
   map.addControl(new NavigationControl({ visualizePitch: true }));
   map.addControl(new ScaleControl({ unit: "metric" }));
-  map.addControl(
-    new AttributionControl({
-      compact: true,
-      customAttribution: esLod1
-        ? 'LOD1 piloto: Catastro (Building y BuildingPart) y MDT02 · IGN/CNIG. <a href="https://www.ign.es/wms-inspire/pnoa-ma">PNOA · IGN</a> · CC BY 4.0'
-        : `<a href="${PNOA_TILESET_URL}" target="_blank" rel="noreferrer">Teselas 3D PNOA · IDEE</a>`,
-    }),
-  );
+  sincronizarAtribucion(vista, true);
+
+  const nombreMapaBase = (): string =>
+    getBasemap(basemapUi?.getSelected() ?? initialBasemap).name;
+
+  let estiloListo = false;
+  let pendingBasemap: BasemapId | null = null;
+  const flushPendingBasemap = (): void => {
+    if (!pendingBasemap) {
+      return;
+    }
+    const id = pendingBasemap;
+    pendingBasemap = null;
+    applyBasemap(map, id);
+    sincronizarAtribucion(activeView, true);
+  };
+
+  const basemapUi: BasemapSelector = setupBasemapSelector(root, {
+    initial: initialBasemap,
+    onOpen: () => {
+      toolMenus.close();
+      searchController?.close();
+      lod1StatsUi?.close();
+    },
+    onSelect: (id: BasemapId) => {
+      if (estiloListo) {
+        pendingBasemap = null;
+        applyBasemap(map, id);
+        sincronizarAtribucion(activeView, true);
+      } else {
+        pendingBasemap = id;
+      }
+      status.textContent = `Mapa base: ${getBasemap(id).name}.`;
+    },
+  });
 
   const measurementTools = hasMeasurement
     ? createMeasurementTools(map, root)
@@ -728,6 +788,7 @@ export function renderViewer(root: HTMLElement): void {
     initialView: vista,
     onOpen: () => {
       toolMenus.close();
+      basemapUi?.close();
       lod1StatsUi?.close();
     },
     onResultChange: (result) => {
@@ -783,6 +844,7 @@ export function renderViewer(root: HTMLElement): void {
 
   const abrirResumenLod1 = (): void => {
     searchController?.close();
+    basemapUi?.close();
     if (lod1Collection && lod1StatsPoints) {
       actualizarResumenLod1();
       return;
@@ -841,17 +903,22 @@ export function renderViewer(root: HTMLElement): void {
       });
       return;
     }
-    status.textContent = mensaje ?? "Ortofotografía PNOA cargada. Vista 2D.";
+    status.textContent = mensaje ?? `Mapa base: ${nombreMapaBase()} · vista 2D.`;
   };
-  map.on("style.load", inicializarVista);
-  map.on("load", inicializarVista);
-  if (map.isStyleLoaded()) {
+  const prepararMapa = (): void => {
+    estiloListo = true;
+    flushPendingBasemap();
     inicializarVista();
+  };
+  map.on("style.load", prepararMapa);
+  map.on("load", prepararMapa);
+  if (map.isStyleLoaded()) {
+    prepararMapa();
   }
   map.on("error", ({ error }) => {
     console.error("Error al cargar los recursos geográficos del visor.", error);
     status.textContent =
-      "No se pudieron cargar los recursos del mapa. Comprueba la conexión o el servicio PNOA.";
+      "No se pudieron cargar los recursos del mapa. Comprueba la conexión o el servicio de mapa base.";
   });
   map.on("click", (event) => {
     if (!esLod1 || !lod1SelectedId || !overlay || !lod1Layer) {
@@ -896,6 +963,8 @@ export function renderViewer(root: HTMLElement): void {
     activeView = view;
     const is3d = view === "3d";
     toolMenus.close();
+    basemapUi?.close();
+    sincronizarAtribucion(view);
     searchController?.setView(view);
     actualizarGruposVista(view);
     for (const button of modeButtons) {
@@ -967,7 +1036,7 @@ export function renderViewer(root: HTMLElement): void {
     if (!is3d) {
       pnoaCoordinateTools?.setEnabled(false);
       overlay?.setProps({ layers: [] });
-      status.textContent = "Ortofotografía PNOA · vista 2D.";
+      status.textContent = `Mapa base: ${nombreMapaBase()} · vista 2D.`;
       return;
     }
 

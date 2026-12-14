@@ -513,7 +513,6 @@ describe("createLod1SelectionPanel", () => {
 
     const container = root.querySelector<HTMLElement>("#lod1-selection");
     const fields = root.querySelector<HTMLElement>("#lod1-selection-fields");
-    const catastroLink = root.querySelector<HTMLAnchorElement>("#lod1-catastro-link");
     const clearButton = root.querySelector<HTMLButtonElement>(
       '[data-lod1-action="clear"]',
     );
@@ -539,15 +538,12 @@ describe("createLod1SelectionPanel", () => {
     expect(facadeLink?.href).toBe(selection.facadeImageUrl);
     expect(facadeLink?.getAttribute("target")).toBe("_blank");
     expect(facadeLink?.getAttribute("rel")).toBe("noopener noreferrer");
-    expect(catastroLink?.hidden).toBe(false);
-    expect(catastroLink?.href).toBe(selection.cadastreUrl);
-    expect(catastroLink?.getAttribute("target")).toBe("_blank");
-    expect(catastroLink?.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(root.querySelector("#lod1-catastro-link")).toBeNull();
 
     clearButton?.click();
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(fields?.querySelectorAll("dt")).toHaveLength(0);
-    expect(catastroLink?.hidden).toBe(true);
+    expect(fields?.querySelectorAll("a")).toHaveLength(0);
 
     panel.show(selection);
     root.querySelector<HTMLButtonElement>("#lod1-select-toggle")?.click();

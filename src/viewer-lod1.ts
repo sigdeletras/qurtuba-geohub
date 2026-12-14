@@ -739,7 +739,6 @@ export function createLod1SelectionPanel(
   const legendContainer = root.querySelector<HTMLElement>(".lod1-legend");
   const legendTitle = root.querySelector<HTMLElement>("#lod1-legend-title");
   const legendList = root.querySelector<HTMLElement>("#lod1-legend-list");
-  const catastroLink = root.querySelector<HTMLAnchorElement>("#lod1-catastro-link");
 
   if (!panel || !fields || !message || !clearButton) {
     throw new Error("No se encontró el panel LOD1 del visor.");
@@ -750,14 +749,6 @@ export function createLod1SelectionPanel(
   const clear = (nextMessage: string = DEFAULT_MESSAGE): void => {
     fields.replaceChildren();
     clearButton.disabled = true;
-    if (catastroLink) {
-      catastroLink.hidden = true;
-      catastroLink.href = cadastralParcelUrl(null);
-      catastroLink.setAttribute(
-        "aria-label",
-        "Buscar en la Sede Electrónica del Catastro",
-      );
-    }
     message.textContent = nextMessage;
   };
 
@@ -846,15 +837,6 @@ export function createLod1SelectionPanel(
           definition.textContent = value;
         }
         fields.append(term, definition);
-      }
-      if (catastroLink) {
-        catastroLink.href =
-          selection.cadastreUrl ?? cadastralParcelUrl(selection.buildingId);
-        catastroLink.hidden = false;
-        catastroLink.setAttribute(
-          "aria-label",
-          `Abrir la parcela ${selection.buildingId} en la Sede Electrónica del Catastro`,
-        );
       }
       clearButton.disabled = false;
       message.textContent = `Edificio ${selection.buildingId} seleccionado.`;

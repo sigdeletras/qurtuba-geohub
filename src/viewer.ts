@@ -35,7 +35,6 @@ import type {
   Lod1SelectionPanel,
 } from "./viewer-lod1";
 import { LOD1_USE_COLORS, LOD1_USE_LEGEND, rgbaCss } from "./viewer-lod1-legend";
-import { cadastralParcelUrl } from "./catastro";
 import {
   CATASTRO_ICON,
   COPY_ICON,
@@ -354,7 +353,6 @@ function renderContextPanels(aplicacion: Aplicacion | null): string {
           <button type="button" data-lod1-action="clear" disabled>Limpiar selección</button>
         </div>
         <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
-        <a id="lod1-catastro-link" class="lod1-catastro-link" href="${cadastralParcelUrl(null)}" target="_blank" rel="noopener noreferrer" aria-label="Buscar en la Sede Electrónica del Catastro" hidden>${CATASTRO_ICON}<span>Abrir en la Sede Electrónica del Catastro</span></a>
         <div class="lod1-theme" role="group" aria-label="Temática de la capa LOD1">
           <button type="button" class="lod1-theme-button" data-lod1-theme="use" aria-pressed="true">Uso</button>
           <button type="button" class="lod1-theme-button" data-lod1-theme="dwellings" aria-pressed="false">Viviendas</button>

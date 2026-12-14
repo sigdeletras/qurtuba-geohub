@@ -989,40 +989,6 @@ main {
   outline-offset: 1px;
 }
 
-.lod1-catastro-link {
-  display: inline-flex;
-  min-height: 36px;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding-inline: 0.55rem;
-  border: 1px solid rgb(var(--ink-rgb) / 14%);
-  border-radius: var(--radius-control);
-  background: var(--paper-96);
-  color: var(--signal-ink);
-  font-size: 0.78rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.lod1-catastro-link:hover {
-  background: var(--signal-soft);
-}
-
-.lod1-catastro-link:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.lod1-catastro-link[hidden] {
-  display: none;
-}
-
-.lod1-catastro-link .viewer-search-action-icon {
-  width: 16px;
-  height: 16px;
-}
-
 .lod1-legend-title {
   margin: 0;
   color: var(--color-muted);

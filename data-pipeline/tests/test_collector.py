@@ -730,6 +730,8 @@ def test_failures_preserve_previous_capture(
         b"<body>Error</body>",
         b"<script>alert(1)</script>",
         b"<meta charset='utf-8'>",
+        b" " * 3000 + b"<html><body>Error</body></html>",
+        b"<?xml version='1.0' " + b"x" * 3000 + b"?><!doctype html><html>Error</html>",
     ],
 )
 def test_html_body_without_content_type_is_rejected(
@@ -747,6 +749,22 @@ def test_html_body_without_content_type_is_rejected(
         )
 
     assert [path for path in tmp_path.rglob("*") if path.is_file()] == []
+
+
+def test_long_xml_comment_before_non_html_content_is_accepted(
+    tmp_path: Path,
+) -> None:
+    body = b"<?xml version='1.0'?><!--" + b"x" * 5000 + b"--><kml><Placemark/></kml>"
+    registry = build_registry([local_resource(format="KML")])
+
+    summary = collect_registry(
+        registry,
+        tmp_path,
+        opener=FakeOpener(FakeResponse(body, content_type="application/octet-stream")),
+    )
+
+    assert len(summary.captured) == 1
+    assert summary.captured[0].path.read_bytes() == body
 
 
 def test_protocol_errors_are_retried_and_controlled(tmp_path: Path) -> None:
@@ -904,6 +922,26 @@ def test_cli_reports_response_close_errors_without_traceback(
     assert "Traceback" not in captured.err
     if output_dir.exists():
         assert [path for path in output_dir.rglob("*") if path.is_file()] == []
+
+
+def test_cli_reports_invalid_encoding_manifest_without_traceback(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    registry_path = tmp_path / "source.json"
+    registry_path.write_text(json.dumps(build_registry()), encoding="utf-8")
+    output_dir = tmp_path / "out"
+    output_dir.mkdir()
+    (output_dir / "manifest.json").write_bytes(b"\xff\xfe{not utf8")
+    exit_code = main(
+        ["--registry", str(registry_path), "--output-dir", str(output_dir)]
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert "Error:" in captured.err
+    assert "Traceback" not in captured.err
+    assert not list(tmp_path.rglob("*.geojson"))
 
 
 def test_cli_reports_invalid_encoding_registry_without_traceback(
@@ -1093,6 +1131,78 @@ def test_protocol_failure_after_first_capture_keeps_manifest_consistent(
     assert entries["primero"]["bytes"] == len(ALT_GEOJSON_PAYLOAD)
     assert entries["segundo"]["sha256"] == hashlib.sha256(GEOJSON_PAYLOAD).hexdigest()
     assert not list(tmp_path.rglob(".part-*"))
+
+
+def test_deadline_rechecked_immediately_before_replace(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    registry = build_registry()
+    first = collect_registry(
+        registry,
+        tmp_path,
+        opener=FakeOpener(FakeResponse(GEOJSON_PAYLOAD)),
+        clock=lambda: datetime(2026, 12, 14, 10, 0, tzinfo=UTC),
+    )
+    manifest_before = first.manifest_path.read_bytes()
+    target = tmp_path / "test-ckan" / "movilidad" / "carga-descarga.geojson"
+    clock = FakeClock()
+
+    def crossing_matches(
+        previous: dict[str, object] | None,
+        downloaded: Any,
+        target_path: Path,
+    ) -> bool:
+        clock.now += 10
+        return False
+
+    monkeypatch.setattr(
+        "qurtuba_geohub_data.collector._matches_previous",
+        crossing_matches,
+    )
+
+    with pytest.raises(CollectorError, match="tiempo máximo de ejecución"):
+        collect_registry(
+            registry,
+            tmp_path,
+            opener=FakeOpener(FakeResponse(ALT_GEOJSON_PAYLOAD)),
+            max_total_seconds=5,
+            monotonic=clock,
+        )
+
+    assert target.read_bytes() == GEOJSON_PAYLOAD
+    assert first.manifest_path.read_bytes() == manifest_before
+    assert not list(tmp_path.rglob(".part-*"))
+
+
+def test_preflight_rejects_unsafe_path_without_partial_capture(
+    tmp_path: Path,
+) -> None:
+    registry = build_registry(
+        [
+            local_resource("primero", url="https://example.org/primero.geojson"),
+            local_resource("../escape", url="https://example.org/escape.geojson"),
+        ]
+    )
+    output_dir = tmp_path / "mixed"
+    opener = FakeOpener()
+
+    with pytest.raises(CollectorError, match="no es seguro para una ruta"):
+        collect_registry(registry, output_dir, opener=opener)
+
+    assert opener.calls == []
+    assert not output_dir.exists()
+    assert [path for path in tmp_path.rglob("*") if path.is_file()] == []
+
+    selected_opener = FakeOpener()
+    summary = collect_registry(
+        registry,
+        tmp_path / "selected",
+        resource_ids={"primero"},
+        opener=selected_opener,
+    )
+    assert selected_opener.calls == ["https://example.org/primero.geojson"]
+    assert [record.resource_id for record in summary.captured] == ["primero"]
 
 
 def test_unexpected_exception_before_replace_preserves_target_and_manifest(

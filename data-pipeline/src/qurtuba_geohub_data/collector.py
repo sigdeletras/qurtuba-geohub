@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import codecs
 import hashlib
 import http.client
 import json
@@ -136,7 +137,7 @@ def _load_manifest(path: Path) -> dict[tuple[str, str], dict[str, object]]:
         return {}
     try:
         payload: object = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise CollectorError(f"No se puede leer el manifiesto {path}: {exc}") from exc
     if not isinstance(payload, dict):
         raise CollectorError(f"El manifiesto {path} no es un objeto JSON.")
@@ -212,36 +213,72 @@ def _read_json(path: Path, expected_format: str) -> object:
         ) from exc
 
 
-_XML_DECLARATION_PREFIX = re.compile(r"<\?xml\b.*?\?>", re.IGNORECASE | re.DOTALL)
 _HTML_START_PREFIX = re.compile(
-    r"(?:<!doctype\s+html|<html\b|<head\b|<body\b|<script\b|<meta\b)"
+    r"(?:<!doctype\s+html\b|<html\b|<head\b|<body\b|<script\b|<meta\b)"
 )
+_SCAN_CHUNK_SIZE = 8192
 
 
-def _looks_like_html(raw_prefix: bytes) -> bool:
-    if raw_prefix.startswith((b"\xff\xfe", b"\xfe\xff")):
-        text = raw_prefix.decode("utf-16", errors="ignore")
-    else:
-        if raw_prefix.startswith(b"\xef\xbb\xbf"):
-            raw_prefix = raw_prefix[3:]
-        text = raw_prefix.decode("utf-8", errors="ignore")
-    text = text.lower().lstrip()
-    while True:
-        previous = text
-        text = text.lstrip()
-        xml_declaration = _XML_DECLARATION_PREFIX.match(text)
-        if xml_declaration:
-            text = text[xml_declaration.end() :]
-            continue
-        if text.startswith("<!--"):
-            comment_end = text.find("-->")
-            if comment_end == -1:
+def _looks_like_html_file(path: Path) -> bool:
+    with path.open("rb") as handle:
+        header = handle.read(4)
+        if header.startswith((b"\xff\xfe", b"\xfe\xff")):
+            encoding = "utf-16"
+        else:
+            encoding = "utf-8-sig"
+        handle.seek(0)
+        decoder = codecs.getincrementaldecoder(encoding)(errors="ignore")
+        state = "skipping"
+        buffer = ""
+        eof = False
+        while True:
+            if not eof:
+                raw_chunk = handle.read(_SCAN_CHUNK_SIZE)
+                if raw_chunk:
+                    buffer += decoder.decode(raw_chunk)
+                else:
+                    buffer += decoder.decode(b"", final=True)
+                    eof = True
+            if state == "skipping":
+                buffer = buffer.lstrip()
+                if not buffer:
+                    if eof:
+                        return False
+                    continue
+                lowered = buffer.lower()
+                if lowered.startswith("<!--"):
+                    buffer = buffer[4:]
+                    state = "comment"
+                    continue
+                if lowered.startswith("<?xml"):
+                    buffer = buffer[5:]
+                    state = "xmldecl"
+                    continue
+                if not eof and (
+                    "<!--".startswith(lowered) or "<?xml".startswith(lowered)
+                ):
+                    continue
+                if not eof and len(buffer) < 32:
+                    continue
+                return bool(_HTML_START_PREFIX.match(lowered))
+            if state == "comment":
+                comment_end = buffer.find("-->")
+                if comment_end != -1:
+                    buffer = buffer[comment_end + 3 :]
+                    state = "skipping"
+                    continue
+                if eof:
+                    return True
+                buffer = buffer[-2:]
+                continue
+            declaration_end = buffer.find("?>")
+            if declaration_end != -1:
+                buffer = buffer[declaration_end + 2 :]
+                state = "skipping"
+                continue
+            if eof:
                 return True
-            text = text[comment_end + 3 :]
-            continue
-        if text == previous:
-            break
-    return bool(_HTML_START_PREFIX.match(text))
+            buffer = buffer[-1:]
 
 
 def _validate_downloaded_format(path: Path, expected_format: str) -> str:
@@ -265,11 +302,10 @@ def _validate_downloaded_format(path: Path, expected_format: str) -> str:
         _read_json(path, "JSON")
         return "json"
     try:
-        with path.open("rb") as handle:
-            raw_prefix = handle.read(2048)
+        is_html = _looks_like_html_file(path)
     except OSError as exc:
         raise CollectorError(f"No se puede leer el recurso descargado: {exc}") from exc
-    if _looks_like_html(raw_prefix):
+    if is_html:
         raise CollectorError(
             f"La respuesta no es un {expected_format} válido: parece HTML."
         )
@@ -589,6 +625,31 @@ def collect_registry(
             errors.append(f"La fuente '{source_id}' no está activa.")
         else:
             applicable_sources.append((source, source_id))
+    for source, source_id in applicable_sources:
+        datasets = cast(list[object], source.get("datasets"))
+        for dataset_item in datasets:
+            dataset = cast(dict[str, object], dataset_item)
+            dataset_id = cast(str, dataset.get("id"))
+            resources = cast(list[object], dataset.get("resources"))
+            for resource_item in resources:
+                resource = cast(dict[str, object], resource_item)
+                resource_id = cast(str, resource.get("id"))
+                if (
+                    selected_resources is not None
+                    and resource_id not in selected_resources
+                ):
+                    continue
+                if resource.get("integration_mode") not in {
+                    "local_copy",
+                    "local_derivative",
+                }:
+                    continue
+                try:
+                    _validate_path_segment(source_id, "fuente")
+                    _validate_path_segment(dataset_id, "dataset")
+                    _validate_path_segment(resource_id, "recurso")
+                except CollectorError as exc:
+                    errors.append(str(exc))
     if errors:
         raise CollectorError("\n".join(errors))
 
@@ -739,6 +800,11 @@ def collect_registry(
                             sha256=downloaded_sha,
                             size_bytes=downloaded_size,
                         )
+                        if monotonic_fn() >= deadline:
+                            raise _TimeBudgetExceededError(
+                                f"{resource_id}: se superó el tiempo máximo de "
+                                "ejecución."
+                            )
                         os.replace(downloaded.path, target)
                         downloaded = None
                         if manifest_entries.get(key) != entry:

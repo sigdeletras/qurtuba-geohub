@@ -8,6 +8,14 @@ export type GeoCandidate = {
   portalNumber?: string;
   cadastralReference?: string;
   cadastralAddress?: string;
+  postalCode?: string;
+  province?: string;
+  population?: string;
+  roadType?: string;
+  extension?: string;
+  address?: string;
+  meta?: string;
+  properties?: Record<string, string>;
 };
 
 export type SearchCoordinate = {
@@ -20,12 +28,25 @@ export type GeoSearchResult = {
   type: string;
   label: string;
   detail: string;
+  meta?: string;
   geometry: GeoJSON.Geometry | null;
   coordinate: SearchCoordinate | null;
   queryCoordinate: SearchCoordinate | null;
   source: "text" | "cadastral" | "reverse";
   countryCode?: string;
   cadastralReference?: string;
+  properties?: Record<string, string>;
+};
+
+export type CandidateMetaInput = {
+  type: string;
+  label?: string;
+  postalCode?: string;
+  population?: string;
+  province?: string;
+  municipality?: string;
+  cadastralReference?: string;
+  cadastralAddress?: string;
 };
 
 type JsonRecord = Record<string, unknown>;
@@ -65,6 +86,94 @@ function firstString(record: JsonRecord, keys: string[]): string {
     if (typeof value === "number" && Number.isFinite(value)) return String(value);
   }
   return "";
+}
+
+const CARTO_TYPE_LABELS: Record<string, string> = {
+  portal: "Portal",
+  callejero: "Calle",
+  codpost: "Código postal",
+  toponimo: "Topónimo",
+  refcatastral: "Referencia catastral",
+  carreteras: "Carretera",
+  municipio: "Municipio",
+  provincia: "Provincia",
+  "comunidad autonoma": "Comunidad autónoma",
+  poblacion: "Población",
+  expendeduria: "Expendeduría",
+  punto_recarga_electrica: "Punto de recarga eléctrica",
+  ngbe: "NGBE",
+};
+
+function normalizeTypeKey(type: string): string {
+  return type
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("es");
+}
+
+/** Etiqueta legible de una tipología de CartoCiudad sin alterar el tipo original. */
+export function cartoTypeLabel(type: string): string {
+  const key = normalizeTypeKey(type);
+  if (!key) return "";
+  return CARTO_TYPE_LABELS[key] ?? type.trim();
+}
+
+function uniqueValues(values: Array<string | undefined>): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const value of values) {
+    const trimmed = value?.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLocaleLowerCase("es");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(trimmed);
+  }
+  return result;
+}
+
+/** Construye la segunda línea discreta de un candidato evitando duplicados. */
+export function formatCandidateMeta(input: CandidateMetaInput): string {
+  const normalizedType = normalizeTypeKey(input.type);
+  const isRefCatastral = normalizedType === "refcatastral";
+  const parts: string[] = [];
+  const typeLabel = cartoTypeLabel(input.type);
+  if (typeLabel) parts.push(typeLabel);
+  if (input.postalCode) parts.push(`CP ${input.postalCode}`);
+  parts.push(...uniqueValues([input.population, input.municipality, input.province]));
+
+  if (input.cadastralReference) {
+    const reference = input.cadastralReference.toUpperCase();
+    parts.push(isRefCatastral ? reference : `Ref. catastral ${reference}`);
+  }
+  if (isRefCatastral) {
+    const associated = input.cadastralAddress?.trim();
+    const label = input.label?.trim();
+    if (
+      associated &&
+      associated.toLocaleLowerCase("es") !== label?.toLocaleLowerCase("es")
+    ) {
+      parts.push(`Dirección asociada: ${associated}`);
+    }
+  }
+  return parts.filter(Boolean).join(" · ");
+}
+
+function sanitizeProperties(record: JsonRecord): Record<string, string> {
+  const properties: Record<string, string> = {};
+  for (const [key, value] of Object.entries(record)) {
+    if (key === "geom" || key === "geometry") continue;
+    if (typeof value === "string") {
+      const trimmed = value.trim();
+      if (trimmed) properties[key] = trimmed;
+    } else if (typeof value === "number" && Number.isFinite(value)) {
+      properties[key] = String(value);
+    } else if (typeof value === "boolean") {
+      properties[key] = String(value);
+    }
+  }
+  return properties;
 }
 
 function propertiesOf(value: unknown): JsonRecord {
@@ -162,6 +271,17 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
 
   const municipality = municipalityOf(record) || "Córdoba";
   const portalNumber = firstString(record, ["portalNumber", "portal", "numeroPortal"]);
+  const postalCode = firstString(record, [
+    "postalCode",
+    "codigoPostal",
+    "postal_code",
+    "cp",
+  ]);
+  const province = firstString(record, ["province", "provincia"]);
+  const population = firstString(record, ["poblacion", "population", "localidad"]);
+  const roadType = firstString(record, ["tip_via", "tipoVia", "roadType"]);
+  const extension = firstString(record, ["extension"]);
+  const address = firstString(record, ["address", "label"]) || label;
   const detail = [
     firstString(record, [
       "typeName",
@@ -175,6 +295,19 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
   ]
     .filter(Boolean)
     .join(" · ");
+  const resolvedReference = cadastralReference
+    ? cadastralReference.toUpperCase()
+    : undefined;
+  const meta = formatCandidateMeta({
+    type,
+    label,
+    postalCode: postalCode || undefined,
+    population: population || undefined,
+    province: province || undefined,
+    municipality,
+    cadastralReference: resolvedReference,
+    cadastralAddress,
+  });
   return {
     id,
     type,
@@ -183,10 +316,16 @@ function normalizeCandidate(value: unknown): GeoCandidate | null {
     municipality,
     countryCode: countryCodeOf(record) || undefined,
     portalNumber: portalNumber || undefined,
-    cadastralReference: cadastralReference
-      ? cadastralReference.toUpperCase()
-      : undefined,
+    cadastralReference: resolvedReference,
     cadastralAddress,
+    postalCode: postalCode || undefined,
+    province: province || undefined,
+    population: population || undefined,
+    roadType: roadType || undefined,
+    extension: extension || undefined,
+    address,
+    meta: meta || detail,
+    properties: sanitizeProperties(record),
   };
 }
 
@@ -548,22 +687,46 @@ export async function resolveCartoCandidate(
     resolvedLabel.length > candidate.label.length
       ? resolvedLabel
       : candidate.label || resolvedLabel;
+  const propertyReference =
+    candidate.properties?.refCatastral ?? candidate.properties?.refcatastral;
   const resolvedReference = candidate.cadastralReference
     ? candidate.cadastralReference
     : isCadastralReference(cadastralReferenceOf(record))
       ? cadastralReferenceOf(record).toUpperCase()
-      : undefined;
+      : propertyReference && isCadastralReference(propertyReference)
+        ? propertyReference.toUpperCase()
+        : undefined;
+  const properties = {
+    ...sanitizeProperties(record),
+    ...(candidate.properties ?? {}),
+  };
+  const meta =
+    formatCandidateMeta({
+      type: candidate.type,
+      label,
+      postalCode:
+        candidate.postalCode ?? properties.postalCode ?? properties.codigoPostal,
+      population: candidate.population ?? properties.poblacion ?? properties.population,
+      province: candidate.province ?? properties.province ?? properties.provincia,
+      municipality: candidate.municipality || properties.muni,
+      cadastralReference: resolvedReference,
+      cadastralAddress: candidate.cadastralAddress,
+    }) ||
+    candidate.meta ||
+    candidate.detail;
   return {
     id: candidate.id,
     type: candidate.type,
     label,
     detail: candidate.detail,
+    meta,
     geometry,
     coordinate,
     queryCoordinate: null,
     source,
     countryCode: countryCodeOf(record) || candidate.countryCode,
     cadastralReference: resolvedReference,
+    properties,
   };
 }
 
@@ -616,22 +779,37 @@ export async function reverseGeocode(
     throw new Error(
       "CartoCiudad no ha devuelto una dirección o entidad identificable.",
     );
+  const type = firstString(record, ["type", "tipo"]) || "reverse";
+  const detail = [
+    firstString(record, ["typeName", "tipoNombre"]),
+    municipalityOf(record),
+    firstString(record, ["provincia"]),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const properties = sanitizeProperties(record);
+  const meta =
+    formatCandidateMeta({
+      type,
+      label,
+      postalCode: properties.postalCode ?? properties.codigoPostal,
+      population: properties.poblacion ?? properties.population,
+      province: properties.province ?? properties.provincia,
+      municipality: municipalityOf(record),
+      cadastralReference: cadastralReferenceOf(record) || undefined,
+    }) || detail;
   return {
     id: firstString(record, ["id", "identifier"]) || label,
-    type: firstString(record, ["type", "tipo"]) || "reverse",
+    type,
     label,
-    detail: [
-      firstString(record, ["typeName", "tipoNombre"]),
-      municipalityOf(record),
-      firstString(record, ["provincia"]),
-    ]
-      .filter(Boolean)
-      .join(" · "),
+    detail,
+    meta,
     geometry,
     coordinate: resultCoordinate,
     queryCoordinate: coordinate,
     source: "reverse",
     countryCode: countryCodeOf(record) || undefined,
     cadastralReference: cadastralReferenceOf(record) || undefined,
+    properties,
   };
 }

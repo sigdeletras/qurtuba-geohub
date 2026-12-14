@@ -13,6 +13,8 @@ Incorporar a Qurtuba Geohub una sección editorial pública denominada **Cuadern
 
 Cuaderno debe aportar contexto y memoria pública del proyecto. No será un listado automático de commits, un registro de tareas ni un diario de actividad sin elaboración editorial.
 
+El alcance editorial incluye metodologías de incorporación y tratamiento de datos, decisiones técnicas, evolución del laboratorio, experiencias profesionales, formación, divulgación y la aplicación de IA a SIG y al desarrollo. La IA se trata como objeto de análisis y transferencia, no como una capacidad de publicación automática. Todo artículo requiere autoría identificable, revisión editorial, fuentes y estado de publicación; el Cuaderno no reproduce íntegramente artículos de terceros sin derechos y revisión, ni sincroniza automáticamente perfiles sociales.
+
 ## 2. Audiencia y tareas
 
 Audiencias principales: profesionales SIG y desarrollo geoespacial, personas interesadas en datos abiertos y territorio, y visitantes que quieran conocer el proyecto.
@@ -139,7 +141,8 @@ El índice y las páginas de etiqueta también deben disponer de metadatos coher
 - Base de datos, backend o servidor propio.
 - Comentarios, perfiles de usuario, suscripciones y analítica avanzada.
 - Buscador de texto completo.
-- Publicación automática en LinkedIn o X.
+- Publicación automática en LinkedIn o X, o sincronización automática de perfiles sociales.
+- Reproducción íntegra de artículos o contenidos de terceros sin derechos y revisión editorial.
 - Detección, redacción o revisión automática de artículos mediante agentes; se trata en el Issue #70.
 - Generación de imágenes que simulen capturas reales de la plataforma.
 

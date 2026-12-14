@@ -1,21 +1,7 @@
-:root {
-  --cuaderno-paper: var(--paper);
-  --cuaderno-ink: var(--ink);
-  --cuaderno-muted: var(--muted);
-  --cuaderno-line: var(--line);
-  --cuaderno-line-soft: var(--line-soft);
-  --cuaderno-mist: var(--mist);
-  --cuaderno-green: var(--signal);
-  --cuaderno-green-strong: var(--signal-strong);
-  --cuaderno-domain-soft: var(--domain-soft);
-  --cuaderno-domain: var(--domain);
-  --cuaderno-domain-ink: var(--domain-ink);
-}
-
 .cuaderno-page {
   min-height: 100vh;
-  background: var(--cuaderno-paper);
-  color: var(--cuaderno-ink);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -27,139 +13,94 @@
   box-sizing: border-box;
 }
 
-.cuaderno-header,
-.cuaderno-footer {
-  display: flex;
-  width: min(100% - 3rem, 1120px);
-  min-height: 76px;
-  margin-inline: auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  border-bottom: 1px solid var(--cuaderno-line);
+/* Portada del Cuaderno */
+
+.cuaderno-hero {
+  padding-block: clamp(4rem, 9vw, 7rem) clamp(3.5rem, 7vw, 5rem);
 }
 
-.cuaderno-header nav {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-.cuaderno-header nav a,
-.cuaderno-footer a,
-.cuaderno-back {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: var(--cuaderno-muted);
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.cuaderno-header nav a[aria-current="page"],
-.cuaderno-header nav a:hover,
-.cuaderno-footer a:hover,
-.cuaderno-back:hover {
-  color: var(--cuaderno-green);
-}
-
-.cuaderno-wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--cuaderno-ink);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  text-decoration: none;
-}
-
-.cuaderno-main {
-  width: min(100% - 3rem, 860px);
-  min-height: 65vh;
-  margin-inline: auto;
-  padding-block: clamp(3rem, 8vw, 6rem);
-}
-
-.cuaderno-eyebrow {
-  display: inline-flex;
-  min-height: 28px;
-  align-items: center;
-  margin: 0 0 1rem;
-  padding: 0.25rem 0.6rem;
-  border-left: 3px solid var(--cuaderno-domain);
-  background: var(--cuaderno-domain-soft);
-  color: var(--cuaderno-domain-ink);
-  font-size: 0.75rem;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-}
-
-.cuaderno-main h1,
-.cuaderno-article-header h1 {
-  max-width: 780px;
+.cuaderno-hero h1,
+.cuaderno-article-hero h1 {
+  max-width: 820px;
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  font-size: clamp(2.75rem, 7vw, 5.5rem);
   font-weight: 650;
-  letter-spacing: -0.055em;
-  line-height: 1.04;
+  letter-spacing: -0.07em;
+  line-height: 0.99;
 }
 
-.cuaderno-intro {
-  max-width: 700px;
-  margin: 1.2rem 0 0;
-  color: var(--cuaderno-muted);
-  font-size: clamp(1.05rem, 2vw, 1.2rem);
-  line-height: 1.7;
+.cuaderno-hero .hero-copy {
+  max-width: 680px;
 }
+
+.cuaderno-article-hero h1 {
+  max-width: 900px;
+  font-size: clamp(2.4rem, 5.5vw, 4.4rem);
+}
+
+.cuaderno-hero .hero-actions {
+  margin-top: 2rem;
+}
+
+.chapter-index--notebook ol {
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+
+.cuaderno-articles .cuaderno-empty {
+  margin-top: 0;
+}
+
+/* Listado de artículos */
 
 .cuaderno-list {
   display: grid;
-  gap: 0;
-  margin-top: 3.5rem;
-  border-top: 1px solid var(--cuaderno-line);
+  gap: 1rem;
 }
 
 .cuaderno-card {
-  padding-block: 1.7rem 1.9rem;
-  border-bottom: 1px solid var(--cuaderno-line);
+  display: grid;
+  gap: 0.85rem;
+  padding: clamp(1.4rem, 3vw, 1.9rem);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--signal);
+  background: var(--paper);
+  box-shadow: var(--elevation-card);
+}
+
+.cuaderno-date {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .cuaderno-card h2 {
-  margin: 0.35rem 0 0;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
   font-weight: 650;
-  letter-spacing: -0.035em;
-  line-height: 1.25;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
 }
 
 .cuaderno-card h2 a {
-  color: var(--cuaderno-ink);
+  color: var(--ink);
   text-decoration: none;
 }
 
 .cuaderno-card h2 a:hover {
-  color: var(--cuaderno-green);
+  color: var(--signal-strong);
 }
 
-.cuaderno-card > p:not(.cuaderno-date) {
-  max-width: 680px;
-  margin: 0.65rem 0 0;
-  color: var(--cuaderno-muted);
+.cuaderno-card-body > p:not(.cuaderno-date) {
+  max-width: 66ch;
+  margin: 0.6rem 0 0;
+  color: var(--muted);
   line-height: 1.65;
-}
-
-.cuaderno-date,
-.cuaderno-byline {
-  margin: 0;
-  color: var(--cuaderno-muted);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .cuaderno-tags {
@@ -175,64 +116,120 @@
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  padding: 0.25rem 0.65rem;
-  border: 1px solid var(--cuaderno-line);
-  border-radius: 4px;
-  color: var(--cuaderno-muted);
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
   font-size: 0.78rem;
   text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 .cuaderno-tags a:hover {
-  border-color: var(--cuaderno-green);
-  color: var(--cuaderno-green);
+  border-color: var(--signal);
+  color: var(--signal-strong);
 }
 
 .cuaderno-empty {
-  margin-top: 2rem;
+  margin-top: 0;
   padding: 1.5rem;
-  border: 1px solid var(--cuaderno-line);
-  border-left: 3px solid var(--cuaderno-green);
-  border-radius: 4px;
-  background: var(--cuaderno-mist);
-  color: var(--cuaderno-muted);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--signal);
+  background: var(--paper);
+  color: var(--muted);
   line-height: 1.65;
 }
 
-.cuaderno-empty::before {
-  display: block;
-  width: 44px;
-  height: 1px;
-  margin: 0 0 1.25rem 8px;
-  background: var(--cuaderno-green);
-  box-shadow:
-    0 -4px 0 #cfe7da,
-    0 -8px 0 #b7d7c6;
-  content: "";
+/* Etiquetas */
+
+.cuaderno-tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.cuaderno-article {
-  max-width: 860px;
+.cuaderno-tag-cloud a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.cuaderno-tag-cloud a:hover {
+  border-color: var(--signal);
+  color: var(--signal-strong);
+}
+
+.cuaderno-tag-cloud a span {
+  color: var(--signal);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* Artículo */
+
+.cuaderno-article-hero {
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(3rem, 6vw, 4.5rem);
 }
 
 .cuaderno-back {
-  margin-bottom: 2.5rem;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: color 150ms ease;
 }
 
-.cuaderno-article-header {
-  margin-bottom: 2rem;
-}
-
-.cuaderno-article-header h1 {
-  font-size: clamp(2.3rem, 6vw, 4.1rem);
+.cuaderno-back:hover {
+  color: var(--signal-strong);
 }
 
 .cuaderno-byline {
-  margin-top: 1rem;
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cuaderno-article-body {
+  padding-block: clamp(3rem, 7vw, 5rem);
+}
+
+.cuaderno-article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+
+.cuaderno-article-main {
+  min-width: 0;
 }
 
 .cuaderno-cover {
-  margin: 2.5rem 0;
+  margin: 0 0 clamp(2rem, 4vw, 2.75rem);
 }
 
 .cuaderno-cover img,
@@ -248,9 +245,137 @@
   object-fit: cover;
 }
 
+.cuaderno-aside {
+  position: sticky;
+  top: 1.5rem;
+  padding: clamp(1.2rem, 2.5vw, 1.6rem);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: var(--elevation-card);
+}
+
+.cuaderno-aside .eyebrow {
+  margin-bottom: 0.75rem;
+}
+
+.cuaderno-meta {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.cuaderno-meta > div {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line-soft);
+}
+
+.cuaderno-meta > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.cuaderno-meta dt {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cuaderno-meta dd {
+  margin: 0.25rem 0 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.cuaderno-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.cuaderno-share > span:first-child {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cuaderno-share a,
+.cuaderno-copy {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  background: var(--mist);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.cuaderno-share a:hover,
+.cuaderno-copy:hover {
+  border-color: var(--signal);
+  color: var(--signal-strong);
+}
+
+.cuaderno-copy-status {
+  width: 100%;
+  min-height: 1.2em;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.cuaderno-article-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.cuaderno-article-nav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--signal-strong);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.cuaderno-article-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.cuaderno-article-nav a:nth-child(2) {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+/* Prosa editorial */
+
 .cuaderno-prose {
-  max-width: 720px;
-  color: var(--cuaderno-ink);
+  max-width: 70ch;
+  color: var(--ink);
   font-size: 1.05rem;
   line-height: 1.8;
   overflow-wrap: anywhere;
@@ -283,34 +408,33 @@
 }
 
 .cuaderno-prose a {
-  color: var(--cuaderno-green);
+  color: var(--signal-strong);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 
 .cuaderno-prose a:hover {
-  color: var(--cuaderno-green-strong);
+  color: var(--ink);
 }
 
 .cuaderno-prose blockquote {
   margin-inline: 0;
   padding: 0.2rem 1.2rem;
-  border-left: 2px solid var(--cuaderno-line);
-  color: var(--cuaderno-muted);
+  border-left: 2px solid var(--signal);
+  color: var(--muted);
 }
 
 .cuaderno-prose pre {
   padding: 1rem;
   overflow-x: auto;
-  border: 1px solid var(--cuaderno-line);
-  border-radius: 4px;
-  background: var(--cuaderno-mist);
+  border: 1px solid var(--line);
+  background: var(--mist);
   font-size: 0.9rem;
 }
 
 .cuaderno-prose code {
   padding: 0.1em 0.25em;
-  background: var(--cuaderno-mist);
+  background: var(--mist);
   font-size: 0.9em;
 }
 
@@ -329,155 +453,112 @@
 
 .cuaderno-prose thead th {
   padding: 0.7rem 0.75rem;
-  border: 1px solid var(--cuaderno-line);
-  background: var(--cuaderno-domain-soft);
-  color: var(--cuaderno-domain-ink);
+  border: 1px solid var(--line);
+  background: var(--domain-soft);
+  color: var(--domain-ink);
   font-weight: 700;
   text-align: left;
 }
 
 .cuaderno-prose tbody td {
   padding: 0.7rem 0.75rem;
-  border: 1px solid var(--cuaderno-line);
+  border: 1px solid var(--line);
   text-align: left;
 }
 
 .cuaderno-prose tbody tr:nth-child(even) {
-  background: color-mix(in srgb, var(--cuaderno-domain-soft) 28%, var(--cuaderno-paper));
+  background: color-mix(in srgb, var(--domain-soft) 28%, var(--paper));
 }
 
 .cuaderno-prose small {
   display: block;
   margin: -0.55em 0 1.6em;
-  color: var(--cuaderno-muted);
+  color: var(--muted);
   font-size: 0.82rem;
   line-height: 1.55;
 }
 
-.cuaderno-share {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 3rem;
-  padding-block: 1.2rem;
-  border-top: 1px solid var(--cuaderno-line);
-  border-bottom: 1px solid var(--cuaderno-line);
-  color: var(--cuaderno-muted);
-  font-size: 0.9rem;
-}
+/* Foco y preferencias */
 
-.cuaderno-share a,
-.cuaderno-copy {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--cuaderno-line);
-  border-radius: 4px;
-  background: var(--cuaderno-paper);
-  color: var(--cuaderno-ink);
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.cuaderno-share a:hover,
-.cuaderno-copy:hover {
-  border-color: var(--cuaderno-green);
-  color: var(--cuaderno-green);
-}
-
-.cuaderno-copy-status {
-  min-width: 8rem;
-  color: var(--cuaderno-muted);
-  font-size: 0.82rem;
-}
-
-.cuaderno-article-nav {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 2rem;
-}
-
-.cuaderno-article-nav a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  max-width: 48%;
-  color: var(--cuaderno-green);
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-
-.cuaderno-footer {
-  min-height: 76px;
-  border-top: 1px solid var(--cuaderno-line);
-  border-bottom: 0;
-  color: var(--cuaderno-muted);
-  font-size: 0.85rem;
-}
-
-.cuaderno-page a:focus-visible,
-.cuaderno-page button:focus-visible {
-  outline: 2px solid var(--cuaderno-green);
+.cuaderno-card h2 a:focus-visible,
+.cuaderno-tags a:focus-visible,
+.cuaderno-tag-cloud a:focus-visible,
+.cuaderno-back:focus-visible,
+.cuaderno-share a:focus-visible,
+.cuaderno-copy:focus-visible,
+.cuaderno-article-nav a:focus-visible,
+.cuaderno-prose a:focus-visible {
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-@media (max-width: 640px) {
-  .cuaderno-header,
-  .cuaderno-footer,
-  .cuaderno-main {
-    width: min(100% - 2rem, 860px);
+@media (max-width: 900px) {
+  .cuaderno-article-layout {
+    grid-template-columns: 1fr;
   }
 
-  .cuaderno-header {
-    min-height: 64px;
+  .cuaderno-aside {
+    position: static;
   }
 
-  .cuaderno-header nav {
-    gap: 0.8rem;
+  .cuaderno-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .cuaderno-main {
-    padding-block: 3rem;
+  .cuaderno-meta > div {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .cuaderno-hero {
+    padding-block: clamp(2.75rem, 8vw, 4rem) 3rem;
   }
 
-  .cuaderno-share {
-    align-items: stretch;
-  }
-
-  .cuaderno-share > span:first-child {
-    width: 100%;
-  }
-
-  .cuaderno-footer {
-    align-items: flex-start;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.5rem;
-    padding-block: 1rem;
+  .cuaderno-hero h1,
+  .cuaderno-article-hero h1 {
+    font-size: clamp(2.35rem, 11vw, 3.4rem);
   }
 
   .cuaderno-article-nav {
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 
-  .cuaderno-article-nav a {
-    max-width: 100%;
+  .cuaderno-article-nav a:nth-child(2) {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .cuaderno-share a,
+  .cuaderno-copy {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .cuaderno-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .cuaderno-card {
+    padding: 1.15rem;
+  }
+
+  .cuaderno-cover img {
+    max-height: 320px;
   }
 }
 
 @media (prefers-contrast: more) {
   .cuaderno-card,
-  .cuaderno-list,
   .cuaderno-tags a,
-  .cuaderno-share,
+  .cuaderno-tag-cloud a,
+  .cuaderno-aside,
   .cuaderno-share a,
-  .cuaderno-copy {
-    border-color: var(--cuaderno-muted);
+  .cuaderno-copy,
+  .cuaderno-empty {
+    border-color: var(--muted);
   }
 }
 

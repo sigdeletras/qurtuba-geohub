@@ -13,9 +13,9 @@
 
 ## Goal
 
-Convertir el buscador en una herramienta del shell que se abre bajo demanda, sin ocupar una fila permanente encima de la barra de herramientas. La persona usuaria debe poder abrir el panel, consultar una ayuda breve con ejemplos, distinguir los candidatos por tipología y contexto, y consultar los datos de CartoCiudad del resultado directamente sobre la geometría representada.
+Convertir el buscador en una herramienta del shell que se abre bajo demanda, sin ocupar una fila permanente encima de la barra de herramientas. La persona usuaria debe poder abrir el panel, consultar una ayuda breve con ejemplos, distinguir los candidatos por tipología y contexto, consultar los datos de CartoCiudad del resultado directamente sobre la geometría representada, copiar el texto del resultado y abrir su ficha en la Sede Electrónica del Catastro cuando exista referencia catastral.
 
-La evolución es de presentación e interacción. No cambia las reglas de `candidates`, `find`, `reverseGeocode`, la BBOX municipal, la transformación UTM ni la resolución de referencias catastrales.
+La evolución es de presentación e interacción. No cambia las reglas de `candidates`, `find`, `reverseGeocode`, la BBOX municipal, la transformación UTM ni la resolución de referencias catastrales. La nueva consulta `Consulta_DNPRC` solo se usa para construir el enlace externo al Catastro; no sustituye ni modifica la resolución catastral de CartoCiudad.
 
 ## Non-Goals
 
@@ -25,6 +25,8 @@ La evolución es de presentación e interacción. No cambia las reglas de `candi
 - No mostrar el JSON crudo completo ni permitir editar los datos de CartoCiudad.
 - No implementar geocodificación masiva por CSV.
 - No crear un harness E2E nuevo; el repositorio no dispone de uno en el momento de planificar.
+- No incrustar ni replicar la ficha del Catastro dentro del visor. Se evaluó esa opción y se descartó frente al enlace externo a la Sede por mantenimiento, exactitud y responsabilidad sobre los datos.
+- No usar la consulta catastral para alterar la geometría, la referencia o la validación territorial del resultado.
 
 ## Job Story
 
@@ -84,6 +86,23 @@ Given anchos de 360, 390, 480, 700 y 1024 px
 When se usa el buscador solo con teclado y con lector de pantalla
 Then el panel no recorta sugerencias, los objetivos táctiles son de al menos 44 px y el foco y los anuncios de estado son comprensibles.
 
+### Scenario 7: copiar el texto del resultado
+
+Given un resultado seleccionado
+When la persona pulsa la acción de copiar en la ficha compacta o en el popup
+Then se copia al portapapeles un texto plano con la denominación, la tipología y los mismos pares etiqueta/valor que muestra el popup
+And la acción anuncia el éxito o el fallo de forma accesible
+And el texto del popup también puede seleccionarse manualmente.
+
+### Scenario 8: enlace a la Sede Electrónica del Catastro
+
+Given un resultado con una referencia catastral de 14 posiciones
+When se muestra su ficha compacta o su popup
+Then aparece un enlace a la Sede Electrónica del Catastro que se abre en una pestaña nueva
+And si la consulta pública `Consulta_DNPRC` resuelve la referencia completa de 20 posiciones, el enlace abre la ficha del inmueble con `RefC`, `RCCompleta`, `del` y `mun`
+And si la consulta falla, el enlace mantiene la página de búsqueda de la Sede como alternativa en lugar de ocultarse
+And un resultado sin referencia catastral no muestra el enlace.
+
 ## Repository Research
 
 ### Files Inspected
@@ -91,9 +110,10 @@ Then el panel no recorta sugerencias, los objetivos táctiles son de al menos 44
 - `src/viewer.ts` — layout del shell, buscador fuera de la barra, toolbar y paneles contextuales.
 - `src/viewer-search.ts` — estado del buscador, render de candidatos, ficha seleccionada, capas MapLibre y handlers.
 - `src/geosearch.ts` — normalización de candidatos, contrato de resultado, campos de CartoCiudad y resolución.
+- `src/catastro.ts` — normalización de la referencia, consulta `Consulta_DNPRC`, construcción de la ficha del Catastro y alternativa de búsqueda.
 - `src/style.css` — estilos del buscador, toolbar, breakpoints y tokens visuales.
 - `src/viewer-measurements-2d.ts` — handler de clic del mapa que puede entrar en conflicto con el popup.
-- `src/viewer.test.ts`, `src/viewer-search.test.ts`, `src/geosearch.test.ts`, `src/geosearch-cadastral.test.ts` — cobertura existente y patrones de prueba.
+- `src/viewer.test.ts`, `src/viewer-search.test.ts`, `src/catastro.test.ts`, `src/geosearch.test.ts`, `src/geosearch-cadastral.test.ts` — cobertura existente y patrones de prueba.
 - `docs/requirements/buscador-geolocalizador-transversal.md` — requisito GEO-SEARCH-001 y atributos opcionales.
 - `docs/specs/buscador-geolocalizador-transversal.md` — reglas de normalización y presentación por tipología.
 - `docs/design/geospatial-viewer-design.md`, `DESIGN.md` — paneles contextuales, responsive y tokens.
@@ -156,28 +176,43 @@ Then el panel no recorta sugerencias, los objetivos táctiles son de al menos 44
 - Si hay un modo de medición activo, la medición tiene prioridad y el popup no se abre. En 3D se mantiene la ficha del resultado si el popup no es fiable sobre deck.gl.
 - La ficha compacta y el popup deben compartir los mismos datos para evitar divergencias.
 
+### 5. Acciones del resultado: copiar y Catastro
+
+- Exportar `resultCopyText(result)` para generar un texto plano con la denominación, la tipología y los mismos pares etiqueta/valor del popup. Evita divergencias entre lo que se ve y lo que se copia.
+- Copiar con `navigator.clipboard.writeText` y recurrir a `document.execCommand("copy")` cuando la API no esté disponible. Anunciar el resultado en una región `role="status"` y cambiar temporalmente la etiqueta accesible del botón.
+- Añadir la acción de copiar en la ficha compacta y en el popup; el popup usa `user-select: text` para permitir la selección manual.
+- Crear `src/catastro.ts` con `normalizeCadastralReference`, `parcelCadastralReference`, `cadastralLookupUrl`, `parseCadastralLookup`, `cadastralPropertyUrl` y `resolveCadastralInfo`.
+- Resolver la referencia de 14 posiciones con `Consulta_DNPRC` de la Sede (`Provincia` y `Municipio` por nombre; `RC` con la referencia de parcela). La respuesta aporta la referencia completa de 20 posiciones (`pc1+pc2+car+cc1+cc2`), `cmc`, `loine/cp` y `cn`.
+- Construir `OVCConCiud.aspx` con `UrbRus`, `RefC`, `RCCompleta`, `del` y `mun`. Si la consulta falla o no devuelve una ficha verificable, usar `OVCBusqueda.aspx` como alternativa y no ocultar el enlace.
+- Resolver el enlace al seleccionar el resultado y conservarlo en caché por referencia para no repetir la consulta al abrir el popup. Si la selección cambia antes de terminar la petición, no aplicar la respuesta obsoleta.
+- No bloquear la selección ni la ficha mientras se resuelve el enlace: el enlace parte de la búsqueda de la Sede y mejora a la ficha cuando la consulta termina.
+
 ## Expected File Changes
 
 - `src/viewer.ts` — modify; añadir botón y panel de búsqueda al toolbar, ficha compacta fuera del panel y coordinación con menús.
 - `src/viewer-search.ts` — modify; apertura/cierre, ayuda, render de `meta`, popup y handlers de mapa.
 - `src/geosearch.ts` — modify; campos opcionales, `meta`, etiquetas de tipo y propiedades saneadas del resultado. Sin cambiar reglas de resolución.
-- `src/style.css` — modify; panel, botón, ayuda, ficha compacta, popup y responsive.
-- `src/viewer-search.test.ts` — modify; helpers de tipo, `meta`, filas de popup y estados del panel.
+- `src/catastro.ts` — create; normalización de la referencia, consulta `Consulta_DNPRC`, parseo de la respuesta, construcción de la ficha y alternativa de búsqueda.
+- `src/style.css` — modify; panel, botón, ayuda, ficha compacta, acciones de copiar y Catastro, popup y responsive.
+- `src/viewer-search.ts` — modify; texto copiable, portapapeles, acciones del popup y resolución del enlace al Catastro.
+- `src/viewer.ts` — modify; botones de copiar y enlace al Catastro en la ficha compacta, con iconos accesibles.
+- `src/viewer-search.test.ts` — modify; helpers de tipo, `meta`, filas de popup, texto copiable, acciones del popup y resolución del enlace.
+- `src/catastro.test.ts` — create; normalización, parseo, URLs, consulta y alternativa.
 - `src/geosearch.test.ts` — modify; normalización de campos y `meta`.
 - `src/geosearch-cadastral.test.ts` — modify; conservar `meta` y referencia en el flujo catastral.
 - `src/viewer.test.ts` — modify si la estructura del layout se prueba; no es obligatorio si se cubre en `viewer-search.test.ts`.
 - `docs/requirements/buscador-geolocalizador-transversal.md` — update solo si la evolución cambia la descripción funcional; el requisito ya admite los atributos opcionales.
-- `docs/specs/buscador-usabilidad-ui.md` — create; este documento.
+- `docs/specs/buscador-usabilidad-ui.md` — update; este documento.
 - `feature_list.json` — update; unidad `buscador-usabilidad-ui`, Issue y evidencia.
-- `PROGRESS.md` — update después de integrar la PR, no antes.
+- `PROGRESS.md` — update al finalizar la sesión, con evidencias y siguiente paso.
 
 ## Visual Design Impact
 
 - UI involved: sí.
 - Design source: `DESIGN.md`, tokens de `src/style.css` y guía de interfaces geoespaciales.
-- Screens or states affected: toolbar con botón de búsqueda, panel cerrado/abierto, ayuda abierta, lista de candidatos, ficha compacta, popup, estados de carga/vacío/error, móvil y escritorio.
-- New design artifact required: no; se reutilizan los patrones de panel desplegable y tarjeta ya existentes.
-- El popup debe usar papel, tinta, señal verde, radios y elevación existentes; no introducir un tema oscuro ni una marca ajena.
+- Screens or states affected: toolbar con botón de búsqueda, panel cerrado/abierto, ayuda abierta, lista de candidatos, ficha compacta con acciones de copiar y Catastro, popup con acciones, estados de carga/vacío/error, móvil y escritorio.
+- New design artifact required: no; se reutilizan los patrones de panel desplegable, tarjeta y botón de icono ya existentes.
+- El popup y la ficha deben usar papel, tinta, señal verde, radios y elevación existentes; el enlace al Catastro usa el verde de señal y no introduce una marca ajena. El enlace se abre en pestaña nueva para no perder el estado del visor.
 
 ## Durable Documentation Impact
 
@@ -186,7 +221,7 @@ Then el panel no recorta sugerencias, los objetivos táctiles son de al menos 44
 - `AGENTS.md`: not needed — no cambia el flujo de trabajo ni el arranque.
 - `docs/requirements/buscador-geolocalizador-transversal.md`: update solo si la descripción de presentación queda desactualizada.
 - `docs/specs/buscador-geolocalizador-transversal.md`: not needed — la feature matriz conserva sus reglas; esta unidad no las modifica.
-- `PROGRESS.md`: update tras la integración, con evidencias y siguiente paso.
+- `PROGRESS.md`: update al finalizar la sesión, con evidencias y siguiente paso.
 
 ## Implementation Plan
 
@@ -195,8 +230,10 @@ Then el panel no recorta sugerencias, los objetivos táctiles son de al menos 44
 3. Reestructurar el layout: botón de búsqueda en el toolbar, panel oculto bajo demanda, ficha compacta fuera del panel y coordinación con menús.
 4. Implementar la ayuda bajo demanda con ejemplos y accesibilidad.
 5. Implementar el popup sobre las capas del resultado, con cierre y conflictos de medición resueltos.
-6. Ajustar estilos, responsive y foco; ejecutar pruebas y comprobaciones manuales.
-7. Actualizar documentación y evidencia; preparar PR hacia `master` sin integrarla.
+6. Añadir el texto copiable y las acciones de copiar en la ficha y el popup, con anuncio accesible.
+7. Implementar `src/catastro.ts`, resolver el enlace al Catastro y añadirlo a la ficha y el popup con alternativa de búsqueda.
+8. Ajustar estilos, responsive y foco; ejecutar pruebas y comprobaciones manuales.
+9. Actualizar documentación y evidencia; preparar PR hacia `master` sin integrarla.
 
 ## Implementation Tasks
 
@@ -209,6 +246,9 @@ Then el panel no recorta sugerencias, los objetivos táctiles son de al menos 44
 - [ ] Conservar propiedades saneadas de CartoCiudad en el resultado.
 - [ ] Implementar el helper de filas del popup y sus tests.
 - [ ] Registrar clic/tap y hover del punto, con guardas para medición, 3D y `role=query`.
+- [ ] Generar el texto copiable y añadir las acciones de copiar en ficha y popup, con alternativa `execCommand` y anuncio accesible.
+- [ ] Implementar la normalización, el parseo y la consulta `Consulta_DNPRC` en `src/catastro.ts`.
+- [ ] Añadir el enlace al Catastro en ficha y popup, resolver la ficha completa y conservar la búsqueda de la Sede como alternativa.
 - [ ] Añadir estilos y breakpoints; comprobar 360/390/480/700/1024 px.
 - [ ] Ejecutar `./init.sh`, `npm run check`, `npm run build` y pruebas focalizadas.
 - [ ] Registrar evidencias y preparar la PR; no integrar.
@@ -218,19 +258,20 @@ Then el panel no recorta sugerencias, los objetivos táctiles son de al menos 44
 - `./init.sh` — debe ejecutar el gate estándar sin iniciar servidores y terminar correctamente.
 - `npm run check` — lint, Prettier, TypeScript y Vitest.
 - `npm run build` — compilación estática y generación de `dist/`.
-- `npm test -- src/geosearch.test.ts src/geosearch-cadastral.test.ts src/viewer-search.test.ts` — pruebas focalizadas de normalización, etiquetas, `meta` y filas de popup.
+- `npm test -- src/catastro.test.ts src/geosearch.test.ts src/geosearch-cadastral.test.ts src/viewer-search.test.ts` — pruebas focalizadas de normalización, etiquetas, `meta`, filas de popup, texto copiable, resolución del enlace y alternativa de búsqueda.
 - `npm run dev` — comprobación manual; no forma parte de `./init.sh`.
-- Manual: abrir/cerrar con ratón y teclado; Escape; foco; ayuda; búsqueda textual, portal, referencia catastral y coordenadas; resultado con punto, línea y polígono; hover y clic; limpiar selección; error de red; sin resultados; 2D y 3D; medición activa; anchos de 360, 390, 480, 700 y 1024 px; orientación y zoom de navegador.
-- No existe un comando E2E persistente en el repositorio; la cobertura se resuelve con Vitest/jsdom y comprobaciones manuales proporcionales. Si se añade un harness E2E en el futuro, esta feature deberá incorporar un flujo de apertura, búsqueda y popup.
+- Manual: abrir/cerrar con ratón y teclado; Escape; foco; ayuda; búsqueda textual, portal, referencia catastral y coordenadas; resultado con punto, línea y polígono; hover y clic; copiar desde ficha y popup; enlace al Catastro con referencia urbana y rural; fallo de la consulta catastral; limpiar selección; error de red; sin resultados; 2D y 3D; medición activa; anchos de 360, 390, 480, 700 y 1024 px; orientación y zoom de navegador.
+- No existe un comando E2E persistente en el repositorio; la cobertura se resuelve con Vitest/jsdom y comprobaciones manuales proporcionales. Si se añade un harness E2E en el futuro, esta feature deberá incorporar un flujo de apertura, búsqueda, copia, enlace al Catastro y popup.
 
 ## Evidence To Capture
 
 - Resultado de `./init.sh`, `npm run check`, `npm run build` y pruebas focalizadas.
-- Nombres de los tests nuevos de normalización, etiquetas, `meta` y popup.
-- Capturas o descripción verificable de escritorio y móvil: panel cerrado, abierto, ayuda, candidato con segunda línea y popup.
+- Nombres de los tests nuevos de normalización, etiquetas, `meta`, popup, texto copiable, parseo catastral y resolución del enlace.
+- Capturas o descripción verificable de escritorio y móvil: panel cerrado, abierto, ayuda, candidato con segunda línea, ficha con acciones, popup y estados de copia.
 - Comprobación de teclado, foco, Escape y lector de pantalla.
+- Comprobación de que el enlace del Catastro se resuelve a una ficha con `RefC`, `RCCompleta`, `del` y `mun`, y de que la alternativa de búsqueda aparece cuando la consulta falla.
 - Comprobación de no regresión de búsqueda textual, catastral, coordenadas y geocodificación inversa.
-- Actualización de `feature_list.json` con evidencia y de `PROGRESS.md` tras la integración.
+- Actualización de `feature_list.json` con evidencia y de `PROGRESS.md` al finalizar la sesión.
 
 ## Risks And Unknowns
 
@@ -240,6 +281,10 @@ Then el panel no recorta sugerencias, los objetivos táctiles son de al menos 44
 - Los campos de CartoCiudad pueden variar entre tipologías; el popup debe tolerar ausencias sin romper.
 - El hover no existe en táctil; el clic/tap es la vía principal y el popup no puede ser la única forma de leer los datos.
 - En 3D el popup sobre deck.gl no está garantizado; se acepta la ficha como alternativa.
+- `Consulta_DNPRC` es un servicio público sin credenciales, pero puede fallar, limitar peticiones o cambiar. El enlace debe degradar a la búsqueda de la Sede y no bloquear la selección.
+- Una parcela puede contener varias unidades. La consulta devuelve una ficha representativa de la referencia de parcela; el texto debe presentarla como ficha del inmueble/parcela y no prometer la unidad exacta cuando el proveedor no la distingue.
+- El portapapeles puede requerir contexto seguro, foco o permiso. La copia debe informar del fallo y ofrecer el texto seleccionable como alternativa.
+- La consulta al Catastro añade una petición de red al seleccionar. Se resuelve de forma asíncrona y se cachea por referencia para no repetirla al abrir el popup.
 
 ## Validator Checklist
 
@@ -251,3 +296,6 @@ Then el panel no recorta sugerencias, los objetivos táctiles son de al menos 44
 - [ ] No se añadieron comportamientos no relacionados ni cambios en las reglas de geocodificación.
 - [ ] La interfaz es responsive, accesible y no oculta controles esenciales del mapa.
 - [ ] El popup no interfiere con mediciones, capas ajenas ni el punto de consulta.
+- [ ] Copiar funciona con Clipboard API y con la alternativa, y anuncia éxito o fallo sin depender solo del color.
+- [ ] El enlace al Catastro solo aparece con referencia válida, se abre en pestaña nueva y degrada a la búsqueda de la Sede.
+- [ ] La consulta al Catastro no altera la geometría, la referencia ni la validación territorial del resultado.

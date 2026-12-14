@@ -1,10 +1,10 @@
 # DESIGN: qurtuba-geohub
 
-Estado: dirección visual adoptada (propuesta 04, archivo y estratos). Implementación global en curso en `feat/identidad-visual-global` (Issue #79); pendiente de integración y validación. Fecha de decisión: 2026-12-08.
+Estado: dirección visual adoptada (propuesta 04, archivo y estratos) e implementación global integrada mediante la PR #80 (Issue #79). El ADR 0010 continúa propuesto. Fecha de decisión: 2026-12-08; actualización: 2026-12-12.
 
 ## Insumos de diseño
 
-- Identidad propia (logo, colores, tipografía): dirección **archivo y estratos** en [brief de identidad visual](docs/design/brand-brief.md) y [ADR 0010](docs/adr/0010-identidad-visual.md), propuesto. La rama `feat/identidad-visual-global` incorpora los tokens globales y el símbolo CSS mínimo; su integración y validación siguen pendientes.
+- Identidad propia (logo, colores, tipografía): dirección **archivo y estratos** en [brief de identidad visual](docs/design/brand-brief.md) y [ADR 0010](docs/adr/0010-identidad-visual.md), propuesto. La PR #80 integró los tokens globales, las fuentes autoalojadas y el símbolo mínimo; la portada editorial adopta el símbolo Q y su favicon.
 - Referencias de inspiración: landing, paneles de mando, aplicaciones y mapas de CARTO aportados por el autor (2026-12-08). Se usan como inspiración de estructura y trato del cromo; no se copian marca, azul corporativo, tokens ni componentes.
 - Sistema visual: [tablero de paleta, tipografía, motivo y componentes](docs/design/system/sistema-visual.html) ([captura](docs/design/system/sistema-visual.png)). Es la referencia para validar la dirección.
 - Moodboards: [Ruta C · visor](docs/design/moodboards/ruta-c-visor.png) y [Ruta C · documento](docs/design/moodboards/ruta-c-documento.png) documentan la variante de dos superficies, descartada. Las rutas A y B se conservan como registro de alternativas.
@@ -19,7 +19,7 @@ Papel blanco, cromo mínimo, una señal verde y un burdeos de dominio, decidida 
 - El mapa y el 3D usan su propia gama: base `#EEF3EE`, huella `#D8E4DA`, contorno `#B9CBBD`, agua `#D3E7ED` y parque `#DDEDDD`.
 - Una sola señal verde para interacción y estado; el burdeos no se pulsa ni cambia de estado. Ámbar y error solo para estados; paleta categórica separada para gráficos.
 - **Montserrat** para display, **Inter** para interfaz y lectura, **IBM Plex Mono** para cifras, fechas e identificadores. Sin serif.
-- Motivo **archivo y estratos**: capas finas apiladas en portada, separadores y estados vacíos; nunca sobre el mapa, la tabla o el texto.
+- Motivo **archivo y estratos**: retícula editorial, numeración de capítulos y trama de curvas de nivel en el hero; se retiran las líneas apiladas repetidas en separadores, tarjetas y cabeceras.
 - Radios de 4/8/12/16 px y una sola elevación de tarjeta. Sin degradados ni sombras de color.
 
 Paletas, contrastes y reglas de uso en el brief. Durante la implementación, los agentes de código deben:
@@ -27,6 +27,46 @@ Paletas, contrastes y reglas de uso en el brief. Durante la implementación, los
 - No introducir colores ni tipografías fuera de los tokens, ni crear un tema oscuro paralelo.
 - La especificación global está en `docs/specs/identidad-visual-global.md`; durante su implementación, los tokens semánticos sustituyen a los provisionales en `src/style.css`.
 - Priorizar claridad de datos y legibilidad sobre decoración.
+
+## Portada editorial
+
+La portada presenta la iniciativa, no un producto comercial ni un portafolio. Su jerarquía es:
+
+1. Cabecera y navegación con acceso al visor, a Cuaderno y a Origen.
+2. Hero con el propósito territorial y un único CTA principal al visor.
+3. Índice de capítulos persistente que permite saltar a cualquier bloque sin volver al hero y señala el capítulo en lectura.
+4. **01 Proyecto**: enfoque de datos abiertos, conocimiento territorial y gemelo digital como horizonte transversal, con una cita destacada.
+5. **02 Modelo**: ámbitos Datos, Explorar, Analizar, Laboratorio y Cuaderno, cada uno con su estado real.
+6. **03 Laboratorio**: línea transversal de IA aplicada a SIG y desarrollo, presentada como experimentación y transferencia, en burdeos y texto claro.
+7. **04 Capacidades**: capacidades disponibles o en preparación, aplicaciones del visor y estado explícito de lo que falta.
+8. **05 Cuaderno**: método y aprendizaje, con acceso a las publicaciones realmente disponibles.
+9. **06 Principios**: apertura, interoperabilidad, trazabilidad y reutilización en un cierre oscuro.
+10. Pie editorial con misión, estado, repositorio, fuentes, licencias y referencias.
+
+La portada no incluye un bloque biográfico. El origen profesional se enlaza desde la navegación y el pie, y se menciona una sola vez en el texto del proyecto mediante una referencia breve.
+
+Reglas de la portada:
+
+- El gemelo digital no se presenta como capítulo propio ni como sinónimo de visor 3D.
+- La línea de IA aplicada a SIG se describe como experimentación y transferencia, nunca como funcionalidad desplegada.
+- La página `origen.html` es una ficha editorial sobria, con enlaces integrados en el texto; no incluye fotografía, firma, logotipo personal, currículum exhaustivo ni métricas efímeras.
+- La portada incorpora una trama de curvas de nivel como textura territorial, teñida con el verde de señal y un acento burdeos. Es decorativa, se marca `aria-hidden`, usa los tokens existentes y no se presenta como un mapa ni como datos reales.
+- Los capítulos alternan papel y niebla, salvo Laboratorio en burdeos y el cierre de Principios en verde profundo; cada uno abre con antetítulo, sin prefijo numeral duplicado, y la numeración se mantiene en el índice y como marca de fondo decorativa. Los números gigantes son decorativos y se generan con pseudoelementos CSS, fuera del contenido accesible.
+- El índice de capítulos es una franja sticky de seis columnas en escritorio que pasa a desplazamiento horizontal en móvil. Usa `aria-current="location"` para señalar la lectura y no repite el motivo de líneas.
+- La franja del índice ocupa todo el ancho del viewport y adopta el tono del capítulo que queda debajo: papel en los capítulos claros, burdeos en Laboratorio y verde profundo en el cierre oscuro, invirtiendo texto, numeración, separadores y foco. Cuaderno y Origen reutilizan el mismo comportamiento para no dejar una banda clara sobre superficies de contraste.
+- El burdeos se limita al capítulo de Laboratorio y a la línea de experimentación; no identifica al impulsor.
+- Los estados de cada ámbito y capacidad deben coincidir con la implementación y con `feature_list.json`.
+
+Capturas de la implementación (2026-12-12): [escritorio, página completa](docs/design/screens/portada-editorial-escritorio.png) y [móvil, página completa](docs/design/screens/portada-editorial-movil.png). No son maquetas: muestran la portada real construida a 1440 y 375 px.
+
+## Cuaderno y Origen
+
+Cuaderno y Origen comparten el cromo editorial de la portada: la misma cabecera con Proyecto, Explorar, Cuaderno y Origen, el indicador de estado y el pie con misión, tres columnas de enlaces, atribución y vuelta al inicio. La cabecera y el pie se generan desde `src/site-chrome.ts` para que las páginas de la aplicación y las páginas estáticas de Cuaderno utilicen una única fuente.
+
+- **Cuaderno**: hero editorial, índice local sticky (Artículos, Etiquetas y Criterio), listado de artículos en franja de niebla, nube de etiquetas y cierre oscuro de criterio editorial. La ficha de artículo usa hero de papel, banda de lectura en niebla, prosa y ficha lateral sticky con fecha, autoría y acciones de compartir, además de navegación anterior y siguiente.
+- **Origen**: hero editorial, índice local de dos apartados (Trayectoria y Criterio), capítulo de trayectoria en niebla con la prosa profesional y cierre oscuro con acciones.
+- Se reutilizan los tokens, las tipografías, las bandas de capítulo y el pie existentes. No se introduce una identidad paralela ni nuevas dependencias.
+- Los objetivos táctiles de la navegación compartida mantienen al menos 44 px de alto y la navegación se reorganiza en una fila propia en móvil.
 
 ## Superficies principales (según el MVP)
 
@@ -64,6 +104,6 @@ Objetivo de diseño de referencia: WCAG 2.1 AA, pendiente de concretar los requi
 ## Pendiente
 
 - Aprobación del [ADR 0010](docs/adr/0010-identidad-visual.md), propuesto, que registra la decisión y sus reglas.
-- Especificación de tokens únicos y sustitución de los provisionales en `src/style.css`.
-- Wordmark, símbolo de estratos, favicon y familias tipográficas con sus licencias.
+- Revisión del símbolo Q y del favicon en el ADR 0010 y el brief de marca; el símbolo debe sostenerse a 16 px y sobre fondo verde.
 - Prueba de contraste sobre PNOA y LOD1 reales encendidos.
+- Validación independiente de la portada editorial antes de su integración.

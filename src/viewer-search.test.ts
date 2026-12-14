@@ -1,5 +1,54 @@
-import { describe, expect, it } from "vitest";
-import { candidateSourceForQuery } from "./viewer-search";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Map as MapLibreMap } from "maplibre-gl";
+import { MEDICIONES } from "./apps";
+import { CATASTRO_SEARCH_URL } from "./catastro";
+import type { GeoSearchResult } from "./geosearch";
+import { renderViewerLayout } from "./viewer";
+import {
+  candidateSourceForQuery,
+  copyToClipboard,
+  createPopupHoverControl,
+  createResultPopupContent,
+  resultCopyText,
+  resultPopupRows,
+  setupViewerSearch,
+} from "./viewer-search";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+function createFakeMap(): MapLibreMap {
+  return {
+    on: vi.fn(),
+    isStyleLoaded: () => false,
+    getCanvas: () => ({ style: {} }),
+    getSource: vi.fn(() => undefined),
+    getLayer: vi.fn(() => undefined),
+  } as unknown as MapLibreMap;
+}
+
+const PORTAL_RESULT: GeoSearchResult = {
+  id: "01.14.MUN_140210037585",
+  type: "portal",
+  label: "CALLE PLATA 2, Córdoba",
+  detail: "Córdoba",
+  meta: "Portal · CP 14014 · Córdoba · Ref. catastral 6250102UG4965S",
+  geometry: null,
+  coordinate: { longitude: -4.75034, latitude: 37.88791 },
+  queryCoordinate: null,
+  source: "text",
+  cadastralReference: "6250102UG4965S",
+  properties: {
+    address: "CALLE PLATA 2, Córdoba",
+    muni: "Córdoba",
+    province: "Córdoba",
+    postalCode: "14014",
+    portalNumber: "2",
+    refCatastral: "6250102UG4965S",
+  },
+};
 
 describe("candidateSourceForQuery", () => {
   it("preserves cadastral intent from the original query", () => {
@@ -9,5 +58,337 @@ describe("candidateSourceForQuery", () => {
 
   it("classifies ordinary candidate queries as text", () => {
     expect(candidateSourceForQuery("CALLE PLATA 2, Córdoba")).toBe("text");
+  });
+});
+
+describe("resultPopupRows", () => {
+  it("formats CartoCiudad data and deduplicates repeated values", () => {
+    expect(resultPopupRows(PORTAL_RESULT)).toEqual([
+      { label: "Municipio", value: "Córdoba" },
+      { label: "Código postal", value: "14014" },
+      { label: "Número", value: "2" },
+      { label: "Referencia catastral", value: "6250102UG4965S" },
+      { label: "Coordenadas", value: "-4,750340, 37,887910" },
+    ]);
+  });
+
+  it("labels a refcatastral address without treating it as a reference", () => {
+    const rows = resultPopupRows({
+      ...PORTAL_RESULT,
+      type: "refcatastral",
+      label: "6250102UG4965S",
+      properties: {
+        refCatastral: "CL PLATA 2 CORDOBA (CÓRDOBA)",
+        muni: "Córdoba",
+      },
+    });
+
+    expect(rows).toContainEqual({
+      label: "Referencia catastral",
+      value: "6250102UG4965S",
+    });
+    expect(rows).toContainEqual({
+      label: "Dirección asociada",
+      value: "CL PLATA 2 CORDOBA (CÓRDOBA)",
+    });
+    expect(rows).toContainEqual({ label: "Municipio", value: "Córdoba" });
+    expect(rows).not.toContainEqual({
+      label: "Referencia catastral",
+      value: "CL PLATA 2 CORDOBA (CÓRDOBA)",
+    });
+  });
+});
+
+describe("resultCopyText", () => {
+  it("builds a plain-text summary with every popup value", () => {
+    expect(resultCopyText(PORTAL_RESULT)).toBe(
+      [
+        "CALLE PLATA 2, Córdoba",
+        "Portal",
+        "Municipio: Córdoba",
+        "Código postal: 14014",
+        "Número: 2",
+        "Referencia catastral: 6250102UG4965S",
+        "Coordenadas: -4,750340, 37,887910",
+      ].join("\n"),
+    );
+  });
+});
+
+describe("copyToClipboard", () => {
+  it("uses the Clipboard API when available", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    await expect(copyToClipboard("dato copiado")).resolves.toBe(true);
+    expect(writeText).toHaveBeenCalledWith("dato copiado");
+
+    Reflect.deleteProperty(navigator, "clipboard");
+  });
+});
+
+describe("createResultPopupContent", () => {
+  it("includes copy and Catastro actions with the fallback URL", () => {
+    const parts = createResultPopupContent(PORTAL_RESULT);
+
+    expect(parts.element.textContent).toContain("CALLE PLATA 2, Córdoba");
+    expect(parts.element.textContent).toContain("6250102UG4965S");
+    expect(parts.copyButton.getAttribute("aria-label")).toBe(
+      "Copiar datos del resultado",
+    );
+    expect(parts.catastroLink.hidden).toBe(false);
+    expect(parts.catastroLink.href).toBe(CATASTRO_SEARCH_URL);
+  });
+
+  it("hides the Catastro action when the result has no reference", () => {
+    const parts = createResultPopupContent({
+      ...PORTAL_RESULT,
+      cadastralReference: undefined,
+    });
+
+    expect(parts.catastroLink.hidden).toBe(true);
+  });
+});
+
+describe("createPopupHoverControl", () => {
+  it("defers the close and can be cancelled when the pointer enters the popup", () => {
+    vi.useFakeTimers();
+    try {
+      const close = vi.fn();
+      const control = createPopupHoverControl(close, 260);
+
+      control.schedule();
+      vi.advanceTimersByTime(200);
+      expect(close).not.toHaveBeenCalled();
+
+      control.cancel();
+      vi.advanceTimersByTime(200);
+      expect(close).not.toHaveBeenCalled();
+
+      control.schedule();
+      vi.advanceTimersByTime(259);
+      expect(close).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(1);
+      expect(close).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("Catastro actions", () => {
+  it("renders a copy button and hides the Catastro link without a reference", () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, MEDICIONES);
+
+    const copy = root.querySelector<HTMLButtonElement>(
+      "#viewer-search-selected-copy-action",
+    );
+    const link = root.querySelector<HTMLAnchorElement>(
+      "#viewer-search-selected-catastro",
+    );
+
+    expect(copy?.getAttribute("aria-label")).toBe("Copiar datos del resultado");
+    expect(link?.hidden).toBe(true);
+    expect(link?.href).toBe(CATASTRO_SEARCH_URL);
+
+    root.remove();
+  });
+
+  it("resolves the property URL when a result with a reference is selected", async () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, MEDICIONES);
+
+    const xml = `<?xml version="1.0" encoding="utf-8"?>
+      <consulta_dnp><control><cudnp>1</cudnp></control>
+      <bico><bi><idbi><cn>UR</cn><rc>
+        <pc1>6250102</pc1><pc2>UG4965S</pc2><car>0001</car><cc1>U</cc1><cc2>G</cc2>
+      </rc></idbi><dt><loine><cp>14</cp></loine><cmc>900</cmc></dt></bi></bico>
+      </consulta_dnp>`;
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/candidates")) {
+        return new Response(
+          JSON.stringify([
+            {
+              id: "01.14.MUN_140210037585",
+              type: "portal",
+              address: "CALLE PLATA 2, Córdoba",
+              muni: "Córdoba",
+              muniCode: "14021",
+              refCatastral: "6250102UG4965S",
+            },
+          ]),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/find")) {
+        return new Response(
+          JSON.stringify({
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: {
+                  id: "01.14.MUN_140210037585",
+                  type: "portal",
+                  muniCode: "14021",
+                  refCatastral: "6250102UG4965S",
+                },
+                geometry: {
+                  type: "Point",
+                  coordinates: [-4.7503, 37.8879],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/geo+json" } },
+        );
+      }
+      if (url.includes("Consulta_DNPRC")) {
+        return new Response(xml, {
+          status: 200,
+          headers: { "Content-Type": "text/xml" },
+        });
+      }
+      throw new Error(`Petición inesperada: ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const map = {
+      on: vi.fn(),
+      isStyleLoaded: () => true,
+      getCanvas: () => ({ style: {} }),
+      getSource: vi.fn(() => undefined),
+      getLayer: vi.fn(() => undefined),
+      addSource: vi.fn(),
+      addLayer: vi.fn(),
+      easeTo: vi.fn(),
+      fitBounds: vi.fn(),
+    } as unknown as MapLibreMap;
+
+    const controller = setupViewerSearch(root, map);
+    const input = root.querySelector<HTMLInputElement>("#viewer-search-input");
+    expect(input).not.toBeNull();
+    if (!input) return;
+
+    input.value = "calle plata 2";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 340));
+
+    const option = root.querySelector<HTMLButtonElement>("#viewer-search-option-0");
+    expect(option).not.toBeNull();
+    option?.click();
+    await new Promise((resolve) => setTimeout(resolve, 40));
+
+    const link = root.querySelector<HTMLAnchorElement>(
+      "#viewer-search-selected-catastro",
+    );
+    expect(link?.hidden).toBe(false);
+    expect(link?.dataset.cadastralResolved).toBe("true");
+    const href = new URL(link?.href ?? "");
+    expect(href.searchParams.get("RefC")).toBe("6250102UG4965S0001UG");
+    expect(href.searchParams.get("RCCompleta")).toBe("6250102UG4965S");
+    expect(href.searchParams.get("del")).toBe("14");
+    expect(href.searchParams.get("mun")).toBe("900");
+
+    controller.close();
+    root.remove();
+  });
+});
+
+describe("search panel", () => {
+  it("registers click and hover handlers only on the result layers", () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, MEDICIONES);
+    const on = vi.fn();
+    const map = {
+      on,
+      isStyleLoaded: () => true,
+      getCanvas: () => ({ style: {} }),
+      getSource: vi.fn(() => ({ setData: vi.fn() })),
+      getLayer: vi.fn(() => ({})),
+      addSource: vi.fn(),
+      addLayer: vi.fn(),
+    } as unknown as MapLibreMap;
+
+    const controller = setupViewerSearch(root, map);
+    const layerCalls = on.mock.calls.map(([type, layer]) => [type, layer]);
+
+    expect(layerCalls).toContainEqual(["click", "geosearch-fill"]);
+    expect(layerCalls).toContainEqual(["click", "geosearch-line"]);
+    expect(layerCalls).toContainEqual(["click", "geosearch-point"]);
+    expect(layerCalls).toContainEqual(["mouseenter", "geosearch-point"]);
+    expect(layerCalls).toContainEqual(["mouseleave", "geosearch-point"]);
+    expect(layerCalls.some(([, layer]) => layer === "geosearch-query")).toBe(false);
+
+    controller.close();
+    root.remove();
+  });
+
+  it("opens from the toolbar, focuses the field and closes with Escape", () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, MEDICIONES);
+    const controller = setupViewerSearch(root, createFakeMap());
+
+    const toggle = root.querySelector<HTMLButtonElement>("#viewer-search-toggle");
+    const panel = root.querySelector<HTMLElement>("#viewer-search-panel");
+    const input = root.querySelector<HTMLInputElement>("#viewer-search-input");
+
+    expect(panel?.hidden).toBe(true);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+
+    toggle?.click();
+
+    expect(panel?.hidden).toBe(false);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(input);
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+
+    expect(panel?.hidden).toBe(true);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(toggle);
+
+    controller.close();
+    root.remove();
+  });
+
+  it("opens help on demand and keeps the panel open when closing it", () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, MEDICIONES);
+    const controller = setupViewerSearch(root, createFakeMap());
+
+    const toggle = root.querySelector<HTMLButtonElement>("#viewer-search-toggle");
+    const panel = root.querySelector<HTMLElement>("#viewer-search-panel");
+    const helpToggle = root.querySelector<HTMLButtonElement>(
+      "#viewer-search-help-toggle",
+    );
+    const help = root.querySelector<HTMLElement>("#viewer-search-help");
+
+    toggle?.click();
+    expect(help?.hidden).toBe(true);
+    expect(helpToggle?.getAttribute("aria-expanded")).toBe("false");
+
+    helpToggle?.click();
+    expect(help?.hidden).toBe(false);
+    expect(helpToggle?.getAttribute("aria-expanded")).toBe("true");
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(help?.hidden).toBe(true);
+    expect(panel?.hidden).toBe(false);
+
+    controller.close();
+    root.remove();
   });
 });

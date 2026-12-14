@@ -1,6 +1,6 @@
 # Brief de identidad visual: Qurtuba GeoHub
 
-Estado: propuesta 04 «archivo y estratos» adoptada por el mantenedor el 2026-12-08, con verde de señal y burdeos de dominio. Registrada en el [ADR 0010](../adr/0010-identidad-visual.md), propuesto; implementación global en curso mediante la PR #80, aún no integrada. Fecha: 2026-12-08.
+Estado: propuesta 04 «archivo y estratos» adoptada por el mantenedor el 2026-12-08, con verde de señal y burdeos de dominio. Registrada en el [ADR 0010](../adr/0010-identidad-visual.md), propuesto; implementación global integrada mediante la PR #80. La portada editorial se alinea con esta dirección sin crear marca personal. Fecha: 2026-12-08; actualización: 2026-12-12.
 Nivel de cambio: L2 (dirección visual transversal). No es una especificación de implementación ni un ADR.
 
 Base: `docs/build-brief.md` (problema, usuarios, no-metas), `CONTEXT.md` (vocabulario) y `DESIGN.md` (posición provisional).
@@ -75,7 +75,7 @@ Motivos:
 - El blanco es la página: deja que el mapa, el dato y la tipografía ordenen sin competir.
 - El cromo mínimo y la línea de 1 px se sostienen en pantalla, impresión y captura.
 - Dos colores con oficios distintos —verde para actuar, burdeos para situar— evitan que un único acento cargue con toda la jerarquía.
-- El motivo de estratos da continuidad a portada, separadores y estados vacíos sin iconografía ornamental.
+- El motivo de estratos se concentra en la trama de curvas de nivel del hero y en la jerarquía editorial, sin iconografía ornamental.
 
 ### Inspiración: lectura de CARTO, sin copia
 
@@ -180,17 +180,17 @@ Reglas de uso:
 - **Nunca interacción:** botones, enlaces, foco, pestaña activa, selección de capa ni controles del mapa.
 - **Nunca estado ni dato:** puntos de estado, cifras de indicador, series de gráfico ni leyenda. La paleta categórica sigue en cinco series y el burdeos no entra en ella.
 - **Nunca sobre el mapa**, la ortofoto ni el 3D.
-- El motivo de estratos sigue cerrando en verde; el burdeos no sustituye a la última capa.
+- El cierre de la jerarquía sigue en verde; el burdeos no sustituye a la señal.
 
 Vino y error comparten familia roja. Se separan por uso, no por matiz: el error siempre aparece con icono y texto, y el vino nunca entra en validaciones, avisos ni estados del sistema. Si un componente necesita las dos cosas a la vez, el burdeos se retira.
 
 ### Motivo: archivo y estratos
 
-- **Capas finas apiladas**, como un corte del terreno o las fichas de un archivo. La última capa es la señal.
-- Se usa en **portada, separadores, cabeceras de sección y estados vacíos**. Máximo 20 % del alto de la pantalla.
+- **Capas del territorio**, como un corte del terreno o las fichas de un archivo.
+- Se conserva en la trama de curvas de nivel del hero y en la jerarquía editorial de la portada. No se repite como líneas apiladas en separadores, cabeceras de sección, tarjetas ni estados vacíos.
 - **Nunca** sobre el mapa, sobre una tabla, detrás de texto largo ni como textura de fondo.
-- La escala 50–300 construye las capas; la 600 se reserva a la última. Sin degradados, sombras de color ni texturas de papel.
-- El símbolo de marca es la versión mínima: tres líneas en una caja redondeada, legible a 20 px.
+- Sin degradados, sombras de color ni texturas de papel.
+- El símbolo de marca es una **Q blanca con cola y punto verde sobre caja verde redondeada**, legible a 16 px. Se usa en el wordmark, en el visor, en Cuaderno y como favicon.
 
 ### Tipografía
 
@@ -198,6 +198,21 @@ Vino y error comparten familia roja. Se separan por uso, no por matiz: el error 
 - **Inter** (400/500/600) para interfaz y lectura: navegación, botones, formularios, tablas y párrafos.
 - **IBM Plex Mono** (400/500) para cifras, fechas, coordenadas, licencias e identificadores. Siempre con `font-variant-numeric: tabular-nums`.
 - Las tres son OFL, se sirven autoalojadas en [`fonts/`](fonts/) con su licencia y no usan CDN. Sin serif.
+
+### Página de origen
+
+El origen profesional y comunitario del proyecto se explica en una página secundaria (`origen.html`), accesible desde la navegación y el pie. La portada solo incluye una referencia breve dentro del texto del proyecto:
+
+- Sin fotografía, firma, iniciales, logotipo personal ni cabecera con el nombre del autor como reclamo.
+- Sin currículum cronológico, contadores de seguidores, métricas efímeras ni listas exhaustivas de proyectos.
+- Con enlaces verificables integrados en el texto; la condición de cordobés se declara como información del impulsor, no como hecho inferido de fuentes públicas.
+- El burdeos no identifica al impulsor: sigue reservado al ámbito de Laboratorio y a la experimentación.
+- La trama de curvas de nivel de la portada es una textura topográfica decorativa, teñida con los tokens verde y burdeos; no es un mapa ni una capa de datos, se oculta a tecnologías de asistencia y no compite con el titular.
+- La página debe mantenerse comprensible si el proyecto incorpora colaboradores.
+
+### Portada por capítulos
+
+La portada se organiza en seis capítulos numerados —**01 Proyecto**, **02 Modelo**, **03 Laboratorio**, **04 Capacidades**, **05 Cuaderno** y **06 Principios**— y un índice persistente tras el hero. El índice es una franja sticky a todo el ancho de seis columnas en escritorio, con desplazamiento horizontal en móvil y `aria-current="location"` para señalar el capítulo en lectura; adopta el tono del capítulo inferior (papel, burdeos de Laboratorio o verde profundo del cierre) para mantener el contraste. Cada capítulo abre con antetítulo, sin prefijo numeral duplicado; la numeración se mantiene en el índice y como marca de fondo decorativa. Alternan papel y niebla, Laboratorio usa el burdeos de dominio con texto claro y Principios cierra en verde profundo `--green-900`. Los números gigantes de fondo son un recurso tipográfico decorativo generado con pseudoelementos CSS: no son contenido accesible ni representan datos. El pie es un bloque editorial en tinta con misión, estado, enlaces y atribución. Los estados de ámbitos y capacidades se mantienen dentro de su capítulo y siguen coincidiendo con `feature_list.json`.
 
 ### Retícula, radios y elevación
 
@@ -211,9 +226,9 @@ Vino y error comparten familia roja. Se separan por uso, no por matiz: el error 
 - El papel blanco con líneas finas puede lavarse en proyectores o pantallas mal calibradas; se compensa con la tinta 17,79:1 y la línea, nunca con sombras.
 - El verde puede leerse como «temática ecológica». Se evita con geometría catastral, tipografía de trabajo y cero iconografía de hoja o naturaleza.
 - El burdeos está a 20° de tono del error y puede confundirse en tamaños pequeños. Se separa por uso, no por matiz: el error siempre lleva icono y texto, y el vino no se usa en estados, avisos ni puntos de 6 px.
-- El burdeos puede leerse como marca secundaria o como guiño patrimonial. Se limita al laboratorio y no entra en la portada ni en el cromo del visor.
+- El burdeos puede leerse como marca secundaria o como guiño patrimonial. Se limita al capítulo de Laboratorio y no entra en el cromo del visor.
 - Señal verde sobre mapa verde: 4,79:1 sobre el fondo plano del tablero; queda pendiente la prueba sobre PNOA y LOD1 reales encendidos.
-- El motivo de estratos puede volverse decoración. Se limita a portada, separadores y estados vacíos, y no se coloca detrás de texto.
+- La trama de curvas de nivel puede competir con el titular. Se limita al hero, se enmascara y no se repite en el resto de la página.
 - Sin modo oscuro se pierde comodidad nocturna. No se promete un tema oscuro futuro; si se aborda, será una decisión nueva.
 
 ### Rutas consideradas y descartadas
@@ -244,7 +259,7 @@ Estas pantallas permiten revisar la dirección en un contexto parecido al de uso
 ## 8. Aplicación mínima, por orden
 
 1. **Tokens únicos**: un solo juego en `src/style.css` con la paleta de §7, más escala tipográfica, espaciado, radios, foco y estados (hover, foco, deshabilitado, error, correcto). Sustituyen a los provisionales actuales.
-2. **Marca textual y símbolo de estratos**: wordmark, icono de tres líneas y favicon. El símbolo debe sostenerse a 16 px.
+2. **Marca textual y símbolo Q**: wordmark, icono Q y favicon. El símbolo debe sostenerse a 16 px.
 3. **Visor**: cabecera, franja de aplicaciones, barra flotante, menús, panel contextual, ficha y hoja inferior móvil.
 4. **Documento**: portada, catálogo, página de estado y fichas del laboratorio, con el burdeos reservado al ámbito de estas últimas.
 5. **Cierre**: revisar contraste real sobre PNOA y LOD1 encendidos, no sobre el fondo plano del tablero.
@@ -258,13 +273,13 @@ Estas pantallas permiten revisar la dirección en un contexto parecido al de uso
 - **Tokens únicos:** un solo origen por rol; prohibido introducir colores sueltos en componentes.
 - **Sin dependencias nuevas por motivos estéticos** (ADR 0006 y 0007). CSS y tipografía no justifican una librería.
 - **Responsive y teclado:** la identidad debe sostenerse en móvil, con zoom al 200 % y navegación por teclado.
-- **Motivo contenido:** los estratos no se colocan sobre mapa, tabla ni texto largo, y no superan el 20 % del alto de la pantalla.
+- **Motivo contenido:** la trama de curvas de nivel se limita al hero, no se coloca sobre mapa, tabla ni texto largo y no supera el 20 % del alto de la pantalla.
 
 ## 10. Estado actual y deuda visible
 
-En la rama `feat/identidad-visual-global` (PR #80) se han incorporado los tokens semánticos en `src/style.css`, la carga local de Montserrat, Inter e IBM Plex Mono desde los recursos OFL existentes, la jerarquía tipográfica y el símbolo CSS mínimo. Cuaderno consume los mismos tokens mediante la hoja compartida generada por Vite.
+La PR #80 integró los tokens semánticos en `src/style.css`, la carga local de Montserrat, Inter e IBM Plex Mono desde los recursos OFL existentes, la jerarquía tipográfica y el símbolo CSS mínimo. Cuaderno consume los mismos tokens mediante la hoja compartida generada por Vite. La portada editorial reutiliza esos tokens y no introduce paletas ni tipografías nuevas; añade el símbolo Q y su favicon, el índice sticky de seis capítulos y un pie editorial compartido. Sus capturas reales están en [`portada-editorial-escritorio.png`](screens/portada-editorial-escritorio.png) y [`portada-editorial-movil.png`](screens/portada-editorial-movil.png).
 
-Pendiente de integración y revisión: favicon, comprobación visual responsive/teclado, comportamiento de la hoja inferior móvil si se aborda en una tarea específica y contraste real sobre PNOA y LOD1 encendidos. El ADR 0010 continúa propuesto.
+Pendiente: validación independiente de la portada, revisión del símbolo Q en el ADR 0010, comportamiento de la hoja inferior móvil si se aborda en una tarea específica y contraste real sobre PNOA y LOD1 encendidos. El ADR 0010 continúa propuesto.
 
 ## 11. Decisiones que este brief no toma
 
@@ -278,7 +293,7 @@ Pendiente de integración y revisión: favicon, comprobación visual responsive/
 
 El brief se considera cerrado con la propuesta 04: nombre y escritura confirmados, papel blanco, señal verde, burdeos de dominio y motivo de archivo y estratos; paletas con contraste verificado, tipografías OFL, tablero de sistema y seis pantallas que aplican la dirección al visor 2D, al 3D, a la portada, al catálogo, al laboratorio y al móvil (2026-12-08).
 
-Siguiente: completar la revisión visual y de accesibilidad de la PR #80, verificar contraste sobre PNOA y LOD1 reales y formalizar la aprobación del ADR 0010 en la revisión correspondiente.
+Siguiente: completar la revisión visual y de accesibilidad de la portada editorial, verificar contraste sobre PNOA y LOD1 reales y formalizar la aprobación del ADR 0010 en la revisión correspondiente.
 
 ## Pendiente
 

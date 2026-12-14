@@ -37,8 +37,14 @@ describe("renderViewerLayout", () => {
     const viewSwitch = root.querySelector(
       '.view-switch[role="group"][aria-label="Modo de visualización"]',
     );
+    const searchToggle = root.querySelector<HTMLButtonElement>("#viewer-search-toggle");
+    const searchPanel = root.querySelector<HTMLElement>("#viewer-search-panel");
 
     expect(nav?.getAttribute("tabindex")).toBe("0");
+    expect(searchToggle?.closest(".viewer-toolbar")).not.toBeNull();
+    expect(searchToggle?.getAttribute("aria-controls")).toBe("viewer-search-panel");
+    expect(searchPanel?.hasAttribute("hidden")).toBe(true);
+    expect(searchPanel?.closest(".viewer-tool-dock")).not.toBeNull();
     expect(tabs.map((tab) => tab.textContent)).toEqual(["Explorar", "Mediciones"]);
     expect(
       root.querySelector('.viewer-app-tabs a[aria-current="page"]')?.textContent,

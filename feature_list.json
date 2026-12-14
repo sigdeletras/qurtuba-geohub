@@ -1208,8 +1208,9 @@
       "Pruebas: src/viewer-basemaps.test.ts nuevo y ampliaciones en src/viewer.test.ts y src/viewer-lod1.test.ts; npm run check con 166 tests en verde en 18 ficheros; npm run build correcto.",
       "Gates: ruff check, ruff format --check, mypy src y pytest (56 tests) en verde; ./init.sh completo correcto.",
       "Navegador: PNOA por defecto en Explorar 2D; OSM e IGN cargan teselas en 2D y 3D; Mediciones conserva herramienta, contexto y vértice; Edificios 3D conserva edificios, paneles y temática; atribución dinámica sin PNOA residual; apilado sin superposiciones; teclado, Escape, clic exterior y responsive 320/375/700/1280 px; consola sin errores.",
-      "Corrección: selección de mapa base antes de cargar el estilo diferida a style.load/load; verificado que la elección temprana de IGN carga sus teselas sin errores."
+      "Corrección: selección de mapa base antes de cargar el estilo diferida a style.load/load; verificado que la elección temprana de IGN carga sus teselas sin errores.",
+      "Integrada en master mediante PR #129 (merge 887f554, 2026-12-14); validación independiente L2 pendiente para accepted."
     ],
-    "notes": "Issue #128. Nivel L2 por integrar nuevos servicios externos de mapa base y documentar sus licencias y atribuciones; afecta al shell compartido del visor. Fuentes: PNOA WMS (CC BY 4.0, IGN/SCNE), OpenStreetMap Standard Tile Layer (ODbL 1.0, © OpenStreetMap contributors, política de uso de teselas OSM) y Mapa Base IGN/CNIG WMTS IGNBaseTodo (CC BY 4.0). No cambia CRS/datum, teselas 3D PNOA ni pipeline; no añade dependencias. Estado passing tras verificaciones del implementador; validación independiente L2 y paso a accepted pendientes; PR pendiente de abrir hacia master."
+    "notes": "Issue #128. Nivel L2 por integrar nuevos servicios externos de mapa base y documentar sus licencias y atribuciones; afecta al shell compartido del visor. Fuentes: PNOA WMS (CC BY 4.0, IGN/SCNE), OpenStreetMap Standard Tile Layer (ODbL 1.0, © OpenStreetMap contributors, política de uso de teselas OSM) y Mapa Base IGN/CNIG WMTS IGNBaseTodo (CC BY 4.0). No cambia CRS/datum, teselas 3D PNOA ni pipeline; no añade dependencias. Estado passing tras verificaciones del implementador; validación independiente L2 y paso a accepted pendientes; integrada en master mediante PR #129 (merge 887f554, 2026-12-14)."
   }
 ]

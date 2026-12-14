@@ -1,6 +1,6 @@
 # Especificación: selector de mapas base en el visor
 
-Estado: `passing` (verificaciones del implementador completadas el 2026-12-14); validación independiente L2 pendiente.
+Estado: `passing` (verificaciones del implementador completadas el 2026-12-14); integrada en `master` mediante PR #129 (merge `887f554`, 2026-12-14); validación independiente L2 pendiente.
 Feature: `selector-mapas-base-visor`.
 Nivel: L2 (integra nuevos servicios externos y requiere documentar sus licencias y atribuciones).
 Issue: #128.

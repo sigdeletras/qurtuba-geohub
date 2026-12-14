@@ -21,7 +21,7 @@ La comunicación del proyecto se organiza en cinco ámbitos. La taxonomía es co
 | **Datos**       | En preparación | Catálogo y observatorio de información territorial, procedencia, licencias, caracterización y calidad. |
 | **Explorar**    | Disponible     | Visor 2D/3D, aplicaciones temáticas, búsqueda, localización y consulta del territorio.                 |
 | **Analizar**    | Propuesto      | Indicadores, estadísticas, análisis espacial y conocimiento territorial con método explicable.         |
-| **Laboratorio** | En preparación | Prototipos, datos dinámicos, IoT, 3D e IA aplicada a SIG y desarrollo.                                 |
+| **Laboratorio** | En preparación | Prototipos, datos dinámicos, IoT, 3D y experimentación con IA geoespacial.                                 |
 | **Cuaderno**    | Disponible     | Metodologías, experiencias, decisiones técnicas, formación y transferencia de conocimiento.            |
 
 El **gemelo digital urbano** es un concepto transversal y un objetivo evolutivo. No es una sexta sección ni debe confundirse con disponer de un visor 3D.
@@ -34,12 +34,19 @@ El **Cuaderno** ya publica su estructura editorial y una pieza de demostración.
 
 El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.md](PROGRESS.md) para conocer el estado registrado y [feature_list.json](feature_list.json) para consultar el backlog.
 
-## IA aplicada a SIG y desarrollo
+## Desarrollo agéntico e IA
 
-La aplicación profesional de la inteligencia artificial es una línea transversal de experimentación, aprendizaje y transferencia de conocimiento. Comprende el análisis de datos ráster y vectoriales, el desarrollo asistido de software geoespacial, la automatización de procesos SIG, la revisión y validación de código, los agentes especializados, la integración controlada con PostgreSQL/PostGIS y servicios geoespaciales mediante MCP, la evaluación de modelos y herramientas abiertas y la formación de profesionales.
+Qurtuba GeoHub se construye mediante ingeniería de software agéntica, con especificaciones SDD, un entorno de trabajo contextualizado, validaciones técnicas y revisión humana. Los agentes participan en el ciclo de desarrollo, pero no sustituyen la responsabilidad del mantenedor ni aprueban o integran sus propios cambios. El flujo actual mantiene decisiones y autorizaciones humanas; no se inicia automáticamente desde los Issues. La explicación pública y sintética de este método está en [Cómo se construye Qurtuba](como-se-construye.html).
 
-No se presenta como una funcionalidad ya implementada en la plataforma ni sustituye el criterio geográfico y técnico necesario para formular el problema, elegir los datos, interpretar los resultados y validar su calidad. Los detalles se recogen en [Visión, principios y modelo de plataforma](docs/project-vision.md) y en [Desarrollo asistido por IA](docs/ai-development.md).
+El proyecto distingue tres líneas de trabajo de IA:
 
+- **Desarrollo agéntico:** metodología actual de construcción, bajo dirección y supervisión humana.
+- **IA aplicada a SIG y análisis geográfico:** experimentación, aprendizaje y transferencia profesional.
+- **IA integrada en la plataforma:** investigación exploratoria, sin funcionalidades comprometidas ni capacidades en producción.
+
+La landing presenta esta jerarquía en el apartado «IA en Qurtuba».
+
+Consulta la [especificación de la página «Cómo se construye Qurtuba»](docs/specs/como-se-construye-qurtuba.md) y la documentación de [desarrollo asistido por IA](docs/ai-development.md) para conocer el método y sus controles.
 ## Alcance inicial
 
 El MVP plantea una zona piloto de Córdoba en la que integrar:
@@ -84,6 +91,7 @@ Consulta los ADR para conocer el alcance y la justificación de cada decisión. 
 - [Requisito del buscador y geolocalizador transversal](docs/requirements/buscador-geolocalizador-transversal.md)
 - [Especificación del visor inicial](docs/specs/visor-navegacion-3d.md)
 - [Especificación del Cuaderno](docs/specs/cuaderno.md)
+- [Especificación: Cómo se construye Qurtuba](docs/specs/como-se-construye-qurtuba.md)
 - [Referencias de gemelos digitales urbanos](docs/resources/digital-twins.md)
 - [Desarrollo asistido por IA](docs/ai-development.md)
 - [Flujo de trabajo mediante GitHub Issues y SDD](docs/development/github-issue-workflow.md)

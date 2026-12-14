@@ -3,6 +3,8 @@
 ## Estado verificable actual
 
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
+- Feature implementada e integrada: `ia-en-qurtuba` (Issue #113, PR #114, merge `398ed571`), con el apartado 03 «IA en Qurtuba» reorganizado en tres líneas y Desarrollo agéntico como bloque principal. La página «Cómo se construye Qurtuba» queda dedicada al desarrollo agéntico. CI de la PR en verde (`npm run check` y `npm run build`); pendiente revisión manual responsive y de accesibilidad.
+- Modelo 3D: feature L2 `lod1-buildingpart` registrada y especificada en `docs/specs/lod1-buildingpart.md` (rama `docs/lod1-buildingpart`), pendiente de aprobación humana, Issue/PR y validación independiente. No se ha generado geometría ni modificado el insumo; `lod1-catastral` queda como publicación en la zona piloto y depende de la nueva feature.
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
 - Feature activa: `buscador-geolocalizador-transversal` en estado `in_progress` (Issue #81; corrección catastral Issue #93), con la búsqueda por referencia catastral corregida y pendiente de validación independiente L2. `licencia-ckan-municipal` sigue `passing` (PR #67), pendiente de validación independiente L2. `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
@@ -15,11 +17,12 @@
 - Feature implementada: `licencia-ckan-municipal` (PR #67, Issue #58) con `license_policy.mode: general_terms`, estado `verified_by_general_terms`, exclusiones, resolución de licencia efectiva y registro municipal migrado; pendiente de validación independiente L2 y aceptación.
 - Dependencias aceptadas por el mantenedor el 2026-12-08: `visor-toolbar`, `visor-mediciones-2d`, `visor-mediciones-3d-pnoa` y `portada-publica-inicial`.
 - Cuaderno: implementación inicial integrada mediante PR #72 (`62f8367ba1b6b86b1246befc17df5a8c421c08ab)); sincronización post-merge integrada mediante PR #73 (`86b74043847fdd6497273c21f0d5f0a19c489146`). URL canónica confirmada. La feature sigue `in_progress` hasta completar la revisión manual responsive y de accesibilidad; no hay artículos publicados.
+- Cuaderno y Origen: alineación con el diseño editorial de la portada en la rama `feat/cuaderno-origen-diseno-editorial` (seguimiento L0 del Issue #103, PR #107), pendiente de revisión e integración. Cabecera y pie compartidos mediante `src/site-chrome.ts`; Cuaderno incorpora índice local, listado, etiquetas, criterio editorial y ficha de artículo con aside; Origen adopta los capítulos Trayectoria y Criterio.
 - Última verificación de código: 2026-12-11, `npm run check` (105 tests) y `npm run build` pasaron en la rama `feat/buscador-copia-catastro`; comprobación manual en navegador del panel, la ayuda, los metadatos de candidato, la ficha del resultado, la copia al portapapeles y el enlace real a la Sede del Catastro. Las comprobaciones visuales del popup y de anchos móviles quedan para la revisión de la PR #99. Verificación anterior: 2026-12-08, `npm run check` (37 tests), `npm run build` y `./init.sh` pasaron; verificación con CDP en Chromium a 320, 375, 768 y 1280 px; medición 2D y consulta PNOA 3D comprobadas; Lighthouse de accesibilidad 1.0 en portada, visor y ficha. La implementación de `licencia-ckan-municipal` añadió 46 tests Python y dejó en verde `ruff`, `mypy`, `npm run check` (37 tests), `npm run build` y `./init.sh`.
 
 ## Registro de sesiones
 
-### Sesión 063
+### Sesión 064
 
 - Fecha: 2026-12-12
 - Proveedor de IA: DevExpert (OpenCode).
@@ -31,7 +34,49 @@
 - Decisiones propuestas: unidad geométrica `BuildingPart`; exigir `height_m`, `base_z` y `top_z` válidos y `top_z > base_z`; no inventar alturas; incluir calidad `baja` con banderas y no aplicar umbral por defecto; conservar todos los registros y resolver duplicados solo en la malla; GeoPackage como intermedio de validación y 3D Tiles 1.1 como publicación; bloqueo de la escena combinada con PNOA mientras el datum vertical no se valide empíricamente.
 - Verificación: `feature_list.json` valida como JSON; `git diff --check` sin errores; no se ejecutan tests de código porque no hay cambios funcionales. La comprobación de enlaces y la revisión humana de la especificación quedan pendientes.
 - Riesgos conocidos: el datum vertical de MDT02 frente a PNOA 3D Tiles sigue sin verificar; las licencias de Catastro, MDT02 y PNOA deben registrarse antes de publicar; no hay áreas demostrativas definidas; las nuevas dependencias geoespaciales y el volumen de teselas requieren aprobación y control de tamaño.
+- Actualización: la rama se fusiona con `origin/master` (`a9f8152`) para incorporar los cambios de IA, «Cómo se construye» y la integración de Cuaderno y Origen; el conflicto de este registro se resuelve renumerando esta sesión como 064.
 - Siguiente paso: revisar y aprobar el alcance y la especificación; decidir si se requiere un ADR para el formato y la puerta vertical; crear el Issue de trazabilidad y la PR documental. No implementar hasta la autorización humana.
+
+### Sesión 063
+
+- Fecha: 2026-12-13
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: reorganizar el apartado 03 — Laboratorio para presentar las tres líneas de IA de Qurtuba, con Desarrollo agéntico como línea principal, y centrar «Cómo se construye Qurtuba» exclusivamente en el desarrollo agéntico.
+- Rama de implementación: `feat/ia-en-qurtuba`. Issue #113. Especificación: `docs/specs/ia-en-qurtuba.md`.
+- Implementación integrada mediante PR #114, merge `398ed571e519311da8e71f9b292d52e641676f55`. El apartado 03 pasa a titularse «IA en Qurtuba» y distingue desarrollo agéntico, IA aplicada a SIG y análisis geográfico, e IA integrada en la plataforma como línea exploratoria. Se retiró «Otras líneas de IA» de la página secundaria.
+- Documentación y pruebas actualizadas: especificación de la página secundaria, `CONTEXT.md`, `docs/build-brief.md`, `README.md`, `feature_list.json` y pruebas de ambas páginas. Sin cambios en ADR, arquitectura ni dependencias.
+- Validación: CI de GitHub Actions en verde; `npm run check` y `npm run build` completados correctamente.
+- Pendiente: revisión manual responsive y de accesibilidad (teclado, foco, contraste y desbordamientos). La feature `ia-en-qurtuba` permanece en estado `passing` según el quality gate automatizado; no considerar cerrada la revisión visual/manual hasta completarla.
+
+### Sesión 062
+
+- Fecha: 2026-12-13
+- Proveedor de IA: ChatGPT.
+- Modelo: GPT-6.
+- Objetivo: implementar la página secundaria «Cómo se construye Qurtuba» conforme a la especificación aprobada en la PR #110.
+- Rama: `feat/como-se-construye-qurtuba`, creada desde `master` (`098ea6b`). Issue #109. Feature `como-se-construye-qurtuba`.
+- Implementación: página estática `como-se-construye.html`, módulo de renderizado y estilos editoriales reutilizando cabecera y pie compartidos; enlace discreto desde la columna Proyecto del pie. La página explica el ciclo SDD, el entorno de trabajo de agentes, la supervisión humana y la separación entre desarrollo agéntico, IA aplicada a SIG e IA exploratoria en la plataforma.
+- Landing y Origen: el Laboratorio se mantiene como espacio de experimentación geoespacial y de IA aplicada a SIG, sin explicaciones de agentes, harness o SDD. Origen deja de mezclar el desarrollo de Qurtuba con la línea profesional de IA aplicada a SIG.
+- Pruebas: añadidas pruebas de contenido, navegación y jerarquía editorial; actualizadas las expectativas de portada y Origen. No se pudieron ejecutar comandos locales en este entorno por falta de resolución DNS hacia GitHub. CI remota: `npm run check` y build estático completados correctamente en el run 49080598144 (commit `adae354`).
+- Documentación: README enlaza la página pública; `feature_list.json` pasa a `in_progress`. No se modifican ADR, dependencias ni arquitectura.
+- Siguiente paso: completar comprobaciones responsive, teclado, foco, contraste y accesibilidad antes de considerar la feature `passing`.
+
+### Sesión 061
+
+- Fecha: 2026-12-12
+- Proveedor de IA: DevExpert (OpenCode).
+- Modelo: DevExpert Chat.
+- Objetivo: aplicar a Cuaderno y Origen el diseño editorial integrado en la portada, manteniendo contenido, URLs y funcionalidad.
+- Rama: `feat/cuaderno-origen-diseno-editorial`, creada desde `master` (`f3dc3cd`). Issue de trazabilidad: #103, como seguimiento L0 de la feature `vision-modelo-plataforma`.
+- Implementado: cromo compartido en `src/site-chrome.ts` para cabecera y pie, reutilizado por la portada, Origen y el generador estático de Cuaderno; `src/footer.ts` pasa a reexportar el pie compartido. Cuaderno adopta hero editorial, índice local sticky (Artículos, Etiquetas y Criterio), listado de artículos, nube de etiquetas y cierre oscuro de criterio; la ficha incorpora hero, prosa, ficha lateral con fecha y autoría, acciones de compartir y navegación anterior/siguiente. Origen se reorganiza en hero, índice Trayectoria/Criterio, capítulo de trayectoria en niebla y cierre oscuro con acciones.
+- Código: `src/site-chrome.ts`, `src/footer.ts`, `src/app.ts`, `src/origen.ts`, `src/style.css`, `scripts/cuaderno.mjs` y `public/cuaderno.css`. Sin dependencias nuevas ni cambios de arquitectura.
+- Pruebas: `npm run check` pasó con 119 tests; `npm run build` y `./init.sh` completaron correctamente. Se actualizaron `src/origen.test.ts` y `scripts/cuaderno.test.ts` para cubrir el cromo compartido, los capítulos de Origen y la nueva estructura de Cuaderno.
+- Comprobación en navegador: sin errores de consola ni desbordamiento horizontal en 320, 375 y 768 px; la navegación compartida mantiene objetivos de 44 px y pasa a una fila propia en móvil. Lighthouse de accesibilidad, buenas prácticas y SEO con puntuación 1.0 en el índice de Cuaderno, la ficha de artículo y Origen.
+- Documentación: `DESIGN.md` recoge la composición de Cuaderno y Origen y el cromo compartido; `feature_list.json` registra la evidencia del seguimiento y este archivo resume la sesión.
+- PR: [#107](https://github.com/sigdeletras/qurtuba-geohub/pull/107), abierta hacia `master`; no se integra ni se aprueba.
+- Siguiente paso: revisar la PR, comprobar las páginas publicadas y decidir la integración.
+
 
 ### Sesión 059
 

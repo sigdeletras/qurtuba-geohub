@@ -1,6 +1,6 @@
 import { construirUrlVisor, getAplicacionesDisponibles } from "./apps";
 import { renderSiteFooter } from "./footer";
-import { VISION_URL } from "./site-links";
+import { renderSiteHeader } from "./site-chrome";
 
 const AMBITOS = [
   {
@@ -34,7 +34,7 @@ const AMBITOS = [
     numero: "04",
     titulo: "Laboratorio",
     descripcion:
-      "Prototipos, datos dinámicos, IoT, 3D y experimentación con IA aplicada a SIG y al desarrollo geoespacial.",
+      "Prototipos, datos dinámicos, IoT, 3D y experimentación con tecnologías geoespaciales.",
     estado: "En preparación",
     enlace: "#laboratorio",
     enlaceTexto: "Ver laboratorio",
@@ -145,16 +145,11 @@ function renderPrincipios(): string {
 
 export function renderApp(root: HTMLElement): void {
   root.innerHTML = `
-    <header class="site-header">
-      <a class="wordmark" href="#inicio">Qurtuba GeoHub</a>
-      <nav class="site-nav" aria-label="Navegación principal">
-        <a href="#proyecto">Proyecto</a>
-        <a href="./visor.html">Explorar</a>
-        <a href="./cuaderno/">Cuaderno</a>
-        <a href="./origen.html">Origen</a>
-      </nav>
-      <span class="project-status">Iniciativa abierta en desarrollo</span>
-    </header>
+    ${renderSiteHeader({
+      homeHref: "#inicio",
+      projectHref: "#proyecto",
+      base: "./",
+    })}
     <main>
       <section class="hero" id="inicio" aria-labelledby="hero-title">
         <div class="hero-contours" aria-hidden="true">
@@ -186,7 +181,7 @@ export function renderApp(root: HTMLElement): void {
         <ol>
           <li><a href="#proyecto"><span class="chapter-index__number">01</span>Proyecto</a></li>
           <li><a href="#plataforma"><span class="chapter-index__number">02</span>Modelo</a></li>
-          <li><a href="#laboratorio"><span class="chapter-index__number">03</span>Laboratorio</a></li>
+          <li><a href="#laboratorio"><span class="chapter-index__number">03</span>IA en Qurtuba</a></li>
           <li><a href="#capacidades"><span class="chapter-index__number">04</span>Capacidades</a></li>
           <li><a href="#cuaderno"><span class="chapter-index__number">05</span>Cuaderno</a></li>
           <li><a href="#principios"><span class="chapter-index__number">06</span>Principios</a></li>
@@ -247,44 +242,65 @@ export function renderApp(root: HTMLElement): void {
           <p class="eyebrow">Línea transversal · Laboratorio y Cuaderno</p>
         </header>
         <div class="chapter-grid chapter-grid--intro">
-          <h2 id="laboratorio-title">IA aplicada a SIG y desarrollo.</h2>
+          <h2 id="laboratorio-title">IA en Qurtuba</h2>
           <p class="section-intro">
-            Una línea de experimentación, aprendizaje y transferencia. No es una
-            funcionalidad de producción de esta plataforma.
+            La inteligencia artificial forma parte de cómo construimos Qurtuba
+            y abre nuevas posibilidades de experimentación en el ámbito
+            geoespacial.
           </p>
         </div>
-        <div class="lab-grid">
-          <ul class="lab-list" aria-label="Aplicaciones de la línea de IA">
-            <li>
-              <strong>Análisis geográfico</strong>
-              Exploración de datos ráster y vectoriales, metodologías y
-              documentación territorial.
-            </li>
-            <li>
-              <strong>Desarrollo geoespacial</strong>
-              Generación y revisión de código, automatización, pruebas y agentes
-              especializados.
-            </li>
-            <li>
-              <strong>Infraestructuras de datos</strong>
-              Integración controlada con PostgreSQL/PostGIS y servicios
-              geoespaciales mediante protocolos como MCP.
-            </li>
-            <li>
-              <strong>Evaluación y formación</strong>
-              Modelos y herramientas abiertas, privacidad, reproducibilidad y
-              transferencia a profesionales del sector.
-            </li>
-          </ul>
-          <aside class="lab-note" aria-labelledby="lab-note-title">
-            <h3 id="lab-note-title">Criterio antes que automatización.</h3>
+        <div class="lab-primary">
+          <div class="lab-primary__content">
+            <p class="eyebrow">Línea principal · Método actual</p>
+            <h3>Desarrollo agéntico</h3>
             <p>
-              El criterio geográfico y técnico sigue siendo imprescindible para
-              formular el problema, elegir los datos, interpretar los resultados
-              y validar su calidad.
+              Qurtuba GeoHub se está construyendo con el apoyo activo de la
+              inteligencia artificial mediante un enfoque de desarrollo
+              agéntico.
             </p>
-            <a class="text-link" href="${VISION_URL}">Leer la visión completa en GitHub</a>
+            <p>
+              Los agentes participan en distintas fases de ingeniería de
+              software: análisis, especificación, planificación, programación,
+              documentación y validación.
+            </p>
+            <p>
+              La dirección técnica, las decisiones y la supervisión del proceso
+              corresponden a una persona. La revisión y la validación final
+              siguen siendo humanas.
+            </p>
+            <a class="text-link" href="./como-se-construye.html">Cómo se construye Qurtuba →</a>
+          </div>
+          <aside class="lab-note" aria-labelledby="lab-note-title">
+            <h3 id="lab-note-title">Criterio y supervisión humana.</h3>
+            <p>
+              La IA amplía la capacidad de trabajo, pero no sustituye el
+              conocimiento geográfico, el criterio técnico ni la responsabilidad
+              sobre el resultado.
+            </p>
           </aside>
+        </div>
+        <div class="lab-secondary-grid">
+          <article class="lab-secondary-card">
+            <p class="eyebrow">Experimentación y transferencia</p>
+            <h3>IA aplicada a SIG y análisis geográfico</h3>
+            <p>
+              Investigación y experimentación con datos ráster y vectoriales,
+              análisis territorial, automatización de procesos SIG y herramientas
+              geoespaciales. Una línea de aprendizaje y transferencia profesional,
+              no una capacidad que se dé por integrada en Qurtuba.
+            </p>
+          </article>
+          <article class="lab-secondary-card">
+            <p class="eyebrow">Línea exploratoria</p>
+            <h3>IA integrada en la plataforma</h3>
+            <p>
+              Investigación sobre posibles aplicaciones para consultar,
+              interpretar y explotar información geoespacial. Su desarrollo
+              dependerá de casos de uso justificados y de evaluar utilidad,
+              coste, privacidad y mantenimiento. No hay funcionalidades de IA
+              comprometidas ni asistentes conversacionales en producción.
+            </p>
+          </article>
         </div>
       </section>
 

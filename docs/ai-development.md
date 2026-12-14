@@ -1,14 +1,16 @@
-# Desarrollo asistido por IA
+# Desarrollo agéntico e IA en Qurtuba
 
-Estado: estrategia inicial de trabajo. Se actualizará a medida que avance el proyecto y se obtenga experiencia práctica.
+Estado: metodología de desarrollo vigente y marco de experimentación profesional.
 
 ## Propósito
 
-Qurtuba Geohub se desarrollará mediante **IA agéntica**. Los agentes y asistentes de programación participarán en las distintas fases del ciclo de vida del software, bajo supervisión y criterio del mantenedor.
+Qurtuba GeoHub se construye mediante **ingeniería de software agéntica**. Los agentes y asistentes de programación participan en distintas fases del ciclo de vida del software —análisis, especificación, implementación, pruebas y documentación— bajo la dirección y supervisión del mantenedor.
 
-El propio proyecto servirá como entorno de experimentación para conocer las capacidades reales de estas herramientas en un desarrollo geoespacial: qué tareas resuelven bien, dónde fallan, qué supervisión necesitan y qué impacto tienen en la productividad, la calidad y el coste.
+Este enfoque es la metodología efectiva de construcción del proyecto, no una funcionalidad experimental de la plataforma. Se apoya en un proceso SDD, un harness contextualizado, validaciones técnicas y revisión humana. La experiencia obtenida permite evaluar las capacidades y limitaciones de estas herramientas en un desarrollo geoespacial, así como su impacto en la productividad, la calidad y el coste.
 
-Esta estrategia es una decisión de organización del trabajo. No implica que un proveedor, modelo o herramienta concreta sea obligatorio o exclusivo.
+La metodología no equivale a desarrollo autónomo: las decisiones de alcance, autorización, aceptación e integración siguen bajo responsabilidad humana. El inicio de la implementación no se dispara automáticamente desde los Issues.
+
+Esta estrategia no implica que un proveedor, modelo o herramienta concreta sea obligatorio o exclusivo. La explicación editorial del proceso se recoge en [Cómo se construye Qurtuba](specs/como-se-construye-qurtuba.md).
 
 ## Herramientas y modelo de contratación
 

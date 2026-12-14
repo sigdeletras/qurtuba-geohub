@@ -115,21 +115,28 @@ describe("renderApp", () => {
     );
   });
 
-  it("presents AI applied to GIS as a lab chapter, not a production feature", () => {
+  it("presents the three AI lines with agentic development as the main one", () => {
     const root = render();
     const lab = root.querySelector("#laboratorio");
+    const primary = lab?.querySelector(".lab-primary");
+    const secondary = Array.from(lab?.querySelectorAll(".lab-secondary-card") ?? []);
 
     expect(lab?.classList.contains("chapter--lab")).toBe(true);
-    expect(lab?.querySelector("h2")?.textContent).toBe(
-      "IA aplicada a SIG y desarrollo.",
+    expect(lab?.querySelector("h2")?.textContent).toBe("IA en Qurtuba");
+    expect(text(lab)).toContain("forma parte de cómo construimos Qurtuba");
+    expect(primary?.querySelector("h3")?.textContent).toBe("Desarrollo agéntico");
+    expect(text(primary)).toContain("apoyo activo de la inteligencia artificial");
+    expect(text(primary)).toContain("La dirección técnica");
+    expect(primary?.querySelector("a")?.getAttribute("href")).toBe(
+      "./como-se-construye.html",
     );
-    expect(text(lab)).toContain("No es una funcionalidad de producción");
-    expect(text(lab)).toContain("PostgreSQL/PostGIS");
-    expect(text(lab)).toContain("MCP");
-    expect(text(lab)).toContain("criterio geográfico y técnico");
-    expect(lab?.querySelector("a")?.getAttribute("href")).toBe(
-      "https://github.com/sigdeletras/qurtuba-geohub/blob/master/docs/project-vision.md",
-    );
+    expect(secondary.map((card) => card.querySelector("h3")?.textContent)).toEqual([
+      "IA aplicada a SIG y análisis geográfico",
+      "IA integrada en la plataforma",
+    ]);
+    expect(text(secondary[0])).toContain("transferencia profesional");
+    expect(text(secondary[1])).toContain("No hay funcionalidades de IA comprometidas");
+    expect(text(secondary[1])).toContain("asistentes conversacionales en producción");
     expect(root.querySelector(".ai-line")).toBeNull();
   });
 
@@ -229,6 +236,7 @@ describe("renderApp", () => {
       "./cuaderno/",
       "./#capacidades",
       "./origen.html",
+      "./como-se-construye.html",
       "https://github.com/sigdeletras/qurtuba-geohub/blob/master/docs/project-vision.md",
       "https://github.com/sigdeletras/qurtuba-geohub",
       "https://github.com/sigdeletras/qurtuba-geohub/blob/master/LICENSE",

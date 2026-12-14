@@ -60,7 +60,7 @@ Comprobación realizada el 2026-12-14 con el polígono anterior. Son evidencia f
 
 | Elemento | Valor observado |
 |---|---|
-| Insumo de edificios | `qurtuba-data/Building_INSPIRE.gpkg`, capa `building` |
+| Insumo de edificios | `qurtuba-data/Building_INSPIRE.gpkg`, capa `building`; sha256 `4d36738293d15dd4defe8a15989153e4f3c83bea8219af4c5a55c581d8bc13e7` |
 | Insumo de partes | `qurtuba-data/BuildingPart_MDT02.gpkg`, capa `buildingpart_mdt02` |
 | CRS | EPSG:25830 (ETRS89 / UTM 30N) |
 | Edificios totales del municipio | 37.850 |
@@ -78,6 +78,10 @@ Comprobación realizada el 2026-12-14 con el polígono anterior. Son evidencia f
 | Geometrías de Building | todas llegan como `MultiPolygon`; los de un solo polígono se normalizan a `Polygon` en el GeoJSON |
 | Extensión del piloto | E 341.088,9–343.178,6; N 4.194.298,4–4.196.041,9 |
 | Centro aproximado | EPSG:25830 342.148,5 / 4.195.296,2; WGS84 −4,79519 / 37,89150 |
+| Fecha de edición (`beginLifespanVersion` del GML) | 1.370 edificios con fecha válida y 0 nulos; 397 fechas distintas; años 2001–2026 |
+| Cuantiles de año de edición (7 clases) | cortes brutos `2001, 2001, 2003, 2007, 2012, 2015`; elevados a `2001, 2002, 2003, 2007, 2012, 2015`; tramos `2001` (558), `2002` (9), `2003` (43), `2004–2007` (213), `2008–2012` (176), `2013–2015` (178), `2016–2026` (193) |
+| Enlaces de edificios del piloto | 1.370 con URL de Sede Electrónica del Catastro (`externalReference`) y 1.370 con URL de imagen de fachada (`documentLink`, normalizada a `https`) en el Building GML |
+| Publicación estática | `public/data/lod1/noroeste.geojson`, 1.370 features, 1.614.445 bytes, `content_sha256` `f32862264f769a9e7c0c919c512572a8c92bb37006febbe73ceb81e370f7abe7`; manifiesto con `pipeline_version = "0.3.0"` |
 
 ## Acceptance Scenarios
 
@@ -103,13 +107,13 @@ Then queda en la capa de edificios excluidos con `lod1_reason = "no_eligible_par
 
 Given un edificio elegible con huella simple, multipolígono o patio
 When se publica
-Then el GeoJSON conserva los anillos interiores y publica la referencia catastral, uso, estado, viviendas, unidades, plantas, altura, cotas, superficies, número de partes y calidad.
+Then el GeoJSON conserva los anillos interiores y publica la referencia catastral, uso, estado, viviendas, unidades, plantas, altura, cotas, superficies, número de partes, calidad, fecha de edición y enlaces de Sede y fachada.
 
 ### Scenario 5: Publicación en el visor
 
 Given la aplicación «Edificios 3D · Noroeste»
 When se abre en vista 3D
-Then los volúmenes aparecen sobre la ortofoto, sin teselas PNOA 3D, coloreados por uso, con leyenda; el panel permite cambiar a la temática de viviendas en 7 clases por cuantiles con su leyenda; el clic selecciona un edificio, muestra su ficha y ofrece el enlace a su parcela en la Sede Electrónica del Catastro.
+Then los volúmenes aparecen sobre la ortofoto, sin teselas PNOA 3D, coloreados por uso, con leyenda; el panel permite cambiar a las temáticas de viviendas y fecha de edición en 7 clases por cuantiles con sus leyendas; el clic selecciona un edificio, muestra su ficha con enlaces a la referencia catastral y a la imagen de fachada, y la selección se deshace pulsando «Limpiar selección» o haciendo clic en una zona sin edificio.
 
 ### Scenario 6: Puerta de datum y licencia
 
@@ -130,17 +134,10 @@ Then la capa LOD1 y su panel desaparecen, la ortofoto sigue disponible y no qued
 Añadir al pipeline `geopandas`, `pyogrio`, `shapely` y `pyproj`, con `uv.lock` actualizado. Comando:
 
 ```text
-uv run --directory data-pipeline qurtuba-build-lod1-pilot \
-  --parts ../qurtuba-data/BuildingPart_MDT02.gpkg \
-  --parts-layer buildingpart_mdt02 \
-  --buildings ../qurtuba-data/Building_INSPIRE.gpkg \
-  --buildings-layer building \
-  --boundary data-pipeline/sources/lod1/noroeste-boundary.geojson \
-  --output-dir data-pipeline/out/lod1 \
-  --public-dir public/data/lod1
+uv run --directory data-pipeline qurtuba-build-lod1-pilot
 ```
 
-Valores por defecto equivalentes a `REPOSITORY_ROOT.parent / "qurtuba-data"` para ejecución desde la raíz del repositorio.
+Los valores por defecto apuntan a `REPOSITORY_ROOT.parent / "qurtuba-data"`, al polígono manual, a `data-pipeline/out/lod1` y a `public/data/lod1`. Las opciones `--parts`, `--buildings`, `--boundary`, `--output-dir` y `--public-dir` permiten sobrescribirlos.
 
 ### 2. Contrato de entrada
 
@@ -157,8 +154,9 @@ Valores por defecto equivalentes a `REPOSITORY_ROOT.parent / "qurtuba-data"` par
 - El fichero existe y la capa es legible.
 - CRS de la capa: EPSG:25830.
 - Geometrías `Polygon` o `MultiPolygon` no vacías, sin Z.
-- Columnas obligatorias: `gml_id`, `localId`, `reference`, `currentUse`, `conditionOfConstruction`, `numberOfBuildingUnits`, `numberOfDwellings`, `value`.
+- Columnas obligatorias: `gml_id`, `localId`, `reference`, `currentUse`, `conditionOfConstruction`, `numberOfBuildingUnits`, `numberOfDwellings`, `value`, `beginLifespanVersion`, `sedecatastro_url`, `facade_image_url`.
 - `gml_id` y `localId` únicos y no nulos.
+- `beginLifespanVersion`, `sedecatastro_url` y `facade_image_url` se extrajeron del GML oficial `A.ES.SDGC.BU.14900.building.gml` del ATOM del Catastro, emparejando por `localId` los 37.850 edificios (0 valores ausentes). `beginLifespanVersion` es la fecha de edición del edificio; los enlaces de fachada se normalizan de `http://` a `https://`. El registro de fechas fuera de formato ISO y los enlaces que no sean `http(s)` se publican como `null`.
 
 **Común**
 
@@ -201,7 +199,7 @@ El GeoPackage se escribe en `data-pipeline/out/lod1/`, ignorado por Git, y no fo
 - `FeatureCollection` en EPSG:4326, coordenadas redondeadas a 6 decimales.
 - Un `Feature` por edificio elegible, ordenado por `building_id` (referencia catastral de 14 caracteres).
 - Geometría `Polygon` o `MultiPolygon`; los `MultiPolygon` de un solo polígono se normalizan a `Polygon`.
-- Propiedades: `building_id`, `gml_id`, `use`, `use_label`, `condition`, `floors`, `height_m`, `base_z`, `top_z`, `height_quality`, `footprint_m2`, `gross_area_m2`, `dwellings`, `units`, `parts`, `volume_m3`.
+- Propiedades: `building_id`, `gml_id`, `use`, `use_label`, `condition`, `floors`, `height_m`, `base_z`, `top_z`, `height_quality`, `footprint_m2`, `gross_area_m2`, `dwellings`, `units`, `parts`, `volume_m3`, `edit_date` (ISO `YYYY-MM-DD` o `null`), `cadastre_url` (URL de Sede o `null`), `facade_image_url` (URL de imagen de fachada o `null`).
 - Usos normalizados: `residential`, `retail`, `office`, `public_services`, `industrial`, `agriculture`, `unknown`.
 - Sin `crs` explícito: GeoJSON usa WGS84 por defecto.
 - Tamaño objetivo inferior a 10 MB.
@@ -217,13 +215,14 @@ El GeoPackage se escribe en `data-pipeline/out/lod1/`, ignorado por Git, y no fo
 - La vista 3D de esta aplicación **no carga** `Tile3DLayer` PNOA 3D: mantiene la ortofoto 2D y añade una `PolygonLayer` de deck.gl.
 - Extrusión relativa desde el plano del mapa con `height_m`; `base_z` y `top_z` se muestran como atributos, no como geometría. Esta decisión evita una escena de edificios flotantes sin modelo de terreno y no reclama corrección vertical.
 - Cada edificio es un `Feature` en el GeoJSON. Para deck.gl, los edificios `MultiPolygon` se descomponen en un polígono de render por parte, todos con el mismo `building_id`: deck.gl `PolygonLayer` no acepta `MultiPolygon` anidado en `getPolygon`. Color, selección y ficha siguen siendo por edificio.
-- Relleno temático con dos modos conmutables en el panel:
+- Relleno temático con tres modos conmutables en el panel:
   - **Uso del edificio** (modo inicial): colores por uso catastral (`residential`, `retail`, `office`, `public_services`, `industrial`, `agriculture`, `unknown`) y leyenda accesible.
   - **Viviendas**: los edificios con 0 viviendas se separan en una clase propia con color diferenciado y no participan en el cálculo de cuantiles; sobre los edificios con al menos una vivienda se calculan 7 clases por cuantiles. Los cortes se calculan en el cliente con la distribución publicada; si los cuantiles brutos se repiten en los valores bajos, se elevan al entero estrictamente creciente más próximo (en la publicación actual: cortes `1, 2, 3, 4, 13, 20`, con tramos `1, 2, 3, 4, 5–13, 14–20, 21–319`, más `0 viviendas`). Los edificios sin dato usan un color neutro y se añade «Sin dato» a la leyenda solo si existen.
-- Color de selección cian (`rgba(0, 229, 255, 0.96)`), distinto del color de comercio y de la rampa de viviendas.
-- Clic sobre un volumen: selección por `building_id`, resaltado y ficha con 12 campos: referencia catastral, uso, viviendas, unidades del edificio, plantas sobre rasante, altura, cota base, cota superior, calidad de altura, superficie de huella, superficie construida y partes agregadas. El identificador INSPIRE y el estado de conservación siguen publicados en el GeoJSON pero no se muestran en el panel.
-- Enlace a la Sede Electrónica del Catastro del edificio seleccionado reutilizando `cadastralParcelUrl()` (`OVCListaBienes.aspx` con la referencia de 14 posiciones); se oculta al limpiar la selección y se abre en pestaña nueva con `noopener noreferrer`.
-- Botón para quitar la selección; mensaje de estado accesible.
+  - **Edición**: colorea por el año de `edit_date` (procedente de `beginLifespanVersion` del Building) con 7 clases por cuantiles calculadas en el cliente y la misma elevación a enteros estrictamente crecientes. En la publicación actual: cortes `2001, 2002, 2003, 2007, 2012, 2015`, tramos `2001, 2002, 2003, 2004–2007, 2008–2012, 2013–2015, 2016–2026`. Usa una rampa secuencial fría BuPu (`EDITION_COLORS`), distinta de la rampa cálida de viviendas; los edificios sin fecha usan un color neutro y se añade «Sin dato» a la leyenda solo si existen.
+- Color de selección cian (`rgba(0, 229, 255, 0.96)`), distinto del color de comercio y de las rampas de viviendas y edición.
+- Clic sobre un volumen: selección por `building_id`, resaltado y ficha con 14 campos: referencia catastral, fecha de edición, uso, viviendas, unidades del edificio, plantas sobre rasante, altura, cota base, cota superior, calidad de altura, superficie de huella, superficie construida, partes agregadas e imagen de fachada. El identificador INSPIRE y el estado de conservación siguen publicados en el GeoJSON pero no se muestran en el panel.
+- La **referencia catastral** de la ficha es un enlace (`target="_blank"`, `rel="noopener noreferrer"`) a la Sede Electrónica del Catastro usando `cadastre_url` del Building o, si falta, `cadastralParcelUrl()`; se mantiene además el botón de Sede del Catastro del edificio seleccionado. La fila «Imagen de fachada» enlaza a `facade_image_url` del Building en pestaña nueva (si no hay URL muestra «No disponible»). Ambos enlaces se ocultan o vuelven a estado inerte al limpiar la selección.
+- La selección se deshace de tres formas: pulsando el botón «Limpiar selección», usando el botón «Seleccionar» de la barra o haciendo clic en el mapa 3D en una zona sin edificio (comprobación con `MapboxOverlay.pickObject` sobre la capa `lod1-noroeste`). Mensaje de estado accesible.
 - Si el GeoJSON no carga, se informa en el estado y la vista 2D sigue disponible.
 - La búsqueda geográfica existente se mantiene y sus resaltados se combinan con la capa LOD1.
 
@@ -252,6 +251,7 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - `public/data/lod1/noroeste.geojson` y `noroeste.manifest.json` — publicación estática.
 - `src/apps.ts`, `src/viewer.ts`, `src/viewer-lod1.ts`, `src/viewer-lod1-legend.ts`, `src/viewer-sources.ts`, `src/style.css` — aplicación, capa, leyenda y panel.
 - `src/apps.test.ts`, `src/app.test.ts`, `src/viewer-lod1.test.ts` — pruebas.
+- `qurtuba-data/Building_INSPIRE.gpkg` (externo al repositorio): insumo enriquecido con `beginLifespanVersion`, `sedecatastro_url` y `facade_image_url` extraídos del GML del ATOM.
 - `feature_list.json`, `PROGRESS.md`, esta especificación.
 
 ## Visual Design Impact
@@ -282,9 +282,9 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - Prueba de determinismo sobre el GeoJSON de contenido.
 - Prueba del contrato con GeoPackages sintéticos inválidos.
 - Prueba de recorte por centroide, agregación de partes y conservación de patios y multipolígonos.
-- Prueba de la capa deck.gl: extrusión, colores por uso, clases por cuantiles de viviendas, color de selección, selección y callback.
-- Prueba del panel: ficha de 12 campos, cambio de temática y leyenda, enlace a la Sede del Catastro, limpieza, estado y ausencia de controles cuando no aplica.
-- Comprobación manual en navegador: carga del GeoJSON, colores por uso, temática de viviendas, volumen visible, selección, enlace al Catastro, cambio a 2D y a otra aplicación, consola sin errores.
+- Prueba de la capa deck.gl: extrusión, colores por uso, clases por cuantiles de viviendas y de fecha de edición, color de selección, selección y callback.
+- Prueba del panel: ficha de 14 campos, cambio de las tres temáticas y leyendas, enlace en la referencia catastral, enlace a la imagen de fachada, enlace a la Sede del Catastro, limpieza, estado y ausencia de controles cuando no aplica.
+- Comprobación manual en navegador: carga del GeoJSON, colores por uso, temáticas de viviendas y edición, volumen visible, selección, enlaces al Catastro y a la fachada, clic en zona vacía para deseleccionar, botón «Limpiar selección», cambio a 2D y a otra aplicación, consola sin errores.
 - Validación independiente L2 en sesión distinta antes de `accepted`.
 
 ## Evidence To Capture
@@ -306,8 +306,8 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - [ ] La altura agregada usa mínimo `base_z`, máximo `top_z` y máximo de plantas.
 - [ ] El GeoJSON está ordenado, redondeado y por debajo de 10 MB.
 - [ ] La vista 3D no combina LOD1 con PNOA 3D.
-- [ ] Los colores corresponden al uso del edificio o a las 7 clases por cuantiles de viviendas y la leyenda es accesible.
-- [ ] El panel es accesible, muestra los 12 campos y el enlace al Catastro, y el cambio de vista no deja controles huérfanos.
+- [ ] Los colores corresponden al uso del edificio o a las 7 clases por cuantiles de viviendas o fecha de edición, con rampas distintas, y la leyenda es accesible.
+- [ ] El panel es accesible, muestra los 14 campos, enlaza la referencia catastral y la imagen de fachada, permite deseleccionar con clic fuera o con «Limpiar selección», y el cambio de vista no deja controles huérfanos.
 - [ ] Licencias y datum quedan registrados como pendientes.
 - [ ] Pasan tests, gates, build y `./init.sh`.
 - [ ] Validación independiente L2 realizada antes de `accepted`.
@@ -322,6 +322,8 @@ Los GeoJSON se publican con saltos de línea LF y `.gitattributes` lo impone en 
 - **Rendimiento:** 1.370 volúmenes, muchos de ellos multipolígono, deben mantener una navegación fluida; se carga bajo demanda y solo en la aplicación del piloto.
 - **Precisión visual:** la extrusión desde el plano del mapa no representa la pendiente del terreno.
 - **Dirección postal:** no se publica; una futura integración con CartoCiudad debe resolver licencia, atribución y determinismo offline antes de incorporarse.
+- **Enlaces externos de fachada y Sede:** la imagen de fachada es un enlace al servicio del Catastro (`sourceStatus = NotOfficial` en el GML), no se descarga, copia ni incrusta en el piloto; su disponibilidad, condiciones de uso y posible caché deberán revisarse junto con la licencia de Catastro.
+- **Fecha de edición:** se usa `beginLifespanVersion` del Building como fecha de edición administrativa del Catastro; no representa la fecha de construcción (`dateOfConstruction`, con años incompletos o anómalos) y no se usa para datar el edificio.
 - **Dependencias:** geopandas, pyogrio y pyproj amplían el pipeline; se fijan en `uv.lock`.
 
 ## References

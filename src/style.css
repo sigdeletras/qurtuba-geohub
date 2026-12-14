@@ -957,7 +957,7 @@ main {
 
 .lod1-theme {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.25rem;
   padding: 0.2rem;
   border: 1px solid var(--line);
@@ -1081,6 +1081,23 @@ main {
   margin: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.lod1-attribute-link {
+  color: var(--signal-ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.lod1-attribute-link:hover {
+  color: var(--signal-strong);
+}
+
+.lod1-attribute-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .lod1-note {

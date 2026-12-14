@@ -60,6 +60,19 @@ export const DWELLING_COLORS: RgbaColor[] = [
   [128, 0, 38, 230],
 ];
 
+export const EDITION_NO_DATA_COLOR: RgbaColor = [130, 130, 130, 195];
+
+/** Rampa secuencial fría (BuPu) para la fecha de edición, distinta de viviendas. */
+export const EDITION_COLORS: RgbaColor[] = [
+  [237, 248, 251, 215],
+  [191, 211, 230, 220],
+  [158, 188, 218, 220],
+  [140, 150, 198, 225],
+  [140, 107, 177, 230],
+  [136, 65, 157, 235],
+  [110, 1, 107, 240],
+];
+
 export function isLod1Use(value: unknown): value is Lod1Use {
   return typeof value === "string" && value in LOD1_USE_COLORS;
 }

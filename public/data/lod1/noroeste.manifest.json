@@ -49,10 +49,10 @@
   "feature": "lod1-noroeste-piloto",
   "files": {
     "geojson": {
-      "bytes": 1222625,
+      "bytes": 1614445,
       "features": 1370,
       "path": "noroeste.geojson",
-      "sha256": "924dd2d1e9ac10856c2c70e85b7cd2b7d68ad0ec2f761947e342065cbbca117b"
+      "sha256": "f32862264f769a9e7c0c919c512572a8c92bb37006febbe73ceb81e370f7abe7"
     },
     "gpkg": {
       "layers": [
@@ -63,7 +63,7 @@
       "path": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-geohub\\data-pipeline\\out\\lod1\\lod1_noroeste_piloto.gpkg"
     }
   },
-  "generated_at": "2026-12-14T14:04:26Z",
+  "generated_at": "2026-12-14T16:32:21Z",
   "issue": 126,
   "license_status": "pending",
   "limitations": [
@@ -73,13 +73,13 @@
     "Volumetría aproximada basada en altura derivada de MDS y cota MDT02.",
     "Licencias de Catastro, MDT02 y PNOA pendientes de registro antes de publicar."
   ],
-  "pipeline_version": "0.2.0",
+  "pipeline_version": "0.3.0",
   "sources": {
     "buildings": {
       "features": 37850,
       "file": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-data\\Building_INSPIRE.gpkg",
       "layer": "building",
-      "sha256": "957e43946324c8675c83bc9b6f55c2c50a80cb9da79851e7e249f3f81ced0738"
+      "sha256": "4d36738293d15dd4defe8a15989153e4f3c83bea8219af4c5a55c581d8bc13e7"
     },
     "parts": {
       "features": 6722,

@@ -31,6 +31,7 @@ import type {
   Lod1Collection,
   Lod1ColorMode,
   Lod1DwellingScale,
+  Lod1EditionScale,
   Lod1SelectionPanel,
 } from "./viewer-lod1";
 import { LOD1_USE_COLORS, LOD1_USE_LEGEND, rgbaCss } from "./viewer-lod1-legend";
@@ -350,17 +351,18 @@ function renderContextPanels(aplicacion: Aplicacion | null): string {
     paneles.push(`
       <section class="tool-context lod1-selection" id="lod1-selection" aria-labelledby="lod1-selection-heading" hidden>
         <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de la capa LOD1">
-          <button type="button" data-lod1-action="clear" disabled>Quitar selección</button>
+          <button type="button" data-lod1-action="clear" disabled>Limpiar selección</button>
         </div>
         <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
         <a id="lod1-catastro-link" class="lod1-catastro-link" href="${cadastralParcelUrl(null)}" target="_blank" rel="noopener noreferrer" aria-label="Buscar en la Sede Electrónica del Catastro" hidden>${CATASTRO_ICON}<span>Abrir en la Sede Electrónica del Catastro</span></a>
         <div class="lod1-theme" role="group" aria-label="Temática de la capa LOD1">
           <button type="button" class="lod1-theme-button" data-lod1-theme="use" aria-pressed="true">Uso</button>
           <button type="button" class="lod1-theme-button" data-lod1-theme="dwellings" aria-pressed="false">Viviendas</button>
+          <button type="button" class="lod1-theme-button" data-lod1-theme="edition" aria-pressed="false">Edición</button>
         </div>
         ${renderLod1Legend()}
         <dl class="lod1-attributes" id="lod1-selection-fields"></dl>
-        <p class="tool-result" id="lod1-selection-status" role="status" aria-live="polite">Haz clic en un edificio del Distrito Noroeste para consultar sus atributos.</p>
+        <p class="tool-result" id="lod1-selection-status" role="status" aria-live="polite">Haz clic en un edificio del Distrito Noroeste para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.</p>
         <p class="lod1-note">Un volumen por edificio: huella del Catastro y altura agregada de sus partes. Delimitación manual y datum vertical sin verificar; no se combina con PNOA 3D.</p>
       </section>
     `);
@@ -601,6 +603,7 @@ export function renderViewer(root: HTMLElement): void {
   let lod1SelectedId: string | null = null;
   let lod1ColorMode: Lod1ColorMode = "use";
   let lod1DwellingScale: Lod1DwellingScale | null = null;
+  let lod1EditionScale: Lod1EditionScale | null = null;
   let lod1Ui: Lod1SelectionPanel | undefined;
 
   const actualizarResaltadoBusqueda = (): void => {
@@ -644,7 +647,9 @@ export function renderViewer(root: HTMLElement): void {
       return;
     }
     lod1Ui.setTheme(lod1ColorMode);
-    lod1Ui.setLegend(lod1Api.lod1Legend(lod1ColorMode, lod1DwellingScale));
+    lod1Ui.setLegend(
+      lod1Api.lod1Legend(lod1ColorMode, lod1DwellingScale, lod1EditionScale),
+    );
   }
 
   function actualizarCapaLod1(): void {
@@ -658,6 +663,7 @@ export function renderViewer(root: HTMLElement): void {
       {
         colorMode: lod1ColorMode,
         dwellingScale: lod1DwellingScale,
+        editionScale: lod1EditionScale,
       },
     );
     actualizarResaltadoBusqueda();
@@ -718,6 +724,24 @@ export function renderViewer(root: HTMLElement): void {
     status.textContent =
       "No se pudieron cargar los recursos del mapa. Comprueba la conexión o el servicio PNOA.";
   });
+  map.on("click", (event) => {
+    if (!esLod1 || activeView !== "3d" || !lod1SelectedId || !overlay || !lod1Layer) {
+      return;
+    }
+    try {
+      const picked = overlay.pickObject({
+        x: event.point.x,
+        y: event.point.y,
+        radius: 0,
+        layerIds: ["lod1-noroeste"],
+      });
+      if (!picked?.object) {
+        seleccionarEdificio(null);
+      }
+    } catch (error) {
+      console.warn("No se pudo comprobar la selección LOD1 en el clic.", error);
+    }
+  });
 
   const aplicarConfiguracion = (view: Vista, immediate: boolean): void => {
     const viewConfig = configEfectiva(aplicacion, view);
@@ -771,6 +795,7 @@ export function renderViewer(root: HTMLElement): void {
         if (!lod1Collection) {
           lod1Collection = await lod1Api.loadLod1Collection(LOD1_NOROESTE_URL);
           lod1DwellingScale = lod1Api.lod1DwellingScale(lod1Collection);
+          lod1EditionScale = lod1Api.lod1EditionScale(lod1Collection);
         }
         if (!createSearchHighlightLayers) {
           ({ createSearchHighlightLayers } = await import("./viewer-search-3d"));

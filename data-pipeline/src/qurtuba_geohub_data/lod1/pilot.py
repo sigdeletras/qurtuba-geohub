@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -18,7 +19,7 @@ from pyproj import Transformer
 from shapely.geometry import shape
 from shapely.geometry.base import BaseGeometry
 
-PIPELINE_VERSION = "0.2.0"
+PIPELINE_VERSION = "0.3.0"
 SOURCE_CRS = "EPSG:25830"
 WEB_CRS = "EPSG:4326"
 MIN_AREA_M2 = 0.01
@@ -47,7 +48,12 @@ BUILDING_REQUIRED_COLUMNS = (
     "numberOfBuildingUnits",
     "numberOfDwellings",
     "value",
+    "beginLifespanVersion",
+    "sedecatastro_url",
+    "facade_image_url",
 )
+
+ISO_DATE_PREFIX = re.compile(r"^\d{4}-\d{2}-\d{2}")
 
 BOUNDARY_PROPERTIES = (
     "name",
@@ -400,6 +406,25 @@ def _text(value: object) -> str | None:
     return str(value)
 
 
+def _iso_date(value: object) -> str | None:
+    """Fecha ISO (YYYY-MM-DD) a partir del valor GML, o None si no es válida."""
+    text = _text(value)
+    if text is None or not ISO_DATE_PREFIX.match(text):
+        return None
+    return text[:10]
+
+
+def _http_url(value: object) -> str | None:
+    """URL http(s) publicable, o None si falta o no es un enlace web."""
+    text = _text(value)
+    if text is None:
+        return None
+    text = text.strip()
+    if not (text.startswith("https://") or text.startswith("http://")):
+        return None
+    return text
+
+
 def aggregate_parts(parts: gpd.GeoDataFrame) -> dict[str, BuildingAggregate]:
     aggregates: dict[str, BuildingAggregate] = {}
     eligible = parts[parts["lod1_status"] == "eligible"]
@@ -457,6 +482,9 @@ def _building_properties(
         "units": _int_or_none(row.numberOfBuildingUnits),
         "parts": aggregate.parts_eligible,
         "volume_m3": round(volume_m3, 1),
+        "edit_date": _iso_date(row.beginLifespanVersion),
+        "cadastre_url": _http_url(row.sedecatastro_url),
+        "facade_image_url": _http_url(row.facade_image_url),
     }
 
 
@@ -479,6 +507,9 @@ def build_features(buildings: gpd.GeoDataFrame) -> tuple[dict[str, Any], bytes]:
         "units",
         "parts",
         "volume_m3",
+        "edit_date",
+        "cadastre_url",
+        "facade_image_url",
     )
     features: list[dict[str, Any]] = []
     for row in web.itertuples(index=False):

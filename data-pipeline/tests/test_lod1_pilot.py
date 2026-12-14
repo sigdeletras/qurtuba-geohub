@@ -86,6 +86,13 @@ def building(
     units: int | None = 4,
     dwellings: int | None = 4,
     value: float | None = 300.0,
+    edit_date: str | None = "2015-03-04",
+    cadastre_url: str
+    | None = "https://www1.sedecatastro.gob.es/OVCListaBienes.aspx?rc1=A&rc2=B",
+    facade_image_url: str | None = (
+        "https://ovc.catastro.meh.es/OVCFotoFachada.svc/RecuperarFotoFachadaGet"
+        "?ReferenciaCatastral=A"
+    ),
 ) -> dict[str, object]:
     return {
         "gml_id": f"ES.SDGC.BU.{reference}",
@@ -96,6 +103,9 @@ def building(
         "numberOfBuildingUnits": units,
         "numberOfDwellings": dwellings,
         "value": value,
+        "beginLifespanVersion": edit_date,
+        "sedecatastro_url": cadastre_url,
+        "facade_image_url": facade_image_url,
         "geometry": geometry,
     }
 
@@ -215,6 +225,14 @@ def test_build_pilot_aggregates_parts_into_one_building(tmp_path: Path) -> None:
     assert properties["units"] == 4
     assert properties["dwellings"] == 4
     assert properties["gross_area_m2"] == 300.0
+    assert properties["edit_date"] == "2015-03-04"
+    assert properties["cadastre_url"] == (
+        "https://www1.sedecatastro.gob.es/OVCListaBienes.aspx?rc1=A&rc2=B"
+    )
+    assert properties["facade_image_url"] == (
+        "https://ovc.catastro.meh.es/OVCFotoFachada.svc/RecuperarFotoFachadaGet"
+        "?ReferenciaCatastral=A"
+    )
 
     assert feature["geometry"]["type"] == "Polygon"
     assert len(feature["geometry"]["coordinates"]) == 1
@@ -350,6 +368,61 @@ def test_missing_part_columns_are_reported(tmp_path: Path) -> None:
     write_boundary(boundary)
 
     with pytest.raises(PilotError, match="base_z_quality"):
+        build_pilot(
+            parts_path=parts_path,
+            parts_layer="parts",
+            buildings_path=buildings_path,
+            buildings_layer="building",
+            boundary_path=boundary,
+            output_dir=tmp_path / "out",
+            public_dir=tmp_path / "public",
+            dataset_name="test",
+        )
+
+
+def test_missing_or_invalid_edit_and_link_values_become_null(tmp_path: Path) -> None:
+    parts_path = tmp_path / "parts.gpkg"
+    buildings_path = tmp_path / "buildings.gpkg"
+    write_sources(parts_path, buildings_path)
+    buildings = gpd.read_file(buildings_path, layer="building")
+    mask = buildings["localId"] == "A"
+    buildings.loc[mask, "beginLifespanVersion"] = "--01-01"
+    buildings.loc[mask, "sedecatastro_url"] = "javascript:alert(1)"
+    buildings.loc[mask, "facade_image_url"] = None
+    buildings.to_file(buildings_path, layer="building", driver="GPKG")
+    boundary = tmp_path / "boundary.geojson"
+    write_boundary(boundary)
+
+    summary = build_pilot(
+        parts_path=parts_path,
+        parts_layer="parts",
+        buildings_path=buildings_path,
+        buildings_layer="building",
+        boundary_path=boundary,
+        output_dir=tmp_path / "out",
+        public_dir=tmp_path / "public",
+        dataset_name="test",
+    )
+    properties = json.loads(summary.geojson_path.read_text(encoding="utf-8"))[
+        "features"
+    ][0]["properties"]
+    assert properties["edit_date"] is None
+    assert properties["cadastre_url"] is None
+    assert properties["facade_image_url"] is None
+
+
+def test_missing_building_date_and_link_columns_are_reported(tmp_path: Path) -> None:
+    parts_path = tmp_path / "parts.gpkg"
+    buildings_path = tmp_path / "buildings.gpkg"
+    write_sources(parts_path, buildings_path)
+    buildings = gpd.read_file(buildings_path, layer="building").drop(
+        columns=["beginLifespanVersion"]
+    )
+    buildings.to_file(buildings_path, layer="building", driver="GPKG")
+    boundary = tmp_path / "boundary.geojson"
+    write_boundary(boundary)
+
+    with pytest.raises(PilotError, match="beginLifespanVersion"):
         build_pilot(
             parts_path=parts_path,
             parts_layer="parts",

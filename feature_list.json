@@ -214,8 +214,10 @@
       "Comprobar el fichero de procedencia generado.",
       "Validar que los campos obligatorios están presentes."
     ],
-    "evidence": [],
-    "notes": "El modelo exacto de metadatos puede cerrarse en esta feature."
+    "evidence": [
+      "Planificación L2 creada el 2026-12-14: Issue #136, rama docs/metadatos-procedencia y especificación docs/specs/metadatos-procedencia.md con contrato JSON 1.0 de procedencia por dataset en data-pipeline/out/provenance, combinación de licencia y atribución vigentes del registro con hechos de captura del manifiesto, verificación de integridad, referencias externas sin captura inventada y rechazo explícito de derivados locales. Sin cambios de código ni de datos; pendiente de aprobación humana del alcance y de la especificación antes de implementar."
+    ],
+    "notes": "Issue #136. Nivel L2 por afectar a procedencia, licencias y redistribución. Especificación propuesta: docs/specs/metadatos-procedencia.md, pendiente de aprobación humana. Depende de recolector-dataset (accepted). Genera procedencia local en data-pipeline/out/provenance sin publicar en public/ ni transformar; publicar-dataset-estatico consumirá esta salida. El modelo exacto de metadatos se cierra en esta feature con un esquema JSON propio versionado 1.0, sin declarar conformidad con DCAT-AP-ES ni JSON-LD."
   },
   {
     "id": "publicar-dataset-estatico",

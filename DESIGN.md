@@ -53,6 +53,7 @@ Reglas de la portada:
 - La portada incorpora una trama de curvas de nivel como textura territorial, teñida con el verde de señal y un acento burdeos. Es decorativa, se marca `aria-hidden`, usa los tokens existentes y no se presenta como un mapa ni como datos reales.
 - Los capítulos alternan papel y niebla, salvo Laboratorio en burdeos y el cierre de Principios en verde profundo; cada uno abre con antetítulo, sin prefijo numeral duplicado, y la numeración se mantiene en el índice y como marca de fondo decorativa. Los números gigantes son decorativos y se generan con pseudoelementos CSS, fuera del contenido accesible.
 - El índice de capítulos es una franja sticky de seis columnas en escritorio que pasa a desplazamiento horizontal en móvil. Usa `aria-current="location"` para señalar la lectura y no repite el motivo de líneas.
+- La franja del índice ocupa todo el ancho del viewport y adopta el tono del capítulo que queda debajo: papel en los capítulos claros, burdeos en Laboratorio y verde profundo en el cierre oscuro, invirtiendo texto, numeración, separadores y foco. Cuaderno y Origen reutilizan el mismo comportamiento para no dejar una banda clara sobre superficies de contraste.
 - El burdeos se limita al capítulo de Laboratorio y a la línea de experimentación; no identifica al impulsor.
 - Los estados de cada ámbito y capacidad deben coincidir con la implementación y con `feature_list.json`.
 

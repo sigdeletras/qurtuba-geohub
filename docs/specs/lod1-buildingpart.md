@@ -3,7 +3,7 @@
 Estado: propuesta; pendiente de aprobación humana, implementación y validación independiente L2.
 Feature: `lod1-buildingpart`.
 Nivel: L2 (CRS, datum vertical, topología, 3D y publicación de derivados).
-Relacionado con: ADR 0001, ADR 0002, ADR 0003, ADR 0006; `lod1-catastral`; `lod1-interactivo`; Issue de trazabilidad pendiente de crear con esta PR.
+Relacionado con: ADR 0001, ADR 0002, ADR 0003, ADR 0006; `lod1-catastral`; `lod1-interactivo`; Issue #118.
 
 ## Source Feature
 

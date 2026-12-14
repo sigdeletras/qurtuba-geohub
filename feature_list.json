@@ -439,7 +439,7 @@
       "Ejecutar ./init.sh, los gates Python y la validación independiente L2 antes de accepted."
     ],
     "evidence": [],
-    "notes": "Issue de trazabilidad pendiente de crear con la PR. Nivel L2 por CRS, datum vertical, topología y 3D. La generación es municipal y no requiere áreas demostrativas; la publicación en el visor y el recorte territorial corresponden a lod1-catastral. Especificación: docs/specs/lod1-buildingpart.md. No recalcula MDSnE2.5 ni MDT02."
+    "notes": "Issue #118. Nivel L2 por CRS, datum vertical, topología y 3D. La generación es municipal y no requiere áreas demostrativas; la publicación en el visor y el recorte territorial corresponden a lod1-catastral. Especificación: docs/specs/lod1-buildingpart.md. No recalcula MDSnE2.5 ni MDT02."
   },
   {
     "id": "lod1-catastral",

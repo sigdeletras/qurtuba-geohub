@@ -8,7 +8,7 @@
 - `status`: `accepted`
 - `source`: `feature_list.json`
 - `issue`: https://github.com/sigdeletras/qurtuba-geohub/issues/140
-- `accepted`: 2026-12-15, a petición del mantenedor, tras la integración de la PR #143 (merge `c638c9b`), el cierre del Issue #140 y la verificación con CI en verde y `feature-flow` sin discrepancias.
+- `accepted`: 2026-12-15, a petición del mantenedor, tras la integración de la PR #143 (merge `c638c9b`), el cierre del Issue #140 y la verificación con CI en verde y `feature-flow` sin discrepancias. Cierre documental integrado mediante la PR #146 (merge `0a2b573`, 2026-12-15).
 
 ## Goal
 

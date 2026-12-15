@@ -123,7 +123,7 @@ def _load_manifest(
         ) from exc
     try:
         payload: object = json.loads(raw)
-    except json.JSONDecodeError as exc:
+    except (ValueError, RecursionError) as exc:
         raise ProvenanceError(f"JSON no válido en el manifiesto {path}: {exc}") from exc
     if not isinstance(payload, dict):
         raise ProvenanceError(f"El manifiesto {path} no es un objeto JSON.")
@@ -700,6 +700,17 @@ def validate_provenance(payload: object) -> None:
         previous_resource_id = resource_id
 
 
+def _canonical_for_comparison(document: dict[str, object]) -> str:
+    comparable = dict(document)
+    comparable.pop("generated_at", None)
+    return json.dumps(
+        comparable,
+        ensure_ascii=True,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+
+
 def _existing_output_matches(path: Path, payload: dict[str, object]) -> bool:
     if not path.exists():
         return False
@@ -715,28 +726,42 @@ def _existing_output_matches(path: Path, payload: dict[str, object]) -> bool:
         ) from exc
     try:
         existing: object = json.loads(raw)
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):
         return False
     if not isinstance(existing, dict):
         return False
     existing_record = cast(dict[str, object], existing)
     if "generated_at" not in existing_record:
         return False
-    comparable_existing = dict(existing_record)
-    comparable_payload = dict(payload)
-    comparable_existing.pop("generated_at", None)
-    comparable_payload.pop("generated_at", None)
-    return comparable_existing == comparable_payload
+    try:
+        validate_provenance(existing_record)
+    except ProvenanceError:
+        return False
+    return _canonical_for_comparison(existing_record) == _canonical_for_comparison(
+        payload
+    )
 
 
-def _write_atomic_json(path: Path, payload: dict[str, object]) -> None:
+def _serialize_payload(payload: dict[str, object], target: Path) -> str:
+    try:
+        serialized = (
+            json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+        )
+        serialized.encode("utf-8")
+    except (TypeError, ValueError, UnicodeError) as exc:
+        raise ProvenanceError(
+            f"La procedencia {target} no se puede serializar como JSON UTF-8: {exc}"
+        ) from exc
+    return serialized
+
+
+def _write_atomic_json(path: Path, serialized: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temp_name = tempfile.mkstemp(prefix=".provenance-", dir=path.parent)
     temp_path = Path(temp_name)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
-            json.dump(payload, handle, ensure_ascii=False, indent=2, sort_keys=True)
-            handle.write("\n")
+            handle.write(serialized)
         os.replace(temp_path, path)
     except BaseException as exc:
         try:
@@ -771,7 +796,7 @@ def generate_provenance(
     now = clock or (lambda: datetime.now(UTC))
     generated_at = _format_timestamp(now())
 
-    built: list[tuple[Path, dict[str, object]]] = []
+    built: list[tuple[Path, dict[str, object], str]] = []
     sources = cast(list[object], registry.get("sources"))
     for source_item in sources:
         source = cast(dict[str, object], source_item)
@@ -792,16 +817,17 @@ def generate_provenance(
                 generated_at=generated_at,
             )
             target = output_dir / source_id / f"{dataset_id}.json"
-            built.append((target, payload))
+            serialized = _serialize_payload(payload, target)
+            built.append((target, payload, serialized))
 
     written: list[Path] = []
     unchanged: list[Path] = []
-    for target, payload in built:
+    for target, payload, serialized in built:
         try:
             if _existing_output_matches(target, payload):
                 unchanged.append(target)
                 continue
-            _write_atomic_json(target, payload)
+            _write_atomic_json(target, serialized)
             written.append(target)
         except OSError as exc:
             raise ProvenanceError(

@@ -25,7 +25,7 @@ Fecha: 2026-12-07. Las preguntas resueltas viven en `docs/build-brief.md`, `docs
 
 - Validar el despliegue inicial en GitHub Pages, incluidas rutas de la aplicación, tamaños y flujo de publicación; reconsiderar el proveedor si las necesidades superan sus límites.
 - Referencias de inspiración de diseño (las aportará el autor) y de ahí la identidad visual.
-- Modelo y formato de los metadatos de procedencia.
+- Modelo y formato de los metadatos de procedencia: resuelto con el esquema JSON 1.0 de `docs/specs/metadatos-procedencia.md` (no se declara conformidad con DCAT-AP-ES ni JSON-LD).
 - Frecuencia de las instantáneas y latencia aceptable de los feeds IoT.
 - Retención del histórico de instantáneas.
 - Comportamiento responsive/móvil e idioma de la interfaz.

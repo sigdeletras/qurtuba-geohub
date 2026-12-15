@@ -21,6 +21,7 @@ import {
   getHerramientasDeMenu,
   resolverEstadoVisor,
   type CapaId,
+  type ConfiguracionVista,
   type EstadoVisor,
   type Herramienta,
   type Vista,
@@ -533,6 +534,56 @@ export function sincronizarControlesCapas(
   }
 }
 
+export function colapsarControlAtribucion(container: ParentNode): void {
+  const details = container.querySelector<HTMLElement>(".maplibregl-ctrl-attrib");
+  if (!details) {
+    return;
+  }
+  details.classList.remove("maplibregl-compact-show");
+  details.removeAttribute("open");
+}
+
+export type EncuadreMapa = {
+  centro: [number, number];
+  zoom: number;
+  bearing: number;
+};
+
+export function calcularCamaraVista(
+  vista: Vista,
+  config: ConfiguracionVista & { centro: [number, number]; zoom: number },
+  encuadreActual: EncuadreMapa | null,
+): {
+  center: [number, number];
+  zoom: number;
+  pitch: number;
+  bearing: number;
+  zoomMin: number;
+  zoomMax: number;
+} {
+  const zoomMin = config.zoomMin ?? 0;
+  const zoomMax = config.zoomMax ?? 24;
+  const pitch = vista === "2d" ? 0 : (config.pitch ?? 0);
+  if (!encuadreActual) {
+    return {
+      center: config.centro,
+      zoom: config.zoom,
+      pitch,
+      bearing: config.bearing ?? 0,
+      zoomMin,
+      zoomMax,
+    };
+  }
+  return {
+    center: encuadreActual.centro,
+    zoom: Math.min(Math.max(encuadreActual.zoom, zoomMin), zoomMax),
+    pitch,
+    bearing: encuadreActual.bearing,
+    zoomMin,
+    zoomMax,
+  };
+}
+
 export function construirAtribucionCustom(estado: {
   vista: Vista;
   capaActiva: Record<CapaId, boolean>;
@@ -673,6 +724,7 @@ export function renderViewer(root: HTMLElement): void {
       customAttribution: next,
     });
     map.addControl(attributionControl);
+    colapsarControlAtribucion(mapContainer);
   };
 
   map.addControl(new NavigationControl({ visualizePitch: true }));
@@ -1169,26 +1221,43 @@ export function renderViewer(root: HTMLElement): void {
     sincronizarControlesCapas(root, { vista: view, capaActiva });
   }
 
-  const aplicarConfiguracion = (view: Vista, immediate: boolean): void => {
+  const aplicarConfiguracion = (
+    view: Vista,
+    immediate: boolean,
+    preserveCamera: boolean,
+  ): void => {
     const viewConfig = configEfectiva(esAperturaPiloto ? "lod1-noroeste" : null, view);
-    const camera = {
-      center: viewConfig.centro,
-      zoom: viewConfig.zoom,
-      pitch: viewConfig.pitch ?? 0,
-      bearing: viewConfig.bearing ?? 0,
+    const center = preserveCamera ? map.getCenter() : null;
+    const encuadreActual = center
+      ? {
+          centro: [center.lng, center.lat] as [number, number],
+          zoom: map.getZoom(),
+          bearing: map.getBearing(),
+        }
+      : null;
+    const camera = calcularCamaraVista(view, viewConfig, encuadreActual);
+    map.setMinZoom(camera.zoomMin);
+    map.setMaxZoom(camera.zoomMax);
+    const destino = {
+      center: camera.center,
+      zoom: camera.zoom,
+      pitch: camera.pitch,
+      bearing: camera.bearing,
     };
     if (immediate) {
-      map.jumpTo(camera);
+      map.jumpTo(destino);
     } else {
-      map.easeTo(camera);
+      map.easeTo(destino);
     }
-    map.setMinZoom(viewConfig.zoomMin ?? 0);
-    map.setMaxZoom(viewConfig.zoomMax ?? 24);
   };
 
   const setView = async (
     view: Vista,
-    options: { immediate?: boolean; preserveMenus?: boolean } = {},
+    options: {
+      immediate?: boolean;
+      preserveMenus?: boolean;
+      preserveCamera?: boolean;
+    } = {},
   ): Promise<void> => {
     activeView = view;
     const token = ++viewToken;
@@ -1204,7 +1273,11 @@ export function renderViewer(root: HTMLElement): void {
     for (const button of modeButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.view === view));
     }
-    aplicarConfiguracion(view, Boolean(options.immediate));
+    aplicarConfiguracion(
+      view,
+      Boolean(options.immediate),
+      Boolean(options.preserveCamera),
+    );
     measurementTools?.setEnabled(!is3d);
 
     if (!is3d) {
@@ -1365,7 +1438,7 @@ export function renderViewer(root: HTMLElement): void {
           menuInicial: estadoInicial.menuInicial,
         });
         window.history.replaceState(null, "", url);
-        void setView(view);
+        void setView(view, { preserveCamera: true });
       }
     });
   }

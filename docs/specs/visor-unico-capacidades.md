@@ -13,7 +13,8 @@
 - skill: `feature-spec`
 - sesión de planificación: 2026-12-15
 - sesión de implementación: 2026-12-15, rama `feat/visor-unico-capacidades`
-- PR de implementación: [#152 — Unificar aplicaciones en visor único con capas independientes](https://github.com/sigdeletras/qurtuba-geohub/pull/152) (abierta hacia `master`, pendiente de validación independiente L2)
+- PR de implementación: [#152 — Unificar aplicaciones en visor único con capas independientes](https://github.com/sigdeletras/qurtuba-geohub/pull/152) (integrada en `master` mediante merge `0b4391a`; validación independiente L2 pendiente)
+- Correcciones posteriores: Issue [#154](https://github.com/sigdeletras/qurtuba-geohub/issues/154), rama `fix/visor-unico-ajustes` (panel Edificios, cámara al alternar 2D/3D y atribución contraída)
 
 Decisión del mantenedor (2026-12-15): las teselas 3D PNOA y la capa LOD1 serán **dos capas independientes** en el visor único. Se descarta por ahora la investigación de co-registro vertical; `vertical_datum_status` permanece `unverified`. Esta especificación **sustituye** la restricción de `lod1-noroeste-piloto` que impedía cargar PNOA 3D junto al LOD1.
 
@@ -69,11 +70,11 @@ Dadas ambas capas activas en 3D, cuando se muestra la escena, entonces cada capa
 
 ### 5. Interacción y picking con ambas capas
 
-Dado PNOA 3D y LOD1 activos en 3D, cuando la herramienta Consulta PNOA 3D no está activa y se hace clic sobre un edificio LOD1, entonces se selecciona el edificio y se abre su ficha; al hacer clic fuera de los edificios se deselecciona. Cuando la herramienta Consulta PNOA 3D está activa, el clic devuelve la intersección PNOA (longitud, latitud y Z bruto si existe) sin seleccionar ni limpiar la selección LOD1. Si PNOA 3D está desactivada, la consulta PNOA está deshabilitada con explicación.
+Dado PNOA 3D y LOD1 activos en 3D, cuando la herramienta Consulta PNOA 3D no está activa y se hace clic sobre un edificio LOD1, entonces se selecciona el edificio y se abre su ficha, aunque el panel Edificios estuviera plegado antes del clic; al hacer clic fuera de los edificios se deselecciona. Cuando la herramienta Consulta PNOA 3D está activa, el clic devuelve la intersección PNOA (longitud, latitud y Z bruto si existe) sin seleccionar ni limpiar la selección LOD1. Si PNOA 3D está desactivada, la consulta PNOA está deshabilitada con explicación.
 
 ### 6. Cambio 2D/3D y persistencia de estado
 
-Dado el visor con LOD1 activo y una selección realizada, cuando se alterna 2D↔3D, entonces se mantiene el estado de las capas (PNOA 3D solo se renderiza en 3D), la temática, la selección, los paneles y la cámara configurada; LOD1 pasa de extrusión a plano cenital y vuelta sin recargar. Volver a 3D restaura PNOA 3D si estaba activa antes del cambio.
+Dado el visor con LOD1 activo y una selección realizada, cuando se alterna 2D↔3D desde el selector de vista, entonces se mantiene el estado de las capas (PNOA 3D solo se renderiza en 3D), la temática, la selección, los paneles y el encuadre activo (centro, zoom y orientación), ajustando solo la inclinación a la vista de destino (0 en 2D y la inclinación configurada en 3D) y respetando los límites de zoom; LOD1 pasa de extrusión a plano cenital y vuelta sin recargar. Las aperturas directas con `?capa=lod1` mantienen la cámara configurada del piloto. Volver a 3D restaura PNOA 3D si estaba activa antes del cambio.
 
 ### 7. URLs directas y compatibilidad
 
@@ -163,7 +164,7 @@ Mantener `HERRAMIENTAS`, iconos y textos ya existentes; los tests de registro se
 - LOD1 se carga perezosamente al activarse (compartido con el panel Resumen) y se reconstruye al alternar 2D/3D con `extruded: true` en 3D y `false` en 2D. Se conserva temática, selección y leyenda; al desactivar la capa se limpia la selección y se cierran paneles.
 - Para que LOD1 sea visible y seleccionable con PNOA 3D activo, aplicar el orden y las opciones de profundidad necesarias (por ejemplo, dibujar LOD1 después y sin oclusión de profundidad) y verificarlo en navegador. No se cambia `getElevation` (`height_m`) ni se usa `base_z` para corregir vertical.
 - Reglas de clic: si la herramienta Consulta PNOA 3D está activa y PNOA 3D está activo, el clic consulta PNOA y no altera la selección LOD1; en caso contrario, si LOD1 está activo, el clic selecciona edificio o deselecciona al hacer clic fuera. El clic en controles/paneles no debe disparar picking del mapa.
-- Atribución dinámica: mapa base activo + `Teselas 3D PNOA · IDEE` solo si capa PNOA 3D activa y vista 3D + fuentes LOD1 (Catastro y MDT02) solo si capa LOD1 activa.
+- Atribución dinámica: mapa base activo + `Teselas 3D PNOA · IDEE` solo si capa PNOA 3D activa y vista 3D + fuentes LOD1 (Catastro y MDT02) solo si capa LOD1 activa. El control de atribución se muestra contraído por defecto (solo el botón de información) y se expande o contrae bajo demanda; al recrearse por cambio de vista, capa o mapa base vuelve a estar contraído.
 - Textos de LOD1: sustituir «no se combina con PNOA 3D» por una nota equivalente a «Datum vertical sin verificar; la visualización junto a PNOA 3D es solo de contexto, sin co-registro vertical ni mediciones combinadas».
 
 ### Herramientas y estado entre vistas
@@ -288,6 +289,7 @@ Mantener `HERRAMIENTAS`, iconos y textos ya existentes; los tests de registro se
 - URLs verificadas con normalización por `history.replaceState`: alias `?app=` a canónicas, `?capa=lod1` a 3D, orden canónico de parámetros, `app`/`cap`/`capa` inválidos y `view` inválida con aviso visible y accesible; portada sin «Aplicaciones del visor», tarjetas y fichas general/por capacidad/no encontrada correctas.
 - Responsive a 320, 375, 768 y 1280 px sin desbordamiento horizontal, controles táctiles ≥44 px, teclado con apertura/cierre y Escape con retorno de foco, mediciones 2D, búsqueda y mapas base con atribución dinámica; consola sin errores propios ni assertions de deck.gl. Corregido contraste de botones activos en hover en Capas y mapa base.
 - Riesgos residuales: datum vertical `unverified`, licencias pendientes, convivencia visual LOD1/PNOA solo como contexto sin co-registro ni mediciones combinadas, y mayor coste de render con ambas capas activas.
+- Correcciones posteriores (Issue #154, rama `fix/visor-unico-ajustes`, 2026-12-15): al seleccionar un edificio LOD1 se reabre el panel Edificios aunque estuviera plegado; el cambio interactivo 2D↔3D conserva centro, zoom y orientación activos y ajusta solo la inclinación (con límites de zoom aplicados antes del movimiento); el control de atribución arranca y se recrea contraído, con desplegable funcional. Se mantiene la coexistencia aprobada de PNOA 3D y LOD1. Pruebas nuevas en `src/viewer-lod1.test.ts` y `src/viewer.test.ts`; verificación en Chrome headful real con GPU sin errores de consola.
 
 ## Checklist del validador
 

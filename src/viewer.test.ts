@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { crearEstadoVisor } from "./viewer-capabilities";
+import { configEfectiva, crearEstadoVisor } from "./viewer-capabilities";
 import { createMeasurementTools } from "./viewer-measurements-2d";
 import {
+  calcularCamaraVista,
+  colapsarControlAtribucion,
   construirAtribucionCustom,
   renderViewerLayout,
   setupToolMenus,
@@ -342,6 +344,65 @@ describe("sincronizarControlesCapas y atribución", () => {
     });
     expect(sinPnoa).not.toContain("Teselas 3D PNOA");
     expect(sinPnoa).toContain("LOD1 piloto");
+  });
+
+  it("colapsa el control de atribución sin desactivar su desplegable", () => {
+    const container = document.createElement("div");
+    container.innerHTML = `
+      <details class="maplibregl-ctrl maplibregl-ctrl-attrib maplibregl-compact maplibregl-compact-show" open>
+        <summary class="maplibregl-ctrl-attrib-button"></summary>
+        <div class="maplibregl-ctrl-attrib-inner">PNOA</div>
+      </details>
+    `;
+
+    colapsarControlAtribucion(container);
+
+    const details = container.querySelector<HTMLDetailsElement>(
+      ".maplibregl-ctrl-attrib",
+    );
+    expect(details?.classList.contains("maplibregl-compact")).toBe(true);
+    expect(details?.classList.contains("maplibregl-compact-show")).toBe(false);
+    expect(details?.hasAttribute("open")).toBe(false);
+  });
+
+  it("calcula la cámara de vista con la configuración o con el encuadre activo", () => {
+    expect(calcularCamaraVista("3d", configEfectiva(null, "3d"), null)).toEqual({
+      center: [-4.7794, 37.8882],
+      zoom: 15.5,
+      pitch: 55,
+      bearing: -18,
+      zoomMin: 0,
+      zoomMax: 24,
+    });
+
+    const encuadre = {
+      centro: [-4.81, 37.9] as [number, number],
+      zoom: 16.25,
+      bearing: 32,
+    };
+    expect(calcularCamaraVista("3d", configEfectiva(null, "3d"), encuadre)).toEqual({
+      center: [-4.81, 37.9],
+      zoom: 16.25,
+      pitch: 55,
+      bearing: 32,
+      zoomMin: 0,
+      zoomMax: 24,
+    });
+    expect(calcularCamaraVista("2d", configEfectiva(null, "2d"), encuadre)).toEqual({
+      center: [-4.81, 37.9],
+      zoom: 16.25,
+      pitch: 0,
+      bearing: 32,
+      zoomMin: 0,
+      zoomMax: 24,
+    });
+    expect(
+      calcularCamaraVista(
+        "3d",
+        { ...configEfectiva(null, "3d"), zoomMin: 10, zoomMax: 15 },
+        { centro: [-4.81, 37.9], zoom: 17, bearing: 0 },
+      ),
+    ).toMatchObject({ zoom: 15, zoomMin: 10, zoomMax: 15 });
   });
 });
 

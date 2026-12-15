@@ -1295,7 +1295,8 @@
       "docs/development/github-issue-workflow.md actualizado con la skill y el bloque «Estado del flujo» en la PR (marcadores, instantánea e idempotencia).",
       "PR #143 abierta hacia master enlazando el Issue #140 con CI en verde (2 checks) y bloque «Estado del flujo» Mermaid publicado en la descripción.",
       "PR #143 integrada en master mediante merge c638c9b (2026-12-15T07:22:51Z) con CI en verde (2 checks); Issue #140 cerrado el 2026-12-15T07:22:52Z.",
-      "Cierre y aceptación registrados el 2026-12-15 en rama docs/cierre-feature-flow a petición del mantenedor, tras verificar integración, Issue cerrado, CI en verde y ejecución de feature-flow; L1 sin validación independiente obligatoria."
+      "Cierre y aceptación registrados el 2026-12-15 en rama docs/cierre-feature-flow a petición del mantenedor, tras verificar integración, Issue cerrado, CI en verde y ejecución de feature-flow; L1 sin validación independiente obligatoria.",
+      "Cierre documental integrado en master mediante la PR #146 (merge 0a2b573, 2026-12-15T10:59:37Z) con CI en verde (2 checks)."
     ],
     "notes": "Issue #140. Nivel L1: capacidad nueva de tooling interno, reversible, sin impacto arquitectónico, de datos ni geoespacial. Spec: docs/specs/feature-flow.md. Estado accepted el 2026-12-15 tras la integración de la PR #143 (merge c638c9b), cierre del Issue #140 y CI en verde, a petición del mantenedor; L1 no requiere validación independiente."
   }

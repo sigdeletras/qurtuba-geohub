@@ -1,19 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { MEDICIONES, type Aplicacion } from "./apps";
+import { crearEstadoVisor } from "./viewer-capabilities";
 import { createMeasurementTools } from "./viewer-measurements-2d";
-import { renderViewerLayout, setupToolMenus } from "./viewer";
-
-const APLICACION_SOLO_3D: Aplicacion = {
-  ...MEDICIONES,
-  id: "solo-3d",
-  nombre: "Solo 3D",
-  herramientas: ["vista-3d", "pnoa-coordinate"],
-  vistaInicial: "3d",
-  vistas: {
-    "3d": MEDICIONES.vistas["3d"],
-  },
-};
+import {
+  construirAtribucionCustom,
+  renderViewerLayout,
+  setupToolMenus,
+  sincronizarControlesCapas,
+} from "./viewer";
 
 function createFakeMap(): MapLibreMap {
   return {
@@ -25,15 +19,16 @@ function createFakeMap(): MapLibreMap {
 }
 
 describe("renderViewerLayout", () => {
-  it("renders the exploration shell with the application strip", () => {
+  it("renders the exploration shell without the application strip", () => {
     const root = document.createElement("div");
 
     renderViewerLayout(root);
 
-    const nav = root.querySelector(
-      '.viewer-app-nav[aria-label="Aplicaciones del visor"]',
+    expect(root.querySelector(".viewer-app-nav")).toBeNull();
+    expect(root.querySelector(".viewer-app-tabs")).toBeNull();
+    expect(root.querySelector(".viewer-app-sheet-link")?.getAttribute("href")).toBe(
+      "./ficha.html",
     );
-    const tabs = Array.from(root.querySelectorAll(".viewer-app-tabs a"));
     const viewSwitch = root.querySelector(
       '.view-switch[role="group"][aria-label="Modo de visualización"]',
     );
@@ -42,7 +37,6 @@ describe("renderViewerLayout", () => {
     const basemapToggle = root.querySelector<HTMLButtonElement>("#basemap-toggle");
     const basemapPanel = root.querySelector<HTMLElement>("#basemap-panel");
 
-    expect(nav?.getAttribute("tabindex")).toBe("0");
     expect(searchToggle?.closest(".viewer-toolbar")).not.toBeNull();
     expect(searchToggle?.getAttribute("aria-controls")).toBe("viewer-search-panel");
     expect(searchPanel?.hasAttribute("hidden")).toBe(true);
@@ -56,38 +50,29 @@ describe("renderViewerLayout", () => {
         button.getAttribute("data-basemap"),
       ),
     ).toEqual(["pnoa", "osm", "ign-base"]);
-    expect(tabs.map((tab) => tab.textContent)).toEqual([
-      "Explorar",
-      "Mediciones",
-      "Edificios 3D",
-    ]);
-    expect(
-      root.querySelector('.viewer-app-tabs a[aria-current="page"]')?.textContent,
-    ).toBe("Explorar");
-    expect(
-      root
-        .querySelector('.viewer-app-tabs a[href="./visor.html?app=mediciones&view=2d"]')
-        ?.getAttribute("aria-current"),
-    ).toBeNull();
     expect(root.querySelector(".viewer-brand")?.getAttribute("href")).toBe("./");
     expect(viewSwitch).not.toBeNull();
     expect(root.querySelectorAll(".view-button")).toHaveLength(2);
     expect(root.querySelector('[data-view="2d"]')?.getAttribute("aria-pressed")).toBe(
       "true",
     );
-    expect(root.querySelector(".viewer-app-sheet-link")).toBeNull();
-    expect(root.querySelectorAll(".tool-group-toggle")).toHaveLength(0);
-    expect(root.querySelector(".viewer-menu-panels")).toBeNull();
-    expect(root.querySelector("#measurement-tools-2d")).toBeNull();
-    expect(root.querySelector("#measurement-context")).toBeNull();
-    expect(root.querySelector("#pnoa-coordinate-tools-3d")).toBeNull();
-    expect(root.querySelector("#pnoa-coordinate-context")).toBeNull();
+    expect(root.querySelectorAll(".tool-group-toggle")).toHaveLength(2);
+    expect(root.querySelector("#menu-mediciones")).not.toBeNull();
+    expect(root.querySelector("#menu-capas")).not.toBeNull();
+    expect(root.querySelector("#measurement-tools-2d")).not.toBeNull();
+    expect(root.querySelector("#measurement-context")).not.toBeNull();
+    expect(root.querySelector("#pnoa-coordinate-tools-3d")).not.toBeNull();
+    expect(root.querySelector("#pnoa-coordinate-context")).not.toBeNull();
+    expect(root.querySelector("#lod1-panel-toggle")).toBeNull();
+    expect(root.querySelector("#lod1-stats-toggle")).toBeNull();
+    expect(root.querySelector("#lod1-selection")).toBeNull();
+    expect(root.querySelector("#lod1-stats-panel")).toBeNull();
   });
 
   it("apila buscador, menús y paneles contextuales bajo la barra", () => {
     const root = document.createElement("div");
 
-    renderViewerLayout(root, MEDICIONES);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }));
 
     const dock = root.querySelector(".viewer-tool-dock");
     const stack = dock?.querySelector(".viewer-tool-stack");
@@ -98,29 +83,35 @@ describe("renderViewerLayout", () => {
     expect(stack?.querySelector(".viewer-menu-panels")).not.toBeNull();
     expect(stack?.querySelector("#viewer-search-selected")).not.toBeNull();
     expect(stack?.querySelector("#measurement-context")).not.toBeNull();
+    expect(stack?.querySelector("#pnoa-coordinate-context")).not.toBeNull();
   });
 
-  it("muestra el selector de mapa base en cualquier aplicación y vista", () => {
-    for (const aplicacion of [null, MEDICIONES, APLICACION_SOLO_3D]) {
-      for (const vista of ["2d", "3d"] as const) {
-        const root = document.createElement("div");
-        renderViewerLayout(root, aplicacion, vista);
+  it("muestra el selector de mapa base en cualquier vista y estado de capas", () => {
+    for (const estado of [
+      crearEstadoVisor({ vista: "2d" }),
+      crearEstadoVisor({ vista: "3d" }),
+      crearEstadoVisor({
+        vista: "3d",
+        capaActiva: { "lod1-noroeste": true },
+      }),
+    ]) {
+      const root = document.createElement("div");
+      renderViewerLayout(root, estado);
 
-        expect(
-          root.querySelector("#basemap-toggle")?.closest(".viewer-toolbar"),
-        ).not.toBeNull();
-        expect(
-          root.querySelector("#basemap-panel")?.closest(".viewer-tool-stack"),
-        ).not.toBeNull();
-        expect(root.querySelectorAll("[data-basemap]")).toHaveLength(3);
-      }
+      expect(
+        root.querySelector("#basemap-toggle")?.closest(".viewer-toolbar"),
+      ).not.toBeNull();
+      expect(
+        root.querySelector("#basemap-panel")?.closest(".viewer-tool-stack"),
+      ).not.toBeNull();
+      expect(root.querySelectorAll("[data-basemap]")).toHaveLength(3);
     }
   });
 
-  it("renders the application strip, one toolbar and the measurement menu", () => {
+  it("renderiza un toolbar único, menús y el enlace Ficha", () => {
     const root = document.createElement("div");
 
-    renderViewerLayout(root, MEDICIONES);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }));
 
     const map = root.querySelector("#cordoba-map");
     const toolbar = root.querySelector('.viewer-toolbar[role="group"]');
@@ -130,7 +121,7 @@ describe("renderViewerLayout", () => {
     const button2d = root.querySelector('[data-view="2d"]');
     const button3d = root.querySelector('[data-view="3d"]');
     const status = root.querySelector("#viewer-status");
-    const groupToggle = root.querySelector(".tool-group-toggle");
+    const menuToggles = root.querySelectorAll(".tool-group-toggle");
     const panel = root.querySelector("#menu-mediciones");
     const measurementTools = root.querySelector('#measurement-tools-2d[role="group"]');
     const measurementContext = root.querySelector("#measurement-context");
@@ -143,22 +134,17 @@ describe("renderViewerLayout", () => {
     expect(root.querySelector(".viewer-app-bar")).toBeNull();
     expect(root.querySelector(".viewer-apps")).toBeNull();
     expect(root.querySelector(".viewer-home-link")).toBeNull();
-    expect(
-      root.querySelector(".viewer-app-tabs a[aria-current='page']")?.textContent,
-    ).toBe("Mediciones");
-    expect(root.querySelector(".viewer-brand")?.getAttribute("href")).toBe("./");
-    expect(root.querySelector(".viewer-app-sheet-link")?.getAttribute("href")).toBe(
-      "./ficha.html?app=mediciones",
-    );
     expect(toolbar?.getAttribute("aria-label")).toBe("Herramientas del visor");
     expect(toolbar?.contains(root.querySelector(".viewer-app-sheet-link"))).toBe(true);
     expect(toolbar?.contains(root.querySelector("#basemap-toggle"))).toBe(true);
     expect(viewSwitch).not.toBeNull();
     expect(toolbar?.contains(viewSwitch)).toBe(true);
-    expect(toolbar?.contains(groupToggle)).toBe(true);
-    expect(groupToggle?.textContent).toContain("Mediciones");
-    expect(groupToggle?.getAttribute("aria-expanded")).toBe("false");
-    expect(groupToggle?.getAttribute("aria-controls")).toBe("menu-mediciones");
+    expect(menuToggles).toHaveLength(2);
+    expect(menuToggles[0]?.textContent).toContain("Mediciones");
+    expect(menuToggles[0]?.getAttribute("aria-expanded")).toBe("false");
+    expect(menuToggles[0]?.getAttribute("aria-controls")).toBe("menu-mediciones");
+    expect(menuToggles[1]?.textContent).toContain("Capas");
+    expect(menuToggles[1]?.getAttribute("aria-controls")).toBe("menu-capas");
     expect(panel?.getAttribute("role")).toBe("group");
     expect(panel?.getAttribute("aria-label")).toBe("Herramientas de Mediciones");
     expect(panel?.hasAttribute("hidden")).toBe(true);
@@ -178,12 +164,13 @@ describe("renderViewerLayout", () => {
     expect(pnoaToggle?.getAttribute("aria-controls")).toBe("pnoa-coordinate-context");
     expect(pnoaContext?.hasAttribute("hidden")).toBe(true);
     expect(root.querySelectorAll("[data-pnoa-action]")).toHaveLength(2);
+    expect(root.querySelector("#pnoa-coordinate-unavailable")).not.toBeNull();
   });
 
-  it("shows the tools of the active view when the application starts in 3D", () => {
+  it("shows the tools of the active view when the visor starts in 3D", () => {
     const root = document.createElement("div");
 
-    renderViewerLayout(root, MEDICIONES, "3d");
+    renderViewerLayout(root, crearEstadoVisor({ vista: "3d" }));
 
     expect(root.querySelector('[data-view="3d"]')?.getAttribute("aria-pressed")).toBe(
       "true",
@@ -196,26 +183,68 @@ describe("renderViewerLayout", () => {
     ).toBe(false);
   });
 
-  it("renders a single-view application without an empty selector", () => {
+  it("muestra el menú Capas con PNOA deshabilitado en 2D y conservando su estado", () => {
     const root = document.createElement("div");
 
-    renderViewerLayout(root, APLICACION_SOLO_3D);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }));
 
-    expect(root.querySelector(".view-switch")).toBeNull();
-    expect(root.querySelectorAll(".view-button")).toHaveLength(0);
-    expect(root.querySelector(".view-static")?.textContent).toBe("Vista 3D");
-    expect(root.querySelector("#measurement-tools-2d")).toBeNull();
-    expect(root.querySelector("#measurement-context")).toBeNull();
-    expect(root.querySelector("#pnoa-coordinate-tools-3d")).not.toBeNull();
-    expect(root.querySelectorAll("[data-pnoa-action]")).toHaveLength(2);
+    const pnoa = root.querySelector<HTMLButtonElement>('[data-layer="pnoa-3d"]');
+    const lod1 = root.querySelector<HTMLButtonElement>('[data-layer="lod1-noroeste"]');
+    const hint = root.querySelector<HTMLElement>("#layer-pnoa-3d-hint");
+
+    expect(pnoa?.getAttribute("aria-pressed")).toBe("true");
+    expect(pnoa?.disabled).toBe(true);
+    expect(pnoa?.textContent).toContain("Activa");
+    expect(hint?.hidden).toBe(false);
+    expect(hint?.textContent).toBe("Disponible solo en 3D");
+    expect(lod1?.getAttribute("aria-pressed")).toBe("false");
+    expect(lod1?.disabled).toBe(false);
+    expect(lod1?.textContent).toContain("Inactiva");
+  });
+
+  it("habilita PNOA en 3D y muestra los controles LOD1 solo con la capa activa", () => {
+    const root = document.createElement("div");
+
+    renderViewerLayout(root, crearEstadoVisor({ vista: "3d" }));
+
+    const pnoa = root.querySelector<HTMLButtonElement>('[data-layer="pnoa-3d"]');
+    const hint = root.querySelector<HTMLElement>("#layer-pnoa-3d-hint");
+    expect(pnoa?.disabled).toBe(false);
+    expect(pnoa?.getAttribute("aria-pressed")).toBe("true");
+    expect(hint?.hidden).toBe(true);
+
+    const conLod1 = document.createElement("div");
+    renderViewerLayout(
+      conLod1,
+      crearEstadoVisor({
+        vista: "3d",
+        capaActiva: { "lod1-noroeste": true },
+      }),
+    );
+    const lod1Toggle = conLod1.querySelector<HTMLButtonElement>(
+      '[data-layer="lod1-noroeste"]',
+    );
+    expect(lod1Toggle?.getAttribute("aria-pressed")).toBe("true");
+    expect(lod1Toggle?.textContent).toContain("Activa");
+    expect(conLod1.querySelector("#lod1-panel-toggle")).not.toBeNull();
+    expect(conLod1.querySelector("#lod1-stats-toggle")).not.toBeNull();
+    expect(conLod1.querySelector("#lod1-selection")).not.toBeNull();
+    expect(conLod1.querySelector("#lod1-stats-panel")).not.toBeNull();
     expect(
-      root.querySelectorAll(".tool-group-panel #measurement-tools-2d"),
-    ).toHaveLength(0);
+      conLod1
+        .querySelector<HTMLButtonElement>("#lod1-panel-toggle")
+        ?.closest(".viewer-toolbar"),
+    ).not.toBeNull();
+    expect(
+      conLod1
+        .querySelector<HTMLElement>("#lod1-selection")
+        ?.closest(".viewer-tool-stack"),
+    ).not.toBeNull();
   });
 
   it("activates a 2D tool directly and shows its contextual actions", () => {
     const root = document.createElement("div");
-    renderViewerLayout(root, MEDICIONES);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }));
     createMeasurementTools(createFakeMap(), root);
 
     const coordinateButton = root.querySelector<HTMLButtonElement>(
@@ -250,14 +279,82 @@ describe("renderViewerLayout", () => {
   });
 });
 
+describe("sincronizarControlesCapas y atribución", () => {
+  it("sincroniza estado y disponibilidad de las capas según la vista", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(root, crearEstadoVisor({ vista: "3d" }));
+    const pnoa = root.querySelector<HTMLButtonElement>('[data-layer="pnoa-3d"]');
+    const lod1 = root.querySelector<HTMLButtonElement>('[data-layer="lod1-noroeste"]');
+    const hint = root.querySelector<HTMLElement>("#layer-pnoa-3d-hint");
+
+    sincronizarControlesCapas(root, {
+      vista: "2d",
+      capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
+    });
+
+    expect(pnoa?.disabled).toBe(true);
+    expect(pnoa?.getAttribute("aria-pressed")).toBe("true");
+    expect(hint?.hidden).toBe(false);
+    expect(lod1?.getAttribute("aria-pressed")).toBe("true");
+    expect(lod1?.textContent).toContain("Activa");
+
+    sincronizarControlesCapas(root, {
+      vista: "3d",
+      capaActiva: { "pnoa-3d": false, "lod1-noroeste": false },
+    });
+
+    expect(pnoa?.disabled).toBe(false);
+    expect(pnoa?.getAttribute("aria-pressed")).toBe("false");
+    expect(pnoa?.textContent).toContain("Inactiva");
+    expect(hint?.hidden).toBe(true);
+    expect(lod1?.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("construye la atribución dinámica según vista y capas activas", () => {
+    expect(
+      construirAtribucionCustom({
+        vista: "2d",
+        capaActiva: { "pnoa-3d": true, "lod1-noroeste": false },
+      }),
+    ).toBeUndefined();
+    expect(
+      construirAtribucionCustom({
+        vista: "2d",
+        capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
+      }),
+    ).toContain("LOD1 piloto: Catastro");
+    const soloPnoa = construirAtribucionCustom({
+      vista: "3d",
+      capaActiva: { "pnoa-3d": true, "lod1-noroeste": false },
+    });
+    expect(soloPnoa).toContain("Teselas 3D PNOA · IDEE");
+    expect(soloPnoa).not.toContain("LOD1 piloto");
+    const ambas = construirAtribucionCustom({
+      vista: "3d",
+      capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
+    });
+    expect(ambas).toContain("Teselas 3D PNOA · IDEE");
+    expect(ambas).toContain("Catastro");
+    expect(ambas).toContain("MDT02");
+    const sinPnoa = construirAtribucionCustom({
+      vista: "3d",
+      capaActiva: { "pnoa-3d": false, "lod1-noroeste": true },
+    });
+    expect(sinPnoa).not.toContain("Teselas 3D PNOA");
+    expect(sinPnoa).toContain("LOD1 piloto");
+  });
+});
+
 describe("setupToolMenus", () => {
   it("opens and closes the group, closes on Escape and returns focus", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root, MEDICIONES);
+    renderViewerLayout(root);
     setupToolMenus(root);
 
-    const toggle = root.querySelector<HTMLButtonElement>(".tool-group-toggle");
+    const toggle = root.querySelector<HTMLButtonElement>(
+      '.tool-group-toggle[aria-controls="menu-mediciones"]',
+    );
     const panel = root.querySelector<HTMLElement>("#menu-mediciones");
 
     toggle?.click();
@@ -282,10 +379,12 @@ describe("setupToolMenus", () => {
   it("closes on an outside click and after choosing a tool", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root, MEDICIONES);
+    renderViewerLayout(root);
     setupToolMenus(root);
 
-    const toggle = root.querySelector<HTMLButtonElement>(".tool-group-toggle");
+    const toggle = root.querySelector<HTMLButtonElement>(
+      '.tool-group-toggle[aria-controls="menu-mediciones"]',
+    );
     const panel = root.querySelector<HTMLElement>("#menu-mediciones");
     const outside = document.createElement("p");
     root.appendChild(outside);
@@ -298,6 +397,27 @@ describe("setupToolMenus", () => {
     root.querySelector<HTMLButtonElement>('[data-measure-mode="distance"]')?.click();
     expect(panel?.hidden).toBe(true);
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+
+    root.remove();
+  });
+
+  it("mantiene abierto el menú Capas al pulsar sus controles de capa", () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "3d" }));
+    setupToolMenus(root);
+
+    const toggle = root.querySelector<HTMLButtonElement>(
+      '.tool-group-toggle[aria-controls="menu-capas"]',
+    );
+    const panel = root.querySelector<HTMLElement>("#menu-capas");
+    const lod1 = root.querySelector<HTMLButtonElement>('[data-layer="lod1-noroeste"]');
+
+    toggle?.click();
+    expect(panel?.hidden).toBe(false);
+    lod1?.click();
+    expect(panel?.hidden).toBe(false);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
 
     root.remove();
   });

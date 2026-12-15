@@ -1,4 +1,8 @@
-import { construirUrlVisor, getAplicacionesDisponibles } from "./apps";
+import {
+  getCapacidadesDisponibles,
+  urlFichaCapacidad,
+  urlVisorCapacidad,
+} from "./viewer-capabilities";
 import { initChapterIndex } from "./chapter-index";
 import { renderSiteFooter } from "./footer";
 import { renderSiteHeader } from "./site-chrome";
@@ -17,10 +21,10 @@ const AMBITOS = [
     numero: "02",
     titulo: "Explorar",
     descripcion:
-      "Visor geoespacial y aplicaciones temáticas para navegar, localizar y consultar el territorio en 2D y 3D.",
+      "Visor geoespacial único para explorar Córdoba en 2D y 3D y activar mediciones, la capa de edificios LOD1 y las teselas 3D sin recargar la página.",
     estado: "Disponible",
     enlace: "./visor.html",
-    enlaceTexto: "Abrir visor",
+    enlaceTexto: "Abrir visor único",
   },
   {
     id: "analizar",
@@ -75,25 +79,25 @@ const PRINCIPIOS = [
   },
 ] as const;
 
-function renderAplicaciones(): string {
-  const aplicaciones = getAplicacionesDisponibles();
-  if (aplicaciones.length === 0) {
+function renderCapacidadesVisor(): string {
+  const capacidades = getCapacidadesDisponibles();
+  if (capacidades.length === 0) {
     return "";
   }
 
-  const tarjetas = aplicaciones
+  const tarjetas = capacidades
     .map(
-      (aplicacion) => `
+      (capacidad) => `
         <article class="app-card">
           <div class="app-card__head">
-            <span class="card-number">Aplicación</span>
+            <span class="card-number">Capacidad del visor</span>
             <span class="card-status card-status-available">Disponible</span>
           </div>
-          <h4>${aplicacion.nombre}</h4>
-          <p>${aplicacion.resumen}</p>
+          <h4>${capacidad.nombre}</h4>
+          <p>${capacidad.resumen}</p>
           <div class="app-card-actions">
-            <a class="card-link" href="${construirUrlVisor(aplicacion, aplicacion.vistaInicial)}">Abrir ${aplicacion.nombre}</a>
-            <a class="card-link card-link-secondary" href="./ficha.html?app=${aplicacion.id}">Ficha</a>
+            <a class="card-link" href="${urlVisorCapacidad(capacidad.id)}">Abrir ${capacidad.nombre}</a>
+            <a class="card-link card-link-secondary" href="${urlFichaCapacidad(capacidad.id)}">Ficha</a>
           </div>
         </article>
       `,
@@ -101,11 +105,16 @@ function renderAplicaciones(): string {
     .join("");
 
   return `
-    <section class="subchapter apps" aria-labelledby="apps-title">
+    <section class="subchapter apps" aria-labelledby="capacidades-visor-title">
       <div class="subchapter-head">
-        <p class="eyebrow">Aplicaciones del visor</p>
-        <h3 id="apps-title">Empieza por lo que necesitas hacer.</h3>
+        <p class="eyebrow">Capacidades del visor</p>
+        <h3 id="capacidades-visor-title">Un único visor, activa lo que necesitas.</h3>
       </div>
+      <p class="section-intro apps-intro">
+        Explora Córdoba en el <a class="text-link" href="./visor.html">visor único</a>
+        y activa sus capacidades sin recargar la página: mediciones, capa de
+        edificios LOD1 del piloto Noroeste y teselas 3D PNOA.
+      </p>
       <div class="app-list">${tarjetas}</div>
     </section>
   `;
@@ -312,20 +321,21 @@ export function renderApp(root: HTMLElement): void {
         <div class="chapter-grid chapter-grid--intro">
           <h2 id="capacidades-title">Lo que ya puedes hacer.</h2>
           <p class="section-intro">
-            Las capacidades disponibles o en evolución, las aplicaciones del
-            visor y un estado explícito de lo que todavía falta.
+            Las capacidades disponibles o en evolución, las capacidades del
+            visor único y un estado explícito de lo que todavía falta.
           </p>
         </div>
         <div class="capability-grid">
           <article class="capability-card">
             <span class="card-status card-status-available">Disponible</span>
-            <h3>Visor PNOA 2D y 3D</h3>
+            <h3>Visor único 2D y 3D</h3>
             <p>
-              Navega por Córdoba con ortofotografía PNOA en 2D y contexto de
-              teselas 3D. El ámbito actual es municipal; la delimitación de
-              áreas demostrativas sigue pendiente.
+              Explora Córdoba con ortofotografía PNOA, teselas 3D y capas
+              independientes como el piloto LOD1 del Distrito Noroeste. El
+              ámbito actual es municipal; la delimitación de áreas demostrativas
+              sigue pendiente.
             </p>
-            <a class="card-link" href="./visor.html">Abrir visor de Córdoba</a>
+            <a class="card-link" href="./visor.html">Abrir visor único</a>
           </article>
           <article class="capability-card">
             <span class="card-status">En evolución</span>
@@ -348,7 +358,7 @@ export function renderApp(root: HTMLElement): void {
             <a class="card-link" href="./cuaderno/">Abrir Cuaderno</a>
           </article>
         </div>
-        ${renderAplicaciones()}
+        ${renderCapacidadesVisor()}
         <section class="subchapter status" aria-labelledby="estado-title">
           <div class="subchapter-head">
             <p class="eyebrow">Estado del proyecto</p>
@@ -367,7 +377,7 @@ export function renderApp(root: HTMLElement): void {
               <h4 id="pendiente-title">Todavía en preparación</h4>
               <ul>
                 <li>Catálogo y observatorio de datos abiertos.</li>
-                <li>Edificios LOD1 e información IoT.</li>
+                <li>Información IoT y otras capas temáticas.</li>
                 <li>Indicadores y análisis territorial.</li>
                 <li>Funcionalidades de IA en producción.</li>
               </ul>

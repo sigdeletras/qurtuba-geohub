@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createPnoa3DLayer,
   createPnoa3DCoordinateTools,
@@ -42,6 +42,92 @@ describe("createPnoa3DLayer", () => {
     expect(formatted).toContain("Z devuelta por PNOA 3D:");
     expect(formatted).not.toContain("cota");
     expect(formatted).not.toContain("altitud");
+  });
+
+  it("does not overwrite unrelated status messages on tile load", () => {
+    const status = document.createElement("p");
+    const layer = createPnoa3DLayer(status, () => true);
+
+    status.textContent = "LOD1 del Distrito Noroeste cargado: 1370 edificios.";
+    layer.props.onTileLoad?.({ id: "tile" } as never);
+    expect(status.textContent).toBe(
+      "LOD1 del Distrito Noroeste cargado: 1370 edificios.",
+    );
+
+    status.textContent = "Cargando teselas 3D PNOA…";
+    layer.props.onTileLoad?.({ id: "tile" } as never);
+    expect(status.textContent).toBe("Teselas 3D PNOA cargadas.");
+  });
+
+  it("ignores clicks when the PNOA query is not active", () => {
+    const status = document.createElement("p");
+    const missed = vi.fn();
+    const layer = createPnoa3DLayer(
+      status,
+      () => true,
+      () => undefined,
+      missed,
+      () => false,
+    );
+
+    layer.props.onClick?.(
+      { picked: false, coordinate: undefined } as never,
+      {} as never,
+    );
+
+    expect(missed).not.toHaveBeenCalled();
+    expect(status.textContent).toBe("");
+    expect(layer.props.pickable).toBe("3d");
+  });
+
+  it("disables the query and explains why when PNOA is unavailable", () => {
+    const root = document.createElement("div");
+    root.innerHTML = `
+      <div class="viewer-toolbar">
+        <div id="pnoa-coordinate-tools-3d" role="group">
+          <button id="pnoa-coordinate-toggle" aria-expanded="false" aria-controls="pnoa-coordinate-context"></button>
+          <p id="pnoa-coordinate-unavailable" hidden></p>
+        </div>
+      </div>
+      <div id="pnoa-coordinate-context" hidden>
+        <div role="group">
+          <button data-pnoa-action="copy" disabled></button>
+          <button data-pnoa-action="clear"></button>
+        </div>
+        <p id="pnoa-coordinate-result"></p>
+      </div>
+    `;
+    const onQueryChange = vi.fn();
+    const tools = createPnoa3DCoordinateTools(root, { onQueryChange });
+    tools.setEnabled(true);
+    const toggle = root.querySelector<HTMLButtonElement>("#pnoa-coordinate-toggle");
+    const context = root.querySelector<HTMLElement>("#pnoa-coordinate-context");
+    const hint = root.querySelector<HTMLElement>("#pnoa-coordinate-unavailable");
+
+    toggle?.click();
+    expect(tools.isQueryActive()).toBe(true);
+    expect(context?.hidden).toBe(false);
+    onQueryChange.mockClear();
+
+    const message =
+      "Activa la capa «Teselas 3D PNOA» en el menú Capas para consultar coordenadas en 3D.";
+    tools.setAvailable(false, message);
+
+    expect(toggle?.disabled).toBe(true);
+    expect(context?.hidden).toBe(true);
+    expect(hint?.hidden).toBe(false);
+    expect(hint?.textContent).toBe(message);
+    expect(tools.isQueryActive()).toBe(false);
+    expect(onQueryChange).toHaveBeenCalledWith(false);
+
+    toggle?.click();
+    expect(context?.hidden).toBe(true);
+
+    tools.setAvailable(true);
+    expect(toggle?.disabled).toBe(false);
+    expect(hint?.hidden).toBe(true);
+    toggle?.click();
+    expect(tools.isQueryActive()).toBe(true);
   });
 
   it("clears the UI state when the 3D picking callback finds no intersection", () => {

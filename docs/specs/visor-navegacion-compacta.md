@@ -14,6 +14,8 @@
 
 `aplicaciones-visor` está integrada en `master` (`50ea8eb`) y fue aceptada por el mantenedor el 2026-12-08. El mantenedor aprobó esta especificación mediante la PR #57 y autorizó la implementación.
 
+> **Nota de vigencia (2026-12-15):** esta especificación queda parcialmente superada por `visor-unico-capacidades`. La franja horizontal de aplicaciones de la cabecera y la navegación con `aria-current` se retiran en favor de una cabecera con solo la marca, un menú desplegable Capas y una barra única con buscador, 2D/3D, mapa base, Mediciones, Capas y Ficha. Se conservan la barra única, los menús desplegables, el patrón disclosure, los objetivos táctiles, el foco visible y la región de estado accesible.
+
 ## Objetivo
 
 Reducir la superficie de controles sobre el mapa y hacer que la navegación escale con nuevas aplicaciones y herramientas. La cabecera pasa a mostrar todas las aplicaciones disponibles en una franja horizontal, con la activa resaltada, y la barra flotante de aplicación se sustituye por una única barra de herramientas con selector 2D/3D, grupos desplegables y enlace a la ficha.

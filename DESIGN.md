@@ -38,7 +38,7 @@ La portada presenta la iniciativa, no un producto comercial ni un portafolio. Su
 4. **01 Proyecto**: enfoque de datos abiertos, conocimiento territorial y gemelo digital como horizonte transversal, con una cita destacada.
 5. **02 Modelo**: ámbitos Datos, Explorar, Analizar, Laboratorio y Cuaderno, cada uno con su estado real.
 6. **03 Laboratorio**: línea transversal de IA aplicada a SIG y desarrollo, presentada como experimentación y transferencia, en burdeos y texto claro.
-7. **04 Capacidades**: capacidades disponibles o en preparación, aplicaciones del visor y estado explícito de lo que falta.
+7. **04 Capacidades**: capacidades disponibles o en preparación, capacidades del visor único y estado explícito de lo que falta.
 8. **05 Cuaderno**: método y aprendizaje, con acceso a las publicaciones realmente disponibles.
 9. **06 Principios**: apertura, interoperabilidad, trazabilidad y reutilización en un cierre oscuro.
 10. Pie editorial con misión, estado, repositorio, fuentes, licencias y referencias.
@@ -70,24 +70,24 @@ Cuaderno y Origen comparten el cromo editorial de la portada: la misma cabecera 
 
 ## Superficies principales (según el MVP)
 
-- Visor 3D de la zona piloto: teselas PNOA/LiDAR como contexto y LOD1 de Catastro como capa interactiva.
+- Visor único 2D/3D: teselas PNOA/LiDAR como contexto y LOD1 de Catastro del piloto Noroeste como capa interactiva independiente, con Mediciones y búsqueda.
 - Catálogo de datos abiertos: listado descargable con metadatos de procedencia.
 - Paneles de datos vivos (por ejemplo, el indicador IoT).
 - Laboratorio de ideas: experimentos con su ficha.
 - Página de estado pública con la última actualización de cada conjunto de datos y feed.
 
-## Visor inicial implementado
+## Visor único implementado
 
 - Entrada pública enlazada desde la portada, con la marca como retorno visible a esta.
-- La portada y el visor distinguen **aplicaciones** (casos de uso) de **herramientas**. El 2D/3D es una herramienta de vista, no una aplicación.
-- **Mediciones** es la primera aplicación disponible. El estado sin aplicación se denomina **Explorar**: mapa navegable en 2D y 3D sin herramientas de operación.
-- Cada aplicación declara sus vistas, herramientas, menús, ámbito, cámara y rangos de zoom; el shell solo carga los módulos que necesita y comparte el mismo mapa.
-- Franja horizontal de aplicaciones en la cabecera, con la activa resaltada, y ficha informativa por aplicación con finalidad, uso, alcance, procedencia y limitaciones.
-- Vista inicial 2D de Córdoba con controles MapLibre, WMS PNOA y estado accesible.
-- Barra única flotante con el selector 2D/3D, menús desplegables de herramientas y acceso a la ficha. El menú Mediciones agrupa coordenadas, distancia, longitud y área en 2D, y la consulta PNOA en 3D; solo muestra las herramientas de la vista activa. Las acciones y resultados se muestran en un panel contextual independiente.
-- El modo 3D carga el tileset PNOA bajo demanda.
-- La cámara parte de la configuración de la aplicación o del shell, pero no impone límites geográficos: la zona piloto sigue pendiente.
-- En móvil, la cabecera y la barra ocupan una fila; la franja de aplicaciones y la barra se desplazan horizontalmente si no caben, los menús se superponen al mapa y la ficha pasa a icono.
+- Un único visor estático con **Explorar** como estado inicial limpio: mapa navegable en 2D y 3D sin navegación entre aplicaciones ni recarga de página. La cabecera muestra solo la marca.
+- La barra única reúne buscador, selector 2D/3D, selector de mapa base, menú desplegable **Mediciones**, menú desplegable **Capas** y enlace **Ficha**. El menú Mediciones agrupa coordenadas, distancia, longitud y área en 2D y la consulta PNOA 3D; solo muestra las herramientas de la vista activa. Las acciones y resultados se muestran en un panel contextual independiente.
+- **Capacidades del visor**: Mediciones y Edificios 3D. El menú Capas ofrece controles independientes para las teselas 3D PNOA (activas por defecto en 3D, deshabilitadas con explicación en 2D) y para la capa de edificios LOD1 del piloto Noroeste (2D/3D, inactiva por defecto y bajo demanda). Ambas capas pueden convivir en 3D como contexto visual, sin co-registro vertical ni mediciones combinadas; el datum vertical permanece sin verificar.
+- Con LOD1 activo aparecen los botones plegables **Edificios** y **Resumen**, con temáticas, leyenda, ficha catastral de 14 campos, enlaces al Catastro y a la fachada, centrado explícito en el piloto y aviso cuando no hay edificios en el encuadre.
+- La portada presenta las capacidades del visor con enlaces canónicos y fichas; `ficha.html` sin parámetro muestra la ficha general del visor único y `ficha.html?app=<id>` conserva las fichas por capacidad. Las URLs antiguas `?app=` se normalizan a URLs canónicas (`?cap=`, `?capa=`, `?view=`).
+- Vista inicial 2D de Córdoba con controles MapLibre, mapa base PNOA por defecto y estado accesible.
+- El modo 3D carga las teselas PNOA bajo demanda.
+- La cámara parte de la configuración de Explorar o del piloto LOD1 cuando se abre con `capa=lod1`, pero no impone límites geográficos: la delimitación de áreas demostrativas sigue pendiente.
+- En móvil, la cabecera y la barra se reorganizan sin franja de aplicaciones; los menús y paneles se apilan sobre el mapa, los controles táctiles mantienen al menos 44 px y la ficha pasa a icono.
 
 ## Restricciones técnicas del visor
 

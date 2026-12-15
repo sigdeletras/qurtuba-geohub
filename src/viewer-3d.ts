@@ -2,17 +2,32 @@ import { Tile3DLayer } from "@deck.gl/geo-layers";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import { PNOA_TILESET_URL } from "./viewer-sources";
 
+function puedeActualizarEstadoPnoa(status: HTMLElement): boolean {
+  const text = status.textContent ?? "";
+  return (
+    text.startsWith("Cargando teselas 3D PNOA") ||
+    text.startsWith("Teselas 3D PNOA activas") ||
+    text.startsWith("Capa «Teselas 3D PNOA» activada") ||
+    text.startsWith("Vista 3D sin teselas PNOA") ||
+    text.startsWith("Mapa base:")
+  );
+}
+
 export function createPnoa3DLayer(
   status: HTMLElement,
   isActive: () => boolean,
   onCoordinate: (coordinate: unknown) => void = () => undefined,
   onNoIntersection: () => void = () => undefined,
+  isQueryActive: () => boolean = () => true,
 ): Tile3DLayer<unknown> {
   return new Tile3DLayer({
     id: "pnoa-3d-tiles",
     data: PNOA_TILESET_URL,
     pickable: "3d",
     onClick: (info) => {
+      if (!isQueryActive()) {
+        return;
+      }
       if (!info.picked) {
         if (isActive()) {
           status.textContent = "No se encontró una intersección PNOA 3D en este punto.";
@@ -43,13 +58,13 @@ export function createPnoa3DLayer(
       }
     },
     onTileLoad: () => {
-      if (isActive()) {
+      if (isActive() && puedeActualizarEstadoPnoa(status)) {
         status.textContent = "Teselas 3D PNOA cargadas.";
       }
     },
     onTileError: (_tile, _url, message) => {
       console.error("No se pudo cargar una tesela PNOA 3D.", message);
-      if (isActive()) {
+      if (isActive() && puedeActualizarEstadoPnoa(status)) {
         status.textContent =
           "No se pudo cargar una tesela 3D; puedes seguir navegando en el mapa.";
       }
@@ -109,15 +124,23 @@ export function formatPnoaCoordinate(coordinate: PnoaCoordinate): string {
   return lines.join(" · ");
 }
 
-export function createPnoa3DCoordinateTools(root: HTMLElement): {
+export type PnoaCoordinateTools = {
   setEnabled: (enabled: boolean) => void;
+  setAvailable: (available: boolean, explanation?: string) => void;
+  isQueryActive: () => boolean;
   showCoordinate: (coordinate: unknown) => void;
   clearNoIntersection: () => void;
-} {
+};
+
+export function createPnoa3DCoordinateTools(
+  root: HTMLElement,
+  options: { onQueryChange?: (active: boolean) => void } = {},
+): PnoaCoordinateTools {
   const toolsGroup = root.querySelector<HTMLElement>("#pnoa-coordinate-tools-3d");
   const toggle = root.querySelector<HTMLButtonElement>("#pnoa-coordinate-toggle");
   const context = root.querySelector<HTMLElement>("#pnoa-coordinate-context");
   const result = root.querySelector<HTMLElement>("#pnoa-coordinate-result");
+  const unavailable = root.querySelector<HTMLElement>("#pnoa-coordinate-unavailable");
   const copyButton = root.querySelector<HTMLButtonElement>('[data-pnoa-action="copy"]');
   const clearButton = root.querySelector<HTMLButtonElement>(
     '[data-pnoa-action="clear"]',
@@ -128,7 +151,33 @@ export function createPnoa3DCoordinateTools(root: HTMLElement): {
   }
 
   let enabled = false;
+  let available = true;
   let currentCoordinate: PnoaCoordinate | null = null;
+
+  const isQueryActive = (): boolean =>
+    enabled && available && toggle.getAttribute("aria-expanded") === "true";
+
+  const notifyQueryChange = (): void => {
+    options.onQueryChange?.(isQueryActive());
+  };
+
+  const collapse = (): void => {
+    context.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+  };
+
+  const syncAvailability = (): void => {
+    toggle.disabled = !available;
+    if (unavailable) {
+      unavailable.hidden = available;
+      unavailable.textContent = available
+        ? ""
+        : (unavailable.dataset.explanation ?? "");
+    }
+    if (!available) {
+      collapse();
+    }
+  };
 
   const clear = (): void => {
     currentCoordinate = null;
@@ -137,12 +186,13 @@ export function createPnoa3DCoordinateTools(root: HTMLElement): {
   };
 
   toggle.addEventListener("click", () => {
-    if (!enabled) {
+    if (!enabled || !available) {
       return;
     }
     const expanded = toggle.getAttribute("aria-expanded") === "true";
     toggle.setAttribute("aria-expanded", String(!expanded));
     context.hidden = expanded;
+    notifyQueryChange();
   });
 
   clearButton.addEventListener("click", clear);
@@ -169,22 +219,37 @@ export function createPnoa3DCoordinateTools(root: HTMLElement): {
   document.addEventListener("keydown", (event) => {
     if (enabled && !context.hidden && event.key === "Escape") {
       clear();
-      context.hidden = true;
-      toggle.setAttribute("aria-expanded", "false");
+      collapse();
+      notifyQueryChange();
       toggle.focus();
     }
   });
+
+  syncAvailability();
 
   return {
     setEnabled: (nextEnabled: boolean): void => {
       enabled = nextEnabled;
       toolsGroup.hidden = !nextEnabled;
+      syncAvailability();
       if (!nextEnabled) {
         clear();
-        context.hidden = true;
-        toggle.setAttribute("aria-expanded", "false");
+        collapse();
       }
+      notifyQueryChange();
     },
+    setAvailable: (nextAvailable: boolean, explanation?: string): void => {
+      available = nextAvailable;
+      if (unavailable) {
+        unavailable.dataset.explanation = explanation ?? "";
+      }
+      syncAvailability();
+      if (!available) {
+        clear();
+      }
+      notifyQueryChange();
+    },
+    isQueryActive,
     showCoordinate: (coordinate: unknown): void => {
       const parsed = parsePnoaCoordinate(coordinate);
       if (!parsed) {

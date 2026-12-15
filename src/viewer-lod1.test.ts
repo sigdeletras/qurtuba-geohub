@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { EDIFICIOS_NOROESTE } from "./apps";
+import { crearEstadoVisor } from "./viewer-capabilities";
 import { renderViewerLayout } from "./viewer";
 import {
   createLod1Layer,
@@ -516,7 +516,10 @@ describe("selection formatting", () => {
 describe("renderViewerLayout del piloto LOD1 en 2D", () => {
   it("muestra Edificios y Resumen sin el desplegable de selección", () => {
     const root = document.createElement("div");
-    renderViewerLayout(root, EDIFICIOS_NOROESTE, "2d");
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "2d", capaActiva: { "lod1-noroeste": true } }),
+    );
 
     expect(root.querySelector("#menu-edificios")).toBeNull();
     expect(root.querySelector("#lod1-select-toggle")).toBeNull();
@@ -545,10 +548,73 @@ describe("renderViewerLayout del piloto LOD1 en 2D", () => {
   });
 });
 
+describe("createLod1Layer opciones de convivencia con PNOA 3D", () => {
+  const collection: Lod1Collection = {
+    type: "FeatureCollection",
+    features: [sampleFeature()],
+  };
+
+  it("dibuja LOD1 sobre las teselas sin alterar su elevación", () => {
+    const layer = createLod1Layer(collection, null, vi.fn());
+
+    expect(layer.props.pickable).toBe(true);
+    expect(layer.props.parameters).toEqual({
+      depthCompare: "always",
+      depthWriteEnabled: false,
+    });
+    const getElevation = layer.props.getElevation as unknown as (
+      feature: Lod1BuildingFeature,
+    ) => number;
+    expect(getElevation(collection.features[0] as Lod1BuildingFeature)).toBe(
+      sampleFeature().properties.height_m,
+    );
+  });
+
+  it("permite desactivar picking y parámetros de profundidad", () => {
+    const layer = createLod1Layer(collection, null, vi.fn(), {
+      extruded: false,
+      pickable: false,
+      overTiles: false,
+    });
+
+    expect(layer.props.pickable).toBe(false);
+    expect(layer.props.extruded).toBe(false);
+    expect(layer.props.parameters).not.toHaveProperty("depthCompare");
+  });
+});
+
 describe("createLod1SelectionPanel", () => {
+  it("ofrece una acción accesible para centrar en el piloto Noroeste", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+    );
+    const onCenter = vi.fn();
+    const panel = createLod1SelectionPanel(root, { onClear: vi.fn(), onCenter });
+    panel.setEnabled(true);
+    const centerButton = root.querySelector<HTMLButtonElement>(
+      '[data-lod1-action="center"]',
+    );
+    const warning = root.querySelector<HTMLElement>("#lod1-frame-warning");
+
+    expect(centerButton?.textContent).toBe("Centrar en el piloto");
+    expect(warning?.textContent).toContain("No hay edificios del piloto");
+    expect(warning?.hidden).toBe(true);
+
+    centerButton?.click();
+    expect(onCenter).toHaveBeenCalledTimes(1);
+    expect(root.querySelector(".lod1-note")?.textContent).toContain(
+      "sin co-registro vertical",
+    );
+  });
+
   it("shows attributes, clears the selection and collapses from the toolbar", () => {
     const root = document.createElement("div");
-    renderViewerLayout(root, EDIFICIOS_NOROESTE, "3d");
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+    );
     const onClear = vi.fn();
     const panel = createLod1SelectionPanel(root, { onClear });
     const selection = describeLod1Building(sampleFeature());
@@ -626,7 +692,10 @@ describe("createLod1SelectionPanel", () => {
 
   it("renders the use legend in the LOD1 panel", () => {
     const root = document.createElement("div");
-    renderViewerLayout(root, EDIFICIOS_NOROESTE, "3d");
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+    );
 
     const swatches = root.querySelectorAll(".lod1-legend-swatch");
     expect(swatches).toHaveLength(7);
@@ -637,7 +706,10 @@ describe("createLod1SelectionPanel", () => {
 
   it("switches the thematic legend between use, dwellings and edition", () => {
     const root = document.createElement("div");
-    renderViewerLayout(root, EDIFICIOS_NOROESTE, "3d");
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+    );
     const onClear = vi.fn();
     const onThemeChange = vi.fn();
     const panel = createLod1SelectionPanel(root, { onClear, onThemeChange });

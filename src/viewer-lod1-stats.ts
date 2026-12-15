@@ -77,6 +77,7 @@ export type Lod1StatsPanel = {
   setLoading: () => void;
   setError: (message: string) => void;
   update: (summary: Lod1StatsSummary) => void;
+  dispose: () => void;
 };
 
 export type Lod1StatsPanelOptions = {
@@ -788,13 +789,14 @@ export function createLod1StatsPanel(
       close(true);
     }
   });
-  document.addEventListener("keydown", (event) => {
+  const handleDocumentKeydown = (event: KeyboardEvent): void => {
     if (!openState || !root.isConnected || event.key !== "Escape") {
       return;
     }
     event.stopPropagation();
     close(true);
-  });
+  };
+  document.addEventListener("keydown", handleDocumentKeydown);
 
   const showMessage = (message: string): void => {
     kpis.replaceChildren();
@@ -877,5 +879,8 @@ export function createLod1StatsPanel(
     setLoading,
     setError,
     update,
+    dispose: () => {
+      document.removeEventListener("keydown", handleDocumentKeydown);
+    },
   };
 }

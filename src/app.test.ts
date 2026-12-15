@@ -140,29 +140,36 @@ describe("renderApp", () => {
     expect(root.querySelector(".ai-line")).toBeNull();
   });
 
-  it("lists the available applications with links to open and to the sheet", () => {
+  it("presents the viewer capabilities with canonical links and sheets", () => {
     const root = render();
     const cards = root.querySelectorAll(".app-card");
 
+    expect(root.textContent).not.toContain("Aplicaciones del visor");
     expect(cards).toHaveLength(2);
+    expect(cards[0]?.querySelector(".card-number")?.textContent).toBe(
+      "Capacidad del visor",
+    );
     expect(cards[0]?.querySelector("h4")?.textContent).toBe("Mediciones");
     expect(cards[0]?.querySelector(".card-status")?.textContent).toBe("Disponible");
     expect(cards[0]?.querySelectorAll("a")[0]?.getAttribute("href")).toBe(
-      "./visor.html?app=mediciones&view=2d",
+      "./visor.html?cap=mediciones",
     );
     expect(cards[0]?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
       "./ficha.html?app=mediciones",
     );
     expect(cards[1]?.querySelector("h4")?.textContent).toBe("Edificios 3D");
     expect(cards[1]?.querySelectorAll("a")[0]?.getAttribute("href")).toBe(
-      "./visor.html?app=edificios-noroeste&view=3d",
+      "./visor.html?capa=lod1&view=3d",
     );
     expect(cards[1]?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
       "./ficha.html?app=edificios-noroeste",
     );
-    expect(root.querySelector("#apps-title")?.textContent).toBe(
-      "Empieza por lo que necesitas hacer.",
+    expect(root.querySelector("#capacidades-visor-title")?.textContent).toBe(
+      "Un único visor, activa lo que necesitas.",
     );
+    const intro = root.querySelector(".apps-intro");
+    expect(intro?.querySelector('a[href="./visor.html"]')).not.toBeNull();
+    expect(text(intro)).toContain("sin recargar la página");
   });
 
   it("separates available capabilities from pending work and undelimited areas", () => {
@@ -174,7 +181,7 @@ describe("renderApp", () => {
       capabilities.map((card) => card.querySelector(".card-status")?.textContent),
     ).toEqual(["Disponible", "En evolución", "Disponible"]);
     expect(capabilities.map((card) => card.querySelector("h3")?.textContent)).toEqual([
-      "Visor PNOA 2D y 3D",
+      "Visor único 2D y 3D",
       "Buscador y geolocalizador",
       "Cuaderno editorial",
     ]);
@@ -185,7 +192,8 @@ describe("renderApp", () => {
 
     const pendingNote = text(root.querySelector(".pending-note"));
     expect(pendingNote).toContain("Catálogo y observatorio");
-    expect(pendingNote).toContain("Edificios LOD1 e información IoT");
+    expect(pendingNote).toContain("Información IoT y otras capas temáticas");
+    expect(pendingNote).not.toContain("Edificios LOD1");
     expect(pendingNote).toContain("Indicadores y análisis territorial");
     expect(pendingNote).toContain("Funcionalidades de IA en producción");
   });

@@ -13,7 +13,7 @@ Etiquetas editoriales que organizan la comunicación pública de Qurtuba GeoHub:
 Ámbito de plataforma dedicado a las fuentes, conjuntos y metadatos de procedencia: qué información pública existe, de dónde procede y en qué condiciones puede reutilizarse.
 
 **Explorar (ámbito de plataforma)**
-Ámbito de plataforma que reúne el acceso al territorio: el visor 2D/3D, las áreas demostrativas y las capas disponibles. No equivale al estado del visor sin aplicación activa, que se define más abajo.
+Ámbito de plataforma que reúne el acceso al territorio: el visor 2D/3D, las áreas demostrativas y las capas disponibles. No equivale al estado inicial del visor sin capacidad de operación activa, que se define más abajo.
 
 **Analizar**
 Ámbito de plataforma que agrupa las capacidades de consulta, medición, indicadores y análisis territorial. Su disponibilidad es incremental y no implica simulación ni analítica avanzada.
@@ -30,17 +30,20 @@ Concepto transversal y horizonte evolutivo de Qurtuba GeoHub, no una sección ni
 **Laboratorio de ideas**
 Sección pública de la plataforma donde se exponen experimentos interactivos acompañados de su explicación escrita (ficha).
 
-**Aplicación del visor**
-Caso de uso temático que declara qué vistas, herramientas, ámbito y configuración de cámara activa en el visor compartido. Agrupa herramientas para una tarea concreta y no duplica el visor. Ejemplo: Mediciones.
+**Capacidad del visor**
+Caso de uso o función que el visitante activa en el visor único compartido sin recargar la página. Declara sus vistas, herramientas o capas asociadas, ámbito, contenido de ficha y configuración de cámara, y no duplica el visor. Ejemplos: Mediciones y Edificios 3D (LOD1 del piloto Noroeste). Los antiguos identificadores de aplicación se conservan como alias de URL y ficha.
+
+**Capa del visor**
+Conjunto de datos que se puede activar o desactivar de forma independiente en el visor único, con su propio estado, atribución y reglas de interacción. Ejemplos: teselas 3D PNOA y edificios LOD1 del piloto Noroeste. No implica co-registro vertical ni mediciones combinadas entre capas.
 
 **Herramienta del visor**
-Capacidad concreta que activa una aplicación. Las herramientas de vista (`2D`, `3D`) cambian la representación; las de operación (consulta de coordenadas, medición) actúan sobre el mapa.
+Acción concreta que activa o usa una capacidad. Las herramientas de vista (`2D`, `3D`) cambian la representación; las de operación (consulta de coordenadas, medición) actúan sobre el mapa.
 
 **Menú de herramientas**
 Agrupación declarada de herramientas de operación que se despliega desde la barra única del visor. Solo se muestra si tiene herramientas para la vista activa y permanece abierto un menú cada vez. Ejemplo: Mediciones.
 
 **Explorar (estado del visor)**
-Estado del visor sin aplicación activa: permite navegar en 2D y 3D y no muestra herramientas de operación. No debe confundirse con el ámbito de plataforma homónimo.
+Estado inicial y limpio del visor único, sin capacidad de operación ni capa opcional activa: permite navegar en 2D y 3D y activar capacidades o capas desde la barra sin recargar. No debe confundirse con el ámbito de plataforma homónimo.
 
 **Fuente de datos**
 Origen externo de datos, con su licencia y atribución. Ejemplos: Catastro, PNOA, un feed meteorológico.
@@ -55,7 +58,7 @@ Fuente externa de observaciones de sensores en tiempo real o casi real.
 Copia periódica de un feed IoT publicada como fichero estático.
 
 **Capa**
-Conjunto de datos representado en el visor. Una capa es una vista; el conjunto de datos es el dato publicado.
+Conjunto de datos representado en el visor. Una capa es una vista; el conjunto de datos es el dato publicado. Véase también «Capa del visor».
 
 **Zona piloto**
 Área acotada de Córdoba donde se demuestra el 3D y el IoT del MVP (por ejemplo, el casco histórico; zona exacta pendiente).
@@ -64,7 +67,7 @@ Conjunto de datos representado en el visor. Una capa es una vista; el conjunto d
 Pieza interactiva del laboratorio de ideas.
 
 **Ficha**
-Explicación escrita que acompaña a un experimento o a una aplicación del visor.
+Explicación escrita que acompaña a un experimento, a una capacidad del visor o al visor único en su conjunto.
 
 **Catálogo**
 Listado público y descargable de los conjuntos de datos publicados por la plataforma.

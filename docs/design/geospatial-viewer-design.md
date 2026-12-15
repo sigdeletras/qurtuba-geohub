@@ -52,13 +52,13 @@ El área demostrativa es un ámbito geográfico con geometría y configuración 
 
 La navegación puede permitir descubrir áreas y consultar sus capacidades, pero no debe crear visores independientes con implementaciones duplicadas. Se priorizan componentes reutilizables y configuración declarativa por área.
 
-Las **aplicaciones del visor** son la unidad de organización de una tarea dentro del shell compartido. Una aplicación declara sus vistas (2D/3D), herramientas de operación, ámbito y configuración de cámara; no duplica el mapa ni presupone que todas las áreas ofrezcan las mismas capacidades. El 2D/3D es una herramienta de vista, no una aplicación. El estado sin aplicación se denomina **Explorar** y mantiene la navegación sin herramientas de operación.
+Las **capacidades del visor** son la unidad de organización de una tarea dentro del shell compartido. Una capacidad declara sus vistas (2D/3D), herramientas de operación o capas asociadas, ámbito, contenido de ficha y configuración de cámara; no duplica el mapa ni presupone que todas las áreas ofrezcan las mismas capacidades. El 2D/3D es una herramienta de vista, no una capacidad. Las **capas del visor** (por ejemplo teselas 3D PNOA y LOD1 del piloto Noroeste) se activan de forma independiente en el mismo visor, con su propio estado, atribución y picking, sin presuponer co-registro vertical entre fuentes. El estado inicial limpio sin capacidad de operación ni capa opcional activa se denomina **Explorar**; las capacidades y capas se activan desde la barra sin recargar la página.
 
 ### 2.4 Progressive disclosure
 
 Mostrar primero la información y las acciones esenciales. Las opciones expertas —árbol de capas, filtros complejos, tabla completa, parámetros técnicos o metadatos extensos— se presentan cuando el usuario las solicita.
 
-En el visor inicial, las herramientas de operación se agrupan en menús desplegables por tarea, como Mediciones, y se filtran por la vista activa.
+En el visor único actual, las herramientas de operación se agrupan en menús desplegables por tarea, como Mediciones, y se filtran por la vista activa; las capas opcionales se agrupan en el menú desplegable Capas y los paneles contextuales, como Edificios o Resumen, solo aparecen cuando la capa correspondiente está activa.
 
 ### 2.5 El mapa no es la única interfaz
 
@@ -84,7 +84,7 @@ Seleccionar solo los necesarios para cada feature.
 - Se conserva siempre una forma clara de volver a la portada o a la navegación de áreas.
 - Los controles no deben tapar elementos relevantes ni atribuciones.
 
-En el visor inicial, este patrón se concreta en una cabecera con la marca y una franja horizontal de aplicaciones, y en una barra única con el selector 2D/3D, menús desplegables de herramientas y acceso a la ficha. Los menús se abren bajo demanda, muestran solo las herramientas de la vista activa y no sustituyen al panel contextual de resultados.
+En el visor único actual, este patrón se concreta en una cabecera con solo la marca, sin franja de navegación entre aplicaciones, y en una barra única con buscador, selector 2D/3D, selector de mapa base, menús desplegables Mediciones y Capas y enlace Ficha. Los menús se abren bajo demanda, muestran solo lo disponible para la vista activa, apilan sus paneles bajo la barra sin superponerse y no sustituyen al panel contextual de resultados.
 
 Es un patrón adecuado para evolucionar el visor inicial, pero no implica que todas las páginas de Qurtuba deban ser mapas.
 
@@ -118,7 +118,7 @@ La búsqueda universal es una propuesta de evolución, no una funcionalidad exis
 - Ofrecer los atributos completos como opción secundaria cuando sea útil.
 - Distinguir ausencia de dato, dato no disponible y valor cero.
 
-El inspector es una evolución propuesta. El visor actual no debe describirse como si ya dispusiera de fichas LOD1 o de selección de entidades.
+El inspector es una evolución propuesta para datasets y sensores. El visor actual sí incorpora la ficha catastral de 14 campos y la selección de edificios LOD1 del piloto Noroeste; no debe describirse como si ya dispusiera de fichas para otros datasets, sensores o entidades.
 
 ### 4.5 Línea temporal
 
@@ -217,7 +217,7 @@ Decisiones vigentes:
 
 - MapLibre GL JS + deck.gl es el motor de visualización aceptado (ADR 0002).
 - Las teselas PNOA/LiDAR aportan contexto visual y el LOD1 derivado de Catastro INSPIRE aporta objetos interactivos y analíticos (ADR 0003).
-- El visor inicial implementa ortofotografía PNOA 2D y teselas 3D PNOA bajo demanda; no implementa todavía LOD1, IoT ni análisis.
+- El visor único actual implementa ortofotografía PNOA 2D, mapas base alternativos, teselas 3D PNOA bajo demanda y el piloto LOD1 del Distrito Noroeste como capa independiente en 2D/3D. PNOA 3D y LOD1 pueden activarse a la vez como contexto visual, sin declarar co-registro vertical ni habilitar mediciones combinadas; IoT y análisis siguen sin implementarse.
 
 CesiumJS, el globo completo y otras alternativas no sustituyen el stack aprobado. Si una necesidad temporal o de 3D Tiles dinámicos demuestra que el stack actual no es suficiente, se documentará una evaluación y, si procede, un ADR antes de cambiarlo.
 

@@ -15,6 +15,8 @@ Relacionado con: ADR 0001, ADR 0002, ADR 0003, ADR 0006; `lod1-catastral`; `lod1
 
 La dependencia `seleccionar-fuente-dataset` se mantiene por coherencia con `lod1-catastral`; la fuente Catastro y su papel analítico ya están decididos en el ADR 0003. La generación es municipal y no requiere que existan áreas demostrativas. La publicación en el visor y el recorte a áreas demostrativas corresponden a `lod1-catastral`.
 
+> **Nota de vigencia (2026-12-15):** la prohibición de esta especificación de combinar LOD1 con PNOA 3D queda sustituida por la decisión del mantenedor recogida en `visor-unico-capacidades`: PNOA 3D y LOD1 son capas independientes que pueden convivir en el visor único como contexto visual, sin afirmar co-registro vertical. La puerta de datum vertical sigue pendiente para cualquier co-registro, medición combinada o publicación que dependa de una referencia vertical verificada.
+
 ## Goal
 
 Convertir la capa enriquecida `buildingpart_mdt02` en un LOD1 volumétrico reproducible, con un prisma por `BuildingPart` elegible, cota absoluta `base_z`–`top_z`, atributos catastrales conservados y un registro explícito de los elementos excluidos. La salida debe permitir validar los datos y la geometría antes de publicar y debe poder transformarse en malla estática (GLB/3D Tiles) sin volver a ejecutar los procesos de altura o de terreno.

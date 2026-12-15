@@ -19,7 +19,7 @@ La comunicación del proyecto se organiza en cinco ámbitos. La taxonomía es co
 | Ámbito          | Estado actual  | Contenido previsto                                                                                     |
 | --------------- | -------------- | ------------------------------------------------------------------------------------------------------ |
 | **Datos**       | En preparación | Catálogo y observatorio de información territorial, procedencia, licencias, caracterización y calidad. |
-| **Explorar**    | Disponible     | Visor 2D/3D, aplicaciones temáticas, búsqueda, localización y consulta del territorio.                 |
+| **Explorar**    | Disponible     | Visor único 2D/3D, capacidades y capas independientes, búsqueda, localización y consulta del territorio. |
 | **Analizar**    | Propuesto      | Indicadores, estadísticas, análisis espacial y conocimiento territorial con método explicable.         |
 | **Laboratorio** | En preparación | Prototipos, datos dinámicos, IoT, 3D y experimentación con IA geoespacial.                                 |
 | **Cuaderno**    | Disponible     | Metodologías, experiencias, decisiones técnicas, formación y transferencia de conocimiento.            |
@@ -28,9 +28,9 @@ El **gemelo digital urbano** es un concepto transversal y un objetivo evolutivo.
 
 ## Estado actual
 
-El visor inicial de Córdoba está disponible con ortofotografía PNOA en 2D y teselas PNOA 3D. Incluye la aplicación **Mediciones** para consultar coordenadas y medir distancias, longitudes, perímetros y superficies en 2D, así como la consulta de coordenadas de intersección sobre el 3D. El buscador y geolocalizador basado en CartoCiudad está en evolución.
+El **visor único** de Córdoba está disponible con ortofotografía PNOA en 2D, mapas base alternativos y teselas PNOA 3D bajo demanda. Su estado inicial es **Explorar**: desde la barra se activan sin recargar la página la capacidad **Mediciones** (coordenadas y medidas de distancias, longitudes, perímetros y superficies en 2D, y consulta de coordenadas de intersección sobre el 3D) y la capa de **Edificios LOD1** del piloto del Distrito Noroeste, con temáticas, ficha catastral y panel Resumen. El menú Capas permite activar por separado las teselas 3D PNOA y la capa LOD1, incluso a la vez como contexto visual, sin co-registro vertical ni mediciones combinadas; el datum vertical permanece sin verificar. El buscador y geolocalizador basado en CartoCiudad está en evolución.
 
-El **Cuaderno** ya publica su estructura editorial y una pieza de demostración. El catálogo de datos, el observatorio, los edificios LOD1, la información IoT, los indicadores y las funcionalidades de IA en producción siguen en preparación o forman parte de líneas propuestas. La delimitación de las primeras áreas demostrativas está pendiente; el visor trabaja por ahora con el ámbito municipal.
+El **Cuaderno** ya publica su estructura editorial y una pieza de demostración. El catálogo de datos, el observatorio, la extensión municipal de los edificios LOD1, la información IoT, los indicadores y las funcionalidades de IA en producción siguen en preparación o forman parte de líneas propuestas. La delimitación de las primeras áreas demostrativas está pendiente; el visor trabaja por ahora con el ámbito municipal y el piloto LOD1 del Noroeste.
 
 El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.md](PROGRESS.md) para conocer el estado registrado y [feature_list.json](feature_list.json) para consultar el backlog.
 
@@ -52,7 +52,7 @@ Consulta la [especificación de la página «Cómo se construye Qurtuba»](docs/
 El MVP plantea una zona piloto de Córdoba en la que integrar:
 
 - Teselas 3D de PNOA y LiDAR como contexto visual.
-- Edificios LOD1 derivados de Catastro INSPIRE como elementos interactivos y analíticos.
+- Edificios LOD1 derivados de Catastro INSPIRE como elementos interactivos y analíticos, con el piloto del Distrito Noroeste ya disponible como capa independiente.
 - Un conjunto de datos abiertos visible en el visor.
 - Un feed IoT público, publicado mediante instantáneas periódicas.
 - Una primera experiencia documentada en el laboratorio de ideas.
@@ -68,7 +68,7 @@ Las decisiones técnicas recogidas hasta ahora incluyen:
 - **Frontend inicial:** Vite + TypeScript sin framework, con salida estática.
 - **Tareas de datos:** Python 3.12+ con entorno y lockfile de uv.
 - **Visualización:** MapLibre GL JS y deck.gl.
-- **Datos 3D:** teselas PNOA/LiDAR para contexto y LOD1 de Catastro INSPIRE para interacción.
+- **Datos 3D:** teselas PNOA/LiDAR para contexto y LOD1 de Catastro INSPIRE para interacción, como capas independientes sin co-registro vertical declarado.
 - **Publicación:** ficheros estáticos y PMTiles.
 - **Datos abiertos:** registro curado de fuentes en Git y procesos automáticos de recolección.
 - **IoT:** combinación de consulta directa cuando sea posible e instantáneas periódicas.

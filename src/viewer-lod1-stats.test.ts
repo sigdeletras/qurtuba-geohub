@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { EDIFICIOS_NOROESTE, MEDICIONES } from "./apps";
+import { crearEstadoVisor } from "./viewer-capabilities";
 import { renderViewerLayout } from "./viewer";
 import {
   createLod1SelectionPanel,
@@ -235,7 +235,10 @@ describe("summarizeLod1Visible", () => {
 describe("panel de resumen LOD1", () => {
   it("solo se renderiza en la aplicación LOD1, cerrado de inicio", () => {
     const root = document.createElement("div");
-    renderViewerLayout(root, EDIFICIOS_NOROESTE, "3d");
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+    );
 
     const toggle = root.querySelector<HTMLButtonElement>("#lod1-stats-toggle");
     const panel = root.querySelector<HTMLElement>("#lod1-stats-panel");
@@ -249,14 +252,17 @@ describe("panel de resumen LOD1", () => {
     expect(panel?.textContent).toContain("no es una estadística oficial");
 
     const otras = document.createElement("div");
-    renderViewerLayout(otras, MEDICIONES, "2d");
+    renderViewerLayout(otras, crearEstadoVisor({ vista: "2d" }));
     expect(otras.querySelector("#lod1-stats-toggle")).toBeNull();
     expect(otras.querySelector("#lod1-stats-panel")).toBeNull();
   });
 
   it("pliega y despliega Edificios y Resumen de forma independiente", () => {
     const root = document.createElement("div");
-    renderViewerLayout(root, EDIFICIOS_NOROESTE, "3d");
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+    );
     const selectionPanel = createLod1SelectionPanel(root, { onClear: vi.fn() });
     const statsPanel = createLod1StatsPanel(root);
     const selectionToggle = root.querySelector<HTMLButtonElement>("#lod1-panel-toggle");
@@ -298,9 +304,31 @@ describe("panel de resumen LOD1", () => {
     expect(selectionContainer?.hidden).toBe(false);
   });
 
+  it("retira el listener de documento al disponer el panel", () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+    );
+    const panel = createLod1StatsPanel(root);
+    const toggle = root.querySelector<HTMLButtonElement>("#lod1-stats-toggle");
+    toggle?.click();
+    expect(panel.isOpen()).toBe(true);
+
+    panel.dispose();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+
+    expect(panel.isOpen()).toBe(true);
+    root.remove();
+  });
+
   it("abre, carga, actualiza y cierra con botón, Escape y estado vacío", () => {
     const root = document.createElement("div");
-    renderViewerLayout(root, EDIFICIOS_NOROESTE, "3d");
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+    );
     const onOpen = vi.fn();
     const panel = createLod1StatsPanel(root, { onOpen });
     const toggle = root.querySelector<HTMLButtonElement>("#lod1-stats-toggle");

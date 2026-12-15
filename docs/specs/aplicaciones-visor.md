@@ -16,6 +16,8 @@
 
 Las dependencias tienen código integrado y fueron aceptadas por el mantenedor el 2026-12-08. La implementación se registró en la rama `feat/aplicaciones-visor`.
 
+> **Nota de vigencia (2026-12-15):** esta especificación queda parcialmente superada por `visor-unico-capacidades`. El modelo de «aplicación activa» y la navegación entre aplicaciones se sustituyen por un visor único con estado inicial Explorar y capacidades y capas independientes activables sin recargar; los ids `mediciones` y `edificios-noroeste` se conservan como alias de URL y fichas. El registro declarativo, las herramientas de Mediciones y la ficha por capacidad se mantienen.
+
 ## Objetivo
 
 Introducir una capa de organización entre el shell del visor y las herramientas: la **aplicación**. Una aplicación declara qué herramientas activa, en qué vistas y con qué configuración de cámara y zoom. El 2D/3D deja de ser una aplicación y pasa a ser una herramienta de vista.

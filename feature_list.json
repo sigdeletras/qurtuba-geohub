@@ -208,17 +208,22 @@
     "depends_on": [
       "recolector-dataset"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Ejecutar el recolector sobre una fuente de prueba.",
       "Comprobar el fichero de procedencia generado.",
       "Validar que los campos obligatorios están presentes."
     ],
     "evidence": [
-      "Planificación L2 creada el 2026-12-14: Issue #136, rama docs/metadatos-procedencia y especificación docs/specs/metadatos-procedencia.md con contrato JSON 1.0 de procedencia por dataset en data-pipeline/out/provenance, combinación de licencia y atribución vigentes del registro con hechos de captura del manifiesto, verificación de integridad, referencias externas sin captura inventada y rechazo explícito de derivados locales. Sin cambios de código ni de datos; pendiente de aprobación humana del alcance y de la especificación antes de implementar.",
-      "Especificación y evidencia de planificación integradas en master mediante la PR #137 (merge e99f37c, 2026-12-15). La PR solo modifica documentación y backlog: no añade código, dependencias ni datos. La feature permanece not_started a la espera de la aprobación humana del alcance y de la especificación y de la autorización explícita para implementar."
+      "Planificación L2 creada el 2026-12-14: Issue #136, rama docs/metadatos-procedencia y especificación docs/specs/metadatos-procedencia.md con contrato JSON 1.0 de procedencia por dataset en data-pipeline/out/provenance, combinación de licencia y atribución vigentes del registro con hechos de captura del manifiesto, verificación de integridad, referencias externas sin captura inventada y rechazo explícito de derivados locales. Sin cambios de código ni de datos.",
+      "Especificación y evidencia de planificación integradas en master mediante la PR #137 (merge e99f37c, 2026-12-15). La PR solo modifica documentación y backlog: no añade código, dependencias ni datos. El mantenedor aprobó el alcance y la especificación y autorizó la implementación el 2026-12-15.",
+      "Implementado data-pipeline/src/qurtuba_geohub_data/provenance.py con generate_provenance(), ProvenanceSummary, ProvenanceError, validate_provenance() y la entrada CLI qurtuba-provenance en data-pipeline/pyproject.toml; contrato JSON 1.0 por dataset en data-pipeline/out/provenance/<source_id>/<dataset_id>.json, validación estricta de registro y manifiesto, verificación de ruta segura, tamaño y SHA-256 de capturas, referencias externas con capture null, rechazo explícito de local_derivative, escritura atómica y reproducibilidad con conservación de generated_at. Solo biblioteca estándar; sin cambios en collector.py, registry.py, licenses.py, source.json, capturas ni public/.",
+      "Añadidas 53 pruebas en data-pipeline/tests/test_provenance.py; suite Python completa con 181 tests en verde: generación local y referencia externa, refresco de licencia/atribución/título/nombre, errores de registro/manifiesto/licencia/integridad/ruta, derivados, atomicidad y ausencia de escrituras parciales, reproducibilidad y CLI sin traceback.",
+      "Ejecución real: qurtuba-collect dejó 6 capturas sin cambios; qurtuba-provenance generó 4 JSON en data-pipeline/out/provenance/ayuntamiento-cordoba-ckan con 6 recursos captured, 4.310.371 bytes verificados, licencia CC-BY-3.0 y atribución literal; segunda ejecución: 0 escritos y 4 sin cambios.",
+      "Verificación: pytest (181 tests), ruff check src tests, ruff format --check src tests, mypy src, qurtuba-validate-registry sources/ayuntamiento-cordoba/source.json y ./init.sh en verde.",
+      "Pendiente de validación independiente L2 en sesión distinta antes de accepted; la PR no se integra ni se aprueba desde esta sesión."
     ],
-    "notes": "Issue #136. Nivel L2 por afectar a procedencia, licencias y redistribución. Especificación propuesta: docs/specs/metadatos-procedencia.md, integrada en master mediante la PR #137 (merge e99f37c, 2026-12-15) pero pendiente de aprobación humana del alcance y de la especificación. Depende de recolector-dataset (accepted). Genera procedencia local en data-pipeline/out/provenance sin publicar en public/ ni transformar; publicar-dataset-estatico consumirá esta salida. El modelo exacto de metadatos se cierra en esta feature con un esquema JSON propio versionado 1.0, sin declarar conformidad con DCAT-AP-ES ni JSON-LD."
+    "notes": "Issue #136. Nivel L2 por afectar a procedencia, licencias y redistribución. Especificación aprobada: docs/specs/metadatos-procedencia.md (PR #137, merge e99f37c, 2026-12-15). Depende de recolector-dataset (accepted). Implementada y verificada en rama feat/metadatos-procedencia; estado passing pendiente de validación independiente L2 en sesión distinta y aceptación del mantenedor. Genera procedencia local en data-pipeline/out/provenance sin publicar en public/ ni transformar; publicar-dataset-estatico consumirá esta salida. El modelo exacto de metadatos se cierra con un esquema JSON propio versionado 1.0, sin declarar conformidad con DCAT-AP-ES ni JSON-LD."
   },
   {
     "id": "publicar-dataset-estatico",

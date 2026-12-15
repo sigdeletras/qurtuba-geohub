@@ -879,6 +879,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         ValueError,
         OSError,
         UnicodeDecodeError,
+        RecursionError,
     ) as exc:
         print(
             f"Error: no se pudo cargar el registro: {exc}",

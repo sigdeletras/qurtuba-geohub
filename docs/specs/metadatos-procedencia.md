@@ -1,8 +1,9 @@
 # Especificación: metadatos de procedencia de los datasets capturados
 
-Estado: propuesta para revisión; pendiente de aprobación humana del alcance y de la especificación (L2).  
-Feature: `metadatos-procedencia` (área `datos`, `depends_on: ["recolector-dataset"]`, `not_started`, origen `feature_list.json`).  
-Fecha: 2026-12-14.  
+Estado: implementada y en estado `passing`; pendiente de validación independiente L2 en sesión distinta y aceptación del mantenedor antes de `accepted`.
+Feature: `metadatos-procedencia` (área `datos`, `depends_on: ["recolector-dataset"]`, `passing`, origen `feature_list.json`).
+Fecha: 2026-12-14.
+Aprobación humana: alcance y especificación aprobados y autorizada la implementación por el mantenedor el 2026-12-15.
 Relacionado con: ADR 0001, ADR 0005, ADR 0009, Issue #136, `docs/domain-model.md`, `docs/specs/catalogo-integracion-hibrida-municipal.md`, `docs/specs/recolector-dataset.md` y `docs/specs/licencia-ckan-municipal.md`.
 
 ## Objetivo
@@ -88,13 +89,13 @@ Como responsable del catálogo quiero ejecutar un comando tras la recolección q
 
 ## Tareas de implementación
 
-- [ ] Definir constantes de esquema/versión, `ProvenanceError` y `ProvenanceSummary`.
-- [ ] Cargar y validar manifiesto (`schema_version`, `pipeline_version`, entradas, duplicados) y contrastarlo con el registro y la licencia resuelta.
-- [ ] Construir el JSON por dataset con todos los campos obligatorios, referencias externas y rechazo explícito de `local_derivative`.
-- [ ] Verificar ruta segura, existencia, tamaño y SHA-256 de cada fichero capturado.
-- [ ] Escribir de forma atómica y reproducible en `out/provenance/<source_id>/<dataset_id>.json`.
-- [ ] Añadir CLI `qurtuba-provenance` y pruebas de escenarios, errores, CLI y reproducibilidad.
-- [ ] Actualizar `feature_list.json`, `PROGRESS.md` y la especificación con evidencias.
+- [x] Definir constantes de esquema/versión, `ProvenanceError` y `ProvenanceSummary`.
+- [x] Cargar y validar manifiesto (`schema_version`, `pipeline_version`, entradas, duplicados) y contrastarlo con el registro y la licencia resuelta.
+- [x] Construir el JSON por dataset con todos los campos obligatorios, referencias externas y rechazo explícito de `local_derivative`.
+- [x] Verificar ruta segura, existencia, tamaño y SHA-256 de cada fichero capturado.
+- [x] Escribir de forma atómica y reproducible en `out/provenance/<source_id>/<dataset_id>.json`.
+- [x] Añadir CLI `qurtuba-provenance` y pruebas de escenarios, errores, CLI y reproducibilidad.
+- [x] Actualizar `feature_list.json`, `PROGRESS.md` y la especificación con evidencias.
 
 ## Plan de verificación
 
@@ -111,6 +112,14 @@ Como responsable del catálogo quiero ejecutar un comando tras la recolección q
 - Ficheros de procedencia generados (ignorados por Git) y resumen de ejecución: datasets/recursos, bytes totales, SHA-256 y segunda ejecución sin cambios.
 - Registro en `feature_list.json` y `PROGRESS.md`; validación independiente L2 en sesión distinta antes de `accepted`.
 
+## Evidencias de implementación
+
+- Implementado `data-pipeline/src/qurtuba_geohub_data/provenance.py` con `generate_provenance()`, `ProvenanceSummary`, `ProvenanceError`, `validate_provenance()` y la entrada CLI `qurtuba-provenance` en `data-pipeline/pyproject.toml`; contrato JSON 1.0 por dataset en `data-pipeline/out/provenance/<source_id>/<dataset_id>.json`, manifiesto validado, verificación de integridad, escritura atómica y reproducibilidad. Solo biblioteca estándar; sin cambios en `collector.py`, `registry.py`, `licenses.py`, `source.json`, capturas ni `public/`.
+- Pruebas: `data-pipeline/tests/test_provenance.py` con 53 casos; suite Python completa con 181 tests en verde. Cubren generación local y referencia externa, refresco de licencia/atribución/título/nombre, errores de registro y manifiesto, autorización y derivados, integridad y rutas seguras, escritura previa a fallo y atomicidad, reproducibilidad, CLI controlada y validación del contrato.
+- Gates: `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry sources/ayuntamiento-cordoba/source.json` y `./init.sh` en verde.
+- Ejecución real: `qurtuba-collect` dejó las 6 capturas sin cambios; `qurtuba-provenance` generó 4 JSON con 6 recursos `captured`, 4.310.371 bytes verificados, licencia `CC-BY-3.0` y atribución literal; segunda ejecución con 0 escritos y 4 sin cambios. Los ficheros quedan en `data-pipeline/out/provenance` (ignorado por Git).
+- Pendiente: validación independiente L2 en sesión distinta antes de `accepted`; la PR no se integra ni se aprueba desde esta sesión.
+
 ## Riesgos y limitaciones
 
 - El esquema es propio y versionado; no declara conformidad con DCAT-AP-ES ni JSON-LD, que requerirán especificación propia.
@@ -121,10 +130,10 @@ Como responsable del catálogo quiero ejecutar un comando tras la recolección q
 
 ## Lista de comprobación para validación
 
-- [ ] Aprobación humana del alcance y de la especificación antes de implementar (L2).
-- [ ] Implementación dentro del alcance; sin cambios en `public/`, capturas, registro, recolector ni dependencias.
-- [ ] Escenarios de aceptación y campos obligatorios verificados con pruebas y ejecución real.
-- [ ] Integridad, rutas seguras, errores controlados y ausencia de JSON parcial verificadas de forma adversarial.
-- [ ] Reproducibilidad y refresco de metadatos del registro comprobados.
-- [ ] `pytest`, `ruff check`, `ruff format --check`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` en verde.
+- [x] Aprobación humana del alcance y de la especificación antes de implementar (L2).
+- [x] Implementación dentro del alcance; sin cambios en `public/`, capturas, registro, recolector ni dependencias.
+- [x] Escenarios de aceptación y campos obligatorios verificados con pruebas y ejecución real.
+- [x] Integridad, rutas seguras, errores controlados y ausencia de JSON parcial verificadas de forma adversarial.
+- [x] Reproducibilidad y refresco de metadatos del registro comprobados.
+- [x] `pytest`, `ruff check`, `ruff format --check`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` en verde.
 - [ ] `feature_list.json`, `PROGRESS.md` y especificación actualizados; validación independiente L2 aceptada y confirmada antes de `accepted`.

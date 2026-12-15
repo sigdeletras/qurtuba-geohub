@@ -1262,7 +1262,7 @@
     ],
     "evidence": [
       "Issue #139: https://github.com/sigdeletras/qurtuba-geohub/issues/139.",
-      "Especificación: docs/specs/visor-unico-capacidades.md aprobada por el mantenedor el 2026-12-15 e integrada en master mediante PR #141; implementación en rama feat/visor-unico-capacidades desde origin/master (f2c43c3).",
+      "Especificación: docs/specs/visor-unico-capacidades.md aprobada por el mantenedor el 2026-12-15 e integrada en master mediante PR #141; implementación en rama feat/visor-unico-capacidades desde origin/master (f2c43c3) y PR #152 abierta hacia master.",
       "Registro src/viewer-capabilities.ts con CAPACIDADES, CAPAS, HERRAMIENTAS, MENUS, EstadoVisor, resolución de URL, alias ?app= y URLs canónicas; sustituidos src/apps.ts y src/apps.test.ts; pruebas en src/viewer-capabilities.test.ts.",
       "Visor único: cabecera solo con marca sin franja de aplicaciones; barra con buscador, 2D/3D, mapa base, menú Mediciones, menú Capas y Ficha; botones Edificios y Resumen solo con LOD1 activo; menú Capas con control independiente PNOA 3D (deshabilitado en 2D con «Disponible solo en 3D» conservando estado) y LOD1 (2D/3D, inactivo por defecto, carga perezosa).",
       "LOD1 y PNOA 3D conviven en 3D en un único MapboxOverlay interleaved con PNOA debajo y LOD1 encima (depthCompare always, depthWriteEnabled false), sin cambiar height_m ni usar base_z como corrección; vertical_datum_status sigue unverified y la Z de PNOA sigue siendo valor bruto; aviso visible de datum y ausencia de mediciones combinadas.",
@@ -1276,7 +1276,7 @@
       "Gates: npm run check en verde (lint, formato, tipos, 183 tests Vitest en 18 ficheros y 9 tests Node de la skill); npm run build correcto con dist/index.html, dist/visor.html y dist/ficha.html; ruff check, ruff format --check, mypy y pytest (193 tests) en verde; ./init.sh completo en verde con pre-commit.",
       "Correcciones técnicas durante la validación: #viewer-notice persistente para que la carga de teselas PNOA no tape mensajes de fallback; capa Tile3DLayer PNOA recreada en cada actualización para evitar reutilizar instancias finalizadas; callbacks onTileLoad/onTileError no sobrescriben estados ajenos a PNOA; hover de botones activos conserva contraste."
     ],
-    "notes": "Issue #139. Nivel L2 por refactor del shell del visor, convivencia de capas 3D PNOA/LOD1, cambio normativo del vocabulario de aplicaciones y riesgo de regresión de interacción; sin cambios de cálculo, CRS, datum ni pipeline. La especificación sustituye la restricción de lod1-noroeste-piloto que impedía cargar PNOA 3D junto al LOD1. Estado passing tras implementación y verificaciones del implementador en rama feat/visor-unico-capacidades; pendiente de validación independiente L2 en sesión distinta y aceptación del mantenedor antes de accepted. No se integra ni aprueba la PR desde esta sesión."
+    "notes": "Issue #139. Nivel L2 por refactor del shell del visor, convivencia de capas 3D PNOA/LOD1, cambio normativo del vocabulario de aplicaciones y riesgo de regresión de interacción; sin cambios de cálculo, CRS, datum ni pipeline. La especificación sustituye la restricción de lod1-noroeste-piloto que impedía cargar PNOA 3D junto al LOD1. Estado passing tras implementación y verificaciones del implementador en rama feat/visor-unico-capacidades (PR #152 abierta); pendiente de validación independiente L2 en sesión distinta y aceptación del mantenedor antes de accepted. No se integra ni aprueba la PR desde esta sesión."
       },
   {
     "id": "feature-flow",

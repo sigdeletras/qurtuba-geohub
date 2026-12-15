@@ -46,8 +46,8 @@
 - Corregido: `main()` de `provenance.py` captura `RecursionError` al cargar el registro; sin modificar `registry.py`. Añadidas 5 pruebas de regresión en `test_provenance.py` para registro, manifiesto y salida existente con JSON profundamente anidado, en generación y CLI, sin traceback ni escrituras parciales; total 70 casos en el módulo.
 - Verificación: `uv run --directory data-pipeline pytest` (198 tests), `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry sources/ayuntamiento-cordoba/source.json` y `./init.sh` completo en verde; ejecución real de `qurtuba-provenance` con 0 escritos y 4 sin cambios.
 - Estado: `metadatos-procedencia` permanece en `passing`; no se marca `accepted` sin nueva validación independiente L2 en sesión distinta y aceptación del mantenedor. El Issue #136 sigue abierto.
-- PR: pendiente de abrir hacia `master` enlazando el Issue #136 sin cerrarlo; no se integra ni se aprueba desde esta sesión.
-- Siguiente paso: abrir la PR de corrección, revisión humana e integración, y solicitar tercera validación independiente L2 en sesión distinta antes de `accepted`.
+- PR: [#151](https://github.com/sigdeletras/qurtuba-geohub/pull/151), abierta hacia `master` enlazando el Issue #136 sin cerrarlo; no se integra ni se aprueba desde esta sesión.
+- Siguiente paso: revisión humana e integración de la PR #151 y tercera validación independiente L2 en sesión distinta antes de `accepted`.
 
 ### Sesión 087
 

@@ -47,8 +47,8 @@
 - Aceptación: a petición y confirmación del mantenedor el 2026-12-15, `metadatos-procedencia` pasa de `passing` a `accepted` en `feature_list.json` y en `docs/specs/metadatos-procedencia.md`; se cierra el Issue #136 y se marca completada la lista de comprobación de la especificación.
 - Verificación: `feature_list.json` válido como JSON, `git diff --check` sin errores y `./init.sh` en verde.
 - Pendiente: seleccionar la siguiente unidad dependency-ready del backlog (`publicar-dataset-estatico`, que depende de `recolector-dataset` y `metadatos-procedencia`, ambas en `accepted`).
-- PR: pendiente de abrir hacia `master` enlazando el Issue #136 ya cerrado; no se integra ni se aprueba desde esta sesión.
-- Siguiente paso: revisar e integrar la PR documental de cierre y continuar con la siguiente unidad autorizada del backlog.
+- PR: [#153](https://github.com/sigdeletras/qurtuba-geohub/pull/153), abierta hacia `master` referenciando el Issue #136 ya cerrado; no se integra ni se aprueba desde esta sesión.
+- Siguiente paso: revisar e integrar la PR #153 y continuar con la siguiente unidad autorizada del backlog (`publicar-dataset-estatico`).
 
 ### Sesión 089
 

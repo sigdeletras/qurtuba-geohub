@@ -1235,5 +1235,65 @@
       "Validación independiente L2 aceptada y confirmada por el mantenedor el 2026-12-14; PR #129 integrada en master (merge 887f554)."
     ],
     "notes": "Issue #128. Nivel L2 por integrar nuevos servicios externos de mapa base y documentar sus licencias y atribuciones; afecta al shell compartido del visor. Fuentes: PNOA WMS (CC BY 4.0, IGN/SCNE), OpenStreetMap Standard Tile Layer (ODbL 1.0, © OpenStreetMap contributors, política de uso de teselas OSM) y Mapa Base IGN/CNIG WMTS IGNBaseTodo (CC BY 4.0). No cambia CRS/datum, teselas 3D PNOA ni pipeline; no añade dependencias. Estado accepted tras validación independiente L2 aceptada por el mantenedor el 2026-12-14; integrada en master mediante PR #129 (merge 887f554, 2026-12-14)."
+  },
+  {
+    "id": "visor-unico-capacidades",
+    "area": "gemelo-digital",
+    "title": "Unificar las aplicaciones del visor en un único visor con capas independientes",
+    "user_visible_behavior": "El visitante dispone de un único visor con estado inicial Explorar limpio, sin navegación entre aplicaciones ni recargas: activa las herramientas de Mediciones y la capa de edificios LOD1 del piloto del Distrito Noroeste desde la barra, mantiene buscador, selector de mapas base y selector 2D/3D, y puede activar por separado las teselas 3D PNOA y la capa LOD1, incluso a la vez, sin pérdida de contexto. La visualización conjunta se presenta solo como contexto, sin co-registro vertical ni mediciones combinadas; el datum vertical permanece unverified y la consulta PNOA 3D mantiene la Z como valor bruto. Las URLs antiguas basadas en app y las fichas siguen resolviendo.",
+    "depends_on": [
+      "aplicaciones-visor",
+      "visor-navegacion-compacta",
+      "selector-mapas-base-visor",
+      "lod1-noroeste-piloto"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Existe un único visor con estado inicial Explorar limpio, sin franja ni navegación entre aplicaciones; Mediciones y LOD1 se activan y desactivan sin recargar ni perder mapa base, búsqueda o selección.",
+      "PNOA 3D y LOD1 son dos capas independientes con controles propios, atribución dinámica, carga bajo demanda de LOD1, estado conservado al alternar 2D/3D y reglas de picking deterministas.",
+      "Con ambas capas activas en 3D, LOD1 se muestra por encima del contexto PNOA y es seleccionable sin afirmar co-registro vertical; los avisos de datum unverified y la prohibición de mediciones combinadas están visibles.",
+      "Las herramientas de medición 2D, la consulta PNOA 3D, la búsqueda, el selector de mapas base y el cambio 2D/3D conservan su comportamiento y contratos.",
+      "Las URLs canónicas (?cap=, ?capa=, ?view=) y los alias antiguos (?app=mediciones, ?app=edificios-noroeste) normalizan al estado equivalente; ficha.html y las fichas por capacidad resuelven con fallback accesible.",
+      "Portada y fichas actualizan el vocabulario de aplicación a capacidad del visor; la documentación durable refleja el visor único y la decisión sobre PNOA 3D y LOD1.",
+      "Responsive sin desbordamiento a 320, 375, 768 y 1280 px, teclado, foco, Escape y objetivos táctiles de 44 px verificados en navegador; consola sin errores.",
+      "npm run check, npm run build, ./init.sh y gates Python en verde; validación independiente L2 en sesión distinta antes de accepted."
+    ],
+    "evidence": [
+      "Issue #139: https://github.com/sigdeletras/qurtuba-geohub/issues/139.",
+      "Especificación: docs/specs/visor-unico-capacidades.md (propuesta, pendiente de aprobación humana).",
+      "Sesión de planificación 2026-12-15 en rama docs/visor-unico-capacidades: sin cambios de código ni de datos.",
+      "Decisión del mantenedor (2026-12-15): PNOA 3D y LOD1 como capas independientes; se descarta por ahora la investigación de co-registro vertical y vertical_datum_status permanece unverified."
+    ],
+    "notes": "Issue #139. Nivel L2 por refactor del shell del visor, convivencia de capas 3D PNOA/LOD1, cambio normativo del vocabulario de aplicaciones y riesgo de regresión de interacción; sin cambios de cálculo, CRS, datum ni pipeline. La especificación sustituye la restricción de lod1-noroeste-piloto que impedía cargar PNOA 3D junto al LOD1. Estado not_started a la espera de aprobación humana de la especificación y autorización explícita de implementación; requerirá validación independiente L2 antes de accepted."
+      },
+  {
+    "id": "feature-flow",
+    "area": "desarrollo",
+    "title": "Visualizar el estado del flujo de una feature desde la sesión",
+    "user_visible_behavior": "El mantenedor puede invocar la skill feature-flow para ver en un dashboard HTML interactivo la fase inferida de la unidad de trabajo de la sesión, su nivel L0/L1/L2, los artefactos y puertas humanas existentes o pendientes y los bucles de corrección, obteniendo además un bloque Mermaid reducido para la descripción de la Pull Request.",
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
+    "status": "passing",
+    "verification": [
+      "Crear la skill en .agents/skills/feature-flow/ con SKILL.md, modelo de fases, colector Node sin dependencias y plantilla HTML autocontenida.",
+      "Detectar la unidad de trabajo desde argumento, rama actual, Issue/PR, PROGRESS.md o feature_list.json, incluido L0 sin feature.",
+      "Recoger evidencia local y, si gh está disponible, Issues, PR y checks en solo lectura con modo degradado explícito.",
+      "Generar dashboard HTML interactivo con stepper, detalle por fase, matriz de artefactos por nivel, bucles y referencias, accesible y sin CDN.",
+      "Generar bloque compacto feature-flow --pr en Mermaid con alternativa textual, instantánea con commit y fecha, y marcadores idempotentes.",
+      "Actualizar docs/development/github-issue-workflow.md con el uso del bloque de estado en la PR.",
+      "Añadir pruebas del colector y del renderizado; ejecutar npm run check, npm run build y ./init.sh.",
+      "Verificar la ejecución sobre la rama actual y el renderizado del Mermaid en GitHub."
+    ],
+    "evidence": [
+      "Skill implementada en .agents/skills/feature-flow/ con SKILL.md, references/flow-model.md, scripts/collect.mjs (ESM Node sin dependencias), assets/dashboard.html y scripts/collect.test.mjs.",
+      "Pruebas del colector y del renderizado: node --test .agents/skills/feature-flow/scripts/collect.test.mjs con 9 tests en verde; integradas en npm test.",
+      "Gates: npm run check en verde (lint, formato, tipos, Vitest 166 tests en 18 ficheros y 9 tests de la skill); npm run build correcto; ./init.sh en verde.",
+      "Ejecución real sobre feat/feature-flow: collect.mjs --json detecta feature-flow, Issue #140, nivel L1 y fase inferida construir; collect.mjs --pr genera el bloque Mermaid entre <!-- feature-flow:start --> y <!-- feature-flow:end --> con instantánea be7341b.",
+      "Dashboard HTML comprobado sin errores de consola ni peticiones externas; pestañas, fases y selector de nivel operativos; layout responsive sin desbordamiento horizontal a 320, 375, 768 y 1280 px; preferencias prefers-reduced-motion respetadas.",
+      "docs/development/github-issue-workflow.md actualizado con la skill y el bloque «Estado del flujo» en la PR (marcadores, instantánea e idempotencia).",
+      "PR #143 abierta hacia master enlazando el Issue #140 con CI en verde (2 checks) y bloque «Estado del flujo» Mermaid publicado en la descripción."
+    ],
+    "notes": "Issue #140. Nivel L1: capacidad nueva de tooling interno, reversible, sin impacto arquitectónico, de datos ni geoespacial. Spec: docs/specs/feature-flow.md."
   }
 ]

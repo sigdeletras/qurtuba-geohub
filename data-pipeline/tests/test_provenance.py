@@ -910,11 +910,48 @@ def test_existing_output_with_huge_integer_is_rewritten(tmp_path: Path) -> None:
     validate_provenance(load_output(output_dir, "test-source", "dataset-a"))
 
 
+def test_existing_output_with_deeply_nested_json_is_rewritten(
+    tmp_path: Path,
+) -> None:
+    registry, manifest_path, output_dir, _ = setup_inputs(tmp_path)
+    target = output_dir / "test-source" / "dataset-a.json"
+    target.parent.mkdir(parents=True)
+    target.write_text(
+        "[" * 3000 + "]" * 3000 + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    summary = generate_provenance(
+        registry, manifest_path, output_dir, clock=lambda: FIXED_CLOCK
+    )
+
+    assert summary.written == (target,)
+    assert summary.unchanged == ()
+    validate_provenance(load_output(output_dir, "test-source", "dataset-a"))
+
+
 def test_manifest_with_huge_integer_is_controlled_error(tmp_path: Path) -> None:
     registry, manifest_path, output_dir, _ = setup_inputs(tmp_path)
     manifest_path.write_text(
         '{"schema_version": "1.0", "pipeline_version": "0.1.0", '
         '"resources": [' + "9" * 5000 + "]}\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    with pytest.raises(ProvenanceError, match="JSON no válido"):
+        generate_provenance(registry, manifest_path, output_dir)
+
+    assert not output_dir.exists()
+
+
+def test_manifest_with_deeply_nested_json_is_controlled_error(
+    tmp_path: Path,
+) -> None:
+    registry, manifest_path, output_dir, _ = setup_inputs(tmp_path)
+    manifest_path.write_text(
+        "[" * 3000 + "]" * 3000 + "\n",
         encoding="utf-8",
         newline="\n",
     )
@@ -1048,7 +1085,12 @@ def test_cli_errors_return_code_one_without_traceback(
 
 @pytest.mark.parametrize(
     "case",
-    ["huge_integer", "surrogate_pipeline_version", "surrogate_content_type"],
+    [
+        "huge_integer",
+        "surrogate_pipeline_version",
+        "surrogate_content_type",
+        "deeply_nested",
+    ],
 )
 def test_cli_rejects_malformed_manifest_without_traceback(
     tmp_path: Path,
@@ -1058,7 +1100,13 @@ def test_cli_rejects_malformed_manifest_without_traceback(
     registry, manifest_path, output_dir, _ = setup_inputs(tmp_path)
     registry_path = tmp_path / "source.json"
     _write_json(registry_path, registry)
-    if case == "huge_integer":
+    if case == "deeply_nested":
+        manifest_path.write_text(
+            "[" * 3000 + "]" * 3000 + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+    elif case == "huge_integer":
         manifest_path.write_text(
             '{"schema_version": "1.0", "pipeline_version": "0.1.0", '
             '"resources": [' + "9" * 5000 + "]}\n",
@@ -1128,6 +1176,69 @@ def test_cli_rewrites_existing_output_with_huge_integer(
     assert "1 escritos, 0 sin cambios" in captured.out
     assert "Traceback" not in captured.err
     validate_provenance(load_output(output_dir, "test-source", "dataset-a"))
+
+
+def test_cli_rewrites_existing_output_with_deeply_nested_json(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    registry, manifest_path, output_dir, _ = setup_inputs(tmp_path)
+    registry_path = tmp_path / "source.json"
+    _write_json(registry_path, registry)
+    target = output_dir / "test-source" / "dataset-a.json"
+    target.parent.mkdir(parents=True)
+    target.write_text(
+        "[" * 3000 + "]" * 3000 + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    code = main(
+        [
+            "--registry",
+            str(registry_path),
+            "--manifest",
+            str(manifest_path),
+            "--output-dir",
+            str(output_dir),
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert code == 0
+    assert "1 escritos, 0 sin cambios" in captured.out
+    assert "Traceback" not in captured.err
+    validate_provenance(load_output(output_dir, "test-source", "dataset-a"))
+
+
+def test_cli_rejects_deeply_nested_registry_without_traceback(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    registry, manifest_path, output_dir, _ = setup_inputs(tmp_path)
+    registry_path = tmp_path / "source.json"
+    registry_path.write_text(
+        "[" * 3000 + "]" * 3000 + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    code = main(
+        [
+            "--registry",
+            str(registry_path),
+            "--manifest",
+            str(manifest_path),
+            "--output-dir",
+            str(output_dir),
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert code == 1
+    assert "Error:" in captured.err
+    assert "Traceback" not in captured.err
+    assert not output_dir.exists()
 
 
 def test_cli_invalid_arguments_exit_without_traceback(

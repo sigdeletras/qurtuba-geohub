@@ -1275,7 +1275,7 @@
     "depends_on": [
       "bootstrap-tecnico"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Crear la skill en .agents/skills/feature-flow/ con SKILL.md, modelo de fases, colector Node sin dependencias y plantilla HTML autocontenida.",
       "Detectar la unidad de trabajo desde argumento, rama actual, Issue/PR, PROGRESS.md o feature_list.json, incluido L0 sin feature.",
@@ -1293,8 +1293,10 @@
       "Ejecución real sobre feat/feature-flow: collect.mjs --json detecta feature-flow, Issue #140, nivel L1 y fase inferida construir; collect.mjs --pr genera el bloque Mermaid entre <!-- feature-flow:start --> y <!-- feature-flow:end --> con instantánea be7341b.",
       "Dashboard HTML comprobado sin errores de consola ni peticiones externas; pestañas, fases y selector de nivel operativos; layout responsive sin desbordamiento horizontal a 320, 375, 768 y 1280 px; preferencias prefers-reduced-motion respetadas.",
       "docs/development/github-issue-workflow.md actualizado con la skill y el bloque «Estado del flujo» en la PR (marcadores, instantánea e idempotencia).",
-      "PR #143 abierta hacia master enlazando el Issue #140 con CI en verde (2 checks) y bloque «Estado del flujo» Mermaid publicado en la descripción."
+      "PR #143 abierta hacia master enlazando el Issue #140 con CI en verde (2 checks) y bloque «Estado del flujo» Mermaid publicado en la descripción.",
+      "PR #143 integrada en master mediante merge c638c9b (2026-12-15T07:22:51Z) con CI en verde (2 checks); Issue #140 cerrado el 2026-12-15T07:22:52Z.",
+      "Cierre y aceptación registrados el 2026-12-15 en rama docs/cierre-feature-flow a petición del mantenedor, tras verificar integración, Issue cerrado, CI en verde y ejecución de feature-flow; L1 sin validación independiente obligatoria."
     ],
-    "notes": "Issue #140. Nivel L1: capacidad nueva de tooling interno, reversible, sin impacto arquitectónico, de datos ni geoespacial. Spec: docs/specs/feature-flow.md."
+    "notes": "Issue #140. Nivel L1: capacidad nueva de tooling interno, reversible, sin impacto arquitectónico, de datos ni geoespacial. Spec: docs/specs/feature-flow.md. Estado accepted el 2026-12-15 tras la integración de la PR #143 (merge c638c9b), cierre del Issue #140 y CI en verde, a petición del mantenedor; L1 no requiere validación independiente."
   }
 ]

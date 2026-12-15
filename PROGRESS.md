@@ -46,9 +46,10 @@
 - Corregido: `main()` de `provenance.py` captura `RecursionError` al cargar el registro; sin modificar `registry.py`. Añadidas 5 pruebas de regresión en `test_provenance.py` para registro, manifiesto y salida existente con JSON profundamente anidado, en generación y CLI, sin traceback ni escrituras parciales; total 70 casos en el módulo.
 - Verificación: `uv run --directory data-pipeline pytest` (198 tests), `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry sources/ayuntamiento-cordoba/source.json` y `./init.sh` completo en verde; ejecución real de `qurtuba-provenance` con 0 escritos y 4 sin cambios.
 - Ajuste CI: en Linux con Python 3.12.16 el JSON profundamente anidado del manifiesto se parsea como lista y se rechaza como «no es un objeto JSON» en lugar de agotar la recursión; la prueba acepta ambos errores controlados de `ProvenanceError` y mantiene la comprobación de que no se crea el directorio de salida.
-- Estado: `metadatos-procedencia` permanece en `passing`; no se marca `accepted` sin nueva validación independiente L2 en sesión distinta y aceptación del mantenedor. El Issue #136 sigue abierto.
-- PR: [#151](https://github.com/sigdeletras/qurtuba-geohub/pull/151), abierta hacia `master` enlazando el Issue #136 sin cerrarlo; no se integra ni se aprueba desde esta sesión.
-- Siguiente paso: revisión humana e integración de la PR #151 y tercera validación independiente L2 en sesión distinta antes de `accepted`.
+- Tercera validación independiente L2 en sesión distinta (2026-12-15): veredicto `accept`, sin hallazgos críticos, altos, medios ni bajos. Confirmó la corrección de `RecursionError` en CLI y API, la ausencia de traceback y escrituras parciales, el contrato completo, la seguridad y la coherencia documental; `pytest` (198 tests), gates y `./init.sh` en verde.
+- Estado: `metadatos-procedencia` permanece en `passing` hasta la integración de la PR #151 y la confirmación del mantenedor; con esos dos pasos podrá pasar a `accepted` y cerrarse el Issue #136.
+- PR: [#151](https://github.com/sigdeletras/qurtuba-geohub/pull/151), abierta hacia `master` enlazando el Issue #136 sin cerrarlo, con CI en verde; no se integra ni se aprueba desde esta sesión.
+- Siguiente paso: revisión humana e integración de la PR #151 y confirmación del mantenedor para pasar la feature a `accepted` y cerrar el Issue #136.
 
 ### Sesión 087
 

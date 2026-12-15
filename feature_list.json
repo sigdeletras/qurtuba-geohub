@@ -222,9 +222,10 @@
       "Ejecución real: qurtuba-collect dejó 6 capturas sin cambios; qurtuba-provenance generó 4 JSON en data-pipeline/out/provenance/ayuntamiento-cordoba-ckan con 6 recursos captured, 4.310.371 bytes verificados, licencia CC-BY-3.0 y atribución literal; segunda ejecución: 0 escritos y 4 sin cambios.",
       "Verificación: pytest (181 tests), ruff check src tests, ruff format --check src tests, mypy src, qurtuba-validate-registry sources/ayuntamiento-cordoba/source.json y ./init.sh en verde.",
       "PR #142 integrada en master mediante merge 7c5226586c9cd567729feaad2cfcc5a06b0d7970 (7c52265, 2026-12-15T07:37:03Z) enlazando el Issue #136. La feature permanece en estado passing; Issue #136 abierto y pendiente de validación independiente L2 en sesión distinta y aceptación del mantenedor antes de accepted.",
-      "Documentación de integración incorporada a master mediante la PR #144 (merge cfa0ea1427221ac893a21856efedaa3f01100475, cfa0ea1, 2026-12-15T10:51:20Z) y su registro mediante la PR #145 (merge a797f25cecf9e9c7f849a5682015da597eccb9d4, a797f25, 2026-12-15T10:56:36Z). La feature sigue en passing y el Issue #136 abierto."
+      "Documentación de integración incorporada a master mediante la PR #144 (merge cfa0ea1427221ac893a21856efedaa3f01100475, cfa0ea1, 2026-12-15T10:51:20Z). La feature sigue en passing y el Issue #136 abierto.",
+      "Validación independiente L2 en sesión distinta (2026-12-15): veredicto revise por dos hallazgos medios (salida existente inválida conservada sin validar el contrato y tipos JSON; JSON con entero gigante o surrogado suelto escapando como traceback) y uno bajo (pregunta abierta desactualizada). Corregidos: _existing_output_matches valida con validate_provenance() y compara tipos JSON estrictos; _load_manifest y la salida existente convierten ValueError/RecursionError; los payloads se serializan y validan en UTF-8 antes de crear directorios; pruebas de regresión añadidas (65 tests en test_provenance.py); docs/risks-and-open-questions.md actualizado. Feature mantenida en passing hasta nueva validación independiente L2 y aceptación del mantenedor."
     ],
-    "notes": "Issue #136. Nivel L2 por afectar a procedencia, licencias y redistribución. Especificación aprobada: docs/specs/metadatos-procedencia.md (PR #137, merge e99f37c, 2026-12-15). Depende de recolector-dataset (accepted). Implementada, verificada e integrada en master mediante PR #142 (merge 7c52265, 2026-12-15), con la documentación de integración incorporada mediante PR #144 (merge cfa0ea1, 2026-12-15) y PR #145 (merge a797f25, 2026-12-15); estado passing pendiente de validación independiente L2 en sesión distinta y aceptación del mantenedor antes de accepted. Issue #136 abierto. Genera procedencia local en data-pipeline/out/provenance sin publicar en public/ ni transformar; publicar-dataset-estatico consumirá esta salida. El modelo exacto de metadatos se cierra con un esquema JSON propio versionado 1.0, sin declarar conformidad con DCAT-AP-ES ni JSON-LD."
+    "notes": "Issue #136. Nivel L2 por afectar a procedencia, licencias y redistribución. Especificación aprobada: docs/specs/metadatos-procedencia.md (PR #137, merge e99f37c, 2026-12-15). Depende de recolector-dataset (accepted). Implementada, verificada e integrada en master mediante PR #142 (merge 7c52265, 2026-12-15), con la documentación de integración incorporada mediante PR #144 (merge cfa0ea1, 2026-12-15). Primera validación independiente L2 en sesión distinta con veredicto revise; hallazgos corregidos y cubiertos con pruebas en rama fix/metadatos-procedencia-validacion. Estado passing pendiente de nueva validación independiente L2 en sesión distinta y aceptación del mantenedor antes de accepted. Issue #136 abierto. Genera procedencia local en data-pipeline/out/provenance sin publicar en public/ ni transformar; publicar-dataset-estatico consumirá esta salida. El modelo exacto de metadatos se cierra con un esquema JSON propio versionado 1.0, sin declarar conformidad con DCAT-AP-ES ni JSON-LD."
   },
   {
     "id": "publicar-dataset-estatico",
@@ -1275,7 +1276,7 @@
     "depends_on": [
       "bootstrap-tecnico"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Crear la skill en .agents/skills/feature-flow/ con SKILL.md, modelo de fases, colector Node sin dependencias y plantilla HTML autocontenida.",
       "Detectar la unidad de trabajo desde argumento, rama actual, Issue/PR, PROGRESS.md o feature_list.json, incluido L0 sin feature.",
@@ -1293,8 +1294,11 @@
       "Ejecución real sobre feat/feature-flow: collect.mjs --json detecta feature-flow, Issue #140, nivel L1 y fase inferida construir; collect.mjs --pr genera el bloque Mermaid entre <!-- feature-flow:start --> y <!-- feature-flow:end --> con instantánea be7341b.",
       "Dashboard HTML comprobado sin errores de consola ni peticiones externas; pestañas, fases y selector de nivel operativos; layout responsive sin desbordamiento horizontal a 320, 375, 768 y 1280 px; preferencias prefers-reduced-motion respetadas.",
       "docs/development/github-issue-workflow.md actualizado con la skill y el bloque «Estado del flujo» en la PR (marcadores, instantánea e idempotencia).",
-      "PR #143 abierta hacia master enlazando el Issue #140 con CI en verde (2 checks) y bloque «Estado del flujo» Mermaid publicado en la descripción."
+      "PR #143 abierta hacia master enlazando el Issue #140 con CI en verde (2 checks) y bloque «Estado del flujo» Mermaid publicado en la descripción.",
+      "PR #143 integrada en master mediante merge c638c9b (2026-12-15T07:22:51Z) con CI en verde (2 checks); Issue #140 cerrado el 2026-12-15T07:22:52Z.",
+      "Cierre y aceptación registrados el 2026-12-15 en rama docs/cierre-feature-flow a petición del mantenedor, tras verificar integración, Issue cerrado, CI en verde y ejecución de feature-flow; L1 sin validación independiente obligatoria.",
+      "Cierre documental integrado en master mediante la PR #146 (merge 0a2b573, 2026-12-15T10:59:37Z) con CI en verde (2 checks)."
     ],
-    "notes": "Issue #140. Nivel L1: capacidad nueva de tooling interno, reversible, sin impacto arquitectónico, de datos ni geoespacial. Spec: docs/specs/feature-flow.md."
+    "notes": "Issue #140. Nivel L1: capacidad nueva de tooling interno, reversible, sin impacto arquitectónico, de datos ni geoespacial. Spec: docs/specs/feature-flow.md. Estado accepted el 2026-12-15 tras la integración de la PR #143 (merge c638c9b), cierre del Issue #140 y CI en verde, a petición del mantenedor; L1 no requiere validación independiente."
   }
 ]

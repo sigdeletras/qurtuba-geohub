@@ -1,7 +1,7 @@
 # Especificación: metadatos de procedencia de los datasets capturados
 
-Estado: implementada, integrada en `master` mediante la PR #142 (merge `7c52265`, 2026-12-15) y en estado `passing`; pendiente de validación independiente L2 en sesión distinta y aceptación del mantenedor antes de `accepted`. Issue #136 abierto.
-Feature: `metadatos-procedencia` (área `datos`, `depends_on: ["recolector-dataset"]`, `passing`, origen `feature_list.json`).
+Estado: implementada, integrada en `master` mediante la PR #142 (merge `7c52265`, 2026-12-15), corregida mediante las PR #149 (merge `f2c43c3`, 2026-12-15) y #151 (merge `66e82e2`, 2026-12-15), validada de forma independiente en tres ocasiones (tercera con veredicto `accept`) y en estado `accepted` tras la confirmación del mantenedor el 2026-12-15. Issue #136 cerrado.
+Feature: `metadatos-procedencia` (área `datos`, `depends_on: ["recolector-dataset"]`, `accepted`, origen `feature_list.json`).
 Fecha: 2026-12-14.
 Aprobación humana: alcance y especificación aprobados y autorizada la implementación por el mantenedor el 2026-12-15.
 Relacionado con: ADR 0001, ADR 0005, ADR 0009, Issue #136, `docs/domain-model.md`, `docs/specs/catalogo-integracion-hibrida-municipal.md`, `docs/specs/recolector-dataset.md` y `docs/specs/licencia-ckan-municipal.md`.
@@ -122,7 +122,8 @@ Como responsable del catálogo quiero ejecutar un comando tras la recolección q
 - Validación independiente L2 en sesión distinta (2026-12-15): veredicto `revise` con dos hallazgos medios y uno bajo. Se corrigió la reutilización de salidas existentes para validar el contrato completo y comparar tipos JSON estrictos ignorando solo `generated_at`; se convirtieron en `ProvenanceError` los fallos de parseo JSON (`ValueError`/`RecursionError`), los surrogados sueltos y cualquier error de serialización UTF-8 antes de crear directorios o escribir; y se marcó resuelta la pregunta abierta del modelo en `docs/risks-and-open-questions.md`. Añadidas pruebas de regresión (65 tests en `test_provenance.py`): salida existente con `generated_at` nulo, bytes flotante, booleano entero o intervalo flotante; entero gigante en manifiesto y salida existente; surrogados sueltos en manifiesto y CLI sin traceback ni escrituras parciales.
 - Segunda validación independiente L2 en sesión distinta (2026-12-15): veredicto `revise`; las correcciones anteriores se confirmaron resueltas, pero un registro JSON profundamente anidado en `qurtuba-provenance` escapaba como `RecursionError` con traceback. Corregido en la rama `fix/metadatos-procedencia-recursion`: `main()` captura `RecursionError` al cargar el registro sin modificar `registry.py`; añadidas 5 pruebas de regresión para registro, manifiesto y salida existente con JSON profundamente anidado en generación y CLI sin traceback ni escrituras parciales (70 tests en `test_provenance.py`, 198 en la suite Python).
 - Tercera validación independiente L2 en sesión distinta (2026-12-15): veredicto `accept` sin hallazgos críticos, altos, medios ni bajos; confirmó la corrección de `RecursionError` en CLI y API sin traceback ni escrituras parciales, el contrato completo, la seguridad y la coherencia documental, con 198 tests y `./init.sh` en verde.
-- Pendiente: integración de la PR #151 y confirmación del mantenedor para pasar la feature a `accepted` y cerrar el Issue #136.
+- Integración final: PR #151 integrada en `master` mediante merge `66e82e2c88d7fd6142fd72f94cf295d971359677` (`66e82e2`) el `2026-12-15T13:39:39Z` con CI en verde; el registro documental previo se incorporó mediante la PR #150 (merge `13f7965`, 2026-12-15T13:42:26Z).
+- Aceptación: tras la validación independiente L2 aceptada y la confirmación del mantenedor el 2026-12-15, `metadatos-procedencia` pasa a `accepted` y el Issue #136 se cierra. Registro documental de cierre en la rama `docs/metadatos-procedencia-aceptacion`.
 
 ## Riesgos y limitaciones
 
@@ -140,4 +141,4 @@ Como responsable del catálogo quiero ejecutar un comando tras la recolección q
 - [x] Integridad, rutas seguras, errores controlados y ausencia de JSON parcial verificadas de forma adversarial.
 - [x] Reproducibilidad y refresco de metadatos del registro comprobados.
 - [x] `pytest`, `ruff check`, `ruff format --check`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` en verde.
-- [ ] `feature_list.json`, `PROGRESS.md` y especificación actualizados; validación independiente L2 aceptada y confirmada antes de `accepted`.
+- [x] `feature_list.json`, `PROGRESS.md` y especificación actualizados; validación independiente L2 aceptada y confirmada por el mantenedor el 2026-12-15; feature en `accepted` e Issue #136 cerrado.

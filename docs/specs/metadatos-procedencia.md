@@ -1,6 +1,6 @@
 # Especificación: metadatos de procedencia de los datasets capturados
 
-Estado: implementada y en estado `passing`; pendiente de validación independiente L2 en sesión distinta y aceptación del mantenedor antes de `accepted`.
+Estado: implementada, integrada en `master` mediante la PR #142 (merge `7c52265`, 2026-12-15) y en estado `passing`; pendiente de validación independiente L2 en sesión distinta y aceptación del mantenedor antes de `accepted`. Issue #136 abierto.
 Feature: `metadatos-procedencia` (área `datos`, `depends_on: ["recolector-dataset"]`, `passing`, origen `feature_list.json`).
 Fecha: 2026-12-14.
 Aprobación humana: alcance y especificación aprobados y autorizada la implementación por el mantenedor el 2026-12-15.
@@ -118,7 +118,8 @@ Como responsable del catálogo quiero ejecutar un comando tras la recolección q
 - Pruebas: `data-pipeline/tests/test_provenance.py` con 53 casos; suite Python completa con 181 tests en verde. Cubren generación local y referencia externa, refresco de licencia/atribución/título/nombre, errores de registro y manifiesto, autorización y derivados, integridad y rutas seguras, escritura previa a fallo y atomicidad, reproducibilidad, CLI controlada y validación del contrato.
 - Gates: `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry sources/ayuntamiento-cordoba/source.json` y `./init.sh` en verde.
 - Ejecución real: `qurtuba-collect` dejó las 6 capturas sin cambios; `qurtuba-provenance` generó 4 JSON con 6 recursos `captured`, 4.310.371 bytes verificados, licencia `CC-BY-3.0` y atribución literal; segunda ejecución con 0 escritos y 4 sin cambios. Los ficheros quedan en `data-pipeline/out/provenance` (ignorado por Git).
-- Pendiente: validación independiente L2 en sesión distinta antes de `accepted`; la PR no se integra ni se aprueba desde esta sesión.
+- Integración: PR #142 integrada en `master` mediante merge `7c5226586c9cd567729feaad2cfcc5a06b0d7970` (`7c52265`) el `2026-12-15T07:37:03Z`. La especificación sigue siendo la fuente de verdad del contrato de procedencia; la feature permanece en `passing` y el Issue #136 abierto.
+- Pendiente: validación independiente L2 en sesión distinta antes de `accepted` y aceptación del mantenedor; el Issue #136 se cerrará tras la aceptación.
 
 ## Riesgos y limitaciones
 

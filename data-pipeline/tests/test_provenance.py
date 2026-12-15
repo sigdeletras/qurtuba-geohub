@@ -840,6 +840,116 @@ def test_invalid_or_different_existing_output_is_rewritten_atomically(
     assert rewritten["generated_at"] == "2026-07-08T09:10:11Z"
 
 
+@pytest.mark.parametrize(
+    "case",
+    [
+        "generated_at_null",
+        "capture_bytes_float",
+        "integrity_int",
+        "interval_float",
+    ],
+)
+def test_existing_output_with_invalid_contract_is_rewritten(
+    tmp_path: Path,
+    case: str,
+) -> None:
+    registry, manifest_path, output_dir, _ = setup_inputs(tmp_path)
+    generate_provenance(registry, manifest_path, output_dir, clock=lambda: FIXED_CLOCK)
+    target = output_dir / "test-source" / "dataset-a.json"
+    document = load_output(output_dir, "test-source", "dataset-a")
+    local_capture = document["resources"][1]["capture"]
+    if case == "generated_at_null":
+        document["generated_at"] = None
+    elif case == "capture_bytes_float":
+        local_capture["bytes"] = float(local_capture["bytes"])
+    elif case == "integrity_int":
+        local_capture["validation"]["integrity_verified"] = 1
+    else:
+        document["source"]["check_interval_days"] = float(
+            document["source"]["check_interval_days"]
+        )
+    _write_json(target, document)
+    with pytest.raises(ProvenanceError):
+        validate_provenance(document)
+
+    summary = generate_provenance(
+        registry,
+        manifest_path,
+        output_dir,
+        clock=lambda: datetime(2026, 7, 8, 9, 10, 11, tzinfo=UTC),
+    )
+
+    assert summary.written == (target,)
+    assert summary.unchanged == ()
+    rewritten = load_output(output_dir, "test-source", "dataset-a")
+    validate_provenance(rewritten)
+    assert rewritten["generated_at"] == "2026-07-08T09:10:11Z"
+    assert isinstance(rewritten["source"]["check_interval_days"], int)
+    assert isinstance(rewritten["resources"][1]["capture"]["bytes"], int)
+    assert (
+        rewritten["resources"][1]["capture"]["validation"]["integrity_verified"] is True
+    )
+
+
+def test_existing_output_with_huge_integer_is_rewritten(tmp_path: Path) -> None:
+    registry, manifest_path, output_dir, _ = setup_inputs(tmp_path)
+    target = output_dir / "test-source" / "dataset-a.json"
+    target.parent.mkdir(parents=True)
+    target.write_text(
+        '{"schema_version": "1.0", "extra": ' + "9" * 5000 + "}\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    summary = generate_provenance(
+        registry, manifest_path, output_dir, clock=lambda: FIXED_CLOCK
+    )
+
+    assert summary.written == (target,)
+    assert summary.unchanged == ()
+    validate_provenance(load_output(output_dir, "test-source", "dataset-a"))
+
+
+def test_manifest_with_huge_integer_is_controlled_error(tmp_path: Path) -> None:
+    registry, manifest_path, output_dir, _ = setup_inputs(tmp_path)
+    manifest_path.write_text(
+        '{"schema_version": "1.0", "pipeline_version": "0.1.0", '
+        '"resources": [' + "9" * 5000 + "]}\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    with pytest.raises(ProvenanceError, match="JSON no válido"):
+        generate_provenance(registry, manifest_path, output_dir)
+
+    assert not output_dir.exists()
+
+
+@pytest.mark.parametrize("case", ["pipeline_version", "content_type"])
+def test_manifest_with_surrogate_is_controlled_error(
+    tmp_path: Path,
+    case: str,
+) -> None:
+    registry, manifest_path, output_dir, _ = setup_inputs(tmp_path)
+    payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if case == "pipeline_version":
+        payload["pipeline_version"] = "\ud800"
+    else:
+        for entry in payload["resources"]:
+            if entry["resource_id"] == "local-resource":
+                entry["content_type"] = "application/\ud800"
+    manifest_path.write_text(
+        json.dumps(payload, ensure_ascii=True, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    with pytest.raises(ProvenanceError, match="UTF-8"):
+        generate_provenance(registry, manifest_path, output_dir)
+
+    assert not output_dir.exists()
+
+
 def test_replace_failure_leaves_previous_output_and_no_temp_files(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -934,6 +1044,90 @@ def test_cli_errors_return_code_one_without_traceback(
     assert "Error:" in captured.err
     assert "Traceback" not in captured.err
     assert not output_dir.exists()
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["huge_integer", "surrogate_pipeline_version", "surrogate_content_type"],
+)
+def test_cli_rejects_malformed_manifest_without_traceback(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    case: str,
+) -> None:
+    registry, manifest_path, output_dir, _ = setup_inputs(tmp_path)
+    registry_path = tmp_path / "source.json"
+    _write_json(registry_path, registry)
+    if case == "huge_integer":
+        manifest_path.write_text(
+            '{"schema_version": "1.0", "pipeline_version": "0.1.0", '
+            '"resources": [' + "9" * 5000 + "]}\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+    else:
+        payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if case == "surrogate_pipeline_version":
+            payload["pipeline_version"] = "\ud800"
+        else:
+            for entry in payload["resources"]:
+                if entry["resource_id"] == "local-resource":
+                    entry["content_type"] = "application/\ud800"
+        manifest_path.write_text(
+            json.dumps(payload, ensure_ascii=True, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+
+    code = main(
+        [
+            "--registry",
+            str(registry_path),
+            "--manifest",
+            str(manifest_path),
+            "--output-dir",
+            str(output_dir),
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert code == 1
+    assert "Error:" in captured.err
+    assert "Traceback" not in captured.err
+    assert not output_dir.exists()
+
+
+def test_cli_rewrites_existing_output_with_huge_integer(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    registry, manifest_path, output_dir, _ = setup_inputs(tmp_path)
+    registry_path = tmp_path / "source.json"
+    _write_json(registry_path, registry)
+    target = output_dir / "test-source" / "dataset-a.json"
+    target.parent.mkdir(parents=True)
+    target.write_text(
+        '{"schema_version": "1.0", "extra": ' + "9" * 5000 + "}\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    code = main(
+        [
+            "--registry",
+            str(registry_path),
+            "--manifest",
+            str(manifest_path),
+            "--output-dir",
+            str(output_dir),
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert code == 0
+    assert "1 escritos, 0 sin cambios" in captured.out
+    assert "Traceback" not in captured.err
+    validate_provenance(load_output(output_dir, "test-source", "dataset-a"))
 
 
 def test_cli_invalid_arguments_exit_without_traceback(

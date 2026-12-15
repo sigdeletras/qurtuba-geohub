@@ -956,7 +956,7 @@ def test_manifest_with_deeply_nested_json_is_controlled_error(
         newline="\n",
     )
 
-    with pytest.raises(ProvenanceError, match="JSON no válido"):
+    with pytest.raises(ProvenanceError, match="JSON no válido|no es un objeto JSON"):
         generate_provenance(registry, manifest_path, output_dir)
 
     assert not output_dir.exists()

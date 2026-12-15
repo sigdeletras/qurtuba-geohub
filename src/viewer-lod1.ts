@@ -458,20 +458,32 @@ export function createLod1Layer(
     dwellingScale?: Lod1DwellingScale | null;
     editionScale?: Lod1EditionScale | null;
     extruded?: boolean;
+    pickable?: boolean;
+    overTiles?: boolean;
   } = {},
 ): PolygonLayer<Lod1PolygonFeature> {
   const colorMode = options.colorMode ?? "use";
   const dwellingScale = options.dwellingScale ?? null;
   const editionScale = options.editionScale ?? null;
   const extruded = options.extruded ?? true;
+  const pickable = options.pickable ?? true;
+  const overTiles = options.overTiles ?? true;
   const fillTrigger = `${colorMode}|${selectedId ?? ""}|${
     dwellingScale ? dwellingScale.breaks.join(",") : ""
   }|${editionScale ? editionScale.breaks.join(",") : ""}`;
   return new PolygonLayer<Lod1PolygonFeature>({
     id: "lod1-noroeste",
     data: lod1RenderFeatures(collection),
-    pickable: true,
+    pickable,
     extruded,
+    ...(overTiles
+      ? {
+          parameters: {
+            depthCompare: "always",
+            depthWriteEnabled: false,
+          },
+        }
+      : {}),
     filled: true,
     stroked: true,
     wireframe: true,
@@ -603,6 +615,7 @@ export function createLod1SelectionPanel(
   options: {
     onClear: () => void;
     onThemeChange?: (mode: Lod1ColorMode) => void;
+    onCenter?: () => void;
   },
 ): Lod1SelectionPanel {
   const panel = root.querySelector<HTMLElement>("#lod1-selection");
@@ -610,6 +623,9 @@ export function createLod1SelectionPanel(
   const message = root.querySelector<HTMLElement>("#lod1-selection-status");
   const clearButton = root.querySelector<HTMLButtonElement>(
     '[data-lod1-action="clear"]',
+  );
+  const centerButton = root.querySelector<HTMLButtonElement>(
+    '[data-lod1-action="center"]',
   );
   const panelToggle = root.querySelector<HTMLButtonElement>("#lod1-panel-toggle");
   const themeButtons = Array.from(
@@ -678,6 +694,9 @@ export function createLod1SelectionPanel(
   clearButton.addEventListener("click", () => {
     clear();
     options.onClear();
+  });
+  centerButton?.addEventListener("click", () => {
+    options.onCenter?.();
   });
   panelToggle?.addEventListener("click", () => {
     if (!enabled) {

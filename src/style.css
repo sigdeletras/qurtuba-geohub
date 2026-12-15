@@ -388,6 +388,10 @@ main {
   border-top: 0;
 }
 
+.apps-intro {
+  margin: 0 0 1.25rem;
+}
+
 .app-list {
   display: grid;
 }
@@ -557,64 +561,6 @@ main {
   white-space: nowrap;
 }
 
-.viewer-app-nav {
-  display: flex;
-  min-width: 0;
-  flex: 1 1 auto;
-  align-self: stretch;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scrollbar-color: rgb(var(--ink-rgb) / 35%) transparent;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
-}
-
-.viewer-app-nav::-webkit-scrollbar {
-  height: 4px;
-}
-
-.viewer-app-nav::-webkit-scrollbar-thumb {
-  border-radius: 2px;
-  background: rgb(var(--ink-rgb) / 30%);
-}
-
-.viewer-app-tabs {
-  display: flex;
-  align-items: stretch;
-  gap: 0.1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  white-space: nowrap;
-}
-
-.viewer-app-tabs li {
-  display: flex;
-}
-
-.viewer-app-tabs a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  padding: 0.35rem 0.7rem;
-  border-bottom: 3px solid transparent;
-  color: var(--color-muted);
-  font-size: 0.9rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.viewer-app-tabs a:hover {
-  color: var(--color-ink);
-}
-
-.viewer-app-tabs a[aria-current="page"] {
-  border-bottom-color: var(--color-accent);
-  color: var(--color-accent);
-  font-weight: 750;
-}
-
 .viewer-map-area {
   position: relative;
   min-width: 0;
@@ -659,6 +605,23 @@ main {
 
 .viewer-tool-stack > * {
   flex: none;
+}
+
+.viewer-notice {
+  position: absolute;
+  z-index: 3;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: max(0.75rem, env(safe-area-inset-left));
+  max-width: min(28rem, calc(100% - 1.5rem));
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--paper-96);
+  box-shadow: var(--elevation-menu);
+  color: var(--color-ink);
+  font-size: 0.82rem;
+  line-height: 1.35;
 }
 
 .viewer-toolbar {
@@ -735,7 +698,7 @@ main {
   text-align: left;
 }
 
-.basemap-option:hover {
+.basemap-option:hover:not([aria-pressed="true"]) {
   background: var(--mist);
 }
 
@@ -832,6 +795,87 @@ main {
   gap: 0.15rem;
 }
 
+.tool-hint {
+  flex-basis: 100%;
+  margin: 0.15rem 0 0.1rem;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.tool-hint[hidden],
+.layer-hint[hidden],
+.lod1-frame-warning[hidden] {
+  display: none;
+}
+
+/* Menú Capas */
+.layer-controls {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.layer-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid rgb(var(--ink-rgb) / 14%);
+  border-radius: var(--radius-control);
+  background: var(--paper-96);
+  color: var(--color-ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.layer-toggle:hover:not(:disabled):not([aria-pressed="true"]) {
+  background: var(--paper);
+}
+
+.layer-toggle[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--paper);
+}
+
+.layer-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.layer-toggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.layer-toggle-name {
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.layer-toggle-state {
+  flex: none;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.layer-hint {
+  margin: 0 0 0.1rem;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
 .viewer-app-sheet-link {
   display: inline-flex;
   min-height: 44px;
@@ -910,7 +954,6 @@ main {
   color: var(--paper);
 }
 
-.viewer-app-tabs a:focus-visible,
 .tool-group-toggle:focus-visible,
 .view-button:focus-visible,
 .tool-button:focus-visible,
@@ -955,10 +998,6 @@ main {
     min-height: 50px;
     gap: 0.5rem;
     padding-block: 0;
-  }
-
-  .viewer-app-tabs a {
-    padding-inline: 0.55rem;
   }
 }
 
@@ -1170,6 +1209,16 @@ main {
   border-top: 1px solid var(--color-line);
   color: var(--color-muted);
   font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.lod1-frame-warning {
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-control);
+  color: var(--warning);
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 

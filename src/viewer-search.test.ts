@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { MEDICIONES } from "./apps";
+
 import { CATASTRO_SEARCH_URL } from "./catastro";
 import type { GeoSearchResult } from "./geosearch";
 import { renderViewerLayout } from "./viewer";
@@ -191,7 +191,7 @@ describe("Catastro actions", () => {
   it("renders a copy button and hides the Catastro link without a reference", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root, MEDICIONES);
+    renderViewerLayout(root);
 
     const copy = root.querySelector<HTMLButtonElement>(
       "#viewer-search-selected-copy-action",
@@ -210,7 +210,7 @@ describe("Catastro actions", () => {
   it("sets the parcel URL when a result with a reference is selected", async () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root, MEDICIONES);
+    renderViewerLayout(root);
 
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
@@ -315,7 +315,7 @@ describe("search panel", () => {
   it("registers click and hover handlers only on the result layers", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root, MEDICIONES);
+    renderViewerLayout(root);
     const on = vi.fn();
     const map = {
       on,
@@ -344,7 +344,7 @@ describe("search panel", () => {
   it("opens from the toolbar, focuses the field and closes with Escape", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root, MEDICIONES);
+    renderViewerLayout(root);
     const controller = setupViewerSearch(root, createFakeMap());
 
     const toggle = root.querySelector<HTMLButtonElement>("#viewer-search-toggle");
@@ -373,7 +373,7 @@ describe("search panel", () => {
   it("opens help on demand and keeps the panel open when closing it", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root, MEDICIONES);
+    renderViewerLayout(root);
     const controller = setupViewerSearch(root, createFakeMap());
 
     const toggle = root.querySelector<HTMLButtonElement>("#viewer-search-toggle");

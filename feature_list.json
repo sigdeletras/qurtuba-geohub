@@ -1249,7 +1249,7 @@
       "selector-mapas-base-visor",
       "lod1-noroeste-piloto"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Existe un único visor con estado inicial Explorar limpio, sin franja ni navegación entre aplicaciones; Mediciones y LOD1 se activan y desactivan sin recargar ni perder mapa base, búsqueda o selección.",
       "PNOA 3D y LOD1 son dos capas independientes con controles propios, atribución dinámica, carga bajo demanda de LOD1, estado conservado al alternar 2D/3D y reglas de picking deterministas.",
@@ -1262,11 +1262,21 @@
     ],
     "evidence": [
       "Issue #139: https://github.com/sigdeletras/qurtuba-geohub/issues/139.",
-      "Especificación: docs/specs/visor-unico-capacidades.md (propuesta, pendiente de aprobación humana).",
-      "Sesión de planificación 2026-12-15 en rama docs/visor-unico-capacidades: sin cambios de código ni de datos.",
-      "Decisión del mantenedor (2026-12-15): PNOA 3D y LOD1 como capas independientes; se descarta por ahora la investigación de co-registro vertical y vertical_datum_status permanece unverified."
+      "Especificación: docs/specs/visor-unico-capacidades.md aprobada por el mantenedor el 2026-12-15 e integrada en master mediante PR #141; implementación en rama feat/visor-unico-capacidades desde origin/master (f2c43c3).",
+      "Registro src/viewer-capabilities.ts con CAPACIDADES, CAPAS, HERRAMIENTAS, MENUS, EstadoVisor, resolución de URL, alias ?app= y URLs canónicas; sustituidos src/apps.ts y src/apps.test.ts; pruebas en src/viewer-capabilities.test.ts.",
+      "Visor único: cabecera solo con marca sin franja de aplicaciones; barra con buscador, 2D/3D, mapa base, menú Mediciones, menú Capas y Ficha; botones Edificios y Resumen solo con LOD1 activo; menú Capas con control independiente PNOA 3D (deshabilitado en 2D con «Disponible solo en 3D» conservando estado) y LOD1 (2D/3D, inactivo por defecto, carga perezosa).",
+      "LOD1 y PNOA 3D conviven en 3D en un único MapboxOverlay interleaved con PNOA debajo y LOD1 encima (depthCompare always, depthWriteEnabled false), sin cambiar height_m ni usar base_z como corrección; vertical_datum_status sigue unverified y la Z de PNOA sigue siendo valor bruto; aviso visible de datum y ausencia de mediciones combinadas.",
+      "Picking verificado con clics reales: clic en edificio selecciona y muestra la ficha catastral de 14 campos con enlaces a Catastro y fachada; clic fuera deselecciona; con Consulta PNOA 3D activa el clic devuelve longitud, latitud y Z bruta sin alterar la selección LOD1; desactivar PNOA deshabilita la consulta con explicación.",
+      "LOD1 conserva temática, leyenda y Resumen; al desactivar se limpia la selección, se retiran paneles del DOM y se conserva la temática y la caché en memoria; activación UI sin mover cámara, acción «Centrar en el piloto» y aviso «No hay edificios del piloto en el encuadre actual» verificados en 2D y 3D; error de carga simulado controlado.",
+      "Atribución dinámica por mapa base (PNOA, OSM, IGN/CNIG) y por capas: Teselas 3D PNOA solo con capa activa en 3D y fuentes LOD1 solo con LOD1 activa; sin peticiones al GeoJSON LOD1 con la capa apagada.",
+      "URLs verificadas en navegador con history.replaceState: ?app=mediciones→?cap=mediciones; ?app=mediciones&view=3d→?view=3d&cap=mediciones; ?app=edificios-noroeste→?capa=lod1&view=3d; ?app=edificios-noroeste&view=2d→?capa=lod1&view=2d; ?capa=lod1→3D; combinación ?capa=lod1&view=3d&cap=mediciones; app/cap/capa y view inválidas caen a estado válido con aviso visible #viewer-notice accesible.",
+      "Portada sin «Aplicaciones del visor» con acceso al visor único y tarjetas de Mediciones (./visor.html?cap=mediciones, ./ficha.html?app=mediciones) y Edificios 3D (./visor.html?capa=lod1&view=3d, ./ficha.html?app=edificios-noroeste); ficha.html general «Visor único», fichas por capacidad con eyebrow «Capacidad del visor» y fallback «Capacidad no encontrada».",
+      "Verificación en Chrome headful real con GPU mediante Playwright temporal fuera del repositorio: Explorar 2D/3D, LOD1+PNOA 3D, cambio 2D↔3D con capas/selección/temática, teclado y Escape con retorno de foco, mediciones 2D, búsqueda y mapas base; consola sin errores propios ni assertions de deck.gl; corregido contraste de botones activos en hover en Capas y mapa base.",
+      "Responsive verificado a 320, 375, 768 y 1280 px: scrollWidth igual a clientWidth con menús, capas y paneles LOD1 abiertos, controles táctiles ≥44 px y sin desbordamiento de barra.",
+      "Gates: npm run check en verde (lint, formato, tipos, 183 tests Vitest en 18 ficheros y 9 tests Node de la skill); npm run build correcto con dist/index.html, dist/visor.html y dist/ficha.html; ruff check, ruff format --check, mypy y pytest (193 tests) en verde; ./init.sh completo en verde con pre-commit.",
+      "Correcciones técnicas durante la validación: #viewer-notice persistente para que la carga de teselas PNOA no tape mensajes de fallback; capa Tile3DLayer PNOA recreada en cada actualización para evitar reutilizar instancias finalizadas; callbacks onTileLoad/onTileError no sobrescriben estados ajenos a PNOA; hover de botones activos conserva contraste."
     ],
-    "notes": "Issue #139. Nivel L2 por refactor del shell del visor, convivencia de capas 3D PNOA/LOD1, cambio normativo del vocabulario de aplicaciones y riesgo de regresión de interacción; sin cambios de cálculo, CRS, datum ni pipeline. La especificación sustituye la restricción de lod1-noroeste-piloto que impedía cargar PNOA 3D junto al LOD1. Estado not_started a la espera de aprobación humana de la especificación y autorización explícita de implementación; requerirá validación independiente L2 antes de accepted."
+    "notes": "Issue #139. Nivel L2 por refactor del shell del visor, convivencia de capas 3D PNOA/LOD1, cambio normativo del vocabulario de aplicaciones y riesgo de regresión de interacción; sin cambios de cálculo, CRS, datum ni pipeline. La especificación sustituye la restricción de lod1-noroeste-piloto que impedía cargar PNOA 3D junto al LOD1. Estado passing tras implementación y verificaciones del implementador en rama feat/visor-unico-capacidades; pendiente de validación independiente L2 en sesión distinta y aceptación del mantenedor antes de accepted. No se integra ni aprueba la PR desde esta sesión."
       },
   {
     "id": "feature-flow",

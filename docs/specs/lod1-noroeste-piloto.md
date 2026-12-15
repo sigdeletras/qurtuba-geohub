@@ -16,6 +16,8 @@ Relacionado con: ADR 0001, ADR 0002, ADR 0003, ADR 0006; `lod1-buildingpart`; `l
 
 Rebanada vertical autorizada por el mantenedor para validar el flujo completo con un ámbito concreto. No cierra `lod1-buildingpart`, `lod1-catastral` ni `lod1-interactivo`: su contrato municipal, la definición de áreas demostrativas y la validación empírica del datum vertical siguen pendientes.
 
+> **Nota de vigencia (2026-12-15):** la feature `visor-unico-capacidades` sustituye la restricción de esta especificación que impedía mostrar PNOA 3D junto al LOD1. Por decisión del mantenedor, las teselas 3D PNOA y la capa LOD1 del piloto son ahora capas independientes en el visor único y pueden activarse a la vez como visualización de contexto, con LOD1 por encima para visibilidad y picking. La puerta de datum vertical sigue pendiente para un futuro co-registro: `vertical_datum_status` permanece `unverified`, no se declara co-registro vertical ni se habilitan mediciones combinadas, y la Z de PNOA 3D sigue siendo un valor bruto.
+
 ## Goal
 
 Generar y publicar un LOD1 de prueba del **05 Distrito NOROESTE** con **un volumen por edificio**, usando la huella y los atributos de `Building` del Catastro y la altimetría agregada de sus `BuildingPart` enriquecidas con MDT02. Los volúmenes se extruyen sobre la ortofotografía PNOA en 3D y se muestran planos en vista cenital 2D, se colorean por uso del edificio o por las temáticas de viviendas y fecha de edición, permiten seleccionar y consultar la ficha catastral del edificio y ofrecen un resumen estadístico de los edificios visibles en el encuadre del mapa. Los paneles «Edificios» y «Resumen» se pliegan y despliegan de forma independiente desde la barra de herramientas.

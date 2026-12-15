@@ -6,11 +6,13 @@
 - Issue: [#139 — Unificar las aplicaciones del visor en un único visor con capas independientes](https://github.com/sigdeletras/qurtuba-geohub/issues/139)
 - area: `gemelo-digital`
 - depends_on: [`aplicaciones-visor`, `visor-navegacion-compacta`, `selector-mapas-base-visor`, `lod1-noroeste-piloto`]
-- status: `not_started`
+- status: `passing`
 - nivel: L2 (refactor del shell del visor, convivencia de capas 3D, documentación normativa del modelo de aplicaciones y riesgo de regresión de interacción; sin cambios de cálculo, CRS, datum ni pipeline)
-- estado de especificación: propuesta, pendiente de aprobación humana
+- estado de especificación: aprobada por el mantenedor el 2026-12-15 e integrada en `master` mediante PR #141
+- estado de aceptación: implementación en `passing`, pendiente de validación independiente L2 en sesión distinta
 - skill: `feature-spec`
 - sesión de planificación: 2026-12-15
+- sesión de implementación: 2026-12-15, rama `feat/visor-unico-capacidades`
 
 Decisión del mantenedor (2026-12-15): las teselas 3D PNOA y la capa LOD1 serán **dos capas independientes** en el visor único. Se descarta por ahora la investigación de co-registro vertical; `vertical_datum_status` permanece `unverified`. Esta especificación **sustituye** la restricción de `lod1-noroeste-piloto` que impedía cargar PNOA 3D junto al LOD1.
 
@@ -74,7 +76,7 @@ Dado el visor con LOD1 activo y una selección realizada, cuando se alterna 2D�
 
 ### 7. URLs directas y compatibilidad
 
-Dadas las URLs `visor.html?app=mediciones`, `visor.html?app=mediciones&view=3d`, `visor.html?app=edificios-noroeste` y `visor.html?app=edificios-noroeste&view=2d`, cuando se abren, entonces se normalizan a URLs canónicas equivalentes (`?cap=mediciones` / `?view=3d&cap=mediciones`, `?view=3d&capa=lod1` / `?view=2d&capa=lod1`) y activan el mismo estado: Mediciones disponible con su menú abierto o LOD1 activo con la cámara del piloto. Una aplicación inexistente o vista inválida cae a Explorar o a la vista válida con mensaje accesible. `ficha.html?app=mediciones` y `ficha.html?app=edificios-noroeste` siguen resolviendo; `ficha.html` sin parámetro muestra la ficha general del visor único.
+Dadas las URLs `visor.html?app=mediciones`, `visor.html?app=mediciones&view=3d`, `visor.html?app=edificios-noroeste` y `visor.html?app=edificios-noroeste&view=2d`, cuando se abren, entonces se normalizan a URLs canónicas equivalentes (`?cap=mediciones` / `?view=3d&cap=mediciones`, `?capa=lod1&view=3d` / `?capa=lod1&view=2d`) y activan el mismo estado: Mediciones disponible con su menú abierto o LOD1 activo con la cámara del piloto. Una aplicación inexistente o vista inválida cae a Explorar o a la vista válida con mensaje accesible. `ficha.html?app=mediciones` y `ficha.html?app=edificios-noroeste` siguen resolviendo; `ficha.html` sin parámetro muestra la ficha general del visor único.
 
 ### 8. Capas bajo demanda y errores
 
@@ -223,18 +225,18 @@ Mantener `HERRAMIENTAS`, iconos y textos ya existentes; los tests de registro se
 
 ## Tareas de implementación
 
-- [ ] Definir `CAPACIDADES`, `CAPAS`, estado y funciones puras de URL/alias con tests.
-- [ ] Retirar la franja de aplicaciones y el estado `aplicacion` del layout del visor.
-- [ ] Implementar el menú Capas con controles independientes PNOA 3D y LOD1, incluyendo deshabilitado en 2D y conservación de estado.
-- [ ] Integrar la activación/desactivación de LOD1 como capa bajo demanda con paneles, temática, selección, resumen y acción de centrar en el piloto.
-- [ ] Integrar PNOA 3D como capa activable/desactivable en 3D manteniendo consulta de coordenadas y picking.
-- [ ] Verificar y ajustar orden de capas/visibilidad y reglas de picking con ambas capas activas.
-- [ ] Implementar atribución dinámica combinada y avisos de datum/limitaciones.
-- [ ] Conservar herramientas de medición 2D, búsqueda, mapas base y cambio 2D/3D sin regresiones.
-- [ ] Actualizar URLs canónicas, alias `?app=`, fallback accesible y `ficha.html` general/por capacidad.
-- [ ] Actualizar portada y estilos responsive/accesibles.
-- [ ] Actualizar pruebas, documentación durable, `feature_list.json` y `PROGRESS.md`.
-- [ ] Ejecutar `npm run check`, `npm run build`, `./init.sh` y comprobación en navegador.
+- [x] Definir `CAPACIDADES`, `CAPAS`, estado y funciones puras de URL/alias con tests.
+- [x] Retirar la franja de aplicaciones y el estado `aplicacion` del layout del visor.
+- [x] Implementar el menú Capas con controles independientes PNOA 3D y LOD1, incluyendo deshabilitado en 2D y conservación de estado.
+- [x] Integrar la activación/desactivación de LOD1 como capa bajo demanda con paneles, temática, selección, resumen y acción de centrar en el piloto.
+- [x] Integrar PNOA 3D como capa activable/desactivable en 3D manteniendo consulta de coordenadas y picking.
+- [x] Verificar y ajustar orden de capas/visibilidad y reglas de picking con ambas capas activas.
+- [x] Implementar atribución dinámica combinada y avisos de datum/limitaciones.
+- [x] Conservar herramientas de medición 2D, búsqueda, mapas base y cambio 2D/3D sin regresiones.
+- [x] Actualizar URLs canónicas, alias `?app=`, fallback accesible y `ficha.html` general/por capacidad.
+- [x] Actualizar portada y estilos responsive/accesibles.
+- [x] Actualizar pruebas, documentación durable, `feature_list.json` y `PROGRESS.md`.
+- [x] Ejecutar `npm run check`, `npm run build`, `./init.sh` y comprobación en navegador.
 
 ## Plan de verificación
 
@@ -270,6 +272,21 @@ Mantener `HERRAMIENTAS`, iconos y textos ya existentes; los tests de registro se
 - **Densidad móvil:** el menú Capas añade controles a la barra; debe mantenerse el comportamiento responsive validado en la PR #132.
 - **Rendimiento:** cargar PNOA 3D y LOD1 simultáneamente aumenta el coste; se mide con consola y carga percibida y se mantiene la carga bajo demanda.
 - **Licencias:** Catastro, MDT02 y PNOA siguen pendientes de registro; la feature no publica datos nuevos ni cambia condiciones de uso.
+
+## Evidencia de implementación
+
+- Rama `feat/visor-unico-capacidades` desde `origin/master` (`f2c43c3`); `./init.sh` ejecutado antes de implementar y de nuevo al cerrar la sesión.
+- Registro `src/viewer-capabilities.ts` con `CAPACIDADES`, `CAPAS`, `HERRAMIENTAS`, `MENUS`, estado `EstadoVisor`, resolución de URL, alias `?app=` y construcción de URLs canónicas; pruebas en `src/viewer-capabilities.test.ts` (sustituyen a `src/apps.ts` y `src/apps.test.ts`).
+- Shell único en `src/viewer.ts` sin franja ni estado de aplicación; menú Capas con PNOA 3D y LOD1 independientes, paneles Edificios/Resumen condicionados a LOD1, overlay interleaved único con PNOA y LOD1, picking según Consulta PNOA activa, atribución dinámica y aviso persistente `#viewer-notice` para fallbacks de URL.
+- LOD1 bajo demanda con error controlado, centrado explícito en el piloto y aviso de encuadre vacío; PNOA 3D se recrea como capa deck.gl nueva en cada actualización para evitar estados finalizados; los callbacks de carga de teselas no sobrescriben estados ajenos a PNOA.
+- Portada y fichas actualizadas al vocabulario de capacidad del visor, con ficha general en `ficha.html` y enlaces canónicos en las tarjetas.
+- `npm run check`: lint, formato, tipos, 183 tests Vitest en 18 ficheros y 9 tests Node de la skill en verde.
+- `npm run build` correcto con `dist/index.html`, `dist/visor.html` y `dist/ficha.html`; warning preexistente de chunks >500 kB.
+- Gates Python: `ruff check src tests`, `ruff format --check src tests`, `mypy src` y `pytest` (193 tests) en verde; `./init.sh` completo en verde con pre-commit.
+- Verificación en Chrome headful real con GPU y Playwright (script temporal fuera del repositorio): Explorar 2D/3D sin navegación de aplicaciones; menú Capas y estados deshabilitado/activo; LOD1 y PNOA 3D simultáneos con LOD1 visible y seleccionable (ficha de 14 campos, enlaces a Catastro y fachada, temáticas y leyenda conservadas), clic fuera deselecciona, consulta PNOA devuelve longitud/latitud/Z bruta sin alterar la selección, apagar/encender PNOA o LOD1 no altera la otra capa, 2D↔3D conserva capas, selección y temática, LOD1 no se solicita con la capa apagada ni se vuelve a pedir tras recargar desde caché en memoria; error simulado de LOD1 controlado; Resumen y plegado de paneles; aviso de encuadre y centrado en 2D y 3D.
+- URLs verificadas con normalización por `history.replaceState`: alias `?app=` a canónicas, `?capa=lod1` a 3D, orden canónico de parámetros, `app`/`cap`/`capa` inválidos y `view` inválida con aviso visible y accesible; portada sin «Aplicaciones del visor», tarjetas y fichas general/por capacidad/no encontrada correctas.
+- Responsive a 320, 375, 768 y 1280 px sin desbordamiento horizontal, controles táctiles ≥44 px, teclado con apertura/cierre y Escape con retorno de foco, mediciones 2D, búsqueda y mapas base con atribución dinámica; consola sin errores propios ni assertions de deck.gl. Corregido contraste de botones activos en hover en Capas y mapa base.
+- Riesgos residuales: datum vertical `unverified`, licencias pendientes, convivencia visual LOD1/PNOA solo como contexto sin co-registro ni mediciones combinadas, y mayor coste de render con ambas capas activas.
 
 ## Checklist del validador
 

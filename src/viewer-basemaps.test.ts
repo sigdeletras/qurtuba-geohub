@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { MEDICIONES } from "./apps";
+import { crearEstadoVisor } from "./viewer-capabilities";
 import {
   BASEMAPS,
   BASEMAP_LAYER_ID,
@@ -163,7 +163,7 @@ describe("setupBasemapSelector", () => {
   it("abre el panel, cambia de mapa base, actualiza aria-pressed y cierra", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root, MEDICIONES);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }));
     const onOpen = vi.fn();
     const onSelect = vi.fn();
     const selector = setupBasemapSelector(root, { onOpen, onSelect });
@@ -233,7 +233,7 @@ describe("setupBasemapSelector", () => {
   it("se coordina con los menús de herramientas sin abrir dos paneles transitorios", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root, MEDICIONES);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }));
     const coordination: { basemap?: BasemapSelector } = {};
     const toolMenus = setupToolMenus(root, {
       onOpen: () => coordination.basemap?.close(),

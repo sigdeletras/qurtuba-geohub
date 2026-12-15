@@ -7,5 +7,6 @@ if (!root) {
   throw new Error("No se encontró el elemento raíz de la ficha.");
 }
 
-const aplicacionId = new URLSearchParams(window.location.search).get("app");
-renderFicha(root, aplicacionId);
+const params = new URLSearchParams(window.location.search);
+const capacidadId = params.get("app") ?? params.get("cap");
+renderFicha(root, capacidadId);

@@ -45,7 +45,7 @@
 - Pruebas: `data-pipeline/tests/test_provenance.py` pasa de 53 a 65 casos con pruebas de regresión para salidas existentes inválidas por tipo o `generated_at`, enteros enormes en manifiesto y salida existente, surrogados sueltos en manifiesto y CLI controlada sin traceback ni JSON parcial.
 - Verificación: `uv run --directory data-pipeline pytest` (193 tests), `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry sources/ayuntamiento-cordoba/source.json` y `./init.sh` completo en verde; ejecución real de `qurtuba-provenance` con 0 escritos y 4 sin cambios.
 - Estado: `metadatos-procedencia` permanece en `passing`; no se marca `accepted` sin nueva validación independiente L2 en sesión distinta y aceptación del mantenedor. El Issue #136 sigue abierto.
-- PR: abierta hacia `master` enlazando el Issue #136 sin cerrarlo; no se integra ni se aprueba desde esta sesión.
+- PR: [#149](https://github.com/sigdeletras/qurtuba-geohub/pull/149), abierta hacia `master` enlazando el Issue #136 sin cerrarlo; no se integra ni se aprueba desde esta sesión.
 - Siguiente paso: revisión humana, integración de la PR de corrección y nueva validación independiente L2 en sesión distinta antes de `accepted`.
 
 ### Sesión 086

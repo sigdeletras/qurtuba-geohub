@@ -1230,5 +1230,35 @@
       "Validación independiente L2 aceptada y confirmada por el mantenedor el 2026-12-14; PR #129 integrada en master (merge 887f554)."
     ],
     "notes": "Issue #128. Nivel L2 por integrar nuevos servicios externos de mapa base y documentar sus licencias y atribuciones; afecta al shell compartido del visor. Fuentes: PNOA WMS (CC BY 4.0, IGN/SCNE), OpenStreetMap Standard Tile Layer (ODbL 1.0, © OpenStreetMap contributors, política de uso de teselas OSM) y Mapa Base IGN/CNIG WMTS IGNBaseTodo (CC BY 4.0). No cambia CRS/datum, teselas 3D PNOA ni pipeline; no añade dependencias. Estado accepted tras validación independiente L2 aceptada por el mantenedor el 2026-12-14; integrada en master mediante PR #129 (merge 887f554, 2026-12-14)."
+  },
+  {
+    "id": "feature-flow",
+    "area": "desarrollo",
+    "title": "Visualizar el estado del flujo de una feature desde la sesión",
+    "user_visible_behavior": "El mantenedor puede invocar la skill feature-flow para ver en un dashboard HTML interactivo la fase inferida de la unidad de trabajo de la sesión, su nivel L0/L1/L2, los artefactos y puertas humanas existentes o pendientes y los bucles de corrección, obteniendo además un bloque Mermaid reducido para la descripción de la Pull Request.",
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
+    "status": "passing",
+    "verification": [
+      "Crear la skill en .agents/skills/feature-flow/ con SKILL.md, modelo de fases, colector Node sin dependencias y plantilla HTML autocontenida.",
+      "Detectar la unidad de trabajo desde argumento, rama actual, Issue/PR, PROGRESS.md o feature_list.json, incluido L0 sin feature.",
+      "Recoger evidencia local y, si gh está disponible, Issues, PR y checks en solo lectura con modo degradado explícito.",
+      "Generar dashboard HTML interactivo con stepper, detalle por fase, matriz de artefactos por nivel, bucles y referencias, accesible y sin CDN.",
+      "Generar bloque compacto feature-flow --pr en Mermaid con alternativa textual, instantánea con commit y fecha, y marcadores idempotentes.",
+      "Actualizar docs/development/github-issue-workflow.md con el uso del bloque de estado en la PR.",
+      "Añadir pruebas del colector y del renderizado; ejecutar npm run check, npm run build y ./init.sh.",
+      "Verificar la ejecución sobre la rama actual y el renderizado del Mermaid en GitHub."
+    ],
+    "evidence": [
+      "Skill implementada en .agents/skills/feature-flow/ con SKILL.md, references/flow-model.md, scripts/collect.mjs (ESM Node sin dependencias), assets/dashboard.html y scripts/collect.test.mjs.",
+      "Pruebas del colector y del renderizado: node --test .agents/skills/feature-flow/scripts/collect.test.mjs con 9 tests en verde; integradas en npm test.",
+      "Gates: npm run check en verde (lint, formato, tipos, Vitest 166 tests en 18 ficheros y 9 tests de la skill); npm run build correcto; ./init.sh en verde.",
+      "Ejecución real sobre feat/feature-flow: collect.mjs --json detecta feature-flow, Issue #140, nivel L1 y fase inferida construir; collect.mjs --pr genera el bloque Mermaid entre <!-- feature-flow:start --> y <!-- feature-flow:end --> con instantánea be7341b.",
+      "Dashboard HTML comprobado sin errores de consola ni peticiones externas; pestañas, fases y selector de nivel operativos; layout responsive sin desbordamiento horizontal a 320, 375, 768 y 1280 px; preferencias prefers-reduced-motion respetadas.",
+      "docs/development/github-issue-workflow.md actualizado con la skill y el bloque «Estado del flujo» en la PR (marcadores, instantánea e idempotencia).",
+      "PR #143 abierta hacia master enlazando el Issue #140 con CI en verde (2 checks) y bloque «Estado del flujo» Mermaid publicado en la descripción."
+    ],
+    "notes": "Issue #140. Nivel L1: capacidad nueva de tooling interno, reversible, sin impacto arquitectónico, de datos ni geoespacial. Spec: docs/specs/feature-flow.md."
   }
 ]

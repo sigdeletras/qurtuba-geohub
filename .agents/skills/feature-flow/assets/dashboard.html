@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>feature-flow · estado del flujo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #ffffff;
+        --mist: #f6f8f6;
+        --ink: #0b1b13;
+        --muted: #4d5d55;
+        --line: #d5dfd8;
+        --line-strong: #b9cbbf;
+        --signal: #0b7a4b;
+        --signal-ink: #064d2f;
+        --signal-soft: #e6f2ec;
+        --burgundy: #6f1b32;
+        --burgundy-line: #8c2340;
+        --burgundy-soft: #f5e7ea;
+        --amber: #7a4f00;
+        --amber-soft: #fff4ce;
+        --radius-sm: 4px;
+        --radius-md: 8px;
+        --radius-lg: 12px;
+        --radius-xl: 16px;
+        --font-sans:
+          "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        --font-mono:
+          "IBM Plex Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--mist);
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--mist);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      a {
+        color: var(--signal-ink);
+        text-underline-offset: 2px;
+      }
+
+      a:hover {
+        color: var(--signal);
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--signal);
+        outline-offset: 2px;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: 12px;
+        top: -80px;
+        z-index: 20;
+        padding: 10px 14px;
+        color: var(--paper);
+        background: var(--signal-ink);
+        border-radius: var(--radius-md);
+        font-weight: 600;
+      }
+
+      .skip-link:focus {
+        top: 12px;
+      }
+
+      .page {
+        width: min(1240px, 100%);
+        margin: 0 auto;
+        padding: 24px 20px 48px;
+      }
+
+      .hero {
+        padding: 28px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--signal-ink);
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 1rem;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 32px;
+        padding: 4px 10px;
+        color: var(--ink);
+        background: var(--mist);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+      }
+
+      .chip strong {
+        color: var(--signal-ink);
+        font-weight: 600;
+      }
+
+      .chip--alert {
+        color: var(--burgundy);
+        background: var(--burgundy-soft);
+        border-color: var(--burgundy-line);
+      }
+
+      .chip--alert strong {
+        color: var(--burgundy);
+      }
+
+      .snapshot {
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+      }
+
+      main {
+        display: grid;
+        gap: 18px;
+        margin-top: 18px;
+      }
+
+      .banners {
+        display: grid;
+        gap: 10px;
+      }
+
+      .banner {
+        margin: 0;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: var(--paper);
+        font-size: 0.94rem;
+      }
+
+      .banner strong {
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .banner--notice {
+        border-left: 4px solid var(--signal);
+      }
+
+      .banner--warning {
+        background: var(--amber-soft);
+        border-color: #e2c97a;
+        color: #3d2a00;
+      }
+
+      .banner--discrepancy {
+        background: var(--burgundy-soft);
+        border-color: var(--burgundy-line);
+        color: var(--burgundy);
+      }
+
+      .banner ul {
+        margin: 6px 0 0;
+        padding-left: 20px;
+      }
+
+      .next-step {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px 16px;
+        padding: 16px 20px;
+        background: var(--signal-soft);
+        border: 1px solid var(--signal);
+        border-radius: var(--radius-lg);
+      }
+
+      .next-step h2 {
+        margin: 0;
+        color: var(--signal-ink);
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .next-step p {
+        margin: 0;
+        font-weight: 600;
+      }
+
+      .surface {
+        padding: 20px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+      }
+
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tab {
+        min-height: 44px;
+        padding: 8px 16px;
+        color: var(--ink);
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .tab:hover {
+        border-color: var(--signal);
+      }
+
+      .tab[aria-selected="true"] {
+        color: var(--paper);
+        background: var(--signal-ink);
+        border-color: var(--signal-ink);
+      }
+
+      .tab:focus-visible,
+      .phase-button:focus-visible,
+      .level-button:focus-visible {
+        outline: 3px solid var(--signal);
+        outline-offset: 2px;
+      }
+
+      .flow-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: 1.05rem;
+        letter-spacing: -0.01em;
+      }
+
+      .section-help {
+        margin: -6px 0 14px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .stepper {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .phase-button {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 10px;
+        width: 100%;
+        min-height: 96px;
+        padding: 12px;
+        text-align: left;
+        color: var(--ink);
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-top: 4px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .phase-button:hover {
+        border-color: var(--signal);
+      }
+
+      .phase-button[data-state="done"] {
+        border-top-color: var(--signal);
+        background: var(--signal-soft);
+      }
+
+      .phase-button[data-state="current"] {
+        border: 2px solid var(--signal);
+        border-top-width: 5px;
+        background: var(--paper);
+      }
+
+      .phase-button[data-state="blocked"] {
+        border-color: var(--burgundy-line);
+        border-top-color: var(--burgundy);
+        background: var(--burgundy-soft);
+      }
+
+      .phase-button[data-state="pending"] {
+        border-top-color: var(--line-strong);
+        border-top-style: dashed;
+        background: var(--paper);
+      }
+
+      .phase-button[aria-pressed="true"] {
+        box-shadow: 0 0 0 2px var(--signal);
+      }
+
+      .phase-button[data-state="blocked"][aria-pressed="true"] {
+        box-shadow: 0 0 0 2px var(--burgundy);
+      }
+
+      .phase-number {
+        grid-row: span 2;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      .phase-title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .phase-summary {
+        grid-column: 2;
+        color: var(--muted);
+        font-size: 0.84rem;
+        line-height: 1.35;
+      }
+
+      .state-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 1px 7px;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .state-badge--done,
+      .state-badge--ok {
+        color: var(--signal-ink);
+        background: var(--signal-soft);
+      }
+
+      .state-badge--current {
+        color: var(--signal-ink);
+        background: var(--paper);
+      }
+
+      .state-badge--pending {
+        color: var(--amber);
+        background: var(--amber-soft);
+      }
+
+      .state-badge--missing,
+      .state-badge--blocked {
+        color: var(--burgundy);
+        background: var(--burgundy-soft);
+      }
+
+      .state-badge--skipped,
+      .state-badge--optional,
+      .state-badge--unknown {
+        color: var(--muted);
+        background: var(--mist);
+      }
+
+      .loops {
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .loop-card {
+        padding: 12px 14px;
+        background: var(--mist);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        font-size: 0.9rem;
+      }
+
+      .loop-card[data-active="true"] {
+        background: var(--burgundy-soft);
+        border-color: var(--burgundy-line);
+        color: var(--burgundy);
+      }
+
+      .loop-card h3 {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 4px;
+        font-size: 0.92rem;
+      }
+
+      .loop-card p {
+        margin: 0 0 6px;
+        color: var(--muted);
+      }
+
+      .loop-card[data-active="true"] p {
+        color: var(--burgundy);
+      }
+
+      .detail {
+        position: sticky;
+        top: 14px;
+        padding: 18px;
+        background: var(--mist);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+      }
+
+      .detail h2 {
+        margin: 0 0 4px;
+        font-size: 1.15rem;
+      }
+
+      .detail-summary {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .gate-note {
+        margin: 0 0 12px;
+        padding: 8px 10px;
+        color: var(--burgundy);
+        background: var(--burgundy-soft);
+        border-left: 4px solid var(--burgundy-line);
+        border-radius: var(--radius-sm);
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+
+      .artifact-list {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .artifact-card {
+        padding: 12px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+      }
+
+      .artifact-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-weight: 600;
+        font-size: 0.92rem;
+      }
+
+      .artifact-detail {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 0.86rem;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+
+      .artifact-link {
+        display: inline-block;
+        margin-top: 6px;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--line);
+      }
+
+      th {
+        background: var(--mist);
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      td .state-badge {
+        white-space: nowrap;
+      }
+
+      .level-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 12px;
+      }
+
+      .level-controls p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .level-button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 6px 12px;
+        color: var(--ink);
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        font: inherit;
+        font-family: var(--font-mono);
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .level-button[aria-pressed="true"] {
+        color: var(--paper);
+        background: var(--signal-ink);
+        border-color: var(--signal-ink);
+      }
+
+      .level-matrix th.is-highlight,
+      .level-matrix td.is-highlight {
+        background: var(--signal-soft);
+      }
+
+      .level-matrix th[data-level="L0"].is-highlight,
+      .level-matrix td[data-level="L0"].is-highlight {
+        background: var(--signal-soft);
+      }
+
+      .references {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .references li {
+        padding: 10px 12px;
+        background: var(--mist);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+      }
+
+      .references a {
+        font-weight: 600;
+      }
+
+      .references code {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        overflow-wrap: anywhere;
+      }
+
+      footer {
+        margin-top: 20px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        text-align: center;
+      }
+
+      @media (min-width: 900px) {
+        .stepper {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 860px) {
+        .flow-layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .detail {
+          position: static;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          padding: 12px 12px 36px;
+        }
+
+        .hero,
+        .surface {
+          padding: 16px;
+          border-radius: var(--radius-lg);
+        }
+
+        .stepper {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .phase-button {
+          min-height: 44px;
+        }
+
+        .tab {
+          flex: 1 1 auto;
+          padding: 8px 10px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <div class="page">
+      <header class="hero">
+        <p class="eyebrow">feature-flow · estado inferido</p>
+        <h1 id="titulo">Estado del flujo</h1>
+        <p class="subtitle" id="subtitulo"></p>
+        <div class="chips" id="chips" aria-label="Resumen de la unidad de trabajo"></div>
+        <p class="snapshot" id="snapshot"></p>
+      </header>
+
+      <main id="contenido">
+        <p class="banner banner--notice">
+          <strong>Vista orientativa de solo lectura.</strong>
+          La fase se infiere a partir de la evidencia disponible y puede no reflejar cambios
+          posteriores. Las fuentes de verdad son el Issue, <code>feature_list.json</code>, la
+          especificación y la PR. El nivel L0/L1/L2 clasifica la planificación y no es un estado
+          del backlog.
+        </p>
+
+        <div class="banners" id="avisos"></div>
+
+        <section class="next-step" aria-labelledby="siguiente-paso">
+          <h2 id="siguiente-paso">Siguiente paso</h2>
+          <p id="siguiente-texto"></p>
+        </section>
+
+        <div class="tabs" role="tablist" aria-label="Vistas del estado">
+          <button
+            class="tab"
+            id="tab-flujo"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-flujo"
+            data-tab="flujo"
+          >
+            Flujo
+          </button>
+          <button
+            class="tab"
+            id="tab-artefactos"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-artefactos"
+            data-tab="artefactos"
+            tabindex="-1"
+          >
+            Artefactos
+          </button>
+          <button
+            class="tab"
+            id="tab-niveles"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-niveles"
+            data-tab="niveles"
+            tabindex="-1"
+          >
+            Niveles
+          </button>
+          <button
+            class="tab"
+            id="tab-referencias"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-referencias"
+            data-tab="referencias"
+            tabindex="-1"
+          >
+            Referencias
+          </button>
+        </div>
+
+        <section
+          class="surface"
+          id="panel-flujo"
+          role="tabpanel"
+          aria-labelledby="tab-flujo"
+          tabindex="0"
+        >
+          <div class="flow-layout">
+            <div>
+              <h2 class="section-title">Fases del flujo</h2>
+              <p class="section-help">
+                Selecciona una fase para consultar sus artefactos y evidencia.
+              </p>
+              <ol class="stepper" id="stepper" aria-label="Fases del flujo"></ol>
+              <div class="loops" id="loops" aria-label="Bucles del flujo"></div>
+            </div>
+            <aside class="detail" id="detalle-fase" aria-live="polite"></aside>
+          </div>
+        </section>
+
+        <section
+          class="surface"
+          id="panel-artefactos"
+          role="tabpanel"
+          aria-labelledby="tab-artefactos"
+          tabindex="0"
+          hidden
+        >
+          <h2 class="section-title">Artefactos y evidencia</h2>
+          <p class="section-help">
+            Alternativa tabular al flujo: estado de cada artefacto según la evidencia recogida.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Fase</th>
+                  <th scope="col">Artefacto</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Evidencia o detalle</th>
+                  <th scope="col">Enlace</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-artefactos"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section
+          class="surface"
+          id="panel-niveles"
+          role="tabpanel"
+          aria-labelledby="tab-niveles"
+          tabindex="0"
+          hidden
+        >
+          <h2 class="section-title">Requisitos por nivel de cambio</h2>
+          <p class="section-help">
+            Cambia el nivel resaltado para comparar qué exige cada uno. La columna resaltada al
+            abrir corresponde al nivel detectado para esta unidad.
+          </p>
+          <div class="level-controls" role="group" aria-label="Nivel a resaltar">
+            <p>Resaltar nivel:</p>
+            <button class="level-button" type="button" data-nivel="L0" aria-pressed="false">
+              L0
+            </button>
+            <button class="level-button" type="button" data-nivel="L1" aria-pressed="false">
+              L1
+            </button>
+            <button class="level-button" type="button" data-nivel="L2" aria-pressed="false">
+              L2
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="level-matrix" id="matriz-niveles">
+              <thead>
+                <tr>
+                  <th scope="col">Artefacto</th>
+                  <th scope="col" data-level="L0">L0</th>
+                  <th scope="col" data-level="L1">L1</th>
+                  <th scope="col" data-level="L2">L2</th>
+                </tr>
+              </thead>
+              <tbody id="cuerpo-niveles"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section
+          class="surface"
+          id="panel-referencias"
+          role="tabpanel"
+          aria-labelledby="tab-referencias"
+          tabindex="0"
+          hidden
+        >
+          <h2 class="section-title">Documentación y enlaces</h2>
+          <p class="section-help">
+            Referencias para comprender el flujo y la unidad de trabajo actual.
+          </p>
+          <ul class="references" id="lista-referencias"></ul>
+        </section>
+      </main>
+
+      <footer id="pie"></footer>
+    </div>
+
+    <script id="feature-flow-data" type="application/json">__FEATURE_FLOW_DATA__</script>
+    <script>
+      (function () {
+        "use strict";
+
+        var data = JSON.parse(
+          document.getElementById("feature-flow-data").textContent,
+        );
+
+        var STATUS = {
+          ok: { symbol: "✓", label: "Completado" },
+          pending: { symbol: "◐", label: "Pendiente" },
+          missing: { symbol: "✕", label: "Falta" },
+          skipped: { symbol: "–", label: "No aplica" },
+          optional: { symbol: "◇", label: "Opcional" },
+          unknown: { symbol: "?", label: "Desconocido" },
+        };
+
+        var PHASE_STATE = {
+          done: { symbol: "✓", label: "Completada" },
+          current: { symbol: "▶", label: "Fase actual" },
+          pending: { symbol: "○", label: "Pendiente" },
+          blocked: { symbol: "✕", label: "Bloqueada" },
+        };
+
+        var LEVEL_LABEL = {
+          required: "✓ Obligatorio",
+          required_when_needed: "◆ Según necesidad",
+          optional: "◇ Opcional",
+          not_applicable: "– No aplica",
+        };
+
+        var REQUIREMENT_CLASS = {
+          required: "ok",
+          required_when_needed: "pending",
+          optional: "optional",
+          not_applicable: "skipped",
+        };
+
+        function el(tag, options, children) {
+          var node = document.createElement(tag);
+          options = options || {};
+          if (options.className) {
+            node.className = options.className;
+          }
+          if (options.text !== undefined) {
+            node.textContent = options.text;
+          }
+          if (options.attrs) {
+            Object.keys(options.attrs).forEach(function (key) {
+              if (options.attrs[key] !== null && options.attrs[key] !== undefined) {
+                node.setAttribute(key, options.attrs[key]);
+              }
+            });
+          }
+          (children || []).forEach(function (child) {
+            if (child === null || child === undefined) {
+              return;
+            }
+            node.appendChild(
+              typeof child === "string" ? document.createTextNode(child) : child,
+            );
+          });
+          return node;
+        }
+
+        function badge(kind, symbol, label, extraClass) {
+          return el("span", {
+            className:
+              "state-badge state-badge--" +
+              (extraClass || kind) +
+              (extraClass ? " " + extraClass : ""),
+            text: symbol + " " + label,
+            attrs: symbol ? { "aria-hidden": "false" } : null,
+          });
+        }
+
+        function statusBadge(status) {
+          var meta = STATUS[status] || { symbol: "?", label: status };
+          return badge(status, meta.symbol, meta.label);
+        }
+
+        function phaseBadge(state) {
+          var meta = PHASE_STATE[state] || { symbol: "○", label: state };
+          return badge(state, meta.symbol, meta.label);
+        }
+
+        function renderHeader() {
+          var unit = data.workUnit;
+          var title = unit.feature
+            ? unit.feature.title
+            : unit.issue
+              ? unit.issue.title || "Tarea de sesión"
+              : "Unidad de trabajo de la sesión";
+          document.title = "feature-flow · " + title;
+          document.getElementById("titulo").textContent = title;
+          var subtitleParts = [];
+          if (unit.feature) {
+            subtitleParts.push(
+              "Feature " +
+                unit.feature.id +
+                (unit.feature.area ? " · " + unit.feature.area : ""),
+            );
+          } else {
+            subtitleParts.push("Tarea sin feature en feature_list.json");
+          }
+          subtitleParts.push("Fase actual inferida: " + data.currentPhaseTitle);
+          document.getElementById("subtitulo").textContent = subtitleParts.join(" · ");
+
+          var chips = document.getElementById("chips");
+          chips.textContent = "";
+          function addChip(label, value, alert) {
+            chips.appendChild(
+              el(
+                "span",
+                { className: "chip" + (alert ? " chip--alert" : "") },
+                [label + ": ", el("strong", { text: value })],
+              ),
+            );
+          }
+          addChip("Nivel", unit.level + " (" + unit.levelSource + ")");
+          addChip(
+            "Estado backlog",
+            unit.feature ? unit.feature.status : "sin feature",
+          );
+          addChip("Rama", unit.branch || "(desconocida)");
+          if (unit.issue) {
+            addChip("Issue", "#" + unit.issue.number);
+          }
+          if (unit.pr) {
+            addChip("PR", "#" + unit.pr.number + " · " + unit.pr.state);
+          } else if (unit.localPrNumber) {
+            addChip("PR", "#" + unit.localPrNumber + " (local)");
+          }
+          if (unit.ahead !== null && unit.ahead !== undefined) {
+            addChip("Commits", "+" + unit.ahead + " / -" + (unit.behind || 0));
+          }
+          if (unit.ahead > 0 && unit.behind > 0) {
+            addChip("Rama desactualizada", String(unit.behind) + " detrás", true);
+          }
+          if (unit.dirtyFiles > 0) {
+            addChip("Sin confirmar", String(unit.dirtyFiles) + " archivo(s)");
+          }
+          if (!unit.remoteConsulted || unit.ghAvailable === false) {
+            addChip("GitHub", "no consultado", true);
+          }
+
+          document.getElementById("snapshot").textContent =
+            "Instantánea: " +
+            data.snapshot.date +
+            " · commit " +
+            data.snapshot.commitShort +
+            " · " +
+            (data.snapshot.remoteConsulted
+              ? "fuentes locales + GitHub (solo lectura)"
+              : "solo fuentes locales");
+        }
+
+        function renderBanners() {
+          var container = document.getElementById("avisos");
+          container.textContent = "";
+          if (data.discrepancies && data.discrepancies.length > 0) {
+            var list = el("ul", {}, data.discrepancies.map(function (item) {
+              return el("li", { text: item });
+            }));
+            container.appendChild(
+              el("div", { className: "banner banner--discrepancy" }, [
+                el("strong", { text: "Discrepancias detectadas" }),
+                list,
+              ]),
+            );
+          }
+          if (data.warnings && data.warnings.length > 0) {
+            var warnList = el("ul", {}, data.warnings.map(function (item) {
+              return el("li", { text: item });
+            }));
+            container.appendChild(
+              el("div", { className: "banner banner--warning" }, [
+                el("strong", { text: "Avisos de la recolección" }),
+                warnList,
+              ]),
+            );
+          }
+        }
+
+        function renderNextStep() {
+          document.getElementById("siguiente-texto").textContent = data.nextStep;
+        }
+
+        var selectedPhaseId = data.currentPhaseId;
+
+        function renderStepper() {
+          var list = document.getElementById("stepper");
+          list.textContent = "";
+          data.phases.forEach(function (phase) {
+            var button = el(
+              "button",
+              {
+                className: "phase-button",
+                attrs: {
+                  type: "button",
+                  "data-phase": phase.id,
+                  "data-state": phase.state,
+                  "aria-pressed": phase.id === selectedPhaseId ? "true" : "false",
+                  "aria-current": phase.id === data.currentPhaseId ? "step" : null,
+                },
+              },
+              [
+                el("span", {
+                  className: "phase-number",
+                  text: String(phase.number).padStart(2, "0"),
+                }),
+                el("span", { className: "phase-title" }, [
+                  phase.title,
+                  phaseBadge(phase.state),
+                ]),
+                el("span", { className: "phase-summary", text: phase.summary }),
+              ],
+            );
+            button.addEventListener("click", function () {
+              selectedPhaseId = phase.id;
+              renderStepper();
+              renderDetail();
+            });
+            list.appendChild(el("li", {}, [button]));
+          });
+        }
+
+        function artifactList(artifacts) {
+          if (!artifacts || artifacts.length === 0) {
+            return el("p", {
+              className: "artifact-detail",
+              text: "Sin artefactos específicos en esta fase.",
+            });
+          }
+          return el(
+            "ul",
+            { className: "artifact-list" },
+            artifacts.map(function (artifact) {
+              var card = el("li", { className: "artifact-card" }, [
+                el("div", { className: "artifact-head" }, [
+                  el("span", { text: artifact.label }),
+                  statusBadge(artifact.status),
+                ]),
+                el("p", { className: "artifact-detail", text: artifact.detail }),
+              ]);
+              if (artifact.href) {
+                card.appendChild(
+                  el("a", {
+                    className: "artifact-link",
+                    text: "Abrir evidencia" + (artifact.repoPath ? " · " + artifact.repoPath : ""),
+                    attrs: {
+                      href: artifact.href,
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                    },
+                  }),
+                );
+              } else if (artifact.repoPath) {
+                card.appendChild(
+                  el("span", {
+                    className: "artifact-link",
+                    text: artifact.repoPath,
+                  }),
+                );
+              }
+              return card;
+            }),
+          );
+        }
+
+        function renderDetail() {
+          var panel = document.getElementById("detalle-fase");
+          panel.textContent = "";
+          var phase = data.phases.find(function (item) {
+            return item.id === selectedPhaseId;
+          });
+          if (!phase) {
+            return;
+          }
+          panel.appendChild(
+            el("div", { className: "artifact-head" }, [
+              el("h2", { text: "Fase " + phase.number + " · " + phase.title }),
+              phaseBadge(phase.state),
+            ]),
+          );
+          panel.appendChild(el("p", { className: "detail-summary", text: phase.summary }));
+          if (phase.humanGate) {
+            panel.appendChild(
+              el("p", {
+                className: "gate-note",
+                text: "Puerta humana: esta fase no se aprueba ni se integra desde un agente.",
+              }),
+            );
+          }
+          if (phase.pending && phase.pending.length > 0) {
+            panel.appendChild(
+              el("p", {
+                className: "detail-summary",
+                text: "Pendiente en esta fase: " + phase.pending.join(", ") + ".",
+              }),
+            );
+          }
+          panel.appendChild(artifactList(phase.artifacts));
+        }
+
+        function renderLoops() {
+          var container = document.getElementById("loops");
+          container.textContent = "";
+          data.loops.forEach(function (loop) {
+            var card = el(
+              "div",
+              {
+                className: "loop-card",
+                attrs: { "data-active": loop.active ? "true" : "false" },
+              },
+              [
+                el("h3", {}, [
+                  loop.label,
+                  el("span", {
+                    className: "state-badge state-badge--" + (loop.active ? "blocked" : "skipped"),
+                    text: loop.active ? "Activo" : "Inactivo",
+                  }),
+                ]),
+                el("p", { text: loop.detail }),
+                el("a", {
+                  text: "Ver procedimiento",
+                  attrs: {
+                    href: loop.href,
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  },
+                }),
+              ],
+            );
+            container.appendChild(card);
+          });
+        }
+
+        function renderArtifactsTable() {
+          var tbody = document.getElementById("tabla-artefactos");
+          tbody.textContent = "";
+          data.artifacts.forEach(function (artifact) {
+            var phase = data.phases.find(function (item) {
+              return item.id === artifact.phase;
+            });
+            var linkCell = el("td");
+            if (artifact.href) {
+              linkCell.appendChild(
+                el("a", {
+                  text: artifact.repoPath || "Abrir",
+                  attrs: {
+                    href: artifact.href,
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  },
+                }),
+              );
+            } else if (artifact.repoPath) {
+              linkCell.appendChild(document.createTextNode(artifact.repoPath));
+            } else {
+              linkCell.appendChild(document.createTextNode("—"));
+            }
+            tbody.appendChild(
+              el("tr", {}, [
+                el("td", { text: phase ? phase.title : artifact.phase }),
+                el("td", { text: artifact.label }),
+                el("td", {}, [statusBadge(artifact.status)]),
+                el("td", { text: artifact.detail }),
+                linkCell,
+              ]),
+            );
+          });
+        }
+
+        var selectedLevel = data.workUnit.level;
+
+        function renderLevelMatrix() {
+          var tbody = document.getElementById("cuerpo-niveles");
+          tbody.textContent = "";
+          data.levelMatrix.forEach(function (row) {
+            var cells = ["L0", "L1", "L2"].map(function (level) {
+              var requirement = row[level];
+              return el("td", {
+                className: level === selectedLevel ? "is-highlight" : "",
+                attrs: { "data-level": level },
+                text: LEVEL_LABEL[requirement] || requirement,
+              });
+            });
+            tbody.appendChild(
+              el("tr", {}, [el("td", { text: row.artifact })].concat(cells)),
+            );
+          });
+          document
+            .querySelectorAll("#matriz-niveles thead th[data-level]")
+            .forEach(function (th) {
+              th.classList.toggle("is-highlight", th.getAttribute("data-level") === selectedLevel);
+            });
+          document.querySelectorAll(".level-button").forEach(function (button) {
+            button.setAttribute(
+              "aria-pressed",
+              button.getAttribute("data-nivel") === selectedLevel ? "true" : "false",
+            );
+          });
+        }
+
+        function renderReferences() {
+          var list = document.getElementById("lista-referencias");
+          list.textContent = "";
+          data.references.forEach(function (reference) {
+            var item = el("li", {}, [
+              el("a", {
+                text: reference.label,
+                attrs: {
+                  href: reference.href,
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+                },
+              }),
+            ]);
+            if (reference.repoPath) {
+              item.appendChild(el("code", { text: reference.repoPath }));
+            } else if (reference.href) {
+              item.appendChild(el("code", { text: reference.href }));
+            }
+            list.appendChild(item);
+          });
+        }
+
+        function setupTabs() {
+          var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+          function activate(tab, focus) {
+            tabs.forEach(function (item) {
+              var selected = item === tab;
+              item.setAttribute("aria-selected", selected ? "true" : "false");
+              item.setAttribute("tabindex", selected ? "0" : "-1");
+              var panel = document.getElementById(item.getAttribute("aria-controls"));
+              if (panel) {
+                panel.hidden = !selected;
+              }
+            });
+            if (focus) {
+              tab.focus();
+            }
+          }
+          tabs.forEach(function (tab, index) {
+            tab.addEventListener("click", function () {
+              activate(tab, false);
+            });
+            tab.addEventListener("keydown", function (event) {
+              var nextIndex = null;
+              if (event.key === "ArrowRight") {
+                nextIndex = (index + 1) % tabs.length;
+              } else if (event.key === "ArrowLeft") {
+                nextIndex = (index - 1 + tabs.length) % tabs.length;
+              } else if (event.key === "Home") {
+                nextIndex = 0;
+              } else if (event.key === "End") {
+                nextIndex = tabs.length - 1;
+              }
+              if (nextIndex !== null) {
+                event.preventDefault();
+                activate(tabs[nextIndex], true);
+              }
+            });
+          });
+        }
+
+        document.querySelectorAll(".level-button").forEach(function (button) {
+          button.addEventListener("click", function () {
+            selectedLevel = button.getAttribute("data-nivel");
+            renderLevelMatrix();
+          });
+        });
+
+        renderHeader();
+        renderBanners();
+        renderNextStep();
+        renderStepper();
+        renderDetail();
+        renderLoops();
+        renderArtifactsTable();
+        renderLevelMatrix();
+        renderReferences();
+        setupTabs();
+        document.getElementById("pie").textContent =
+          "feature-flow · solo lectura · no modifica el repositorio ni GitHub · " +
+          data.snapshot.date +
+          " · commit " +
+          data.snapshot.commitShort;
+      })();
+    </script>
+  </body>
+</html>

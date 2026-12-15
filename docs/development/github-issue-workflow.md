@@ -129,12 +129,26 @@ La PR debe resumir el cambio, nivel asignado y motivo, archivos afectados, prueb
 - Tras integrar, actualizar `PROGRESS.md` y la documentación de continuidad. Actualizar el estado de las features en `feature_list.json` solo con evidencia suficiente.
 - Cerrar el Issue o dejar constancia de las tareas que continúan abiertas.
 
+#### Estado del flujo en la PR
+
+La skill `feature-flow` puede incluir en la descripción de la PR un bloque orientativo «Estado del flujo» generado con:
+
+```bash
+node .agents/skills/feature-flow/scripts/collect.mjs --pr
+```
+
+- El bloque va entre los marcadores `<!-- feature-flow:start -->` y `<!-- feature-flow:end -->` e incluye un diagrama Mermaid reducido de seis fases, la alternativa textual con la fase inferida, pendientes, siguiente paso, evidencia, Issue/feature y una nota de instantánea con fecha y commit.
+- La fase y el nivel mostrados son inferidos a partir de la evidencia y pueden quedar desactualizados: las fuentes de verdad siguen siendo el Issue, `feature_list.json`, la especificación y la PR.
+- Al regenerarlo, reemplazar solo el contenido entre los marcadores para mantener la actualización idempotente. Si la PR cambia tras corregir CI o revisión, regenerarlo y actualizarlo.
+- La skill es de solo lectura: no modifica el repositorio ni GitHub. El agente solo actualiza el cuerpo de la PR con el bloque generado y sin alterar el resto de la descripción.
+
 ## Skills de Harness Starter
 
 | Skill | Aplicación |
 |---|---|
 | `build-brief` | Descubrimiento significativo cuando hay incertidumbre de producto o dominio; normalmente L2. |
 | `feature-spec` | Especificación breve de L1 y especificación SDD completa de cada unidad L2. No es requisito automático de L0. |
+| `feature-flow` | Dashboard HTML local e interactivo con la fase inferida de la unidad de trabajo y bloque Mermaid reducido para la PR; solo lectura y orientativo. |
 | `feature-validator` | Validación independiente obligatoria en L2; proporcional y justificada en L1; no automática en L0. |
 | `harness-starter` | Bootstrap o mantenimiento explícitamente solicitado del harness. |
 

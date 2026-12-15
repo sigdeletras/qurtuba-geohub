@@ -215,9 +215,10 @@
       "Validar que los campos obligatorios están presentes."
     ],
     "evidence": [
-      "Planificación L2 creada el 2026-12-14: Issue #136, rama docs/metadatos-procedencia y especificación docs/specs/metadatos-procedencia.md con contrato JSON 1.0 de procedencia por dataset en data-pipeline/out/provenance, combinación de licencia y atribución vigentes del registro con hechos de captura del manifiesto, verificación de integridad, referencias externas sin captura inventada y rechazo explícito de derivados locales. Sin cambios de código ni de datos; pendiente de aprobación humana del alcance y de la especificación antes de implementar."
+      "Planificación L2 creada el 2026-12-14: Issue #136, rama docs/metadatos-procedencia y especificación docs/specs/metadatos-procedencia.md con contrato JSON 1.0 de procedencia por dataset en data-pipeline/out/provenance, combinación de licencia y atribución vigentes del registro con hechos de captura del manifiesto, verificación de integridad, referencias externas sin captura inventada y rechazo explícito de derivados locales. Sin cambios de código ni de datos; pendiente de aprobación humana del alcance y de la especificación antes de implementar.",
+      "Especificación y evidencia de planificación integradas en master mediante la PR #137 (merge e99f37c, 2026-12-15). La PR solo modifica documentación y backlog: no añade código, dependencias ni datos. La feature permanece not_started a la espera de la aprobación humana del alcance y de la especificación y de la autorización explícita para implementar."
     ],
-    "notes": "Issue #136. Nivel L2 por afectar a procedencia, licencias y redistribución. Especificación propuesta: docs/specs/metadatos-procedencia.md, pendiente de aprobación humana. Depende de recolector-dataset (accepted). Genera procedencia local en data-pipeline/out/provenance sin publicar en public/ ni transformar; publicar-dataset-estatico consumirá esta salida. El modelo exacto de metadatos se cierra en esta feature con un esquema JSON propio versionado 1.0, sin declarar conformidad con DCAT-AP-ES ni JSON-LD."
+    "notes": "Issue #136. Nivel L2 por afectar a procedencia, licencias y redistribución. Especificación propuesta: docs/specs/metadatos-procedencia.md, integrada en master mediante la PR #137 (merge e99f37c, 2026-12-15) pero pendiente de aprobación humana del alcance y de la especificación. Depende de recolector-dataset (accepted). Genera procedencia local en data-pipeline/out/provenance sin publicar en public/ ni transformar; publicar-dataset-estatico consumirá esta salida. El modelo exacto de metadatos se cierra en esta feature con un esquema JSON propio versionado 1.0, sin declarar conformidad con DCAT-AP-ES ni JSON-LD."
   },
   {
     "id": "publicar-dataset-estatico",
@@ -1259,5 +1260,35 @@
       "Decisión del mantenedor (2026-12-15): PNOA 3D y LOD1 como capas independientes; se descarta por ahora la investigación de co-registro vertical y vertical_datum_status permanece unverified."
     ],
     "notes": "Issue #139. Nivel L2 por refactor del shell del visor, convivencia de capas 3D PNOA/LOD1, cambio normativo del vocabulario de aplicaciones y riesgo de regresión de interacción; sin cambios de cálculo, CRS, datum ni pipeline. La especificación sustituye la restricción de lod1-noroeste-piloto que impedía cargar PNOA 3D junto al LOD1. Estado not_started a la espera de aprobación humana de la especificación y autorización explícita de implementación; requerirá validación independiente L2 antes de accepted."
+      },
+  {
+    "id": "feature-flow",
+    "area": "desarrollo",
+    "title": "Visualizar el estado del flujo de una feature desde la sesión",
+    "user_visible_behavior": "El mantenedor puede invocar la skill feature-flow para ver en un dashboard HTML interactivo la fase inferida de la unidad de trabajo de la sesión, su nivel L0/L1/L2, los artefactos y puertas humanas existentes o pendientes y los bucles de corrección, obteniendo además un bloque Mermaid reducido para la descripción de la Pull Request.",
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
+    "status": "passing",
+    "verification": [
+      "Crear la skill en .agents/skills/feature-flow/ con SKILL.md, modelo de fases, colector Node sin dependencias y plantilla HTML autocontenida.",
+      "Detectar la unidad de trabajo desde argumento, rama actual, Issue/PR, PROGRESS.md o feature_list.json, incluido L0 sin feature.",
+      "Recoger evidencia local y, si gh está disponible, Issues, PR y checks en solo lectura con modo degradado explícito.",
+      "Generar dashboard HTML interactivo con stepper, detalle por fase, matriz de artefactos por nivel, bucles y referencias, accesible y sin CDN.",
+      "Generar bloque compacto feature-flow --pr en Mermaid con alternativa textual, instantánea con commit y fecha, y marcadores idempotentes.",
+      "Actualizar docs/development/github-issue-workflow.md con el uso del bloque de estado en la PR.",
+      "Añadir pruebas del colector y del renderizado; ejecutar npm run check, npm run build y ./init.sh.",
+      "Verificar la ejecución sobre la rama actual y el renderizado del Mermaid en GitHub."
+    ],
+    "evidence": [
+      "Skill implementada en .agents/skills/feature-flow/ con SKILL.md, references/flow-model.md, scripts/collect.mjs (ESM Node sin dependencias), assets/dashboard.html y scripts/collect.test.mjs.",
+      "Pruebas del colector y del renderizado: node --test .agents/skills/feature-flow/scripts/collect.test.mjs con 9 tests en verde; integradas en npm test.",
+      "Gates: npm run check en verde (lint, formato, tipos, Vitest 166 tests en 18 ficheros y 9 tests de la skill); npm run build correcto; ./init.sh en verde.",
+      "Ejecución real sobre feat/feature-flow: collect.mjs --json detecta feature-flow, Issue #140, nivel L1 y fase inferida construir; collect.mjs --pr genera el bloque Mermaid entre <!-- feature-flow:start --> y <!-- feature-flow:end --> con instantánea be7341b.",
+      "Dashboard HTML comprobado sin errores de consola ni peticiones externas; pestañas, fases y selector de nivel operativos; layout responsive sin desbordamiento horizontal a 320, 375, 768 y 1280 px; preferencias prefers-reduced-motion respetadas.",
+      "docs/development/github-issue-workflow.md actualizado con la skill y el bloque «Estado del flujo» en la PR (marcadores, instantánea e idempotencia).",
+      "PR #143 abierta hacia master enlazando el Issue #140 con CI en verde (2 checks) y bloque «Estado del flujo» Mermaid publicado en la descripción."
+    ],
+    "notes": "Issue #140. Nivel L1: capacidad nueva de tooling interno, reversible, sin impacto arquitectónico, de datos ni geoespacial. Spec: docs/specs/feature-flow.md."
   }
 ]

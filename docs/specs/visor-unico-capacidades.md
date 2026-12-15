@@ -14,7 +14,7 @@
 - sesión de planificación: 2026-12-15
 - sesión de implementación: 2026-12-15, rama `feat/visor-unico-capacidades`
 - PR de implementación: [#152 — Unificar aplicaciones en visor único con capas independientes](https://github.com/sigdeletras/qurtuba-geohub/pull/152) (integrada en `master` mediante merge `0b4391a`; validación independiente L2 pendiente)
-- Correcciones posteriores: Issue [#154](https://github.com/sigdeletras/qurtuba-geohub/issues/154), rama `fix/visor-unico-ajustes` (panel Edificios, cámara al alternar 2D/3D y atribución contraída)
+- Correcciones posteriores: Issue [#154](https://github.com/sigdeletras/qurtuba-geohub/issues/154), rama `fix/visor-unico-ajustes` y PR [#155](https://github.com/sigdeletras/qurtuba-geohub/pull/155) (panel Edificios, cámara al alternar 2D/3D y atribución contraída)
 
 Decisión del mantenedor (2026-12-15): las teselas 3D PNOA y la capa LOD1 serán **dos capas independientes** en el visor único. Se descarta por ahora la investigación de co-registro vertical; `vertical_datum_status` permanece `unverified`. Esta especificación **sustituye** la restricción de `lod1-noroeste-piloto` que impedía cargar PNOA 3D junto al LOD1.
 

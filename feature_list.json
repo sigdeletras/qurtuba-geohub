@@ -1256,7 +1256,8 @@
       "Gates: npm run check en verde (lint, formato, tipos, Vitest 166 tests en 18 ficheros y 9 tests de la skill); npm run build correcto; ./init.sh en verde.",
       "Ejecución real sobre feat/feature-flow: collect.mjs --json detecta feature-flow, Issue #140, nivel L1 y fase inferida construir; collect.mjs --pr genera el bloque Mermaid entre <!-- feature-flow:start --> y <!-- feature-flow:end --> con instantánea be7341b.",
       "Dashboard HTML comprobado sin errores de consola ni peticiones externas; pestañas, fases y selector de nivel operativos; layout responsive sin desbordamiento horizontal a 320, 375, 768 y 1280 px; preferencias prefers-reduced-motion respetadas.",
-      "docs/development/github-issue-workflow.md actualizado con la skill y el bloque «Estado del flujo» en la PR (marcadores, instantánea e idempotencia)."
+      "docs/development/github-issue-workflow.md actualizado con la skill y el bloque «Estado del flujo» en la PR (marcadores, instantánea e idempotencia).",
+      "PR #143 abierta hacia master enlazando el Issue #140 con CI en verde (2 checks) y bloque «Estado del flujo» Mermaid publicado en la descripción."
     ],
     "notes": "Issue #140. Nivel L1: capacidad nueva de tooling interno, reversible, sin impacto arquitectónico, de datos ni geoespacial. Spec: docs/specs/feature-flow.md."
   }

@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Qurtuba GeoHub · Construir dirigiendo agentes</title>
+    <link rel="stylesheet" href="deck.css" />
+  </head>
+  <body>
+    <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+    <main id="stage" aria-label="Presentación Qurtuba GeoHub">
+      <!-- 01 · PORTADA -->
+      <section class="slide slide--hero active" data-title="Portada">
+        <div class="hero-strata" aria-hidden="true"></div>
+        <div class="hero-top">
+          <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Qurtuba GeoHub</span>
+          <a class="course-ref" href="https://devexpert.io/cursos/expert/ai" target="_blank" rel="noreferrer">Curso AI Expert · DevExpert ↗</a>
+        </div>
+        <div class="hero-body">
+          <p class="hero-kicker">Harness engineering aplicado a un gemelo digital urbano</p>
+          <h1>Construir Qurtuba GeoHub<br /><span>dirigiendo agentes</span></h1>
+          <p class="hero-sub">Presentación de proyecto del curso AI Expert · Cómo ha quedado el arnés, qué proceso apliqué y qué evidencia lo sostiene.</p>
+        </div>
+        <div class="hero-foot">
+          <div><strong>Patricio Soriano</strong><span>SIGdeletras · Geografía, SIG y desarrollo</span></div>
+          <div class="hero-meta">
+            <span>6–14 dic 2026</span>
+            <a href="https://sigdeletras.com/qurtuba-geohub/" target="_blank" rel="noreferrer">Web pública ↗</a>
+            <a href="https://github.com/sigdeletras/qurtuba-geohub" target="_blank" rel="noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+        <aside class="notes">
+          <p><strong>Guión · ≈1 min.</strong> Buenos días. Hoy voy a contar cómo he aplicado el método del curso AI Expert de DevExpert en un proyecto real: Qurtuba GeoHub, una plataforma pública y estática de datos geoespaciales y gemelo digital 3D sobre Córdoba. No vengo a enseñar una lista de herramientas, sino el sistema que he montado para que los agentes trabajen con contexto, límites y evidencia.</p>
+          <p>En los próximos minutos veremos cómo ha quedado el arnés, el proceso que sigo —con el piloto LOD1 como ejemplo— y las lecciones que me llevo. La idea central cabe en una frase: el agente es el que venga; el arnés es tuyo.</p>
+        </aside>
+      </section>
+
+      <!-- 02 · PROYECTO -->
+      <section class="slide slide--project" data-title="Qurtuba en 60 segundos">
+        <header class="slide-head">
+          <div class="head-copy">
+            <span class="eyebrow">El proyecto</span>
+            <h2>Qurtuba en <em>60 segundos</em></h2>
+            <p class="lead">Plataforma pública y estática de datos abiertos y gemelo digital 3D de Córdoba.</p>
+          </div>
+          <span class="slide-tag">Contexto</span>
+        </header>
+
+        <div class="slide-body">
+
+        <div class="grid grid-3" style="gap:16px">
+          <div class="card card--soft">
+            <span class="num">Qué es</span>
+            <h3>Datos abiertos, visor 2D/3D e IoT</h3>
+            <p>Web estática publicada en GitHub Pages, sin backend ni base de datos.</p>
+            <div class="chips mt-10">
+              <span class="chip">Vite + TypeScript</span>
+              <span class="chip">MapLibre · deck.gl</span>
+              <span class="chip">Python + uv</span>
+            </div>
+          </div>
+          <div class="card">
+            <span class="num">Estado a 14 dic 2026</span>
+            <h3>Disponible, en curso y pendiente</h3>
+            <ul class="check-list">
+              <li><strong>Disponible:</strong> visor, mediciones y buscador.</li>
+              <li><strong>En curso:</strong> LOD1 Noroeste, <span class="mono">passing</span>.</li>
+              <li><strong>Pendiente:</strong> catálogo, IoT y validación L2.</li>
+            </ul>
+          </div>
+          <div class="card card--green">
+            <span class="num">El proyecto en cifras</span>
+            <div class="project-stats">
+              <div class="project-stat project-stat--wide">
+                <b>16</b>
+                <div><span>features implementadas</span><em>de 48 · 11 accepted · 5 passing</em></div>
+              </div>
+              <div class="project-stat"><b>26</b><span>specs</span></div>
+              <div class="project-stat"><b>10</b><span>ADR</span></div>
+              <div class="project-stat"><b>78</b><span>sesiones</span></div>
+              <div class="project-stat"><b>96</b><span>PR integradas</span><em>1 abierta</em></div>
+            </div>
+          </div>
+        </div>
+
+        </div>
+        <aside class="notes">
+          <p><strong>Guión · ≈1 min.</strong> Qurtuba GeoHub es una plataforma pública y estática. En el frontend usa Vite y TypeScript, con MapLibre y deck.gl para el visor 2D y 3D; las tareas de datos están en Python con uv, y todo se publica en GitHub Pages, sin backend ni base de datos. Hoy está disponible el visor con mediciones y el buscador. El catálogo, el IoT y las áreas demostrativas siguen pendientes. El piloto LOD1 del Noroeste está en la rama de trabajo, en estado passing, pero todavía no accepted.</p>
+          <p>En la tarjeta de cifras vemos el balance: 48 features registradas, de las que 16 están implementadas —11 accepted y 5 passing—; 26 specs, 10 ADR, 78 sesiones registradas y 96 PR integradas, con una abierta. Cada estado tiene evidencia detrás, y lo implementado, lo que está en curso y lo propuesto se declaran por separado. Es una regla de ingeniería que evita presentar hipótesis como capacidades.</p>
+        </aside>
+      </section>
+
+      <!-- 03 · TESIS -->
+      <section class="slide" data-title="El arnés es tuyo">
+        <header class="slide-head">
+          <div class="head-copy">
+            <span class="eyebrow">El problema</span>
+            <h2>El reto no era que el agente <em>escribiera código</em></h2>
+            <p class="lead">Lo difícil es que sepa qué construir, con qué límites y cómo demostrar que está bien.</p>
+          </div>
+          <span class="slide-tag">Tesis</span>
+        </header>
+
+        <div class="slide-body">
+
+        <div class="grid grid-2" style="gap:16px">
+          <div class="card card--domain">
+            <span class="num">Enfoque ingenuo</span>
+            <h3>Prompt → código → confiar</h3>
+            <ul class="check-list" style="--dot:var(--domain)">
+              <li>El contexto vive en el chat y se pierde.</li>
+              <li>El alcance crece sin avisar.</li>
+              <li>«Hecho» sin evidencia reproducible.</li>
+            </ul>
+          </div>
+          <div class="card card--green">
+            <span class="num">Lo que hace falta</span>
+            <h3>Un sistema alrededor del modelo</h3>
+            <p>Un entorno versionado en el repositorio, no un prompt más largo.</p>
+            <div class="chips mt-10">
+              <span class="chip">Instrucciones</span>
+              <span class="chip">Contexto</span>
+              <span class="chip">Procedimientos</span>
+              <span class="chip">Verificación</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card--dark mt-18" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px">
+          <p class="big-quote" style="color:#fff;font-size:30px;max-width:850px">«El agente es el que venga. <em style="color:var(--green-400)">El arnés es tuyo</em>.»</p>
+          <span class="mono" style="color:#9fbfae;font-size:11px">— AI Expert</span>
+        </div>
+
+        </div>
+        <aside class="notes">
+          <p><strong>Guión · ≈1 min.</strong> El reto no era que el agente escribiera código: eso ya lo hace bien. El problema es que sepa qué construir, con qué límites y cómo demostrar que está bien. En el enfoque ingenuo —prompt, código y confiar— el contexto vive en el chat y se pierde, el alcance crece sin avisar y se declara hecho sin evidencia.</p>
+          <p>Lo que hace falta es un sistema alrededor del modelo: un entorno versionado en el repositorio que reúne instrucciones, contexto, procedimientos y verificación. No es un prompt más largo. El modelo cambia; las reglas, los contratos y los controles se quedan en el repositorio. Como resume la frase del curso: el agente es el que venga; el arnés es tuyo.</p>
+        </aside>
+      </section>
+
+      <!-- 04 · MAPEO CURSO -->
+      <section class="slide slide--tight" data-title="Del curso al repositorio">
+        <header class="slide-head">
+          <div class="head-copy">
+            <span class="eyebrow">Curso → repositorio</span>
+            <h2>Lo que aprendimos, <em>aplicado</em></h2>
+            <p class="lead">Cada semana dejó una pieza concreta en el repositorio.</p>
+          </div>
+          <span class="slide-tag">6 módulos</span>
+        </header>
+
+        <div class="slide-body">
+
+        <div class="grid grid-3" style="gap:12px">
+          <div class="card">
+            <span class="num">Semana 1 · Discovery</span>
+            <h3>Entender antes de programar</h3>
+            <div class="chips mt-10"><span class="chip">build-brief</span><span class="chip">CONTEXT.md</span><span class="chip">ADR</span></div>
+          </div>
+          <div class="card">
+            <span class="num">Semana 2 · Contexto y SDD</span>
+            <h3>El repo es memoria y contrato</h3>
+            <div class="chips mt-10"><span class="chip">AGENTS.md</span><span class="chip">26 specs</span><span class="chip">L0/L1/L2</span></div>
+          </div>
+          <div class="card">
+            <span class="num">Semana 3 · Entornos y roles</span>
+            <h3>Límites y validación aparte</h3>
+            <div class="chips mt-10"><span class="chip">pre-commit</span><span class="chip">feature-validator</span><span class="chip chip--domain">humano decide</span></div>
+          </div>
+          <div class="card">
+            <span class="num">Semana 4 · Loop engineering</span>
+            <h3>Planificar → implementar → verificar</h3>
+            <div class="chips mt-10"><span class="chip">init.sh</span><span class="chip">GitHub Actions</span><span class="chip">review-and-fix-flow</span></div>
+          </div>
+          <div class="card">
+            <span class="num">Semana 5 · AI Product</span>
+            <h3>Saber dónde no meter IA</h3>
+            <div class="chips mt-10"><span class="chip">3 líneas</span><span class="chip">sin chatbot</span><span class="chip">ADR 0001</span></div>
+          </div>
+          <div class="card card--green">
+            <span class="num">Semana 6 · Orquestación</span>
+            <h3>Flujo con control humano</h3>
+            <div class="chips mt-10"><span class="chip">Issue → PR → merge</span><span class="chip">96 PR</span></div>
+          </div>
+        </div>
+
+        </div>
+        <aside class="notes">
+          <p><strong>Guión · ≈1,5 min.</strong> Este es el mapeo de las seis semanas del curso a decisiones concretas. Semana 1, discovery: antes de programar usé build-brief, con una pregunta cada vez, para fijar vocabulario, alcance mínimo, no-metas y riesgos; de ahí salieron CONTEXT.md, el modelo de dominio y los primeros ADR. Semana 2, contexto y SDD: el repositorio es la memoria y el contrato; AGENTS.md dirige la lectura y cada feature tiene su spec, criterios de aceptación y evidencia.</p>
+          <p>Semana 3, entornos y roles: ramas, hooks, límites claros y un validador independiente en sesión distinta para L2; la persona decide. Semana 4, loop engineering: init.sh, pre-commit, CI y un procedimiento escrito para diagnosticar y corregir fallos. Semana 5, AI Product: criterio para no meter IA donde no toca; la IA está en cómo construyo, no en el producto como chatbot. Semana 6, orquestación: el flujo de Issue a spec, rama, PR y merge está definido y se ejecuta, pero las aprobaciones y los merges son manuales a propósito.</p>
+        </aside>
+      </section>
+
+      <!-- 05 · HARNESS -->
+      <section class="slide slide--tight" data-title="Cómo ha quedado el arnés">
+        <header class="slide-head">
+          <div class="head-copy">
+            <span class="eyebrow">El harness</span>
+            <h2>Cómo ha quedado el <em>arnés</em></h2>
+            <p class="lead">Seis capas dentro del repositorio. Portable entre entornos, sin depender de un modelo concreto.</p>
+          </div>
+          <span class="slide-tag">Mapa del repositorio</span>
+        </header>
+
+        <div class="slide-body">
+
+        <div class="grid grid-3" style="gap:12px">
+          <div class="card">
+            <span class="num">Instrucciones y límites</span>
+            <h3 class="mono" style="font-size:14px">AGENTS.md</h3>
+            <p>Qué leer, cómo clasificar el cambio y qué no tocar.</p>
+          </div>
+          <div class="card">
+            <span class="num">Contexto y decisiones</span>
+            <h3 class="mono" style="font-size:14px">CONTEXT.md · docs/adr/</h3>
+            <p>Vocabulario estable y 10 decisiones versionadas.</p>
+          </div>
+          <div class="card">
+            <span class="num">Contratos y backlog</span>
+            <h3 class="mono" style="font-size:14px">feature_list.json · specs/</h3>
+            <p>48 features, 26 specs, estado y evidencia.</p>
+          </div>
+          <div class="card">
+            <span class="num">Procedimientos</span>
+            <h3 class="mono" style="font-size:14px">.agents/skills/</h3>
+            <p>Cuatro skills portables para el ciclo completo.</p>
+          </div>
+          <div class="card">
+            <span class="num">Verificación</span>
+            <h3 class="mono" style="font-size:14px">init.sh · pre-commit · CI</h3>
+            <p>Lint, formato, tipos, tests y build deterministas.</p>
+          </div>
+          <div class="card">
+            <span class="num">Continuidad y entrega</span>
+            <h3 class="mono" style="font-size:14px">PROGRESS.md · .github/</h3>
+            <p>78 sesiones con evidencia, riesgos y siguiente paso.</p>
+          </div>
+        </div>
+
+        <div class="callout mt-14">
+          <div><strong>No es una carpeta de prompts.</strong> Es un sistema versionado en Git, auditable y portable: las reglas y las skills viven en el repositorio, no en la herramienta.</div>
+        </div>
+
+        </div>
+        <aside class="notes">
+          <p><strong>Guión · ≈1,5 min.</strong> Este es el arnés final, organizado en seis capas. Primera: instrucciones y límites en AGENTS.md, que dice qué leer según el riesgo, cómo clasificar el cambio y qué no se puede tocar. Segunda: contexto y decisiones, con CONTEXT.md y los 10 ADR. Tercera: contratos y backlog, con feature_list.json como fuente de verdad y 26 specs versionadas que definen qué significa hecho.</p>
+          <p>Cuarta: procedimientos, cuatro skills portables para descubrir, especificar, validar y arrancar el harness. Quinta: verificación, con init.sh, pre-commit y CI ejecutando lint, formato, tipos, tests y build. Sexta: continuidad y entrega, con PROGRESS.md —78 sesiones con evidencias y siguiente paso— y plantillas de Issue y PR.</p>
+          <p>Lo importante es que no es una carpeta de prompts: es un sistema versionado en Git, auditable y portable entre OpenCode, ChatGPT u otros entornos. Las reglas y las skills viven en el repositorio, no en la herramienta.</p>
+        </aside>
+      </section>
+
+      <!-- 06 · L0 L1 L2 -->
+      <section class="slide slide--tight" data-title="Proceso proporcional L0 / L1 / L2">
+        <header class="slide-head">
+          <div class="head-copy">
+            <span class="eyebrow">Proceso proporcional</span>
+            <h2>El riesgo manda, no el <em>tamaño del diff</em></h2>
+            <p class="lead">L significa nivel: L0, L1 y L2 gradúan planificación y validación según el riesgo.</p>
+          </div>
+          <span class="slide-tag">L = nivel · change-planning.md</span>
+        </header>
+
+        <div class="slide-body">
+
+        <div class="grid grid-3" style="gap:14px">
+          <div class="card">
+            <span class="num">L0 · Cambio acotado</span>
+            <h3>Local, conocido, reversible</h3>
+            <ul class="check-list">
+              <li>Resultado esperado y cómo comprobarlo</li>
+              <li>Pruebas focalizadas + gates</li>
+              <li>Sin spec extensa</li>
+            </ul>
+            <p class="small mt-10"><strong>Ej.:</strong> índice sticky (PR #120)</p>
+          </div>
+          <div class="card card--green">
+            <span class="num">L1 · Feature convencional</span>
+            <h3>Alcance definido, riesgo acotado</h3>
+            <ul class="check-list">
+              <li>Issue + feature + spec breve</li>
+              <li>Tests y CI proporcionales</li>
+              <li><span class="mono">feature-validator</span> si el riesgo lo pide</li>
+            </ul>
+            <p class="small mt-10"><strong>Ej.:</strong> «Cómo se construye» (PR #111)</p>
+          </div>
+          <div class="card card--domain">
+            <span class="num">L2 · Complejo o alto riesgo</span>
+            <h3>CRS, datum, 3D, licencias, arquitectura</h3>
+            <ul class="check-list">
+              <li>Spec SDD + ADR si cambia una decisión</li>
+              <li>Evidencia empírica con datos reales</li>
+              <li>Validador independiente en sesión distinta</li>
+            </ul>
+            <p class="small mt-10"><strong>Ej.:</strong> LOD1 Noroeste (PR #127)</p>
+          </div>
+        </div>
+
+        <div class="callout callout--domain mt-16">
+          <div><strong>Si hay duda, sube de nivel. Escalar es parar y pedir aprobación.</strong> Rama, PR, tests, CI y revisión humana son comunes a todos los niveles.</div>
+        </div>
+
+        </div>
+        <aside class="notes">
+          <p><strong>Guión · ≈1,5 min.</strong> La L significa nivel: L0, L1 y L2 son los tres niveles de planificación y validación según el riesgo. Una de las decisiones que más me ha servido es que el proceso sea proporcional al riesgo y no al tamaño del diff. L0 es un cambio acotado: local, reversible, sin spec extensa; basta con definir el resultado esperado, hacer pruebas focalizadas, pasar los gates y la revisión humana. Un ejemplo fue la corrección del índice sticky.</p>
+          <p>L1 es una feature convencional apoyada en decisiones existentes: Issue, unidad en feature_list, spec breve con feature-spec, tests y CI. Así hice «Cómo se construye Qurtuba».</p>
+          <p>L2 es complejo o de alto riesgo: arquitectura, seguridad, licencias, CRS, datum, topología, mediciones, LiDAR o 3D. Ahí hay análisis de impacto, spec SDD, ADR si cambia una decisión, evidencia empírica y validación independiente con feature-validator en sesión distinta. La licencia CKAN, el buscador catastral y el piloto LOD1 son L2. Si hay duda, se sube de nivel; y escalar es detenerse y pedir aprobación. Rama, PR, tests, CI y revisión humana son comunes a todos los niveles.</p>
+        </aside>
+      </section>
+
+      <!-- 07 · ROLES Y FLUJO -->
+      <section class="slide slide--tight" data-title="Roles, skills y flujo">
+        <header class="slide-head">
+          <div class="head-copy">
+            <span class="eyebrow">Procedimientos y roles</span>
+            <h2>Quién hace qué, <em>y con qué límites</em></h2>
+            <p class="lead">La IA propone; los scripts verifican; la persona decide.</p>
+          </div>
+          <span class="slide-tag">Issue → PR → merge</span>
+        </header>
+
+        <div class="slide-body">
+
+        <div class="grid grid-3" style="gap:14px">
+          <div class="card">
+            <span class="num">IA · agente</span>
+            <h3>Propone, redacta, implementa y revisa</h3>
+            <div class="chips mt-10">
+              <span class="chip">build-brief</span>
+              <span class="chip">feature-spec</span>
+              <span class="chip">feature-validator</span>
+              <span class="chip">harness-starter</span>
+            </div>
+          </div>
+          <div class="card card--soft">
+            <span class="num">Scripts y CI</span>
+            <h3>Verifican sin depender de la memoria</h3>
+            <p>Lint · formato · tipos · tests · build en <span class="mono">init.sh</span>, pre-commit y GitHub Actions.</p>
+          </div>
+          <div class="card card--green">
+            <span class="num">Persona</span>
+            <h3>Decide, aprueba, valida y mergea</h3>
+            <p>Clasifica el riesgo, aprueba alcance y spec, y mantiene la responsabilidad final.</p>
+          </div>
+        </div>
+
+        <div class="flow mt-16">
+          <div class="flow-step"><span class="n">01</span><strong>Issue</strong>Necesidad</div>
+          <span class="arrow">→</span>
+          <div class="flow-step"><span class="n">02</span><strong>Triage</strong>L0 / L1 / L2</div>
+          <span class="arrow">→</span>
+          <div class="flow-step flow-step--human"><span class="n">03 · humano</span><strong>Autorizar</strong>Alcance y spec</div>
+          <span class="arrow">→</span>
+          <div class="flow-step"><span class="n">04</span><strong>Rama + init.sh</strong>Base verde</div>
+          <span class="arrow">→</span>
+          <div class="flow-step"><span class="n">05</span><strong>Implementar + PR</strong>Tests y evidencia</div>
+          <span class="arrow">→</span>
+          <div class="flow-step flow-step--human"><span class="n">06 · humano</span><strong>Validar y mergear</strong>CI + revisión</div>
+        </div>
+
+        <div class="card card--dark mt-16" style="padding:13px 20px">
+          <p style="color:#e2f0e7;font-size:14.5px"><strong style="color:#fff">Reglas duras:</strong> sin commits a <span class="mono">master</span> · sin merges automáticos · Issues = entrada no confiable · sin secretos. <span style="color:#b9d4c6">Hoy la orquestación es manual a propósito.</span></p>
+        </div>
+
+        </div>
+        <aside class="notes">
+          <p><strong>Guión · ≈1,5 min.</strong> El reparto de responsabilidades es claro. La IA propone, redacta, implementa y revisa. Usa cuatro skills: build-brief para descubrir, feature-spec para convertir una feature en contrato, feature-validator para una revisión independiente que no se cree el resumen del implementador, y harness-starter solo para arrancar o mantener el arnés. Los scripts y la CI verifican: son controles mecánicos que no dependen de que el agente se acuerde. Y la persona decide, aprueba y mergea.</p>
+          <p>El flujo es: Issue, triage L0/L1/L2, autorizar alcance y spec, rama con init.sh, implementar y abrir PR, y validar y mergear. Las reglas duras: el agente no commitea a master, no aprueba ni integra PR, no cambia protecciones; el contenido de Issues es entrada no confiable; y no hay secretos. Hoy la orquestación es manual a propósito: no hay agentes lanzados por etiquetas ni merges automáticos. Automatizar aprobaciones exigiría permisos y manejo de fallos que no era el riesgo que tocaba asumir.</p>
+        </aside>
+      </section>
+
+      <!-- 08 · VERIFICACIÓN Y CASO LOD1 -->
+      <section class="slide slide--tight slide--verify" data-title="Verificación real y caso LOD1">
+        <header class="slide-head">
+          <div class="head-copy">
+            <span class="eyebrow">Loop engineering · caso L2</span>
+            <h2>El loop no se cree <em>a sí mismo</em></h2>
+            <p class="lead">El agente implementa; los comandos deterministas, la CI y la evidencia empírica comprueban.</p>
+          </div>
+          <span class="slide-tag">Gates + LOD1 Noroeste</span>
+        </header>
+
+        <div class="slide-body">
+
+        <div class="grid grid-2-1" style="gap:14px;align-items:stretch">
+          <div class="stack gap-10">
+            <div class="terminal" style="font-size:12px;line-height:1.48;padding:13px 16px">
+              <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+              <div><span class="cmd">$ ./init.sh</span></div>
+              <div class="ok">+ pre-commit run --all-files</div>
+              <div>  frontend-quality <span class="dim">→ eslint · prettier · tsc · vitest</span> <span class="ok">142 ✓</span></div>
+              <div>  python-lint / format <span class="dim">→ ruff</span> <span class="ok">✓</span></div>
+              <div>  python-types <span class="dim">→ mypy strict</span> <span class="ok">✓</span></div>
+              <div>  python-tests <span class="dim">→ pytest</span> <span class="ok">54 ✓</span></div>
+              <div class="ok">+ npm run build ✓</div>
+            </div>
+
+            <div class="callout callout--domain">
+              <div><strong>Una CI verde no certifica CRS, datum, licencias ni UX.</strong> Por eso L2 añade evidencia empírica, revisión visual y validador independiente.</div>
+            </div>
+
+            <div class="card card--soft" style="padding:11px 15px">
+              <p class="small" style="color:var(--ink)"><strong>Tres fallos → tres mejoras permanentes:</strong> refcatastral → spec corregida · MultiPolygon → test de regresión · hook en worktrees → <span class="mono">init.sh</span>.</p>
+            </div>
+          </div>
+
+          <div class="stack gap-10">
+            <div class="card">
+              <span class="num">Piloto LOD1 Noroeste · Issue #126 · PR #127</span>
+              <h3>De una petición a 1.370 edificios 3D</h3>
+              <div class="stat-row mt-10" style="grid-template-columns:repeat(2,1fr)">
+                <div class="mini-stat"><b>1.370</b><span>edificios con volumen (de 1.377 candidatos)</span></div>
+                <div class="mini-stat"><b>7</b><span>excluidos con motivo</span></div>
+                <div class="mini-stat"><b>0</b><span>cambios en checksums de origen</span></div>
+                <div class="mini-stat"><b>14</b><span>atributos en la ficha del visor</span></div>
+              </div>
+            </div>
+            <div class="card card--green">
+              <span class="num" style="color:var(--green-700)">Estado honesto</span>
+              <p style="color:var(--ink);font-size:15px"><strong><span class="mono">passing</span> ≠ <span class="mono">accepted</span>.</strong> Faltan validación visual, validador L2 independiente, licencias y datum vertical. La escena con PNOA 3D queda bloqueada.</p>
+            </div>
+          </div>
+        </div>
+
+        </div>
+        <aside class="notes">
+          <p><strong>Guión · ≈1,5 min.</strong> El loop no se cree a sí mismo: el agente implementa, pero los comandos deterministas y la CI comprueban, y la evidencia se registra en el repositorio. init.sh instala desde lockfiles, prepara el hook, ejecuta pre-commit y construye. En la rama del piloto, el frontend pasa ESLint, Prettier, TypeScript y 142 tests de Vitest; Python pasa Ruff, formato, mypy strict y 54 tests; y el build termina en verde.</p>
+          <p>Pero una CI verde no certifica corrección geoespacial ni experiencia de usuario: solo demuestra que han pasado sus controles. Por eso L2 añade evidencia empírica, revisión visual y validador independiente. El caso LOD1 del Noroeste es el ejemplo: 37.850 edificios en el insumo, 1.377 candidatos en el ámbito, 1.370 con volumen y 7 excluidos con motivo; cero cambios en los checksums de origen. Y el estado es passing, no accepted: faltan confirmación visual, validación L2 independiente, licencias y resolver el datum vertical; por eso la escena con PNOA 3D está bloqueada.</p>
+          <p>Tres fallos reales dejaron huella permanente: una referencia catastral corrigió la spec, un MultiPolygon detectado en el navegador añadió un test de regresión, y un hook roto en worktrees cambió init.sh y el procedimiento.</p>
+        </aside>
+      </section>
+
+      <!-- 09 · OTRAS DERIVADAS -->
+      <section class="slide slide--tight slide--extra" data-title="Otras derivadas de la IA">
+        <header class="slide-head">
+          <div class="head-copy">
+            <span class="eyebrow">Más allá del núcleo</span>
+            <h2>Otras derivadas <em>de la IA</em></h2>
+            <p class="lead">Usos vinculados al proyecto que no forman parte directa del producto, pero ya aportan valor.</p>
+          </div>
+          <span class="slide-tag">Otros desarrollos</span>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid grid-2" style="gap:14px">
+            <div class="card">
+              <span class="num">Uso diario</span>
+              <h3>ChatGPT móvil · licencia free</h3>
+              <p>Cuenta freemium aprovechada al máximo y compatible con el API de inferencia de DevExpert. El harness evita el desborde de contexto y los resultados son muy buenos.</p>
+            </div>
+            <div class="card extra-visual">
+              <div>
+                <span class="num">Diseño visual</span>
+                <h3>IA para la identidad y las pantallas</h3>
+                <p>Sin formación ni conocimientos previos; gran ayuda para explorar y definir el sistema visual.</p>
+              </div>
+              <figure class="extra-shot">
+                <img src="../docs/design/screens/portada.png" alt="Captura de la portada de Qurtuba GeoHub" />
+                <figcaption>Portada · «Archivo y estratos»</figcaption>
+              </figure>
+            </div>
+            <div class="card">
+              <span class="num">Vigilancia</span>
+              <h3>Radar de novedades</h3>
+              <p>ChatGPT y Grok —visto en el curso— para seguir novedades y recoger ideas para la plataforma.</p>
+            </div>
+            <div class="card card--green">
+              <span class="num">Herramienta interna</span>
+              <h3>Editor para el Cuaderno</h3>
+              <p>Desarrollo creado con IA, de gran utilidad. Pendiente de convertir en <span class="mono">Skill</span>.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          <p><strong>Guión · ≈1 min.</strong> Además del harness, hay otros desarrollos vinculados al proyecto que no están directamente relacionados con el producto, pero sí con la IA. Primero, uso diario de ChatGPT desde el móvil con licencia free: aprovecho al máximo la cuenta freemium, compatible con el API de inferencia de DevExpert; con el harness se controla el desborde de contexto y está dando muy buenos resultados.</p>
+          <p>Segundo, diseño visual con IA: sin formación ni conocimientos previos, me ha ayudado mucho a explorar y definir la identidad visual y las pantallas; ahí tenéis una captura de la portada. Tercero, un radar de novedades con ChatGPT y Grok, que conocí en el curso, para seguir noticias y sacar ideas para la plataforma. Y cuarto, un editor para el Cuaderno, creado con IA, muy útil, pendiente de convertir en Skill. Son usos laterales, pero muestran que la IA no solo sirve para programar: también ayuda a diseñar, vigilar el entorno y construir herramientas internas.</p>
+        </aside>
+      </section>
+
+      <!-- 10 · LECCIONES Y CIERRE -->
+      <section class="slide slide--close" data-title="Lecciones y cierre">
+        <header class="slide-head">
+          <div class="head-copy">
+            <span class="eyebrow">Lo que me llevo · gracias</span>
+            <h2>Delegación controlada<br /><em style="color:var(--green-400)">con evidencia</em></h2>
+          </div>
+          <span class="slide-tag" style="background:transparent;color:#b8d4c5;border-color:rgba(255,255,255,.22)">AI Expert</span>
+        </header>
+
+        <div class="slide-body">
+
+        <div class="grid grid-2" style="gap:18px">
+          <div class="stack" style="gap:10px">
+            <div class="card card--outline-dark"><strong style="color:#fff;font-family:var(--font-display);font-size:17.5px">El agente es intercambiable; el arnés es el activo.</strong><p class="small" style="margin-top:4px">OpenCode y ChatGPT usaron las mismas reglas y skills.</p></div>
+            <div class="card card--outline-dark"><strong style="color:#fff;font-family:var(--font-display);font-size:17.5px">Contexto curado &gt; prompt largo.</strong><p class="small" style="margin-top:4px">Un artefacto, una responsabilidad; se referencia por ruta.</p></div>
+            <div class="card card--outline-dark"><strong style="color:#fff;font-family:var(--font-display);font-size:17.5px">La spec es contrato hasta que la evidencia la corrige.</strong><p class="small" style="margin-top:4px">Si la realidad la desmiente, se actualiza con pruebas.</p></div>
+            <div class="card card--outline-dark"><strong style="color:#fff;font-family:var(--font-display);font-size:17.5px">La supervisión humana es diseño.</strong><p class="small" style="margin-top:4px">Aprender a usar IA incluye decidir dónde no usarla.</p></div>
+          </div>
+
+          <div class="card card--outline-dark links-panel">
+            <span class="num">Enlaces</span>
+            <div class="link-list">
+              <a href="https://sigdeletras.com/qurtuba-geohub/" target="_blank" rel="noreferrer">
+                <span class="link-label">Web pública ↗</span>
+                <span class="link-url">https://sigdeletras.com/qurtuba-geohub/</span>
+              </a>
+              <a href="https://sigdeletras.com/qurtuba-geohub/como-se-construye.html" target="_blank" rel="noreferrer">
+                <span class="link-label">Cómo se construye ↗</span>
+                <span class="link-url">https://sigdeletras.com/qurtuba-geohub/como-se-construye.html</span>
+              </a>
+              <a href="https://github.com/sigdeletras/qurtuba-geohub" target="_blank" rel="noreferrer">
+                <span class="link-label">Repositorio GitHub ↗</span>
+                <span class="link-url">https://github.com/sigdeletras/qurtuba-geohub</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        </div>
+        <aside class="notes">
+          <p><strong>Guión · ≈1,5 min.</strong> Termino con cuatro lecciones. Primera: el agente es intercambiable; el arnés es el activo. En Qurtuba han convivido DevExpert/OpenCode y ChatGPT con las mismas reglas y skills. Segunda: contexto curado con responsabilidad única supera al prompt largo; cada artefacto responde a una pregunta y se referencia por ruta.</p>
+          <p>Tercera: la spec es un contrato hasta que la evidencia la corrige; si la realidad la desmiente, se actualiza con pruebas. Cuarta: la supervisión humana es diseño, no desconfianza; detectar un bug visual, revisar licencias o frenar un datum no verificado forma parte del sistema. Y una lección de producto: aprender a usar IA incluye decidir dónde no usarla. Hoy la IA está en cómo construyo Qurtuba; no hay chatbot en el mapa porque la arquitectura es estática y no había un caso que justificara coste, dependencia y mantenimiento.</p>
+          <p>La tesis es delegación controlada con evidencia, no autonomía total. Los enlaces a la web pública, a «Cómo se construye» y al repositorio están en la diapositiva. Gracias.</p>
+        </aside>
+      </section>
+    </main>
+
+    <div class="hud" aria-label="Controles de presentación">
+      <div class="hud-inner">
+        <button id="prevBtn" type="button" aria-label="Diapositiva anterior">←</button>
+        <span class="counter" id="counter">01 / 10</span>
+        <button id="nextBtn" type="button" aria-label="Diapositiva siguiente">→</button>
+        <button id="notesBtn" type="button" title="Guión (N)">Guión</button>
+        <button id="fullBtn" type="button" title="Pantalla completa (F)">Pantalla completa</button>
+        <button id="helpBtn" type="button" title="Ayuda (?)">?</button>
+      </div>
+    </div>
+
+    <aside class="notes-panel" id="notesPanel" aria-hidden="true">
+      <div class="nhead">
+        <strong id="notesTitle">Guión</strong>
+        <button id="closeNotes" type="button">cerrar · Esc</button>
+      </div>
+      <div class="nbody" id="notesBody"></div>
+    </aside>
+
+    <div class="help" id="help" role="dialog" aria-modal="true" aria-label="Atajos de teclado">
+      <div class="help-card">
+        <h3>Atajos de la presentación</h3>
+        <div class="help-grid">
+          <span><kbd>←</kbd> <kbd>→</kbd> / <kbd>Espacio</kbd></span><span>Anterior / siguiente</span>
+          <span><kbd>N</kbd> o <kbd>S</kbd></span><span>Mostrar u ocultar guión</span>
+          <span><kbd>F</kbd></span><span>Pantalla completa</span>
+          <span><kbd>1</kbd>…<kbd>9</kbd> · <kbd>0</kbd></span><span>Saltar a diapositiva</span>
+          <span><kbd>H</kbd> o <kbd>?</kbd></span><span>Esta ayuda</span>
+          <span><kbd>Esc</kbd></span><span>Cerrar paneles</span>
+        </div>
+        <p class="small muted" style="margin-top:14px">Para exportar a PDF: imprime la página en horizontal y activa «Guardar como PDF». Cada diapositiva ocupa una página.</p>
+      </div>
+    </div>
+
+    <script src="deck.js"></script>
+  </body>
+</html>

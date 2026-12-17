@@ -30,7 +30,7 @@ El pipeline se ejecuta localmente por el responsable. Incluye la descarga, valid
 - Validar coherencia entre registro, procedencia y ficheros capturados.
 - Publicar la captura original autorizada, conservando exactamente sus bytes y formato de origen.
 - Generar inicialmente una distribución GeoJSON cuando el recurso y el formato lo permitan, destinada a vista previa y consumo directo por el visor y otras aplicaciones.
-- Evaluar distribuciones adicionales comprimidas o columnares, especialmente GeoParquet, sin sustituir ni alterar la captura original.
+- No generar distribuciones en formatos alternativos en esta primera versión. La captura original se conserva sin modificaciones y mantiene su referencia de origen.
 - Publicar metadatos y enlaces externos para recursos `external_reference` cuando esté permitido publicar sus metadatos.
 - Incorporar al repositorio GitHub únicamente datasets seleccionados y de volumen asumible, respetando ADR 0005; no convertir Git en almacenamiento de grandes volúmenes.
 - Generar un índice JSON del catálogo y una ficha JSON por dataset.
@@ -45,7 +45,7 @@ El pipeline se ejecuta localmente por el responsable. Incluye la descarga, valid
 - Perfilado geoespacial, CRS, extensión, topología, calidad o caracterización: corresponde a `caracterizacion-recursos`.
 - Productos analíticos y observatorio.
 - Descarga o consulta de CKAN, actualización del registro o ejecución del recolector.
-- Transformaciones temáticas, reproyecciones, simplificaciones o derivados analíticos. La conversión técnica de formato para generar distribuciones equivalentes (por ejemplo, GeoJSON a GeoParquet) podrá contemplarse como distribución adicional, siempre que se documente y verifique que no altera el contenido semántico.
+- Transformaciones temáticas, reproyecciones, simplificaciones o derivados analíticos. La conversión técnica a GeoJSON será la única conversión de formato contemplada en esta feature, siempre que el recurso sea compatible y se documente y verifique que no altera el contenido semántico.
 - Retención de un histórico completo de binarios.
 - Adopción o declaración de conformidad con DCAT-AP-ES, JSON-LD o ISO 19115.
 - Alta de un nuevo proveedor de almacenamiento, base de datos o servidor.
@@ -74,7 +74,7 @@ Solo se publica si se cumplen todas estas condiciones:
 - Existe una entrada de captura coherente en el manifiesto y en la procedencia.
 - El fichero existe y coincide en tamaño y SHA-256 con los valores registrados.
 
-La captura original conserva exactamente sus bytes y se publica como distribución de origen cuando corresponda. Las distribuciones convertidas (por ejemplo GeoJSON o GeoParquet) son artefactos adicionales, identificados como tales, con formato, tamaño y SHA-256 propios y referencia explícita al recurso original y a la captura de la que proceden. No se altera ni se reemplaza el original. La conversión de formato no se presentará como validación geoespacial ni como transformación temática.
+La captura original conserva exactamente sus bytes y se publica como distribución de origen cuando corresponda. La distribución GeoJSON generada es un artefacto adicional, identificada como tal, con formato, tamaño y SHA-256 propios y referencia explícita al recurso original y a la captura de la que procede. No se altera ni se reemplaza el original. La conversión de formato no se presentará como validación geoespacial ni como transformación temática.
 
 ### `external_reference`
 
@@ -227,15 +227,13 @@ Se mantiene el criterio del ADR 0005: GitHub almacena únicamente datasets selec
 
 La implementación deberá concretar cómo se copian los artefactos preparados desde `data-pipeline/out/publication/` al directorio versionado destinado a publicación, evitando incorporar capturas de trabajo, temporales o ficheros no autorizados.
 
-### B. Formatos de distribución y compresión
+### B. Formato de distribución
 
-**Decisión inicial:** GeoJSON será el formato de distribución prioritario para la primera publicación cuando el recurso sea vectorial y compatible. Facilita la vista previa y la carga directa en el visor MapLibre GL JS, además de su reutilización en otras aplicaciones.
+**Decisión acordada para la primera versión:** GeoJSON será el único formato de distribución generado por Qurtuba GeoHub. Se utilizará para la vista previa en el visor MapLibre GL JS y para la descarga y reutilización en otras aplicaciones SIG.
 
-**Línea de evaluación:** GeoParquet se considera candidato para distribuciones adicionales orientadas a análisis y descarga eficiente. Es un formato columnar con metadatos geoespaciales y admite compresión como ZSTD, Snappy y otros codecs según la implementación. No debe asumirse que MapLibre GL JS lo consume directamente de forma nativa: su uso en el visor requerirá una biblioteca/lector compatible o una conversión previa. La distribución GeoJSON seguirá disponible para la vista previa cuando resulte viable.
+La captura original se conservará sin modificaciones, con sus bytes, formato, checksum y referencia al recurso municipal de origen. Cuando esté autorizada su publicación, podrá mantenerse como recurso original diferenciado; no se considera un formato de distribución generado por Qurtuba.
 
-También se evaluarán la compactación del GeoJSON y la compresión HTTP (gzip/Brotli) como optimización de transferencia, diferenciándolas de publicar un archivo comprimido que el cliente tenga que descomprimir explícitamente.
-
-La selección de formatos se basará en pruebas comparativas con datasets reales: tamaño final, tiempo de conversión, compatibilidad QGIS/Python/DuckDB, carga en navegador, capacidad de lectura parcial y facilidad de mantenimiento. No se generarán todos los formatos para todos los recursos por defecto.
+No se generarán otros formatos alternativos en esta primera versión. Tampoco se incorporarán lectores específicos de formatos adicionales al visor. Las optimizaciones de transferencia HTTP gestionadas por el alojamiento (por ejemplo, gzip o Brotli) no constituyen distribuciones adicionales ni alteran el formato GeoJSON.
 
 ### C. Retención de publicaciones anteriores
 
@@ -249,8 +247,8 @@ Se propone un JSON propio, versionado y mínimo para el primer corte vertical. D
 
 - **Licencia:** ADR 0009 documenta que la CC BY 3.0 se deriva de los términos generales del aviso legal municipal y reconoce el riesgo interpretativo. La publicación debe aplicar literalmente la política aceptada y las exclusiones; no amplía su alcance.
 - **Almacenamiento:** GitHub Pages y el repositorio tienen límites prácticos. La copia inicial actual suma aproximadamente 4,31 MB, pero ese tamaño no permite inferir la viabilidad del catálogo futuro. Cada actualización de un binario versionado puede incrementar el historial Git.
-- **Formatos:** GeoParquet puede reducir tamaño y mejorar consultas analíticas, pero la compresión efectiva depende del esquema, la geometría, los atributos y el codec. Debe medirse frente al GeoJSON de origen; no se presupone una reducción fija.
-- **Visor:** GeoJSON es el formato de consumo directo previsto para la vista previa en MapLibre GL JS. GeoParquet requiere una ruta de lectura específica y no debe bloquear el visor inicial.
+- **Formato:** GeoJSON es el único formato de distribución generado por Qurtuba en esta primera versión. El tamaño de los recursos y su viabilidad en GitHub deben evaluarse conforme al ADR 0005.
+- **Visor:** GeoJSON es el formato previsto para la vista previa y el consumo directo mediante MapLibre GL JS.
 - **Disponibilidad externa:** una referencia externa puede dejar de funcionar; Qurtuba conserva la URL y no garantiza disponibilidad del productor.
 - **Atomicidad:** la sustitución del índice debe ser el último paso visible. El despliegue del hosting puede tener sus propias garantías y debe verificarse por separado.
 - **Calidad geoespacial:** el publicador comprueba integridad y autorización, no la calidad geométrica o semántica.

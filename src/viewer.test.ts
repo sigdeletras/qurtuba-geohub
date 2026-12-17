@@ -8,6 +8,7 @@ import {
   construirAtribucionCustom,
   renderViewerLayout,
   setupToolMenus,
+  setupToolbarLayout,
   sincronizarControlesCapas,
 } from "./viewer";
 
@@ -19,6 +20,48 @@ function createFakeMap(): MapLibreMap {
     doubleClickZoom: { enable: vi.fn(), disable: vi.fn() },
   } as unknown as MapLibreMap;
 }
+
+describe("botonera: iconos y modo compacto", () => {
+  it("todos los controles de la botonera tienen icono y nombre accesible", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(root);
+
+    const controles = root.querySelectorAll<HTMLElement>(
+      ".viewer-toolbar button, .viewer-toolbar a",
+    );
+    expect(controles.length).toBeGreaterThan(0);
+    for (const control of controles) {
+      expect(control.querySelector("svg"), control.outerHTML).not.toBeNull();
+      expect(control.getAttribute("aria-label"), control.outerHTML).toBeTruthy();
+    }
+  });
+
+  it("monta el dock sin modo compacto cuando no hay desborde", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(root);
+    const { update } = setupToolbarLayout(root);
+
+    update();
+
+    expect(
+      root.querySelector(".viewer-tool-dock")?.classList.contains("is-compact"),
+    ).toBe(false);
+  });
+
+  it("activa el modo compacto cuando la botonera desborda en una fila", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(root);
+    const toolbar = root.querySelector<HTMLElement>(".viewer-toolbar") as HTMLElement;
+    Object.defineProperty(toolbar, "scrollWidth", { configurable: true, value: 900 });
+    Object.defineProperty(toolbar, "clientWidth", { configurable: true, value: 300 });
+
+    setupToolbarLayout(root);
+
+    expect(
+      root.querySelector(".viewer-tool-dock")?.classList.contains("is-compact"),
+    ).toBe(true);
+  });
+});
 
 describe("renderViewerLayout", () => {
   it("renders the exploration shell without the application strip", () => {
@@ -287,6 +330,26 @@ describe("renderViewerLayout", () => {
 });
 
 describe("sincronizarControlesCapas y atribución", () => {
+  it("añade la atribución de las capas del catálogo visibles", () => {
+    const capaActiva = crearEstadoVisor().capaActiva;
+    expect(construirAtribucionCustom({ vista: "2d", capaActiva })).toBeUndefined();
+    expect(
+      construirAtribucionCustom({
+        vista: "2d",
+        capaActiva,
+        catalogo: ["Ayuntamiento de Córdoba (CC-BY-3.0)"],
+      }),
+    ).toBe("Catálogo: Ayuntamiento de Córdoba (CC-BY-3.0)");
+  });
+
+  it("incluye las herramientas Catálogo y Capas cargadas en la barra", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(root, crearEstadoVisor());
+    expect(root.querySelector("#catalog-toggle")).not.toBeNull();
+    expect(root.querySelector("#catalog-layers-toggle")).not.toBeNull();
+    expect(root.querySelector("#catalog-panel")?.hasAttribute("hidden")).toBe(true);
+  });
+
   it("sincroniza estado y disponibilidad de las capas según la vista", () => {
     const root = document.createElement("div");
     renderViewerLayout(root, crearEstadoVisor({ vista: "3d" }));

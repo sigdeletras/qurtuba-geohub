@@ -2,6 +2,7 @@ import {
   FILTROS_VACIOS,
   cargarCatalogo,
   contarPorTema,
+  escaparHtml as escapar,
   filtrarDatasets,
   filtrosDesdeUrl,
   formatearBytes,
@@ -26,14 +27,6 @@ const ICONOS: Record<string, string> = {
   agua: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
   residuos: '<path d="M4 8h16l-1.500 12h-13zM9 8V5h6v3M10 12v5M14 12v5"/>',
 };
-
-export function escapar(texto: string): string {
-  return texto
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
 
 function icono(nombre: string): string {
   return `<svg class="cat-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONOS[nombre] ?? ""}</svg>`;

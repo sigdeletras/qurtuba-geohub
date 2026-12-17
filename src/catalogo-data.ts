@@ -212,3 +212,11 @@ export function formatearFecha(iso: string | null): string {
   const [anio, mes, dia] = iso.split("-");
   return `${dia}/${mes}/${anio}`;
 }
+
+export function escaparHtml(texto: string): string {
+  return texto
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}

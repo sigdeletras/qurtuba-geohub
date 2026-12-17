@@ -28,7 +28,20 @@ import {
   type Vista,
 } from "./viewer-capabilities";
 import { PNOA_TILESET_URL, LOD1_NOROESTE_URL } from "./viewer-sources";
-import { iniciarCapaCatalogo, referenciaCatalogo } from "./viewer-catalog-layer";
+import { cargarCatalogo, type Catalogo } from "./catalogo-data";
+import {
+  CATALOGO_PARAM,
+  atribucionesCatalogo,
+  crearGestorCapasCatalogo,
+  parsearReferencias,
+  serializarReferencias,
+} from "./viewer-catalog-layers";
+import {
+  renderCatalogoPaneles,
+  renderCatalogoToggles,
+  setupPanelesCatalogo,
+  type PanelesCatalogo,
+} from "./viewer-catalog-panels";
 import {
   BASEMAP_LAYER_ID,
   BASEMAP_SOURCE_ID,
@@ -82,6 +95,18 @@ const TOOL_ICONS: Record<string, string> = {
   "seleccionar-edificio":
     '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>',
 };
+
+const SVG_ATTRS =
+  'class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+
+const VIEW_ICONS: Record<Vista, string> = {
+  "2d": `<svg ${SVG_ATTRS}><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>`,
+  "3d": `<svg ${SVG_ATTRS}><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>`,
+};
+
+const MEASURE_ICON = `<svg ${SVG_ATTRS}><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>`;
+
+const LAYERS_ICON = `<svg ${SVG_ATTRS}><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>`;
 
 const SHEET_ICON =
   '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
@@ -211,7 +236,7 @@ function renderViewControl(vistaActiva: Vista): string {
       ${(["2d", "3d"] as Vista[])
         .map(
           (vista) =>
-            `<button type="button" class="view-button" data-view="${vista}" aria-pressed="${vista === vistaActiva}">${vista.toUpperCase()}</button>`,
+            `<button type="button" class="view-button" data-view="${vista}" aria-pressed="${vista === vistaActiva}" aria-label="Vista ${vista.toUpperCase()}" title="Vista ${vista.toUpperCase()}">${VIEW_ICONS[vista]}<span class="tool-label">${vista.toUpperCase()}</span></button>`,
         )
         .join("")}
     </div>
@@ -235,13 +260,13 @@ function renderLod1ToolbarControls(): string {
 function renderMenuButtons(): string {
   return `
     <div class="tool-group" data-menu="mediciones">
-      <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-mediciones">
-        <span class="tool-group-label">Mediciones</span>
+      <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-mediciones" aria-label="Mediciones" title="Mediciones">
+        ${MEASURE_ICON}<span class="tool-group-label">Mediciones</span>
       </button>
     </div>
     <div class="tool-group" data-menu="capas">
-      <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-capas">
-        <span class="tool-group-label">Capas</span>
+      <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-capas" aria-label="Capas" title="Capas">
+        ${LAYERS_ICON}<span class="tool-group-label">Capas</span>
       </button>
     </div>
   `;
@@ -327,6 +352,7 @@ function renderToolDock(estado: EstadoVisor): string {
       ${renderSearchToggle()}
       ${renderViewControl(estado.vista)}
       ${renderBasemapToggle()}
+      ${renderCatalogoToggles()}
       ${renderMenuButtons()}
       ${lod1Activo ? renderLod1ToolbarControls() : ""}
       <a class="viewer-app-sheet-link" href="./ficha.html" aria-label="Ficha del visor único">
@@ -341,6 +367,7 @@ function renderToolDock(estado: EstadoVisor): string {
       <div class="viewer-tool-stack">
         ${renderSearchPanel()}
         ${renderBasemapPanel()}
+        ${renderCatalogoPaneles()}
         ${renderMenuPanels(estado.vista, estado.capaActiva)}
         ${renderSelectedResult()}
         ${renderContextPanels(lod1Activo)}
@@ -413,6 +440,35 @@ function renderContextPanels(lod1Activo: boolean): string {
   return paneles.length > 0
     ? `<div class="viewer-tool-context">${paneles.join("")}</div>`
     : "";
+}
+
+/**
+ * Cambia la botonera a barra lateral solo de iconos cuando en horizontal
+ * no cabría en una fila (necesitaría duplicar el espacio).
+ */
+export function setupToolbarLayout(root: HTMLElement): { update: () => void } {
+  const dock = root.querySelector<HTMLElement>(".viewer-tool-dock");
+  const toolbar = root.querySelector<HTMLElement>(".viewer-toolbar");
+  const mapArea = root.querySelector<HTMLElement>(".viewer-map-area");
+  if (!dock || !toolbar || !mapArea) {
+    return { update: () => undefined };
+  }
+
+  const update = (): void => {
+    // Medir siempre en horizontal con etiquetas: el desborde indica falta de espacio.
+    dock.classList.remove("is-compact");
+    if (toolbar.scrollWidth > toolbar.clientWidth + 1) {
+      dock.classList.add("is-compact");
+    }
+  };
+
+  update();
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(update).observe(mapArea);
+  } else {
+    window.addEventListener("resize", update);
+  }
+  return { update };
 }
 
 export function setupToolMenus(
@@ -589,6 +645,7 @@ export function calcularCamaraVista(
 export function construirAtribucionCustom(estado: {
   vista: Vista;
   capaActiva: Record<CapaId, boolean>;
+  catalogo?: string[];
 }): string | undefined {
   const partes: string[] = [];
   const lod1Activa = estado.capaActiva["lod1-noroeste"];
@@ -599,6 +656,9 @@ export function construirAtribucionCustom(estado: {
   }
   if (lod1Activa) {
     partes.push("LOD1 piloto: Catastro (Building y BuildingPart) y MDT02 · IGN/CNIG.");
+  }
+  if (estado.catalogo && estado.catalogo.length > 0) {
+    partes.push(`Catálogo: ${estado.catalogo.join(" · ")}`);
   }
   return partes.length > 0 ? partes.join(" · ") : undefined;
 }
@@ -647,7 +707,9 @@ export function renderViewer(root: HTMLElement): void {
     capaInicial: estadoInicial.capaInicial,
     menuInicial: estadoInicial.menuInicial,
   });
-  const referenciaCapaCatalogo = referenciaCatalogo(window.location.search);
+  const referenciaCapaCatalogo = new URLSearchParams(window.location.search).get(
+    CATALOGO_PARAM,
+  );
   const urlConCatalogo = referenciaCapaCatalogo
     ? `${urlNormalizada}${urlNormalizada.includes("?") ? "&" : "?"}catalogo=${encodeURIComponent(referenciaCapaCatalogo)}`
     : urlNormalizada;
@@ -671,14 +733,19 @@ export function renderViewer(root: HTMLElement): void {
   let searchController: ViewerSearchController | null = null;
   let lod1StatsUi: Lod1StatsPanel | undefined;
   let lod1Ui: Lod1SelectionPanel | undefined;
+  let catalogPanels: PanelesCatalogo | null = null;
+  let atribucionesDeCatalogo: string[] = [];
 
   const toolMenus = setupToolMenus(root, {
     onOpen: () => {
       searchController?.close();
       basemapUi?.close();
       lod1StatsUi?.close();
+      catalogPanels?.close();
     },
   });
+
+  const toolbarLayout = setupToolbarLayout(root);
 
   const config = configEfectiva(
     esAperturaPiloto ? "lod1-noroeste" : null,
@@ -718,7 +785,11 @@ export function renderViewer(root: HTMLElement): void {
   let attributionControl: AttributionControl | null = null;
   let currentCustomAttribution: string | undefined;
   const sincronizarAtribucion = (view: Vista, force = false): void => {
-    const next = construirAtribucionCustom({ vista: view, capaActiva });
+    const next = construirAtribucionCustom({
+      vista: view,
+      capaActiva,
+      catalogo: atribucionesDeCatalogo,
+    });
     if (!force && attributionControl && next === currentCustomAttribution) {
       return;
     }
@@ -759,6 +830,7 @@ export function renderViewer(root: HTMLElement): void {
       toolMenus.close();
       searchController?.close();
       lod1StatsUi?.close();
+      catalogPanels?.close();
     },
     onSelect: (id: BasemapId) => {
       if (estiloListo) {
@@ -912,6 +984,7 @@ export function renderViewer(root: HTMLElement): void {
       toolMenus.close();
       basemapUi?.close();
       lod1StatsUi?.close();
+      catalogPanels?.close();
     },
     onResultChange: (result) => {
       searchResult = result;
@@ -950,6 +1023,7 @@ export function renderViewer(root: HTMLElement): void {
       } else {
         toolbar.insertAdjacentHTML("beforeend", renderLod1ToolbarControls());
       }
+      toolbarLayout.update();
     }
     const context = root.querySelector<HTMLElement>(".viewer-tool-context");
     if (context && !root.querySelector("#lod1-selection")) {
@@ -1512,19 +1586,46 @@ export function renderViewer(root: HTMLElement): void {
     }
   });
 
-  if (referenciaCapaCatalogo) {
-    void iniciarCapaCatalogo(
-      map,
-      mapContainer.parentElement ?? root,
-      referenciaCapaCatalogo,
-      (mensaje) => {
-        status.textContent = mensaje;
-      },
-      () => {
-        window.history.replaceState(null, "", urlNormalizada);
-      },
-    );
-  }
+  const sincronizarUrlCatalogo = (refs: string): void => {
+    const url = new URL(window.location.href);
+    if (refs) {
+      url.searchParams.set(CATALOGO_PARAM, refs);
+    } else {
+      url.searchParams.delete(CATALOGO_PARAM);
+    }
+    window.history.replaceState(null, "", url);
+  };
+
+  void cargarCatalogo()
+    .then((catalogo: Catalogo) => {
+      const gestor = crearGestorCapasCatalogo(map, catalogo, {
+        onChange: (capas) => {
+          sincronizarUrlCatalogo(serializarReferencias(capas));
+          atribucionesDeCatalogo = atribucionesCatalogo(catalogo, capas);
+          sincronizarAtribucion(activeView, true);
+          catalogPanels?.refrescar();
+        },
+        onMensaje: (mensaje) => {
+          status.textContent = mensaje;
+        },
+      });
+      catalogPanels = setupPanelesCatalogo(root, catalogo, gestor, {
+        onOpen: () => {
+          toolMenus.close();
+          searchController?.close();
+          basemapUi?.close();
+          lod1StatsUi?.close();
+        },
+      });
+      const refs = parsearReferencias(window.location.search);
+      if (refs.length > 0) {
+        void gestor.cargarVarias(refs);
+      }
+    })
+    .catch((error: unknown) => {
+      console.error("No se pudo cargar el catálogo en el visor.", error);
+      status.textContent = "No se pudo cargar el catálogo de datos.";
+    });
 
   map.on("style.load", prepararMapa);
   map.on("load", prepararMapa);

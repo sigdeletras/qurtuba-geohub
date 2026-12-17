@@ -179,9 +179,9 @@ Then se cierran los paneles incompatibles según el patrón vigente, sin superpo
 
 ## Unknowns
 
-- Encaje de las capas del catálogo con la vista 3D y el overlay de deck.gl: probar en implementación; si no es seguro, limitarlas a 2D y documentarlo (puede elevar el nivel).
-- Número máximo de capas simultáneas y peso de `zonas-verdes` (3,4 MB): definir un aviso de carga si procede.
-- Si el panel «Capas cargadas» debe abrirse automáticamente al cargar la primera capa.
+- (Resuelto en implementación: las capas se dibujan también en 3D; en la zona cubierta por las teselas PNOA 3D quedan bajo ellas, sin afectar a PNOA 3D ni LOD1.) Encaje de las capas del catálogo con la vista 3D y el overlay de deck.gl: probar en implementación; si no es seguro, limitarlas a 2D y documentarlo (puede elevar el nivel).
+- (Resuelto: sin límite; el botón muestra «Cargando…» durante la descarga.) Número máximo de capas simultáneas y peso de `zonas-verdes` (3,4 MB).
+- (Resuelto: «Capas cargadas» se abre al cargar la primera capa.)
 
 ## Model Recommendation (implementación)
 

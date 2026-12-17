@@ -3,7 +3,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  buscarRecurso,
   contarPorTema,
   filtrarDatasets,
   filtrosDesdeUrl,
@@ -12,11 +11,6 @@ import {
   type Catalogo,
 } from "./catalogo-data";
 import { actualizarListado, renderFichaDataset, renderListado } from "./catalogo";
-import {
-  referenciaCatalogo,
-  renderAvisoCatalogo,
-  tieneGeometria,
-} from "./viewer-catalog-layer";
 
 const raiz = process.cwd();
 const catalogo = JSON.parse(
@@ -154,30 +148,5 @@ describe("interfaz del catálogo", () => {
     expect(root.querySelector(".cat-table")).not.toBeNull();
     expect(root.textContent).toContain("CC-BY-3.0");
     expect(root.textContent).toContain("Fuente original");
-  });
-});
-
-describe("capa del catálogo en el visor", () => {
-  it("lee y resuelve la referencia ?catalogo=dataset/recurso", () => {
-    expect(referenciaCatalogo("?catalogo=ecoparques%2Fecoparques-visualizacion")).toBe(
-      "ecoparques/ecoparques-visualizacion",
-    );
-    expect(referenciaCatalogo("")).toBeNull();
-    expect(
-      buscarRecurso(catalogo, "ecoparques/ecoparques-visualizacion")?.recurso.nombre,
-    ).toBe("Ecoparques");
-    expect(buscarRecurso(catalogo, "ecoparques/nada")).toBeNull();
-  });
-
-  it("elige simbología según la geometría y muestra el aviso con enlace de retorno", () => {
-    const [dataset, recurso] = [
-      catalogo.datasets[0]!,
-      catalogo.datasets[0]!.recursos[1]!,
-    ];
-    expect(tieneGeometria(recurso, "poligono")).toBe(true);
-    expect(tieneGeometria(recurso, "punto")).toBe(false);
-    const html = renderAvisoCatalogo(dataset, recurso);
-    expect(html).toContain("Capa del catálogo");
-    expect(html).toContain("catalogo.html?dataset=movilidad-cartografia");
   });
 });

@@ -28,8 +28,11 @@ El publicador no descubre nuevas fuentes, no descarga datos de Internet, no tran
 
 - Leer el registro curado, el manifiesto de captura y los JSON de procedencia.
 - Validar coherencia entre registro, procedencia y ficheros capturados.
-- Publicar copias locales autorizadas, conservando sus bytes.
+- Publicar la captura original autorizada, conservando exactamente sus bytes y formato de origen.
+- Generar inicialmente una distribución GeoJSON cuando el recurso y el formato lo permitan, destinada a vista previa y consumo directo por el visor y otras aplicaciones.
+- Evaluar distribuciones adicionales comprimidas o columnares, especialmente GeoParquet, sin sustituir ni alterar la captura original.
 - Publicar metadatos y enlaces externos para recursos `external_reference` cuando esté permitido publicar sus metadatos.
+- Incorporar al repositorio GitHub únicamente datasets seleccionados y de volumen asumible, respetando ADR 0005; no convertir Git en almacenamiento de grandes volúmenes.
 - Generar un índice JSON del catálogo y una ficha JSON por dataset.
 - Registrar en cada distribución su identificador, modalidad, formato, media type cuando esté disponible, URL, tamaño, SHA-256, fecha de captura y fecha de publicación.
 - Generar una salida estática autocontenida, reproducible y preparada para integrarse en el artefacto de despliegue.
@@ -42,7 +45,7 @@ El publicador no descubre nuevas fuentes, no descarga datos de Internet, no tran
 - Perfilado geoespacial, CRS, extensión, topología, calidad o caracterización: corresponde a `caracterizacion-recursos`.
 - Productos analíticos y observatorio.
 - Descarga o consulta de CKAN, actualización del registro o ejecución del recolector.
-- Transformaciones, reproyecciones, simplificaciones, conversión de formatos o derivados.
+- Transformaciones temáticas, reproyecciones, simplificaciones o derivados analíticos. La conversión técnica de formato para generar distribuciones equivalentes (por ejemplo, GeoJSON a GeoParquet) podrá contemplarse como distribución adicional, siempre que se documente y verifique que no altera el contenido semántico.
 - Retención de un histórico completo de binarios.
 - Adopción o declaración de conformidad con DCAT-AP-ES, JSON-LD o ISO 19115.
 - Alta de un nuevo proveedor de almacenamiento, base de datos o servidor.
@@ -71,7 +74,7 @@ Solo se publica si se cumplen todas estas condiciones:
 - Existe una entrada de captura coherente en el manifiesto y en la procedencia.
 - El fichero existe y coincide en tamaño y SHA-256 con los valores registrados.
 
-La distribución conserva exactamente los bytes capturados. No se altera el original ni se infiere que la validación estructural del recolector equivale a validación geoespacial.
+La captura original conserva exactamente sus bytes y se publica como distribución de origen cuando corresponda. Las distribuciones convertidas (por ejemplo GeoJSON o GeoParquet) son artefactos adicionales, identificados como tales, con formato, tamaño y SHA-256 propios y referencia explícita al recurso original y a la captura de la que proceden. No se altera ni se reemplaza el original. La conversión de formato no se presentará como validación geoespacial ni como transformación temática.
 
 ### `external_reference`
 
@@ -134,7 +137,9 @@ publication/
 
 - `index.json` es el punto de entrada estable del catálogo y enumera los datasets publicados, sus identificadores y la URL de su ficha dentro de la versión publicada.
 - Cada ficha JSON describe el dataset, su fuente, URL de origen, licencia, atribución, procedencia y recursos/distribuciones.
-- Cada distribución local enlaza a un fichero inmutable dentro de la publicación identificada.
+- Cada distribución local enlaza a un fichero inmutable dentro de la publicación identificada. La ficha distingue la captura original de las distribuciones generadas por Qurtuba.
+- Cada distribución derivada por conversión de formato registra `distribution_type`, formato, media type, tamaño, SHA-256, herramienta/versión y referencia al `resource_id` y checksum de la captura original.
+- La ficha conserva siempre la URL original del productor, el identificador del recurso de origen, la licencia, la atribución y la evidencia de licencia; la distribución local nunca sustituye esa referencia.
 - Cada referencia externa conserva la URL de origen y no apunta a un fichero local.
 - `publication_id` debe derivarse del contenido normalizado de la publicación (metadatos relevantes y checksums), no de la hora de ejecución, para que una entrada idéntica produzca el mismo identificador.
 - El índice raíz se actualiza al final y actúa como punto de activación de la nueva publicación. Los ficheros de una publicación anterior no se eliminan automáticamente.
@@ -150,7 +155,7 @@ Se distinguen dos conceptos:
 
 Este enfoque evita sobrescribir binarios en uso y permite que una ficha o índice publicado siga apuntando a los mismos bytes. Una nueva captura genera una nueva publicación cuando cambia el contenido. Si no cambia, debe conservarse el identificador y evitar escrituras innecesarias.
 
-La ubicación pública final y la forma de integrar esta salida en GitHub Pages quedan pendientes de decisión explícita (ver sección 12). No se debe asumir que escribir en `public/` equivale a disponer de almacenamiento adecuado ni introducir binarios en el historial Git.
+El pipeline se ejecuta localmente y prepara los artefactos; los datasets seleccionados y asumibles por tamaño se incorporan al repositorio GitHub y el despliegue de GitHub Pages los sirve como ficheros estáticos. Se mantiene el límite de ADR 0005: no incorporar datasets grandes al historial Git. Antes de añadir cada dataset se debe evaluar tamaño actual, crecimiento esperado y coste de conservar versiones anteriores en el historial. Si el volumen deja de ser asumible, se estudiará almacenamiento estático externo sin alterar el modelo de metadatos ni la referencia al origen.
 
 ## 8. Atomicidad, reproducibilidad y conservación
 
@@ -181,7 +186,7 @@ La ejecución sin filtros procesa el ámbito seleccionado por el registro y las 
 
 El comando debe ofrecer un resumen con datasets, recursos locales, referencias externas, bytes publicados, elementos sin cambios, identificador de publicación y errores. Los errores deben ser accionables y no mostrar tracebacks para entradas inválidas esperables.
 
-El publicador no realizará peticiones HTTP ni dependerá de que CKAN esté disponible.
+El paso de publicación no realizará peticiones HTTP ni dependerá de que CKAN esté disponible. La descarga se realiza previamente en la ejecución local del pipeline.
 
 ## 10. Escenarios de aceptación
 
@@ -214,30 +219,38 @@ La verificación de esta feature no sustituye la caracterización geoespacial po
 
 ## 12. Decisiones y preguntas pendientes de aprobación
 
-### A. Integración con GitHub Pages y origen de las entradas
+### A. Ejecución local e integración con GitHub Pages
 
-El workflow actual de Pages ejecuta `npm run build` y publica `dist/`; no ejecuta el pipeline Python ni dispone de las capturas ignoradas en `data-pipeline/out/`. Por tanto, generar `out/publication/` no basta por sí solo para hacer accesibles los ficheros desde la web.
+**Decisión funcional acordada para esta feature:** el pipeline de descarga, validación, procedencia y preparación de la publicación se ejecuta localmente. Los artefactos seleccionados se incorporan al repositorio GitHub y el despliegue habitual de GitHub Pages los publica junto con la aplicación. GitHub Actions no debe descargar los datos municipales como parte del build ordinario del frontend.
 
-Hay que decidir, antes de implementar:
+Se mantiene el criterio del ADR 0005: GitHub almacena únicamente datasets seleccionados cuyo volumen sea asumible. No se modifica la decisión sobre datasets grandes; si un recurso supera los límites prácticos del repositorio o de Pages, su almacenamiento se evaluará por separado antes de incorporarlo.
 
-- Cómo llegan las capturas y procedencias al runner de despliegue: recolección reproducible en CI, artefactos versionados fuera de Git u otro mecanismo aprobado.
-- Cómo se incorpora la salida del publicador al artefacto de Pages sin versionar binarios en Git.
-- Si la publicación inicial se limita a GitHub Pages o requiere almacenamiento estático externo.
+La implementación deberá concretar cómo se copian los artefactos preparados desde `data-pipeline/out/publication/` al directorio versionado destinado a publicación, evitando incorporar capturas de trabajo, temporales o ficheros no autorizados.
 
-**Propuesta para evaluar:** mantener el publicador desacoplado del hosting y producir un directorio estático autocontenido; resolver la orquestación del pipeline y el transporte al hosting en el workflow de publicación, con ejecución controlada y sin descargar automáticamente en cada build de frontend. No se considera aprobada esta propuesta.
+### B. Formatos de distribución y compresión
 
-### B. Retención de publicaciones anteriores
+**Decisión inicial:** GeoJSON será el formato de distribución prioritario para la primera publicación cuando el recurso sea vectorial y compatible. Facilita la vista previa y la carga directa en el visor MapLibre GL JS, además de su reutilización en otras aplicaciones.
 
-La especificación propone no borrar automáticamente releases anteriores. Falta aprobar una política de retención/limpieza cuando se conozcan los límites del hosting y el volumen de datos. No se incorpora una tarea de garbage collection en esta feature.
+**Línea de evaluación:** GeoParquet se considera candidato para distribuciones adicionales orientadas a análisis y descarga eficiente. Es un formato columnar con metadatos geoespaciales y admite compresión como ZSTD, Snappy y otros codecs según la implementación. No debe asumirse que MapLibre GL JS lo consume directamente de forma nativa: su uso en el visor requerirá una biblioteca/lector compatible o una conversión previa. La distribución GeoJSON seguirá disponible para la vista previa cuando resulte viable.
 
-### C. Perfil de metadatos
+También se evaluarán la compactación del GeoJSON y la compresión HTTP (gzip/Brotli) como optimización de transferencia, diferenciándolas de publicar un archivo comprimido que el cliente tenga que descomprimir explícitamente.
+
+La selección de formatos se basará en pruebas comparativas con datasets reales: tamaño final, tiempo de conversión, compatibilidad QGIS/Python/DuckDB, carga en navegador, capacidad de lectura parcial y facilidad de mantenimiento. No se generarán todos los formatos para todos los recursos por defecto.
+
+### C. Retención de publicaciones anteriores
+
+La especificación propone no borrar automáticamente releases anteriores. La política de limpieza se revisará cuando se conozcan el volumen y el crecimiento del catálogo. Además, debe tenerse presente que las actualizaciones de binarios versionados en Git conservan blobs anteriores en el historial y aumentan el tamaño del repositorio.
+
+### D. Perfil de metadatos
 
 Se propone un JSON propio, versionado y mínimo para el primer corte vertical. DCAT-AP-ES, JSON-LD u otro perfil interoperable se tratarán en una especificación separada.
 
 ## 13. Riesgos y límites
 
 - **Licencia:** ADR 0009 documenta que la CC BY 3.0 se deriva de los términos generales del aviso legal municipal y reconoce el riesgo interpretativo. La publicación debe aplicar literalmente la política aceptada y las exclusiones; no amplía su alcance.
-- **Almacenamiento:** GitHub Pages y el repositorio tienen límites prácticos. La copia inicial actual suma aproximadamente 4,31 MB, pero ese tamaño no permite inferir la viabilidad del catálogo futuro.
+- **Almacenamiento:** GitHub Pages y el repositorio tienen límites prácticos. La copia inicial actual suma aproximadamente 4,31 MB, pero ese tamaño no permite inferir la viabilidad del catálogo futuro. Cada actualización de un binario versionado puede incrementar el historial Git.
+- **Formatos:** GeoParquet puede reducir tamaño y mejorar consultas analíticas, pero la compresión efectiva depende del esquema, la geometría, los atributos y el codec. Debe medirse frente al GeoJSON de origen; no se presupone una reducción fija.
+- **Visor:** GeoJSON es el formato de consumo directo previsto para la vista previa en MapLibre GL JS. GeoParquet requiere una ruta de lectura específica y no debe bloquear el visor inicial.
 - **Disponibilidad externa:** una referencia externa puede dejar de funcionar; Qurtuba conserva la URL y no garantiza disponibilidad del productor.
 - **Atomicidad:** la sustitución del índice debe ser el último paso visible. El despliegue del hosting puede tener sus propias garantías y debe verificarse por separado.
 - **Calidad geoespacial:** el publicador comprueba integridad y autorización, no la calidad geométrica o semántica.

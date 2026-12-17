@@ -20,7 +20,7 @@ La feature cierra el flujo técnico:
 3. `qurtuba-provenance` genera los metadatos de procedencia por dataset.
 4. El publicador valida las entradas, prepara las distribuciones y genera los metadatos estáticos de publicación.
 
-El publicador no descubre nuevas fuentes, no descarga datos de Internet, no transforma los recursos y no decide permisos.
+El pipeline se ejecuta localmente por el responsable. Incluye la descarga, validación, generación de procedencia y preparación de las distribuciones; después, los artefactos autorizados se incorporan al repositorio GitHub y se publican mediante el despliegue estático de Qurtuba GeoHub. El publicador no descubre nuevas fuentes ni decide permisos. Las conversiones técnicas de formato, cuando estén aprobadas, generan distribuciones adicionales y nunca sustituyen la captura original.
 
 ## 2. Alcance funcional propuesto
 

@@ -106,13 +106,13 @@ function renderFichaGeneralVisor(): string {
         <h1 id="sheet-title">Visor único</h1>
         <p class="sheet-task">
           Explorar Córdoba y activar mediciones, la capa de edificios LOD1 del
-          piloto Noroeste y las teselas 3D PNOA en un mismo mapa.
+          piloto Noroeste o las teselas 3D PNOA en un mismo mapa.
         </p>
         <p class="sheet-summary">
           Visor geoespacial estático de Qurtuba GeoHub con MapLibre GL JS y
           deck.gl. Permite navegar en 2D y 3D, buscar direcciones, lugares y
           referencias catastrales, cambiar de mapa base y activar capacidades y
-          capas independientes sin recargar la página.
+          capas sin recargar la página.
         </p>
         <div class="sheet-actions">
           <a class="primary-link" href="./visor.html">Abrir visor único</a>
@@ -138,7 +138,7 @@ function renderFichaGeneralVisor(): string {
                 "Abre el visor único y usa el buscador o los controles del mapa para navegar y localizar el territorio.",
                 "Cambia entre las vistas 2D y 3D y elige el mapa base en la barra de herramientas.",
                 "Abre el menú Mediciones para consultar coordenadas y medir en 2D o para activar la consulta PNOA 3D.",
-                "Abre el menú Capas para activar o desactivar de forma independiente las teselas 3D PNOA y la capa de edificios LOD1.",
+                "Abre el menú Capas para activar o desactivar las teselas 3D PNOA o la capa de edificios LOD1; son excluyentes y al activar una se desactiva la otra.",
                 "Cuando la capa LOD1 está activa aparecen los paneles Edificios y Resumen para consultar atributos, temáticas y estadísticas de la zona visible.",
                 "Usa el enlace Ficha de la barra para consultar la ficha general o las fichas de cada capacidad del visor.",
               ],
@@ -155,7 +155,7 @@ function renderFichaGeneralVisor(): string {
               "Ámbito municipal de Córdoba; no se limita la navegación a un barrio o área demostrativa concreta.",
               "La capa LOD1 corresponde al piloto del 05 Distrito NOROESTE con una delimitación manual de trabajo que no es el límite administrativo oficial.",
               "Las mediciones 2D usan una proyección local ETRS89 / UTM 30N (EPSG:25830) adaptada al entorno urbano de Córdoba.",
-              "Las teselas 3D PNOA y la capa LOD1 son capas independientes que pueden mostrarse a la vez solo como contexto visual.",
+              "Las teselas 3D PNOA y la capa LOD1 son excluyentes: no pueden mostrarse a la vez porque usan sistemas de renderizado y formatos que no coinciden visualmente. Las mediciones propias sobre teselas 3D están pendientes de desarrollo.",
             ])}
           </section>
           <section class="sheet-section" aria-labelledby="sheet-datos">

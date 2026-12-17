@@ -7,6 +7,7 @@ import {
   MEDICIONES,
   MENSAJES,
   PNOA_UNAVAILABLE_MESSAGE,
+  activarCapaExclusiva,
   capaActivaEnVista,
   capaDisponibleEnVista,
   configEfectiva,
@@ -60,7 +61,7 @@ describe("registro de capacidades y capas", () => {
     expect(getHerramientasDeCapacidad(MEDICIONES)).toHaveLength(7);
   });
 
-  it("declara las capas PNOA 3D y LOD1 como independientes", () => {
+  it("declara las capas PNOA 3D y LOD1 con controles propios", () => {
     expect(CAPAS.map((capa) => capa.id)).toEqual(["pnoa-3d", "lod1-noroeste"]);
     expect(getCapa("pnoa-3d")).toMatchObject({
       vistas: ["3d"],
@@ -87,6 +88,13 @@ describe("registro de capacidades y capas", () => {
         "lod1-noroeste": false,
       }),
     ).toBe(true);
+    const capaActiva = { "pnoa-3d": true, "lod1-noroeste": false };
+    activarCapaExclusiva(capaActiva, "lod1-noroeste", true);
+    expect(capaActiva).toEqual({ "pnoa-3d": false, "lod1-noroeste": true });
+    activarCapaExclusiva(capaActiva, "pnoa-3d", true);
+    expect(capaActiva).toEqual({ "pnoa-3d": true, "lod1-noroeste": false });
+    activarCapaExclusiva(capaActiva, "pnoa-3d", false);
+    expect(capaActiva).toEqual({ "pnoa-3d": false, "lod1-noroeste": false });
   });
 
   it("registra el piloto LOD1 como capacidad asociada a su capa", () => {
@@ -106,6 +114,7 @@ describe("registro de capacidades y capas", () => {
 
   it("mantiene los avisos de datum y disponibilidad PNOA", () => {
     expect(LOD1_DATUM_NOTE).toContain("Datum vertical sin verificar");
+    expect(LOD1_DATUM_NOTE).toContain("no se combina con las teselas 3D PNOA");
     expect(LOD1_DATUM_NOTE).toContain("sin co-registro vertical");
     expect(LOD1_DATUM_NOTE).toContain("mediciones combinadas");
     expect(PNOA_UNAVAILABLE_MESSAGE).toContain("Teselas 3D PNOA");
@@ -252,6 +261,12 @@ describe("estado del visor", () => {
       menuInicial: undefined,
       mensaje: null,
     });
+    expect(
+      crearEstadoVisor({
+        vista: "3d",
+        capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
+      }).capaActiva,
+    ).toEqual({ "pnoa-3d": false, "lod1-noroeste": true });
     expect(resolverEstadoVisor("")).toEqual({
       vista: "2d",
       capaActiva: { "pnoa-3d": true, "lod1-noroeste": false },
@@ -279,18 +294,18 @@ describe("estado del visor", () => {
     });
     expect(resolverEstadoVisor("?capa=lod1&view=3d")).toMatchObject({
       vista: "3d",
-      capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
+      capaActiva: { "pnoa-3d": false, "lod1-noroeste": true },
       capaInicial: "lod1-noroeste",
       mensaje: null,
     });
     expect(resolverEstadoVisor("?capa=lod1")).toMatchObject({
       vista: "3d",
-      capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
+      capaActiva: { "pnoa-3d": false, "lod1-noroeste": true },
       capaInicial: "lod1-noroeste",
     });
     expect(resolverEstadoVisor("?capa=lod1&view=2d")).toMatchObject({
       vista: "2d",
-      capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
+      capaActiva: { "pnoa-3d": false, "lod1-noroeste": true },
       capaInicial: "lod1-noroeste",
     });
     expect(resolverEstadoVisor("?capa=lod1&view=3d&cap=mediciones")).toMatchObject({
@@ -317,12 +332,12 @@ describe("estado del visor", () => {
     expect(resolverEstadoVisor("?app=edificios-noroeste")).toMatchObject({
       vista: "3d",
       capaInicial: "lod1-noroeste",
-      capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
+      capaActiva: { "pnoa-3d": false, "lod1-noroeste": true },
     });
     expect(resolverEstadoVisor("?app=edificios-noroeste&view=2d")).toMatchObject({
       vista: "2d",
       capaInicial: "lod1-noroeste",
-      capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
+      capaActiva: { "pnoa-3d": false, "lod1-noroeste": true },
     });
     expect(resolverEstadoVisor("?cap=edificios-noroeste")).toMatchObject({
       vista: "3d",

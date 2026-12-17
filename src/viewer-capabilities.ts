@@ -78,7 +78,7 @@ export type OverrideEstadoVisor = {
 };
 
 export const LOD1_DATUM_NOTE =
-  "Datum vertical sin verificar; la visualización junto a PNOA 3D es solo de contexto, sin co-registro vertical ni mediciones combinadas.";
+  "Datum vertical sin verificar; la capa LOD1 no se combina con las teselas 3D PNOA: sin co-registro vertical ni mediciones combinadas.";
 
 export const PNOA_UNAVAILABLE_MESSAGE =
   "Activa la capa «Teselas 3D PNOA» en el menú Capas para consultar coordenadas en 3D.";
@@ -167,7 +167,7 @@ export const CAPAS: Capa[] = [
     id: "pnoa-3d",
     nombre: "Teselas 3D PNOA",
     descripcion:
-      "Contexto de teselas 3D del PNOA. Solo se muestra en vista 3D y se conserva su estado al cambiar a 2D.",
+      "Teselas 3D del PNOA para visualización y mediciones propias en 3D (pendientes de desarrollo). Solo se muestra en vista 3D, es excluyente con la capa LOD1 y se conserva su estado al cambiar a 2D.",
     vistas: ["3d"],
     activaPorDefecto: true,
     cargaBajoDemanda: true,
@@ -176,7 +176,7 @@ export const CAPAS: Capa[] = [
     id: "lod1-noroeste",
     nombre: "Edificios LOD1 (piloto Noroeste)",
     descripcion:
-      "Piloto LOD1 del Distrito Noroeste. Se carga al activar la capa y se muestra extruido en 3D o en vista cenital en 2D.",
+      "Piloto LOD1 del Distrito Noroeste. Se carga al activar la capa y se muestra extruido en 3D o en vista cenital en 2D; es excluyente con las teselas 3D PNOA.",
     vistas: ["2d", "3d"],
     activaPorDefecto: false,
     cargaBajoDemanda: true,
@@ -254,7 +254,7 @@ export const MEDICIONES: Capacidad = {
       "En 2D, activa coordenadas, distancia, longitud o área y añade puntos sobre el mapa.",
       "Usa Terminar para cerrar una medición, Deshacer para retirar el último punto y Limpiar para empezar de nuevo.",
       "Copia el resultado desde el panel contextual si necesitas reutilizarlo.",
-      "En 3D, comprueba que la capa Teselas 3D PNOA está activa en el menú Capas, activa Consulta y haz clic sobre el terreno para obtener la coordenada de intersección.",
+      "En 3D, comprueba que la capa Teselas 3D PNOA está activa en el menú Capas (su activación desactiva la capa LOD1), activa Consulta y haz clic sobre el terreno para obtener la coordenada de intersección.",
     ],
     alcance: [
       "Ámbito municipal de Córdoba; no se limita la navegación a un barrio o área demostrativa.",
@@ -306,7 +306,7 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
     quePermite:
       "Navegar por la muestra del Distrito Noroeste en 3D o en vista cenital 2D como capa del visor único, identificar los edificios por uso, viviendas o fecha de edición, consultar un resumen estadístico de los edificios visibles en el encuadre, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, viviendas, plantas, altura, cotas y superficies.",
     comoSeUsa: [
-      "Abre el menú Capas del visor único y activa «Edificios LOD1 (piloto Noroeste)»; la capa se carga bajo demanda y se muestra extruida en 3D o como huellas en vista cenital en 2D.",
+      "Abre el menú Capas del visor único y activa «Edificios LOD1 (piloto Noroeste)»; la capa se carga bajo demanda, se muestra extruida en 3D o como huellas en vista cenital en 2D y su activación desactiva las teselas 3D PNOA.",
       "Cambia el mapa base desde la barra de herramientas entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG sin perder la selección.",
       "Haz clic en un edificio para seleccionarlo y leer sus atributos en el panel Edificios.",
       "Cambia la temática entre Uso, Viviendas y Edición para recolorear los edificios y su leyenda.",
@@ -323,7 +323,7 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
       "La huella es la del Building del Catastro y la altura se agrega de sus 6.722 partes enlazadas (5.689 con altimetría válida).",
       "El color representa el uso del edificio o, en las temáticas por viviendas y fecha de edición, siete clases por cuantiles con sendas rampas cálida y fría; la calidad de la altura se indica solo en la ficha.",
       "El Resumen cuenta en el navegador los edificios publicados cuyo centro de huella cae dentro del encuadre del mapa; no incluye los 7 edificios excluidos del piloto ni constituye una estadística oficial.",
-      "La capa LOD1 y las teselas 3D PNOA son capas independientes que pueden mostrarse a la vez solo como contexto visual.",
+      "La capa LOD1 y las teselas 3D PNOA son excluyentes: al activar una se desactiva la otra, porque usan sistemas de renderizado y formatos que no coinciden visualmente.",
     ],
     datos: [
       "Building de Catastro para huella, uso, superficies, viviendas, fecha de edición y enlaces al Catastro y a la imagen de fachada, y BuildingPart enriquecida con alturas y cotas derivadas de MDT02 (IGN/CNIG).",
@@ -409,6 +409,20 @@ export function capaActivaEnVista(
   return Boolean(capaActiva[capaId]) && capaDisponibleEnVista(capaId, vista);
 }
 
+export function activarCapaExclusiva(
+  capaActiva: Record<CapaId, boolean>,
+  capaId: CapaId,
+  activa: boolean,
+): void {
+  if (!activa) {
+    capaActiva[capaId] = false;
+    return;
+  }
+  for (const capa of CAPAS) {
+    capaActiva[capa.id] = capa.id === capaId;
+  }
+}
+
 export function configEfectiva(
   capa: CapaId | null,
   vista: Vista,
@@ -422,13 +436,17 @@ export function configEfectiva(
 }
 
 export function crearEstadoVisor(overrides: OverrideEstadoVisor = {}): EstadoVisor {
+  const capaActiva: Record<CapaId, boolean> = {
+    "pnoa-3d": true,
+    "lod1-noroeste": false,
+    ...overrides.capaActiva,
+  };
+  if (capaActiva["lod1-noroeste"]) {
+    capaActiva["pnoa-3d"] = false;
+  }
   return {
     vista: overrides.vista ?? "2d",
-    capaActiva: {
-      "pnoa-3d": true,
-      "lod1-noroeste": false,
-      ...overrides.capaActiva,
-    },
+    capaActiva,
     capaInicial: overrides.capaInicial,
     menuInicial: overrides.menuInicial ?? undefined,
     mensaje: overrides.mensaje ?? null,
@@ -655,7 +673,7 @@ export function resolverEstadoVisor(search: string): EstadoVisor {
   let mensaje: string | null = null;
 
   const abrirLod1 = (): void => {
-    capaActiva["lod1-noroeste"] = true;
+    activarCapaExclusiva(capaActiva, "lod1-noroeste", true);
     capaInicial = "lod1-noroeste";
   };
 

@@ -13,6 +13,7 @@ import {
   LOD1_DATUM_NOTE,
   MEDICIONES,
   PNOA_UNAVAILABLE_MESSAGE,
+  activarCapaExclusiva,
   configEfectiva,
   construirUrlVisor,
   crearEstadoVisor,
@@ -589,12 +590,13 @@ export function construirAtribucionCustom(estado: {
   capaActiva: Record<CapaId, boolean>;
 }): string | undefined {
   const partes: string[] = [];
-  if (estado.vista === "3d" && estado.capaActiva["pnoa-3d"]) {
+  const lod1Activa = estado.capaActiva["lod1-noroeste"];
+  if (estado.vista === "3d" && estado.capaActiva["pnoa-3d"] && !lod1Activa) {
     partes.push(
       `<a href="${PNOA_TILESET_URL}" target="_blank" rel="noreferrer">Teselas 3D PNOA · IDEE</a>`,
     );
   }
-  if (estado.capaActiva["lod1-noroeste"]) {
+  if (lod1Activa) {
     partes.push("LOD1 piloto: Catastro (Building y BuildingPart) y MDT02 · IGN/CNIG.");
   }
   return partes.length > 0 ? partes.join(" · ") : undefined;
@@ -823,13 +825,19 @@ export function renderViewer(root: HTMLElement): void {
       return;
     }
     const layers: Layer[] = [];
-    if (activeView === "3d" && capaActiva["pnoa-3d"] && pnoaCoordinateTools) {
+    const lod1Activa = capaActiva["lod1-noroeste"];
+    if (
+      activeView === "3d" &&
+      capaActiva["pnoa-3d"] &&
+      !lod1Activa &&
+      pnoaCoordinateTools
+    ) {
       const layer = crearPnoaLayer();
       if (layer) {
         layers.push(layer);
       }
     }
-    if (capaActiva["lod1-noroeste"] && lod1Layer) {
+    if (lod1Activa && lod1Layer) {
       layers.push(lod1Layer);
     }
     if (activeView === "3d" && createSearchHighlightLayers) {
@@ -1166,12 +1174,19 @@ export function renderViewer(root: HTMLElement): void {
     if (capaActiva["lod1-noroeste"]) {
       return;
     }
-    capaActiva["lod1-noroeste"] = true;
+    const pnoaActiva = capaActiva["pnoa-3d"];
+    activarCapaExclusiva(capaActiva, "lod1-noroeste", true);
+    if (pnoaActiva) {
+      pnoaCoordinateTools?.setAvailable(false, PNOA_UNAVAILABLE_MESSAGE);
+    }
+    actualizarCapasOverlay();
     const token = ++lod1Token;
     montarUiLod1();
     sincronizarControlesCapas(root, { vista: activeView, capaActiva });
     sincronizarAtribucion(activeView);
-    status.textContent = "Cargando LOD1 del Distrito Noroeste…";
+    status.textContent = pnoaActiva
+      ? "Capa «Teselas 3D PNOA» desactivada. Cargando LOD1 del Distrito Noroeste…"
+      : "Cargando LOD1 del Distrito Noroeste…";
     void cargarYMostrarLod1(token);
   }
 
@@ -1297,7 +1312,9 @@ export function renderViewer(root: HTMLElement): void {
 
     status.textContent = capaActiva["pnoa-3d"]
       ? "Cargando teselas 3D PNOA…"
-      : "Vista 3D sin teselas PNOA. Activa la capa «Teselas 3D PNOA» en el menú Capas.";
+      : capaActiva["lod1-noroeste"]
+        ? "Vista 3D con edificios LOD1."
+        : "Vista 3D sin teselas PNOA. Activa la capa «Teselas 3D PNOA» en el menú Capas.";
     try {
       await asegurarPnoa3D();
       if (token !== viewToken || activeView !== "3d") {
@@ -1387,11 +1404,17 @@ export function renderViewer(root: HTMLElement): void {
         return;
       }
       const next = !capaActiva["pnoa-3d"];
-      capaActiva["pnoa-3d"] = next;
+      const lod1Activa = capaActiva["lod1-noroeste"];
+      if (next && lod1Activa) {
+        desactivarLod1();
+      }
+      activarCapaExclusiva(capaActiva, "pnoa-3d", next);
       sincronizarControlesCapas(root, { vista: activeView, capaActiva });
       sincronizarAtribucion(activeView);
       if (next) {
-        status.textContent = "Capa «Teselas 3D PNOA» activada. Cargando teselas 3D…";
+        status.textContent = lod1Activa
+          ? "Capa de edificios LOD1 desactivada. Capa «Teselas 3D PNOA» activada. Cargando teselas 3D…"
+          : "Capa «Teselas 3D PNOA» activada. Cargando teselas 3D…";
         void asegurarPnoa3D().then(
           () => {
             if (activeView === "3d" && capaActiva["pnoa-3d"]) {

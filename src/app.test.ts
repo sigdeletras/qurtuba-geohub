@@ -248,6 +248,7 @@ describe("renderApp", () => {
     ).toEqual([
       "#inicio",
       "./visor.html",
+      "./catalogo.html",
       "./cuaderno/",
       "./#capacidades",
       "./origen.html",

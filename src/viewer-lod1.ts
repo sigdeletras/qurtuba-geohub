@@ -752,6 +752,8 @@ export function createLod1SelectionPanel(
       }
       clearButton.disabled = false;
       message.textContent = `Edificio ${selection.buildingId} seleccionado.`;
+      openState = true;
+      syncVisibility();
     },
     clear,
     setLegend,

@@ -672,7 +672,14 @@ describe("createLod1SelectionPanel", () => {
     expect(fields?.querySelectorAll("dt")).toHaveLength(14);
 
     panel.show(selection);
+    expect(container?.hidden).toBe(false);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(panel.isOpen()).toBe(true);
+
+    toggle?.click();
     expect(container?.hidden).toBe(true);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(panel.isOpen()).toBe(false);
 
     toggle?.click();
     expect(container?.hidden).toBe(false);

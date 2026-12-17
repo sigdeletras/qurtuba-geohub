@@ -228,6 +228,11 @@ describe("renderViewerLayout", () => {
     );
     expect(lod1Toggle?.getAttribute("aria-pressed")).toBe("true");
     expect(lod1Toggle?.textContent).toContain("Activa");
+    expect(
+      conLod1
+        .querySelector<HTMLButtonElement>('[data-layer="pnoa-3d"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("false");
     expect(conLod1.querySelector("#lod1-panel-toggle")).not.toBeNull();
     expect(conLod1.querySelector("#lod1-stats-toggle")).not.toBeNull();
     expect(conLod1.querySelector("#lod1-selection")).not.toBeNull();
@@ -291,11 +296,11 @@ describe("sincronizarControlesCapas y atribución", () => {
 
     sincronizarControlesCapas(root, {
       vista: "2d",
-      capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
+      capaActiva: { "pnoa-3d": false, "lod1-noroeste": true },
     });
 
     expect(pnoa?.disabled).toBe(true);
-    expect(pnoa?.getAttribute("aria-pressed")).toBe("true");
+    expect(pnoa?.getAttribute("aria-pressed")).toBe("false");
     expect(hint?.hidden).toBe(false);
     expect(lod1?.getAttribute("aria-pressed")).toBe("true");
     expect(lod1?.textContent).toContain("Activa");
@@ -319,31 +324,26 @@ describe("sincronizarControlesCapas y atribución", () => {
         capaActiva: { "pnoa-3d": true, "lod1-noroeste": false },
       }),
     ).toBeUndefined();
-    expect(
-      construirAtribucionCustom({
-        vista: "2d",
-        capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
-      }),
-    ).toContain("LOD1 piloto: Catastro");
+    const soloLod1 = construirAtribucionCustom({
+      vista: "3d",
+      capaActiva: { "pnoa-3d": false, "lod1-noroeste": true },
+    });
+    expect(soloLod1).not.toContain("Teselas 3D PNOA");
+    expect(soloLod1).toContain("LOD1 piloto");
+    expect(soloLod1).toContain("Catastro");
+    expect(soloLod1).toContain("MDT02");
     const soloPnoa = construirAtribucionCustom({
       vista: "3d",
       capaActiva: { "pnoa-3d": true, "lod1-noroeste": false },
     });
     expect(soloPnoa).toContain("Teselas 3D PNOA · IDEE");
     expect(soloPnoa).not.toContain("LOD1 piloto");
-    const ambas = construirAtribucionCustom({
+    const estadoInvalido = construirAtribucionCustom({
       vista: "3d",
       capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
     });
-    expect(ambas).toContain("Teselas 3D PNOA · IDEE");
-    expect(ambas).toContain("Catastro");
-    expect(ambas).toContain("MDT02");
-    const sinPnoa = construirAtribucionCustom({
-      vista: "3d",
-      capaActiva: { "pnoa-3d": false, "lod1-noroeste": true },
-    });
-    expect(sinPnoa).not.toContain("Teselas 3D PNOA");
-    expect(sinPnoa).toContain("LOD1 piloto");
+    expect(estadoInvalido).not.toContain("Teselas 3D PNOA");
+    expect(estadoInvalido).toContain("LOD1 piloto");
   });
 
   it("colapsa el control de atribución sin desactivar su desplegable", () => {

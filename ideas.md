@@ -76,3 +76,95 @@ La primera skill que se incorporaría como referencia es **gis-grill**, ya dispo
 **Primera incorporación: gis-grill.** Presentarla como una skill de apoyo para iniciar y definir trabajos SIG mediante una entrevista estructurada sobre objetivos, datos, restricciones y resultados esperados. La skill guía la definición del trabajo antes de su ejecución; no debe describirse como un proceso de ejecución automática ni como una funcionalidad ya integrada en Qurtuba GeoHub.
 
 El apartado podría encajar en el ámbito **Laboratorio**, como recurso de experimentación y transferencia de conocimiento. Su ubicación, alcance y posible integración funcional quedan pendientes de valorar. En una primera fase bastaría con una ficha descriptiva y enlaces al repositorio externo, sin duplicar ni modificar sus archivos.
+
+## BIMizer: exploración de edificios 3D y generación de modelos IFC
+
+Analizar como referencia [BIMizer](https://bimizer.org/), una aplicación web que permite localizar edificios en un mapa 3D, consultar la procedencia de la información y descargar un modelo exterior en IFC cuando está disponible. Su propuesta combina geometría catastral, datos de elevación y cartografía abierta para ofrecer una representación tridimensional de referencia del entorno construido.
+
+**Funcionalidades y enfoque observados:**
+
+- Visor 3D territorial con búsqueda por dirección o referencia catastral y acceso a la ficha de cada edificio.
+- Consulta de fuentes y procedencia por edificio.
+- Inventario de cobertura por provincia y municipio, diferenciando la disponibilidad de geometría y de descarga IFC.
+- Generación de modelos exteriores IFC a partir de huellas catastrales y, según el caso, datos de elevación IGN/PNOA.
+- Descarga del modelo IFC como referencia para estudiar el entorno antes de iniciar un proyecto.
+- Integración de fuentes estatales y locales: Catastro INSPIRE, PNOA LiDAR, límites administrativos IGN/CNIG, OpenStreetMap y, en determinados ámbitos, inventarios y planos municipales.
+
+**Interés potencial para Qurtuba GeoHub:**
+
+- Tomar como referencia el patrón de ficha de edificio con identificación explícita de fuentes, fecha, atributos, calidad y limitaciones.
+- Explorar una representación 3D de edificios basada en los datos INSPIRE de Catastro y productos derivados de PNOA LiDAR, manteniendo la separación ya establecida entre PNOA como contexto y Catastro como capa analítica (ADR 0003).
+- Valorar un inventario municipal de cobertura y calidad de los modelos, con indicadores de edificios procesables, datos ausentes y disponibilidad de productos derivados.
+- Investigar la generación de modelos exteriores descargables en IFC para un ámbito piloto de Córdoba, como producto complementario al LOD1 visualizado actualmente.
+- Documentar la trazabilidad del proceso de generación: fuentes y versiones, sistema de referencia, método de obtención de alturas y cotas, nivel de detalle, fecha de proceso y controles de calidad.
+
+**Limitaciones y cautelas:**
+
+Los IFC de BIMizer son modelos exteriores de referencia generados a partir de datos geográficos; no son los modelos BIM originales de los proyectos ni acreditan la geometría realmente ejecutada. La propia aplicación advierte que las alturas pueden ser estimadas y que los modelos no contienen interiores ni estructura. Por tanto, cualquier experiencia equivalente en Qurtuba debe etiquetar claramente el carácter aproximado del modelo, su nivel de detalle y la procedencia de cada atributo. No debe presentarse como BIM de proyecto ni como levantamiento fiable del edificio.
+
+La generación de volúmenes o IFC exigiría comprobar la cobertura y calidad de las fuentes para Córdoba, la compatibilidad geométrica y vertical entre Catastro y PNOA, los métodos de asignación de alturas, los casos de edificios complejos y los controles de calidad. También deben revisarse las licencias y condiciones de reutilización de cada fuente y de los productos derivados antes de publicar o permitir descargas. La licencia de los datos de Catastro, PNOA y cualquier fuente municipal debe quedar documentada expresamente.
+
+**Herramientas relacionadas:** [Modelizer](https://modelizer.xyz/) es un producto distinto, orientado al modelado y edición BIM con asistencia de IA y lenguaje natural, con funciones de integración con ChatGPT y Claude descritas como desarrollo. Puede seguirse como referencia de interacción BIM asistida, pero no forma parte del alcance de esta idea de catálogo y visualización territorial.
+
+**Estado:** idea exploratoria. No implica aprobar la generación de IFC, ampliar el piloto LOD1, modificar la arquitectura ni incorporar una nueva funcionalidad al backlog. Cualquier evolución deberá valorarse mediante un caso de uso acotado y una comprobación previa de datos, licencias y viabilidad técnica.
+
+**Referencias:**
+
+- [BIMizer — Catastro BIM de España, mapa 3D y descargas IFC](https://bimizer.org/catastro-bim/).
+- [BIMizer — fuentes y cobertura](https://bimizer.org/).
+- [Catastro — servicios INSPIRE de cartografía catastral](https://www.catastro.hacienda.gob.es/webinspire/index.html).
+- [IGN — PNOA LiDAR y productos derivados](https://pnoa.ign.es/pnoa-lidar/).
+- [Modelizer — modelado BIM asistido por IA](https://modelizer.xyz/).
+
+## MAPISTORIA: inventario de capas y trazabilidad de fuentes
+
+Analizar [MAPISTORIA](https://mapistoria.com/) como referencia para la agregación y visualización de información territorial procedente de múltiples administraciones y proveedores. Su principal interés para Qurtuba GeoHub es la forma en que documenta la procedencia de cada capa y hace visible el estado de sus datos, además de integrarlos en un visor común.
+
+La página [Qué es MAPISTORIA](https://mapistoria.com/que-es?temas=1) presenta un inventario de 69 capas y explica para cada una su ámbito territorial, organismo o proveedor, conjunto de datos o servicio de origen, licencia y condiciones de atribución. También comunica la fecha u hora de actualización y el estado de disponibilidad, diferenciando información actualizada, desfasada y sin datos. La plataforma declara expresamente que no es un servicio oficial, aunque agregue datos oficiales y abiertos, y que cada conjunto conserva las condiciones de reutilización de su fuente.
+
+**Aspectos funcionales que merece la pena estudiar:**
+
+- **Inventario público de capas y fuentes:** relación navegable de las capas disponibles, con una ficha de procedencia asociada a cada una.
+- **Identificación de productor y fuente original:** organismo responsable, nombre del conjunto, portal, servicio o API de procedencia y, cuando exista, enlace directo al recurso.
+- **Cobertura territorial:** indicación de los municipios o ámbitos para los que existe información, sin asumir que todas las capas tienen cobertura homogénea.
+- **Vigencia y disponibilidad:** fecha de la última actualización conocida, momento de consulta o descarga y estado operativo del recurso.
+- **Licencia y atribución:** condiciones de reutilización específicas de cada fuente, visibles junto a la información que se representa.
+- **Método y limitaciones:** explicación de cómo se obtiene o integra la información y advertencias cuando el dato no está disponible, está desactualizado o no cubre el ámbito consultado.
+- **Contextualización en el visor:** posibilidad de pasar de la capa cartográfica a su ficha de información y procedencia sin perder el contexto territorial.
+
+**Interés potencial para Qurtuba GeoHub:**
+
+La referencia puede ayudar a definir un modelo de trazabilidad que conecte el catálogo de datos con las capas del visor. No bastaría con mostrar una atribución genérica al pie del mapa: el usuario debería poder identificar qué conjunto de datos está viendo, quién lo produce, dónde se publica, cuándo se actualizó y bajo qué condiciones puede reutilizarlo.
+
+Se propone explorar una ficha de fuente asociada a cada dataset y, cuando una capa combine varios conjuntos o productos derivados, documentar también las relaciones entre ellos. Conviene distinguir explícitamente:
+
+- **Productor:** organismo que genera o mantiene el dato.
+- **Distribuidor o proveedor:** entidad o portal desde el que se obtiene.
+- **Recurso de origen:** fichero, servicio, API, catálogo o endpoint concreto.
+- **Dataset publicado en Qurtuba:** copia, subconjunto o referencia que se incorpora al catálogo.
+- **Capa del visor:** representación o servicio que consume el usuario.
+- **Producto derivado:** resultado de procesos de transformación, agregación o análisis realizados por Qurtuba.
+
+**Información mínima que se podría documentar por fuente o recurso:**
+
+- Identificador, título y descripción.
+- Productor, distribuidor y contacto, cuando estén disponibles.
+- URL del catálogo, ficha original y recurso de descarga o servicio.
+- Cobertura geográfica y extensión temporal.
+- Fecha de publicación, fecha de actualización declarada y última comprobación realizada por Qurtuba.
+- Frecuencia de actualización prevista, si se conoce.
+- Formato, sistema de referencia y tipo de acceso.
+- Licencia, condiciones de uso y texto de atribución.
+- Método de obtención e integración, transformaciones aplicadas y relación con los productos derivados.
+- Estado de disponibilidad y observaciones sobre calidad, vigencia o limitaciones.
+
+**Posible evolución funcional:** incorporar al catálogo un apartado o panel «Fuentes y método» y permitir acceder a él desde la ficha del dataset y desde la consulta de una capa en el visor. En una fase posterior, se podría publicar un inventario de fuentes con indicadores de cobertura, disponibilidad y actualización. El estado operativo debería proceder de comprobaciones reales y tener fecha de verificación; no debe confundirse la fecha de consulta de Qurtuba con la fecha de actualización del organismo productor.
+
+La idea complementa el enfoque del catálogo municipal simplificado: comenzar con pocos datasets y metadatos mínimos, pero conservar desde el principio la relación con sus fuentes originales. No implica desarrollar un sistema de monitorización en tiempo real ni incorporar las 69 capas de MAPISTORIA. La selección, profundidad de metadatos y automatización se decidirán según las necesidades y capacidad de mantenimiento de Qurtuba.
+
+**Estado:** referencia exploratoria, especialmente relevante para el diseño del catálogo, las fichas de datasets y la identificación de fuentes. No modifica las especificaciones ni el modelo de datos aprobado.
+
+**Referencias:**
+
+- [MAPISTORIA — Qué es y cómo documenta sus datos](https://mapistoria.com/que-es?temas=1).
+- [MAPISTORIA — Visor territorial](https://mapistoria.com/mapa?temas=1).

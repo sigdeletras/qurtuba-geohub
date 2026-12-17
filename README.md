@@ -93,6 +93,7 @@ Consulta los ADR para conocer el alcance y la justificación de cada decisión. 
 - [Especificación del Cuaderno](docs/specs/cuaderno.md)
 - [Especificación: Cómo se construye Qurtuba](docs/specs/como-se-construye-qurtuba.md)
 - [Referencias de gemelos digitales urbanos](docs/resources/digital-twins.md)
+- [Referencias de IA geoespacial e inteligencia territorial](docs/research/geospatial-ai-applications.md)
 - [Desarrollo asistido por IA](docs/ai-development.md)
 - [Flujo de trabajo mediante GitHub Issues y SDD](docs/development/github-issue-workflow.md)
 - [Decisiones de arquitectura (ADR)](docs/adr/)
@@ -106,7 +107,7 @@ El desarrollo sigue un enfoque de **Spec-Driven Development (SDD)**: las funcion
 
 Los cambios se realizan siempre en ramas específicas y se proponen mediante Pull Requests hacia `master`. No se realizan commits directos a `master` ni se integran PR sin revisión y aprobación.
 
-Para crear un PR desde PowerShell, usa `.\scripts\new-pr.ps1`. Requiere GitHub CLI autenticado (`gh auth login`), una rama publicada y un árbol de trabajo limpio. El script comprueba esos requisitos, evita PR duplicados y pide confirmación antes de crear el PR. Admite `-Title`, `-Body` y `-Draft`; `-WhatIf` muestra lo que haría sin crear nada.
+Para crear un PR desde PowerShell, usa `.\\scripts\\new-pr.ps1`. Requiere GitHub CLI autenticado (`gh auth login`), una rama publicada y un árbol de trabajo limpio. El script comprueba esos requisitos, evita PR duplicados y pide confirmación antes de crear el PR. Admite `-Title`, `-Body` y `-Draft`; `-WhatIf` muestra lo que haría sin crear nada.
 
 ## Licencias y procedencia de datos
 

@@ -76,3 +76,43 @@ La primera skill que se incorporaría como referencia es **gis-grill**, ya dispo
 **Primera incorporación: gis-grill.** Presentarla como una skill de apoyo para iniciar y definir trabajos SIG mediante una entrevista estructurada sobre objetivos, datos, restricciones y resultados esperados. La skill guía la definición del trabajo antes de su ejecución; no debe describirse como un proceso de ejecución automática ni como una funcionalidad ya integrada en Qurtuba GeoHub.
 
 El apartado podría encajar en el ámbito **Laboratorio**, como recurso de experimentación y transferencia de conocimiento. Su ubicación, alcance y posible integración funcional quedan pendientes de valorar. En una primera fase bastaría con una ficha descriptiva y enlaces al repositorio externo, sin duplicar ni modificar sus archivos.
+
+## BIMizer: exploración de edificios 3D y generación de modelos IFC
+
+Analizar como referencia [BIMizer](https://bimizer.org/), una aplicación web que permite localizar edificios en un mapa 3D, consultar la procedencia de la información y descargar un modelo exterior en IFC cuando está disponible. Su propuesta combina geometría catastral, datos de elevación y cartografía abierta para ofrecer una representación tridimensional de referencia del entorno construido.
+
+**Funcionalidades y enfoque observados:**
+
+- Visor 3D territorial con búsqueda por dirección o referencia catastral y acceso a la ficha de cada edificio.
+- Consulta de fuentes y procedencia por edificio.
+- Inventario de cobertura por provincia y municipio, diferenciando la disponibilidad de geometría y de descarga IFC.
+- Generación de modelos exteriores IFC a partir de huellas catastrales y, según el caso, datos de elevación IGN/PNOA.
+- Descarga del modelo IFC como referencia para estudiar el entorno antes de iniciar un proyecto.
+- Integración de fuentes estatales y locales: Catastro INSPIRE, PNOA LiDAR, límites administrativos IGN/CNIG, OpenStreetMap y, en determinados ámbitos, inventarios y planos municipales.
+
+**Interés potencial para Qurtuba GeoHub:**
+
+- Tomar como referencia el patrón de ficha de edificio con identificación explícita de fuentes, fecha, atributos, calidad y limitaciones.
+- Explorar una representación 3D de edificios basada en los datos INSPIRE de Catastro y productos derivados de PNOA LiDAR, manteniendo la separación ya establecida entre PNOA como contexto y Catastro como capa analítica (ADR 0003).
+- Valorar un inventario municipal de cobertura y calidad de los modelos, con indicadores de edificios procesables, datos ausentes y disponibilidad de productos derivados.
+- Investigar la generación de modelos exteriores descargables en IFC para un ámbito piloto de Córdoba, como producto complementario al LOD1 visualizado actualmente.
+- Documentar la trazabilidad del proceso de generación: fuentes y versiones, sistema de referencia, método de obtención de alturas y cotas, nivel de detalle, fecha de proceso y controles de calidad.
+
+**Limitaciones y cautelas:**
+
+Los IFC de BIMizer son modelos exteriores de referencia generados a partir de datos geográficos; no son los modelos BIM originales de los proyectos ni acreditan la geometría realmente ejecutada. La propia aplicación advierte que las alturas pueden ser estimadas y que los modelos no contienen interiores ni estructura. Por tanto, cualquier experiencia equivalente en Qurtuba debe etiquetar claramente el carácter aproximado del modelo, su nivel de detalle y la procedencia de cada atributo. No debe presentarse como BIM de proyecto ni como levantamiento fiable del edificio.
+
+La generación de volúmenes o IFC exigiría comprobar la cobertura y calidad de las fuentes para Córdoba, la compatibilidad geométrica y vertical entre Catastro y PNOA, los métodos de asignación de alturas, los casos de edificios complejos y los controles de calidad. También deben revisarse las licencias y condiciones de reutilización de cada fuente y de los productos derivados antes de publicar o permitir descargas. La licencia de los datos de Catastro, PNOA y cualquier fuente municipal debe quedar documentada expresamente.
+
+**Herramientas relacionadas:** [Modelizer](https://modelizer.xyz/) es un producto distinto, orientado al modelado y edición BIM con asistencia de IA y lenguaje natural, con funciones de integración con ChatGPT y Claude descritas como desarrollo. Puede seguirse como referencia de interacción BIM asistida, pero no forma parte del alcance de esta idea de catálogo y visualización territorial.
+
+**Estado:** idea exploratoria. No implica aprobar la generación de IFC, ampliar el piloto LOD1, modificar la arquitectura ni incorporar una nueva funcionalidad al backlog. Cualquier evolución deberá valorarse mediante un caso de uso acotado y una comprobación previa de datos, licencias y viabilidad técnica.
+
+**Referencias:**
+
+- [BIMizer — Catastro BIM de España, mapa 3D y descargas IFC](https://bimizer.org/catastro-bim/).
+- [BIMizer — fuentes y cobertura](https://bimizer.org/).
+- [Catastro — servicios INSPIRE de cartografía catastral](https://www.catastro.hacienda.gob.es/webinspire/index.html).
+- [IGN — PNOA LiDAR y productos derivados](https://pnoa.ign.es/pnoa-lidar/).
+- [Modelizer — modelado BIM asistido por IA](https://modelizer.xyz/).
+

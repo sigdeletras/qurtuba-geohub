@@ -1,0 +1,420 @@
+import {
+  FILTROS_VACIOS,
+  cargarCatalogo,
+  contarPorTema,
+  filtrarDatasets,
+  filtrosDesdeUrl,
+  formatearBytes,
+  formatearFecha,
+  urlCatalogo,
+  urlVisorRecurso,
+  valoresUnicos,
+  type Catalogo,
+  type Dataset,
+  type Filtros,
+  type Recurso,
+  type Tema,
+} from "./catalogo-data";
+import { renderSiteFooter } from "./footer";
+import { renderSiteHeader } from "./site-chrome";
+
+const ICONOS: Record<string, string> = {
+  movilidad:
+    '<path d="M5 16V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8M3 16h18v2H3zM7 12h10M7.5 19v1.5M16.5 19v1.5"/>',
+  "zonas-verdes":
+    '<path d="M12 21v-7M12 14c-4 0-7-3-7-8 5 0 7 3 7 8zM12 14c4 0 7-3 7-8-5 0-7 3-7 8z"/>',
+  agua: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
+  residuos: '<path d="M4 8h16l-1.500 12h-13zM9 8V5h6v3M10 12v5M14 12v5"/>',
+};
+
+export function escapar(texto: string): string {
+  return texto
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function icono(nombre: string): string {
+  return `<svg class="cat-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONOS[nombre] ?? ""}</svg>`;
+}
+
+function nombresTemas(catalogo: Catalogo, dataset: Dataset): Tema[] {
+  return dataset.temas
+    .map((id) => catalogo.temas.find((tema) => tema.id === id))
+    .filter((tema): tema is Tema => Boolean(tema));
+}
+
+function opciones(valores: string[], actual: string, vacio: string): string {
+  return [
+    `<option value="">${vacio}</option>`,
+    ...valores.map(
+      (valor) =>
+        `<option value="${escapar(valor)}"${valor === actual ? " selected" : ""}>${escapar(valor)}</option>`,
+    ),
+  ].join("");
+}
+
+function opcionesTemas(catalogo: Catalogo, actual: string): string {
+  return [
+    '<option value="">Todas</option>',
+    ...catalogo.temas.map(
+      (tema) =>
+        `<option value="${escapar(tema.id)}"${tema.id === actual ? " selected" : ""}>${escapar(tema.nombre)}</option>`,
+    ),
+  ].join("");
+}
+
+function renderCabecera(): string {
+  return renderSiteHeader({
+    homeHref: "./",
+    projectHref: "./#proyecto",
+    base: "./",
+    current: "catalogo",
+  });
+}
+
+function renderTemas(catalogo: Catalogo, filtros: Filtros): string {
+  const cuentas = contarPorTema(catalogo);
+  return catalogo.temas
+    .map((tema) => {
+      const total = cuentas.get(tema.id) ?? 0;
+      const activo = filtros.tema === tema.id;
+      const destino = urlCatalogo({ ...filtros, tema: activo ? "" : tema.id });
+      return `
+        <li>
+          <a class="cat-theme" href="${destino}" data-nav${activo ? ' aria-current="true"' : ""}>
+            ${icono(tema.icono)}
+            <span class="cat-theme__name">${escapar(tema.nombre)}</span>
+            <span class="cat-theme__desc">${escapar(tema.descripcion)}</span>
+            <span class="cat-theme__count">${total} ${total === 1 ? "dataset" : "datasets"}</span>
+          </a>
+        </li>`;
+    })
+    .join("");
+}
+
+function renderTarjetaDataset(
+  catalogo: Catalogo,
+  dataset: Dataset,
+  filtros: Filtros,
+): string {
+  const temas = nombresTemas(catalogo, dataset)
+    .map((tema) => `<li class="cat-chip">${escapar(tema.nombre)}</li>`)
+    .join("");
+  const n = dataset.recursos.length;
+  return `
+    <li class="cat-card">
+      <h3><a href="${urlCatalogo(filtros, dataset.id)}" data-nav>${escapar(dataset.titulo)}</a></h3>
+      <p>${escapar(dataset.descripcion)}</p>
+      <ul class="cat-chips" aria-label="Temáticas">${temas}</ul>
+      <p class="cat-card__meta">
+        ${escapar(dataset.productor)} · ${n} ${n === 1 ? "recurso" : "recursos"} ·
+        Actualizado ${formatearFecha(dataset.actualizado)}
+      </p>
+    </li>`;
+}
+
+function renderResultados(catalogo: Catalogo, filtros: Filtros): string {
+  const datasets = filtrarDatasets(catalogo, filtros);
+  if (datasets.length === 0) {
+    return `<p class="cat-empty">Ningún dataset coincide con la búsqueda. Prueba a quitar algún filtro.</p>`;
+  }
+  return `<ul class="cat-list">${datasets
+    .map((dataset) => renderTarjetaDataset(catalogo, dataset, filtros))
+    .join("")}</ul>`;
+}
+
+function textoRecuento(catalogo: Catalogo, filtros: Filtros): string {
+  const total = filtrarDatasets(catalogo, filtros).length;
+  const tema = catalogo.temas.find((item) => item.id === filtros.tema);
+  const base = `${total} ${total === 1 ? "dataset" : "datasets"}`;
+  return tema ? `${base} en «${tema.nombre}»` : base;
+}
+
+export function renderListado(
+  root: HTMLElement,
+  catalogo: Catalogo,
+  filtros: Filtros,
+): void {
+  const hayAvanzados = Boolean(
+    filtros.ambito ||
+    filtros.productor ||
+    filtros.licencia ||
+    filtros.desde ||
+    filtros.hasta,
+  );
+  root.innerHTML = `
+    ${renderCabecera()}
+    <main class="cat-main">
+      <section class="cat-hero" aria-labelledby="cat-title">
+        <p class="eyebrow">Catálogo de datos</p>
+        <h1 id="cat-title">Datos abiertos de Córdoba</h1>
+        <p class="hero-copy">
+          Conjuntos de datos municipales con su procedencia, licencia y
+          atribución. Explóralos por temática, consulta su ficha, visualízalos
+          en el visor o descarga el GeoJSON original.
+        </p>
+        <form class="cat-search" role="search" id="cat-form">
+          <div class="cat-search__row">
+            <label class="visually-hidden" for="cat-q">Buscar datasets</label>
+            <input id="cat-q" name="q" type="search" value="${escapar(filtros.texto)}"
+              placeholder="Buscar por nombre, descripción o temática" autocomplete="off" />
+            <button class="primary-link" type="submit">Buscar</button>
+          </div>
+          <details class="cat-advanced"${hayAvanzados ? " open" : ""}>
+            <summary>Búsqueda avanzada</summary>
+            <div class="cat-advanced__grid">
+              <label>Ubicación
+                <select name="ambito">${opciones(valoresUnicos(catalogo, "ambito"), filtros.ambito, "Cualquiera")}</select>
+              </label>
+              <label>Temática
+                <select name="tema">${opcionesTemas(catalogo, filtros.tema)}</select>
+              </label>
+              <label>Productor
+                <select name="productor">${opciones(valoresUnicos(catalogo, "productor"), filtros.productor, "Cualquiera")}</select>
+              </label>
+              <label>Licencia
+                <select name="licencia">${opciones(valoresUnicos(catalogo, "licencia"), filtros.licencia, "Cualquiera")}</select>
+              </label>
+              <label>Actualizado desde
+                <input name="desde" type="date" value="${escapar(filtros.desde)}" />
+              </label>
+              <label>Actualizado hasta
+                <input name="hasta" type="date" value="${escapar(filtros.hasta)}" />
+              </label>
+            </div>
+            <a class="secondary-link" href="${urlCatalogo()}" data-nav>Limpiar filtros</a>
+          </details>
+        </form>
+      </section>
+
+      <section class="cat-section" aria-labelledby="cat-temas-title">
+        <h2 id="cat-temas-title">Temáticas</h2>
+        <ul class="cat-themes" id="cat-temas">${renderTemas(catalogo, filtros)}</ul>
+      </section>
+
+      <section class="cat-section" aria-labelledby="cat-res-title">
+        <h2 id="cat-res-title">Datasets</h2>
+        <p class="cat-count" id="cat-count" role="status" aria-live="polite">${textoRecuento(catalogo, filtros)}</p>
+        <div id="cat-resultados">${renderResultados(catalogo, filtros)}</div>
+      </section>
+    </main>
+    ${renderSiteFooter("./")}
+  `;
+}
+
+export function actualizarListado(
+  root: HTMLElement,
+  catalogo: Catalogo,
+  filtros: Filtros,
+): void {
+  const temas = root.querySelector("#cat-temas");
+  const recuento = root.querySelector("#cat-count");
+  const resultados = root.querySelector("#cat-resultados");
+  if (temas) temas.innerHTML = renderTemas(catalogo, filtros);
+  if (recuento) recuento.textContent = textoRecuento(catalogo, filtros);
+  if (resultados) resultados.innerHTML = renderResultados(catalogo, filtros);
+}
+
+function renderRecurso(dataset: Dataset, recurso: Recurso): string {
+  const geometria = recurso.geometria.join(", ");
+  return `
+    <li class="cat-resource">
+      <div>
+        <h3>${escapar(recurso.nombre)}</h3>
+        <p>${escapar(recurso.descripcion)}</p>
+        <p class="cat-card__meta">
+          ${escapar(recurso.formato)} · ${escapar(geometria)} ·
+          ${recurso.entidades.toLocaleString("es-ES")} entidades · ${formatearBytes(recurso.bytes)}
+        </p>
+      </div>
+      <div class="cat-resource__actions">
+        <a class="primary-link" href="${urlVisorRecurso(dataset.id, recurso.id)}">Visualizar en el visor</a>
+        <a class="secondary-link" href="./${escapar(recurso.archivo)}" download>Descargar GeoJSON</a>
+      </div>
+    </li>`;
+}
+
+function renderTablaRecursos(dataset: Dataset): string {
+  const filas = dataset.recursos
+    .map(
+      (recurso) => `
+        <tr>
+          <th scope="row">${escapar(recurso.nombre)}</th>
+          <td>${escapar(recurso.geometria.join(", "))}</td>
+          <td>${recurso.entidades.toLocaleString("es-ES")}</td>
+          <td>${formatearBytes(recurso.bytes)}</td>
+          <td><a href="${escapar(recurso.url_origen)}" rel="noopener">Origen</a></td>
+          <td><code class="cat-hash" title="SHA-256">${escapar(recurso.sha256.slice(0, 12))}…</code></td>
+        </tr>`,
+    )
+    .join("");
+  return `
+    <table class="cat-table">
+      <caption class="visually-hidden">Recursos del dataset ${escapar(dataset.titulo)}</caption>
+      <thead>
+        <tr><th scope="col">Recurso</th><th scope="col">Geometría</th><th scope="col">Entidades</th><th scope="col">Tamaño</th><th scope="col">Fuente original</th><th scope="col">SHA-256</th></tr>
+      </thead>
+      <tbody>${filas}</tbody>
+    </table>`;
+}
+
+export function renderFichaDataset(
+  root: HTMLElement,
+  catalogo: Catalogo,
+  dataset: Dataset,
+  volver: string,
+): void {
+  const temas = nombresTemas(catalogo, dataset);
+  const inspire = [...new Set(temas.map((tema) => tema.inspire))].join("; ");
+  root.innerHTML = `
+    ${renderCabecera()}
+    <main class="cat-main">
+      <article class="cat-sheet" aria-labelledby="cat-sheet-title">
+        <a class="secondary-link cat-back" href="${volver}" data-nav>← Volver al catálogo</a>
+        <p class="eyebrow">Ficha de dataset</p>
+        <h1 id="cat-sheet-title">${escapar(dataset.titulo)}</h1>
+        <p class="hero-copy">${escapar(dataset.descripcion)}</p>
+        <ul class="cat-chips" aria-label="Temáticas">${temas
+          .map((tema) => `<li class="cat-chip">${escapar(tema.nombre)}</li>`)
+          .join("")}</ul>
+
+        <section class="cat-section" aria-labelledby="cat-recursos-title">
+          <h2 id="cat-recursos-title">Recursos disponibles</h2>
+          <ul class="cat-resources">${dataset.recursos
+            .map((recurso) => renderRecurso(dataset, recurso))
+            .join("")}</ul>
+          ${renderTablaRecursos(dataset)}
+        </section>
+
+        <section class="cat-section" aria-labelledby="cat-meta-title">
+          <h2 id="cat-meta-title">Metadatos</h2>
+          <dl class="cat-meta">
+            <div><dt>Productor</dt><dd>${escapar(dataset.productor)}</dd></div>
+            <div><dt>Ámbito territorial</dt><dd>${escapar(dataset.ambito.join(" · "))}</dd></div>
+            <div><dt>Fecha de actualización</dt><dd>${formatearFecha(dataset.actualizado)}</dd></div>
+            <div><dt>Licencia</dt><dd><a href="${escapar(dataset.licencia.url)}" rel="noopener">${escapar(dataset.licencia.nombre)} (${escapar(dataset.licencia.id)})</a></dd></div>
+            <div><dt>Atribución</dt><dd>${escapar(dataset.atribucion)}</dd></div>
+            <div><dt>Fuente original</dt><dd><a href="${escapar(dataset.fuente_url)}" rel="noopener">${escapar(dataset.fuente_url)}</a></dd></div>
+            <div><dt>Formato</dt><dd>${escapar(dataset.formato)}</dd></div>
+            <div><dt>Referencia INSPIRE</dt><dd>${escapar(inspire)} <span class="cat-note">(orientativa; no implica conformidad)</span></dd></div>
+          </dl>
+          <p class="cat-note">
+            Los ficheros se publican sin modificar, tal como los ofrece el
+            productor. Consulta las condiciones de uso en la licencia.
+          </p>
+        </section>
+      </article>
+    </main>
+    ${renderSiteFooter("./")}
+  `;
+}
+
+function renderMensaje(root: HTMLElement, titulo: string, texto: string): void {
+  root.innerHTML = `
+    ${renderCabecera()}
+    <main class="cat-main">
+      <section class="cat-hero">
+        <h1>${escapar(titulo)}</h1>
+        <p class="hero-copy">${escapar(texto)}</p>
+        <a class="primary-link" href="./catalogo.html">Ir al catálogo</a>
+      </section>
+    </main>
+    ${renderSiteFooter("./")}
+  `;
+}
+
+export async function iniciarCatalogo(root: HTMLElement): Promise<void> {
+  let catalogo: Catalogo;
+  try {
+    catalogo = await cargarCatalogo();
+  } catch (error) {
+    console.error(error);
+    renderMensaje(
+      root,
+      "No se pudo cargar el catálogo",
+      "Inténtalo de nuevo más tarde.",
+    );
+    return;
+  }
+
+  let vistaListado = false;
+
+  const pintar = (): void => {
+    const search = window.location.search;
+    const filtros = filtrosDesdeUrl(search);
+    const datasetId = new URLSearchParams(search).get("dataset");
+    if (datasetId) {
+      const dataset = catalogo.datasets.find((item) => item.id === datasetId);
+      if (!dataset) {
+        vistaListado = false;
+        renderMensaje(
+          root,
+          "Dataset no encontrado",
+          "El dataset solicitado no existe.",
+        );
+        return;
+      }
+      vistaListado = false;
+      renderFichaDataset(root, catalogo, dataset, urlCatalogo(filtros));
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (vistaListado) {
+      actualizarListado(root, catalogo, filtros);
+    } else {
+      renderListado(root, catalogo, filtros);
+      vistaListado = true;
+    }
+  };
+
+  const navegar = (url: string): void => {
+    window.history.pushState(null, "", url);
+    pintar();
+  };
+
+  root.addEventListener("click", (event) => {
+    const enlace = (event.target as Element).closest<HTMLAnchorElement>("a[data-nav]");
+    if (!enlace || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    navegar(enlace.getAttribute("href") ?? urlCatalogo());
+  });
+
+  const leerFormulario = (form: HTMLFormElement): Filtros => {
+    const datos = new FormData(form);
+    const campo = (nombre: string): string => String(datos.get(nombre) ?? "");
+    return {
+      ...FILTROS_VACIOS,
+      texto: campo("q"),
+      tema: campo("tema"),
+      ambito: campo("ambito"),
+      productor: campo("productor"),
+      licencia: campo("licencia"),
+      desde: campo("desde"),
+      hasta: campo("hasta"),
+    };
+  };
+
+  const aplicarFormulario = (form: HTMLFormElement): void => {
+    window.history.replaceState(null, "", urlCatalogo(leerFormulario(form)));
+    actualizarListado(root, catalogo, filtrosDesdeUrl(window.location.search));
+  };
+
+  root.addEventListener("submit", (event) => {
+    if (!(event.target instanceof HTMLFormElement)) return;
+    event.preventDefault();
+    aplicarFormulario(event.target);
+  });
+  root.addEventListener("change", (event) => {
+    const form = (event.target as Element).closest<HTMLFormElement>("#cat-form");
+    if (form) aplicarFormulario(form);
+  });
+
+  window.addEventListener("popstate", () => {
+    vistaListado = false;
+    pintar();
+  });
+
+  pintar();
+}

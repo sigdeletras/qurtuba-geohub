@@ -1,0 +1,214 @@
+export const CATALOGO_INDEX_URL = "./data/catalogo/index.json";
+
+export type Tema = {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  icono: string;
+  inspire: string;
+};
+
+export type Recurso = {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  formato: string;
+  archivo: string;
+  url_origen: string;
+  bytes: number;
+  sha256: string;
+  entidades: number;
+  geometria: string[];
+  bbox: [number, number, number, number];
+};
+
+export type Dataset = {
+  id: string;
+  titulo: string;
+  descripcion: string;
+  temas: string[];
+  productor: string;
+  ambito: string[];
+  actualizado: string | null;
+  licencia: { id: string; nombre: string; url: string };
+  atribucion: string;
+  fuente_url: string;
+  formato: string;
+  color: string;
+  recursos: Recurso[];
+};
+
+export type Catalogo = {
+  schema_version: string;
+  descargado: string;
+  temas: Tema[];
+  datasets: Dataset[];
+};
+
+export type Filtros = {
+  texto: string;
+  tema: string;
+  ambito: string;
+  productor: string;
+  licencia: string;
+  desde: string;
+  hasta: string;
+};
+
+export const FILTROS_VACIOS: Filtros = {
+  texto: "",
+  tema: "",
+  ambito: "",
+  productor: "",
+  licencia: "",
+  desde: "",
+  hasta: "",
+};
+
+export async function cargarCatalogo(
+  url: string = CATALOGO_INDEX_URL,
+): Promise<Catalogo> {
+  const respuesta = await fetch(url);
+  if (!respuesta.ok) {
+    throw new Error(`No se pudo cargar el catálogo (HTTP ${respuesta.status}).`);
+  }
+  return (await respuesta.json()) as Catalogo;
+}
+
+export function normalizar(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function textoBuscable(dataset: Dataset, catalogo: Catalogo): string {
+  const temas = dataset.temas
+    .map((id) => catalogo.temas.find((tema) => tema.id === id)?.nombre ?? "")
+    .join(" ");
+  const recursos = dataset.recursos
+    .map((recurso) => `${recurso.nombre} ${recurso.descripcion}`)
+    .join(" ");
+  return normalizar(
+    [
+      dataset.titulo,
+      dataset.descripcion,
+      dataset.productor,
+      dataset.ambito.join(" "),
+      temas,
+      recursos,
+    ].join(" "),
+  );
+}
+
+export function filtrarDatasets(
+  catalogo: Catalogo,
+  filtros: Partial<Filtros>,
+): Dataset[] {
+  const palabras = normalizar(filtros.texto ?? "")
+    .split(/\s+/)
+    .filter(Boolean);
+  return catalogo.datasets.filter((dataset) => {
+    if (filtros.tema && !dataset.temas.includes(filtros.tema)) return false;
+    if (filtros.ambito && !dataset.ambito.includes(filtros.ambito)) return false;
+    if (filtros.productor && dataset.productor !== filtros.productor) return false;
+    if (filtros.licencia && dataset.licencia.id !== filtros.licencia) return false;
+    if (filtros.desde || filtros.hasta) {
+      if (!dataset.actualizado) return false;
+      if (filtros.desde && dataset.actualizado < filtros.desde) return false;
+      if (filtros.hasta && dataset.actualizado > filtros.hasta) return false;
+    }
+    if (palabras.length > 0) {
+      const texto = textoBuscable(dataset, catalogo);
+      return palabras.every((palabra) => texto.includes(palabra));
+    }
+    return true;
+  });
+}
+
+export function contarPorTema(catalogo: Catalogo): Map<string, number> {
+  const cuentas = new Map<string, number>();
+  for (const tema of catalogo.temas) cuentas.set(tema.id, 0);
+  for (const dataset of catalogo.datasets) {
+    for (const id of dataset.temas) {
+      cuentas.set(id, (cuentas.get(id) ?? 0) + 1);
+    }
+  }
+  return cuentas;
+}
+
+export function valoresUnicos(
+  catalogo: Catalogo,
+  campo: "ambito" | "productor" | "licencia",
+): string[] {
+  const valores = new Set<string>();
+  for (const dataset of catalogo.datasets) {
+    if (campo === "ambito") dataset.ambito.forEach((v) => valores.add(v));
+    else if (campo === "productor") valores.add(dataset.productor);
+    else valores.add(dataset.licencia.id);
+  }
+  return [...valores].sort((a, b) => a.localeCompare(b, "es"));
+}
+
+export function filtrosDesdeUrl(search: string): Filtros {
+  const params = new URLSearchParams(search);
+  return {
+    texto: params.get("q") ?? "",
+    tema: params.get("tema") ?? "",
+    ambito: params.get("ambito") ?? "",
+    productor: params.get("productor") ?? "",
+    licencia: params.get("licencia") ?? "",
+    desde: params.get("desde") ?? "",
+    hasta: params.get("hasta") ?? "",
+  };
+}
+
+export function urlCatalogo(
+  filtros: Partial<Filtros> = {},
+  datasetId?: string,
+): string {
+  const params = new URLSearchParams();
+  if (datasetId) params.set("dataset", datasetId);
+  const mapa: Array<[keyof Filtros, string]> = [
+    ["texto", "q"],
+    ["tema", "tema"],
+    ["ambito", "ambito"],
+    ["productor", "productor"],
+    ["licencia", "licencia"],
+    ["desde", "desde"],
+    ["hasta", "hasta"],
+  ];
+  for (const [campo, clave] of mapa) {
+    const valor = filtros[campo];
+    if (valor) params.set(clave, valor);
+  }
+  const query = params.toString();
+  return query ? `./catalogo.html?${query}` : "./catalogo.html";
+}
+
+export function buscarRecurso(
+  catalogo: Catalogo,
+  referencia: string,
+): { dataset: Dataset; recurso: Recurso } | null {
+  const [datasetId, recursoId] = referencia.split("/");
+  const dataset = catalogo.datasets.find((item) => item.id === datasetId);
+  const recurso = dataset?.recursos.find((item) => item.id === recursoId);
+  return dataset && recurso ? { dataset, recurso } : null;
+}
+
+export function urlVisorRecurso(datasetId: string, recursoId: string): string {
+  return `./visor.html?catalogo=${encodeURIComponent(`${datasetId}/${recursoId}`)}`;
+}
+
+export function formatearBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
+}
+
+export function formatearFecha(iso: string | null): string {
+  if (!iso) return "No disponible";
+  const [anio, mes, dia] = iso.split("-");
+  return `${dia}/${mes}/${anio}`;
+}

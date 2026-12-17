@@ -1,6 +1,6 @@
 import { LICENCIA_URL, REPOSITORIO_URL, VISION_URL } from "./site-links.ts";
 
-type SiteSection = "cuaderno" | "origen";
+type SiteSection = "catalogo" | "cuaderno" | "origen";
 
 interface SiteHeaderOptions {
   homeHref: string;
@@ -25,6 +25,7 @@ export function renderSiteHeader({
       <nav class="site-nav" aria-label="Navegación principal">
         <a href="${projectHref}">Proyecto</a>
         <a href="${base}visor.html">Explorar</a>
+        <a href="${base}catalogo.html"${currentAttr("catalogo", current)}>Catálogo</a>
         <a href="${base}cuaderno/"${currentAttr("cuaderno", current)}>Cuaderno</a>
         <a href="${base}origen.html"${currentAttr("origen", current)}>Origen</a>
       </nav>
@@ -53,6 +54,7 @@ export function renderSiteFooter(homeHref: string, base = "./"): string {
             <div class="footer-col">
               <h2>Plataforma</h2>
               <a href="${base}visor.html">Visor 2D/3D</a>
+              <a href="${base}catalogo.html">Catálogo de datos</a>
               <a href="${base}cuaderno/">Cuaderno</a>
               <a href="${base}#capacidades">Capacidades</a>
             </div>

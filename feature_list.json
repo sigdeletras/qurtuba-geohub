@@ -239,14 +239,16 @@
     "depends_on": [
       "metadatos-procedencia"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Ejecutar la publicación de una copia de prueba.",
       "Comprobar la existencia del dataset y sus metadatos.",
       "Verificar que la salida puede servirse como archivos estáticos."
     ],
-    "evidence": [],
-    "notes": "Sin base de datos ni servidor propio."
+    "evidence": [
+      "2026-12-17: rama feat/catalogo-municipal; npm run check y npm run build en verde; recorrido catálogo → temática → búsqueda → ficha → visor → descarga verificado en Chrome (Playwright temporal)."
+    ],
+    "notes": "Sin base de datos ni servidor propio. Alcance reducido por decisión del mantenedor (2026-12-17, Issue #158): primera entrega con índice JSON sencillo y seis GeoJSON originales copiados sin modificar en public/data/catalogo (scripts/catalogo-datos.mjs), con catálogo web, ficha, visualización en el visor y descarga. Sin qurtuba-publish, releases inmutables, conversiones ni perfiles DCAT/ISO."
   },
   {
     "id": "catalogo-listado",
@@ -1282,7 +1284,7 @@
       "Correcciones posteriores (Issue #154, rama fix/visor-unico-ajustes, PR #155 abierta hacia master): seleccionar un edificio LOD1 reabre el panel Edificios aunque estuviera plegado; el cambio interactivo 2D↔3D conserva centro, zoom y orientación activos ajustando solo la inclinación y aplicando antes los límites de zoom; el control de atribución arranca y se recrea contraído con desplegable funcional. Pruebas nuevas en src/viewer-lod1.test.ts y src/viewer.test.ts (185 Vitest y 9 Node en verde); verificación en Chrome headful real con GPU a 1280 y 375 px sin errores de consola; coexistencia PNOA 3D/LOD1 mantenida y verificada."
     ],
     "notes": "Issue #139; correcciones posteriores Issue #154. Nivel L2 por refactor del shell del visor, convivencia de capas 3D PNOA/LOD1, cambio normativo del vocabulario de aplicaciones y riesgo de regresión de interacción; sin cambios de cálculo, CRS, datum ni pipeline. La especificación sustituye la restricción de lod1-noroeste-piloto que impedía cargar PNOA 3D junto al LOD1. Estado passing tras implementación y verificaciones del implementador en rama feat/visor-unico-capacidades (PR #152 integrada en master, merge 0b4391a) y correcciones posteriores en rama fix/visor-unico-ajustes (Issue #154, PR #155 abierta hacia master); pendiente de validación independiente L2 en sesión distinta y aceptación del mantenedor antes de accepted. No se integra ni aprueba la PR desde esta sesión."
-      },
+  },
   {
     "id": "feature-flow",
     "area": "desarrollo",

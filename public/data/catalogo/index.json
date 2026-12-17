@@ -1,0 +1,254 @@
+{
+  "schema_version": "1.0",
+  "descargado": "2026-12-17",
+  "temas": [
+    {
+      "id": "movilidad-transporte",
+      "nombre": "Movilidad y transporte",
+      "descripcion": "Aparcamiento, taxis y distritos para moverse por la ciudad.",
+      "icono": "movilidad",
+      "inspire": "Redes de transporte (Anexo I)"
+    },
+    {
+      "id": "medio-ambiente-zonas-verdes",
+      "nombre": "Medio ambiente y zonas verdes",
+      "descripcion": "Parques, jardines y espacios verdes urbanos.",
+      "icono": "zonas-verdes",
+      "inspire": "Usos del suelo (Anexo III)"
+    },
+    {
+      "id": "agua-abastecimiento",
+      "nombre": "Agua y abastecimiento",
+      "descripcion": "Puntos de agua potable en el espacio público.",
+      "icono": "agua",
+      "inspire": "Servicios de utilidad pública y estatales (Anexo III)"
+    },
+    {
+      "id": "residuos-economia-circular",
+      "nombre": "Residuos y economía circular",
+      "descripcion": "Instalaciones de recogida y gestión de residuos.",
+      "icono": "residuos",
+      "inspire": "Servicios de utilidad pública y estatales (Anexo III)"
+    }
+  ],
+  "datasets": [
+    {
+      "id": "movilidad-cartografia",
+      "titulo": "Movilidad y cartografía",
+      "descripcion": "Recursos cartográficos de la ciudad de Córdoba publicados por el Ayuntamiento. Incluye las zonas de carga y descarga, los distritos y las paradas de taxi.",
+      "temas": [
+        "movilidad-transporte"
+      ],
+      "productor": "Ayuntamiento de Córdoba",
+      "ambito": [
+        "Municipio de Córdoba",
+        "Distritos"
+      ],
+      "actualizado": "2025-04-01",
+      "licencia": {
+        "id": "CC-BY-3.0",
+        "nombre": "Creative Commons Atribución 3.0",
+        "url": "https://www.cordoba.es/aviso-legal"
+      },
+      "atribucion": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+      "fuente_url": "https://datosabiertos.cordoba.es/ckan/dataset/movilidad-cartografia",
+      "formato": "GeoJSON",
+      "color": "#5d7fa3",
+      "recursos": [
+        {
+          "id": "zonas-carga-descarga-geojson",
+          "nombre": "Zonas de carga y descarga",
+          "descripcion": "Zonas reservadas para la carga y descarga de mercancías.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/zonas-carga-descarga-geojson.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/2acd72b7-f921-4cd6-a54a-dd716283c0d6/download/carga_descarga.json",
+          "bytes": 337697,
+          "sha256": "26771121779be0c7b61d9436e5ae325b8c0b51670489500f9419b311262310bb",
+          "entidades": 484,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.913855,
+            37.848795,
+            -4.751314,
+            37.909096
+          ]
+        },
+        {
+          "id": "distritos",
+          "nombre": "Distritos",
+          "descripcion": "Límites de los distritos municipales de Córdoba.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/distritos.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/b12bf527-ea7e-4e17-bfdc-2e9e0172e834/download/distritos.geojson",
+          "bytes": 39771,
+          "sha256": "c467ff53aae2b12cf97b4908031c3d5ec11616f35a1f121866c192e2cb57176f",
+          "entidades": 19,
+          "geometria": [
+            "Polygon"
+          ],
+          "bbox": [
+            -4.939814,
+            37.729775,
+            -4.629235,
+            38.010163
+          ]
+        },
+        {
+          "id": "paradas-de-taxi",
+          "nombre": "Paradas de Taxi",
+          "descripcion": "Localización de las paradas de taxi.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/paradas-de-taxi.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/63a97450-8e6b-457f-aca9-7d443cabfb8d/download/taxis.json",
+          "bytes": 28887,
+          "sha256": "fff43c3078d586593815bacd217022bfd01db58e3c7d57bde0410d86a6b96ba8",
+          "entidades": 52,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.81627,
+            37.85224,
+            -4.75011,
+            37.91031
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zonas-verdes-por-distritos",
+      "titulo": "Zonas verdes por distritos",
+      "descripcion": "Localización de las zonas verdes de Córdoba organizadas por distritos.",
+      "temas": [
+        "medio-ambiente-zonas-verdes"
+      ],
+      "productor": "Ayuntamiento de Córdoba",
+      "ambito": [
+        "Municipio de Córdoba",
+        "Distritos"
+      ],
+      "actualizado": "2024-03-18",
+      "licencia": {
+        "id": "CC-BY-3.0",
+        "nombre": "Creative Commons Atribución 3.0",
+        "url": "https://www.cordoba.es/aviso-legal"
+      },
+      "atribucion": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+      "fuente_url": "https://datosabiertos.cordoba.es/ckan/dataset/zonas-verdes-por-distritos",
+      "formato": "GeoJSON",
+      "color": "#0b7a4b",
+      "recursos": [
+        {
+          "id": "zonas-verdes-visualizacion",
+          "nombre": "Zonas Verdes",
+          "descripcion": "Polígonos de las zonas verdes del municipio.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/zonas-verdes-por-distritos/zonas-verdes-visualizacion.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/c771b677-cf63-47b9-8390-e93ac77771c6/resource/cb3e5952-8027-4f46-9547-387ce3026bf5/download/zonas_verdes.json",
+          "bytes": 3458532,
+          "sha256": "954362db0b52038971ba1cb0a604caed5c5c51ddd24612d391655eaf7829c97c",
+          "entidades": 2315,
+          "geometria": [
+            "MultiPolygon"
+          ],
+          "bbox": [
+            -4.9299,
+            37.7326,
+            -4.6311,
+            38.0045
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fuentes-de-agua-para-beber",
+      "titulo": "Fuentes de agua para beber",
+      "descripcion": "Localización de las fuentes de agua para beber en el espacio público de Córdoba.",
+      "temas": [
+        "agua-abastecimiento"
+      ],
+      "productor": "Ayuntamiento de Córdoba",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2024-02-01",
+      "licencia": {
+        "id": "CC-BY-3.0",
+        "nombre": "Creative Commons Atribución 3.0",
+        "url": "https://www.cordoba.es/aviso-legal"
+      },
+      "atribucion": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+      "fuente_url": "https://datosabiertos.cordoba.es/ckan/dataset/fuentes-de-agua-para-beber",
+      "formato": "GeoJSON",
+      "color": "#2a7fa8",
+      "recursos": [
+        {
+          "id": "fuentes-de-agua-visualizacion",
+          "nombre": "Fuentes de agua para beber",
+          "descripcion": "Puntos de las fuentes de agua para beber.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/fuentes-de-agua-para-beber/fuentes-de-agua-visualizacion.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/b9b9e2bd-3b1f-46b4-84b1-386e88fe5266/resource/48ebe3e7-923c-40b4-aba8-140bb8c13579/download/fuentes-de-agua.geojson",
+          "bytes": 417638,
+          "sha256": "1bea12e6c4cfc43ffbd9a5144105328064bc4c81e153be28a6e1a4469814f0f2",
+          "entidades": 674,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.931733,
+            37.733309,
+            -4.631282,
+            38.008352
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ecoparques",
+      "titulo": "Ecoparques",
+      "descripcion": "Información y localización de los ecoparques de Córdoba.",
+      "temas": [
+        "residuos-economia-circular"
+      ],
+      "productor": "Ayuntamiento de Córdoba",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2024-05-15",
+      "licencia": {
+        "id": "CC-BY-3.0",
+        "nombre": "Creative Commons Atribución 3.0",
+        "url": "https://www.cordoba.es/aviso-legal"
+      },
+      "atribucion": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+      "fuente_url": "https://datosabiertos.cordoba.es/ckan/dataset/ecoparques",
+      "formato": "GeoJSON",
+      "color": "#b58a00",
+      "recursos": [
+        {
+          "id": "ecoparques-visualizacion",
+          "nombre": "Ecoparques",
+          "descripcion": "Puntos de los ecoparques.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/ecoparques/ecoparques-visualizacion.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/a5e8190c-9270-4690-8164-a235c77ab7d2/resource/3f71d08b-525c-45c9-ab1c-c15e370be21e/download/ecoparques.geojson",
+          "bytes": 27846,
+          "sha256": "a7eb51477924ae8a7fb5ed1ee4bd14e63230f328cd58bcd87427d42d228dc4ed",
+          "entidades": 5,
+          "geometria": [
+            "MultiPolygon"
+          ],
+          "bbox": [
+            -4.909835,
+            37.848103,
+            -4.750049,
+            37.902934
+          ]
+        }
+      ]
+    }
+  ]
+}

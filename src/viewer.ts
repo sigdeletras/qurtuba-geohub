@@ -28,6 +28,7 @@ import {
   type Vista,
 } from "./viewer-capabilities";
 import { PNOA_TILESET_URL, LOD1_NOROESTE_URL } from "./viewer-sources";
+import { iniciarCapaCatalogo, referenciaCatalogo } from "./viewer-catalog-layer";
 import {
   BASEMAP_LAYER_ID,
   BASEMAP_SOURCE_ID,
@@ -646,9 +647,13 @@ export function renderViewer(root: HTMLElement): void {
     capaInicial: estadoInicial.capaInicial,
     menuInicial: estadoInicial.menuInicial,
   });
+  const referenciaCapaCatalogo = referenciaCatalogo(window.location.search);
+  const urlConCatalogo = referenciaCapaCatalogo
+    ? `${urlNormalizada}${urlNormalizada.includes("?") ? "&" : "?"}catalogo=${encodeURIComponent(referenciaCapaCatalogo)}`
+    : urlNormalizada;
   const urlActual = `./visor.html${window.location.search}`;
-  if (urlActual !== urlNormalizada) {
-    window.history.replaceState(null, "", urlNormalizada);
+  if (urlActual !== urlConCatalogo) {
+    window.history.replaceState(null, "", urlConCatalogo);
   }
 
   const mapContainer = renderViewerLayout(root, estadoInicial);
@@ -1506,6 +1511,20 @@ export function renderViewer(root: HTMLElement): void {
       console.warn("No se pudo comprobar la selección LOD1 en el clic.", error);
     }
   });
+
+  if (referenciaCapaCatalogo) {
+    void iniciarCapaCatalogo(
+      map,
+      mapContainer.parentElement ?? root,
+      referenciaCapaCatalogo,
+      (mensaje) => {
+        status.textContent = mensaje;
+      },
+      () => {
+        window.history.replaceState(null, "", urlNormalizada);
+      },
+    );
+  }
 
   map.on("style.load", prepararMapa);
   map.on("load", prepararMapa);

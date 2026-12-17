@@ -303,6 +303,30 @@
     "notes": "Puede depender de decisiones implementadas al generar metadatos."
   },
   {
+    "id": "visor-capas-catalogo",
+    "area": "catalogo",
+    "title": "Cargar y gestionar capas del catálogo en el visor",
+    "user_visible_behavior": "La persona usuaria busca y filtra datasets del catálogo desde una herramienta del visor, carga sus recursos como capas y las gestiona desde un panel con mostrar/ocultar, orden, información, ficha completa, descarga y simbología.",
+    "depends_on": [
+      "visor-unico-capacidades",
+      "publicar-dataset-estatico"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Buscar y filtrar datasets en el panel Catálogo del visor y cargar un recurso como capa.",
+      "Cargar varias capas y gestionar visibilidad, orden y eliminación sin afectar a PNOA 3D ni LOD1.",
+      "Consultar información, ficha completa, descarga del GeoJSON original y simbología de cada capa.",
+      "Admitir ?catalogo= con una o varias referencias y reflejar las capas en la URL.",
+      "Cumplir teclado, foco, aria, responsive a 320 px y alternativa textual al mapa.",
+      "Ejecutar npm run check, npm run build y ./init.sh; comprobar en navegador."
+    ],
+    "evidence": [
+      "Issue #165: https://github.com/sigdeletras/qurtuba-geohub/issues/165",
+      "Especificación L1 propuesta: docs/specs/visor-capas-catalogo.md (pendiente de aprobación)."
+    ],
+    "notes": "Nivel L1 propuesto. Amplía la capa única de PR #164 a varias capas. Sin simbología editable ni cambios de datos."
+  },
+  {
     "id": "caracterizacion-recursos",
     "area": "catalogo",
     "title": "Caracterizar y clasificar los recursos del catálogo",

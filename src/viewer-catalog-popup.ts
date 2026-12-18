@@ -1,4 +1,9 @@
-import { Popup, type Map as MapLibreMap, type MapMouseEvent } from "maplibre-gl";
+import {
+  Popup,
+  type LngLatLike,
+  type Map as MapLibreMap,
+  type MapMouseEvent,
+} from "maplibre-gl";
 import { buscarRecurso, escaparHtml as escapar, type Catalogo } from "./catalogo-data";
 import {
   esPropiedadEstilo,
@@ -186,6 +191,12 @@ export type PopupCatalogo = {
   /** Gestiona un clic en el mapa. Devuelve `true` si abrió el popup. */
   alClic: (event: Pick<MapMouseEvent, "point" | "lngLat">) => boolean;
   cerrar: () => void;
+  /** Abre el popup con los atributos de una entidad concreta (p. ej. desde la tabla). */
+  mostrarEntidad: (
+    ref: string,
+    propiedades: Record<string, unknown>,
+    lngLat: [number, number],
+  ) => boolean;
   /** Cierra el popup si alguna capa mostrada se ocultó o se quitó. */
   sincronizar: (capas: CapaCatalogo[]) => void;
 };
@@ -221,6 +232,35 @@ export function crearPopupCatalogo(
     }
   }
 
+  function abrirGrupos(
+    grupos: GrupoAtributos[],
+    lngLat: LngLatLike,
+    anchor?: "bottom",
+  ): boolean {
+    if (grupos.length === 0) return false;
+    const contenedor = document.createElement("div");
+    contenedor.innerHTML = renderPopupAtributos(grupos);
+    popup = new Popup({
+      offset: 10,
+      ...(anchor ? { anchor } : {}),
+      closeButton: true,
+      closeOnClick: false,
+      maxWidth: "300px",
+      className: "catalog-popup-container",
+    })
+      .setLngLat(lngLat)
+      .setDOMContent(contenedor)
+      .addTo(map);
+    refsMostradas = grupos.map((grupo) => grupo.ref);
+    const propio = popup;
+    propio.on("close", () => {
+      if (popup === propio) cerrar();
+    });
+    document.addEventListener("keydown", alTeclado, true);
+    opciones.onMensaje(mensajePopup(grupos));
+    return true;
+  }
+
   return {
     alClic(event) {
       const ids = opciones.idsCapasMapa();
@@ -238,27 +278,17 @@ export function crearPopupCatalogo(
       );
       const grupos = agruparAtributos(entidades, opciones.obtenerCapas(), catalogo);
       cerrar();
-      if (grupos.length === 0) return false;
-      const contenedor = document.createElement("div");
-      contenedor.innerHTML = renderPopupAtributos(grupos);
-      popup = new Popup({
-        offset: 10,
-        closeButton: true,
-        closeOnClick: false,
-        maxWidth: "300px",
-        className: "catalog-popup-container",
-      })
-        .setLngLat(event.lngLat)
-        .setDOMContent(contenedor)
-        .addTo(map);
-      refsMostradas = grupos.map((grupo) => grupo.ref);
-      const propio = popup;
-      propio.on("close", () => {
-        if (popup === propio) cerrar();
-      });
-      document.addEventListener("keydown", alTeclado, true);
-      opciones.onMensaje(mensajePopup(grupos));
-      return true;
+      return abrirGrupos(grupos, event.lngLat);
+    },
+    mostrarEntidad(ref, propiedades, lngLat) {
+      const grupos = agruparAtributos(
+        [{ layer: { id: `catalogo:${ref}:fill` }, properties: propiedades }],
+        opciones.obtenerCapas(),
+        catalogo,
+      );
+      cerrar();
+      // Hacia arriba: debajo del punto queda la tabla de atributos.
+      return abrirGrupos(grupos, lngLat, "bottom");
     },
     cerrar: () => cerrar(),
     sincronizar(capas) {

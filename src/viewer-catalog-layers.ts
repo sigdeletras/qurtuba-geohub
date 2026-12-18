@@ -296,8 +296,18 @@ export type MapaCatalogo = Pick<
   | "once"
 >;
 
+/** Capas MapLibre del resalte de una entidad (de abajo arriba); se mantienen sobre las del catálogo. */
+export const IDS_CAPAS_RESALTE = [
+  "catalogo-resalte:fill",
+  "catalogo-resalte:halo",
+  "catalogo-resalte:line",
+  "catalogo-resalte:circle",
+] as const;
+
 export type GestorCapasCatalogo = {
   capas: () => CapaCatalogo[];
+  /** GeoJSON en caché de una capa cargada. */
+  datos: (ref: string) => GeoJSON.GeoJSON | undefined;
   estaCargando: (ref: string) => boolean;
   cargar: (ref: string, opciones?: { encuadrar?: boolean }) => Promise<boolean>;
   cargarVarias: (refs: string[]) => Promise<void>;
@@ -380,6 +390,9 @@ export function crearGestorCapasCatalogo(
         const id = idCapa(ref, sufijo);
         if (map.getLayer(id)) map.moveLayer(id);
       }
+    }
+    for (const id of IDS_CAPAS_RESALTE) {
+      if (map.getLayer(id)) map.moveLayer(id);
     }
   };
 
@@ -474,6 +487,8 @@ export function crearGestorCapasCatalogo(
 
   const gestor: GestorCapasCatalogo = {
     capas: () => capas,
+    datos: (ref) =>
+      capas.some((capa) => capa.ref === ref) ? cache.get(ref) : undefined,
     estaCargando: (ref) => cargando.has(ref),
 
     async cargar(ref, opciones = {}) {

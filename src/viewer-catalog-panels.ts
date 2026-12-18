@@ -22,6 +22,7 @@ import {
   type GestorCapasCatalogo,
 } from "./viewer-catalog-layers";
 import type { Recurso } from "./catalogo-data";
+import type { ControladorTabla } from "./viewer-catalog-table";
 
 const ICONO_CATALOGO =
   '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c0-1 3.6-2 8-2s8 1 8 2-3.600 2-8 2-8-1-8-2Z"/><path d="M4 5v7c0 1 3.600 2 8 2s8-1 8-2V5M4 12v7c0 1 3.600 2 8 2s8-1 8-2v-7"/></svg>';
@@ -133,6 +134,9 @@ const ICONO_ASA = svgIcono(
 const ICONO_INFO = svgIcono(
   '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
 );
+const ICONO_TABLA = svgIcono(
+  '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+);
 const ICONO_QUITAR = svgIcono(
   '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
 );
@@ -222,6 +226,7 @@ export function renderCapas(catalogo: Catalogo, capas: CapaCatalogo[]): string {
           <span class="catalog-layer-count" title="${entidades} elementos">${entidades}<span class="visually-hidden"> elementos</span></span>
           <span class="catalog-layer-buttons">
             <button type="button" class="catalog-icon-button" data-catalog-action="info" data-ref="${ref}" aria-expanded="false" aria-controls="catalog-info-${indice}" aria-label="Información de ${nombre}" title="Información">${ICONO_INFO}</button>
+            <button type="button" class="catalog-icon-button" data-catalog-action="tabla" data-ref="${ref}" aria-expanded="false" aria-controls="catalog-table-panel" aria-label="Tabla de atributos de ${nombre}" title="Tabla de atributos">${ICONO_TABLA}</button>
             <button type="button" class="catalog-icon-button" data-catalog-action="quitar" data-ref="${ref}" aria-label="Quitar ${nombre}" title="Quitar">${ICONO_QUITAR}</button>
           </span>
         </div>
@@ -252,9 +257,13 @@ export type PanelesCatalogo = {
   close: (returnFocus?: boolean) => void;
   abrirCapas: () => void;
   refrescar: () => void;
+  /** Lleva el foco al icono de tabla de la capa (abre el panel de capas si hace falta). */
+  enfocarTabla: (ref: string) => void;
 };
 
 type OpcionesPaneles = {
+  /** Tabla de atributos: el panel solo la conmuta y refleja su estado en el icono. */
+  tabla?: Pick<ControladorTabla, "alternar" | "abiertaRef">;
   onOpen?: () => void;
   onMensaje?: (mensaje: string) => void;
 };
@@ -307,6 +316,7 @@ export function setupPanelesCatalogo(
       close: () => undefined,
       abrirCapas: () => undefined,
       refrescar: () => undefined,
+      enfocarTabla: () => undefined,
     };
   }
 
@@ -370,6 +380,14 @@ export function setupPanelesCatalogo(
         `[data-catalog-action="info"][data-ref="${CSS.escape(ref)}"]`,
       );
       if (boton) conmutarInfo(boton, true);
+    }
+    const conTabla = opciones.tabla?.abiertaRef();
+    if (conTabla) {
+      listaCapas
+        .querySelector(
+          `[data-catalog-action="tabla"][data-ref="${CSS.escape(conTabla)}"]`,
+        )
+        ?.setAttribute("aria-expanded", "true");
     }
     if (contador) {
       contador.textContent = String(capas.length);
@@ -692,6 +710,9 @@ export function setupPanelesCatalogo(
       case "centrar":
         gestor.encuadrar(ref);
         break;
+      case "tabla":
+        opciones.tabla?.alternar(ref);
+        break;
       case "quitar":
         abiertos.delete(ref);
         gestor.quitar(ref);
@@ -700,7 +721,11 @@ export function setupPanelesCatalogo(
     }
     // Conserva el foco en la misma acción tras repintar la lista.
     const accion = boton.dataset.catalogAction;
-    if (accion === "visibilidad" || accion === "restablecer") {
+    if (
+      accion === "visibilidad" ||
+      accion === "restablecer" ||
+      (accion === "tabla" && opciones.tabla?.abiertaRef() !== ref)
+    ) {
       listaCapas
         .querySelector<HTMLButtonElement>(
           `[data-catalog-action="${accion}"][data-ref="${CSS.escape(ref)}"]`,
@@ -728,5 +753,14 @@ export function setupPanelesCatalogo(
     close(true);
   });
 
-  return { close, abrirCapas: () => abrir(1), refrescar };
+  const enfocarTabla = (ref: string): void => {
+    if (panelCapas.hidden) abrir(1);
+    listaCapas
+      .querySelector<HTMLButtonElement>(
+        `[data-catalog-action="tabla"][data-ref="${CSS.escape(ref)}"]`,
+      )
+      ?.focus();
+  };
+
+  return { close, abrirCapas: () => abrir(1), refrescar, enfocarTabla };
 }

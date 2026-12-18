@@ -1364,7 +1364,8 @@
     "evidence": [
       "Issue #168: https://github.com/sigdeletras/qurtuba-geohub/issues/168",
       "Especificación L1: docs/specs/visor-capas-catalogo-gestion.md (alcance aprobado por el mantenedor el 2026-12-18).",
-      "2026-12-18: rama feat/capas-catalogo-gestion; npm run check (232 tests Vitest) y npm run build en verde; verificado en Chrome con GPU a 1280 y 375 px: fila compacta de 32/44 px sin desbordes, reordenación con teclado, selector de color y popup de atributos con cierre por Escape, sin errores de consola. Pendiente de revisión humana: arrastre con ratón/táctil, popup en 3D y coordinación con LOD1/PNOA 3D. Validación independiente no aplicada (L1)."
+      "2026-12-18: rama feat/capas-catalogo-gestion; npm run check (232 tests Vitest) y npm run build en verde; verificado en Chrome con GPU a 1280 y 375 px: fila compacta de 32/44 px sin desbordes, reordenación con teclado, selector de color y popup de atributos con cierre por Escape, sin errores de consola. Pendiente de revisión humana: arrastre con ratón/táctil, popup en 3D y coordinación con LOD1/PNOA 3D. Validación independiente no aplicada (L1).",
+      "2026-12-18: ampliación de la tabla de atributos por capa (Scenarios 10-13): panel inferior con buscador, orden, selector de columnas, filtro por extensión del mapa, zoom y resalte; npm run check (262 tests) y npm run build en verde; verificado en Chrome (2315 entidades, 53 columnas, búsqueda «parque» 93 resultados, orden, popup) sin errores de consola. Pendiente de revisión humana: asa de altura con puntero, pantalla completa en móvil, anchos 320/768 px, modo compacto de la botonera con la tabla abierta."
     ],
     "notes": "Nivel L1. #167 integrada. Sin persistencia de estilo ni simbología por atributo."
   }

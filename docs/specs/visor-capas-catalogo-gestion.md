@@ -21,6 +21,7 @@ Evolucionar el panel «Capas cargadas» de #165 en tres piezas:
 ## Non-Goals
 
 - Sin grosor de línea, paletas ni simbología por atributo; solo dos colores por capa. Tampoco se usa el estilo KML de los datos (`fill`, `stroke`…): se probó y se descartó el 2026-12-18.
+- Sin exportar, editar ni filtrar por columna en la tabla (solo buscador genérico y orden); sin consultas espaciales.
 - Sin presentar URL como imágenes o enlaces en el popup: se muestran como texto.
 - Sin persistir colores ni orden entre sesiones ni en la URL (`?catalogo=` no cambia).
 - Sin edición, filtrado ni consulta espacial de entidades; solo lectura de atributos.
@@ -83,6 +84,29 @@ Then las propiedades de estilo KML (`styleUrl`, `fill`, `stroke`…) y las exten
 Given «Capas cargadas»
 Then la sección se llama «Leyenda» y muestra las muestras de color con el nombre de la capa.
 
+### Scenario 10: Tabla de atributos de una capa (ampliación 2026-12-18)
+Given una capa cargada
+When pulso el icono «Tabla de atributos» de su fila (junto a info y quitar)
+Then se abre un panel inferior de ancho completo con una tabla (`<table>`, `<caption>`, `th scope`) con todas sus entidades y atributos, recuento `aria-live` («n de N entidades»), paginación de 50 filas y botón de cierre; Escape lo cierra y devuelve el foco al icono. Solo hay una tabla abierta (abrir otra sustituye a la anterior); se cierra si se quita la capa. Altura redimensionable por teclado y puntero; en móvil ocupa la mitad inferior con opción de ampliar a pantalla completa. Los atributos vacíos o de estilo KML (`esPropiedadEstilo`) no son columnas por defecto.
+
+### Scenario 11: Buscador y orden
+Given la tabla abierta
+When escribo en el buscador genérico
+Then se filtran las filas cuyo texto en cualquier atributo (incluidos los ocultos) contiene lo escrito, sin distinguir mayúsculas ni acentos, con recuento anunciado y estado «sin resultados».
+When pulso la cabecera de una columna
+Then se ordena ascendente/descendente/sin orden (`aria-sort`), de forma numérica si la columna es numérica.
+
+### Scenario 12: Columnas y extensión del mapa
+Given la tabla abierta
+Then un selector de columnas permite mostrar u ocultar columnas (por defecto, las vacías y de estilo quedan ocultas) y la densidad es compacta.
+When activo «Solo lo visible en el mapa»
+Then solo se listan las entidades cuya extensión interseca la vista actual y la lista se actualiza al mover el mapa.
+
+### Scenario 13: Zoom y resaltado
+Given una fila de la tabla
+When pulso su botón «Ir a la entidad» (o Enter sobre la fila)
+Then el mapa se encuadra a la entidad (punto: zoom 17), se resalta en el mapa y se abre su popup de atributos; limpiar o cerrar la tabla elimina el resalte.
+
 ## Repository Research
 
 ### Files Inspected
@@ -113,6 +137,7 @@ Then la sección se llama «Leyenda» y muestra las muestras de color con el nom
 
 - `src/viewer-catalog-layers.ts` (+ test) — modify; estilo, `colocarCapa`, `setPaintProperty`.
 - `src/viewer-catalog-panels.ts` (+ test) — modify; fila compacta, asa, controles de color.
+- `src/viewer-catalog-table.ts` (+ test) — create; lógica pura (columnas, búsqueda normalizada, orden, paginación, límites de geometría, filtro por extensión) y panel inferior con su render y eventos.
 - `src/viewer-catalog-popup.ts` (+ test) — create; agrupación y render de atributos, enlace al mapa.
 - `src/viewer.ts` — modify; registro del clic, coordinación con herramientas, cierre del popup.
 - `src/style.css` — modify; fila, asa, popup, responsive.
@@ -149,6 +174,7 @@ Then la sección se llama «Leyenda» y muestra las muestras de color con el nom
 - [ ] `viewer-catalog-popup.ts`: agrupar, escapar, topes; tests.
 - [ ] Clic: ignorar si mediciones, consulta PNOA 3D o LOD1 lo consumen; cierre en vacío/Escape.
 - [ ] CSS responsive 320–1280 px; revisar pruebas de DOM existentes del panel.
+- [ ] Tabla de atributos: icono en la fila, panel inferior, buscador, orden, columnas, filtro por extensión, zoom y resaltado, accesibilidad.
 - [ ] Verificación manual en Chrome; actualizar `PROGRESS.md` y `feature_list.json`.
 
 ## Verification Plan

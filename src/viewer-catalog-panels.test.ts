@@ -131,6 +131,43 @@ describe("panel Catálogo del visor", () => {
     expect(root.querySelector(".catalog-layer-list")).toBeNull();
   });
 
+  it("el icono de tabla conmuta la tabla, refleja su estado y recupera el foco", () => {
+    const root = document.createElement("div");
+    root.innerHTML = renderCatalogoToggles() + renderCatalogoPaneles();
+    document.body.append(root);
+    const capas: CapaCatalogo[] = [{ ref: TAXI, visible: true, estilo: { ...ESTILO } }];
+    const gestor = {
+      capas: () => capas,
+      estaCargando: () => false,
+    } as unknown as GestorCapasCatalogo;
+    let abierta: string | null = null;
+    const alternar = vi.fn((ref: string) => {
+      abierta = abierta === ref ? null : ref;
+      paneles.refrescar();
+    });
+    const paneles = setupPanelesCatalogo(root, catalogo, gestor, {
+      tabla: { alternar, abiertaRef: () => abierta },
+    });
+    const icono = () =>
+      root.querySelector<HTMLButtonElement>('[data-catalog-action="tabla"]')!;
+    paneles.abrirCapas();
+    expect(icono().getAttribute("aria-label")).toContain("Tabla de atributos de");
+    expect(icono().getAttribute("aria-expanded")).toBe("false");
+    expect(icono().closest(".catalog-layer-buttons")).not.toBeNull();
+    icono().click();
+    expect(alternar).toHaveBeenCalledWith(TAXI);
+    expect(icono().getAttribute("aria-expanded")).toBe("true");
+    icono().click();
+    expect(icono().getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(icono());
+    paneles.close();
+    paneles.enfocarTabla(TAXI);
+    expect(root.querySelector<HTMLElement>("#catalog-layers-panel")!.hidden).toBe(
+      false,
+    );
+    expect(document.activeElement).toBe(icono());
+  });
+
   it("mantiene abierto el panel al reordenar aunque se repinte la lista", async () => {
     const { root, gestor, paneles } = montar();
     await gestor.cargar(TAXI);

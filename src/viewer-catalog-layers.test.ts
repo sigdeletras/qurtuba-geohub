@@ -209,6 +209,22 @@ describe("gestor de capas del catálogo", () => {
     expect(mapa.fitBounds).toHaveBeenCalledTimes(2);
   });
 
+  it("expone los datos en caché solo de capas cargadas y mantiene el resalte arriba", async () => {
+    const { gestor, mapa, capas, orden } = crear();
+    expect(gestor.datos(DISTRITOS)).toBeUndefined();
+    await gestor.cargar(DISTRITOS);
+    expect(gestor.datos(DISTRITOS)).toEqual({
+      type: "FeatureCollection",
+      features: [],
+    });
+    capas.add("catalogo-resalte:line");
+    orden.push("catalogo-resalte:line");
+    await gestor.cargar(TAXI);
+    expect(mapa.moveLayer).toHaveBeenLastCalledWith("catalogo-resalte:line");
+    gestor.quitar(DISTRITOS);
+    expect(gestor.datos(DISTRITOS)).toBeUndefined();
+  });
+
   it("no duplica ni vuelve a descargar una capa cargada", async () => {
     const { gestor, obtener } = crear();
     await gestor.cargar(TAXI);

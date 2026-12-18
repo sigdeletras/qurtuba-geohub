@@ -4846,3 +4846,316 @@ main {
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+
+/* Tabla de atributos de una capa: panel inferior de ancho completo */
+.catalog-table-panel {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  border-top: 1px solid var(--color-line, var(--line));
+  background: var(--paper-98);
+  box-shadow: 0 -8px 24px rgb(var(--ink-rgb) / 12%);
+  font-size: 0.8rem;
+}
+
+.catalog-table-panel:focus-visible,
+.catalog-table-scroll:focus-visible,
+.catalog-table-panel [data-fila]:focus-visible,
+.catalog-table-resize:focus-visible,
+.catalog-table-sort:focus-visible,
+.catalog-table-panel button:focus-visible,
+.catalog-table-panel input:focus-visible,
+.catalog-table-columns summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.catalog-table-resize {
+  flex: none;
+  height: 10px;
+  cursor: ns-resize;
+  touch-action: none;
+  background: linear-gradient(
+    var(--line-soft) 0 3px,
+    var(--green-300) 3px 5px,
+    var(--line-soft) 5px
+  );
+}
+
+.catalog-table-resize:hover {
+  background: var(--green-200);
+}
+
+.catalog-table-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.catalog-table-title {
+  min-width: 0;
+  max-width: 22ch;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.catalog-table-search {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+}
+
+.catalog-table-search input[type="search"] {
+  width: 100%;
+  min-height: 30px;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  font: inherit;
+}
+
+.catalog-table-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+
+.catalog-table-switch input {
+  accent-color: var(--signal);
+}
+
+.catalog-table-columns {
+  position: relative;
+}
+
+.catalog-table-columns summary {
+  min-height: 30px;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--signal-strong);
+  font-weight: 650;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.catalog-table-columns-menu {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(100% + 4px);
+  left: 0;
+  width: min(22rem, 80vw);
+  max-height: min(18rem, 50vh);
+  padding: 0.4rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--elevation-menu);
+}
+
+.catalog-table-columns-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.3rem;
+}
+
+.catalog-table-columns-actions button,
+.catalog-table-text-button,
+.catalog-table-pager button {
+  min-height: 28px;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid rgb(var(--ink-rgb) / 14%);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--signal-strong);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.catalog-table-pager button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.catalog-table-col {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0;
+  overflow-wrap: anywhere;
+}
+
+.catalog-table-text-button[hidden] {
+  display: none;
+}
+
+.catalog-table-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+
+.catalog-table-expand {
+  display: none !important;
+}
+
+.catalog-table-count {
+  flex: none;
+  margin: 0;
+  padding: 0 0.6rem 0.2rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-table-scroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+}
+
+.catalog-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.catalog-table th,
+.catalog-table td {
+  max-width: 24ch;
+  padding: 0.15rem 0.5rem;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.catalog-table thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--mist);
+  border-bottom: 1px solid var(--line);
+}
+
+.catalog-table-sort {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.catalog-table-sort > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.catalog-table-arrow {
+  color: var(--signal-strong);
+  font-size: 0.65rem;
+}
+
+.catalog-table tbody tr:hover {
+  background: var(--green-50);
+}
+
+.catalog-table tbody tr.is-selected {
+  background: var(--domain-soft);
+  box-shadow: inset 3px 0 0 var(--domain);
+}
+
+.catalog-table-go {
+  width: 2rem;
+  padding: 0 0.2rem !important;
+}
+
+.catalog-table-empty {
+  max-width: none !important;
+  padding: 0.8rem !important;
+  color: var(--muted);
+  white-space: normal !important;
+}
+
+.catalog-table-pager {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.catalog-table-pager[hidden] {
+  display: none;
+}
+
+/* El resto de paneles del visor dejan libre el hueco inferior de la tabla. */
+.viewer-map-area.has-tabla .viewer-tools {
+  max-height: calc(
+    100% - var(--tabla-alto, 0px) - max(0.75rem, env(safe-area-inset-top)) - 0.75rem
+  );
+}
+
+.viewer-map-area.has-tabla .viewer-tools:has(.viewer-tool-dock.is-compact) {
+  bottom: calc(var(--tabla-alto, 0px) + 0.5rem);
+  max-height: none;
+}
+
+.viewer-map-area.has-tabla .maplibregl-ctrl-bottom-left,
+.viewer-map-area.has-tabla .maplibregl-ctrl-bottom-right {
+  bottom: var(--tabla-alto, 0px);
+}
+
+@media (max-width: 640px) {
+  .catalog-table-expand {
+    display: inline-flex !important;
+  }
+
+  .catalog-table-panel.is-ampliada {
+    z-index: 4;
+  }
+
+  .catalog-table-title {
+    max-width: 14ch;
+  }
+
+  .catalog-table-search {
+    flex-basis: 100%;
+    max-width: none;
+    order: 5;
+  }
+
+  .catalog-table-resize {
+    height: 14px;
+  }
+}
+
+.viewer-map-area.has-tabla .catalog-popup {
+  max-height: min(40vh, 200px);
+}

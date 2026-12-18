@@ -28,7 +28,7 @@ import {
   type Vista,
 } from "./viewer-capabilities";
 import { PNOA_TILESET_URL, LOD1_NOROESTE_URL } from "./viewer-sources";
-import { cargarCatalogo, type Catalogo } from "./catalogo-data";
+import { buscarRecurso, cargarCatalogo, type Catalogo } from "./catalogo-data";
 import {
   CATALOGO_PARAM,
   atribucionesCatalogo,
@@ -43,6 +43,12 @@ import {
   type PanelesCatalogo,
 } from "./viewer-catalog-panels";
 import { crearPopupCatalogo, type PopupCatalogo } from "./viewer-catalog-popup";
+import {
+  crearResalte,
+  crearTablaAtributos,
+  puntoRepresentativo,
+  type ControladorTabla,
+} from "./viewer-catalog-table";
 import {
   BASEMAP_LAYER_ID,
   BASEMAP_SOURCE_ID,
@@ -736,6 +742,7 @@ export function renderViewer(root: HTMLElement): void {
   let lod1Ui: Lod1SelectionPanel | undefined;
   let catalogPanels: PanelesCatalogo | null = null;
   let catalogPopup: PopupCatalogo | null = null;
+  let tablaAtributos: ControladorTabla | null = null;
   let atribucionesDeCatalogo: string[] = [];
 
   const toolMenus = setupToolMenus(root, {
@@ -1607,6 +1614,7 @@ export function renderViewer(root: HTMLElement): void {
           sincronizarAtribucion(activeView, true);
           catalogPanels?.refrescar();
           catalogPopup?.sincronizar(capas);
+          tablaAtributos?.sincronizar(capas);
         },
         onMensaje: (mensaje) => {
           status.textContent = mensaje;
@@ -1619,6 +1627,62 @@ export function renderViewer(root: HTMLElement): void {
           status.textContent = mensaje;
         },
       });
+      const resalte = crearResalte(map);
+      const mapArea = root.querySelector<HTMLElement>(".viewer-map-area");
+      if (mapArea) {
+        tablaAtributos = crearTablaAtributos({
+          contenedor: mapArea,
+          obtenerDatos: (ref) => gestor.datos(ref),
+          nombreCapa: (ref) => buscarRecurso(catalogo, ref)?.recurso.nombre ?? ref,
+          limitesVista: () => {
+            const [[oeste, sur], [este, norte]] = map.getBounds().toArray() as [
+              [number, number],
+              [number, number],
+            ];
+            return [oeste, sur, este, norte];
+          },
+          alMoverMapa: (callback) => {
+            map.on("moveend", callback);
+            return () => {
+              map.off("moveend", callback);
+            };
+          },
+          irAEntidad: (ref, fila, alturaPanel) => {
+            if (!fila.geometria || !fila.limites) return;
+            resalte.mostrar(fila.geometria);
+            const [oeste, sur, este, norte] = fila.limites;
+            // Arriba se deja sitio al popup, que se abre hacia arriba sobre la entidad.
+            const bottom = alturaPanel + 40;
+            const top = Math.max(
+              60,
+              Math.min(170, map.getContainer().clientHeight - bottom - 120),
+            );
+            const padding = { top, left: 60, right: 60, bottom };
+            if (oeste === este && sur === norte) {
+              map.easeTo({ center: [oeste, sur], zoom: 17, padding, duration: 600 });
+            } else {
+              map.fitBounds(
+                [
+                  [oeste, sur],
+                  [este, norte],
+                ],
+                { padding, maxZoom: 18, duration: 600 },
+              );
+            }
+            const punto = puntoRepresentativo(fila.geometria, fila.limites);
+            if (punto) catalogPopup?.mostrarEntidad(ref, fila.propiedades, punto);
+          },
+          limpiarResalte: () => {
+            resalte.limpiar();
+            catalogPopup?.cerrar();
+          },
+          onMensaje: (mensaje) => {
+            status.textContent = mensaje;
+          },
+          onCambio: () => catalogPanels?.refrescar(),
+          devolverFoco: (ref) => catalogPanels?.enfocarTabla(ref),
+        });
+      }
       // Registrado aparte del clic de LOD1; solo abre si ninguna otra herramienta
       // consume el clic (mediciones, consulta PNOA 3D, selección de edificio LOD1).
       map.on("click", (event) => {
@@ -1648,6 +1712,7 @@ export function renderViewer(root: HTMLElement): void {
         catalogPopup?.alClic(event);
       });
       catalogPanels = setupPanelesCatalogo(root, catalogo, gestor, {
+        tabla: tablaAtributos ?? undefined,
         onMensaje: (mensaje) => {
           status.textContent = mensaje;
         },

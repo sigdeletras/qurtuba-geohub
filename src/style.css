@@ -641,6 +641,18 @@ main {
   scrollbar-width: thin;
 }
 
+/* Sin encogerse: si no caben en fila, setupToolbarLayout pasa a modo compacto. */
+.viewer-toolbar > * {
+  flex: none;
+}
+
+.view-button,
+.tool-button,
+.tool-group-toggle,
+.viewer-app-sheet-link {
+  flex: none;
+}
+
 .viewer-toolbar::-webkit-scrollbar {
   height: 3px;
 }

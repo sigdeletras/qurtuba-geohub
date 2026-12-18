@@ -61,7 +61,7 @@ describe("popup de atributos del catálogo", () => {
     expect(formatearValor({ a: 1 })).toBe('{"a":1}');
   });
 
-  it("escapa valores y nombres de atributo, y abre solo la primera sección", () => {
+  it("escapa valores y nombres de atributo; con varias capas las secciones arrancan plegadas", () => {
     const grupos = agruparAtributos(
       [
         entidad(TAXI, { '<img src=x onerror="a()">': 'a"<3&' }),
@@ -77,8 +77,11 @@ describe("popup de atributos del catálogo", () => {
     expect(cont.querySelector("b")).toBeNull();
     const detalles = cont.querySelectorAll("details");
     expect(detalles).toHaveLength(2);
-    expect(detalles[0]!.open).toBe(true);
+    expect(detalles[0]!.open).toBe(false);
     expect(detalles[1]!.open).toBe(false);
+    const [unica] = agruparAtributos([entidad(TAXI, { a: 1 })], [capa(TAXI)], catalogo);
+    cont.innerHTML = renderPopupAtributos([unica!]);
+    expect(cont.querySelector("details")!.open).toBe(true);
     expect(cont.querySelector(".catalog-popup")?.getAttribute("role")).toBe("group");
     expect(mensajePopup(grupos)).toBe("Atributos de 2 capas en el punto seleccionado.");
   });
@@ -94,6 +97,7 @@ describe("popup de atributos del catálogo", () => {
           "stroke-width": "2",
           "stroke-opacity": "1",
           "marker-color": "#000",
+          gx_media_links: "https://x.test/a.jpg",
         }),
       ],
       [capa(DISTRITOS)],

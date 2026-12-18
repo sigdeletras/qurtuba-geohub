@@ -195,8 +195,10 @@ export function renderCapas(catalogo: Catalogo, capas: CapaCatalogo[]): string {
           <span class="catalog-swatch catalog-layer-swatch" data-layer-swatch style="background:${escapar(colorMuestra(recurso, capa.estilo))}" aria-hidden="true"></span>
           <span class="catalog-layer-name" title="${nombre}">${nombre}</span>
           <span class="catalog-layer-count" title="${entidades} elementos">${entidades}<span class="visually-hidden"> elementos</span></span>
-          <button type="button" class="catalog-icon-button" data-catalog-action="info" data-ref="${ref}" aria-expanded="false" aria-controls="catalog-info-${indice}" aria-label="Información de ${nombre}" title="Información">${ICONO_INFO}</button>
-          <button type="button" class="catalog-icon-button" data-catalog-action="quitar" data-ref="${ref}" aria-label="Quitar ${nombre}" title="Quitar">${ICONO_QUITAR}</button>
+          <span class="catalog-layer-buttons">
+            <button type="button" class="catalog-icon-button" data-catalog-action="info" data-ref="${ref}" aria-expanded="false" aria-controls="catalog-info-${indice}" aria-label="Información de ${nombre}" title="Información">${ICONO_INFO}</button>
+            <button type="button" class="catalog-icon-button" data-catalog-action="quitar" data-ref="${ref}" aria-label="Quitar ${nombre}" title="Quitar">${ICONO_QUITAR}</button>
+          </span>
         </div>
         <div class="catalog-layer-info" id="catalog-info-${indice}" hidden>
           <dl>
@@ -405,6 +407,9 @@ export function setupPanelesCatalogo(
     filas: HTMLElement[];
     origen: number;
     destino: number;
+    /** `false` mientras no se supera el umbral de movimiento (un clic no arrastra). */
+    activo: boolean;
+    inicioY: number;
   };
   let arrastre: Arrastre | null = null;
 
@@ -451,17 +456,31 @@ export function setupPanelesCatalogo(
     else otras[otras.length - 1]?.classList.add("is-drop-after");
   };
 
+  const UMBRAL_ARRASTRE_PX = 4;
+
   listaCapas.addEventListener("pointerdown", (event) => {
-    const boton = (event.target as Element).closest<HTMLButtonElement>(
-      "[data-catalog-handle]",
-    );
-    if (!boton || (event.pointerType === "mouse" && event.button !== 0)) return;
+    const objetivo = event.target as Element;
+    const asa = objetivo.closest<HTMLButtonElement>("[data-catalog-handle]");
+    const fila = objetivo.closest<HTMLElement>(".catalog-layer-row");
+    // Con ratón o lápiz se arrastra desde toda la fila salvo sus controles; con el
+    // dedo solo desde la asa, para no impedir el desplazamiento del panel.
+    const desdeFila =
+      !asa &&
+      fila !== null &&
+      event.pointerType !== "touch" &&
+      !objetivo.closest("button, input, a, label");
+    if (!asa && !desdeFila) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const ref =
+      asa?.dataset.ref ??
+      fila?.closest<HTMLElement>(".catalog-layer")?.dataset.layerRef ??
+      "";
+    const boton =
+      asa ?? fila?.querySelector<HTMLButtonElement>("[data-catalog-handle]") ?? null;
     const filas = [...listaCapas.querySelectorAll<HTMLElement>(".catalog-layer")];
-    const ref = boton.dataset.ref ?? "";
     const origen = gestor.capas().findIndex((capa) => capa.ref === ref);
-    if (origen < 0 || filas.length < 2) return;
-    event.preventDefault();
-    boton.focus();
+    if (!boton || origen < 0 || filas.length < 2) return;
+    if (asa) event.preventDefault();
     boton.setPointerCapture?.(event.pointerId);
     arrastre = {
       ref,
@@ -470,13 +489,24 @@ export function setupPanelesCatalogo(
       filas,
       origen,
       destino: origen,
+      activo: Boolean(asa),
+      inicioY: event.clientY,
     };
     document.addEventListener("keydown", alEscapeArrastre, true);
-    marcarDestino();
+    if (asa) {
+      boton.focus();
+      marcarDestino();
+    }
   });
 
   listaCapas.addEventListener("pointermove", (event) => {
     if (!arrastre || event.pointerId !== arrastre.pointerId) return;
+    if (!arrastre.activo) {
+      if (Math.abs(event.clientY - arrastre.inicioY) < UMBRAL_ARRASTRE_PX) return;
+      arrastre.activo = true;
+      arrastre.boton.focus();
+      marcarDestino();
+    }
     const centros = arrastre.filas
       .filter((_, i) => i !== arrastre?.origen)
       .map((fila) => {
@@ -492,9 +522,9 @@ export function setupPanelesCatalogo(
 
   const terminarArrastre = (event: PointerEvent, confirmar: boolean): void => {
     if (!arrastre || event.pointerId !== arrastre.pointerId) return;
-    const { ref, origen, destino } = arrastre;
+    const { ref, origen, destino, activo } = arrastre;
     cancelarArrastre();
-    if (!confirmar || destino === origen) return;
+    if (!activo || !confirmar || destino === origen) return;
     gestor.colocar(ref, destino);
     pintarCapas();
     listaCapas

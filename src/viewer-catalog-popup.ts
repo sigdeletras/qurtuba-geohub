@@ -154,10 +154,10 @@ function renderEntidad(entidad: EntidadAtributos, titulo: string | null): string
   return `<div class="catalog-popup-entity">${titulo ? `<p class="catalog-popup-entity-title">${escapar(titulo)}</p>` : ""}${cuerpo}</div>`;
 }
 
-/** HTML del popup; todo dato del dataset se escapa. La primera sección arranca abierta. */
+/** HTML del popup; todo dato del dataset se escapa. Con una sola capa su sección arranca abierta; con varias, todas plegadas. */
 export function renderPopupAtributos(grupos: GrupoAtributos[]): string {
   const secciones = grupos
-    .map((grupo, indice) => {
+    .map((grupo) => {
       const cuenta = `${grupo.total} ${grupo.total === 1 ? "entidad" : "entidades"}`;
       const entidades = grupo.entidades
         .map((entidad, i) =>
@@ -168,7 +168,7 @@ export function renderPopupAtributos(grupos: GrupoAtributos[]): string {
         grupo.entidadesOcultas > 0
           ? `<p class="catalog-popup-more">y ${grupo.entidadesOcultas} más</p>`
           : "";
-      return `<details class="catalog-popup-layer"${indice === 0 ? " open" : ""}>
+      return `<details class="catalog-popup-layer"${grupos.length === 1 ? " open" : ""}>
         <summary><span class="catalog-popup-layer-name">${escapar(grupo.nombre)}</span><span class="catalog-popup-layer-count">${cuenta}</span></summary>
         ${entidades}${mas}
       </details>`;

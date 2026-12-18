@@ -28,9 +28,9 @@ export function colorValido(valor: string): string | null {
   return COLOR_HEX.test(valor) ? valor.toLowerCase() : null;
 }
 
-/** Propiedades KML/simplestyle que describen el dibujo y no son atributos de interés. */
+/** Propiedades KML/simplestyle (incluidas las extensiones `gx_*`, p. ej. `gx_media_links`) que no son atributos de interés. */
 const PROPIEDAD_ESTILO =
-  /^(styleUrl|styleHash|styleMapHash|fill|fill-opacity|stroke|stroke-opacity|stroke-width|stroke-linecap|marker-[a-z-]+|icon(-[a-z]+)?|label-[a-z-]+)$/i;
+  /^(styleUrl|styleHash|styleMapHash|fill|fill-opacity|stroke|stroke-opacity|stroke-width|stroke-linecap|marker-[a-z-]+|icon(-[a-z]+)?|label-[a-z-]+|gx_[a-z_]+)$/i;
 
 export function esPropiedadEstilo(clave: string): boolean {
   return PROPIEDAD_ESTILO.test(clave.trim());

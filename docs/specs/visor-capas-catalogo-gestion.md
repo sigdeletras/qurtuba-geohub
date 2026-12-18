@@ -45,7 +45,7 @@ Then cada capa ocupa una línea con casilla de visibilidad, muestra de color, no
 
 ### Scenario 2: Reordenar arrastrando
 Given dos o más capas
-When arrastro la asa de una línea y la suelto en otra posición (ratón o táctil)
+When arrastro una línea (por la asa o, con ratón, por cualquier parte que no sea un control) y la suelto en otra posición (ratón o táctil)
 Then lista y orden de dibujo del mapa cambian de forma coherente, con indicador de destino durante el arrastre; cancelar con Escape deja el orden previo.
 
 ### Scenario 3: Reordenar con teclado
@@ -79,7 +79,7 @@ Then la línea no desborda, objetivos táctiles ≥ 24 px (≥ 44 px en la asa/i
 
 ### Scenario 9: Atributos del popup y leyenda (ajuste 2026-12-18)
 Given el popup de una entidad
-Then las propiedades de estilo KML (`styleUrl`, `fill`, `stroke`…) no se listan; se muestran todos los atributos restantes con scroll interno (sin tope de atributos); el HTML de un valor se reduce a texto, las URL se muestran como texto y los atributos vacíos se omiten.
+Then las propiedades de estilo KML (`styleUrl`, `fill`, `stroke`…) y las extensiones `gx_*` (p. ej. `gx_media_links`) no se listan; con varias capas las secciones arrancan plegadas y con una sola, desplegada; se muestran todos los atributos restantes con scroll interno (sin tope de atributos); el HTML de un valor se reduce a texto, las URL se muestran como texto y los atributos vacíos se omiten.
 Given «Capas cargadas»
 Then la sección se llama «Leyenda» y muestra las muestras de color con el nombre de la capa.
 

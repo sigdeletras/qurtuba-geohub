@@ -20,7 +20,8 @@ Evolucionar el panel «Capas cargadas» de #165 en tres piezas:
 
 ## Non-Goals
 
-- Sin paletas ni simbología por atributo configurable; solo dos colores por capa. Excepción (ampliación aprobada el 2026-12-18): si los datos traen estilo KML (`fill`, `stroke`, `fill-opacity`, `stroke-opacity`, `stroke-width`), el mapa lo usa; no todas las capas lo tienen.
+- Sin paletas ni simbología por atributo; solo dos colores por capa. Tampoco se usa el estilo KML de los datos (`fill`, `stroke`…): se probó y se descartó el 2026-12-18.
+- Sin presentar URL como imágenes o enlaces en el popup: se muestran como texto.
 - Sin persistir colores ni orden entre sesiones ni en la URL (`?catalogo=` no cambia).
 - Sin edición, filtrado ni consulta espacial de entidades; solo lectura de atributos.
 - Sin identificar entidades de PNOA 3D ni LOD1 (mantienen su mecanismo propio).
@@ -76,11 +77,9 @@ Then el popup no se abre si otra herramienta consume el clic; no cambia la selec
 Given 320, 375, 768 y 1280 px
 Then la línea no desborda, objetivos táctiles ≥ 24 px (≥ 44 px en la asa/iconos en móvil si cabe), foco visible, `aria-*` correctos, popup con scroll interno, y los valores se muestran como texto escapado. Alternativa textual: el popup es DOM textual y la ficha de `catalogo.html` conserva la tabla del dataset.
 
-### Scenario 9: Estilo KML, enlaces e imágenes, leyenda (ampliación 2026-12-18)
-Given una capa cuyos datos traen `fill`/`stroke` (p. ej. «Distritos»)
-Then cada entidad se pinta con su color y las capas sin esos campos mantienen el color del dataset; elegir un color lo sustituye hasta «Restablecer colores».
+### Scenario 9: Atributos del popup y leyenda (ajuste 2026-12-18)
 Given el popup de una entidad
-Then las propiedades de estilo KML no se listan; un valor URL http(s) se presenta como imagen (extensión de imagen, `googleusercontent` o clave de medios) o como enlace; el HTML se reduce a texto conservando sus imágenes y enlaces http(s); los atributos vacíos se omiten.
+Then las propiedades de estilo KML (`styleUrl`, `fill`, `stroke`…) no se listan; se muestran todos los atributos restantes con scroll interno (sin tope de atributos); el HTML de un valor se reduce a texto, las URL se muestran como texto y los atributos vacíos se omiten.
 Given «Capas cargadas»
 Then la sección se llama «Leyenda» y muestra las muestras de color con el nombre de la capa.
 

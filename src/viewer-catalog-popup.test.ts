@@ -8,7 +8,7 @@ import {
   MAX_ENTIDADES_POR_CAPA,
   agruparAtributos,
   formatearValor,
-  interpretarValor,
+  textoAtributo,
   mensajePopup,
   renderPopupAtributos,
 } from "./viewer-catalog-popup";
@@ -33,9 +33,7 @@ describe("popup de atributos del catálogo", () => {
       catalogo,
     );
     expect(grupos.map((g) => g.ref)).toEqual([TAXI]);
-    expect(
-      grupos[0]?.entidades[0]?.atributos.map((a) => [a.clave, a.valor.texto]),
-    ).toEqual([["b", "2"]]);
+    expect(grupos[0]?.entidades[0]?.atributos).toEqual([["b", "2"]]);
   });
 
   it("respeta el orden de la lista y elimina fragmentos duplicados", () => {
@@ -101,59 +99,44 @@ describe("popup de atributos del catálogo", () => {
       [capa(DISTRITOS)],
       catalogo,
     );
-    expect(grupos[0]?.entidades[0]?.atributos.map((a) => a.clave)).toEqual(["name"]);
+    expect(grupos[0]?.entidades[0]?.atributos.map(([k]) => k)).toEqual(["name"]);
   });
 
-  it("presenta imágenes y enlaces http(s) y descarta otros esquemas", () => {
-    expect(
-      interpretarValor("gx_media_links", "https://lh3.googleusercontent.com/umsh/abc"),
-    ).toMatchObject({
-      texto: "",
-      imagenes: ["https://lh3.googleusercontent.com/umsh/abc"],
+  it("reduce el HTML a texto, muestra URL como texto y omite valores vacíos", () => {
+    expect(textoAtributo("https://x.test/a.jpg")).toBe("https://x.test/a.jpg");
+    const html = JSON.stringify({
+      "@type": "html",
+      value:
+        '<img src="https://x.test/g.jpg"><br>Hola <a href="https://x.test">mundo</a>',
     });
-    expect(interpretarValor("foto", "https://x.test/a.jpg").imagenes).toHaveLength(1);
-    expect(interpretarValor("web", "https://x.test/pagina").enlaces).toEqual([
-      { url: "https://x.test/pagina", etiqueta: "https://x.test/pagina" },
-    ]);
-    const html = interpretarValor(
-      "description",
-      "{'@type': 'html', 'value': '<img src=\\'https://x.test/f.png\\'><br>Texto <a href=\\'javascript:alert(1)\\'>mal</a>'}",
-    );
-    expect(html.imagenes).toEqual(["https://x.test/f.png"]);
-    expect(html.enlaces).toEqual([]);
-    expect(html.texto).toBe("Texto mal");
-    expect(interpretarValor("x", "javascript:alert(1)").enlaces).toEqual([]);
-    const json = interpretarValor(
-      "description",
-      JSON.stringify({
-        "@type": "html",
-        value: '<img src="https://x.test/g.jpg"><br>Hola',
-      }),
-    );
-    expect(json).toMatchObject({ texto: "Hola", imagenes: ["https://x.test/g.jpg"] });
-    const [vacio] = agruparAtributos(
+    expect(textoAtributo(html)).toBe("Hola mundo");
+    expect(textoAtributo(JSON.stringify({ "@type": "html", value: "" }))).toBe("");
+    const cont = document.createElement("div");
+    const [grupo] = agruparAtributos(
       [
         entidad(DISTRITOS, {
           name: "A",
-          description: JSON.stringify({ "@type": "html", value: "" }),
+          description: html,
+          vacio: JSON.stringify({ "@type": "html", value: "" }),
         }),
       ],
       [capa(DISTRITOS)],
       catalogo,
     );
-    expect(vacio?.entidades[0]?.atributos.map((x) => x.clave)).toEqual(["name"]);
-    const cont = document.createElement("div");
-    const [grupo] = agruparAtributos(
-      [entidad(DISTRITOS, { foto: "https://x.test/a.jpg", web: "https://x.test/p" })],
-      [capa(DISTRITOS)],
-      catalogo,
-    );
+    expect(grupo?.entidades[0]?.atributos.map(([k]) => k)).toEqual([
+      "name",
+      "description",
+    ]);
     cont.innerHTML = renderPopupAtributos([grupo!]);
-    expect(cont.querySelector("img")?.getAttribute("referrerpolicy")).toBe(
-      "no-referrer",
+    expect(cont.querySelector("img")).toBeNull();
+    expect(cont.querySelector("a")).toBeNull();
+  });
+
+  it("no limita el número de atributos de una entidad", () => {
+    const muchos = Object.fromEntries(
+      Array.from({ length: 60 }, (_, i) => [`k${i}`, i]),
     );
-    expect(
-      cont.querySelectorAll('a[target="_blank"][rel="noopener noreferrer"]'),
-    ).toHaveLength(2);
+    const [grupo] = agruparAtributos([entidad(TAXI, muchos)], [capa(TAXI)], catalogo);
+    expect(grupo?.entidades[0]?.atributos).toHaveLength(60);
   });
 });

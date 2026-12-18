@@ -15,15 +15,7 @@ const CIRCLE_RADIUS = 5;
 export type EstiloCapa = { relleno: string; contorno: string };
 
 /** Capa del catálogo cargada en el visor. La primera de la lista se dibuja encima. */
-export type CapaCatalogo = {
-  ref: string;
-  visible: boolean;
-  estilo: EstiloCapa;
-  /** Los datos traen colores KML (`fill`, `stroke`): se usan hasta que la persona los cambie. */
-  estiloDatos?: boolean;
-  /** Canales cuyo color eligió la persona; sustituyen al color de los datos. */
-  personalizado?: Partial<Record<keyof EstiloCapa, boolean>>;
-};
+export type CapaCatalogo = { ref: string; visible: boolean; estilo: EstiloCapa };
 
 export type ControlEstilo = { campo: keyof EstiloCapa; etiqueta: string };
 
@@ -34,6 +26,14 @@ const COLOR_BASE = "#0b7a4b";
 /** Devuelve el color normalizado a minúsculas o `null` si no es `#rrggbb`. */
 export function colorValido(valor: string): string | null {
   return COLOR_HEX.test(valor) ? valor.toLowerCase() : null;
+}
+
+/** Propiedades KML/simplestyle que describen el dibujo y no son atributos de interés. */
+const PROPIEDAD_ESTILO =
+  /^(styleUrl|styleHash|styleMapHash|fill|fill-opacity|stroke|stroke-opacity|stroke-width|stroke-linecap|marker-[a-z-]+|icon(-[a-z]+)?|label-[a-z-]+)$/i;
+
+export function esPropiedadEstilo(clave: string): boolean {
+  return PROPIEDAD_ESTILO.test(clave.trim());
 }
 
 export function estiloPorDefecto(dataset: Dataset, recurso: Recurso): EstiloCapa {
@@ -58,16 +58,7 @@ export function cambiarEstilo(
   }
   if (Object.keys(validos).length === 0) return capas;
   return capas.map((capa) =>
-    capa.ref === ref
-      ? {
-          ...capa,
-          estilo: { ...capa.estilo, ...validos },
-          personalizado: {
-            ...capa.personalizado,
-            ...Object.fromEntries(Object.keys(validos).map((campo) => [campo, true])),
-          },
-        }
-      : capa,
+    capa.ref === ref ? { ...capa, estilo: { ...capa.estilo, ...validos } } : capa,
   );
 }
 
@@ -77,121 +68,8 @@ export function restablecerEstilo(
   porDefecto: EstiloCapa,
 ): CapaCatalogo[] {
   return capas.map((capa) =>
-    capa.ref === ref
-      ? { ...capa, estilo: { ...porDefecto }, personalizado: undefined }
-      : capa,
+    capa.ref === ref ? { ...capa, estilo: { ...porDefecto } } : capa,
   );
-}
-
-// ---- Estilo KML de los datos ------------------------------------------------
-
-/** Propiedades KML/simplestyle que describen el dibujo y no son atributos de interés. */
-const PROPIEDAD_ESTILO =
-  /^(styleUrl|styleHash|styleMapHash|fill|fill-opacity|stroke|stroke-opacity|stroke-width|stroke-linecap|marker-[a-z-]+|icon(-[a-z]+)?|label-[a-z-]+)$/i;
-
-export function esPropiedadEstilo(clave: string): boolean {
-  return PROPIEDAD_ESTILO.test(clave.trim());
-}
-
-/** Normaliza `#rgb` y `#rrggbb` a `#rrggbb` en minúsculas, o `null`. */
-export function colorKml(valor: unknown): string | null {
-  if (typeof valor !== "string") return null;
-  const texto = valor.trim();
-  if (/^#[0-9a-f]{6}$/i.test(texto)) return texto.toLowerCase();
-  const corto = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(texto);
-  return corto
-    ? `#${corto[1]}${corto[1]}${corto[2]}${corto[2]}${corto[3]}${corto[3]}`.toLowerCase()
-    : null;
-}
-
-function masFrecuente(valores: string[]): string | null {
-  const cuenta = new Map<string, number>();
-  for (const valor of valores) cuenta.set(valor, (cuenta.get(valor) ?? 0) + 1);
-  let mejor: string | null = null;
-  let max = 0;
-  for (const [valor, n] of cuenta) {
-    if (n > max) {
-      mejor = valor;
-      max = n;
-    }
-  }
-  return mejor;
-}
-
-/**
- * Detecta si las entidades traen colores KML. No todas las capas los tienen:
- * sin ellos devuelve el estilo base. Con ellos, los colores más frecuentes son
- * el estilo por defecto (muestra y selector) y el mapa pinta cada entidad con el suyo.
- */
-export function estiloDesdeDatos(
-  datos: GeoJSON.GeoJSON,
-  base: EstiloCapa,
-): { estilo: EstiloCapa; conEstilo: boolean } {
-  const entidades =
-    datos.type === "FeatureCollection"
-      ? datos.features
-      : datos.type === "Feature"
-        ? [datos]
-        : [];
-  const rellenos: string[] = [];
-  const contornos: string[] = [];
-  for (const entidad of entidades) {
-    const propiedades = (entidad.properties ?? {}) as Record<string, unknown>;
-    const relleno = colorKml(propiedades.fill);
-    const contorno = colorKml(propiedades.stroke);
-    if (relleno) rellenos.push(relleno);
-    if (contorno) contornos.push(contorno);
-  }
-  if (rellenos.length === 0 && contornos.length === 0) {
-    return { estilo: base, conEstilo: false };
-  }
-  return {
-    estilo: {
-      relleno: masFrecuente(rellenos) ?? base.relleno,
-      contorno: masFrecuente(contornos) ?? base.contorno,
-    },
-    conEstilo: true,
-  };
-}
-
-type Expresion = string | number | unknown[];
-
-function colorPintura(
-  capa: Pick<CapaCatalogo, "estilo" | "estiloDatos" | "personalizado">,
-  campo: keyof EstiloCapa,
-  propiedad: "fill" | "stroke",
-): Expresion {
-  return capa.estiloDatos && !capa.personalizado?.[campo]
-    ? ["to-color", ["get", propiedad], capa.estilo[campo]]
-    : capa.estilo[campo];
-}
-
-/** Pintura de MapLibre por capa: colores de los datos mientras no se personalicen. */
-export function pinturaCapa(
-  capa: Pick<CapaCatalogo, "estilo" | "estiloDatos" | "personalizado">,
-): Record<"fill" | "line" | "circle", Record<string, Expresion>> {
-  const kml = Boolean(capa.estiloDatos);
-  const relleno = colorPintura(capa, "relleno", "fill");
-  const contorno = colorPintura(capa, "contorno", "stroke");
-  return {
-    fill: {
-      "fill-color": relleno,
-      "fill-opacity": kml
-        ? ["to-number", ["get", "fill-opacity"], FILL_OPACITY]
-        : FILL_OPACITY,
-    },
-    line: {
-      "line-color": contorno,
-      "line-width": kml
-        ? ["to-number", ["get", "stroke-width"], LINE_WIDTH]
-        : LINE_WIDTH,
-      "line-opacity": kml ? ["to-number", ["get", "stroke-opacity"], 1] : 1,
-    },
-    circle: {
-      "circle-color": relleno,
-      "circle-stroke-color": contorno,
-    },
-  };
 }
 
 /** Controles de color que tienen sentido según la geometría del recurso. */
@@ -255,18 +133,9 @@ export function agregarCapa(
   capas: CapaCatalogo[],
   ref: string,
   estilo: EstiloCapa = { relleno: COLOR_BASE, contorno: COLOR_BASE },
-  estiloDatos = false,
 ): CapaCatalogo[] {
   if (capas.some((capa) => capa.ref === ref)) return capas;
-  return [
-    {
-      ref,
-      visible: true,
-      estilo: { ...estilo },
-      ...(estiloDatos ? { estiloDatos } : {}),
-    },
-    ...capas,
-  ];
+  return [{ ref, visible: true, estilo: { ...estilo } }, ...capas];
 }
 
 export function quitarCapa(capas: CapaCatalogo[], ref: string): CapaCatalogo[] {
@@ -489,9 +358,8 @@ export function crearGestorCapasCatalogo(
     ref: string,
     recurso: Recurso,
     datos: GeoJSON.GeoJSON,
-    capa: Pick<CapaCatalogo, "estilo" | "estiloDatos" | "personalizado">,
+    estilo: EstiloCapa,
   ): void => {
-    const pintura = pinturaCapa(capa);
     if (map.getSource(idFuente(ref))) {
       (map.getSource(idFuente(ref)) as GeoJSONSource).setData(datos);
       return;
@@ -503,7 +371,7 @@ export function crearGestorCapasCatalogo(
         type: "fill",
         source: idFuente(ref),
         filter: ["in", ["geometry-type"], ["literal", ["Polygon", "MultiPolygon"]]],
-        paint: pintura.fill,
+        paint: { "fill-color": estilo.relleno, "fill-opacity": FILL_OPACITY },
       });
     }
     if (tieneGeometria(recurso, "poligono") || tieneGeometria(recurso, "linea")) {
@@ -516,7 +384,7 @@ export function crearGestorCapasCatalogo(
           ["geometry-type"],
           ["literal", ["Polygon", "MultiPolygon", "LineString", "MultiLineString"]],
         ],
-        paint: pintura.line,
+        paint: { "line-color": estilo.contorno, "line-width": LINE_WIDTH },
       });
     }
     if (tieneGeometria(recurso, "punto")) {
@@ -526,25 +394,25 @@ export function crearGestorCapasCatalogo(
         source: idFuente(ref),
         filter: ["in", ["geometry-type"], ["literal", ["Point", "MultiPoint"]]],
         paint: {
-          ...pintura.circle,
+          "circle-color": estilo.relleno,
           "circle-radius": CIRCLE_RADIUS,
+          "circle-stroke-color": estilo.contorno,
           "circle-stroke-width": 1.5,
         },
       });
     }
   };
 
-  const pintarEstilo = (
-    ref: string,
-    capa: Pick<CapaCatalogo, "estilo" | "estiloDatos" | "personalizado">,
-  ): void => {
-    const pintura = pinturaCapa(capa);
-    for (const sufijo of sufijos) {
+  const pintarEstilo = (ref: string, estilo: EstiloCapa): void => {
+    const pintura: [(typeof sufijos)[number], string, string][] = [
+      ["fill", "fill-color", estilo.relleno],
+      ["line", "line-color", estilo.contorno],
+      ["circle", "circle-color", estilo.relleno],
+      ["circle", "circle-stroke-color", estilo.contorno],
+    ];
+    for (const [sufijo, propiedad, valor] of pintura) {
       const id = idCapa(ref, sufijo);
-      if (!map.getLayer(id)) continue;
-      for (const [propiedad, valor] of Object.entries(pintura[sufijo])) {
-        map.setPaintProperty(id, propiedad, valor as never);
-      }
+      if (map.getLayer(id)) map.setPaintProperty(id, propiedad, valor);
     }
   };
 
@@ -581,14 +449,10 @@ export function crearGestorCapasCatalogo(
           datos = await obtener(`./${recurso.archivo}`);
           cache.set(ref, datos);
         }
-        const { estilo, conEstilo } = estiloDesdeDatos(
-          datos,
-          estiloPorDefecto(dataset, recurso),
-        );
         await conEstiloListo(() =>
-          anadirAlMapa(ref, recurso, datos, { estilo, estiloDatos: conEstilo }),
+          anadirAlMapa(ref, recurso, datos, estiloPorDefecto(dataset, recurso)),
         );
-        cambiar(agregarCapa(capas, ref, estilo, conEstilo));
+        cambiar(agregarCapa(capas, ref, estiloPorDefecto(dataset, recurso)));
         ordenarEnMapa();
         if (opciones.encuadrar !== false) encuadrarRecursos([recurso]);
         hooks.onMensaje(`Capa cargada: ${recurso.nombre}.`);
@@ -668,25 +532,23 @@ export function crearGestorCapasCatalogo(
       if (nuevas === capas) return;
       const capa = nuevas.find((item) => item.ref === ref);
       if (!capa) return;
-      pintarEstilo(ref, capa);
+      pintarEstilo(ref, capa.estilo);
       cambiar(nuevas);
     },
 
     restablecerEstilo(ref) {
       const porDefecto = gestor.estiloPredeterminado(ref);
       if (!porDefecto || !capas.some((capa) => capa.ref === ref)) return;
-      const restablecidas = restablecerEstilo(capas, ref, porDefecto);
-      pintarEstilo(ref, restablecidas.find((capa) => capa.ref === ref) as CapaCatalogo);
-      cambiar(restablecidas);
+      pintarEstilo(ref, porDefecto);
+      cambiar(restablecerEstilo(capas, ref, porDefecto));
       hooks.onMensaje("Colores de la capa restablecidos.");
     },
 
     estiloPredeterminado(ref) {
       const encontrado = buscarRecurso(catalogo, ref);
-      if (!encontrado) return null;
-      const base = estiloPorDefecto(encontrado.dataset, encontrado.recurso);
-      const datos = cache.get(ref);
-      return datos ? estiloDesdeDatos(datos, base).estilo : base;
+      return encontrado
+        ? estiloPorDefecto(encontrado.dataset, encontrado.recurso)
+        : null;
     },
 
     idsCapasMapa() {

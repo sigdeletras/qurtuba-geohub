@@ -158,13 +158,10 @@ function renderLeyenda(dataset: Dataset, recurso: Recurso, estilo: EstiloCapa): 
 
 function renderControlesColor(
   recurso: Recurso,
-  capa: CapaCatalogo,
+  estilo: EstiloCapa,
   ref: string,
   nombre: string,
 ): string {
-  const estilo = capa.estilo;
-  const delosDatos =
-    capa.estiloDatos && !(capa.personalizado?.relleno && capa.personalizado?.contorno);
   const controles = controlesEstilo(recurso)
     .map(
       ({ campo, etiqueta }) =>
@@ -173,7 +170,6 @@ function renderControlesColor(
     .join("");
   return `<div class="catalog-style" role="group" aria-label="Colores de ${nombre}">
             <p class="catalog-legend-title">Color</p>
-            ${delosDatos ? '<p class="catalog-style-note">Cada entidad usa el color de sus datos hasta que elijas uno.</p>' : ""}
             ${controles}
             <button type="button" data-catalog-action="restablecer" data-ref="${ref}">Restablecer colores</button>
           </div>`;
@@ -211,7 +207,7 @@ export function renderCapas(catalogo: Catalogo, capas: CapaCatalogo[]): string {
             <div><dt>Actualizado</dt><dd>${formatearFecha(dataset.actualizado)}</dd></div>
             <div><dt>Contenido</dt><dd>${entidades} entidades · ${formatearBytes(recurso.bytes)}</dd></div>
           </dl>
-          ${renderControlesColor(recurso, capa, ref, nombre)}
+          ${renderControlesColor(recurso, capa.estilo, ref, nombre)}
           <p class="catalog-legend-title">Leyenda</p>
           <ul class="catalog-legend">${renderLeyenda(dataset, recurso, capa.estilo)}</ul>
           <div class="catalog-layer-links">

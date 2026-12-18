@@ -11,11 +11,8 @@ import {
   colorValido,
   controlesEstilo,
   crearGestorCapasCatalogo,
-  colorKml,
   esPropiedadEstilo,
-  estiloDesdeDatos,
   leyendaRecurso,
-  pinturaCapa,
   limitesUnion,
   estiloPorDefecto,
   moverCapa,
@@ -41,8 +38,6 @@ const capa = (ref: string, visible = true): CapaCatalogo => ({
   visible,
   estilo: { ...ESTILO },
 });
-
-const PUNTO: GeoJSON.Point = { type: "Point", coordinates: [0, 0] };
 
 describe("estado de capas", () => {
   it("añade encima, sin duplicar", () => {
@@ -303,45 +298,10 @@ describe("gestor de capas del catálogo", () => {
     await gestor.cargarVarias([ECO, "x/y", TAXI]);
     expect(gestor.capas().map((c) => c.ref)).toEqual([ECO, TAXI]);
   });
-  it("detecta el estilo KML de los datos y lo traduce a expresiones de MapLibre", () => {
-    expect(colorKml("#F90")).toBe("#ff9900");
-    expect(colorKml("rojo")).toBeNull();
-    expect(esPropiedadEstilo("stroke-width")).toBe(true);
+  it("distingue las propiedades de estilo KML de los atributos", () => {
+    for (const clave of ["styleUrl", "fill", "stroke-width", "marker-color"]) {
+      expect(esPropiedadEstilo(clave)).toBe(true);
+    }
     expect(esPropiedadEstilo("name")).toBe(false);
-    const base = { relleno: "#0b7a4b", contorno: "#0b7a4b" };
-    const sin: GeoJSON.GeoJSON = {
-      type: "FeatureCollection",
-      features: [{ type: "Feature", geometry: PUNTO, properties: { a: 1 } }],
-    };
-    expect(estiloDesdeDatos(sin, base)).toEqual({ estilo: base, conEstilo: false });
-    const con: GeoJSON.GeoJSON = {
-      type: "FeatureCollection",
-      features: [
-        {
-          type: "Feature",
-          geometry: PUNTO,
-          properties: { fill: "#ff9900", stroke: "#111111" },
-        },
-        { type: "Feature", geometry: PUNTO, properties: { fill: "#ff9900" } },
-        { type: "Feature", geometry: PUNTO, properties: { fill: "#00ff00" } },
-      ],
-    };
-    const { estilo, conEstilo } = estiloDesdeDatos(con, base);
-    expect(conEstilo).toBe(true);
-    expect(estilo).toEqual({ relleno: "#ff9900", contorno: "#111111" });
-    const datos = pinturaCapa({ estilo, estiloDatos: true });
-    expect(datos.fill["fill-color"]).toEqual(["to-color", ["get", "fill"], "#ff9900"]);
-    const propia = pinturaCapa({
-      estilo,
-      estiloDatos: true,
-      personalizado: { relleno: true },
-    });
-    expect(propia.fill["fill-color"]).toBe("#ff9900");
-    expect(propia.line["line-color"]).toEqual([
-      "to-color",
-      ["get", "stroke"],
-      "#111111",
-    ]);
-    expect(pinturaCapa({ estilo }).fill["fill-color"]).toBe("#ff9900");
   });
 });

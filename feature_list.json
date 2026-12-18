@@ -311,7 +311,7 @@
       "visor-unico-capacidades",
       "publicar-dataset-estatico"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Buscar y filtrar datasets en el panel Catálogo del visor y cargar un recurso como capa.",
       "Cargar varias capas y gestionar visibilidad, orden y eliminación sin afectar a PNOA 3D ni LOD1.",
@@ -322,7 +322,8 @@
     ],
     "evidence": [
       "Issue #165: https://github.com/sigdeletras/qurtuba-geohub/issues/165",
-      "Especificación L1 propuesta: docs/specs/visor-capas-catalogo.md (pendiente de aprobación)."
+      "Especificación L1 propuesta: docs/specs/visor-capas-catalogo.md (pendiente de aprobación).",
+      "2026-12-17: rama feat/visor-capas-catalogo; ./init.sh, npm run check y npm run build en verde; verificado en Chrome (carga de varias capas, filtros, orden, visibilidad, info, ficha, descarga, URL ?catalogo= múltiple, 2D/3D, escritorio y 375 px). Validación independiente no aplicada (L1)."
     ],
     "notes": "Nivel L1 propuesto. Amplía la capa única de PR #164 a varias capas. Sin simbología editable ni cambios de datos."
   },

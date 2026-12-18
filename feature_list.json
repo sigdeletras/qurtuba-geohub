@@ -1370,5 +1370,35 @@
       "Integrada en master mediante la PR #172 (merge 1cfc0b1, 2026-12-18) con CI en verde; Issue #168 cerrado. Estado accepted a petición del mantenedor tras su validación; L1 no requiere validación independiente."
     ],
     "notes": "Nivel L1. #167 integrada. Sin persistencia de estilo ni simbología por atributo."
+  },
+  {
+    "id": "extraccion-capas-dera-cordoba",
+    "area": "datos",
+    "title": "Extraer y validar las capas DERA recortadas al término de Córdoba",
+    "user_visible_behavior": "El mantenedor ejecuta un script local que, a partir de los GeoPackage de DERA, obtiene las entidades que intersectan el término municipal de Córdoba recortadas a él, con manifiesto de capas, estado de licencia, validaciones e informe reproducible. Sin cambios visibles en el catálogo ni en el visor.",
+    "depends_on": [
+      "registro-fuentes",
+      "validar-registro-fuentes",
+      "licencia-ckan-municipal",
+      "metadatos-procedencia"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Comprobar el territorio de Córdoba desde T13_01_TerminoMunicipal (cod_mun 14021, área 1.250-1.260 km2, válido, EPSG:25830).",
+      "Recorte sobre datos sintéticos: puntos, líneas y polígonos dentro, fuera, en el borde y multi-parte.",
+      "Geometrías degeneradas, inválidas, vacías y astillas descartadas o reparadas de forma contada.",
+      "Comprobación cruzada de código y nombre de municipio sin descartar entidades en silencio.",
+      "Manifiesto de 228 capas con descripción, estado de licencia y decisión de inclusión; 5 capas con OSM excluidas (223 procesadas).",
+      "Informe reproducible entre dos ejecuciones y sin sustituir la última salida válida ante un fallo.",
+      "Ejecutar los gates de Python (ruff, mypy, pytest), npm run check y ./init.sh.",
+      "Validación independiente L2 con feature-validator en otra sesión."
+    ],
+    "evidence": [
+      "Especificación L2: docs/specs/extraccion-capas-dera-cordoba.md (propuesta, pendiente de aprobación del mantenedor).",
+      "ADR 0011 propuesto: docs/adr/0011-ingesta-fuentes-recorte-territorial.md.",
+      "Inventario de solo lectura 2026-12-18: 229 capas vectoriales en EPSG:25830; 228 en alcance (excluida T07_04_Manzana); 228 con descripción.",
+      "Issue #174: https://github.com/sigdeletras/qurtuba-geohub/issues/174"
+    ],
+    "notes": "Nivel L2 (corrección geoespacial, topología y datos). Unidad 1 de 2: la unidad 2 (alta en catálogo y visor, formato y almacenamiento de derivados) se especifica tras medir los recortes. Licencia general CC BY 4.0 de DERA aceptada por el mantenedor el 2026-12-18; 5 capas con datos de OSM excluidas por decisión del mantenedor (2026-12-18)."
   }
 ]

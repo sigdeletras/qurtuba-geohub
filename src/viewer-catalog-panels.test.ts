@@ -7,6 +7,7 @@ import {
   renderCapas,
   renderCatalogoPaneles,
   renderCatalogoToggles,
+  indiceDestinoArrastre,
   setupPanelesCatalogo,
 } from "./viewer-catalog-panels";
 
@@ -14,6 +15,7 @@ const catalogo = JSON.parse(
   readFileSync(resolve(process.cwd(), "public/data/catalogo/index.json"), "utf8"),
 ) as Catalogo;
 const TAXI = "movilidad-cartografia/paradas-de-taxi";
+const ESTILO = { relleno: "#112233", contorno: "#ffffff" };
 
 function montar() {
   const root = document.createElement("div");
@@ -24,7 +26,7 @@ function montar() {
     capas: () => capas,
     estaCargando: () => false,
     cargar: vi.fn(async (ref: string) => {
-      capas = [{ ref, visible: true }, ...capas];
+      capas = [{ ref, visible: true, estilo: { ...ESTILO } }, ...capas];
       paneles.refrescar();
       return true;
     }),
@@ -35,11 +37,20 @@ function montar() {
     }),
     alternar: vi.fn(),
     mover: vi.fn(),
+    colocar: vi.fn(),
+    cambiarEstilo: vi.fn((ref: string, cambios: Partial<typeof ESTILO>) => {
+      capas = capas.map((c) =>
+        c.ref === ref ? { ...c, estilo: { ...c.estilo, ...cambios } } : c,
+      );
+      paneles.refrescar();
+    }),
+    restablecerEstilo: vi.fn(),
     encuadrar: vi.fn(),
   } as unknown as GestorCapasCatalogo;
   const onOpen = vi.fn();
-  const paneles = setupPanelesCatalogo(root, catalogo, gestor, { onOpen });
-  return { root, gestor, paneles, onOpen };
+  const onMensaje = vi.fn();
+  const paneles = setupPanelesCatalogo(root, catalogo, gestor, { onOpen, onMensaje });
+  return { root, gestor, paneles, onOpen, onMensaje };
 }
 
 describe("panel Catálogo del visor", () => {
@@ -141,26 +152,95 @@ describe("panel Catálogo del visor", () => {
     );
   });
 
-  it("deshabilita subir en la primera y bajar en la última capa", () => {
-    const html = renderCapas(catalogo, [
-      { ref: TAXI, visible: true },
-      { ref: "ecoparques/ecoparques-visualizacion", visible: false },
-    ]);
+  it("pinta una línea por capa con casilla, asa, nº de elementos, info y quitar", () => {
     const cont = document.createElement("div");
-    cont.innerHTML = html;
+    cont.innerHTML = renderCapas(catalogo, [
+      { ref: TAXI, visible: true, estilo: ESTILO },
+      {
+        ref: "ecoparques/ecoparques-visualizacion",
+        visible: false,
+        estilo: ESTILO,
+      },
+    ]);
     const filas = cont.querySelectorAll(".catalog-layer");
+    expect(filas).toHaveLength(2);
+    const primera = filas[0]!;
+    const casilla = primera.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    expect(casilla.checked).toBe(true);
+    expect(casilla.getAttribute("aria-label")).toMatch(/^Mostrar /);
+    expect(primera.querySelector(".catalog-layer-count")?.textContent).toMatch(
+      /\d.*elementos/,
+    );
+    const asa = primera.querySelector("[data-catalog-handle]")!;
+    expect(asa.getAttribute("aria-label")).toContain("posición 1 de 2");
+    expect(asa.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    for (const accion of ["info", "quitar"]) {
+      const boton = primera.querySelector(`[data-catalog-action="${accion}"]`)!;
+      expect(boton.getAttribute("aria-label")).toBeTruthy();
+    }
     expect(
-      filas[0]!.querySelector<HTMLButtonElement>('[data-catalog-action="arriba"]')!
-        .disabled,
-    ).toBe(true);
-    expect(
-      filas[1]!.querySelector<HTMLButtonElement>('[data-catalog-action="abajo"]')!
-        .disabled,
-    ).toBe(true);
-    expect(
-      filas[1]!
-        .querySelector('[data-catalog-action="visibilidad"]')!
-        .getAttribute("aria-pressed"),
+      primera
+        .querySelector('[data-catalog-action="info"]')!
+        .getAttribute("aria-expanded"),
     ).toBe("false");
+    expect(filas[1]!.classList.contains("is-hidden")).toBe(true);
+    expect(
+      filas[1]!.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked,
+    ).toBe(false);
+  });
+
+  it("escapa los nombres y expone controles de color con hex accesible", () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderCapas(catalogo, [
+      { ref: TAXI, visible: true, estilo: ESTILO },
+    ]);
+    const colores = cont.querySelectorAll<HTMLInputElement>("input[type=color]");
+    expect([...colores].map((c) => c.dataset.catalogColor)).toEqual([
+      "relleno",
+      "contorno",
+    ]);
+    expect(colores[0]!.value).toBe("#112233");
+    expect(cont.querySelector("label.catalog-color")?.textContent).toContain("Relleno");
+    expect(cont.querySelector('[data-catalog-action="restablecer"]')).not.toBeNull();
+    expect(cont.querySelector(".catalog-style")?.getAttribute("role")).toBe("group");
+  });
+
+  it("cambia el color sin repintar la lista y restablece", async () => {
+    const { root, gestor } = montar();
+    await gestor.cargar(TAXI);
+    root.querySelector<HTMLButtonElement>('[data-catalog-action="info"]')!.click();
+    const entrada = root.querySelector<HTMLInputElement>(
+      'input[data-catalog-color="relleno"]',
+    )!;
+    entrada.value = "#ff0000";
+    entrada.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(gestor.cambiarEstilo).toHaveBeenCalledWith(TAXI, { relleno: "#ff0000" });
+    expect(root.querySelector('input[data-catalog-color="relleno"]')).toBe(entrada);
+    expect(root.querySelector('[data-color-hex="relleno"]')?.textContent).toBe(
+      "#ff0000",
+    );
+    root
+      .querySelector<HTMLButtonElement>('[data-catalog-action="restablecer"]')!
+      .click();
+    expect(gestor.restablecerEstilo).toHaveBeenCalledWith(TAXI);
+  });
+
+  it("reordena con teclado en la asa y anuncia la posición", async () => {
+    const { root, gestor, onMensaje } = montar();
+    await gestor.cargar(TAXI);
+    await gestor.cargar("ecoparques/ecoparques-visualizacion");
+    const asa = root.querySelectorAll<HTMLButtonElement>("[data-catalog-handle]")[1]!;
+    asa.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }),
+    );
+    expect(gestor.mover).toHaveBeenCalledWith(TAXI, "arriba");
+    expect(onMensaje.mock.calls.at(-1)?.[0]).toMatch(/en posición \d de 2\./);
+  });
+
+  it("calcula el destino del arrastre a partir de los centros de las filas", () => {
+    expect(indiceDestinoArrastre([10, 30, 50], 0)).toBe(0);
+    expect(indiceDestinoArrastre([10, 30, 50], 35)).toBe(2);
+    expect(indiceDestinoArrastre([10, 30, 50], 500)).toBe(3);
+    expect(indiceDestinoArrastre([], 5)).toBe(0);
   });
 });

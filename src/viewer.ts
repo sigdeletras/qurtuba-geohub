@@ -42,6 +42,7 @@ import {
   setupPanelesCatalogo,
   type PanelesCatalogo,
 } from "./viewer-catalog-panels";
+import { crearPopupCatalogo, type PopupCatalogo } from "./viewer-catalog-popup";
 import {
   BASEMAP_LAYER_ID,
   BASEMAP_SOURCE_ID,
@@ -734,6 +735,7 @@ export function renderViewer(root: HTMLElement): void {
   let lod1StatsUi: Lod1StatsPanel | undefined;
   let lod1Ui: Lod1SelectionPanel | undefined;
   let catalogPanels: PanelesCatalogo | null = null;
+  let catalogPopup: PopupCatalogo | null = null;
   let atribucionesDeCatalogo: string[] = [];
 
   const toolMenus = setupToolMenus(root, {
@@ -1604,12 +1606,51 @@ export function renderViewer(root: HTMLElement): void {
           atribucionesDeCatalogo = atribucionesCatalogo(catalogo, capas);
           sincronizarAtribucion(activeView, true);
           catalogPanels?.refrescar();
+          catalogPopup?.sincronizar(capas);
         },
         onMensaje: (mensaje) => {
           status.textContent = mensaje;
         },
       });
+      catalogPopup = crearPopupCatalogo(map, catalogo, {
+        obtenerCapas: () => gestor.capas(),
+        idsCapasMapa: () => gestor.idsCapasMapa(),
+        onMensaje: (mensaje) => {
+          status.textContent = mensaje;
+        },
+      });
+      // Registrado aparte del clic de LOD1; solo abre si ninguna otra herramienta
+      // consume el clic (mediciones, consulta PNOA 3D, selección de edificio LOD1).
+      map.on("click", (event) => {
+        if (
+          (measurementTools?.isActive() ?? false) ||
+          (pnoaCoordinateTools?.isQueryActive() ?? false)
+        ) {
+          catalogPopup?.cerrar();
+          return;
+        }
+        if (capaActiva["lod1-noroeste"] && overlay && lod1Layer) {
+          try {
+            const picked = overlay.pickObject({
+              x: event.point.x,
+              y: event.point.y,
+              radius: 0,
+              layerIds: ["lod1-noroeste"],
+            });
+            if (picked?.object) {
+              catalogPopup?.cerrar();
+              return;
+            }
+          } catch (error) {
+            console.warn("No se pudo comprobar LOD1 antes del popup.", error);
+          }
+        }
+        catalogPopup?.alClic(event);
+      });
       catalogPanels = setupPanelesCatalogo(root, catalogo, gestor, {
+        onMensaje: (mensaje) => {
+          status.textContent = mensaje;
+        },
         onOpen: () => {
           toolMenus.close();
           searchController?.close();

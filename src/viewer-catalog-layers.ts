@@ -11,12 +11,97 @@ const FILL_OPACITY = 0.28;
 const LINE_WIDTH = 2;
 const CIRCLE_RADIUS = 5;
 
+/** Colores editables de una capa: relleno y contorno (línea o borde de punto). */
+export type EstiloCapa = { relleno: string; contorno: string };
+
 /** Capa del catálogo cargada en el visor. La primera de la lista se dibuja encima. */
-export type CapaCatalogo = { ref: string; visible: boolean };
+export type CapaCatalogo = { ref: string; visible: boolean; estilo: EstiloCapa };
+
+export type ControlEstilo = { campo: keyof EstiloCapa; etiqueta: string };
+
+const COLOR_HEX = /^#[0-9a-f]{6}$/i;
+const COLOR_BORDE_PUNTO = "#ffffff";
+const COLOR_BASE = "#0b7a4b";
+
+/** Devuelve el color normalizado a minúsculas o `null` si no es `#rrggbb`. */
+export function colorValido(valor: string): string | null {
+  return COLOR_HEX.test(valor) ? valor.toLowerCase() : null;
+}
+
+export function estiloPorDefecto(dataset: Dataset, recurso: Recurso): EstiloCapa {
+  const color = colorValido(dataset.color) ?? COLOR_BASE;
+  const soloPuntos =
+    tieneGeometria(recurso, "punto") &&
+    !tieneGeometria(recurso, "poligono") &&
+    !tieneGeometria(recurso, "linea");
+  return { relleno: color, contorno: soloPuntos ? COLOR_BORDE_PUNTO : color };
+}
+
+export function cambiarEstilo(
+  capas: CapaCatalogo[],
+  ref: string,
+  cambios: Partial<EstiloCapa>,
+): CapaCatalogo[] {
+  const validos: Partial<EstiloCapa> = {};
+  for (const campo of ["relleno", "contorno"] as const) {
+    const valor = cambios[campo];
+    const normalizado = valor === undefined ? null : colorValido(valor);
+    if (normalizado) validos[campo] = normalizado;
+  }
+  if (Object.keys(validos).length === 0) return capas;
+  return capas.map((capa) =>
+    capa.ref === ref ? { ...capa, estilo: { ...capa.estilo, ...validos } } : capa,
+  );
+}
+
+export function restablecerEstilo(
+  capas: CapaCatalogo[],
+  ref: string,
+  porDefecto: EstiloCapa,
+): CapaCatalogo[] {
+  return capas.map((capa) =>
+    capa.ref === ref ? { ...capa, estilo: { ...porDefecto } } : capa,
+  );
+}
+
+/** Controles de color que tienen sentido según la geometría del recurso. */
+export function controlesEstilo(recurso: Recurso): ControlEstilo[] {
+  const poligono = tieneGeometria(recurso, "poligono");
+  const linea = tieneGeometria(recurso, "linea");
+  const punto = tieneGeometria(recurso, "punto");
+  if (poligono) {
+    return [
+      { campo: "relleno", etiqueta: "Relleno" },
+      { campo: "contorno", etiqueta: "Contorno" },
+    ];
+  }
+  if (linea && punto) {
+    return [
+      { campo: "relleno", etiqueta: "Relleno de puntos" },
+      { campo: "contorno", etiqueta: "Línea y borde" },
+    ];
+  }
+  if (linea) return [{ campo: "contorno", etiqueta: "Línea" }];
+  return [
+    { campo: "relleno", etiqueta: "Relleno" },
+    { campo: "contorno", etiqueta: "Borde" },
+  ];
+}
+
+/** Color representativo para la muestra de la fila. */
+export function colorMuestra(recurso: Recurso, estilo: EstiloCapa): string {
+  const soloLinea =
+    tieneGeometria(recurso, "linea") &&
+    !tieneGeometria(recurso, "poligono") &&
+    !tieneGeometria(recurso, "punto");
+  return soloLinea ? estilo.contorno : estilo.relleno;
+}
 
 export type EntradaLeyenda = {
   tipo: "poligono" | "linea" | "punto";
   color: string;
+  /** Color de contorno o borde cuando difiere del principal (polígonos y puntos). */
+  contorno?: string;
   etiqueta: string;
 };
 
@@ -36,9 +121,13 @@ export function serializarReferencias(capas: CapaCatalogo[]): string {
   return capas.map((capa) => capa.ref).join(",");
 }
 
-export function agregarCapa(capas: CapaCatalogo[], ref: string): CapaCatalogo[] {
+export function agregarCapa(
+  capas: CapaCatalogo[],
+  ref: string,
+  estilo: EstiloCapa = { relleno: COLOR_BASE, contorno: COLOR_BASE },
+): CapaCatalogo[] {
   if (capas.some((capa) => capa.ref === ref)) return capas;
-  return [{ ref, visible: true }, ...capas];
+  return [{ ref, visible: true, estilo: { ...estilo } }, ...capas];
 }
 
 export function quitarCapa(capas: CapaCatalogo[], ref: string): CapaCatalogo[] {
@@ -51,6 +140,22 @@ export function alternarCapa(capas: CapaCatalogo[], ref: string): CapaCatalogo[]
   );
 }
 
+/** Coloca la capa en `indiceDestino` (se limita a los extremos de la lista). */
+export function colocarCapa(
+  capas: CapaCatalogo[],
+  ref: string,
+  indiceDestino: number,
+): CapaCatalogo[] {
+  const indice = capas.findIndex((capa) => capa.ref === ref);
+  if (indice < 0) return capas;
+  const destino = Math.min(Math.max(Math.trunc(indiceDestino), 0), capas.length - 1);
+  if (destino === indice) return capas;
+  const copia = [...capas];
+  const [capa] = copia.splice(indice, 1);
+  copia.splice(destino, 0, capa as CapaCatalogo);
+  return copia;
+}
+
 /** `arriba` acerca la capa al principio de la lista (se dibuja encima). */
 export function moverCapa(
   capas: CapaCatalogo[],
@@ -60,10 +165,7 @@ export function moverCapa(
   const indice = capas.findIndex((capa) => capa.ref === ref);
   const destino = direccion === "arriba" ? indice - 1 : indice + 1;
   if (indice < 0 || destino < 0 || destino >= capas.length) return capas;
-  const copia = [...capas];
-  const [capa] = copia.splice(indice, 1);
-  copia.splice(destino, 0, capa as CapaCatalogo);
-  return copia;
+  return colocarCapa(capas, ref, destino);
 }
 
 export function atribucionesCatalogo(
@@ -91,24 +193,33 @@ export function tieneGeometria(
   return recurso.geometria.some((geometria) => geometria.includes(patron));
 }
 
-export function leyendaRecurso(dataset: Dataset, recurso: Recurso): EntradaLeyenda[] {
+export function leyendaRecurso(
+  dataset: Dataset,
+  recurso: Recurso,
+  estilo: EstiloCapa = estiloPorDefecto(dataset, recurso),
+): EntradaLeyenda[] {
   const leyenda: EntradaLeyenda[] = [];
-  const color = dataset.color;
   if (tieneGeometria(recurso, "poligono")) {
     leyenda.push({
       tipo: "poligono",
-      color,
+      color: estilo.relleno,
+      contorno: estilo.contorno,
       etiqueta: `Polígonos: relleno al ${Math.round(FILL_OPACITY * 100)} % y contorno de ${LINE_WIDTH} px`,
     });
   }
   if (tieneGeometria(recurso, "linea")) {
-    leyenda.push({ tipo: "linea", color, etiqueta: `Líneas de ${LINE_WIDTH} px` });
+    leyenda.push({
+      tipo: "linea",
+      color: estilo.contorno,
+      etiqueta: `Líneas de ${LINE_WIDTH} px`,
+    });
   }
   if (tieneGeometria(recurso, "punto")) {
     leyenda.push({
       tipo: "punto",
-      color,
-      etiqueta: `Puntos: círculo de ${CIRCLE_RADIUS * 2} px con borde blanco`,
+      color: estilo.relleno,
+      contorno: estilo.contorno,
+      etiqueta: `Puntos: círculo de ${CIRCLE_RADIUS * 2} px con borde`,
     });
   }
   return leyenda;
@@ -145,6 +256,7 @@ export type MapaCatalogo = Pick<
   | "removeSource"
   | "moveLayer"
   | "setLayoutProperty"
+  | "setPaintProperty"
   | "fitBounds"
   | "once"
 >;
@@ -157,6 +269,12 @@ export type GestorCapasCatalogo = {
   quitar: (ref: string) => void;
   alternar: (ref: string) => void;
   mover: (ref: string, direccion: "arriba" | "abajo") => void;
+  colocar: (ref: string, indiceDestino: number) => void;
+  cambiarEstilo: (ref: string, cambios: Partial<EstiloCapa>) => void;
+  restablecerEstilo: (ref: string) => void;
+  estiloPredeterminado: (ref: string) => EstiloCapa | null;
+  /** Ids de capas MapLibre visibles de una capa del catálogo. */
+  idsCapasMapa: () => string[];
   encuadrar: (ref: string) => void;
 };
 
@@ -167,6 +285,11 @@ type HooksGestor = {
 };
 
 const sufijos = ["fill", "line", "circle"] as const;
+/** Extrae la referencia `dataset/recurso` del id de una capa MapLibre del catálogo. */
+export function refDeIdCapa(id: string): string | null {
+  const m = /^catalogo:(.+):(fill|line|circle)$/.exec(id);
+  return m ? (m[1] as string) : null;
+}
 const idFuente = (ref: string): string => `catalogo:${ref}`;
 const idCapa = (ref: string, sufijo: (typeof sufijos)[number]): string =>
   `catalogo:${ref}:${sufijo}`;
@@ -227,15 +350,14 @@ export function crearGestorCapasCatalogo(
 
   const anadirAlMapa = (
     ref: string,
-    dataset: Dataset,
     recurso: Recurso,
     datos: GeoJSON.GeoJSON,
+    estilo: EstiloCapa,
   ): void => {
     if (map.getSource(idFuente(ref))) {
       (map.getSource(idFuente(ref)) as GeoJSONSource).setData(datos);
       return;
     }
-    const color = dataset.color;
     map.addSource(idFuente(ref), { type: "geojson", data: datos });
     if (tieneGeometria(recurso, "poligono")) {
       map.addLayer({
@@ -243,7 +365,7 @@ export function crearGestorCapasCatalogo(
         type: "fill",
         source: idFuente(ref),
         filter: ["in", ["geometry-type"], ["literal", ["Polygon", "MultiPolygon"]]],
-        paint: { "fill-color": color, "fill-opacity": FILL_OPACITY },
+        paint: { "fill-color": estilo.relleno, "fill-opacity": FILL_OPACITY },
       });
     }
     if (tieneGeometria(recurso, "poligono") || tieneGeometria(recurso, "linea")) {
@@ -256,7 +378,7 @@ export function crearGestorCapasCatalogo(
           ["geometry-type"],
           ["literal", ["Polygon", "MultiPolygon", "LineString", "MultiLineString"]],
         ],
-        paint: { "line-color": color, "line-width": LINE_WIDTH },
+        paint: { "line-color": estilo.contorno, "line-width": LINE_WIDTH },
       });
     }
     if (tieneGeometria(recurso, "punto")) {
@@ -266,12 +388,25 @@ export function crearGestorCapasCatalogo(
         source: idFuente(ref),
         filter: ["in", ["geometry-type"], ["literal", ["Point", "MultiPoint"]]],
         paint: {
-          "circle-color": color,
+          "circle-color": estilo.relleno,
           "circle-radius": CIRCLE_RADIUS,
-          "circle-stroke-color": "#ffffff",
+          "circle-stroke-color": estilo.contorno,
           "circle-stroke-width": 1.5,
         },
       });
+    }
+  };
+
+  const pintarEstilo = (ref: string, estilo: EstiloCapa): void => {
+    const pintura: [(typeof sufijos)[number], string, string][] = [
+      ["fill", "fill-color", estilo.relleno],
+      ["line", "line-color", estilo.contorno],
+      ["circle", "circle-color", estilo.relleno],
+      ["circle", "circle-stroke-color", estilo.contorno],
+    ];
+    for (const [sufijo, propiedad, valor] of pintura) {
+      const id = idCapa(ref, sufijo);
+      if (map.getLayer(id)) map.setPaintProperty(id, propiedad, valor);
     }
   };
 
@@ -308,8 +443,10 @@ export function crearGestorCapasCatalogo(
           datos = await obtener(`./${recurso.archivo}`);
           cache.set(ref, datos);
         }
-        await conEstiloListo(() => anadirAlMapa(ref, dataset, recurso, datos));
-        cambiar(agregarCapa(capas, ref));
+        await conEstiloListo(() =>
+          anadirAlMapa(ref, recurso, datos, estiloPorDefecto(dataset, recurso)),
+        );
+        cambiar(agregarCapa(capas, ref, estiloPorDefecto(dataset, recurso)));
         ordenarEnMapa();
         if (opciones.encuadrar !== false) encuadrarRecursos([recurso]);
         hooks.onMensaje(`Capa cargada: ${recurso.nombre}.`);
@@ -375,6 +512,44 @@ export function crearGestorCapasCatalogo(
           ? "Capa movida hacia arriba."
           : "Capa movida hacia abajo.",
       );
+    },
+
+    colocar(ref, indiceDestino) {
+      const nuevas = colocarCapa(capas, ref, indiceDestino);
+      if (nuevas === capas) return;
+      cambiar(nuevas);
+      ordenarEnMapa();
+    },
+
+    cambiarEstilo(ref, cambios) {
+      const nuevas = cambiarEstilo(capas, ref, cambios);
+      if (nuevas === capas) return;
+      const capa = nuevas.find((item) => item.ref === ref);
+      if (!capa) return;
+      pintarEstilo(ref, capa.estilo);
+      cambiar(nuevas);
+    },
+
+    restablecerEstilo(ref) {
+      const porDefecto = gestor.estiloPredeterminado(ref);
+      if (!porDefecto || !capas.some((capa) => capa.ref === ref)) return;
+      pintarEstilo(ref, porDefecto);
+      cambiar(restablecerEstilo(capas, ref, porDefecto));
+      hooks.onMensaje("Colores de la capa restablecidos.");
+    },
+
+    estiloPredeterminado(ref) {
+      const encontrado = buscarRecurso(catalogo, ref);
+      return encontrado
+        ? estiloPorDefecto(encontrado.dataset, encontrado.recurso)
+        : null;
+    },
+
+    idsCapasMapa() {
+      return capas
+        .filter((capa) => capa.visible)
+        .flatMap((capa) => sufijos.map((sufijo) => idCapa(capa.ref, sufijo)))
+        .filter((id) => Boolean(map.getLayer(id)));
     },
 
     encuadrar(ref) {

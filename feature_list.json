@@ -1394,10 +1394,11 @@
       "Validación independiente L2 con feature-validator en otra sesión."
     ],
     "evidence": [
-      "Especificación L2: docs/specs/extraccion-capas-dera-cordoba.md (propuesta, pendiente de aprobación del mantenedor).",
+      "Especificación L2: docs/specs/extraccion-capas-dera-cordoba.md (aprobada por el mantenedor el 2026-12-18).",
       "ADR 0011 propuesto: docs/adr/0011-ingesta-fuentes-recorte-territorial.md.",
       "Inventario de solo lectura 2026-12-18: 229 capas vectoriales en EPSG:25830; 228 en alcance (excluida T07_04_Manzana); 228 con descripción.",
-      "Issue #174: https://github.com/sigdeletras/qurtuba-geohub/issues/174"
+      "Issue #174: https://github.com/sigdeletras/qurtuba-geohub/issues/174",
+    "2026-12-18: especificación aprobada por el mantenedor. Spike de solo lectura sobre 228 capas: 172 con entidades, 56 sin ninguna, 34.817 entidades de salida (unos 36 MB en GeoJSON), 0 errores, umbral de astilla por anchura media de 1 m (docs/specs/extraccion-capas-dera-cordoba.md, sección 16)."
     ],
     "notes": "Nivel L2 (corrección geoespacial, topología y datos). Unidad 1 de 2: la unidad 2 (alta en catálogo y visor, formato y almacenamiento de derivados) se especifica tras medir los recortes. Licencia general CC BY 4.0 de DERA aceptada por el mantenedor el 2026-12-18; 5 capas con datos de OSM incluidas por decisión del mantenedor (2026-12-18), nombrando el origen como DERA; riesgo ODbL asumido."
   }

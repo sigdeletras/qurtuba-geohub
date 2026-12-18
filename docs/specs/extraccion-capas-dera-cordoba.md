@@ -1,6 +1,6 @@
 # Especificación: extracción territorial de capas DERA para Córdoba
 
-Estado: propuesta para revisión del mantenedor (nivel L2).
+Estado: aprobada por el mantenedor el 2026-12-18 (nivel L2), con los umbrales fijados por el spike de solo lectura de esa fecha (§16). Pendiente de implementación.
 Fecha: 2026-12-18.
 Feature: `extraccion-capas-dera-cordoba`.
 Issue: #174.
@@ -56,7 +56,7 @@ Hallazgos del inventario (solo lectura, 2026-12-18):
 Para **todas** las capas:
 
 1. Se leen los candidatos con la máscara del territorio (prefiltro por envolvente).
-2. Se conservan las entidades que **intersectan** el término (predicado exacto).
+2. Se conservan las entidades que **intersectan** el término (predicado exacto). Intersectar exige una intersección con interior no vacío: los contactos solo en el borde (por ejemplo, polígonos vecinos que comparten el límite) no cuentan y se descartan como degenerados.
 3. Se **recortan** al término.
 
 Los atributos de código o nombre de municipio no determinan la selección; se usan como **comprobación cruzada** (§5.3). Se elige la regla espacial única porque el recorte es espacial, la geometría es la referencia autoritativa y 115 capas carecen de campo de municipio.
@@ -67,7 +67,7 @@ Los atributos de código o nombre de municipio no determinan la selección; se u
 - **Líneas:** se recortan; se conservan solo las partes de tipo línea. Un recorte que degenere en punto se descarta y se cuenta.
 - **Polígonos:** se recortan; se conservan solo las partes de tipo polígono. Un recorte que degenere en línea o punto se descarta y se cuenta.
 - El resultado se normaliza al tipo multi-geometría de la capa original, se aplica `make_valid` si procede y se descartan geometrías vacías.
-- **Astillas:** polígonos recortados con área inferior a un umbral y líneas con longitud inferior a un umbral se descartan y se cuentan. Los umbrales son configurables; el valor inicial se fija en el spike (propuesta: 1 m² y 1 m).
+- **Astillas:** solo se evalúan las piezas de entidades que cruzan el límite. Una pieza poligonal con **anchura media inferior a 1 m** (2 × área / perímetro) y una pieza lineal con **longitud inferior a 1 m** se descartan, se cuentan y se listan por identificador en el informe. Los umbrales son configurables; los valores se fundamentan en el spike (§16). Se usa la anchura y no el área porque el ruido de borde ocupa de 0,01 a ~500 m², pero siempre en franjas estrechas.
 - Las entidades completamente contenidas no se alteran.
 
 ### 5.3 Comprobación cruzada con atributos
@@ -212,11 +212,9 @@ Datos sintéticos pequeños, sin los datos reales de DERA:
 
 ## 14. Preguntas abiertas
 
-1. Valores definitivos de los umbrales de astilla (propuesta 1 m² y 1 m).
-2. Umbral de la comprobación cruzada que dispara revisión.
-3. Capas de cobertura trivial: incluir, excluir o conservar como referencia.
-4. Formato y umbral de tamaño de distribución para el visor (unidad 2).
-5. Alcance del paquete de toponimia en una versión posterior.
+1. Capas de cobertura trivial: incluir, excluir o conservar como referencia.
+2. Formato y umbral de tamaño de distribución para el visor (unidad 2); el spike indica que todo cabe en unos 36 MB (§16).
+3. Alcance del paquete de toponimia en una versión posterior.
 
 ## 15. Modelo recomendado para la implementación
 
@@ -224,3 +222,45 @@ Datos sintéticos pequeños, sin los datos reales de DERA:
 - Justificación: el diseño queda cerrado en ADR y especificación; la implementación es acotada y comprobable con pruebas.
 - Escalar a effort `high` o al modelo `opus` (`claude-opus-5-5`) si aparecen discrepancias de CRS, problemas de topología al reparar o diferencias grandes en la comprobación cruzada.
 - La validación independiente se hace con `feature-validator` en una sesión distinta.
+
+## 16. Resultados del spike de solo lectura (2026-12-18)
+
+Ejecución sobre los 13 GeoPackage con el territorio de §4, sin escribir en el repositorio ni modificar los ZIP. Cada paquete se extrajo a un directorio temporal y se borró. Los scripts no se versionan: la implementación repite estas mediciones.
+
+**Territorio:** 1 entidad `14021`, válida, 1.253,41 km², EPSG:25830, sin errores en ninguna capa.
+
+**Resultado por capa (228 capas, sin errores de lectura):**
+
+- **172 capas con entidades** y **56 sin ninguna** dentro del término. Entre las 56: capas marinas y costeras, infraestructuras energéticas puntuales, espacios naturales y servicios sin presencia en Córdoba, y `T01_01_Cumbre` (una de las cinco capas OSM, sin salida).
+- **34.905 entidades intersectan** el término: 32.307 quedan dentro sin modificar y 2.598 cruzan el límite. De estas, 88 degeneran al recortar y se descartan, por lo que hay **34.817 entidades de salida**, 2.510 de ellas recortadas.
+- **88 entidades degeneradas** (contacto solo de borde, sin interior): 16 en `T13_01_TerminoMunicipal` (municipios vecinos), 17 en `T13_35_LimiteAdministrativo`, y el resto en capas de límites administrativos. Justifica la regla de interior no vacío de §5.1.
+- **0** geometrías inválidas, vacías, con caracteres U+FFFD o identificadores `id_dera` duplicados. Todas las capas en EPSG:25830.
+- **47 capas cubren al menos el 99 % del término** (capas administrativas, mallas, cuencas, medio físico y usos del suelo). Son esperadas y se marcan para decisión humana (§5.5), incluida `T13_01_Provincia`.
+
+**Umbral de astillas (polígonos de vecinos que solapan el término):**
+
+| Entidad | Solapes de ruido | Solapes reales |
+|---|---|---|
+| `T13_27_SeccionCensal` | 0,25 a 484 m², anchura ≤ 0,04 m | desde 41.797 m², anchura ≥ 8,5 m |
+| `T07_02_EntidadSingular` | 0,01 a 2,6 m², anchura 0,00 m | desde 10.987 m², anchura ≥ 3,6 m |
+| `T13_41_DemarcacionTransporteMetro` | 16 a 4.335 m², anchura ≤ 0,46 m | desde 22.203 m², anchura ≥ 5 m |
+| `T07_01_Poblaciones` | 7,1 m², anchura 0,65 m | desde 194 m², anchura 3,9 m |
+
+Un umbral de área no separa bien (el ruido llega a 4.335 m² y hay solapes reales pequeños). La anchura media separa con claridad: todo el ruido queda por debajo de 0,65 m y lo real por encima de 3,6 m. El umbral de 1 m cae en ese hueco. Para líneas no hay hueco claro: de 29 piezas por debajo de 10 m, 17 miden menos de 1 m. El umbral de 1 m es provisional y se revisa con el informe de la implementación.
+
+**Comprobación cruzada (87 capas con campo de municipio):** 75 sin discrepancia y 12 con ella.
+
+- Casi todas se explican por polígonos vecinos que solapan el término en franjas de ruido o por solapes reales con otro municipio (secciones censales, entidades singulares, límites).
+- `T12_24_InstalacionesDeportivas` tiene 3 puntos con código 14021 fuera del término (a 17,5 m, 1,8 km y 4,0 km) y 4 puntos dentro del término con otro código (a 5,9 km del borde): errores de atributo en DERA. La regla espacial los trata correctamente y el informe los lista.
+- `T09_22_ViasPecuarias` (18 tramos) y `T11_18_BienesProtegidos_pol` (1) discrepan por el campo de nombre. Las vías pecuarias cruzan varios términos, como se anticipó.
+- Ninguna capa tiene entidades con código de Córdoba y 0 intersecciones.
+- La comprobación cruzada **informa y lista**; no necesita umbral numérico para decidir la inclusión.
+
+**Campos de medida heredados** (no se recalculan, §5.4): `area` y `cod_area` en `T13_31_DemarcacionZBSS`; `area` en `T13_41`; `superf_ha` en `T13_45`, `T11_04`, `T11_07_Enp_FiguraProteccion`, `T11_09_RedNatura_ZEC`, `T11_09_RedNatura_ZEPA`, `T11_10`, `T11_15` y `T08_09`; `areas` en `T06_02`; `perimetro` y `superf_m2` en `T08_01`. `id_area` de los aeropuertos no es una medida.
+
+**Tamaños de salida (172 capas):** unos 42 MB en GeoPackage y unos 36 MB en GeoJSON EPSG:4326 con 6 decimales. Mayores: `T02_08_Malla250m` (20.626 celdas, 7,6 MB), `T06_01_UsoSuelo` (6,9 MB), `T01_05_IntervaloAltimetrico` y `T08_09_TerrenosCinegeticos` (1,9 MB cada una), `T09_14_RedCarreteras` (1,8 MB). El resto, por debajo de 1,7 MB. Con estos datos el almacenamiento externo del ADR 0005 puede no hacer falta; la decisión se toma en la unidad 2.
+
+**Rendimiento:** el procesamiento de las 228 capas tardó menos de 2 minutos; la extracción de los ZIP domina el tiempo total. La lectura con máscara espacial es suficiente incluso para `T02_08_Malla250m` (1,4 millones de celdas).
+
+**Avisos de lectura:** campos de fecha con formato no conforme (`fecha_inco`) que GDAL interpreta con una advertencia. No afectan a la geometría; el informe debe recogerlos.
+

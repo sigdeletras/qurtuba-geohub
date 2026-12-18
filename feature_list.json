@@ -1342,5 +1342,29 @@
       "Cierre documental integrado en master mediante la PR #146 (merge 0a2b573, 2026-12-15T10:59:37Z) con CI en verde (2 checks)."
     ],
     "notes": "Issue #140. Nivel L1: capacidad nueva de tooling interno, reversible, sin impacto arquitectónico, de datos ni geoespacial. Spec: docs/specs/feature-flow.md. Estado accepted el 2026-12-15 tras la integración de la PR #143 (merge c638c9b), cierre del Issue #140 y CI en verde, a petición del mantenedor; L1 no requiere validación independiente."
+  },
+  {
+    "id": "visor-capas-catalogo-gestion",
+    "area": "catalogo",
+    "title": "Panel de capas compacto, color por capa y popup de atributos",
+    "user_visible_behavior": "La persona usuaria gestiona las capas del catálogo en una lista de una línea por capa (visibilidad, información, quitar, arrastrar para reordenar, nº de elementos), cambia relleno y contorno de cada capa y consulta los atributos de las entidades con un popup al hacer clic.",
+    "depends_on": [
+      "visor-capas-catalogo"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Comprobar la línea por capa con visibilidad, nº de elementos, info y quitar.",
+      "Reordenar capas arrastrando y con teclado, con lista y mapa coherentes.",
+      "Cambiar relleno y contorno/línea de una capa y restablecer.",
+      "Clic sobre una capa y sobre varias solapadas: popup compacto con secciones desplegables.",
+      "Sin regresión con LOD1, PNOA 3D, mediciones y buscador.",
+      "Cumplir teclado, foco, aria, responsive a 320 px y alternativa textual.",
+      "Ejecutar npm run check, npm run build y ./init.sh; comprobar en navegador."
+    ],
+    "evidence": [
+      "Issue #168: https://github.com/sigdeletras/qurtuba-geohub/issues/168",
+      "Especificación L1: docs/specs/visor-capas-catalogo-gestion.md (alcance aprobado por el mantenedor el 2026-12-18)."
+    ],
+    "notes": "Nivel L1. #167 integrada. Sin persistencia de estilo ni simbología por atributo."
   }
 ]

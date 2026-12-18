@@ -4794,3 +4794,34 @@ main {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.catalog-popup-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.catalog-popup dd a {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--green-strong, #0b7a4b);
+}
+
+.catalog-popup-media {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.catalog-popup-media img {
+  display: block;
+  max-width: 100%;
+  max-height: 9rem;
+  border-radius: 0.25rem;
+  object-fit: contain;
+  background: #f1f3f2;
+}
+
+.catalog-style-note {
+  margin: 0 0 0.3rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}

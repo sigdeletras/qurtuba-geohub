@@ -105,7 +105,7 @@ describe("panel Catálogo del visor", () => {
     ).toBe(true);
   });
 
-  it("gestiona capas: acciones, info con simbología, ficha y descarga", async () => {
+  it("gestiona capas: acciones, info con leyenda, ficha y descarga", async () => {
     const { root, gestor } = montar();
     await gestor.cargar(TAXI);
     root
@@ -115,7 +115,11 @@ describe("panel Catálogo del visor", () => {
     root.querySelector<HTMLButtonElement>('[data-catalog-action="info"]')!.click();
     const info = root.querySelector<HTMLElement>(".catalog-layer-info")!;
     expect(info.hidden).toBe(false);
-    expect(info.textContent).toContain("Simbología");
+    expect(info.textContent).toContain("Leyenda");
+    expect(info.textContent).not.toContain("Simbología");
+    expect(info.querySelector(".catalog-legend")?.textContent).toContain(
+      "Paradas de Taxi",
+    );
     expect(
       info.querySelector<HTMLAnchorElement>("a[download]")?.getAttribute("href"),
     ).toMatch(/\.geojson$/);

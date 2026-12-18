@@ -143,21 +143,28 @@ export function indiceDestinoArrastre(centros: number[], y: number): number {
   return centros.filter((centro) => centro < y).length;
 }
 
+/** Leyenda de la capa: sus muestras de color seguidas del nombre de la capa. */
 function renderLeyenda(dataset: Dataset, recurso: Recurso, estilo: EstiloCapa): string {
-  return leyendaRecurso(dataset, recurso, estilo)
+  const entradas = leyendaRecurso(dataset, recurso, estilo);
+  if (entradas.length === 0) return "";
+  const muestras = entradas
     .map(
       (entrada) =>
-        `<li><span class="catalog-swatch catalog-swatch--${entrada.tipo}" style="--swatch:${escapar(entrada.color)};--swatch-line:${escapar(entrada.contorno ?? entrada.color)}" aria-hidden="true"></span>${escapar(entrada.etiqueta)}</li>`,
+        `<span class="catalog-swatch catalog-swatch--${entrada.tipo}" style="--swatch:${escapar(entrada.color)};--swatch-line:${escapar(entrada.contorno ?? entrada.color)}" aria-hidden="true"></span>`,
     )
     .join("");
+  return `<li>${muestras}<span>${escapar(recurso.nombre)}</span></li>`;
 }
 
 function renderControlesColor(
   recurso: Recurso,
-  estilo: EstiloCapa,
+  capa: CapaCatalogo,
   ref: string,
   nombre: string,
 ): string {
+  const estilo = capa.estilo;
+  const delosDatos =
+    capa.estiloDatos && !(capa.personalizado?.relleno && capa.personalizado?.contorno);
   const controles = controlesEstilo(recurso)
     .map(
       ({ campo, etiqueta }) =>
@@ -166,6 +173,7 @@ function renderControlesColor(
     .join("");
   return `<div class="catalog-style" role="group" aria-label="Colores de ${nombre}">
             <p class="catalog-legend-title">Color</p>
+            ${delosDatos ? '<p class="catalog-style-note">Cada entidad usa el color de sus datos hasta que elijas uno.</p>' : ""}
             ${controles}
             <button type="button" data-catalog-action="restablecer" data-ref="${ref}">Restablecer colores</button>
           </div>`;
@@ -203,8 +211,8 @@ export function renderCapas(catalogo: Catalogo, capas: CapaCatalogo[]): string {
             <div><dt>Actualizado</dt><dd>${formatearFecha(dataset.actualizado)}</dd></div>
             <div><dt>Contenido</dt><dd>${entidades} entidades · ${formatearBytes(recurso.bytes)}</dd></div>
           </dl>
-          ${renderControlesColor(recurso, capa.estilo, ref, nombre)}
-          <p class="catalog-legend-title">Simbología</p>
+          ${renderControlesColor(recurso, capa, ref, nombre)}
+          <p class="catalog-legend-title">Leyenda</p>
           <ul class="catalog-legend">${renderLeyenda(dataset, recurso, capa.estilo)}</ul>
           <div class="catalog-layer-links">
             <button type="button" data-catalog-action="centrar" data-ref="${ref}">Centrar</button>

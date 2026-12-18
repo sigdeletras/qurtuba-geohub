@@ -19,7 +19,6 @@ Esta unidad **no** da de alta las capas en el catálogo ni en el visor (unidad 2
 - Los 13 paquetes GeoPackage de DERA descargados en local: relieve (1), infraestructura geográfica (2), hidrografía (3), medio físico (4), medio marino (5), usos del suelo (6), sistema urbano (7), tejido económico productivo (8), transportes y comunicaciones (9), infraestructuras energéticas y medioambientales (10), patrimonio (11), servicios (12) y límites administrativos (13).
 - Las capas vectoriales de esos paquetes: **228** (229 del inventario menos `T07_04_Manzana`).
 - Manifiesto de capas con descripciones, estado de licencia y decisión de inclusión.
-- El recorte se ejecuta sobre las capas incluidas: 228 menos las 5 excluidas por OSM, es decir, **223**.
 - Informe de ejecución y validaciones.
 
 ### Excluido
@@ -132,7 +131,8 @@ Riesgos documentados:
 Estado por capa en el manifiesto:
 
 - **Licencia general verificada:** capas cuya fuente es el IECA u organismos públicos sin condición adicional declarada.
-- **Excluidas por datos de OpenStreetMap:** `01_01_Cumbre`, `01_02_PuertoMontana`, `07_06_ZonaVerde`, `09_23_CarrilBici` y `12_14_GranComercio` integran datos de OSM (ODbL, que exige atribución y reparto en condiciones análogas). Decisión del mantenedor del 2026-12-18: **se excluyen** del recorte, de la copia y del derivado. Quedan en el manifiesto con decisión `excluida`, motivo y estado de licencia `third_party_rights`. Pueden revisarse en el futuro si se decide cumplir la ODbL.
+- **Incluidas con atribución adicional a OpenStreetMap:** `01_01_Cumbre`, `01_02_PuertoMontana`, `07_06_ZonaVerde`, `09_23_CarrilBici` y `12_14_GranComercio` integran datos de OSM según su descripción en DERA. Decisión del mantenedor del 2026-12-18: **se incluyen** y se nombra el origen **con la misma denominación que usa DERA** en la descripción de cada capa («Open Street Map (OSM)» u «OpenStreetMap»), además de la atribución general al IECA. El manifiesto guarda la frase de origen literal de DERA por capa (`source_note`) y la ficha la muestra. Estado de licencia `general_terms_with_third_party_notice`.
+  - **Riesgo asumido:** OSM se publica bajo ODbL, que exige atribución a los colaboradores de OpenStreetMap, indicar la licencia y mantener en condiciones análogas las bases de datos derivadas. Nombrar el origen como lo hace DERA no equivale necesariamente a cumplir la ODbL. No se ha verificado qué condiciones aplica el IECA a su integración. Se documenta como riesgo del mantenedor y puede revisarse (por ejemplo añadiendo «© colaboradores de OpenStreetMap» y enlace a la ODbL, o excluyendo las capas).
 - **Revisar:** capas que citan OSM o Google Maps solo como fuente de validación del inventario (`08_03`, `09_29`, `10_27`, `12_01`, `12_02`, `12_03`, `12_05`, `12_06`, `12_07`, `12_11`, `12_18`, `12_32`, `12_33`). No bloquean; se anotan.
 - **Aviso de calidad:** `13_34_DistritoHidrografico` indica «Esta información no tiene validez legal»; debe mostrarse en la ficha.
 - **Fuente de terceros con condiciones propias:** otras capas procedentes de organismos estatales o de REDIAM sin licencia declarada. Se anotan para revisión; la política general se aplica según la decisión del mantenedor.
@@ -170,7 +170,7 @@ No realizan peticiones de red.
 - [ ] La comprobación cruzada de código y nombre informa de las discrepancias sin descartar entidades en silencio.
 - [ ] Las capas con 0 entidades o cobertura total del término quedan marcadas.
 - [ ] El manifiesto cubre las 228 capas, con descripción, estado de licencia y decisión de inclusión.
-- [ ] Las 5 capas con datos de OSM figuran como excluidas en el manifiesto, con motivo, y no generan salida.
+- [ ] Las 5 capas con datos de OSM figuran en el manifiesto como incluidas, con la frase de origen literal de DERA y el riesgo ODbL anotado, y su atribución se muestra junto a la del IECA.
 - [ ] El informe es reproducible entre ejecuciones con las mismas entradas.
 - [ ] Un fallo no sustituye la última salida válida.
 - [ ] Las pruebas con datos sintéticos pequeños cubren los casos de §12 y los gates del repositorio pasan.

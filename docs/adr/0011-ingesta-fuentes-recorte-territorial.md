@@ -21,7 +21,7 @@ Comprobaciones del 2026-12-18:
 ## Decisión
 
 1. **Licencia general de la fuente.** Se adopta CC BY 4.0 del aviso legal del IECA como licencia general de la fuente DERA, con atribución «Fuente: Instituto de Estadística y Cartografía de Andalucía», mantenimiento de la fecha de actualización de cada capa cuando la fuente la indique, y las cinco condiciones del aviso. El mantenedor asume el riesgo de que DERA figure como excepción en el aviso y de la ausencia de aviso específico, con el mismo criterio que el ADR 0009. Se registran la URL de la evidencia y la fecha de comprobación.
-2. **Terceros dentro de DERA.** La licencia general no cubre datos de terceros. Se **excluyen** las cinco capas que integran datos de OpenStreetMap (ODbL): `01_01_Cumbre`, `01_02_PuertoMontana`, `07_06_ZonaVerde`, `09_23_CarrilBici` y `12_14_GranComercio`. Decisión del mantenedor del 2026-12-18. Las capas con otras fuentes de terceros sin licencia declarada se anotan para revisión.
+2. **Terceros dentro de DERA.** La licencia general no cubre datos de terceros. Las cinco capas que integran datos de OpenStreetMap (`01_01_Cumbre`, `01_02_PuertoMontana`, `07_06_ZonaVerde`, `09_23_CarrilBici` y `12_14_GranComercio`) **se incluyen** y se atribuyen nombrando el origen con la misma denominación que usa DERA en cada descripción, además de la atribución al IECA. Decisión del mantenedor del 2026-12-18. Asume el riesgo de que esa mención no cumpla por sí sola la ODbL de OSM (atribución a los colaboradores, indicación de la licencia y condiciones análogas en bases derivadas). Las capas con otras fuentes de terceros sin licencia declarada se anotan para revisión.
 3. **Recorte territorial.** Para cada capa se seleccionan las entidades que **intersectan** el término municipal de Córdoba y se **recortan** a él. El recorte es una transformación documentada: se marca cada entidad modificada, se conserva la referencia al identificador original y los atributos no se recalculan en silencio.
 4. **Territorio de referencia.** El polígono del término se obtiene de la capa de términos municipales de la propia fuente (`cod_mun = 14021`) y se valida antes de usarse.
 5. **Flujo reutilizable.** Cada fuente se describe con un manifiesto declarativo (territorio, capas, descripciones, estado de licencia, decisión de inclusión). El motor de recorte es común. Otra fuente de cobertura mayor requiere un manifiesto nuevo, no código nuevo.
@@ -51,7 +51,7 @@ Comprobaciones del 2026-12-18:
 - Recortar altera la geometría. Las medidas heredadas (longitud, superficie) dejan de coincidir con la geometría recortada.
 - El recorte puede generar geometrías degeneradas, astillas y bordes inconsistentes con otras capas de fechas distintas.
 - Varias capas de cobertura regional producirán resultados triviales o enormes; requieren revisión por capa.
-- Las cinco capas con datos de OSM quedan fuera del catálogo mientras no se decida cumplir la ODbL.
+- Las cinco capas con datos de OSM se publican con un riesgo de cumplimiento de la ODbL asumido por el mantenedor; si se plantea una reclamación o una revisión, se pueden añadir la atribución completa o retirar las capas.
 
 ## Criterios de aceptación
 

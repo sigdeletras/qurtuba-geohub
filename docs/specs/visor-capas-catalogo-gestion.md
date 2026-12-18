@@ -107,6 +107,13 @@ Given una fila de la tabla
 When pulso su botón «Ir a la entidad» (o Enter sobre la fila)
 Then el mapa se encuadra a la entidad (punto: zoom 17), se resalta en el mapa y se abre su popup de atributos; limpiar o cerrar la tabla elimina el resalte.
 
+### Scenario 14: Ancho de columna y texto completo (ampliación 2026-12-18)
+Given la tabla abierta con textos largos
+When arrastro el borde derecho de una cabecera, uso ←/→ sobre su asa (Inicio restablece, Fin ajusta al contenido) o hago doble clic
+Then cambia el ancho de esa columna (56–1200 px) sin repintar; «Ajustar anchos» y «Anchos iguales» del menú Columnas lo hacen para todas.
+When paso el puntero sobre una celda recortada
+Then aparece un popup con su texto completo (sin el recorte de 200 caracteres); al pulsar una celda el popup queda fijo con botón de cierre; con el foco en una fila, Espacio abre el registro completo (todas las columnas) y Escape cierra el popup sin cerrar la tabla. El texto se inserta como texto, nunca como HTML.
+
 ## Repository Research
 
 ### Files Inspected

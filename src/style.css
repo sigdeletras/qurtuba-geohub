@@ -5031,15 +5031,14 @@ main {
 }
 
 .catalog-table {
-  width: max-content;
   min-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
+  table-layout: fixed;
 }
 
 .catalog-table th,
 .catalog-table td {
-  max-width: 24ch;
   padding: 0.15rem 0.5rem;
   overflow: hidden;
   border-bottom: 1px solid var(--line-soft);
@@ -5158,4 +5157,106 @@ main {
 
 .viewer-map-area.has-tabla .catalog-popup {
   max-height: min(40vh, 200px);
+}
+
+/* Ancho de columna ajustable y texto completo de la tabla de atributos */
+.catalog-table thead th {
+  position: sticky;
+}
+
+.catalog-table-colresize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.catalog-table-colresize::after {
+  position: absolute;
+  top: 20%;
+  right: 3px;
+  bottom: 20%;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.catalog-table-colresize:hover::after,
+.catalog-table-colresize.is-activa::after,
+.catalog-table-colresize:focus-visible::after {
+  background: var(--signal);
+}
+
+.catalog-table-colresize:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.catalog-table td {
+  cursor: default;
+}
+
+.catalog-table-tip {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  max-width: min(520px, calc(100vw - 16px));
+  max-height: min(45vh, 320px);
+  flex-direction: column;
+  padding: 0.4rem 0.55rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper-98);
+  box-shadow: var(--elevation-menu);
+  color: var(--ink);
+  font-size: 0.8rem;
+}
+
+.catalog-table-tip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.catalog-table-tip-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+  color: var(--muted);
+}
+
+.catalog-table-tip-body {
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+dl.catalog-table-tip-body {
+  display: grid;
+  gap: 0.25rem;
+  white-space: normal;
+}
+
+dl.catalog-table-tip-body div {
+  display: grid;
+  grid-template-columns: minmax(4rem, 8rem) 1fr;
+  gap: 0.5rem;
+}
+
+dl.catalog-table-tip-body dt {
+  color: var(--muted);
+}
+
+dl.catalog-table-tip-body dd {
+  margin: 0;
+  white-space: pre-wrap;
 }

@@ -3,7 +3,13 @@ import {
   buscarFilas,
   calcularFilas,
   crearResalte,
+  ANCHO_COLUMNA_DEFECTO,
+  ANCHO_COLUMNA_MAX,
+  ANCHO_COLUMNA_MIN,
+  anchoParaTexto,
   crearTablaAtributos,
+  limitarAncho,
+  textoCompleto,
   filtrarPorVista,
   intersectaLimites,
   limitesGeometria,
@@ -11,6 +17,7 @@ import {
   ordenarFilas,
   paginar,
   prepararDatosTabla,
+  textoCelda,
   puntoRepresentativo,
   siguienteOrden,
   type DepsTabla,
@@ -421,5 +428,86 @@ describe("panel inferior de la tabla de atributos", () => {
     ).toBe(true);
     boton.click();
     expect(boton.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  describe("anchos de columna y texto completo", () => {
+    const LARGO = `${"palabra ".repeat(60)}FIN`;
+    const DATOS_LARGOS: GeoJSON.GeoJSON = {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [0, 0] },
+          properties: { nombre: "Uno", nota: LARGO },
+        },
+      ],
+    };
+
+    it("calcula límites de ancho y el texto sin recortar", () => {
+      expect(limitarAncho(1)).toBe(ANCHO_COLUMNA_MIN);
+      expect(limitarAncho(99999)).toBe(ANCHO_COLUMNA_MAX);
+      expect(anchoParaTexto(10)).toBeGreaterThan(ANCHO_COLUMNA_MIN);
+      const fila = prepararDatosTabla(DATOS_LARGOS).filas[0]!;
+      expect(textoCelda(fila, "nota").length).toBeLessThan(LARGO.length);
+      expect(textoCompleto(fila, "nota")).toBe(LARGO);
+      expect(textoCompleto(fila, "inexistente")).toBe("");
+    });
+
+    it("ajusta el ancho con el teclado, lo restablece y lo ajusta al contenido", () => {
+      const { contenedor, tabla } = montar(DATOS_LARGOS);
+      tabla.abrir("a/b");
+      const asa = q<HTMLElement>(contenedor, '[data-tabla-ancho="nota"]');
+      expect(asa.getAttribute("role")).toBe("separator");
+      expect(asa.getAttribute("aria-orientation")).toBe("vertical");
+      expect(Number(asa.getAttribute("aria-valuenow"))).toBe(ANCHO_COLUMNA_DEFECTO);
+      asa.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+      );
+      const mas = Number(asa.getAttribute("aria-valuenow"));
+      expect(mas).toBeGreaterThan(ANCHO_COLUMNA_DEFECTO);
+      expect(q(contenedor, 'col[data-col="nota"]').style.width).toBe(`${mas}px`);
+      asa.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+      expect(Number(asa.getAttribute("aria-valuenow"))).toBe(ANCHO_COLUMNA_DEFECTO);
+      asa.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+      expect(Number(asa.getAttribute("aria-valuenow"))).toBeGreaterThan(
+        ANCHO_COLUMNA_DEFECTO,
+      );
+      q<HTMLButtonElement>(contenedor, '[data-tabla-anchos="restablecer"]').click();
+      expect(
+        Number(
+          q(contenedor, '[data-tabla-ancho="nota"]').getAttribute("aria-valuenow"),
+        ),
+      ).toBe(ANCHO_COLUMNA_DEFECTO);
+    });
+
+    it("al pulsar una celda muestra el texto completo y Escape lo cierra", () => {
+      const { contenedor, tabla } = montar(DATOS_LARGOS);
+      tabla.abrir("a/b");
+      const celdas = contenedor.querySelectorAll<HTMLElement>("tbody tr td");
+      const celdaNota = celdas[celdas.length - 1]!;
+      celdaNota.click();
+      const tip = q(contenedor, ".catalog-table-tip");
+      expect(tip.textContent).toContain("FIN");
+      expect(tip.querySelector(".catalog-table-tip-body")?.textContent).toBe(LARGO);
+      expect(tip.querySelector("img, a")).toBeNull();
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+      expect(contenedor.querySelector(".catalog-table-tip")).toBeNull();
+      expect(tabla.abiertaRef()).toBe("a/b");
+    });
+
+    it("Espacio sobre una fila muestra el registro completo y el botón lo cierra", () => {
+      const { contenedor, tabla } = montar(DATOS_LARGOS);
+      tabla.abrir("a/b");
+      const fila = q<HTMLElement>(contenedor, "tbody tr[data-fila]");
+      fila.focus();
+      fila.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+      const tip = q(contenedor, ".catalog-table-tip");
+      expect(tip.querySelectorAll("dt")).toHaveLength(2);
+      expect(tip.textContent).toContain(LARGO);
+      q<HTMLButtonElement>(tip, "[data-tabla-tip-cerrar]").click();
+      expect(contenedor.querySelector(".catalog-table-tip")).toBeNull();
+    });
   });
 });

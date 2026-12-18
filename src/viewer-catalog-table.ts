@@ -153,6 +153,29 @@ export function textoCelda(fila: FilaAtributos, columna: string): string {
   return texto;
 }
 
+/** Texto completo de una celda, sin el recorte de 200 caracteres de la vista de tabla. */
+export function textoCompleto(fila: FilaAtributos, columna: string): string {
+  const valor = fila.propiedades[columna];
+  if (vacio(valor)) return "";
+  const texto = textoAtributo(valor, true);
+  return texto === "—" ? "" : texto;
+}
+
+export const ANCHO_COLUMNA_DEFECTO = 150;
+export const ANCHO_COLUMNA_MIN = 56;
+export const ANCHO_COLUMNA_MAX = 1200;
+export const ANCHO_COLUMNA_PASO = 16;
+const ANCHO_COLUMNA_IR = 40;
+
+export function limitarAncho(px: number): number {
+  return Math.round(Math.min(Math.max(px, ANCHO_COLUMNA_MIN), ANCHO_COLUMNA_MAX));
+}
+
+/** Ancho estimado para que quepa un texto de `caracteres` (mono aproximada de 7 px + margen). */
+export function anchoParaTexto(caracteres: number): number {
+  return limitarAncho(caracteres * 7 + 28);
+}
+
 /** Minúsculas y sin diacríticos, para comparar sin distinguir acentos. */
 export function normalizar(texto: string): string {
   return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -414,6 +437,9 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
     pagina: 0,
   };
   let columnasVisibles = new Set<string>();
+  let anchos = new Map<string, number>();
+  let temporizadorTip: ReturnType<typeof setTimeout> | null = null;
+  let tip: { el: HTMLElement; fijo: boolean; origen: HTMLElement | null } | null = null;
   let seleccion: number | null = null;
   let altoPx = 0;
   let ampliada = false;
@@ -467,6 +493,141 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
 
   let filasActuales: FilaAtributos[] = [];
 
+  const anchoDe = (columna: string): number =>
+    anchos.get(columna) ?? ANCHO_COLUMNA_DEFECTO;
+
+  const anchoTabla = (): number =>
+    ANCHO_COLUMNA_IR +
+    columnasMostradas().reduce((suma, col) => suma + anchoDe(col), 0);
+
+  /** Aplica el ancho a la columna sin repintar la tabla. */
+  const aplicarAncho = (columna: string, px: number): void => {
+    const ancho = limitarAncho(px);
+    anchos.set(columna, ancho);
+    const col = panel?.querySelector<HTMLElement>(
+      `col[data-col="${CSS.escape(columna)}"]`,
+    );
+    if (col) col.style.width = `${ancho}px`;
+    const tabla = panel?.querySelector<HTMLElement>("table.catalog-table");
+    if (tabla) tabla.style.width = `${anchoTabla()}px`;
+    const asa = panel?.querySelector<HTMLElement>(
+      `[data-tabla-ancho="${CSS.escape(columna)}"]`,
+    );
+    asa?.setAttribute("aria-valuenow", String(ancho));
+  };
+
+  const medidor = ((): CanvasRenderingContext2D | null => {
+    try {
+      return document.createElement("canvas").getContext("2d");
+    } catch {
+      return null;
+    }
+  })();
+
+  /** Ancho que necesita una columna para mostrar su contenido en la página actual. */
+  const anchoAjustado = (columna: string): number => {
+    const ejemplo = panel?.querySelector<HTMLElement>("table.catalog-table tbody td");
+    if (medidor && ejemplo) medidor.font = getComputedStyle(ejemplo).font;
+    const medir = (texto: string): number =>
+      medidor?.measureText && ejemplo
+        ? medidor.measureText(texto).width + 28
+        : anchoParaTexto(texto.length);
+    let max = medir(columna) + 18;
+    for (const fila of filasActuales.slice(0, 200)) {
+      const texto = textoCelda(fila, columna);
+      const linea = texto
+        .split("\n")
+        .reduce((a, b) => (b.length > a.length ? b : a), "");
+      max = Math.max(max, medir(linea));
+    }
+    return limitarAncho(max);
+  };
+
+  const ocultarTip = (): void => {
+    if (temporizadorTip) clearTimeout(temporizadorTip);
+    temporizadorTip = null;
+    if (!tip) return;
+    const { el, origen } = tip;
+    const teniaFoco = el.contains(document.activeElement);
+    el.remove();
+    tip = null;
+    if (teniaFoco) origen?.focus();
+  };
+
+  /** Muestra el texto completo en un popup junto a `ancla`; `fijo` lo mantiene hasta cerrarlo. */
+  const mostrarTip = (
+    ancla: HTMLElement,
+    titulo: string,
+    cuerpo: string | [string, string][],
+    fijo: boolean,
+    enfocar = false,
+  ): void => {
+    if (!panel) return;
+    ocultarTip();
+    const el = document.createElement("div");
+    el.className = `catalog-table-tip${fijo ? " is-fijo" : ""}`;
+    el.setAttribute("role", fijo ? "group" : "tooltip");
+    el.setAttribute("aria-label", `Texto completo: ${titulo}`);
+    if (fijo) el.tabIndex = -1;
+    const cabecera = document.createElement("div");
+    cabecera.className = "catalog-table-tip-head";
+    const nombre = document.createElement("strong");
+    nombre.textContent = titulo;
+    cabecera.append(nombre);
+    if (fijo) {
+      const cerrarTip = document.createElement("button");
+      cerrarTip.type = "button";
+      cerrarTip.className = "catalog-icon-button";
+      cerrarTip.setAttribute("data-tabla-tip-cerrar", "");
+      cerrarTip.setAttribute("aria-label", "Cerrar el texto completo");
+      cerrarTip.title = "Cerrar";
+      cerrarTip.innerHTML = ICONO_CERRAR;
+      cabecera.append(cerrarTip);
+    }
+    el.append(cabecera);
+    const contenido = document.createElement(typeof cuerpo === "string" ? "p" : "dl");
+    contenido.className = "catalog-table-tip-body";
+    if (typeof cuerpo === "string") contenido.textContent = cuerpo;
+    else {
+      for (const [clave, valor] of cuerpo) {
+        const fila = document.createElement("div");
+        const dt = document.createElement("dt");
+        const dd = document.createElement("dd");
+        dt.textContent = clave;
+        dd.textContent = valor || "—";
+        fila.append(dt, dd);
+        contenido.append(fila);
+      }
+    }
+    el.append(contenido);
+    panel.append(el);
+    const caja = ancla.getBoundingClientRect();
+    const ancho = el.offsetWidth;
+    const alto = el.offsetHeight;
+    const izquierda = Math.min(Math.max(8, caja.left), window.innerWidth - ancho - 8);
+    const debajo = caja.bottom + 6;
+    const arriba = caja.top - alto - 6;
+    el.style.left = `${Math.max(8, izquierda)}px`;
+    el.style.top = `${debajo + alto > window.innerHeight - 8 && arriba > 8 ? arriba : debajo}px`;
+    tip = { el, fijo, origen: ancla.closest<HTMLElement>("tr[data-fila]") ?? ancla };
+    if (!fijo) {
+      el.addEventListener("mouseenter", () => {
+        if (temporizadorTip) clearTimeout(temporizadorTip);
+      });
+      el.addEventListener("mouseleave", () => ocultarTip());
+    } else if (enfocar) el.focus();
+  };
+
+  const nombreColumnaDe = (celda: HTMLElement): string | null => {
+    const fila = celda.parentElement;
+    if (!fila) return null;
+    const indice = [...fila.children].indexOf(celda) - 1;
+    return columnasMostradas()[indice] ?? null;
+  };
+
+  const filaPorId = (id: string | undefined): FilaAtributos | undefined =>
+    id === undefined ? undefined : datos?.filas[Number(id)];
+
   const pintarTabla = (): void => {
     if (!panel || !datos || !refActual) return;
     const vista = estado.soloVisible ? deps.limitesVista() : null;
@@ -491,6 +652,7 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
     const idEnfocada =
       enfocada && panel.contains(enfocada) ? enfocada.dataset.fila : undefined;
 
+    ocultarTip();
     const columnas = columnasMostradas();
     const cabecera = columnas
       .map((columna) => {
@@ -500,7 +662,7 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
               ? "ascending"
               : "descending"
             : "none";
-        return `<th scope="col" aria-sort="${aria}"><button type="button" class="catalog-table-sort" data-tabla-orden="${escapar(columna)}" title="Ordenar por ${escapar(columna)}"><span>${escapar(columna)}</span><span class="catalog-table-arrow" aria-hidden="true">${flechaOrden(estado.orden, columna)}</span></button></th>`;
+        return `<th scope="col" aria-sort="${aria}"><button type="button" class="catalog-table-sort" data-tabla-orden="${escapar(columna)}" title="Ordenar por ${escapar(columna)}"><span>${escapar(columna)}</span><span class="catalog-table-arrow" aria-hidden="true">${flechaOrden(estado.orden, columna)}</span></button><span class="catalog-table-colresize" role="separator" aria-orientation="vertical" tabindex="0" data-tabla-ancho="${escapar(columna)}" aria-label="Ancho de la columna ${escapar(columna)}. Flechas izquierda y derecha para ajustar; Inicio restablece." aria-valuemin="${ANCHO_COLUMNA_MIN}" aria-valuemax="${ANCHO_COLUMNA_MAX}" aria-valuenow="${anchoDe(columna)}"></span></th>`;
       })
       .join("");
     const nombre = escapar(deps.nombreCapa(refActual));
@@ -513,7 +675,7 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
               const celdas = columnas
                 .map((columna) => {
                   const texto = textoCelda(fila, columna);
-                  return `<td title="${escapar(texto)}">${texto ? escapar(texto) : "—"}</td>`;
+                  return `<td>${texto ? escapar(texto) : "—"}</td>`;
                 })
                 .join("");
               const actual = fila.id === seleccion;
@@ -522,7 +684,8 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
             .join("");
     const tabla = consulta<HTMLElement>("[data-tabla-contenedor]");
     if (tabla) {
-      tabla.innerHTML = `<table class="catalog-table"><caption class="visually-hidden">Atributos de ${nombre}</caption><thead><tr><th scope="col"><span class="visually-hidden">Ir a la entidad</span></th>${cabecera}</tr></thead><tbody>${cuerpo}</tbody></table>`;
+      const grupo = `<colgroup><col style="width:${ANCHO_COLUMNA_IR}px">${columnas.map((columna) => `<col data-col="${escapar(columna)}" style="width:${anchoDe(columna)}px">`).join("")}</colgroup>`;
+      tabla.innerHTML = `<table class="catalog-table" style="width:${anchoTabla()}px">${grupo}<caption class="visually-hidden">Atributos de ${nombre}</caption><thead><tr><th scope="col"><span class="visually-hidden">Ir a la entidad</span></th>${cabecera}</tr></thead><tbody>${cuerpo}</tbody></table>`;
     }
     if (idEnfocada !== undefined) {
       panel
@@ -574,6 +737,7 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
   const cerrar = (devolverFoco = false): void => {
     if (!panel || !refActual) return;
     const ref = refActual;
+    ocultarTip();
     quitarMoveend?.();
     quitarMoveend = null;
     document.removeEventListener("keydown", alTeclado, true);
@@ -593,6 +757,15 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
 
   function alTeclado(event: KeyboardEvent): void {
     if (event.key !== "Escape" || !panel) return;
+    if (tip) {
+      event.stopImmediatePropagation();
+      const origen = tip.origen;
+      const teniaFoco = tip.el.contains(document.activeElement);
+      ocultarTip();
+      if (!teniaFoco && origen && panel.contains(document.activeElement))
+        origen.focus();
+      return;
+    }
     const activo = document.activeElement;
     if (!activo || !panel.contains(activo)) return;
     event.stopImmediatePropagation();
@@ -618,6 +791,7 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
     cacheDatos.set(geojson, datos);
     estado = { consulta: "", orden: null, soloVisible: false, pagina: 0 };
     columnasVisibles = new Set(datos.porDefecto);
+    anchos = new Map();
     seleccion = null;
     ampliada = false;
     const nombre = escapar(deps.nombreCapa(ref));
@@ -639,7 +813,7 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
         <label class="catalog-table-switch"><input type="checkbox" data-tabla-visible /> <span>Solo lo visible en el mapa</span></label>
         <details class="catalog-table-columns"><summary>Columnas</summary>
           <div class="catalog-table-columns-menu">
-            <div class="catalog-table-columns-actions"><button type="button" data-tabla-cols="defecto">Por defecto</button><button type="button" data-tabla-cols="todas">Todas</button></div>
+            <div class="catalog-table-columns-actions"><button type="button" data-tabla-cols="defecto">Por defecto</button><button type="button" data-tabla-cols="todas">Todas</button><button type="button" data-tabla-anchos="ajustar">Ajustar anchos</button><button type="button" data-tabla-anchos="restablecer">Anchos iguales</button></div>
             <div class="catalog-table-columns-list" data-tabla-columnas>${renderColumnas()}</div>
           </div>
         </details>
@@ -703,6 +877,21 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
         );
       } else if (boton.dataset.tablaIr !== undefined) {
         irA(Number(boton.dataset.tablaIr));
+      } else if (boton.hasAttribute("data-tabla-tip-cerrar")) {
+        const origen = tip?.origen;
+        ocultarTip();
+        origen?.focus();
+      } else if (boton.dataset.tablaAnchos) {
+        if (boton.dataset.tablaAnchos === "ajustar") {
+          for (const columna of columnasMostradas()) {
+            aplicarAncho(columna, anchoAjustado(columna));
+          }
+          deps.onMensaje("Anchos ajustados al contenido.");
+        } else {
+          anchos = new Map();
+          pintarTabla();
+          deps.onMensaje("Anchos de columna restablecidos.");
+        }
       } else if (boton.dataset.tablaCols) {
         columnasVisibles = new Set(
           boton.dataset.tablaCols === "todas" ? datos.columnas : datos.porDefecto,
@@ -712,6 +901,95 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
         pintarTabla();
       }
     });
+    // Texto completo: al pasar el puntero (si está recortado) o al pulsar una celda.
+    const textoDeCelda = (
+      celda: HTMLElement,
+    ): { columna: string; texto: string } | null => {
+      if (celda.classList.contains("catalog-table-go") || !celda.closest("tbody"))
+        return null;
+      const columna = nombreColumnaDe(celda);
+      const fila = filaPorId(
+        celda.parentElement?.getAttribute("data-fila") ?? undefined,
+      );
+      if (!columna || !fila) return null;
+      const texto = textoCompleto(fila, columna);
+      return texto ? { columna, texto } : null;
+    };
+    p.addEventListener("mouseover", (event) => {
+      const celda = (event.target as Element).closest<HTMLElement>("td");
+      if (!celda || !p.contains(celda) || tip?.fijo) return;
+      if (temporizadorTip) clearTimeout(temporizadorTip);
+      temporizadorTip = setTimeout(() => {
+        const info = textoDeCelda(celda);
+        const recortada =
+          celda.scrollWidth > celda.clientWidth ||
+          (info?.texto.includes("\n") ?? false);
+        if (info && recortada) mostrarTip(celda, info.columna, info.texto, false);
+      }, 250);
+    });
+    p.addEventListener("mouseout", (event) => {
+      const destino = event.relatedTarget as Node | null;
+      if (tip && !tip.fijo && destino && tip.el.contains(destino)) return;
+      if (!(event.target as Element).closest("td")) return;
+      if (temporizadorTip) clearTimeout(temporizadorTip);
+      temporizadorTip = setTimeout(() => {
+        if (tip && !tip.fijo) ocultarTip();
+      }, 150);
+    });
+    p.addEventListener("click", (event) => {
+      const celda = (event.target as Element).closest<HTMLElement>("td");
+      if (!celda || (event.target as Element).closest("button")) return;
+      const info = textoDeCelda(celda);
+      if (info) mostrarTip(celda, info.columna, info.texto, true);
+      else ocultarTip();
+    });
+    const alDesplazar = (): void => ocultarTip();
+    p.querySelector("[data-tabla-contenedor]")?.addEventListener(
+      "scroll",
+      alDesplazar,
+      {
+        passive: true,
+      },
+    );
+
+    // Ajuste del ancho de columna: arrastre, teclado y doble clic.
+    p.addEventListener("pointerdown", (event) => {
+      const asa = (event.target as Element).closest<HTMLElement>("[data-tabla-ancho]");
+      if (!asa) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const columna = asa.dataset.tablaAncho ?? "";
+      const inicioX = event.clientX;
+      const inicioAncho = anchoDe(columna);
+      asa.setPointerCapture?.(event.pointerId);
+      asa.classList.add("is-activa");
+      const mover = (mov: PointerEvent): void =>
+        aplicarAncho(columna, inicioAncho + mov.clientX - inicioX);
+      const soltar = (): void => {
+        asa.classList.remove("is-activa");
+        asa.removeEventListener("pointermove", mover);
+        asa.removeEventListener("pointerup", soltar);
+        asa.removeEventListener("pointercancel", soltar);
+      };
+      asa.addEventListener("pointermove", mover);
+      asa.addEventListener("pointerup", soltar);
+      asa.addEventListener("pointercancel", soltar);
+    });
+    p.addEventListener("dblclick", (event) => {
+      const asa = (event.target as Element).closest<HTMLElement>("[data-tabla-ancho]");
+      if (!asa) return;
+      const columna = asa.dataset.tablaAncho ?? "";
+      aplicarAncho(columna, anchoAjustado(columna));
+    });
+    p.addEventListener(
+      "click",
+      (event) => {
+        if ((event.target as Element).closest("[data-tabla-ancho]"))
+          event.stopPropagation();
+      },
+      true,
+    );
+
     p.addEventListener("input", (event) => {
       const campo = event.target as HTMLInputElement;
       if (campo.hasAttribute("data-tabla-buscar")) {
@@ -743,6 +1021,39 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
     p.addEventListener("keydown", (event) => {
       const objetivo = event.target as HTMLElement;
       const fila = objetivo.closest<HTMLElement>("tr[data-fila]");
+      const asaAncho = objetivo.closest<HTMLElement>("[data-tabla-ancho]");
+      if (asaAncho) {
+        const columna = asaAncho.dataset.tablaAncho ?? "";
+        const delta =
+          event.key === "ArrowRight"
+            ? ANCHO_COLUMNA_PASO
+            : event.key === "ArrowLeft"
+              ? -ANCHO_COLUMNA_PASO
+              : 0;
+        if (delta) {
+          event.preventDefault();
+          aplicarAncho(columna, anchoDe(columna) + delta);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          aplicarAncho(columna, ANCHO_COLUMNA_DEFECTO);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          aplicarAncho(columna, anchoAjustado(columna));
+        }
+        return;
+      }
+      if (fila && objetivo === fila && event.key === " ") {
+        event.preventDefault();
+        const registro = filaPorId(fila.dataset.fila);
+        if (registro) {
+          const pares = columnasMostradas().map((columna): [string, string] => [
+            columna,
+            textoCompleto(registro, columna),
+          ]);
+          mostrarTip(fila, `Entidad ${registro.id + 1}`, pares, true, true);
+        }
+        return;
+      }
       if (fila && objetivo === fila) {
         if (event.key === "Enter") {
           event.preventDefault();

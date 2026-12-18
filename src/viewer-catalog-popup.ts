@@ -24,8 +24,8 @@ export type EntidadAtributos = {
   atributos: [string, string][];
 };
 
-function recortar(texto: string): string {
-  return texto.length > MAX_CARACTERES_VALOR
+function recortar(texto: string, completo = false): string {
+  return !completo && texto.length > MAX_CARACTERES_VALOR
     ? `${texto.slice(0, MAX_CARACTERES_VALOR)}…`
     : texto;
 }
@@ -58,12 +58,12 @@ function desenvolverHtml(texto: string): string {
  * plano; las URL y las imágenes se muestran como texto. `DOMParser` no ejecuta
  * scripts ni carga recursos. Devuelve "" si el valor queda vacío.
  */
-export function textoAtributo(valor: unknown): string {
-  if (typeof valor !== "string") return formatearValor(valor);
+export function textoAtributo(valor: unknown, completo = false): string {
+  if (typeof valor !== "string") return formatearValor(valor, completo);
   const texto = desenvolverHtml(valor).trim();
   const envuelto = texto !== valor.trim();
   if (!/<[a-z][\s\S]*>/i.test(texto) || typeof DOMParser === "undefined") {
-    return envuelto ? recortar(texto) : formatearValor(valor);
+    return envuelto ? recortar(texto, completo) : formatearValor(valor, completo);
   }
   const documento = new DOMParser().parseFromString(
     texto.replace(/<br\s*\/?>/gi, "\n"),
@@ -73,7 +73,7 @@ export function textoAtributo(valor: unknown): string {
     .replace(/[ \t]+/g, " ")
     .replace(/\s*\n\s*/g, "\n")
     .trim();
-  return recortar(plano);
+  return recortar(plano, completo);
 }
 
 export type GrupoAtributos = {
@@ -85,7 +85,7 @@ export type GrupoAtributos = {
   entidadesOcultas: number;
 };
 
-export function formatearValor(valor: unknown): string {
+export function formatearValor(valor: unknown, completo = false): string {
   let texto: string;
   if (valor === null || valor === undefined || valor === "") {
     return "—";
@@ -99,9 +99,7 @@ export function formatearValor(valor: unknown): string {
   } else {
     texto = String(valor);
   }
-  return texto.length > MAX_CARACTERES_VALOR
-    ? `${texto.slice(0, MAX_CARACTERES_VALOR)}…`
-    : texto;
+  return recortar(texto, completo);
 }
 
 /**

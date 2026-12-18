@@ -12,7 +12,6 @@ import {
   type Filtros,
 } from "./catalogo-data";
 import {
-  colorMuestra,
   controlesEstilo,
   colorConOpacidad,
   leyendaRecurso,
@@ -146,20 +145,31 @@ export function indiceDestinoArrastre(centros: number[], y: number): number {
   return centros.filter((centro) => centro < y).length;
 }
 
-/** Leyenda de la capa: sus muestras de color seguidas del nombre de la capa. */
-function renderLeyenda(dataset: Dataset, recurso: Recurso, estilo: EstiloCapa): string {
-  const entradas = leyendaRecurso(dataset, recurso, estilo);
-  if (entradas.length === 0) return "";
+/**
+ * Símbolos de la capa según su geometría: círculo para puntos, línea para líneas y
+ * cuadrado con relleno y contorno para polígonos, con los colores y transparencias actuales.
+ */
+function renderSimbolos(
+  dataset: Dataset,
+  recurso: Recurso,
+  estilo: EstiloCapa,
+): string {
   const opacidad = opacidadesEstilo(recurso, estilo);
   const relleno = colorConOpacidad(estilo.relleno, opacidad.relleno);
   const contorno = colorConOpacidad(estilo.contorno, opacidad.contorno);
-  const muestras = entradas
+  return leyendaRecurso(dataset, recurso, estilo)
     .map(
       (entrada) =>
         `<span class="catalog-swatch catalog-swatch--${entrada.tipo}" style="--swatch-fill:${escapar(relleno)};--swatch-line:${escapar(contorno)}" aria-hidden="true"></span>`,
     )
     .join("");
-  return `<li>${muestras}<span>${escapar(recurso.nombre)}</span></li>`;
+}
+
+/** Leyenda de la capa: sus símbolos seguidos del nombre de la capa. */
+function renderLeyenda(dataset: Dataset, recurso: Recurso, estilo: EstiloCapa): string {
+  const simbolos = renderSimbolos(dataset, recurso, estilo);
+  if (!simbolos) return "";
+  return `<li>${simbolos}<span>${escapar(recurso.nombre)}</span></li>`;
 }
 
 const porcentajeTransparencia = (opacidad: number): number =>
@@ -207,7 +217,7 @@ export function renderCapas(catalogo: Catalogo, capas: CapaCatalogo[]): string {
         <div class="catalog-layer-row">
           <button type="button" class="catalog-icon-button catalog-handle" data-catalog-handle data-ref="${ref}" title="Arrastrar para reordenar" aria-label="Reordenar ${nombre}, posición ${indice + 1} de ${capas.length}. Usa las flechas arriba y abajo.">${ICONO_ASA}</button>
           <input type="checkbox" class="catalog-layer-check" data-catalog-action="visibilidad" data-ref="${ref}" aria-label="Mostrar ${nombre}"${capa.visible ? " checked" : ""} />
-          <span class="catalog-swatch catalog-layer-swatch" data-layer-swatch style="background:${escapar(colorMuestra(recurso, capa.estilo))}" aria-hidden="true"></span>
+          <span class="catalog-layer-symbols" data-layer-symbols aria-hidden="true">${renderSimbolos(dataset, recurso, capa.estilo)}</span>
           <span class="catalog-layer-name" title="${nombre}">${nombre}</span>
           <span class="catalog-layer-count" title="${entidades} elementos">${entidades}<span class="visually-hidden"> elementos</span></span>
           <span class="catalog-layer-buttons">
@@ -389,9 +399,13 @@ export function setupPanelesCatalogo(
         `[data-layer-ref="${CSS.escape(capa.ref)}"]`,
       );
       if (!encontrado || !fila) continue;
-      const muestra = fila.querySelector<HTMLElement>("[data-layer-swatch]");
-      if (muestra) {
-        muestra.style.background = colorMuestra(encontrado.recurso, capa.estilo);
+      const simbolos = fila.querySelector<HTMLElement>("[data-layer-symbols]");
+      if (simbolos) {
+        simbolos.innerHTML = renderSimbolos(
+          encontrado.dataset,
+          encontrado.recurso,
+          capa.estilo,
+        );
       }
       const leyenda = fila.querySelector<HTMLElement>(".catalog-legend");
       if (leyenda) {

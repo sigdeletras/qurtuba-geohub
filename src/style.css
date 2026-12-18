@@ -4391,7 +4391,9 @@ main {
 }
 
 .catalog-swatch--linea {
+  width: 16px;
   height: 3px;
+  border-radius: 2px;
   background: var(--swatch-line);
 }
 
@@ -4603,9 +4605,11 @@ main {
   accent-color: var(--signal);
 }
 
-.catalog-layer-swatch {
+.catalog-layer-symbols {
+  display: inline-flex;
   flex: none;
-  border: 1px solid var(--line);
+  align-items: center;
+  gap: 3px;
 }
 
 .catalog-layer-name {
@@ -4623,7 +4627,7 @@ main {
 }
 
 .catalog-layer.is-hidden .catalog-layer-name,
-.catalog-layer.is-hidden .catalog-layer-swatch,
+.catalog-layer.is-hidden .catalog-layer-symbols,
 .catalog-layer.is-hidden .catalog-layer-count {
   opacity: 0.5;
 }

@@ -41,7 +41,7 @@ Cuando he cargado varias capas del catálogo, quiero verlas en una lista compact
 ### Scenario 1: Línea por capa
 Given tres capas cargadas
 When abro «Capas cargadas»
-Then cada capa ocupa una línea con casilla de visibilidad, muestra de color, nombre (truncado con `title`), nº de elementos (`recurso.entidades`), icono info y icono quitar; la casilla oculta/muestra la capa y se anuncia en `aria-live`.
+Then cada capa ocupa una línea con casilla de visibilidad, símbolo según su geometría (círculo para puntos, línea para líneas, cuadrado con relleno y contorno para polígonos, con los colores y transparencias actuales), nombre (truncado con `title`), nº de elementos (`recurso.entidades`), icono info y icono quitar; la casilla oculta/muestra la capa y se anuncia en `aria-live`.
 
 ### Scenario 2: Reordenar arrastrando
 Given dos o más capas

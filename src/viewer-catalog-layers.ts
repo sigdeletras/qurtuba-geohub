@@ -134,15 +134,6 @@ export function controlesEstilo(recurso: Recurso): ControlEstilo[] {
   ];
 }
 
-/** Color representativo para la muestra de la fila. */
-export function colorMuestra(recurso: Recurso, estilo: EstiloCapa): string {
-  const soloLinea =
-    tieneGeometria(recurso, "linea") &&
-    !tieneGeometria(recurso, "poligono") &&
-    !tieneGeometria(recurso, "punto");
-  return soloLinea ? estilo.contorno : estilo.relleno;
-}
-
 export type EntradaLeyenda = {
   tipo: "poligono" | "linea" | "punto";
   color: string;

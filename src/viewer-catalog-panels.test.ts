@@ -268,4 +268,24 @@ describe("panel Catálogo del visor", () => {
       root.querySelector('[data-transparencia-valor="relleno"]')?.textContent,
     ).toBe("40 %");
   });
+
+  it("muestra en la fila y en la leyenda el símbolo de la geometría de la capa", async () => {
+    const { root, gestor } = montar();
+    await gestor.cargar(TAXI);
+    await gestor.cargar("movilidad-cartografia/distritos");
+    const tipos = (ref: string): string[] =>
+      [
+        ...root.querySelectorAll(
+          `[data-layer-ref="${ref}"] [data-layer-symbols] .catalog-swatch`,
+        ),
+      ].map((el) => el.className.replace("catalog-swatch catalog-swatch--", ""));
+    expect(tipos(TAXI)).toEqual(["punto"]);
+    expect(tipos("movilidad-cartografia/distritos")).toEqual(["poligono"]);
+    root.querySelector<HTMLButtonElement>('[data-catalog-action="info"]')!.click();
+    expect(
+      root.querySelector(
+        ".catalog-legend .catalog-swatch--punto, .catalog-legend .catalog-swatch--poligono",
+      ),
+    ).not.toBeNull();
+  });
 });

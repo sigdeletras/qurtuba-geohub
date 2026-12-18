@@ -6,12 +6,22 @@ import {
   agregarCapa,
   alternarCapa,
   atribucionesCatalogo,
+  cambiarEstilo,
+  colocarCapa,
+  colorConOpacidad,
+  colorValido,
+  controlesEstilo,
   crearGestorCapasCatalogo,
+  esPropiedadEstilo,
   leyendaRecurso,
   limitesUnion,
+  estiloPorDefecto,
   moverCapa,
+  opacidadesEstilo,
   parsearReferencias,
   quitarCapa,
+  refDeIdCapa,
+  restablecerEstilo,
   serializarReferencias,
   type CapaCatalogo,
   type MapaCatalogo,
@@ -24,6 +34,12 @@ const catalogo = JSON.parse(
 const TAXI = "movilidad-cartografia/paradas-de-taxi";
 const DISTRITOS = "movilidad-cartografia/distritos";
 const ECO = "ecoparques/ecoparques-visualizacion";
+const ESTILO = { relleno: "#112233", contorno: "#445566" };
+const capa = (ref: string, visible = true): CapaCatalogo => ({
+  ref,
+  visible,
+  estilo: { ...ESTILO },
+});
 
 describe("estado de capas", () => {
   it("añade encima, sin duplicar", () => {
@@ -35,7 +51,7 @@ describe("estado de capas", () => {
   });
 
   it("mueve, alterna y quita", () => {
-    const capas = [TAXI, DISTRITOS, ECO].map((ref) => ({ ref, visible: true }));
+    const capas = [TAXI, DISTRITOS, ECO].map((ref) => capa(ref));
     expect(moverCapa(capas, DISTRITOS, "arriba").map((c) => c.ref)).toEqual([
       DISTRITOS,
       TAXI,
@@ -45,6 +61,59 @@ describe("estado de capas", () => {
     expect(moverCapa(capas, TAXI, "arriba")).toBe(capas);
     expect(alternarCapa(capas, ECO).find((c) => c.ref === ECO)?.visible).toBe(false);
     expect(quitarCapa(capas, TAXI).map((c) => c.ref)).toEqual([DISTRITOS, ECO]);
+  });
+
+  it("coloca una capa en cualquier posición y limita los extremos", () => {
+    const capas = [TAXI, DISTRITOS, ECO].map((ref) => capa(ref));
+    expect(colocarCapa(capas, ECO, 0).map((c) => c.ref)).toEqual([
+      ECO,
+      TAXI,
+      DISTRITOS,
+    ]);
+    expect(colocarCapa(capas, TAXI, 99).map((c) => c.ref)).toEqual([
+      DISTRITOS,
+      ECO,
+      TAXI,
+    ]);
+    expect(colocarCapa(capas, TAXI, -5).map((c) => c.ref)[0]).toBe(TAXI);
+    expect(colocarCapa(capas, TAXI, 0)).toBe(capas);
+    expect(colocarCapa(capas, "x/y", 1)).toBe(capas);
+  });
+
+  it("valida colores hex, cambia y restablece el estilo", () => {
+    expect(colorValido("#AbCdEf")).toBe("#abcdef");
+    for (const malo of ["red", "#fff", "#12345g", "javascript:1", "#1234567", ""]) {
+      expect(colorValido(malo)).toBeNull();
+    }
+    const capas = [capa(TAXI), capa(ECO)];
+    const nuevas = cambiarEstilo(capas, TAXI, { relleno: "#FF0000" });
+    expect(nuevas[0]?.estilo).toEqual({ relleno: "#ff0000", contorno: "#445566" });
+    expect(nuevas[1]).toBe(capas[1]);
+    expect(cambiarEstilo(capas, TAXI, { relleno: "rojo" })).toBe(capas);
+    expect(restablecerEstilo(nuevas, TAXI, ESTILO)[0]?.estilo).toEqual(ESTILO);
+  });
+
+  it("deriva estilo por defecto y controles según la geometría", () => {
+    const dataset = catalogo.datasets.find((d) => d.id === "movilidad-cartografia")!;
+    const taxi = dataset.recursos.find((r) => r.id === "paradas-de-taxi")!;
+    const distritos = dataset.recursos.find((r) => r.id === "distritos")!;
+    expect(estiloPorDefecto(dataset, taxi)).toEqual({
+      relleno: dataset.color,
+      contorno: "#ffffff",
+    });
+    expect(estiloPorDefecto(dataset, distritos).contorno).toBe(dataset.color);
+    expect(controlesEstilo(distritos).map((c) => c.etiqueta)).toEqual([
+      "Relleno",
+      "Contorno",
+    ]);
+    expect(controlesEstilo(taxi).map((c) => c.etiqueta)).toEqual(["Relleno", "Borde"]);
+    const linea = { ...taxi, geometria: ["LineString"] };
+    expect(controlesEstilo(linea).map((c) => c.etiqueta)).toEqual(["Línea"]);
+  });
+
+  it("extrae la referencia del id de capa de MapLibre", () => {
+    expect(refDeIdCapa(`catalogo:${TAXI}:circle`)).toBe(TAXI);
+    expect(refDeIdCapa("otra-capa")).toBeNull();
   });
 
   it("parsea y serializa ?catalogo= con una o varias referencias", () => {
@@ -59,16 +128,13 @@ describe("estado de capas", () => {
   });
 
   it("calcula atribuciones solo de capas visibles, leyenda y límites", () => {
-    const capas = [
-      { ref: TAXI, visible: true },
-      { ref: ECO, visible: false },
-    ];
+    const capas = [capa(TAXI), capa(ECO, false)];
     expect(atribucionesCatalogo(catalogo, capas)).toHaveLength(1);
     const dataset = catalogo.datasets.find((d) => d.id === "movilidad-cartografia")!;
     const distritos = dataset.recursos.find((r) => r.id === "distritos")!;
     expect(leyendaRecurso(dataset, distritos).map((e) => e.tipo)).toEqual(["poligono"]);
     const taxi = dataset.recursos.find((r) => r.id === "paradas-de-taxi")!;
-    expect(leyendaRecurso(dataset, taxi)[0]?.etiqueta).toContain("Puntos");
+    expect(leyendaRecurso(dataset, taxi)[0]?.etiqueta).toBe("Paradas de Taxi");
     expect(limitesUnion([taxi, distritos])?.[0]).toEqual([
       distritos.bbox[0],
       distritos.bbox[1],
@@ -106,6 +172,7 @@ function mapaFalso(estiloListo = true) {
       orden.push(id);
     }),
     setLayoutProperty: vi.fn(),
+    setPaintProperty: vi.fn(),
     fitBounds: vi.fn(),
   };
   return { mapa, capas, fuentes, orden };
@@ -142,6 +209,22 @@ describe("gestor de capas del catálogo", () => {
     expect(mapa.fitBounds).toHaveBeenCalledTimes(2);
   });
 
+  it("expone los datos en caché solo de capas cargadas y mantiene el resalte arriba", async () => {
+    const { gestor, mapa, capas, orden } = crear();
+    expect(gestor.datos(DISTRITOS)).toBeUndefined();
+    await gestor.cargar(DISTRITOS);
+    expect(gestor.datos(DISTRITOS)).toEqual({
+      type: "FeatureCollection",
+      features: [],
+    });
+    capas.add("catalogo-resalte:line");
+    orden.push("catalogo-resalte:line");
+    await gestor.cargar(TAXI);
+    expect(mapa.moveLayer).toHaveBeenLastCalledWith("catalogo-resalte:line");
+    gestor.quitar(DISTRITOS);
+    expect(gestor.datos(DISTRITOS)).toBeUndefined();
+  });
+
   it("no duplica ni vuelve a descargar una capa cargada", async () => {
     const { gestor, obtener } = crear();
     await gestor.cargar(TAXI);
@@ -168,6 +251,35 @@ describe("gestor de capas del catálogo", () => {
     gestor.quitar(DISTRITOS);
     expect(fuentes.size).toBe(0);
     expect(capas.size).toBe(0);
+  });
+
+  it("aplica estilo en MapLibre, lo restablece y coloca capas", async () => {
+    const { gestor, mapa, orden } = crear();
+    await gestor.cargar(TAXI);
+    await gestor.cargar(DISTRITOS);
+    gestor.cambiarEstilo(TAXI, { relleno: "#ff0000", contorno: "#00ff00" });
+    expect(mapa.setPaintProperty).toHaveBeenCalledWith(
+      `catalogo:${TAXI}:circle`,
+      "circle-color",
+      "#ff0000",
+    );
+    expect(mapa.setPaintProperty).toHaveBeenCalledWith(
+      `catalogo:${TAXI}:circle`,
+      "circle-stroke-color",
+      "#00ff00",
+    );
+    gestor.cambiarEstilo(TAXI, { relleno: "malo" });
+    expect(gestor.capas().find((c) => c.ref === TAXI)?.estilo.relleno).toBe("#ff0000");
+    gestor.restablecerEstilo(TAXI);
+    expect(gestor.capas().find((c) => c.ref === TAXI)?.estilo).toEqual(
+      gestor.estiloPredeterminado(TAXI),
+    );
+    gestor.colocar(TAXI, 0);
+    expect(gestor.capas().map((c) => c.ref)).toEqual([TAXI, DISTRITOS]);
+    expect(orden[orden.length - 1]).toContain(TAXI);
+    gestor.alternar(TAXI);
+    expect(gestor.idsCapasMapa().every((id) => !id.includes(TAXI))).toBe(true);
+    expect(gestor.idsCapasMapa().length).toBeGreaterThan(0);
   });
 
   it("informa del error sin dejar la capa a medias", async () => {
@@ -203,5 +315,46 @@ describe("gestor de capas del catálogo", () => {
     expect(mensajes.at(-1)).toContain("no existe");
     await gestor.cargarVarias([ECO, "x/y", TAXI]);
     expect(gestor.capas().map((c) => c.ref)).toEqual([ECO, TAXI]);
+  });
+  it("distingue las propiedades de estilo KML de los atributos", () => {
+    for (const clave of ["styleUrl", "fill", "stroke-width", "marker-color"]) {
+      expect(esPropiedadEstilo(clave)).toBe(true);
+    }
+    expect(esPropiedadEstilo("name")).toBe(false);
+  });
+
+  it("gestiona la transparencia por color y la aplica en MapLibre", async () => {
+    const dataset = catalogo.datasets.find((d) => d.id === "movilidad-cartografia")!;
+    const distritos = dataset.recursos.find((r) => r.id === "distritos")!;
+    const taxi = dataset.recursos.find((r) => r.id === "paradas-de-taxi")!;
+    const base = { relleno: "#112233", contorno: "#445566" };
+    expect(opacidadesEstilo(distritos, base)).toEqual({ relleno: 0.28, contorno: 1 });
+    expect(opacidadesEstilo(taxi, base)).toEqual({ relleno: 1, contorno: 1 });
+    expect(opacidadesEstilo(taxi, { ...base, opacidadRelleno: 0.4 }).relleno).toBe(0.4);
+    expect(colorConOpacidad("#ff0000", 1)).toBe("#ff0000");
+    expect(colorConOpacidad("#ff0000", 0.5)).toBe("rgb(255 0 0 / 0.5)");
+    const capas = [capa(TAXI)];
+    const cambiadas = cambiarEstilo(capas, TAXI, {
+      opacidadRelleno: 1.7,
+      opacidadContorno: -2,
+    });
+    expect(cambiadas[0]?.estilo.opacidadRelleno).toBe(1);
+    expect(cambiadas[0]?.estilo.opacidadContorno).toBe(0);
+    expect(cambiarEstilo(capas, TAXI, { opacidadRelleno: Number.NaN })).toBe(capas);
+    const { gestor, mapa } = crear();
+    await gestor.cargar(TAXI);
+    gestor.cambiarEstilo(TAXI, { opacidadRelleno: 0.4, opacidadContorno: 0.7 });
+    expect(mapa.setPaintProperty).toHaveBeenCalledWith(
+      `catalogo:${TAXI}:circle`,
+      "circle-opacity",
+      0.4,
+    );
+    expect(mapa.setPaintProperty).toHaveBeenCalledWith(
+      `catalogo:${TAXI}:circle`,
+      "circle-stroke-opacity",
+      0.7,
+    );
+    gestor.restablecerEstilo(TAXI);
+    expect(gestor.capas()[0]?.estilo.opacidadRelleno).toBeUndefined();
   });
 });

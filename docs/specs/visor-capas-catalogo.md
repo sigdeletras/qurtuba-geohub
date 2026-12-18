@@ -22,11 +22,11 @@ Sustituye la capa única de `?catalogo=` (PR #164) por un conjunto de capas; el 
 
 ## Non-Goals
 
-- Sin simbología editable (color, grosor, opacidad); solo se visualiza la actual.
+- Sin simbología editable (color, grosor, opacidad); solo se visualiza la actual. (Color de relleno y contorno: ver `visor-capas-catalogo-gestion`.)
 - Sin nuevas fuentes ni datasets, sin descargas de datos externos, sin servidor ni base de datos.
 - Sin reordenación respecto a PNOA 3D y LOD1: viven en el overlay de deck.gl y mantienen su regla actual (ADR 0002, `visor-unico-capacidades`).
 - Sin capas del catálogo en vista 3D si el encaje con el overlay no es verificable en esta feature (ver Unknowns).
-- Sin identificación de entidades (popup de atributos), estilos por atributo ni consultas espaciales.
+- Sin identificación de entidades (popup de atributos; ver `visor-capas-catalogo-gestion`), estilos por atributo ni consultas espaciales.
 - Sin persistir visibilidad ni orden entre sesiones.
 - No duplica el listado completo: la versión de página completa sigue siendo `catalogo.html`.
 

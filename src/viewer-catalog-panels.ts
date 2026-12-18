@@ -12,10 +12,17 @@ import {
   type Filtros,
 } from "./catalogo-data";
 import {
+  controlesEstilo,
+  colorConOpacidad,
   leyendaRecurso,
+  opacidadesEstilo,
+  type CampoColor,
   type CapaCatalogo,
+  type EstiloCapa,
   type GestorCapasCatalogo,
 } from "./viewer-catalog-layers";
+import type { Recurso } from "./catalogo-data";
+import type { ControladorTabla } from "./viewer-catalog-table";
 
 const ICONO_CATALOGO =
   '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c0-1 3.6-2 8-2s8 1 8 2-3.600 2-8 2-8-1-8-2Z"/><path d="M4 5v7c0 1 3.600 2 8 2s8-1 8-2V5M4 12v7c0 1 3.600 2 8 2s8-1 8-2v-7"/></svg>';
@@ -119,6 +126,84 @@ export function renderResultados(
     .join("");
 }
 
+const svgIcono = (trazos: string): string =>
+  `<svg class="catalog-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${trazos}</svg>`;
+const ICONO_ASA = svgIcono(
+  '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
+);
+const ICONO_INFO = svgIcono(
+  '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+);
+const ICONO_TABLA = svgIcono(
+  '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+);
+const ICONO_QUITAR = svgIcono(
+  '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
+);
+
+/**
+ * Posición final de la capa arrastrada: nº de filas restantes cuyo centro
+ * queda por encima del puntero.
+ */
+export function indiceDestinoArrastre(centros: number[], y: number): number {
+  return centros.filter((centro) => centro < y).length;
+}
+
+/**
+ * Símbolos de la capa según su geometría: círculo para puntos, línea para líneas y
+ * cuadrado con relleno y contorno para polígonos, con los colores y transparencias actuales.
+ */
+function renderSimbolos(
+  dataset: Dataset,
+  recurso: Recurso,
+  estilo: EstiloCapa,
+): string {
+  const opacidad = opacidadesEstilo(recurso, estilo);
+  const relleno = colorConOpacidad(estilo.relleno, opacidad.relleno);
+  const contorno = colorConOpacidad(estilo.contorno, opacidad.contorno);
+  return leyendaRecurso(dataset, recurso, estilo)
+    .map(
+      (entrada) =>
+        `<span class="catalog-swatch catalog-swatch--${entrada.tipo}" style="--swatch-fill:${escapar(relleno)};--swatch-line:${escapar(contorno)}" aria-hidden="true"></span>`,
+    )
+    .join("");
+}
+
+/** Leyenda de la capa: sus símbolos seguidos del nombre de la capa. */
+function renderLeyenda(dataset: Dataset, recurso: Recurso, estilo: EstiloCapa): string {
+  const simbolos = renderSimbolos(dataset, recurso, estilo);
+  if (!simbolos) return "";
+  return `<li>${simbolos}<span>${escapar(recurso.nombre)}</span></li>`;
+}
+
+const porcentajeTransparencia = (opacidad: number): number =>
+  Math.round((1 - opacidad) * 100);
+
+function renderControlesColor(
+  recurso: Recurso,
+  estilo: EstiloCapa,
+  ref: string,
+  nombre: string,
+): string {
+  const opacidad = opacidadesEstilo(recurso, estilo);
+  const controles = controlesEstilo(recurso)
+    .map(({ campo, etiqueta }) => {
+      const transparencia = porcentajeTransparencia(
+        campo === "relleno" ? opacidad.relleno : opacidad.contorno,
+      );
+      return `<div class="catalog-color-block">
+            <label class="catalog-color"><span>${etiqueta}</span><input type="color" data-catalog-color="${campo}" data-ref="${ref}" value="${escapar(estilo[campo])}" /><code class="catalog-color-hex" data-color-hex="${campo}">${escapar(estilo[campo])}</code></label>
+            <label class="catalog-color catalog-transparency"><span>Transparencia</span><input type="range" min="0" max="100" step="5" data-catalog-transparencia="${campo}" data-ref="${ref}" value="${transparencia}" aria-label="Transparencia de ${escapar(etiqueta.toLowerCase())} de ${nombre}" /><output data-transparencia-valor="${campo}">${transparencia} %</output></label>
+          </div>`;
+    })
+    .join("");
+  return `<div class="catalog-style" role="group" aria-label="Colores de ${nombre}">
+            <p class="catalog-legend-title">Color</p>
+            ${controles}
+            <button type="button" data-catalog-action="restablecer" data-ref="${ref}">Restablecer colores</button>
+          </div>`;
+}
+
 export function renderCapas(catalogo: Catalogo, capas: CapaCatalogo[]): string {
   if (capas.length === 0) {
     return `<p class="catalog-empty">Aún no hay capas cargadas. Ábrelas desde «Catálogo».</p>`;
@@ -130,24 +215,20 @@ export function renderCapas(catalogo: Catalogo, capas: CapaCatalogo[]): string {
       const { dataset, recurso } = encontrado;
       const nombre = escapar(recurso.nombre);
       const ref = escapar(capa.ref);
-      const leyenda = leyendaRecurso(dataset, recurso)
-        .map(
-          (entrada) =>
-            `<li><span class="catalog-swatch catalog-swatch--${entrada.tipo}" style="--swatch:${escapar(entrada.color)}" aria-hidden="true"></span>${escapar(entrada.etiqueta)}</li>`,
-        )
-        .join("");
+      const entidades = recurso.entidades.toLocaleString("es-ES");
       return `
-      <li class="catalog-layer" data-layer-ref="${ref}">
+      <li class="catalog-layer${capa.visible ? "" : " is-hidden"}" data-layer-ref="${ref}">
         <div class="catalog-layer-row">
-          <span class="catalog-swatch" style="background:${escapar(dataset.color)}" aria-hidden="true"></span>
-          <span class="catalog-layer-name">${nombre}</span>
-          <div class="catalog-layer-actions" role="group" aria-label="Acciones de ${nombre}">
-            <button type="button" data-catalog-action="visibilidad" data-ref="${ref}" aria-pressed="${capa.visible}" aria-label="${capa.visible ? "Ocultar" : "Mostrar"} ${nombre}" title="${capa.visible ? "Ocultar" : "Mostrar"}">${capa.visible ? "Ocultar" : "Mostrar"}</button>
-            <button type="button" data-catalog-action="arriba" data-ref="${ref}" aria-label="Subir ${nombre}" title="Subir"${indice === 0 ? " disabled" : ""}>↑</button>
-            <button type="button" data-catalog-action="abajo" data-ref="${ref}" aria-label="Bajar ${nombre}" title="Bajar"${indice === capas.length - 1 ? " disabled" : ""}>↓</button>
-            <button type="button" data-catalog-action="info" data-ref="${ref}" aria-expanded="false" aria-controls="catalog-info-${indice}" aria-label="Información de ${nombre}">Info</button>
-            <button type="button" data-catalog-action="quitar" data-ref="${ref}" aria-label="Quitar ${nombre}" title="Quitar">Quitar</button>
-          </div>
+          <button type="button" class="catalog-icon-button catalog-handle" data-catalog-handle data-ref="${ref}" title="Arrastrar para reordenar" aria-label="Reordenar ${nombre}, posición ${indice + 1} de ${capas.length}. Usa las flechas arriba y abajo.">${ICONO_ASA}</button>
+          <input type="checkbox" class="catalog-layer-check" data-catalog-action="visibilidad" data-ref="${ref}" aria-label="Mostrar ${nombre}"${capa.visible ? " checked" : ""} />
+          <span class="catalog-layer-symbols" data-layer-symbols aria-hidden="true">${renderSimbolos(dataset, recurso, capa.estilo)}</span>
+          <span class="catalog-layer-name" title="${nombre}">${nombre}</span>
+          <span class="catalog-layer-count" title="${entidades} elementos">${entidades}<span class="visually-hidden"> elementos</span></span>
+          <span class="catalog-layer-buttons">
+            <button type="button" class="catalog-icon-button" data-catalog-action="info" data-ref="${ref}" aria-expanded="false" aria-controls="catalog-info-${indice}" aria-label="Información de ${nombre}" title="Información">${ICONO_INFO}</button>
+            <button type="button" class="catalog-icon-button" data-catalog-action="tabla" data-ref="${ref}" aria-expanded="false" aria-controls="catalog-table-panel" aria-label="Tabla de atributos de ${nombre}" title="Tabla de atributos">${ICONO_TABLA}</button>
+            <button type="button" class="catalog-icon-button" data-catalog-action="quitar" data-ref="${ref}" aria-label="Quitar ${nombre}" title="Quitar">${ICONO_QUITAR}</button>
+          </span>
         </div>
         <div class="catalog-layer-info" id="catalog-info-${indice}" hidden>
           <dl>
@@ -156,10 +237,11 @@ export function renderCapas(catalogo: Catalogo, capas: CapaCatalogo[]): string {
             <div><dt>Licencia</dt><dd>${escapar(dataset.licencia.id)}</dd></div>
             <div><dt>Atribución</dt><dd>${escapar(dataset.atribucion)}</dd></div>
             <div><dt>Actualizado</dt><dd>${formatearFecha(dataset.actualizado)}</dd></div>
-            <div><dt>Contenido</dt><dd>${recurso.entidades.toLocaleString("es-ES")} entidades · ${formatearBytes(recurso.bytes)}</dd></div>
+            <div><dt>Contenido</dt><dd>${entidades} entidades · ${formatearBytes(recurso.bytes)}</dd></div>
           </dl>
-          <p class="catalog-legend-title">Simbología</p>
-          <ul class="catalog-legend">${leyenda}</ul>
+          ${renderControlesColor(recurso, capa.estilo, ref, nombre)}
+          <p class="catalog-legend-title">Leyenda</p>
+          <ul class="catalog-legend">${renderLeyenda(dataset, recurso, capa.estilo)}</ul>
           <div class="catalog-layer-links">
             <button type="button" data-catalog-action="centrar" data-ref="${ref}">Centrar</button>
             <a href="${urlCatalogo({}, dataset.id)}" target="_blank" rel="noopener">Ficha completa</a>
@@ -175,9 +257,13 @@ export type PanelesCatalogo = {
   close: (returnFocus?: boolean) => void;
   abrirCapas: () => void;
   refrescar: () => void;
+  /** Lleva el foco al icono de tabla de la capa (abre el panel de capas si hace falta). */
+  enfocarTabla: (ref: string) => void;
 };
 
 type OpcionesPaneles = {
+  /** Tabla de atributos: el panel solo la conmuta y refleja su estado en el icono. */
+  tabla?: Pick<ControladorTabla, "alternar" | "abiertaRef">;
   onOpen?: () => void;
   onMensaje?: (mensaje: string) => void;
 };
@@ -230,6 +316,7 @@ export function setupPanelesCatalogo(
       close: () => undefined,
       abrirCapas: () => undefined,
       refrescar: () => undefined,
+      enfocarTabla: () => undefined,
     };
   }
 
@@ -280,7 +367,11 @@ export function setupPanelesCatalogo(
     recuento.textContent = `${datasets.length} ${datasets.length === 1 ? "dataset" : "datasets"}`;
   };
 
+  // Mientras se edita un color no se repinta la lista (se perdería el selector).
+  let editandoColor = false;
+
   const pintarCapas = (): void => {
+    cancelarArrastre();
     const capas = gestor.capas();
     const abiertasInfo = new Set(abiertos);
     listaCapas.innerHTML = renderCapas(catalogo, capas);
@@ -289,6 +380,14 @@ export function setupPanelesCatalogo(
         `[data-catalog-action="info"][data-ref="${CSS.escape(ref)}"]`,
       );
       if (boton) conmutarInfo(boton, true);
+    }
+    const conTabla = opciones.tabla?.abiertaRef();
+    if (conTabla) {
+      listaCapas
+        .querySelector(
+          `[data-catalog-action="tabla"][data-ref="${CSS.escape(conTabla)}"]`,
+        )
+        ?.setAttribute("aria-expanded", "true");
     }
     if (contador) {
       contador.textContent = String(capas.length);
@@ -311,10 +410,233 @@ export function setupPanelesCatalogo(
     else abiertos.delete(ref);
   };
 
+  const actualizarMuestras = (): void => {
+    for (const capa of gestor.capas()) {
+      const encontrado = buscarRecurso(catalogo, capa.ref);
+      const fila = listaCapas.querySelector<HTMLElement>(
+        `[data-layer-ref="${CSS.escape(capa.ref)}"]`,
+      );
+      if (!encontrado || !fila) continue;
+      const simbolos = fila.querySelector<HTMLElement>("[data-layer-symbols]");
+      if (simbolos) {
+        simbolos.innerHTML = renderSimbolos(
+          encontrado.dataset,
+          encontrado.recurso,
+          capa.estilo,
+        );
+      }
+      const leyenda = fila.querySelector<HTMLElement>(".catalog-legend");
+      if (leyenda) {
+        leyenda.innerHTML = renderLeyenda(
+          encontrado.dataset,
+          encontrado.recurso,
+          capa.estilo,
+        );
+      }
+      for (const campo of ["relleno", "contorno"] as const) {
+        const hex = fila.querySelector<HTMLElement>(`[data-color-hex="${campo}"]`);
+        if (hex) hex.textContent = capa.estilo[campo];
+      }
+      const opacidad = opacidadesEstilo(encontrado.recurso, capa.estilo);
+      for (const campo of ["relleno", "contorno"] as const) {
+        const salida = fila.querySelector<HTMLElement>(
+          `[data-transparencia-valor="${campo}"]`,
+        );
+        if (salida) {
+          salida.textContent = `${porcentajeTransparencia(opacidad[campo])} %`;
+        }
+      }
+    }
+  };
+
   const refrescar = (): void => {
     pintarResultados();
-    pintarCapas();
+    if (editandoColor) actualizarMuestras();
+    else pintarCapas();
   };
+
+  // ---- Reordenación con puntero y teclado ----------------------------------
+  type Arrastre = {
+    ref: string;
+    boton: HTMLButtonElement;
+    pointerId: number;
+    filas: HTMLElement[];
+    origen: number;
+    destino: number;
+    /** `false` mientras no se supera el umbral de movimiento (un clic no arrastra). */
+    activo: boolean;
+    inicioY: number;
+  };
+  let arrastre: Arrastre | null = null;
+
+  const limpiarArrastre = (): void => {
+    for (const fila of listaCapas.querySelectorAll(".catalog-layer")) {
+      fila.classList.remove("is-dragging", "is-drop-before", "is-drop-after");
+    }
+  };
+
+  function cancelarArrastre(): void {
+    if (!arrastre) return;
+    const { boton, pointerId } = arrastre;
+    arrastre = null;
+    document.removeEventListener("keydown", alEscapeArrastre, true);
+    if (boton.hasPointerCapture?.(pointerId)) boton.releasePointerCapture(pointerId);
+    limpiarArrastre();
+  }
+
+  function alEscapeArrastre(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || !arrastre) return;
+    event.stopImmediatePropagation();
+    cancelarArrastre();
+    opciones.onMensaje?.("Reordenación cancelada.");
+  }
+
+  const nombreCapa = (ref: string): string =>
+    buscarRecurso(catalogo, ref)?.recurso.nombre ?? ref;
+
+  const anunciarPosicion = (ref: string): void => {
+    const capas = gestor.capas();
+    const posicion = capas.findIndex((capa) => capa.ref === ref) + 1;
+    opciones.onMensaje?.(
+      `Capa ${nombreCapa(ref)} en posición ${posicion} de ${capas.length}.`,
+    );
+  };
+
+  const marcarDestino = (): void => {
+    if (!arrastre) return;
+    limpiarArrastre();
+    arrastre.filas[arrastre.origen]?.classList.add("is-dragging");
+    const otras = arrastre.filas.filter((_, i) => i !== arrastre?.origen);
+    const referencia = otras[arrastre.destino];
+    if (referencia) referencia.classList.add("is-drop-before");
+    else otras[otras.length - 1]?.classList.add("is-drop-after");
+  };
+
+  const UMBRAL_ARRASTRE_PX = 4;
+
+  listaCapas.addEventListener("pointerdown", (event) => {
+    const objetivo = event.target as Element;
+    const asa = objetivo.closest<HTMLButtonElement>("[data-catalog-handle]");
+    const fila = objetivo.closest<HTMLElement>(".catalog-layer-row");
+    // Con ratón o lápiz se arrastra desde toda la fila salvo sus controles; con el
+    // dedo solo desde la asa, para no impedir el desplazamiento del panel.
+    const desdeFila =
+      !asa &&
+      fila !== null &&
+      event.pointerType !== "touch" &&
+      !objetivo.closest("button, input, a, label");
+    if (!asa && !desdeFila) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const ref =
+      asa?.dataset.ref ??
+      fila?.closest<HTMLElement>(".catalog-layer")?.dataset.layerRef ??
+      "";
+    const boton =
+      asa ?? fila?.querySelector<HTMLButtonElement>("[data-catalog-handle]") ?? null;
+    const filas = [...listaCapas.querySelectorAll<HTMLElement>(".catalog-layer")];
+    const origen = gestor.capas().findIndex((capa) => capa.ref === ref);
+    if (!boton || origen < 0 || filas.length < 2) return;
+    if (asa) event.preventDefault();
+    boton.setPointerCapture?.(event.pointerId);
+    arrastre = {
+      ref,
+      boton,
+      pointerId: event.pointerId,
+      filas,
+      origen,
+      destino: origen,
+      activo: Boolean(asa),
+      inicioY: event.clientY,
+    };
+    document.addEventListener("keydown", alEscapeArrastre, true);
+    if (asa) {
+      boton.focus();
+      marcarDestino();
+    }
+  });
+
+  listaCapas.addEventListener("pointermove", (event) => {
+    if (!arrastre || event.pointerId !== arrastre.pointerId) return;
+    if (!arrastre.activo) {
+      if (Math.abs(event.clientY - arrastre.inicioY) < UMBRAL_ARRASTRE_PX) return;
+      arrastre.activo = true;
+      arrastre.boton.focus();
+      marcarDestino();
+    }
+    const centros = arrastre.filas
+      .filter((_, i) => i !== arrastre?.origen)
+      .map((fila) => {
+        const caja = fila.getBoundingClientRect();
+        return caja.top + caja.height / 2;
+      });
+    const destino = indiceDestinoArrastre(centros, event.clientY);
+    if (destino !== arrastre.destino) {
+      arrastre.destino = destino;
+      marcarDestino();
+    }
+  });
+
+  const terminarArrastre = (event: PointerEvent, confirmar: boolean): void => {
+    if (!arrastre || event.pointerId !== arrastre.pointerId) return;
+    const { ref, origen, destino, activo } = arrastre;
+    cancelarArrastre();
+    if (!activo || !confirmar || destino === origen) return;
+    gestor.colocar(ref, destino);
+    pintarCapas();
+    listaCapas
+      .querySelector<HTMLButtonElement>(
+        `[data-catalog-handle][data-ref="${CSS.escape(ref)}"]`,
+      )
+      ?.focus();
+    anunciarPosicion(ref);
+  };
+  listaCapas.addEventListener("pointerup", (event) => terminarArrastre(event, true));
+  listaCapas.addEventListener("pointercancel", (event) =>
+    terminarArrastre(event, false),
+  );
+
+  listaCapas.addEventListener("keydown", (event) => {
+    const boton = (event.target as Element).closest<HTMLButtonElement>(
+      "[data-catalog-handle]",
+    );
+    if (!boton || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+    event.preventDefault();
+    const ref = boton.dataset.ref ?? "";
+    gestor.mover(ref, event.key === "ArrowUp" ? "arriba" : "abajo");
+    pintarCapas();
+    listaCapas
+      .querySelector<HTMLButtonElement>(
+        `[data-catalog-handle][data-ref="${CSS.escape(ref)}"]`,
+      )
+      ?.focus();
+    anunciarPosicion(ref);
+  });
+
+  listaCapas.addEventListener("input", (event) => {
+    const campo = event.target as HTMLInputElement;
+    const ref = campo.dataset.ref;
+    if (!ref) return;
+    const color = campo.dataset.catalogColor as CampoColor | undefined;
+    const transparencia = campo.dataset.catalogTransparencia as CampoColor | undefined;
+    let cambios: Partial<EstiloCapa> | null = null;
+    if (color === "relleno" || color === "contorno") {
+      cambios = { [color]: campo.value };
+    } else if (transparencia === "relleno" || transparencia === "contorno") {
+      const opacidad = 1 - Number(campo.value) / 100;
+      cambios =
+        transparencia === "relleno"
+          ? { opacidadRelleno: opacidad }
+          : { opacidadContorno: opacidad };
+    }
+    if (!cambios) return;
+    editandoColor = true;
+    try {
+      gestor.cambiarEstilo(ref, cambios);
+    } finally {
+      editandoColor = false;
+    }
+    actualizarMuestras();
+  });
 
   filtrosGrid.innerHTML = renderFiltros(catalogo, FILTROS_VACIOS);
   refrescar();
@@ -379,15 +701,17 @@ export function setupPanelesCatalogo(
       case "visibilidad":
         gestor.alternar(ref);
         break;
-      case "arriba":
-      case "abajo":
-        gestor.mover(ref, boton.dataset.catalogAction);
+      case "restablecer":
+        gestor.restablecerEstilo(ref);
         break;
       case "info":
         conmutarInfo(boton);
         break;
       case "centrar":
         gestor.encuadrar(ref);
+        break;
+      case "tabla":
+        opciones.tabla?.alternar(ref);
         break;
       case "quitar":
         abiertos.delete(ref);
@@ -397,10 +721,14 @@ export function setupPanelesCatalogo(
     }
     // Conserva el foco en la misma acción tras repintar la lista.
     const accion = boton.dataset.catalogAction;
-    if (accion && accion !== "quitar" && accion !== "info" && accion !== "centrar") {
+    if (
+      accion === "visibilidad" ||
+      accion === "restablecer" ||
+      (accion === "tabla" && opciones.tabla?.abiertaRef() !== ref)
+    ) {
       listaCapas
         .querySelector<HTMLButtonElement>(
-          `[data-catalog-action="${accion}"][data-ref="${CSS.escape(ref)}"]:not([disabled])`,
+          `[data-catalog-action="${accion}"][data-ref="${CSS.escape(ref)}"]`,
         )
         ?.focus();
     }
@@ -425,5 +753,14 @@ export function setupPanelesCatalogo(
     close(true);
   });
 
-  return { close, abrirCapas: () => abrir(1), refrescar };
+  const enfocarTabla = (ref: string): void => {
+    if (panelCapas.hidden) abrir(1);
+    listaCapas
+      .querySelector<HTMLButtonElement>(
+        `[data-catalog-action="tabla"][data-ref="${CSS.escape(ref)}"]`,
+      )
+      ?.focus();
+  };
+
+  return { close, abrirCapas: () => abrir(1), refrescar, enfocarTabla };
 }

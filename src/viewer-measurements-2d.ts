@@ -255,7 +255,7 @@ function makeFeature(geometry: MeasurementGeometry, kind: string): MeasurementFe
 export function createMeasurementTools(
   map: MapLibreMap,
   root: HTMLElement,
-): { setEnabled: (enabled: boolean) => void } {
+): { setEnabled: (enabled: boolean) => void; isActive: () => boolean } {
   const toolsGroup = root.querySelector<HTMLElement>("#measurement-tools-2d");
   const context = root.querySelector<HTMLElement>("#measurement-context");
   const result = root.querySelector<HTMLElement>("#measurement-result");
@@ -608,6 +608,8 @@ export function createMeasurementTools(
   updateContextVisibility();
 
   return {
+    /** Verdadero mientras hay una herramienta de medición que consume el clic. */
+    isActive: (): boolean => enabled && mode !== null,
     setEnabled: (nextEnabled: boolean): void => {
       enabled = nextEnabled;
       toolsGroup.hidden = !nextEnabled;

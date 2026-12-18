@@ -20,7 +20,9 @@ Evolucionar el panel «Capas cargadas» de #165 en tres piezas:
 
 ## Non-Goals
 
-- Sin simbología por atributo, grosor, opacidad ni paletas; solo dos colores por capa.
+- Sin grosor de línea, paletas ni simbología por atributo; solo dos colores por capa. Tampoco se usa el estilo KML de los datos (`fill`, `stroke`…): se probó y se descartó el 2026-12-18.
+- Sin exportar, editar ni filtrar por columna en la tabla (solo buscador genérico y orden); sin consultas espaciales.
+- Sin presentar URL como imágenes o enlaces en el popup: se muestran como texto.
 - Sin persistir colores ni orden entre sesiones ni en la URL (`?catalogo=` no cambia).
 - Sin edición, filtrado ni consulta espacial de entidades; solo lectura de atributos.
 - Sin identificar entidades de PNOA 3D ni LOD1 (mantienen su mecanismo propio).
@@ -40,11 +42,11 @@ Cuando he cargado varias capas del catálogo, quiero verlas en una lista compact
 ### Scenario 1: Línea por capa
 Given tres capas cargadas
 When abro «Capas cargadas»
-Then cada capa ocupa una línea con casilla de visibilidad, muestra de color, nombre (truncado con `title`), nº de elementos (`recurso.entidades`), icono info y icono quitar; la casilla oculta/muestra la capa y se anuncia en `aria-live`.
+Then cada capa ocupa una línea con casilla de visibilidad, símbolo según su geometría (círculo para puntos, línea para líneas, cuadrado con relleno y contorno para polígonos, con los colores y transparencias actuales), nombre (truncado con `title`), nº de elementos (`recurso.entidades`), icono info y icono quitar; la casilla oculta/muestra la capa y se anuncia en `aria-live`.
 
 ### Scenario 2: Reordenar arrastrando
 Given dos o más capas
-When arrastro la asa de una línea y la suelto en otra posición (ratón o táctil)
+When arrastro una línea (por la asa o, con ratón, por cualquier parte que no sea un control) y la suelto en otra posición (ratón o táctil)
 Then lista y orden de dibujo del mapa cambian de forma coherente, con indicador de destino durante el arrastre; cancelar con Escape deja el orden previo.
 
 ### Scenario 3: Reordenar con teclado
@@ -54,7 +56,7 @@ Then la capa sube o baja una posición, conserva el foco y se anuncia «Capa X e
 
 ### Scenario 4: Color
 Given el icono info abierto de una capa de polígonos
-When cambio «Relleno» y «Contorno»
+When cambio «Relleno» y «Contorno» y su «Transparencia» (0–100 %, de 5 en 5)
 Then el mapa y las muestras de leyenda se actualizan al instante; en líneas solo existe «Línea»; en puntos «Relleno» y «Borde»; «Restablecer» devuelve los colores del dataset. Los controles tienen etiqueta visible y valor hexadecimal accesible.
 
 ### Scenario 5: Popup de una capa
@@ -75,6 +77,42 @@ Then el popup no se abre si otra herramienta consume el clic; no cambia la selec
 ### Scenario 8: Accesibilidad y responsive
 Given 320, 375, 768 y 1280 px
 Then la línea no desborda, objetivos táctiles ≥ 24 px (≥ 44 px en la asa/iconos en móvil si cabe), foco visible, `aria-*` correctos, popup con scroll interno, y los valores se muestran como texto escapado. Alternativa textual: el popup es DOM textual y la ficha de `catalogo.html` conserva la tabla del dataset.
+
+### Scenario 9: Atributos del popup y leyenda (ajuste 2026-12-18)
+Given el popup de una entidad
+Then las propiedades de estilo KML (`styleUrl`, `fill`, `stroke`…) y las extensiones `gx_*` (p. ej. `gx_media_links`) no se listan; con varias capas las secciones arrancan plegadas y con una sola, desplegada; se muestran todos los atributos restantes con scroll interno (sin tope de atributos); el HTML de un valor se reduce a texto, las URL se muestran como texto y los atributos vacíos se omiten.
+Given «Capas cargadas»
+Then la sección se llama «Leyenda» y muestra las muestras de color con el nombre de la capa.
+
+### Scenario 10: Tabla de atributos de una capa (ampliación 2026-12-18)
+Given una capa cargada
+When pulso el icono «Tabla de atributos» de su fila (junto a info y quitar)
+Then se abre un panel inferior de ancho completo con una tabla (`<table>`, `<caption>`, `th scope`) con todas sus entidades y atributos, recuento `aria-live` («n de N entidades»), paginación de 50 filas y botón de cierre; Escape lo cierra y devuelve el foco al icono. Solo hay una tabla abierta (abrir otra sustituye a la anterior); se cierra si se quita la capa. Altura redimensionable por teclado y puntero; en móvil ocupa la mitad inferior con opción de ampliar a pantalla completa. Los atributos vacíos o de estilo KML (`esPropiedadEstilo`) no son columnas por defecto.
+
+### Scenario 11: Buscador y orden
+Given la tabla abierta
+When escribo en el buscador genérico
+Then se filtran las filas cuyo texto en cualquier atributo (incluidos los ocultos) contiene lo escrito, sin distinguir mayúsculas ni acentos, con recuento anunciado y estado «sin resultados».
+When pulso la cabecera de una columna
+Then se ordena ascendente/descendente/sin orden (`aria-sort`), de forma numérica si la columna es numérica.
+
+### Scenario 12: Columnas y extensión del mapa
+Given la tabla abierta
+Then un selector de columnas permite mostrar u ocultar columnas (por defecto, las vacías y de estilo quedan ocultas) y la densidad es compacta.
+When activo «Solo lo visible en el mapa»
+Then solo se listan las entidades cuya extensión interseca la vista actual y la lista se actualiza al mover el mapa.
+
+### Scenario 13: Zoom y resaltado
+Given una fila de la tabla
+When pulso su botón «Ir a la entidad» (o Enter sobre la fila)
+Then el mapa se encuadra a la entidad (punto: zoom 17), se resalta en el mapa y se abre su popup de atributos; limpiar o cerrar la tabla elimina el resalte.
+
+### Scenario 14: Ancho de columna y texto completo (ampliación 2026-12-18)
+Given la tabla abierta con textos largos
+When arrastro el borde derecho de una cabecera, uso ←/→ sobre su asa (Inicio restablece, Fin ajusta al contenido) o hago doble clic
+Then cambia el ancho de esa columna (56–1200 px) sin repintar; «Ajustar anchos» y «Anchos iguales» del menú Columnas lo hacen para todas.
+When paso el puntero sobre una celda recortada
+Then aparece un popup con su texto completo (sin el recorte de 200 caracteres); al pulsar una celda el popup queda fijo con botón de cierre; con el foco en una fila, Espacio abre el registro completo (todas las columnas) y Escape cierra el popup sin cerrar la tabla. El texto se inserta como texto, nunca como HTML.
 
 ## Repository Research
 
@@ -106,6 +144,7 @@ Then la línea no desborda, objetivos táctiles ≥ 24 px (≥ 44 px en la asa/i
 
 - `src/viewer-catalog-layers.ts` (+ test) — modify; estilo, `colocarCapa`, `setPaintProperty`.
 - `src/viewer-catalog-panels.ts` (+ test) — modify; fila compacta, asa, controles de color.
+- `src/viewer-catalog-table.ts` (+ test) — create; lógica pura (columnas, búsqueda normalizada, orden, paginación, límites de geometría, filtro por extensión) y panel inferior con su render y eventos.
 - `src/viewer-catalog-popup.ts` (+ test) — create; agrupación y render de atributos, enlace al mapa.
 - `src/viewer.ts` — modify; registro del clic, coordinación con herramientas, cierre del popup.
 - `src/style.css` — modify; fila, asa, popup, responsive.
@@ -142,6 +181,7 @@ Then la línea no desborda, objetivos táctiles ≥ 24 px (≥ 44 px en la asa/i
 - [ ] `viewer-catalog-popup.ts`: agrupar, escapar, topes; tests.
 - [ ] Clic: ignorar si mediciones, consulta PNOA 3D o LOD1 lo consumen; cierre en vacío/Escape.
 - [ ] CSS responsive 320–1280 px; revisar pruebas de DOM existentes del panel.
+- [ ] Tabla de atributos: icono en la fila, panel inferior, buscador, orden, columnas, filtro por extensión, zoom y resaltado, accesibilidad.
 - [ ] Verificación manual en Chrome; actualizar `PROGRESS.md` y `feature_list.json`.
 
 ## Verification Plan

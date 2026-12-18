@@ -14,7 +14,10 @@ import {
 import {
   colorMuestra,
   controlesEstilo,
+  colorConOpacidad,
   leyendaRecurso,
+  opacidadesEstilo,
+  type CampoColor,
   type CapaCatalogo,
   type EstiloCapa,
   type GestorCapasCatalogo,
@@ -147,14 +150,20 @@ export function indiceDestinoArrastre(centros: number[], y: number): number {
 function renderLeyenda(dataset: Dataset, recurso: Recurso, estilo: EstiloCapa): string {
   const entradas = leyendaRecurso(dataset, recurso, estilo);
   if (entradas.length === 0) return "";
+  const opacidad = opacidadesEstilo(recurso, estilo);
+  const relleno = colorConOpacidad(estilo.relleno, opacidad.relleno);
+  const contorno = colorConOpacidad(estilo.contorno, opacidad.contorno);
   const muestras = entradas
     .map(
       (entrada) =>
-        `<span class="catalog-swatch catalog-swatch--${entrada.tipo}" style="--swatch:${escapar(entrada.color)};--swatch-line:${escapar(entrada.contorno ?? entrada.color)}" aria-hidden="true"></span>`,
+        `<span class="catalog-swatch catalog-swatch--${entrada.tipo}" style="--swatch-fill:${escapar(relleno)};--swatch-line:${escapar(contorno)}" aria-hidden="true"></span>`,
     )
     .join("");
   return `<li>${muestras}<span>${escapar(recurso.nombre)}</span></li>`;
 }
+
+const porcentajeTransparencia = (opacidad: number): number =>
+  Math.round((1 - opacidad) * 100);
 
 function renderControlesColor(
   recurso: Recurso,
@@ -162,11 +171,17 @@ function renderControlesColor(
   ref: string,
   nombre: string,
 ): string {
+  const opacidad = opacidadesEstilo(recurso, estilo);
   const controles = controlesEstilo(recurso)
-    .map(
-      ({ campo, etiqueta }) =>
-        `<label class="catalog-color"><span>${etiqueta}</span><input type="color" data-catalog-color="${campo}" data-ref="${ref}" value="${escapar(estilo[campo])}" /><code class="catalog-color-hex" data-color-hex="${campo}">${escapar(estilo[campo])}</code></label>`,
-    )
+    .map(({ campo, etiqueta }) => {
+      const transparencia = porcentajeTransparencia(
+        campo === "relleno" ? opacidad.relleno : opacidad.contorno,
+      );
+      return `<div class="catalog-color-block">
+            <label class="catalog-color"><span>${etiqueta}</span><input type="color" data-catalog-color="${campo}" data-ref="${ref}" value="${escapar(estilo[campo])}" /><code class="catalog-color-hex" data-color-hex="${campo}">${escapar(estilo[campo])}</code></label>
+            <label class="catalog-color catalog-transparency"><span>Transparencia</span><input type="range" min="0" max="100" step="5" data-catalog-transparencia="${campo}" data-ref="${ref}" value="${transparencia}" aria-label="Transparencia de ${escapar(etiqueta.toLowerCase())} de ${nombre}" /><output data-transparencia-valor="${campo}">${transparencia} %</output></label>
+          </div>`;
+    })
     .join("");
   return `<div class="catalog-style" role="group" aria-label="Colores de ${nombre}">
             <p class="catalog-legend-title">Color</p>
@@ -390,6 +405,15 @@ export function setupPanelesCatalogo(
         const hex = fila.querySelector<HTMLElement>(`[data-color-hex="${campo}"]`);
         if (hex) hex.textContent = capa.estilo[campo];
       }
+      const opacidad = opacidadesEstilo(encontrado.recurso, capa.estilo);
+      for (const campo of ["relleno", "contorno"] as const) {
+        const salida = fila.querySelector<HTMLElement>(
+          `[data-transparencia-valor="${campo}"]`,
+        );
+        if (salida) {
+          salida.textContent = `${porcentajeTransparencia(opacidad[campo])} %`;
+        }
+      }
     }
   };
 
@@ -558,11 +582,24 @@ export function setupPanelesCatalogo(
 
   listaCapas.addEventListener("input", (event) => {
     const campo = event.target as HTMLInputElement;
-    const clave = campo.dataset.catalogColor;
-    if ((clave !== "relleno" && clave !== "contorno") || !campo.dataset.ref) return;
+    const ref = campo.dataset.ref;
+    if (!ref) return;
+    const color = campo.dataset.catalogColor as CampoColor | undefined;
+    const transparencia = campo.dataset.catalogTransparencia as CampoColor | undefined;
+    let cambios: Partial<EstiloCapa> | null = null;
+    if (color === "relleno" || color === "contorno") {
+      cambios = { [color]: campo.value };
+    } else if (transparencia === "relleno" || transparencia === "contorno") {
+      const opacidad = 1 - Number(campo.value) / 100;
+      cambios =
+        transparencia === "relleno"
+          ? { opacidadRelleno: opacidad }
+          : { opacidadContorno: opacidad };
+    }
+    if (!cambios) return;
     editandoColor = true;
     try {
-      gestor.cambiarEstilo(campo.dataset.ref, { [clave]: campo.value });
+      gestor.cambiarEstilo(ref, cambios);
     } finally {
       editandoColor = false;
     }

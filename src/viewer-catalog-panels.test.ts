@@ -247,4 +247,25 @@ describe("panel Catálogo del visor", () => {
     expect(indiceDestinoArrastre([10, 30, 50], 500)).toBe(3);
     expect(indiceDestinoArrastre([], 5)).toBe(0);
   });
+
+  it("ajusta la transparencia sin repintar la lista", async () => {
+    const { root, gestor } = montar();
+    await gestor.cargar(TAXI);
+    root.querySelector<HTMLButtonElement>('[data-catalog-action="info"]')!.click();
+    const barra = root.querySelector<HTMLInputElement>(
+      'input[data-catalog-transparencia="relleno"]',
+    )!;
+    expect(barra.value).toBe("0");
+    barra.value = "40";
+    barra.dispatchEvent(new Event("input", { bubbles: true }));
+    const llamada = vi.mocked(gestor.cambiarEstilo).mock.calls.at(-1)!;
+    expect(llamada[0]).toBe(TAXI);
+    expect(llamada[1].opacidadRelleno).toBeCloseTo(0.6);
+    expect(root.querySelector('input[data-catalog-transparencia="relleno"]')).toBe(
+      barra,
+    );
+    expect(
+      root.querySelector('[data-transparencia-valor="relleno"]')?.textContent,
+    ).toBe("40 %");
+  });
 });

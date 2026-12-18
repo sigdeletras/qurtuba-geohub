@@ -20,7 +20,7 @@ Evolucionar el panel «Capas cargadas» de #165 en tres piezas:
 
 ## Non-Goals
 
-- Sin paletas ni simbología por atributo; solo dos colores por capa. Tampoco se usa el estilo KML de los datos (`fill`, `stroke`…): se probó y se descartó el 2026-12-18.
+- Sin grosor de línea, paletas ni simbología por atributo; solo dos colores por capa. Tampoco se usa el estilo KML de los datos (`fill`, `stroke`…): se probó y se descartó el 2026-12-18.
 - Sin presentar URL como imágenes o enlaces en el popup: se muestran como texto.
 - Sin persistir colores ni orden entre sesiones ni en la URL (`?catalogo=` no cambia).
 - Sin edición, filtrado ni consulta espacial de entidades; solo lectura de atributos.
@@ -55,7 +55,7 @@ Then la capa sube o baja una posición, conserva el foco y se anuncia «Capa X e
 
 ### Scenario 4: Color
 Given el icono info abierto de una capa de polígonos
-When cambio «Relleno» y «Contorno»
+When cambio «Relleno» y «Contorno» y su «Transparencia» (0–100 %, de 5 en 5)
 Then el mapa y las muestras de leyenda se actualizan al instante; en líneas solo existe «Línea»; en puntos «Relleno» y «Borde»; «Restablecer» devuelve los colores del dataset. Los controles tienen etiqueta visible y valor hexadecimal accesible.
 
 ### Scenario 5: Popup de una capa

@@ -8,6 +8,7 @@ import {
   atribucionesCatalogo,
   cambiarEstilo,
   colocarCapa,
+  colorConOpacidad,
   colorValido,
   controlesEstilo,
   crearGestorCapasCatalogo,
@@ -16,6 +17,7 @@ import {
   limitesUnion,
   estiloPorDefecto,
   moverCapa,
+  opacidadesEstilo,
   parsearReferencias,
   quitarCapa,
   refDeIdCapa,
@@ -303,5 +305,40 @@ describe("gestor de capas del catálogo", () => {
       expect(esPropiedadEstilo(clave)).toBe(true);
     }
     expect(esPropiedadEstilo("name")).toBe(false);
+  });
+
+  it("gestiona la transparencia por color y la aplica en MapLibre", async () => {
+    const dataset = catalogo.datasets.find((d) => d.id === "movilidad-cartografia")!;
+    const distritos = dataset.recursos.find((r) => r.id === "distritos")!;
+    const taxi = dataset.recursos.find((r) => r.id === "paradas-de-taxi")!;
+    const base = { relleno: "#112233", contorno: "#445566" };
+    expect(opacidadesEstilo(distritos, base)).toEqual({ relleno: 0.28, contorno: 1 });
+    expect(opacidadesEstilo(taxi, base)).toEqual({ relleno: 1, contorno: 1 });
+    expect(opacidadesEstilo(taxi, { ...base, opacidadRelleno: 0.4 }).relleno).toBe(0.4);
+    expect(colorConOpacidad("#ff0000", 1)).toBe("#ff0000");
+    expect(colorConOpacidad("#ff0000", 0.5)).toBe("rgb(255 0 0 / 0.5)");
+    const capas = [capa(TAXI)];
+    const cambiadas = cambiarEstilo(capas, TAXI, {
+      opacidadRelleno: 1.7,
+      opacidadContorno: -2,
+    });
+    expect(cambiadas[0]?.estilo.opacidadRelleno).toBe(1);
+    expect(cambiadas[0]?.estilo.opacidadContorno).toBe(0);
+    expect(cambiarEstilo(capas, TAXI, { opacidadRelleno: Number.NaN })).toBe(capas);
+    const { gestor, mapa } = crear();
+    await gestor.cargar(TAXI);
+    gestor.cambiarEstilo(TAXI, { opacidadRelleno: 0.4, opacidadContorno: 0.7 });
+    expect(mapa.setPaintProperty).toHaveBeenCalledWith(
+      `catalogo:${TAXI}:circle`,
+      "circle-opacity",
+      0.4,
+    );
+    expect(mapa.setPaintProperty).toHaveBeenCalledWith(
+      `catalogo:${TAXI}:circle`,
+      "circle-stroke-opacity",
+      0.7,
+    );
+    gestor.restablecerEstilo(TAXI);
+    expect(gestor.capas()[0]?.estilo.opacidadRelleno).toBeUndefined();
   });
 });

@@ -11,13 +11,23 @@ const FILL_OPACITY = 0.28;
 const LINE_WIDTH = 2;
 const CIRCLE_RADIUS = 5;
 
-/** Colores editables de una capa: relleno y contorno (línea o borde de punto). */
-export type EstiloCapa = { relleno: string; contorno: string };
+/**
+ * Estilo editable de una capa: colores de relleno y contorno (línea o borde de
+ * punto) y su opacidad (0–1). Sin opacidad explícita se usa la de por defecto.
+ */
+export type EstiloCapa = {
+  relleno: string;
+  contorno: string;
+  opacidadRelleno?: number;
+  opacidadContorno?: number;
+};
+
+export type CampoColor = "relleno" | "contorno";
 
 /** Capa del catálogo cargada en el visor. La primera de la lista se dibuja encima. */
 export type CapaCatalogo = { ref: string; visible: boolean; estilo: EstiloCapa };
 
-export type ControlEstilo = { campo: keyof EstiloCapa; etiqueta: string };
+export type ControlEstilo = { campo: CampoColor; etiqueta: string };
 
 const COLOR_HEX = /^#[0-9a-f]{6}$/i;
 const COLOR_BORDE_PUNTO = "#ffffff";
@@ -56,6 +66,12 @@ export function cambiarEstilo(
     const normalizado = valor === undefined ? null : colorValido(valor);
     if (normalizado) validos[campo] = normalizado;
   }
+  for (const campo of ["opacidadRelleno", "opacidadContorno"] as const) {
+    const valor = cambios[campo];
+    if (typeof valor === "number" && Number.isFinite(valor)) {
+      validos[campo] = Math.min(1, Math.max(0, valor));
+    }
+  }
   if (Object.keys(validos).length === 0) return capas;
   return capas.map((capa) =>
     capa.ref === ref ? { ...capa, estilo: { ...capa.estilo, ...validos } } : capa,
@@ -70,6 +86,28 @@ export function restablecerEstilo(
   return capas.map((capa) =>
     capa.ref === ref ? { ...capa, estilo: { ...porDefecto } } : capa,
   );
+}
+
+/** Opacidad por defecto: el relleno de polígonos es translúcido; el resto, opaco. */
+export function opacidadesEstilo(
+  recurso: Recurso,
+  estilo: EstiloCapa,
+): { relleno: number; contorno: number } {
+  return {
+    relleno:
+      estilo.opacidadRelleno ??
+      (tieneGeometria(recurso, "poligono") ? FILL_OPACITY : 1),
+    contorno: estilo.opacidadContorno ?? 1,
+  };
+}
+
+/** Color `#rrggbb` con opacidad como `rgb(r g b / a)`; una opacidad 1 devuelve el hex. */
+export function colorConOpacidad(color: string, opacidad: number): string {
+  const hex = colorValido(color);
+  if (!hex || opacidad >= 1) return color;
+  const n = Number.parseInt(hex.slice(1), 16);
+  const alfa = Math.round(Math.min(1, Math.max(0, opacidad)) * 100) / 100;
+  return `rgb(${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255} / ${alfa})`;
 }
 
 /** Controles de color que tienen sentido según la geometría del recurso. */
@@ -360,6 +398,7 @@ export function crearGestorCapasCatalogo(
     datos: GeoJSON.GeoJSON,
     estilo: EstiloCapa,
   ): void => {
+    const opacidad = opacidadesEstilo(recurso, estilo);
     if (map.getSource(idFuente(ref))) {
       (map.getSource(idFuente(ref)) as GeoJSONSource).setData(datos);
       return;
@@ -371,7 +410,7 @@ export function crearGestorCapasCatalogo(
         type: "fill",
         source: idFuente(ref),
         filter: ["in", ["geometry-type"], ["literal", ["Polygon", "MultiPolygon"]]],
-        paint: { "fill-color": estilo.relleno, "fill-opacity": FILL_OPACITY },
+        paint: { "fill-color": estilo.relleno, "fill-opacity": opacidad.relleno },
       });
     }
     if (tieneGeometria(recurso, "poligono") || tieneGeometria(recurso, "linea")) {
@@ -384,7 +423,11 @@ export function crearGestorCapasCatalogo(
           ["geometry-type"],
           ["literal", ["Polygon", "MultiPolygon", "LineString", "MultiLineString"]],
         ],
-        paint: { "line-color": estilo.contorno, "line-width": LINE_WIDTH },
+        paint: {
+          "line-color": estilo.contorno,
+          "line-width": LINE_WIDTH,
+          "line-opacity": opacidad.contorno,
+        },
       });
     }
     if (tieneGeometria(recurso, "punto")) {
@@ -398,17 +441,26 @@ export function crearGestorCapasCatalogo(
           "circle-radius": CIRCLE_RADIUS,
           "circle-stroke-color": estilo.contorno,
           "circle-stroke-width": 1.5,
+          "circle-opacity": opacidad.relleno,
+          "circle-stroke-opacity": opacidad.contorno,
         },
       });
     }
   };
 
   const pintarEstilo = (ref: string, estilo: EstiloCapa): void => {
-    const pintura: [(typeof sufijos)[number], string, string][] = [
+    const recurso = buscarRecurso(catalogo, ref)?.recurso;
+    if (!recurso) return;
+    const opacidad = opacidadesEstilo(recurso, estilo);
+    const pintura: [(typeof sufijos)[number], string, string | number][] = [
       ["fill", "fill-color", estilo.relleno],
+      ["fill", "fill-opacity", opacidad.relleno],
       ["line", "line-color", estilo.contorno],
+      ["line", "line-opacity", opacidad.contorno],
       ["circle", "circle-color", estilo.relleno],
+      ["circle", "circle-opacity", opacidad.relleno],
       ["circle", "circle-stroke-color", estilo.contorno],
+      ["circle", "circle-stroke-opacity", opacidad.contorno],
     ];
     for (const [sufijo, propiedad, valor] of pintura) {
       const id = idCapa(ref, sufijo);

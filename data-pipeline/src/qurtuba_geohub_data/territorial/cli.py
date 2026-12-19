@@ -1,0 +1,87 @@
+"""Interfaz de línea de comandos de la extracción territorial."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from .clip import ClipParams
+from .extract import ExtractConfig, run_extraction
+from .manifest import ManifestError, build_manifest, write_manifest
+
+DATA_PIPELINE_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_MANIFEST = DATA_PIPELINE_ROOT / "sources" / "dera" / "manifest.json"
+DEFAULT_OUT = DATA_PIPELINE_ROOT / "out" / "dera"
+DEFAULTS = ClipParams()
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="qurtuba-extract-territory",
+        description=(
+            "Extrae y recorta al término municipal las capas de una fuente de "
+            "mayor cobertura (DERA). No usa la red ni modifica los ZIP."
+        ),
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    manifest = sub.add_parser("build-manifest", help="Genera el manifiesto de capas.")
+    manifest.add_argument("--zips", type=Path, required=True)
+    manifest.add_argument("--descriptions", type=Path, required=True)
+    manifest.add_argument("--output", type=Path, default=DEFAULT_MANIFEST)
+
+    extract = sub.add_parser("extract", help="Recorta las capas y genera el informe.")
+    extract.add_argument("--zips", type=Path, required=True)
+    extract.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    extract.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    extract.add_argument("--work", type=Path, required=True)
+    extract.add_argument(
+        "--sliver-width-m", type=float, default=DEFAULTS.sliver_width_m
+    )
+    extract.add_argument(
+        "--sliver-length-m", type=float, default=DEFAULTS.sliver_length_m
+    )
+    extract.add_argument(
+        "--coverage-threshold", type=float, default=DEFAULTS.coverage_threshold
+    )
+    extract.add_argument("--area-min-km2", type=float, default=DEFAULTS.area_min_km2)
+    extract.add_argument("--area-max-km2", type=float, default=DEFAULTS.area_max_km2)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.command == "build-manifest":
+        try:
+            manifest = build_manifest(args.descriptions, args.zips)
+        except ManifestError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+        write_manifest(manifest, args.output)
+        print(
+            f"Manifiesto escrito en {args.output}: {len(manifest['layers'])} capas, "
+            f"{len(manifest['out_of_scope'])} fuera de alcance."
+        )
+        return 0
+
+    params = ClipParams(
+        sliver_width_m=args.sliver_width_m,
+        sliver_length_m=args.sliver_length_m,
+        coverage_threshold=args.coverage_threshold,
+        area_min_km2=args.area_min_km2,
+        area_max_km2=args.area_max_km2,
+    )
+    config = ExtractConfig(args.manifest, args.zips, args.out, args.work, params)
+    report = run_extraction(config, progress=lambda m: print(m, file=sys.stderr))
+    if report["estado"] != "correcta":
+        for error in report["errores_bloqueantes"]:
+            print(f"Error: {error}", file=sys.stderr)
+        return 1
+    print(f"Extracción correcta: {report['resumen']['n_salida']} entidades de salida.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

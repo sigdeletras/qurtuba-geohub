@@ -1,6 +1,6 @@
 # ADR 0011: ingesta de fuentes cartográficas de mayor cobertura con recorte territorial y licencia general DERA
 
-- Estado: propuesto (pendiente de aprobación del mantenedor)
+- Estado: aceptado por el mantenedor el 2026-12-18
 - Fecha: 2026-12-18
 - Contexto: ADR 0001, ADR 0005 y ADR 0009
 - Alcance: pipeline de datos y catálogo; fuentes cuya cobertura geográfica supera el término municipal de Córdoba

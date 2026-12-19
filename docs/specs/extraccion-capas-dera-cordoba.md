@@ -4,7 +4,7 @@ Estado: aprobada por el mantenedor el 2026-12-18 (nivel L2), con los umbrales fi
 Fecha: 2026-12-18.
 Feature: `extraccion-capas-dera-cordoba`.
 Issue: #174.
-Relacionado con: ADR 0001, ADR 0005, ADR 0009, ADR 0011 (propuesto), `docs/specs/catalogo-integracion-hibrida-municipal.md` y `docs/specs/licencia-ckan-municipal.md`.
+Relacionado con: ADR 0001, ADR 0005, ADR 0009, ADR 0011 (aceptado el 2026-12-18), `docs/specs/catalogo-integracion-hibrida-municipal.md` y `docs/specs/licencia-ckan-municipal.md`.
 
 ## 1. Objetivo
 
@@ -263,4 +263,42 @@ Un umbral de área no separa bien (el ruido llega a 4.335 m² y hay solapes real
 **Rendimiento:** el procesamiento de las 228 capas tardó menos de 2 minutos; la extracción de los ZIP domina el tiempo total. La lectura con máscara espacial es suficiente incluso para `T02_08_Malla250m` (1,4 millones de celdas).
 
 **Avisos de lectura:** campos de fecha con formato no conforme (`fecha_inco`) que GDAL interpreta con una advertencia. No afectan a la geometría; el informe debe recogerlos.
+
+## 17. Resultados de la implementación y desviaciones (2026-12-18)
+
+Implementación en `data-pipeline/src/qurtuba_geohub_data/territorial/` (CLI `qurtuba-extract-territory`, subcomandos `build-manifest` y `extract`), manifiesto en `data-pipeline/sources/dera/manifest.json` y 45 pruebas sintéticas nuevas. Los gates de Python pasan (ruff, formato, mypy estricto y 243 tests). Ejecución real sobre los 13 paquetes: 228 capas procesadas, sin errores, unos 2 minutos.
+
+| Medida | Spike | Implementación |
+|---|---|---|
+| Capas con entidades / sin ninguna | 172 / 56 | 170 / 58 |
+| Entidades que intersectan (predicado) | 34.905 | 34.905 |
+| Degeneradas (solo contacto de borde) | 88 | 88 |
+| Entidades de salida | 34.817 | **34.754** |
+| Recortadas | 2.510 | **2.430** |
+| Capas que cubren ≥ 99 % | 47 | 47 |
+| Capas con discrepancia cruzada | 12 de 87 | 12 de 87 |
+| Inválidas, vacías, U+FFFD, duplicados | 0 | 0 |
+
+La verificación independiente del coordinador sobre los GeoPackage de salida confirma 170 capas, 34.754 entidades, 2.430 recortadas, todas dentro del término, válidas y en EPSG:25830.
+
+**Diferencias respecto al spike:**
+
+- La salida baja de 34.817 a 34.754 porque el spike no aplicó la regla de astillas. Se descartaron 1.838 piezas astilla y 63 entidades completas, sobre todo en `T13_27_SeccionCensal`, `T07_02_EntidadSingular`, `T02_08_Malla250m`, `T09_14_RedCarreteras` y `T09_19_Camino`.
+- `T13_15_PlanSubregional` y `T13_37_Mancomunidades` solo tocan el borde: sus entidades quedan degeneradas y no generan salida.
+
+**Decisiones de implementación en puntos ambiguos de la spec:**
+
+1. Las líneas que recorren el borde del término (`T13_35_LimiteAdministrativo`) se conservan: su intersección tiene longitud positiva. No se marcan como recortadas si la geometría no cambia.
+2. `dera_recortada` marca solo el recorte, no la reparación. Se añade siempre `dera_fid` (FID original) y se conserva `id_dera`.
+3. En la comprobación cruzada, un campo de un solo valor distinto de Córdoba cuenta como «otro municipio»; en un campo lista solo si no incluye Córdoba.
+4. Capas adicionales con OSM en su descripción: `T09_09_ParadaAutobus` y `T12_22_EstablecimientoOcio`. Entran incluidas con estado `review_required`, de modo que son 15 capas en revisión, no 13.
+5. Los terceros detectados por palabra clave (Catastro, REDIAM, Ministerio) se anotan en `notes` de 83 capas sin cambiar su estado.
+6. Validaciones bloqueantes: CRS, tipo de geometría, salida fuera del término, inválidas residuales, U+FFFD, duplicados de `id_dera`, hash de ZIP distinto al del manifiesto y falta de licencia o atribución. Un fallo deja `informe-fallido.json` y no sustituye la salida anterior. La comprobación cruzada, la cobertura y las capas vacías son avisos.
+7. El informe no contiene rutas absolutas. El SHA-256 del `.gpkg` cambia entre ejecuciones por marcas internas de SQLite; la reproducibilidad se comprueba sobre el contenido normalizado (`contenido_sha256`).
+8. El manifiesto tiene 228 capas (208 `verified_by_general_terms`, 5 OSM con `general_terms_with_third_party_notice` y 15 `review_required`) y una lista aparte `out_of_scope` con 38 entradas. Los títulos se derivan del nombre de la capa porque DERA no publica un título.
+9. Los GeoPackage de salida usan el nombre interno del fichero de cada ZIP, no siempre el del ZIP. Un paquete no genera salida: el de medio marino, sin entidades dentro del término. Salen 12 ficheros de 13 paquetes.
+
+**Medidas heredadas sin recalcular:** 21 capas (las 14 del spike más `T03_05_Marisma` y varias de `T11_*` con `superf_ha`). El detalle está en `informe.md`.
+
+**Pendiente:** el umbral de longitud de 1 m descarta 10 entidades en `T09_14_RedCarreteras` y 6 en `T09_19_Camino` y sigue siendo provisional; revisar con `informe.md`. `./init.sh` no pudo completarse en esta sesión por un bloqueo de `node_modules` ajeno al código (ver `PROGRESS.md`). La validación independiente L2 (`feature-validator`) sigue pendiente.
 

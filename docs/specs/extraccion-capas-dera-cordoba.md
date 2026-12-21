@@ -1,6 +1,6 @@
 # Especificación: extracción territorial de capas DERA para Córdoba
 
-Estado: aprobada por el mantenedor el 2026-12-18 (nivel L2), con los umbrales fijados por el spike de solo lectura de esa fecha (§16). Pendiente de implementación.
+Estado: aprobada por el mantenedor el 2026-12-18 (nivel L2), con los umbrales fijados por el spike de solo lectura de esa fecha (§16). Implementada (§17); validada por un subagente con `feature-validator` el 2026-12-21 (accept, sin hallazgos bloqueantes); pendiente de la aceptación del mantenedor.
 Fecha: 2026-12-18.
 Feature: `extraccion-capas-dera-cordoba`.
 Issue: #174.
@@ -135,7 +135,7 @@ Estado por capa en el manifiesto:
 - **Incluidas con atribución adicional a OpenStreetMap:** `01_01_Cumbre`, `01_02_PuertoMontana`, `07_06_ZonaVerde`, `09_23_CarrilBici` y `12_14_GranComercio` integran datos de OSM según su descripción en DERA. Decisión del mantenedor del 2026-12-18: **se incluyen** y se nombra el origen **con la misma denominación que usa DERA** en la descripción de cada capa («Open Street Map (OSM)» u «OpenStreetMap»), además de la atribución general al IECA. El manifiesto guarda la frase de origen literal de DERA por capa (`source_note`) y la ficha la muestra. Estado de licencia `general_terms_with_third_party_notice`.
   - **Riesgo asumido:** OSM se publica bajo ODbL, que exige atribución a los colaboradores de OpenStreetMap, indicar la licencia y mantener en condiciones análogas las bases de datos derivadas. Nombrar el origen como lo hace DERA no equivale necesariamente a cumplir la ODbL. No se ha verificado qué condiciones aplica el IECA a su integración. Se documenta como riesgo del mantenedor y puede revisarse (por ejemplo añadiendo «© colaboradores de OpenStreetMap» y enlace a la ODbL, o excluyendo las capas).
 - **Revisar:** capas que citan OSM o Google Maps solo como fuente de validación del inventario (`08_03`, `09_29`, `10_27`, `12_01`, `12_02`, `12_03`, `12_05`, `12_06`, `12_07`, `12_11`, `12_18`, `12_32`, `12_33`). No bloquean; se anotan.
-- **Aviso de calidad:** `13_34_DistritoHidrografico` indica «Esta información no tiene validez legal»; debe mostrarse en la ficha.
+- **Aviso de calidad:** `13_34_DistritoHidrografico` indica «Esta información no tiene validez legal»; debe mostrarse en la ficha. La capa quedó excluida el 2026-12-21 (§2) y el aviso solo aplicaría si se reincorpora.
 - **Fuente de terceros con condiciones propias:** otras capas procedentes de organismos estatales o de REDIAM sin licencia declarada. Se anotan para revisión; la política general se aplica según la decisión del mantenedor.
 
 Compatibilidad del recorte con la condición «no alterar el sentido»: el recorte es una transformación documentada, marcada por entidad y trazable al original.
@@ -162,20 +162,20 @@ No realizan peticiones de red.
 
 ## 10. Criterios de aceptación
 
-- [ ] El script lee los ZIP sin modificarlos y no versiona datos originales.
-- [ ] El territorio de Córdoba se obtiene de `T13_01_TerminoMunicipal` y supera sus comprobaciones.
-- [ ] Todas las capas aplican la regla «intersecta y recorta» con tratamiento por tipo de geometría.
-- [ ] Las entidades recortadas llevan `dera_recortada` y se conservan los atributos y el identificador original.
-- [ ] Los campos de medida heredados no se recalculan y quedan listados en el informe.
-- [ ] Geometrías degeneradas, vacías, inválidas y astillas se descartan o reparan de forma contada y documentada.
-- [ ] La comprobación cruzada de código y nombre informa de las discrepancias sin descartar entidades en silencio.
-- [ ] Las capas con 0 entidades o cobertura total del término quedan marcadas.
-- [ ] El manifiesto cubre las 228 capas, con descripción, estado de licencia y decisión de inclusión.
-- [ ] Las 5 capas con datos de OSM figuran en el manifiesto como incluidas, con la frase de origen literal de DERA y el riesgo ODbL anotado, y su atribución se muestra junto a la del IECA.
-- [ ] El informe es reproducible entre ejecuciones con las mismas entradas.
-- [ ] Un fallo no sustituye la última salida válida.
-- [ ] Las pruebas con datos sintéticos pequeños cubren los casos de §12 y los gates del repositorio pasan.
-- [ ] La validación independiente L2 (`feature-validator`) confirma la coherencia entre ADR, especificación, manifiesto, informe y pruebas.
+- [x] El script lee los ZIP sin modificarlos y no versiona datos originales.
+- [x] El territorio de Córdoba se obtiene de `T13_01_TerminoMunicipal` y supera sus comprobaciones.
+- [x] Todas las capas aplican la regla «intersecta y recorta» con tratamiento por tipo de geometría.
+- [x] Las entidades recortadas llevan `dera_recortada` y se conservan los atributos y el identificador original.
+- [x] Los campos de medida heredados no se recalculan y quedan listados en el informe.
+- [x] Geometrías degeneradas, vacías, inválidas y astillas se descartan o reparan de forma contada y documentada.
+- [x] La comprobación cruzada de código y nombre informa de las discrepancias sin descartar entidades en silencio.
+- [x] Las capas con 0 entidades o cobertura total del término quedan marcadas.
+- [x] El manifiesto cubre las 228 capas, con descripción, estado de licencia y decisión de inclusión.
+- [x] Las 5 capas con datos de OSM figuran en el manifiesto como incluidas, con la frase de origen literal de DERA y el riesgo ODbL anotado. Mostrar su atribución junto a la del IECA corresponde a la unidad 2.
+- [x] El informe es reproducible entre ejecuciones con las mismas entradas.
+- [x] Un fallo no sustituye la última salida válida.
+- [x] Las pruebas con datos sintéticos pequeños cubren los casos de §12 y los gates del repositorio pasan.
+- [ ] La validación independiente L2 (`feature-validator`) confirma la coherencia entre ADR, especificación, manifiesto, informe y pruebas. Ejecutada el 2026-12-21 por un subagente de la misma sesión (accept); pendiente de confirmación del mantenedor o de una sesión distinta.
 
 ## 11. Unidad 2 (fuera de esta especificación)
 

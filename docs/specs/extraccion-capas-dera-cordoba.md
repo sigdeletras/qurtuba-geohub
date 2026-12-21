@@ -27,6 +27,7 @@ Esta unidad **no** da de alta las capas en el catálogo ni en el visor (unidad 2
 - `T07_04_Manzana` (256.097 entidades; origen Catastro), por decisión del mantenedor.
 - Capas de contexto 14 y 15 (mundo y Europa), sin GeoPackage en los paquetes descargados.
 - El paquete de toponimia maquetada (shapefile y PDF): formato distinto. Queda fuera de la primera versión.
+- 25 capas de límites administrativos del paquete 13, por decisión del mantenedor del 2026-12-21: `T13_01_Provincia`, `T13_03` a `T13_13` (juntas electorales, demarcaciones, distritos y comarcas), `T13_17`, `T13_19`, `T13_21`, `T13_22`, `T13_23`, `T13_33`, `T13_34`, `T13_35_LimiteAdministrativo`, `T13_38_DCalidad_DOrigen`, `T13_38_DCalidad_DOrigenProtegida`, `T13_39`, `T13_40` y `T13_41`. Permanecen en el manifiesto con `inclusion: excluded` y su motivo, pero no se extraen ni se cargan.
 - Alta en el catálogo y el visor, publicación de derivados y formato de distribución (unidad 2).
 - Cualquier servidor, base de datos o dependencia nueva.
 
@@ -301,4 +302,10 @@ La verificación independiente del coordinador sobre los GeoPackage de salida co
 **Medidas heredadas sin recalcular:** 21 capas (las 14 del spike más `T03_05_Marisma` y varias de `T11_*` con `superf_ha`). El detalle está en `informe.md`.
 
 **Pendiente:** el umbral de longitud de 1 m descarta 10 entidades en `T09_14_RedCarreteras` y 6 en `T09_19_Camino` y sigue siendo provisional; revisar con `informe.md`. `./init.sh` no pudo completarse en esta sesión por un bloqueo de `node_modules` ajeno al código (ver `PROGRESS.md`). La validación independiente L2 (`feature-validator`) sigue pendiente.
+
+### Actualización del 2026-12-21: exclusión de 25 capas
+
+Por decisión del mantenedor se excluyen 25 capas de límites administrativos (§2). El manifiesto conserva las 228 entradas, 203 incluidas y 25 con `inclusion: excluded`; la constante `MAINTAINER_EXCLUDED` del generador mantiene la exclusión al regenerar el manifiesto. Nueva ejecución real sobre los 13 paquetes: 203 capas procesadas, sin errores, 145 con salida y 58 sin entidades; 34.742 entidades intersectan con interior no vacío, 23 degeneradas, 55 entidades descartadas por astilla y **34.687 entidades de salida** (2.389 recortadas), todas dentro del término. Capas que cubren todo el término: 24; capas con discrepancia cruzada: 10 de 111. Pruebas: 245 (dos nuevas: la exclusión llega al extractor y el manifiesto versionado coincide con la constante).
+
+Los números de la tabla anterior corresponden a las 228 capas antes de la exclusión.
 

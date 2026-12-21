@@ -1388,7 +1388,7 @@
       "Recorte sobre datos sintéticos: puntos, líneas y polígonos dentro, fuera, en el borde y multi-parte.",
       "Geometrías degeneradas, inválidas, vacías y astillas descartadas o reparadas de forma contada.",
       "Comprobación cruzada de código y nombre de municipio sin descartar entidades en silencio.",
-      "Manifiesto de 228 capas con descripción, estado de licencia y decisión de inclusión; 5 capas con OSM incluidas con la atribución de origen literal de DERA.",
+      "Manifiesto de 228 capas con descripción, estado de licencia y decisión de inclusión (203 incluidas y 25 excluidas por el mantenedor el 2026-12-21); 5 capas con OSM incluidas con la atribución de origen literal de DERA.",
       "Informe reproducible entre dos ejecuciones y sin sustituir la última salida válida ante un fallo.",
       "Ejecutar los gates de Python (ruff, mypy, pytest), npm run check y ./init.sh.",
       "Validación independiente L2 con feature-validator en otra sesión."
@@ -1399,8 +1399,31 @@
       "Inventario de solo lectura 2026-12-18: 229 capas vectoriales en EPSG:25830; 228 en alcance (excluida T07_04_Manzana); 228 con descripción.",
       "Issue #174: https://github.com/sigdeletras/qurtuba-geohub/issues/174",
     "2026-12-18: especificación aprobada por el mantenedor. Spike de solo lectura sobre 228 capas: 172 con entidades, 56 sin ninguna, 34.817 entidades de salida (unos 36 MB en GeoJSON), 0 errores, umbral de astilla por anchura media de 1 m (docs/specs/extraccion-capas-dera-cordoba.md, sección 16).",
-    "2026-12-18: implementación en data-pipeline/src/qurtuba_geohub_data/territorial/ (CLI qurtuba-extract-territory) y data-pipeline/sources/dera/manifest.json; ruff, formato, mypy estricto y 243 tests de Python en verde; ejecución real sobre los 13 paquetes: 228 capas sin errores, 170 con salida, 34.754 entidades (2.430 recortadas), todas dentro del término, válidas y en EPSG:25830, verificado de forma independiente por el coordinador. Implementación delegada a sonnet (claude-sonnet-5-5) con effort medium. 2026-12-19: tras reinstalar node_modules (el servidor Vite que lo bloqueaba ya no estaba en ejecución), ./init.sh completo en verde (npm ci, hook, checks y build); commit d17f9b7 con el hook en verde. Pendiente: validación independiente L2 y revisión humana del informe (umbral de longitud de 1 m)."
+    "2026-12-18: implementación en data-pipeline/src/qurtuba_geohub_data/territorial/ (CLI qurtuba-extract-territory) y data-pipeline/sources/dera/manifest.json; ruff, formato, mypy estricto y 243 tests de Python en verde; ejecución real sobre los 13 paquetes: 228 capas sin errores, 170 con salida, 34.754 entidades (2.430 recortadas), todas dentro del término, válidas y en EPSG:25830, verificado de forma independiente por el coordinador. Implementación delegada a sonnet (claude-sonnet-5-5) con effort medium. 2026-12-19: tras reinstalar node_modules (el servidor Vite que lo bloqueaba ya no estaba en ejecución), ./init.sh completo en verde (npm ci, hook, checks y build); commit d17f9b7 con el hook en verde. 2026-12-21: 25 capas de límites administrativos excluidas por el mantenedor; nueva ejecución real sobre 203 capas (145 con salida, 34.687 entidades, 0 errores) y 245 tests de Python en verde. Pendiente: validación independiente L2 y revisión humana del informe (umbral de longitud de 1 m)."
     ],
     "notes": "Nivel L2 (corrección geoespacial, topología y datos). Unidad 1 de 2: la unidad 2 (alta en catálogo y visor, formato y almacenamiento de derivados) se especifica tras medir los recortes. Licencia general CC BY 4.0 de DERA aceptada por el mantenedor el 2026-12-18; 5 capas con datos de OSM incluidas por decisión del mantenedor (2026-12-18), nombrando el origen como DERA; riesgo ODbL asumido."
+  },
+  {
+    "id": "alta-catalogo-visor-dera",
+    "area": "datos",
+    "title": "Alta de las capas DERA recortadas en el catálogo y el visor",
+    "user_visible_behavior": "Las capas DERA recortadas al término de Córdoba aparecen en el catálogo con metadatos, licencia CC BY 4.0, atribución y enlace a la fuente, y se pueden cargar en el visor 2D/3D como el resto de capas del catálogo.",
+    "depends_on": [
+      "extraccion-capas-dera-cordoba",
+      "visor-capas-catalogo-gestion"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Conversión a GeoJSON EPSG:4326 reproducible, con recuentos, validez, contención y atributos iguales a la salida de la unidad 1.",
+      "Fallo sin sustituir la última publicación válida ni alterar los datos municipales.",
+      "Catálogo y visor con 145 recursos: agrupación, búsqueda, avisos de OSM y de terceros, capas pesadas, responsive y teclado.",
+      "Ejecutar los gates de Python, npm run check, npm run build y ./init.sh.",
+      "Validación independiente L2 con feature-validator en otra sesión."
+    ],
+    "evidence": [
+      "Especificación L2 propuesta: docs/specs/alta-catalogo-visor-dera.md (pendiente de aprobación; decisiones abiertas en la sección 14).",
+      "Issue #176: https://github.com/sigdeletras/qurtuba-geohub/issues/176"
+    ],
+    "notes": "Nivel L2 (reproyección, datos y licencia de terceros). Unidad 2 de 2 de DERA. Bloqueada hasta que extraccion-capas-dera-cordoba esté accepted y la PR #175 integrada. Pendiente: aprobación del mantenedor."
   }
 ]

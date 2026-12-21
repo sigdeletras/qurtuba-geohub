@@ -12,6 +12,7 @@ import pyogrio
 import pytest
 from shapely.geometry import Point, box
 
+from qurtuba_geohub_data.territorial import manifest as manifest_module
 from qurtuba_geohub_data.territorial.cli import main
 from qurtuba_geohub_data.territorial.clip import (
     FID_COLUMN,
@@ -167,6 +168,42 @@ def test_build_manifest_content(tmp_path: Path) -> None:
     assert len(manifest["license"]["conditions"]) == 5
     assert len(manifest["source"]["packages"]) == 3
     assert all(len(p["sha256"]) == 64 for p in manifest["source"]["packages"])
+
+
+def test_maintainer_excluded_layers_are_not_extracted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        manifest_module, "MAINTAINER_EXCLUDED", ("T13_31_DemarcacionZBSS",)
+    )
+    zips = tmp_path / "zips"
+    make_zips(zips)
+    path = make_manifest(tmp_path, zips)
+    layers = {
+        entry["id"]: entry
+        for entry in json.loads(path.read_text(encoding="utf-8"))["layers"]
+    }
+    assert layers["T13_31_DemarcacionZBSS"]["inclusion"] == "excluded"
+    assert "decisión del mantenedor" in layers["T13_31_DemarcacionZBSS"]["reason"]
+    assert layers["T01_01_Cumbre"]["inclusion"] == "included"
+    report = run(tmp_path, zips, path, "out")
+    assert report["estado"] == "correcta", report["errores_bloqueantes"]
+    processed = {r["id"] for r in report["capas"]}
+    assert "T13_31_DemarcacionZBSS" not in processed
+    assert "T13_01_TerminoMunicipal" in processed
+    assert report["resumen"]["capas_manifiesto"] == 4
+    assert report["resumen"]["capas_procesadas"] == 3
+    names = [n for n, _ in pyogrio.list_layers(tmp_path / "out" / "13.gpkg")]
+    assert names == ["T13_01_TerminoMunicipal"]
+
+
+def test_committed_manifest_matches_maintainer_exclusions() -> None:
+    path = Path(__file__).resolve().parents[1] / "sources" / "dera" / "manifest.json"
+    layers = json.loads(path.read_text(encoding="utf-8"))["layers"]
+    excluded = {e["id"] for e in layers if e["inclusion"] == "excluded"}
+    assert excluded == set(manifest_module.MAINTAINER_EXCLUDED)
+    assert len(excluded) == 25
+    assert all(e["inclusion"] in {"included", "excluded"} for e in layers)
 
 
 def run(tmp_path: Path, zips: Path, manifest: Path, name: str) -> dict[str, Any]:

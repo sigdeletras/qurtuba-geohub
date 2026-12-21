@@ -101,6 +101,38 @@ REVIEW_VALIDATION_ONLY = (
 # Capas cuya descripción nombra OSM como fuente de datos pero que no figuran
 # en la decisión del mantenedor; se marcan para revisión sin excluirlas.
 REVIEW_OSM_NOT_DECIDED = ("T09_09_ParadaAutobus", "T12_22_EstablecimientoOcio")
+# Capas excluidas por decisión del mantenedor (2026-12-21): permanecen en el
+# manifiesto con su descripción y motivo, pero no se extraen ni se cargan.
+MAINTAINER_EXCLUDED = (
+    "T13_38_DCalidad_DOrigenProtegida",
+    "T13_41_DemarcacionTransporteMetro",
+    "T13_40_DemarcacionEclesiastica",
+    "T13_39_UnidadPOTA",
+    "T13_38_DCalidad_DOrigen",
+    "T13_35_LimiteAdministrativo",
+    "T13_34_DistritoHidrografico",
+    "T13_33_DemarcacionSAE",
+    "T13_01_Provincia",
+    "T13_03_JuntaElectoralZona",
+    "T13_04_DemarcacionTributaria",
+    "T13_05_DistritoNotarial",
+    "T13_06_DemarcacionJudicial",
+    "T13_07_DemarcacionGuardiaCivil",
+    "T13_08_DistritoSanitario",
+    "T13_09_ZonaBasicaSalud",
+    "T13_10_ComarcaAgraria",
+    "T13_11_ComarcaGanadera",
+    "T13_12_ZonaRuralLeader",
+    "T13_13_OCA",
+    "T13_17_DemarcacionIDTA",
+    "T13_19_DemarcacionTDT",
+    "T13_21_GestionResiduosMunicipales",
+    "T13_22_DemarcacionCatastro",
+    "T13_23_DemarcacionCEPS",
+)
+MAINTAINER_EXCLUDED_REASON = (
+    "Excluida por decisión del mantenedor (2026-12-21): no se carga en el catálogo."
+)
 QUALITY_NOTICES = {
     "T13_34_DistritoHidrografico": "Esta información no tiene validez legal.",
 }
@@ -372,7 +404,11 @@ def _layer_entry(
     if correction:
         entry["description_correction"] = correction
     entry["license"] = {"status": status}
-    entry["inclusion"] = "included"
+    if layer_id in MAINTAINER_EXCLUDED:
+        entry["inclusion"] = "excluded"
+        reason = MAINTAINER_EXCLUDED_REASON
+    else:
+        entry["inclusion"] = "included"
     entry["reason"] = reason
     entry["notes"] = notes
     return entry

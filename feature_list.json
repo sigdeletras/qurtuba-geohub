@@ -1370,5 +1370,37 @@
       "Integrada en master mediante la PR #172 (merge 1cfc0b1, 2026-12-18) con CI en verde; Issue #168 cerrado. Estado accepted a petición del mantenedor tras su validación; L1 no requiere validación independiente."
     ],
     "notes": "Nivel L1. #167 integrada. Sin persistencia de estilo ni simbología por atributo."
+  },
+  {
+    "id": "extraccion-capas-dera-cordoba",
+    "area": "datos",
+    "title": "Extraer y validar las capas DERA recortadas al término de Córdoba",
+    "user_visible_behavior": "El mantenedor ejecuta un script local que, a partir de los GeoPackage de DERA, obtiene las entidades que intersectan el término municipal de Córdoba recortadas a él, con manifiesto de capas, estado de licencia, validaciones e informe reproducible. Sin cambios visibles en el catálogo ni en el visor.",
+    "depends_on": [
+      "registro-fuentes",
+      "validar-registro-fuentes",
+      "licencia-ckan-municipal",
+      "metadatos-procedencia"
+    ],
+    "status": "passing",
+    "verification": [
+      "Comprobar el territorio de Córdoba desde T13_01_TerminoMunicipal (cod_mun 14021, área 1.250-1.260 km2, válido, EPSG:25830).",
+      "Recorte sobre datos sintéticos: puntos, líneas y polígonos dentro, fuera, en el borde y multi-parte.",
+      "Geometrías degeneradas, inválidas, vacías y astillas descartadas o reparadas de forma contada.",
+      "Comprobación cruzada de código y nombre de municipio sin descartar entidades en silencio.",
+      "Manifiesto de 228 capas con descripción, estado de licencia y decisión de inclusión; 5 capas con OSM incluidas con la atribución de origen literal de DERA.",
+      "Informe reproducible entre dos ejecuciones y sin sustituir la última salida válida ante un fallo.",
+      "Ejecutar los gates de Python (ruff, mypy, pytest), npm run check y ./init.sh.",
+      "Validación independiente L2 con feature-validator en otra sesión."
+    ],
+    "evidence": [
+      "Especificación L2: docs/specs/extraccion-capas-dera-cordoba.md (aprobada por el mantenedor el 2026-12-18).",
+      "ADR 0011 aceptado por el mantenedor el 2026-12-18: docs/adr/0011-ingesta-fuentes-recorte-territorial.md.",
+      "Inventario de solo lectura 2026-12-18: 229 capas vectoriales en EPSG:25830; 228 en alcance (excluida T07_04_Manzana); 228 con descripción.",
+      "Issue #174: https://github.com/sigdeletras/qurtuba-geohub/issues/174",
+    "2026-12-18: especificación aprobada por el mantenedor. Spike de solo lectura sobre 228 capas: 172 con entidades, 56 sin ninguna, 34.817 entidades de salida (unos 36 MB en GeoJSON), 0 errores, umbral de astilla por anchura media de 1 m (docs/specs/extraccion-capas-dera-cordoba.md, sección 16).",
+    "2026-12-18: implementación en data-pipeline/src/qurtuba_geohub_data/territorial/ (CLI qurtuba-extract-territory) y data-pipeline/sources/dera/manifest.json; ruff, formato, mypy estricto y 243 tests de Python en verde; ejecución real sobre los 13 paquetes: 228 capas sin errores, 170 con salida, 34.754 entidades (2.430 recortadas), todas dentro del término, válidas y en EPSG:25830, verificado de forma independiente por el coordinador. Implementación delegada a sonnet (claude-sonnet-5-5) con effort medium. 2026-12-19: tras reinstalar node_modules (el servidor Vite que lo bloqueaba ya no estaba en ejecución), ./init.sh completo en verde (npm ci, hook, checks y build); commit d17f9b7 con el hook en verde. Pendiente: validación independiente L2 y revisión humana del informe (umbral de longitud de 1 m)."
+    ],
+    "notes": "Nivel L2 (corrección geoespacial, topología y datos). Unidad 1 de 2: la unidad 2 (alta en catálogo y visor, formato y almacenamiento de derivados) se especifica tras medir los recortes. Licencia general CC BY 4.0 de DERA aceptada por el mantenedor el 2026-12-18; 5 capas con datos de OSM incluidas por decisión del mantenedor (2026-12-18), nombrando el origen como DERA; riesgo ODbL asumido."
   }
 ]

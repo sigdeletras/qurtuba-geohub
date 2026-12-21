@@ -15,6 +15,7 @@ qurtuba-validate-registry = "qurtuba_geohub_data.registry:main"
 qurtuba-collect = "qurtuba_geohub_data.collector:main"
 qurtuba-provenance = "qurtuba_geohub_data.provenance:main"
 qurtuba-build-lod1-pilot = "qurtuba_geohub_data.lod1.cli:main"
+qurtuba-extract-territory = "qurtuba_geohub_data.territorial.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.9.16,<0.10.0"]
@@ -47,7 +48,7 @@ module = [
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = ["qurtuba_geohub_data.lod1.*"]
+module = ["qurtuba_geohub_data.lod1.*", "qurtuba_geohub_data.territorial.*"]
 disallow_untyped_calls = false
 warn_return_any = false
 

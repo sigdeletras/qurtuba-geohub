@@ -1,0 +1,5 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.785426,37.883834]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":29,"dera_recortada":false,"id_dera":11214600000067,"municipio":"Córdoba","nombre":"Mercado Victoria","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.774471,37.88313]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":30,"dera_recortada":false,"id_dera":11214600000068,"municipio":"Córdoba","nombre":"Mercado de Abastos de la Corredera","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.815569,37.880305]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":172,"dera_recortada":false,"id_dera":11214600000210,"municipio":"Córdoba","nombre":"Mercado Parque Azahara","provincia":"Córdoba"},"type":"Feature"}
+],"type":"FeatureCollection"}

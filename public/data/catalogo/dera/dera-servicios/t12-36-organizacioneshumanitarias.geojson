@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.782886,37.883438]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":7,"dera_recortada":false,"direccion":"C/ Pérez de Castro, 4. 41003, Córdoba, Córdoba","id_dera":11226300000007,"municipio":"Córdoba","nombre":"Cáritas Diocesana de Córdoba","provincia":"Córdoba","tipo":"Cáritas"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.801642,37.885092]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":40,"dera_recortada":false,"direccion":"C/ Cañada Real de Mestas, 2. 14005, Córdoba, Córdoba","id_dera":11226300000040,"municipio":"Córdoba","nombre":"Cruz Roja Oficina Provincial Córdoba","provincia":"Córdoba","tipo":"Cruz roja"},"type":"Feature"}
+],"type":"FeatureCollection"}

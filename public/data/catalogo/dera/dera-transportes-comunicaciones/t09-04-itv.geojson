@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.713639,37.906533]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","correo":"ITV-cordoba2@veiasa.es","dera_fid":6,"dera_recortada":false,"direccion":"CALLE IMPRENTA DE LA ALBORADA, 0","id_dera":10906600006080,"localidad":"Pol. Ind. Las Quemadas","municipio":"Córdoba","nombre":"Estación ITV de Córdoba – Las Quemadas","provincia":"Córdoba","telefono":"957749548","tipo_itv":"Estaciones de ITV"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.791871,37.8524]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","correo":"ITV-cordoba@veiasa.es","dera_fid":48,"dera_recortada":false,"direccion":"CALLE INGENIERO TORRES QUEVEDO, 2","id_dera":10906600006079,"localidad":"Pol. Ind. La Torrecilla","municipio":"Córdoba","nombre":"Estación ITV de Córdoba – Ingeniero Torres Quevedo","provincia":"Córdoba","telefono":"957109088","tipo_itv":"Estaciones de ITV"},"type":"Feature"}
+],"type":"FeatureCollection"}

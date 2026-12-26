@@ -35,6 +35,11 @@ const ICONOS: Record<string, string> = {
   ciudad:
     '<path d="M4 20V9l5-3v14M9 20V4l7 3v13M16 20v-9l4 2v7M3 20h18M12 9h1M12 13h1"/>',
   patrimonio: '<path d="M3 9l9-5 9 5zM5 9v9M9.500 9v9M14.500 9v9M19 9v9M3 20h18"/>',
+  cartografia:
+    '<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>',
+  "medio-fisico": '<path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/>',
+  economia: '<path d="M4 20h16M7 20v-7M12 20V6M17 20v-10"/>',
+  energia: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
   servicios:
     '<path d="M12 21s-6-5.500-6-11a6 6 0 0 1 12 0c0 5.500-6 11-6 11zM12 7.500v5M9.500 10h5"/>',
 };
@@ -234,6 +239,12 @@ function renderTransformaciones(recurso: Recurso): string {
         </details>`;
 }
 
+function renderNotaOrigen(recurso: Recurso): string {
+  if (!recurso.nota_origen) return "";
+  return `
+        <p class="cat-note cat-origin"><strong>Origen de los datos (según el productor):</strong> ${escapar(recurso.nota_origen)}</p>`;
+}
+
 function renderDescripcion(texto: string): string {
   const corto = resumirTexto(texto);
   if (corto === texto.trim()) return `<p>${escapar(texto)}</p>`;
@@ -258,7 +269,7 @@ function renderRecurso(dataset: Dataset, recurso: Recurso): string {
         <p class="cat-card__meta">
           ${escapar(recurso.formato)} · ${escapar(geometria)} ·
           ${recurso.entidades.toLocaleString("es-ES")} entidades · ${formatearBytes(recurso.bytes)}
-        </p>${renderTransformaciones(recurso)}
+        </p>${renderNotaOrigen(recurso)}${renderTransformaciones(recurso)}
       </div>
       <div class="cat-resource__actions">
         <a class="primary-link" href="${urlVisorRecurso(dataset.id, recurso.id)}">Visualizar en el visor</a>

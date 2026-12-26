@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.867465,37.886208]],"type":"MultiPoint"},"properties":{"codigo_ine":"14021","dera_fid":5,"dera_recortada":false,"id_dera":11112200000005,"municipio":"Córdoba","nombre":"Madinat al-Zahra","provincia":"CÓRDOBA","tipo":"Conjunto"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.783412,37.879802]],"type":"MultiPoint"},"properties":{"codigo_ine":"14021","dera_fid":10,"dera_recortada":false,"id_dera":11112200000010,"municipio":"Córdoba","nombre":"Sinagoga de Córdoba","provincia":"CÓRDOBA","tipo":"Enclave"},"type":"Feature"}
+],"type":"FeatureCollection"}

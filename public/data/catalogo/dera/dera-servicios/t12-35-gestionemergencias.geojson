@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.788977,37.888762]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":20,"dera_recortada":false,"direccion":"Avenida América, s/n. 14005, Córdoba, Córdoba","id_dera":11226200000012,"municipio":"Córdoba","nombre":"Centro de Protección y Seguridad de ADIF Córdoba","provincia":"Córdoba","tipo":"Centro de Protección y Seguridad de ADIF"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.782019,37.884108]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":21,"dera_recortada":false,"direccion":"C/ San Felipe, 5. o Plaza San Nicolás, 5. 14003, Córdoba, Córdoba","id_dera":11226200000006,"municipio":"Córdoba","nombre":"Centro Provincial 112 Córdoba","provincia":"Córdoba","tipo":"Centro 112"},"type":"Feature"}
+],"type":"FeatureCollection"}

@@ -1,0 +1,6 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.78709,37.868261]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":48,"dera_recortada":false,"id_dera":11024400000048,"municipio":"Córdoba","nombre":"Ecoparque  del  Botanico/Zoo ","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.772736,37.902499]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":49,"dera_recortada":false,"id_dera":11024400000049,"municipio":"Córdoba","nombre":"Ecoparque  Fuente  de  la  Salud ","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.75099,37.888154]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":50,"dera_recortada":false,"id_dera":11024400000050,"municipio":"Córdoba","nombre":"Ecoparque  Granadal ","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.776537,37.860102]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":51,"dera_recortada":false,"id_dera":11024400000051,"municipio":"Córdoba","nombre":"Ecoparque  Polígono  Guadalquivir ","provincia":"Córdoba"},"type":"Feature"}
+],"type":"FeatureCollection"}

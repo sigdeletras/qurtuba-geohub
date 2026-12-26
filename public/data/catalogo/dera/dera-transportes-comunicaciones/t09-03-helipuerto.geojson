@@ -1,0 +1,3 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.800065,37.866357]],"type":"MultiPoint"},"properties":{"aig":"Aeropuerto no considerado de Interés General","cod_mun":"14021","codigo":140214000001,"dera_fid":253,"dera_recortada":false,"estado":"En servicio","gestion":"Público","id_dera":10907900000429,"municipio":"Córdoba","nombre":"Helipuerto Hospital Universitario Reina Sofía","origen_dat":"Instituto Geográfico Nacional","provincia":"Córdoba","tipo":"Desconocido"},"type":"Feature"}
+],"type":"FeatureCollection"}

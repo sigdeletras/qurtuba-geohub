@@ -1,0 +1,3 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.862334,37.846279]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","codigo":24,"combustibl":"Lodos Depuradora","dera_fid":11,"dera_recortada":false,"id_dera":11009500000313,"municipio":"Córdoba","nombre":"EDAR Golondrina","potenc_MW":0.5,"provincia":"Córdoba","sector":"EDAR","tipo":"Biogás para autoconsumo"},"type":"Feature"}
+],"type":"FeatureCollection"}

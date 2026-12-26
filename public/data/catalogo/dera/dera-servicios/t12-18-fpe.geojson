@@ -1,0 +1,3 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.818278,37.874642]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","correo":"escueladejoyeria.co.sae@juntadeandalucia.es","dera_fid":22,"dera_recortada":false,"direccion":"Carretera Palma del Río Km 3,5 (Parque Joyero).14005 Córdoba","id_dera":11214800001035,"localidad":"Parque Joyero","municipio":"Córdoba","nombre":"Escuela de Joyería de Córdoba","provincia":"Córdoba","telefono":"957326265","telefono2":"900107984","tipo":"Centro Integrado de Formación Profesional / Consorcio","web":"https://juntadeandalucia.es/organismos/sae/areas/mejora-empleabilidad/fpe/paginas/escuela-joyeria-cordoba.html"},"type":"Feature"}
+],"type":"FeatureCollection"}

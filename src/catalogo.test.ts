@@ -26,12 +26,44 @@ const municipales = catalogo.datasets.filter((d) => !d.id.startsWith("dera-"));
 const dera = catalogo.datasets.filter((d) => d.id.startsWith("dera-"));
 
 describe("datos del catálogo", () => {
-  it("incluye 4 datasets municipales y 7 de DERA, con 9 temáticas y 27 recursos", () => {
+  it("incluye 4 datasets municipales y 12 de DERA, con 13 temáticas y 143 recursos", () => {
     expect(municipales).toHaveLength(4);
-    expect(dera).toHaveLength(7);
-    expect(catalogo.temas).toHaveLength(9);
+    expect(dera).toHaveLength(12);
+    expect(catalogo.temas).toHaveLength(13);
     expect(municipales.flatMap((d) => d.recursos)).toHaveLength(6);
-    expect(dera.flatMap((d) => d.recursos)).toHaveLength(21);
+    expect(dera.flatMap((d) => d.recursos)).toHaveLength(137);
+  });
+
+  it("las descripciones de los datasets DERA son generales y no enumeran capas", () => {
+    for (const dataset of dera) {
+      expect(dataset.descripcion).toMatch(/^Capas (de|del) .+ de DERA/);
+      expect(dataset.descripcion).toContain("término municipal de Córdoba");
+    }
+  });
+
+  it("solo las 6 capas con datos de OSM llevan nota de origen, literal y sin riesgo", () => {
+    const conNota = dera
+      .flatMap((d) => d.recursos)
+      .filter((r) => r.nota_origen !== undefined)
+      .map((r) => r.id)
+      .sort();
+    expect(conNota).toEqual([
+      "t01-02-puertomontana",
+      "t07-06-zonaverde",
+      "t09-09-paradaautobus",
+      "t09-23-carrilbici",
+      "t12-14-grancomercio",
+      "t12-22-establecimientoocio",
+    ]);
+    for (const recurso of dera.flatMap((d) => d.recursos)) {
+      if (recurso.nota_origen === undefined) continue;
+      expect(recurso.nota_origen.trim()).not.toBe("");
+      expect(recurso.nota_origen).toMatch(/Open ?Street ?Map|OSM/i);
+      expect(recurso.nota_origen).not.toMatch(/ODbL|riesgo/i);
+    }
+    expect(municipales.flatMap((d) => d.recursos).some((r) => "nota_origen" in r)).toBe(
+      false,
+    );
   });
 
   it("cada recurso apunta a un GeoJSON existente con el tamaño y SHA-256 registrados", () => {
@@ -71,7 +103,8 @@ describe("datos del catálogo", () => {
           `data/catalogo/dera/${dataset.id}/${recurso.id}.geojson`,
         );
         expect(recurso.descripcion).not.toBe("");
-        expect(recurso.transformaciones).toHaveLength(3);
+        expect(recurso.transformaciones?.length).toBeGreaterThanOrEqual(3);
+        expect(recurso.transformaciones?.length).toBeLessThanOrEqual(5);
         expect(recurso.transformaciones?.join(" ")).toContain(
           "T13_01_TerminoMunicipal",
         );
@@ -92,15 +125,17 @@ describe("datos del catálogo", () => {
 describe("filtros", () => {
   it("cuenta datasets por temática", () => {
     const cuentas = contarPorTema(catalogo);
-    expect([...cuentas.values()]).toEqual([2, 1, 1, 1, 1, 1, 2, 1, 1]);
+    expect([...cuentas.values()]).toEqual([2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1]);
   });
 
   it("suma los recursos por temática y en total", () => {
     const porTema = contarRecursosPorTema(catalogo);
-    expect(porTema.get("movilidad-transporte")).toBe(7);
+    expect(porTema.get("movilidad-transporte")).toBe(25);
+    expect(porTema.get("medio-fisico-territorio")).toBe(14);
+    expect(porTema.get("equipamientos-servicios")).toBe(34);
     const suma = [...porTema.values()].reduce((a, b) => a + b, 0);
     expect(suma).toBe(contarRecursos(catalogo.datasets));
-    expect(contarRecursos(catalogo.datasets)).toBe(27);
+    expect(contarRecursos(catalogo.datasets)).toBe(143);
     expect(contarRecursos([])).toBe(0);
   });
 
@@ -122,7 +157,7 @@ describe("filtros", () => {
 
   it("busca por texto ignorando tildes y mayúsculas", () => {
     expect(
-      filtrarDatasets(catalogo, { texto: "FUENTES agua" }).map((d) => d.id),
+      filtrarDatasets(catalogo, { texto: "FUENTES para beber" }).map((d) => d.id),
     ).toEqual(["fuentes-de-agua-para-beber"]);
     expect(filtrarDatasets(catalogo, { texto: "taxi" }).map((d) => d.id)).toEqual([
       "movilidad-cartografia",
@@ -149,7 +184,7 @@ describe("filtros", () => {
         (d) => d.id,
       ),
     ).toEqual(["movilidad-cartografia"]);
-    expect(filtrarDatasets(catalogo, { desde: "2026-01-01" })).toHaveLength(7);
+    expect(filtrarDatasets(catalogo, { desde: "2026-01-01" })).toHaveLength(12);
     expect(filtrarDatasets(catalogo, { hasta: "2024-02-28" }).map((d) => d.id)).toEqual(
       ["fuentes-de-agua-para-beber"],
     );
@@ -171,13 +206,13 @@ describe("interfaz del catálogo", () => {
     const root = document.createElement("div");
     renderListado(root, catalogo, filtros);
     expect(root.querySelector("#cat-count")?.textContent).toBe(
-      "11 conjuntos de datos · 27 recursos en total",
+      "16 conjuntos de datos · 143 recursos en total",
     );
-    expect(root.querySelectorAll(".cat-theme")).toHaveLength(9);
+    expect(root.querySelectorAll(".cat-theme")).toHaveLength(13);
     expect(root.querySelector(".cat-theme__count")?.textContent).toBe(
-      "2 conjuntos de datos · 7 recursos",
+      "2 conjuntos de datos · 25 recursos",
     );
-    expect(root.querySelectorAll(".cat-card")).toHaveLength(11);
+    expect(root.querySelectorAll(".cat-card")).toHaveLength(16);
     for (const icono of root.querySelectorAll(".cat-theme .cat-icon")) {
       expect(icono.innerHTML).not.toBe("");
     }
@@ -224,8 +259,9 @@ describe("interfaz del catálogo", () => {
     const root = document.createElement("div");
     const dataset = dera.find((d) => d.id === "dera-hidrografia")!;
     renderFichaDataset(root, catalogo, dataset, "./catalogo.html");
-    expect(root.querySelectorAll(".cat-resource")).toHaveLength(4);
-    expect(root.querySelectorAll(".cat-transform")).toHaveLength(4);
+    expect(root.querySelectorAll(".cat-resource")).toHaveLength(14);
+    expect(root.querySelectorAll(".cat-transform")).toHaveLength(14);
+    expect(root.querySelector(".cat-origin")).toBeNull();
     expect(root.querySelector(".cat-transform")?.textContent).toContain(
       "Reproyección de EPSG:25830",
     );
@@ -257,5 +293,25 @@ describe("interfaz del catálogo", () => {
     expect(desplegables[0].querySelector(".cat-desc__full")?.textContent).toBe(larga);
     expect(desplegables[0].hasAttribute("open")).toBe(false);
     expect(root.textContent).toContain("Descripción corta.");
+  });
+
+  it("la ficha muestra la nota de origen de una capa con datos de OSM, escapada", () => {
+    const root = document.createElement("div");
+    const dataset = dera.find((d) => d.id === "dera-sistema-urbano")!;
+    renderFichaDataset(root, catalogo, dataset, "./catalogo.html");
+    const notas = root.querySelectorAll(".cat-origin");
+    expect(notas).toHaveLength(1);
+    expect(notas[0].textContent).toContain("Origen de los datos");
+    expect(notas[0].textContent).toContain("OpenStreetMap");
+    expect(notas[0].closest(".cat-resource")?.querySelector("h3")?.textContent).toBe(
+      "Zonas verdes",
+    );
+    const adaptado = {
+      ...dataset,
+      recursos: [{ ...dataset.recursos[0], nota_origen: "<b>x</b> & «y»" }],
+    };
+    renderFichaDataset(root, catalogo, adaptado, "./catalogo.html");
+    expect(root.querySelector(".cat-origin b")).toBeNull();
+    expect(root.querySelector(".cat-origin")?.textContent).toContain("<b>x</b> & «y»");
   });
 });

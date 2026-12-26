@@ -1,0 +1,10 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.780731,37.887153]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":95,"dera_recortada":false,"id_dera":11215800002358,"municipio":"Córdoba","nombre":"CORDOBA OP","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.78813,37.877874]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":96,"dera_recortada":false,"id_dera":11215800002359,"municipio":"Córdoba","nombre":"CORDOBA SUC 3. EDIFICIO ADMINISTRATIVO","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.791244,37.885678]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":97,"dera_recortada":false,"id_dera":11215800002360,"municipio":"Córdoba","nombre":"CORDOBA SUC 4. LOS OMEYAS","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.784847,37.897973]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":98,"dera_recortada":false,"id_dera":11215800002361,"municipio":"Córdoba","nombre":"CORDOBA SUC 5. EL BRILLANTE","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.757239,37.891299]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":99,"dera_recortada":false,"id_dera":11215800002362,"municipio":"Córdoba","nombre":"CORDOBA SUC 2. AV DE LIBIA","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.7746,37.866698]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":100,"dera_recortada":false,"id_dera":11215800002363,"municipio":"Córdoba","nombre":"CORDOBA SUC 1. CAMPO DE LA VERDAD","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.673592,37.932112]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":118,"dera_recortada":false,"id_dera":11215800002381,"municipio":"Córdoba","nombre":"ALCOLEA","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.91465,37.84901]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":123,"dera_recortada":false,"id_dera":11215800002386,"municipio":"Córdoba","nombre":"VILLARRUBIA","provincia":"Córdoba"},"type":"Feature"}
+],"type":"FeatureCollection"}

@@ -13,6 +13,7 @@ import pytest
 from pyproj import Transformer
 from shapely.geometry import MultiLineString, Point, Polygon, box, shape
 
+from qurtuba_geohub_data.territorial import publish as publish_module
 from qurtuba_geohub_data.territorial.cli import main
 from qurtuba_geohub_data.territorial.publish import (
     PublishConfig,
@@ -26,6 +27,9 @@ X0, Y0 = 340000.0, 4190000.0
 ATTRIBUTION = "Fuente: Instituto de Estadística y Cartografía de Andalucía"
 EVIDENCE = "https://example.org/aviso-legal"
 TO_WGS = Transformer.from_crs("EPSG:25830", "EPSG:4326", always_xy=True)
+
+THIRD_PARTY = "general_terms_with_third_party_notice"
+SOURCE_NOTE = "La información procede de Open Street Map (OSM)."
 
 MUNICIPAL = {
     "id": "movilidad-cartografia",
@@ -375,10 +379,13 @@ def test_fails_for_layer_not_included_or_without_license(env: Env) -> None:
         env.publish()
     env.assert_untouched()
     env.manifest["layers"][0]["inclusion"] = "included"
-    env.manifest["layers"][0]["license"]["status"] = (
-        "general_terms_with_third_party_notice"
-    )
+    env.manifest["layers"][0]["license"]["status"] = "desconocido"
     with pytest.raises(PublishError, match="verified_by_general_terms"):
+        env.publish()
+    env.assert_untouched()
+    # Con aviso de terceros solo se admite si el manifiesto trae el origen literal.
+    env.manifest["layers"][0]["license"]["status"] = THIRD_PARTY
+    with pytest.raises(PublishError, match="source_note"):
         env.publish()
     env.assert_untouched()
 
@@ -489,3 +496,203 @@ def test_nan_attributes_produce_strict_json(env: Env) -> None:
     )
     assert "NaN" not in text and "Infinity" not in text
     json.loads(text, parse_constant=lambda name: pytest.fail(name))
+
+
+def _make_third_party(env: Env, note: str | None = SOURCE_NOTE) -> None:
+    env.manifest["layers"][0]["license"]["status"] = THIRD_PARTY
+    env.report["capas"][0]["licencia"]["estado"] = THIRD_PARTY
+    if note is not None:
+        env.manifest["layers"][0]["source_note"] = note
+
+
+def test_third_party_layer_carries_source_note_literally(env: Env) -> None:
+    _make_third_party(env)
+    env.publish()
+    index = json.loads(env.index_path.read_text(encoding="utf-8"))
+    osm, other = (d["recursos"][0] for d in index["datasets"][1:])
+    assert osm["nota_origen"] == SOURCE_NOTE
+    assert "nota_origen" not in other
+    assert "risk" not in json.dumps(index) and "ODbL" not in json.dumps(index)
+
+
+def test_third_party_layer_requires_report_to_agree(env: Env) -> None:
+    _make_third_party(env)
+    env.report["capas"][0]["licencia"]["estado"] = "verified_by_general_terms"
+    with pytest.raises(PublishError, match="el informe no declara"):
+        env.publish()
+    env.assert_untouched()
+
+
+def test_third_party_layer_without_source_note_fails(env: Env) -> None:
+    _make_third_party(env, note="  ")
+    with pytest.raises(PublishError, match="source_note"):
+        env.publish()
+    env.assert_untouched()
+
+
+def test_new_dataset_with_new_theme_is_merged_in_catalog_order(env: Env) -> None:
+    env.report["capas"].append(
+        _layer_report("T13_01_TerminoMunicipal", "13_limites_administrativos", 1)
+    )
+    env.manifest["layers"].append(
+        _manifest_layer(
+            "T13_01_TerminoMunicipal", "13_limites_administrativos", "Término."
+        )
+    )
+    env.catalog["temas"].append({"id": "nuevo", "nombre": "Nuevo", "icono": "n"})
+    env.catalog["datasets"].insert(
+        1,
+        {
+            "id": "dera-limites-administrativos",
+            "paquete": "13_limites_administrativos",
+            "titulo": "DERA · Límites administrativos",
+            "descripcion": "Límites.",
+            "temas": ["nuevo"],
+            "color": "#475569",
+            "capas": [{"id": "T13_01_TerminoMunicipal", "nombre": "Término municipal"}],
+        },
+    )
+    result = env.publish()
+    index = json.loads(env.index_path.read_text(encoding="utf-8"))
+    assert [d["id"] for d in index["datasets"]] == [
+        "movilidad-cartografia",
+        "dera-relieve",
+        "dera-limites-administrativos",
+        "dera-sistema-urbano",
+    ]
+    assert [t["id"] for t in index["temas"]] == [
+        "movilidad-transporte",
+        "relieve",
+        "nuevo",
+    ]
+    assert len(result.layers) == 3
+    data = env.geojson("dera-limites-administrativos", "t13-01-terminomunicipal")
+    assert len(data["features"]) == 1
+    assert all("nota_origen" not in layer.resource for layer in result.layers)
+
+
+REVIEW = {"fecha": "2026-12-26", "motivo": "Solo cita OSM para validar."}
+
+
+def _make_review_required(env: Env, review: dict[str, Any] | None) -> None:
+    env.manifest["layers"][0]["license"]["status"] = "review_required"
+    env.report["capas"][0]["licencia"]["estado"] = "review_required"
+    if review is not None:
+        env.catalog["datasets"][0]["capas"][0]["revision_mantenedor"] = review
+
+
+def test_review_required_layer_needs_explicit_maintainer_approval(env: Env) -> None:
+    _make_review_required(env, None)
+    with pytest.raises(PublishError, match="aprobación explícita"):
+        env.publish()
+    env.assert_untouched()
+    _make_review_required(env, {"fecha": "2026-12-26", "motivo": " "})
+    with pytest.raises(PublishError, match="aprobación explícita"):
+        env.publish()
+    env.assert_untouched()
+
+
+def test_review_required_layer_with_approval_is_published_without_note(
+    env: Env,
+) -> None:
+    _make_review_required(env, REVIEW)
+    result = env.publish()
+    assert len(result.layers) == 2
+    assert all("nota_origen" not in layer.resource for layer in result.layers)
+
+
+def test_review_required_osm_layer_requires_note_and_carries_it(env: Env) -> None:
+    _make_review_required(env, {**REVIEW, "con_nota_origen": True})
+    with pytest.raises(PublishError, match="source_note"):
+        env.publish()
+    env.assert_untouched()
+    env.manifest["layers"][0]["source_note"] = SOURCE_NOTE
+    result = env.publish()
+    assert result.layers[0].resource["nota_origen"] == SOURCE_NOTE
+    assert "nota_origen" not in result.layers[1].resource
+
+
+def _inlet(width: float) -> Polygon:
+    """Polígono válido con una entrada estrecha que se cierra al redondear."""
+    x, y = X0 + 1000, Y0 + 1000
+    return Polygon(
+        [
+            (x, y),
+            (x + 100, y),
+            (x + 100, y + 100),
+            (x + 50 + width, y + 100),
+            (x + 50 + width, y + 10),
+            (x + 50, y + 10),
+            (x + 50, y + 100),
+            (x, y + 100),
+        ]
+    )
+
+
+def test_repair_geometry_keeps_same_dimension_and_normalizes() -> None:
+    bow_tie = Polygon([(0, 0), (1, 1), (1, 0), (0, 1)])
+    repaired = publish_module._repair_geometry(bow_tie)
+    assert repaired is not None
+    assert repaired.geom_type == "MultiPolygon" and repaired.is_valid
+    assert publish_module._repair_geometry(Point(0, 0).buffer(0)) is None
+    degenerate = MultiLineString([[(1.0, 1.0), (1.0, 1.0)]])
+    assert publish_module._repair_geometry(degenerate) is None
+
+
+def test_geometry_invalid_after_rounding_is_repaired_and_reported(env: Env) -> None:
+    valid = _inlet(0.01)
+    assert valid.is_valid
+    _write(env.out / "7.gpkg", {"T07_07_NucleosUrbanos_pol": _frame([valid, cw()])})
+    env.report["capas"][1]["n_salida"] = 2
+    result = env.publish()
+    layer = result.layers[1]
+    assert [r.dera_fid for r in layer.repairs] == [1]
+    assert layer.repairs[0].area_change is not None
+    assert abs(layer.repairs[0].area_change) <= 0.001
+    assert layer.resource["entidades"] == 2
+    assert any(
+        "make_valid" in t and "dera_fid 1" in t
+        for t in layer.resource["transformaciones"]
+    )
+    data = env.geojson("dera-sistema-urbano", "t07-07-nucleosurbanos-pol")
+    assert all(shape(f["geometry"]).is_valid for f in data["features"])
+    assert all(f["geometry"]["type"] == "MultiPolygon" for f in data["features"][:1])
+    # La capa sin reparaciones no anota nada.
+    assert len(result.layers[0].resource["transformaciones"]) == 3
+
+
+def cw() -> Polygon:
+    x, y = X0 + 3000, Y0 + 3000
+    return Polygon([(x, y), (x + 100, y), (x + 100, y + 100), (x, y + 100)])
+
+
+def test_repair_exceeding_safety_threshold_fails(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write(env.out / "7.gpkg", {"T07_07_NucleosUrbanos_pol": _frame([_inlet(0.01)])})
+    env.report["capas"][1]["n_salida"] = 1
+    monkeypatch.setattr(publish_module, "REPAIR_MAX_AREA_CHANGE", 0.0)
+    with pytest.raises(PublishError, match="cambia el área"):
+        env.publish()
+    env.assert_untouched()
+
+
+def test_degenerate_line_is_discarded_and_documented(env: Env) -> None:
+    tiny = MultiLineString([[(X0 + 100, Y0 + 100), (X0 + 100.01, Y0 + 100)]])
+    ok = MultiLineString([[(X0 + 200, Y0 + 200), (X0 + 500, Y0 + 500)]])
+    _write(
+        env.out / "1.gpkg",
+        {"T01_03_CurvaNivel": _frame([tiny, ok], dera_fid=[7, 8])},
+    )
+    env.report["capas"][0]["n_salida"] = 2
+    result = env.publish()
+    layer = result.layers[0]
+    assert layer.discarded == [7]
+    assert layer.resource["entidades"] == 1
+    assert any(
+        "descartadas" in t and "dera_fid 7" in t
+        for t in layer.resource["transformaciones"]
+    )
+    data = env.geojson("dera-relieve", "t01-03-curvanivel")
+    assert [f["properties"]["dera_fid"] for f in data["features"]] == [8]
+    assert result.discarded == [("t01-03-curvanivel", 7)]

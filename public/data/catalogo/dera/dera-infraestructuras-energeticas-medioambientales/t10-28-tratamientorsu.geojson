@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.744469,37.814304]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":50,"dera_recortada":false,"id_dera":11011800000050,"municipio":"Córdoba","nombre":"Complejo Medioambiental de Córdoba","provincia":"Córdoba","tipo":"Planta de Clasificación"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.747615,37.813445]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":51,"dera_recortada":false,"id_dera":11011800000051,"municipio":"Córdoba","nombre":"Planta de recuperación y compostaje","provincia":"Córdoba","tipo":"Planta de Recuperación y Compostaje"},"type":"Feature"}
+],"type":"FeatureCollection"}

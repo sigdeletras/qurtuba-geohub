@@ -46,6 +46,9 @@ SOURCE_TOLERANCE_M = 0.001
 # contención estricta (0,001 m) se comprueba antes, en el CRS de origen.
 ROUNDED_TOLERANCE_DEG = 5e-6
 REQUIRED_LICENSE_STATUS = "verified_by_general_terms"
+# Capas con datos de terceros (OSM) cuyo origen nombra DERA: se publican con el
+# ``source_note`` literal del manifiesto como ``nota_origen`` del recurso.
+THIRD_PARTY_LICENSE_STATUS = "general_terms_with_third_party_notice"
 ALLOWED_GEOMETRIES = {
     "Point",
     "MultiPoint",
@@ -59,6 +62,12 @@ FID_COLUMN = "dera_fid"
 LICENSE_ID = "CC-BY-4.0"
 LICENSE_NAME = "Creative Commons Atribución 4.0"
 INDEX_SCHEMA_VERSION = "1.0"
+# Reparación de geometrías que dejan de ser válidas al redondear (decisión del
+# mantenedor, 2026-12-26): umbrales de seguridad sobre el cambio respecto al origen,
+# medidos en EPSG:25830.
+REPAIR_MAX_AREA_CHANGE = 0.001  # 0,1 %
+REPAIR_MAX_LENGTH_CHANGE_M = 1.0
+REVIEW_REQUIRED_STATUS = "review_required"
 
 
 class PublishError(Exception):
@@ -78,17 +87,41 @@ class PublishConfig:
 
 
 @dataclass
+class Repair:
+    """Geometría reparada con ``make_valid`` tras el redondeo."""
+
+    layer_id: str
+    dera_fid: int
+    area_change: float | None  # fracción respecto al origen (polígonos)
+    length_change_m: float | None  # metros respecto al origen (líneas)
+
+
+@dataclass
 class LayerResult:
     dataset_id: str
     resource: dict[str, Any]
     relative_path: str
     content: bytes
+    repairs: list[Repair] = field(default_factory=list)
+    discarded: list[int] = field(default_factory=list)
 
 
 @dataclass
 class PublishResult:
     layers: list[LayerResult] = field(default_factory=list)
     index: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def repairs(self) -> list[Repair]:
+        return [r for layer in self.layers for r in layer.repairs]
+
+    @property
+    def discarded(self) -> list[tuple[str, int]]:
+        return [
+            (layer.resource["id"], fid)
+            for layer in self.layers
+            for fid in layer.discarded
+        ]
 
     @property
     def total_bytes(self) -> int:
@@ -173,6 +206,47 @@ def _round_geometry(geom: BaseGeometry) -> BaseGeometry:
     return _orient_polygons(rounded)
 
 
+def _dimension(geom: BaseGeometry) -> int:
+    if geom.geom_type in ("Polygon", "MultiPolygon"):
+        return 2
+    if geom.geom_type in ("LineString", "MultiLineString"):
+        return 1
+    return 0
+
+
+def _repair_geometry(geom: BaseGeometry) -> BaseGeometry | None:
+    """``make_valid`` conservando solo las partes de la misma dimensión.
+
+    Devuelve la geometría Multi* válida o ``None`` si no quedan partes utilizables
+    (vacía, colapsada a un punto o de otra dimensión).
+    """
+    dimension = _dimension(geom)
+    parts: list[BaseGeometry] = []
+    stack = [shapely.make_valid(geom)]
+    while stack:
+        part = stack.pop()
+        if part.geom_type in (
+            "GeometryCollection",
+            "MultiPolygon",
+            "MultiLineString",
+            "MultiPoint",
+        ):
+            stack.extend(part.geoms)
+        elif _dimension(part) == dimension and not part.is_empty:
+            usable = part.area > 0 if dimension == 2 else part.length > 0
+            if usable:
+                parts.append(part)
+    if not parts:
+        return None
+    if dimension == 2:
+        merged = shapely.unary_union(parts)
+        polygons = [merged] if merged.geom_type == "Polygon" else list(merged.geoms)
+        result: BaseGeometry = _orient_polygons(shapely.MultiPolygon(polygons))
+    else:
+        result = shapely.MultiLineString(parts)
+    return result if result.is_valid and not result.is_empty else None
+
+
 def _bounds(geoms: list[BaseGeometry]) -> list[float]:
     minx, miny, maxx, maxy = shapely.total_bounds(np.array(geoms, dtype=object))
     return [round(float(v), DECIMALS) for v in (minx, miny, maxx, maxy)]
@@ -232,13 +306,50 @@ def convert_layer(
 
     frame = frame.sort_values(FID_COLUMN, kind="stable")
     projected = frame.geometry.to_crs(TARGET_CRS)  # pyproj, siempre lon/lat
-    rounded = [_round_geometry(g) for g in projected]
-    for geom, fid in zip(rounded, frame[FID_COLUMN], strict=True):
-        _require(
-            not geom.is_empty and geom.is_valid,
-            f"{layer_id}: la geometría {FID_COLUMN}={fid} deja de ser válida al "
-            f"reproyectar y redondear a {DECIMALS} decimales.",
-        )
+    rounded: list[BaseGeometry] = []
+    kept: list[int] = []  # posiciones de ``frame`` que se publican
+    repairs: list[Repair] = []
+    discarded: list[int] = []
+    for position, (geom, fid) in enumerate(
+        zip(projected, frame[FID_COLUMN], strict=True)
+    ):
+        candidate = _round_geometry(geom)
+        if not candidate.is_empty and candidate.is_valid:
+            rounded.append(candidate)
+            kept.append(position)
+            continue
+        repaired = _repair_geometry(candidate)
+        if repaired is None:
+            discarded.append(int(fid))
+            continue
+        original = frame.geometry.iloc[position]
+        back = gpd.GeoSeries([repaired], crs=TARGET_CRS).to_crs(SOURCE_CRS).iloc[0]
+        area_change: float | None = None
+        length_change: float | None = None
+        if _dimension(repaired) == 2:
+            area_change = (back.area - original.area) / original.area
+            _require(
+                abs(area_change) <= REPAIR_MAX_AREA_CHANGE,
+                f"{layer_id}: reparar {FID_COLUMN}={fid} cambia el área "
+                f"{area_change:.4%} (máximo {REPAIR_MAX_AREA_CHANGE:.1%}).",
+            )
+        else:
+            length_change = back.length - original.length
+            _require(
+                abs(length_change) <= REPAIR_MAX_LENGTH_CHANGE_M,
+                f"{layer_id}: reparar {FID_COLUMN}={fid} cambia la longitud "
+                f"{length_change:.3f} m (máximo {REPAIR_MAX_LENGTH_CHANGE_M} m).",
+            )
+        repairs.append(Repair(layer_id, int(fid), area_change, length_change))
+        rounded.append(repaired)
+        kept.append(position)
+    _require(
+        len(rounded) + len(discarded) == expected_count,
+        f"{layer_id}: el recuento publicado más los descartados no cuadra con "
+        f"{expected_count}.",
+    )
+    _require(len(rounded) > 0, f"{layer_id}: todas las entidades se han descartado.")
+    frame = frame.iloc[kept]
 
     territory_wgs = gpd.GeoSeries([territory_source], crs=SOURCE_CRS).to_crs(TARGET_CRS)
     allowed_wgs = shapely.buffer(territory_wgs.iloc[0], ROUNDED_TOLERANCE_DEG)
@@ -270,12 +381,14 @@ def convert_layer(
     # Comprobación de ida y vuelta: el JSON es estricto y recupera las geometrías.
     parsed = json.loads(text, parse_constant=_reject_constant)
     _require(
-        len(parsed["features"]) == expected_count,
+        len(parsed["features"]) == len(rounded),
         f"{layer_id}: recuento del GeoJSON distinto del esperado.",
     )
     for feature in parsed["features"]:
         _require(shape(feature["geometry"]).is_valid, f"{layer_id}: GeoJSON inválido.")
-    stats = {
+    stats: dict[str, Any] = {
+        "reparadas": repairs,
+        "descartadas": discarded,
         "entidades": len(rounded),
         "geometria": sorted({g.geom_type for g in rounded}),
         "bbox": _bounds(rounded),
@@ -476,10 +589,35 @@ def run_publication(config: PublishConfig) -> PublishResult:
                 f"{layer_id}: no está «included» en el manifiesto "
                 f"({meta.get('inclusion')}).",
             )
-            _require(
-                meta.get("license", {}).get("status") == REQUIRED_LICENSE_STATUS,
-                f"{layer_id}: licencia no {REQUIRED_LICENSE_STATUS}.",
+            status = meta.get("license", {}).get("status")
+            source_note = meta.get("source_note")
+            has_note = isinstance(source_note, str) and source_note.strip() != ""
+            review = layer_spec.get("revision_mantenedor")
+            approved = (
+                isinstance(review, dict)
+                and bool(str(review.get("fecha", "")).strip())
+                and bool(str(review.get("motivo", "")).strip())
             )
+            if status == REVIEW_REQUIRED_STATUS:
+                _require(
+                    approved,
+                    f"{layer_id}: licencia {REVIEW_REQUIRED_STATUS} sin aprobación "
+                    "explícita del mantenedor (revision_mantenedor con fecha y "
+                    "motivo) en la lista curada.",
+                )
+                if review.get("con_nota_origen"):
+                    _require(
+                        has_note,
+                        f"{layer_id}: la aprobación exige source_note no vacío "
+                        "en el manifiesto.",
+                    )
+            else:
+                _require(
+                    status == REQUIRED_LICENSE_STATUS
+                    or (status == THIRD_PARTY_LICENSE_STATUS and has_note),
+                    f"{layer_id}: licencia no {REQUIRED_LICENSE_STATUS} (ni "
+                    f"{THIRD_PARTY_LICENSE_STATUS} con source_note).",
+                )
             info = report_layers.get(layer_id)
             _require(info is not None, f"{layer_id}: capa ausente en el informe.")
             assert info is not None
@@ -494,8 +632,9 @@ def run_publication(config: PublishConfig) -> PublishResult:
                 f"no {SOURCE_CRS}.",
             )
             _require(
-                info.get("licencia", {}).get("estado") == REQUIRED_LICENSE_STATUS,
-                f"{layer_id}: el informe no declara {REQUIRED_LICENSE_STATUS}.",
+                info.get("licencia", {}).get("estado") == status,
+                f"{layer_id}: el informe no declara la licencia {status} del "
+                "manifiesto.",
             )
             _require(
                 layer_id in frames_by_gpkg[gpkg],
@@ -521,8 +660,37 @@ def run_publication(config: PublishConfig) -> PublishResult:
                 "bbox": stats["bbox"],
                 "transformaciones": list(transformations),
             }
+            if status == THIRD_PARTY_LICENSE_STATUS or (
+                status == REVIEW_REQUIRED_STATUS and review.get("con_nota_origen")
+            ):
+                resource["nota_origen"] = str(source_note)
+            layer_repairs: list[Repair] = stats["reparadas"]
+            layer_discarded: list[int] = stats["descartadas"]
+            notes = []
+            if layer_repairs:
+                notes.append(
+                    f"{len(layer_repairs)} geometrías reparadas con make_valid "
+                    f"tras el redondeo a {DECIMALS} decimales (dera_fid "
+                    f"{', '.join(str(r.dera_fid) for r in layer_repairs)})."
+                )
+            if layer_discarded:
+                notes.append(
+                    f"{len(layer_discarded)} entidades descartadas por quedar sin "
+                    "partes utilizables tras el redondeo o la reparación "
+                    f"(dera_fid {', '.join(str(f) for f in layer_discarded)})."
+                )
+            resource["transformaciones"][2:2] = notes
             resources.append(resource)
-            result.layers.append(LayerResult(spec["id"], resource, relative, content))
+            result.layers.append(
+                LayerResult(
+                    spec["id"],
+                    resource,
+                    relative,
+                    content,
+                    layer_repairs,
+                    layer_discarded,
+                )
+            )
         datasets.append(
             {
                 "id": spec["id"],

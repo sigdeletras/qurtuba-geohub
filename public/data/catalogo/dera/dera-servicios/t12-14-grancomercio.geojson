@@ -1,0 +1,8 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.78927,37.849198]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":96,"dera_recortada":false,"id_dera":11214400000405,"municipio":"Córdoba","nombre":"Sin dato","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.783093,37.887865]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":117,"dera_recortada":false,"id_dera":11214400000426,"municipio":"Córdoba","nombre":"El Corte Inglés","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.766463,37.878518]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":131,"dera_recortada":false,"id_dera":11214400000440,"municipio":"Córdoba","nombre":"Centro Comercial El Arcángel","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.834316,37.875521]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":132,"dera_recortada":false,"id_dera":11214400000441,"municipio":"Córdoba","nombre":"Decathlon","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.835442,37.877154]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":133,"dera_recortada":false,"id_dera":11214400000442,"municipio":"Córdoba","nombre":"Leroy Merlin","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.775223,37.899711]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":164,"dera_recortada":false,"id_dera":11214400000473,"municipio":"Córdoba","nombre":"Sin dato","provincia":"Córdoba"},"type":"Feature"}
+],"type":"FeatureCollection"}

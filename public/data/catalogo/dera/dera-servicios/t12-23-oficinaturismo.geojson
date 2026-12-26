@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.778939,37.877955]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":68,"dera_recortada":false,"direccion":"PLAZA DEL TRIUNFO, S/N","id_dera":11215300000366,"localidad":"Córdoba","municipio":"Córdoba","nombre":"Oficina de turismo de CÓRDOBA","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.778939,37.877955]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":70,"dera_recortada":false,"direccion":"PLAZA DEL TRIUNFO, S/N (Centro de Recepción de Visitantes)","id_dera":11215300000368,"localidad":"Córdoba","municipio":"Córdoba","nombre":"Oficina de turismo de CORDOBA","provincia":"Córdoba"},"type":"Feature"}
+],"type":"FeatureCollection"}

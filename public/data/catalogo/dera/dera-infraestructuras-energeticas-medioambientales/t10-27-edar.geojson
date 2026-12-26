@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.862227,37.846468]],"type":"MultiPoint"},"properties":{"cod_fuente":"140210015990001","cod_mun":"14021","dera_fid":160,"dera_recortada":false,"fuente":"SIPOB","id_dera":11011700000160,"municipio":"Córdoba","nombre":"EDAR La Golondrina","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.79467,38.002828]],"type":"MultiPoint"},"properties":{"cod_fuente":"140210008990008","cod_mun":"14021","dera_fid":326,"dera_recortada":false,"fuente":"SIPOB","id_dera":11011700000325,"municipio":"Córdoba","nombre":"EDAR Cerro Muriano","provincia":"Córdoba"},"type":"Feature"}
+],"type":"FeatureCollection"}

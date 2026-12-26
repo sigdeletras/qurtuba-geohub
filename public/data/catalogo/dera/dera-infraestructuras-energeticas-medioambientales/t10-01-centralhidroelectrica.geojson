@@ -1,0 +1,6 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.650231,37.94202]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","codigo":204,"dera_fid":19,"dera_recortada":false,"id_dera":11009100004522,"municipio":"Córdoba","nombre":"Alcolea","potenc_MW":2.6,"provincia":"Córdoba","rio":"Río Guadalquivir","tipo":"Fluyente"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.629219,37.955387]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","codigo":9,"dera_fid":61,"dera_recortada":false,"id_dera":11009100004564,"municipio":"Córdoba","nombre":"San Rafael de Navallana","potenc_MW":4.2,"provincia":"Córdoba","rio":"Río Guadalmellato","tipo":"Embalse"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.740575,37.886409]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","codigo":246,"dera_fid":89,"dera_recortada":false,"id_dera":11009100004592,"municipio":"Córdoba","nombre":"C.H. El Arenal","potenc_MW":2.8,"provincia":"Córdoba","rio":"Río Guadalquivir","tipo":"Fluyente"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.599003,37.955756]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","codigo":248,"dera_fid":91,"dera_recortada":false,"id_dera":11009100004594,"municipio":"Córdoba","nombre":"Villafranca","potenc_MW":4.3,"provincia":"Córdoba","rio":"Río Guadalquivir","tipo":"Fluyente"},"type":"Feature"}
+],"type":"FeatureCollection"}

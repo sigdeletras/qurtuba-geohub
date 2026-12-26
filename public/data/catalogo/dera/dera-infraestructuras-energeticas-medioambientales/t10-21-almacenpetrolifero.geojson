@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.842862,37.845301]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","codigo":5,"dera_fid":17,"dera_recortada":false,"id_dera":11011100000041,"municipio":"Córdoba","nombre":"Aeropuerto de Córdoba","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.796769,37.807745]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","codigo":11,"dera_fid":22,"dera_recortada":false,"id_dera":11011100000046,"municipio":"Córdoba","nombre":"Córdoba","provincia":"Córdoba"},"type":"Feature"}
+],"type":"FeatureCollection"}

@@ -1,3 +1,7 @@
 # Los GeoJSON publicados se comparan por SHA-256 con el manifiesto.
 # Forzar LF en el árbol de trabajo mantiene el checksum estable en cualquier sistema.
 *.geojson text eol=lf
+
+# El manifiesto DERA se hashea por bytes (fuente.manifiesto_sha256 del informe).
+# Forzar LF evita que el hash dependa de core.autocrlf.
+data-pipeline/sources/dera/*.json text eol=lf

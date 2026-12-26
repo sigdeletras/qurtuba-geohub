@@ -1,7 +1,10 @@
 import {
   FILTROS_VACIOS,
   buscarRecurso,
+  contarRecursos,
   escaparHtml as escapar,
+  etiquetaConjuntos,
+  etiquetaRecursos,
   filtrarDatasets,
   formatearBytes,
   formatearFecha,
@@ -40,8 +43,8 @@ export function renderCatalogoPaneles(): string {
   return `
     <section class="catalog-panel" id="catalog-panel" role="group" aria-label="Catálogo de datos" hidden>
       <form class="catalog-form" id="catalog-form" role="search">
-        <label class="visually-hidden" for="catalog-q">Buscar datasets</label>
-        <input id="catalog-q" name="q" type="search" placeholder="Buscar datasets" autocomplete="off" />
+        <label class="visually-hidden" for="catalog-q">Buscar conjuntos de datos</label>
+        <input id="catalog-q" name="q" type="search" placeholder="Buscar conjuntos de datos" autocomplete="off" />
         <details class="catalog-filters">
           <summary>Filtros</summary>
           <div class="catalog-filters-grid" id="catalog-filters-grid"></div>
@@ -92,7 +95,7 @@ export function renderResultados(
   cargando: Set<string>,
 ): string {
   if (datasets.length === 0) {
-    return `<p class="catalog-empty">Ningún dataset coincide con la búsqueda.</p>`;
+    return `<p class="catalog-empty">Ningún conjunto de datos coincide con la búsqueda.</p>`;
   }
   return datasets
     .map(
@@ -232,7 +235,7 @@ export function renderCapas(catalogo: Catalogo, capas: CapaCatalogo[]): string {
         </div>
         <div class="catalog-layer-info" id="catalog-info-${indice}" hidden>
           <dl>
-            <div><dt>Dataset</dt><dd>${escapar(dataset.titulo)}</dd></div>
+            <div><dt>Conjunto de datos</dt><dd>${escapar(dataset.titulo)}</dd></div>
             <div><dt>Productor</dt><dd>${escapar(dataset.productor)}</dd></div>
             <div><dt>Licencia</dt><dd>${escapar(dataset.licencia.id)}</dd></div>
             <div><dt>Atribución</dt><dd>${escapar(dataset.atribucion)}</dd></div>
@@ -364,7 +367,7 @@ export function setupPanelesCatalogo(
       ),
     );
     resultados.innerHTML = renderResultados(datasets, cargadas, cargando);
-    recuento.textContent = `${datasets.length} ${datasets.length === 1 ? "dataset" : "datasets"}`;
+    recuento.textContent = `${etiquetaConjuntos(datasets.length)} · ${etiquetaRecursos(contarRecursos(datasets))}`;
   };
 
   // Mientras se edita un color no se repinta la lista (se perdería el selector).

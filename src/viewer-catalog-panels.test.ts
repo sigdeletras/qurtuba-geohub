@@ -72,7 +72,9 @@ describe("panel Catálogo del visor", () => {
     q.value = "taxi";
     q.dispatchEvent(new Event("input", { bubbles: true }));
     expect(root.querySelectorAll(".catalog-dataset")).toHaveLength(1);
-    expect(root.querySelector("#catalog-results-count")?.textContent).toBe("1 dataset");
+    expect(root.querySelector("#catalog-results-count")?.textContent).toBe(
+      "1 conjunto de datos · 3 recursos",
+    );
     q.value = "zzz";
     q.dispatchEvent(new Event("input", { bubbles: true }));
     expect(root.querySelector(".catalog-empty")).not.toBeNull();

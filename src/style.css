@@ -4186,6 +4186,49 @@ main {
   gap: var(--space-4);
 }
 
+.cat-desc summary {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.cat-desc summary::marker,
+.cat-desc summary::-webkit-details-marker {
+  display: none;
+  content: "";
+}
+
+.cat-desc__more,
+.cat-desc__less {
+  display: inline-block;
+  margin-left: var(--space-2);
+  color: var(--signal-strong);
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-decoration: underline;
+}
+
+.cat-desc__less,
+.cat-desc[open] .cat-desc__more,
+.cat-desc[open] .cat-desc__short {
+  display: none;
+}
+
+.cat-desc[open] .cat-desc__less {
+  display: inline-block;
+  margin: 0;
+}
+
+.cat-desc summary:focus-visible {
+  outline: 2px solid var(--signal-strong);
+  outline-offset: 2px;
+}
+
+.cat-desc__full {
+  margin: var(--space-2) 0 0;
+}
+
 .cat-resource__actions {
   display: flex;
   flex-wrap: wrap;

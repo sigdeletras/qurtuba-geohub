@@ -10,10 +10,13 @@ from pathlib import Path
 from .clip import ClipParams
 from .extract import ExtractConfig, run_extraction
 from .manifest import ManifestError, build_manifest, write_manifest
+from .publish import PublishConfig, PublishError, run_publication
 
 DATA_PIPELINE_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_MANIFEST = DATA_PIPELINE_ROOT / "sources" / "dera" / "manifest.json"
 DEFAULT_OUT = DATA_PIPELINE_ROOT / "out" / "dera"
+DEFAULT_CATALOG = DATA_PIPELINE_ROOT / "sources" / "dera" / "catalogo.json"
+DEFAULT_PUBLIC = DATA_PIPELINE_ROOT.parent / "public" / "data" / "catalogo"
 DEFAULTS = ClipParams()
 
 
@@ -48,6 +51,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     extract.add_argument("--area-min-km2", type=float, default=DEFAULTS.area_min_km2)
     extract.add_argument("--area-max-km2", type=float, default=DEFAULTS.area_max_km2)
+
+    publish = sub.add_parser(
+        "publish",
+        help="Publica las capas DERA recortadas como GeoJSON WGS84 en el catálogo.",
+    )
+    publish.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    publish.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    publish.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
+    publish.add_argument("--public", type=Path, default=DEFAULT_PUBLIC)
     return parser
 
 
@@ -63,6 +75,27 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(
             f"Manifiesto escrito en {args.output}: {len(manifest['layers'])} capas, "
             f"{len(manifest['out_of_scope'])} fuera de alcance."
+        )
+        return 0
+
+    if args.command == "publish":
+        publish_config = PublishConfig(
+            args.out, args.manifest, args.catalog, args.public
+        )
+        try:
+            published = run_publication(publish_config)
+        except PublishError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+        for layer in published.layers:
+            res = layer.resource
+            print(
+                f"{layer.relative_path}: {res['entidades']} entidades, "
+                f"{res['bytes']} B, sha256 {res['sha256']}"
+            )
+        print(
+            f"Publicadas {len(published.layers)} capas "
+            f"({published.total_bytes} B) en {args.public}."
         )
         return 0
 

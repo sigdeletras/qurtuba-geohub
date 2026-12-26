@@ -17,11 +17,16 @@ const catalogo = JSON.parse(
   readFileSync(resolve(raiz, "public/data/catalogo/index.json"), "utf8"),
 ) as Catalogo;
 
+const municipales = catalogo.datasets.filter((d) => !d.id.startsWith("dera-"));
+const dera = catalogo.datasets.filter((d) => d.id.startsWith("dera-"));
+
 describe("datos del catálogo", () => {
-  it("incluye cuatro datasets, cuatro temáticas y seis recursos", () => {
-    expect(catalogo.datasets).toHaveLength(4);
-    expect(catalogo.temas).toHaveLength(4);
-    expect(catalogo.datasets.flatMap((d) => d.recursos)).toHaveLength(6);
+  it("incluye 4 datasets municipales y 7 de DERA, con 9 temáticas y 27 recursos", () => {
+    expect(municipales).toHaveLength(4);
+    expect(dera).toHaveLength(7);
+    expect(catalogo.temas).toHaveLength(9);
+    expect(municipales.flatMap((d) => d.recursos)).toHaveLength(6);
+    expect(dera.flatMap((d) => d.recursos)).toHaveLength(21);
   });
 
   it("cada recurso apunta a un GeoJSON existente con el tamaño y SHA-256 registrados", () => {
@@ -37,13 +42,35 @@ describe("datos del catálogo", () => {
   });
 
   it("conserva productor, licencia, atribución y URL original", () => {
-    for (const dataset of catalogo.datasets) {
+    for (const dataset of municipales) {
       expect(dataset.productor).toContain("Ayuntamiento");
       expect(dataset.licencia.id).toBe("CC-BY-3.0");
       expect(dataset.atribucion).not.toBe("");
       expect(dataset.fuente_url).toMatch(/^https:\/\/datosabiertos\.cordoba\.es\//);
       for (const recurso of dataset.recursos) {
         expect(recurso.url_origen).toMatch(/^https:\/\/datosabiertos\.cordoba\.es\//);
+      }
+    }
+  });
+
+  it("los datasets DERA llevan licencia CC-BY-4.0, atribución, fuente y transformaciones", () => {
+    for (const dataset of dera) {
+      expect(dataset.licencia.id).toBe("CC-BY-4.0");
+      expect(dataset.atribucion).toBe(
+        "Fuente: Instituto de Estadística y Cartografía de Andalucía",
+      );
+      expect(dataset.fuente_url).toMatch(/^https:\/\/www\.juntadeandalucia\.es\//);
+      expect(dataset.ambito).toEqual(["Municipio de Córdoba"]);
+      for (const recurso of dataset.recursos) {
+        expect(recurso.archivo).toBe(
+          `data/catalogo/dera/${dataset.id}/${recurso.id}.geojson`,
+        );
+        expect(recurso.descripcion).not.toBe("");
+        expect(recurso.transformaciones).toHaveLength(3);
+        expect(recurso.transformaciones?.join(" ")).toContain(
+          "T13_01_TerminoMunicipal",
+        );
+        expect(recurso.transformaciones?.join(" ")).toContain("EPSG:4326");
       }
     }
   });
@@ -60,7 +87,7 @@ describe("datos del catálogo", () => {
 describe("filtros", () => {
   it("cuenta datasets por temática", () => {
     const cuentas = contarPorTema(catalogo);
-    expect([...cuentas.values()]).toEqual([1, 1, 1, 1]);
+    expect([...cuentas.values()]).toEqual([2, 1, 1, 1, 1, 1, 2, 1, 1]);
   });
 
   it("busca por texto ignorando tildes y mayúsculas", () => {
@@ -87,9 +114,12 @@ describe("filtros", () => {
   });
 
   it("filtra por fecha de actualización", () => {
-    expect(filtrarDatasets(catalogo, { desde: "2025-01-01" }).map((d) => d.id)).toEqual(
-      ["movilidad-cartografia"],
-    );
+    expect(
+      filtrarDatasets(catalogo, { desde: "2025-01-01", hasta: "2025-12-31" }).map(
+        (d) => d.id,
+      ),
+    ).toEqual(["movilidad-cartografia"]);
+    expect(filtrarDatasets(catalogo, { desde: "2026-01-01" })).toHaveLength(7);
     expect(filtrarDatasets(catalogo, { hasta: "2024-02-28" }).map((d) => d.id)).toEqual(
       ["fuentes-de-agua-para-beber"],
     );
@@ -110,9 +140,12 @@ describe("interfaz del catálogo", () => {
   it("muestra las temáticas con su recuento y el listado", () => {
     const root = document.createElement("div");
     renderListado(root, catalogo, filtros);
-    expect(root.querySelectorAll(".cat-theme")).toHaveLength(4);
-    expect(root.querySelector(".cat-theme__count")?.textContent).toBe("1 dataset");
-    expect(root.querySelectorAll(".cat-card")).toHaveLength(4);
+    expect(root.querySelectorAll(".cat-theme")).toHaveLength(9);
+    expect(root.querySelector(".cat-theme__count")?.textContent).toBe("2 datasets");
+    expect(root.querySelectorAll(".cat-card")).toHaveLength(11);
+    for (const icono of root.querySelectorAll(".cat-theme .cat-icon")) {
+      expect(icono.innerHTML).not.toBe("");
+    }
     expect(root.querySelector(".cat-advanced")).not.toBeNull();
     expect(
       root.querySelector('.site-nav a[aria-current="page"]')?.getAttribute("href"),
@@ -148,5 +181,24 @@ describe("interfaz del catálogo", () => {
     expect(root.querySelector(".cat-table")).not.toBeNull();
     expect(root.textContent).toContain("CC-BY-3.0");
     expect(root.textContent).toContain("Fuente original");
+    expect(root.querySelector(".cat-transform")).toBeNull();
+    expect(root.textContent).toContain("sin modificar");
+  });
+
+  it("la ficha de un dataset DERA muestra las transformaciones de cada recurso", () => {
+    const root = document.createElement("div");
+    const dataset = dera.find((d) => d.id === "dera-hidrografia")!;
+    renderFichaDataset(root, catalogo, dataset, "./catalogo.html");
+    expect(root.querySelectorAll(".cat-resource")).toHaveLength(4);
+    expect(root.querySelectorAll(".cat-transform")).toHaveLength(4);
+    expect(root.querySelector(".cat-transform")?.textContent).toContain(
+      "Reproyección de EPSG:25830",
+    );
+    expect(root.textContent).toContain("CC-BY-4.0");
+    expect(root.textContent).toContain(
+      "Fuente: Instituto de Estadística y Cartografía de Andalucía",
+    );
+    expect(root.textContent).toContain("derivados");
+    expect(root.querySelector(".cat-table")).not.toBeNull();
   });
 });

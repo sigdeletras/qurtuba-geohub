@@ -26,6 +26,12 @@ const ICONOS: Record<string, string> = {
     '<path d="M12 21v-7M12 14c-4 0-7-3-7-8 5 0 7 3 7 8zM12 14c4 0 7-3 7-8-5 0-7 3-7 8z"/>',
   agua: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
   residuos: '<path d="M4 8h16l-1.500 12h-13zM9 8V5h6v3M10 12v5M14 12v5"/>',
+  relieve: '<path d="M3 19l6-11 4 7 2.500-4L21 19z"/>',
+  ciudad:
+    '<path d="M4 20V9l5-3v14M9 20V4l7 3v13M16 20v-9l4 2v7M3 20h18M12 9h1M12 13h1"/>',
+  patrimonio: '<path d="M3 9l9-5 9 5zM5 9v9M9.500 9v9M14.500 9v9M19 9v9M3 20h18"/>',
+  servicios:
+    '<path d="M12 21s-6-5.500-6-11a6 6 0 0 1 12 0c0 5.500-6 11-6 11zM12 7.500v5M9.500 10h5"/>',
 };
 
 function icono(nombre: string): string {
@@ -144,9 +150,9 @@ export function renderListado(
         <p class="eyebrow">Catálogo de datos</p>
         <h1 id="cat-title">Datos abiertos de Córdoba</h1>
         <p class="hero-copy">
-          Conjuntos de datos municipales con su procedencia, licencia y
+          Conjuntos de datos abiertos de Córdoba con su procedencia, licencia y
           atribución. Explóralos por temática, consulta su ficha, visualízalos
-          en el visor o descarga el GeoJSON original.
+          en el visor o descarga el GeoJSON.
         </p>
         <form class="cat-search" role="search" id="cat-form">
           <div class="cat-search__row">
@@ -210,6 +216,17 @@ export function actualizarListado(
   if (resultados) resultados.innerHTML = renderResultados(catalogo, filtros);
 }
 
+function renderTransformaciones(recurso: Recurso): string {
+  if (!recurso.transformaciones || recurso.transformaciones.length === 0) return "";
+  return `
+        <details class="cat-transform">
+          <summary>Transformaciones aplicadas</summary>
+          <ul>${recurso.transformaciones
+            .map((texto) => `<li>${escapar(texto)}</li>`)
+            .join("")}</ul>
+        </details>`;
+}
+
 function renderRecurso(dataset: Dataset, recurso: Recurso): string {
   const geometria = recurso.geometria.join(", ");
   return `
@@ -220,7 +237,7 @@ function renderRecurso(dataset: Dataset, recurso: Recurso): string {
         <p class="cat-card__meta">
           ${escapar(recurso.formato)} · ${escapar(geometria)} ·
           ${recurso.entidades.toLocaleString("es-ES")} entidades · ${formatearBytes(recurso.bytes)}
-        </p>
+        </p>${renderTransformaciones(recurso)}
       </div>
       <div class="cat-resource__actions">
         <a class="primary-link" href="${urlVisorRecurso(dataset.id, recurso.id)}">Visualizar en el visor</a>
@@ -261,6 +278,9 @@ export function renderFichaDataset(
 ): void {
   const temas = nombresTemas(catalogo, dataset);
   const inspire = [...new Set(temas.map((tema) => tema.inspire))].join("; ");
+  const derivado = dataset.recursos.some(
+    (recurso) => (recurso.transformaciones?.length ?? 0) > 0,
+  );
   root.innerHTML = `
     ${renderCabecera()}
     <main class="cat-main">
@@ -294,8 +314,12 @@ export function renderFichaDataset(
             <div><dt>Referencia INSPIRE</dt><dd>${escapar(inspire)} <span class="cat-note">(orientativa; no implica conformidad)</span></dd></div>
           </dl>
           <p class="cat-note">
-            Los ficheros se publican sin modificar, tal como los ofrece el
-            productor. Consulta las condiciones de uso en la licencia.
+            ${
+              derivado
+                ? "Los ficheros son derivados de los datos del productor; las transformaciones aplicadas figuran en cada recurso."
+                : "Los ficheros se publican sin modificar, tal como los ofrece el productor."
+            }
+            Consulta las condiciones de uso en la licencia.
           </p>
         </section>
       </article>

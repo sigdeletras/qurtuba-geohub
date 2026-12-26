@@ -179,7 +179,9 @@ No realizan peticiones de red.
 
 ## 11. Unidad 2 (fuera de esta especificación)
 
-Alta en el registro y el catálogo, metadatos y enlaces a la fuente, formato de distribución para el visor (por ejemplo GeoJSON en EPSG:4326), decisión sobre almacenamiento de derivados grandes y carga en el visor. Requiere su propia especificación una vez conocidos los tamaños y resultados de esta unidad.
+La unidad 2 se especifica en [`docs/specs/alta-catalogo-visor-dera.md`](alta-catalogo-visor-dera.md) (Issue #176, L1, primera tanda de 21 capas en GeoJSON WGS84).
+
+Planteamiento inicial: alta en el registro y el catálogo, metadatos y enlaces a la fuente, formato de distribución para el visor (por ejemplo GeoJSON en EPSG:4326), decisión sobre almacenamiento de derivados grandes y carga en el visor. Requiere su propia especificación una vez conocidos los tamaños y resultados de esta unidad.
 
 ## 12. Pruebas previstas
 

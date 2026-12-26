@@ -6,7 +6,7 @@
 - `area`: `datos`
 - `depends_on`: `extraccion-capas-dera-cordoba` (`accepted`), `visor-capas-catalogo-gestion` (`accepted`)
 - `status`: `not_started` al aprobarse esta versión
-- Issue: [#176](https://github.com/sigdeletas/qurtuba-geohub/issues/176)
+- Issue: [#176](https://github.com/sigdeletras/qurtuba-geohub/issues/176)
 - Nivel: **L1**, reclasificado por el mantenedor el 2026-12-26 desde el L2 propuesto. AGENTS.md sitúa los cambios de CRS en L2; el mantenedor asume la decisión porque ETRS89 → WGS84 es una transformación de precisión submétrica, sin mediciones ni recortes nuevos. Sin `feature-validator` independiente; la validación es por pruebas, comprobación independiente de recuentos y revisión del mantenedor en la PR.
 - Estado: **aprobada por el mantenedor el 2026-12-26** con los 4 puntos de la sección «Decisiones».
 

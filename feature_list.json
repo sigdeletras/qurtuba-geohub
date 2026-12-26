@@ -1441,7 +1441,7 @@
     "depends_on": [
       "alta-catalogo-visor-dera"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Publicación determinista de las 116 capas, con recuentos (menos descartes documentados), validez y contención iguales a la salida de la unidad 1.",
       "Datasets municipales y GeoJSON de la primera tanda sin cambios; en el índice solo cambian las descripciones de los 7 conjuntos de datos de la primera tanda.",
@@ -1457,7 +1457,8 @@
       "Implementación 2026-12-26 (rama docs/dera-tanda-2): 116 GeoJSON nuevos (14.995.954 bytes; 19.708.306 bytes con la primera tanda), 5 conjuntos de datos y 4 temas nuevos, 16 conjuntos de datos y 143 recursos en index.json; nota_origen en las 6 capas con OSM; 11 geometrías reparadas con make_valid (cambio máximo de área 0,019 %) y 2 líneas degeneradas descartadas (T09_15_ViarioUrbano dera_fid 3287 y 13142).",
       "Gates: ruff check, ruff format --check, mypy src y pytest (275 tests) en verde; npm run check (278 tests Vitest) y npm run build en verde.",
       "Comprobación independiente con script propio: 137 capas DERA, recuentos iguales a n_salida menos descartes documentados, SHA-256 y bytes del índice correctos, 0 geometrías vacías o inválidas, todas dentro del término (1 m) y en lon/lat, nota_origen solo en las 6 capas OSM, datasets municipales y recursos y GeoJSON de la primera tanda sin cambios.",
-      "Pendiente: revisión del mantenedor (en especial T06_01_UsoSuelo, 6,1 MB y 275.576 vértices, en el visor) y ./init.sh."
+      "Pendiente: revisión del mantenedor y ./init.sh.",
+      "2026-12-26: PR #188 integrada en master (c78a0bb). Revisión visual del mantenedor en visor.html y catalogo.html hecha y aprobada; ./init.sh completo en verde en master. El mantenedor acepta la segunda tanda (L1, sin feature-validator); estado accepted. Quedan sin publicar 8 capas con entidades: T02_08_Malla250m, T01_05_IntervaloAltimetrico, T08_09_TerrenosCinegeticos y las 5 cuadrículas y mallas."
     ],
     "notes": "Nivel L1 (mismo criterio que la primera tanda). Quedan fuera 3 capas pesadas (T02_08_Malla250m, T01_05_IntervaloAltimetrico, T08_09_TerrenosCinegeticos) y 5 capas de soporte cartográfico."
   }

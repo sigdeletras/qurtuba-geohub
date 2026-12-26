@@ -1414,7 +1414,7 @@
       "extraccion-capas-dera-cordoba",
       "visor-capas-catalogo-gestion"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Conversión a GeoJSON EPSG:4326 reproducible, con recuentos, validez, contención y atributos iguales a la salida de la unidad 1.",
       "Fallo sin sustituir la última publicación válida ni alterar los datos municipales.",
@@ -1428,7 +1428,8 @@
       "Implementación 2026-12-26 (rama feat/dera-catalogo-visor): subcomando qurtuba-extract-territory publish (territorial/publish.py), lista curada data-pipeline/sources/dera/catalogo.json, 21 GeoJSON WGS84 en public/data/catalogo/dera/ (4.712.352 bytes, 7 datasets) y fusión idempotente en index.json (datasets municipales sin cambios de bytes), con campo opcional transformaciones, iconos de 4 temas nuevos y ficha con las transformaciones.",
       "Gates: ruff check, ruff format --check, mypy src y pytest (264 tests, 19 nuevos de test_territorial_publish.py) en verde; npm run check (271 tests Vitest en 24 ficheros) y npm run build en verde.",
       "Comprobación independiente con script propio fuera del repo: 21 recursos, recuentos iguales al informe y a los GeoPackage, 0 geometrías vacías o inválidas, todas dentro del término (0,5 m), ida y vuelta EPSG:4326 a EPSG:25830 con distancia de Hausdorff máxima de 0,071 m, orientación RFC 7946, atributos iguales (incluidos dera_fid y dera_recortada), SHA-256 y bbox del índice correctos, datasets municipales sin cambios respecto a HEAD. Dos ejecuciones del publicador dan los mismos SHA-256.",
-      "Pendiente: revisión manual del mantenedor en la PR (capas de puntos, líneas y polígonos en visor.html y ficha en catalogo.html a 375 y 1280 px) y ./init.sh; no se marca accepted."
+      "Pendiente: revisión manual del mantenedor y ./init.sh.",
+      "2026-12-26: PR #183 integrada en master (9a0095f). Revisión visual del mantenedor en visor.html y catalogo.html hecha y aprobada; ./init.sh completo en verde en master (npm ci, hook, checks y build). El mantenedor acepta la unidad 2 (L1, sin feature-validator); estado accepted. Pendientes no bloqueantes: tandas posteriores (resto de capas con salida, 14 review_required y 2 pesadas) y sustitución no atómica de las 21 salidas."
     ],
     "notes": "Nivel L1, reclasificado por el mantenedor el 2026-12-26 (la reproyección ETRS89 a WGS84 es submétrica). Unidad 2 de 2 de DERA; primera tanda de 21 capas. Spec aprobada por el mantenedor el 2026-12-26. Capas restantes, las 14 review_required y las pesadas: tandas posteriores."
   }

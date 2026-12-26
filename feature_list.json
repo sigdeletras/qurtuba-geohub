@@ -1455,6 +1455,6 @@
       "Issue #189: https://github.com/sigdeletras/qurtuba-geohub/issues/189",
       "2026-12-26: medición sobre los shapefiles locales: portalpk 43.894 entidades (35,8 MB en GeoJSON, 1,3 MB con gzip), tramo 15.486 (9,8 MB) y vial 3.672 (4,9 MB, una entidad sin geometría); todas del municipio 14021; EPSG:4258."
     ],
-    "notes": "Nivel L1 aprobado por el mantenedor el 2026-12-26 (reproyección ETRS89 a WGS84 submétrica). Decisiones del mantenedor del 2026-12-26: portalpk íntegra y con todos sus atributos, con excepción de peso documentada; entidad de vial sin geometría excluida; un dataset cdau-callejero con 3 recursos. Licencia CC BY 4.0 confirmada por el mantenedor el 2026-12-26; falta registrar la URL oficial y la fecha de consulta. Unidad previa a enriquecimiento-lod1-portales (L2, por redactar), que unirá los datos de portal con el LOD1 por referencia catastral y asignará barrio y distrito."
+    "notes": "Nivel L1 aprobado por el mantenedor el 2026-12-26 (reproyección ETRS89 a WGS84 submétrica). Decisiones del mantenedor del 2026-12-26: portalpk íntegra y con todos sus atributos, con excepción de peso documentada; entidad de vial sin geometría excluida; un dataset cdau-callejero con 3 recursos. Licencia CC BY 4.0 confirmada por el mantenedor el 2026-12-26; fuente: https://www.callejerodeandalucia.es/portal/aviso-legal (indicada por el mantenedor). Unidad previa a enriquecimiento-lod1-portales (L2, por redactar), que unirá los datos de portal con el LOD1 por referencia catastral y asignará barrio y distrito."
   }
 ]

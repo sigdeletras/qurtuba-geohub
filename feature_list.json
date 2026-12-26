@@ -1437,22 +1437,28 @@
     "id": "alta-catalogo-visor-dera-tanda-2",
     "area": "datos",
     "title": "Segunda tanda de capas DERA en el catálogo y el visor",
-    "user_visible_behavior": "El catálogo y el visor incorporan 100 capas DERA más, recortadas al término de Córdoba, hasta 12 conjuntos de datos DERA, con licencia, atribución y nota de origen en las capas con datos de OpenStreetMap.",
+    "user_visible_behavior": "El catálogo y el visor incorporan 116 capas DERA más, recortadas al término de Córdoba, hasta 12 conjuntos de datos DERA (137 recursos), con licencia, atribución y nota de origen en las capas con datos de OpenStreetMap.",
     "depends_on": [
       "alta-catalogo-visor-dera"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
-      "Publicación determinista de las 100 capas, con recuentos, validez y contención iguales a la salida de la unidad 1.",
-      "Datasets municipales y de la primera tanda sin cambios en el índice.",
-      "Nota de origen de DERA visible en las 4 capas con datos de OSM.",
+      "Publicación determinista de las 116 capas, con recuentos (menos descartes documentados), validez y contención iguales a la salida de la unidad 1.",
+      "Datasets municipales y GeoJSON de la primera tanda sin cambios; en el índice solo cambian las descripciones de los 7 conjuntos de datos de la primera tanda.",
+      "Nota de origen de DERA visible en las 6 capas con datos de OSM.",
+      "Reparación con make_valid y descarte documentados por dera_fid, con umbrales de seguridad (0,1 % de área, 1 m de longitud).",
       "Ejecutar los gates de Python, npm run check y npm run build.",
       "Revisión del mantenedor en la PR."
     ],
     "evidence": [
       "Especificación L1 aprobada por el mantenedor el 2026-12-26: docs/specs/alta-catalogo-visor-dera-tanda-2.md.",
-      "Issue #187: https://github.com/sigdeletras/qurtuba-geohub/issues/187"
+      "Issue #187: https://github.com/sigdeletras/qurtuba-geohub/issues/187",
+      "Alcance ampliado y reparación de geometrías aprobados por el mantenedor el 2026-12-26: 116 capas (incluidas las 14 review_required y T06_01_UsoSuelo y T09_14_RedCarreteras), aprobación explícita en catalogo.json (revision_mantenedor) y make_valid tras el redondeo.",
+      "Implementación 2026-12-26 (rama docs/dera-tanda-2): 116 GeoJSON nuevos (14.995.954 bytes; 19.708.306 bytes con la primera tanda), 5 conjuntos de datos y 4 temas nuevos, 16 conjuntos de datos y 143 recursos en index.json; nota_origen en las 6 capas con OSM; 11 geometrías reparadas con make_valid (cambio máximo de área 0,019 %) y 2 líneas degeneradas descartadas (T09_15_ViarioUrbano dera_fid 3287 y 13142).",
+      "Gates: ruff check, ruff format --check, mypy src y pytest (275 tests) en verde; npm run check (278 tests Vitest) y npm run build en verde.",
+      "Comprobación independiente con script propio: 137 capas DERA, recuentos iguales a n_salida menos descartes documentados, SHA-256 y bytes del índice correctos, 0 geometrías vacías o inválidas, todas dentro del término (1 m) y en lon/lat, nota_origen solo en las 6 capas OSM, datasets municipales y recursos y GeoJSON de la primera tanda sin cambios.",
+      "Pendiente: revisión del mantenedor (en especial T06_01_UsoSuelo, 6,1 MB y 275.576 vértices, en el visor) y ./init.sh."
     ],
-    "notes": "Nivel L1 (mismo criterio que la primera tanda). Quedan fuera las 14 review_required, 5 capas de más de 2 MB y 5 capas de soporte cartográfico."
+    "notes": "Nivel L1 (mismo criterio que la primera tanda). Quedan fuera 3 capas pesadas (T02_08_Malla250m, T01_05_IntervaloAltimetrico, T08_09_TerrenosCinegeticos) y 5 capas de soporte cartográfico."
   }
 ]

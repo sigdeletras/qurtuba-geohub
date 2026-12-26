@@ -12,11 +12,13 @@
 
 ## Goal
 
-Publicar **100 capas más** de DERA (ya recortadas al término de Córdoba) ampliando la lista curada `data-pipeline/sources/dera/catalogo.json` y ejecutando `qurtuba-extract-territory publish`. Tras esta tanda el catálogo tendría 12 conjuntos de datos DERA (uno por paquete) y 121 recursos DERA.
+Publicar **116 capas más** de DERA (ya recortadas al término de Córdoba) ampliando la lista curada `data-pipeline/sources/dera/catalogo.json` y ejecutando `qurtuba-extract-territory publish`. Tras esta tanda el catálogo tiene 12 conjuntos de datos DERA (uno por paquete) y 137 recursos DERA (143 con los municipales).
+
+Alcance ampliado por el mantenedor el 2026-12-26: a las 100 capas de la aprobación inicial se suman 16 (las 14 `review_required` con entidades y 2 de las pesadas, `T06_01_UsoSuelo` y `T09_14_RedCarreteras`).
 
 ## Qué entra y qué no
 
-Capas con salida y no publicadas aún: 124. Se publican **100**; el tamaño estimado en GeoJSON es de unos 12 MB (medición de solo lectura del 2026-12-26 sin redondeo a 6 decimales, así que el real será algo menor; 5.361 entidades).
+Capas con salida y no publicadas aún: 124 más las 5 pesadas. Se publican **116** (9.581 entidades de salida; 9.579 publicadas tras 2 descartes documentados).
 
 | Paquete | Capas | Nota |
 |---|---|---|
@@ -24,47 +26,62 @@ Capas con salida y no publicadas aún: 124. Se publican **100**; el tamaño esti
 | `02_infraestructura_geografica` | 2 | `T02_01_RedNacional`, `T02_02_GNSS` (conjunto de datos nuevo) |
 | `03_hidrografia` | 10 | el resto de la hidrografía |
 | `04_medio_fisico` | 12 | todo el paquete (conjunto de datos nuevo) |
-| `06_usos_del_suelo` | 1 | `T06_02_Paisaje` (conjunto de datos nuevo) |
+| `06_usos_del_suelo` | 2 | `T06_02_Paisaje` y `T06_01_UsoSuelo` (conjunto de datos nuevo) |
 | `07_sistema_urbano` | 5 | incluye `T07_06_ZonaVerde` (OSM) y `T07_01_Poblaciones` (1,2 MB) |
-| `08_tejido_economico_productivo` | 9 | sin `T08_03_CADE` ni `T08_09_TerrenosCinegeticos` (conjunto de datos nuevo) |
-| `09_transportes_comunicaciones` | 15 | incluye `T09_23_CarrilBici` (OSM); sin `T09_09`, `T09_29` ni `T09_14` |
-| `10_infraestructuras_energeticas_medioambientales` | 13 | sin `T10_27_Edar` (conjunto de datos nuevo) |
+| `08_tejido_economico_productivo` | 10 | incluye `T08_03_CADE` (`review_required`); sin `T08_09_TerrenosCinegeticos` (conjunto de datos nuevo) |
+| `09_transportes_comunicaciones` | 18 | incluye `T09_23_CarrilBici`, `T09_09_ParadaAutobus` (OSM), `T09_29` y `T09_14_RedCarreteras` |
+| `10_infraestructuras_energeticas_medioambientales` | 14 | incluye `T10_27_Edar` (conjunto de datos nuevo) |
 | `11_patrimonio` | 9 | el resto del patrimonio |
-| `12_servicios` | 19 | incluye `T12_14_GranComercio` (OSM); sin las 13 `review_required` |
+| `12_servicios` | 29 | incluye `T12_14_GranComercio` y `T12_22_EstablecimientoOcio` (OSM) y 9 `review_required` más |
 | `13_limites_administrativos` | 4 | `T13_01_TerminoMunicipal`, `T13_27_SeccionCensal`, `T13_31_DemarcacionZBSS`, `T13_45_AreasCinegeticas` |
+
+Por paquete: 01:1, 02:2, 03:10, 04:12, 06:2, 07:5, 08:10, 09:18, 10:14, 11:9, 12:29, 13:4 (total 116).
 
 Quedan fuera, para una tercera tanda o definitivamente:
 
-1. **14 capas `review_required`** (0,3 MB): `T08_03_CADE`, `T09_09_ParadaAutobus`, `T09_29_CentrosConservacionCarreteras`, `T10_27_Edar`, `T12_01_CentroSalud`, `T12_02_Hospital_CAE`, `T12_03_SedeDistritoSanidad`, `T12_05_CentroEducativo`, `T12_06_Universidad`, `T12_07_Facultad`, `T12_11_Ayuntamiento`, `T12_18_FPE`, `T12_22_EstablecimientoOcio`, `T12_32_CentrosJuntaAndalucia`. Pendiente la decisión del mantenedor (13 «solo validación» y 2 con OSM: `T09_09`, `T12_22`).
-2. **5 capas de más de 2 MB** (30 MB): `T06_01_UsoSuelo` (11,5 MB), `T02_08_Malla250m` (10 MB, 20.619 polígonos), `T01_05_IntervaloAltimetrico` (3,2 MB), `T08_09_TerrenosCinegeticos` (3,1 MB), `T09_14_RedCarreteras` (2,3 MB). Requieren decidir almacenamiento o simplificación; no se simplifican en esta tanda.
-3. **5 capas de soporte cartográfico** (cuadrículas y mallas): `T02_05_Cuadricula10`, `T02_06_Cuadricula50`, `T02_07_Cuadricula5`, `T02_09_Malla1km`, `T02_10_ContornoCartografico`. No aportan a la persona usuaria; se publican si el mantenedor las pide.
+1. **3 capas pesadas** (16,3 MB sin redondear): `T02_08_Malla250m` (10 MB, 20.619 polígonos), `T01_05_IntervaloAltimetrico` (3,2 MB) y `T08_09_TerrenosCinegeticos` (3,1 MB). Requieren decidir almacenamiento o simplificación; no se simplifican en esta tanda. `T12_33_OrganizacionInstitucional` no tiene entidades.
+2. **5 capas de soporte cartográfico** (cuadrículas y mallas): `T02_05_Cuadricula10`, `T02_06_Cuadricula50`, `T02_07_Cuadricula5`, `T02_09_Malla1km`, `T02_10_ContornoCartografico`. No aportan a la persona usuaria; se publican si el mantenedor las pide.
 
 El publicador debe seguir fallando si una capa de la lista no está `included`, no tiene entidades o no es publicable.
 
 ## Decisiones (aprobadas el 2026-12-26)
 
-1. Las 100 capas de la tabla; las exclusiones anteriores.
-2. GeoJSON WGS84 en Git (≈12 MB más, ≈17 MB en total) y un conjunto de datos por paquete DERA.
-3. **Capas OSM (4):** `T01_02_PuertoMontana`, `T07_06_ZonaVerde`, `T09_23_CarrilBici`, `T12_14_GranComercio`. Entran con el origen literal que dice DERA (decisión del mantenedor del 2026-12-18, riesgo ODbL asumido). Se añade un campo opcional `nota_origen` en el recurso, que la ficha muestra junto a la atribución del IECA. Si prefieres no asumir el riesgo aún, se quitan de la lista sin otro cambio.
-4. **Temas nuevos** (INSPIRE propuesto, a revisar en la PR): `cartografia-geodesia` (paquete 02), `medio-fisico-territorio` (04 y 06), `economia-actividad` (08) y `energia-infraestructuras` (10).
+1. Las 116 capas de la tabla; las exclusiones anteriores.
+2. GeoJSON WGS84 en Git y un conjunto de datos por paquete DERA. Las descripciones de los 12 conjuntos de datos pasan a ser textos generales del tema que no enumeran capas.
+3. **Capas OSM (6):** `T01_02_PuertoMontana`, `T07_06_ZonaVerde`, `T09_23_CarrilBici`, `T12_14_GranComercio`, `T09_09_ParadaAutobus` y `T12_22_EstablecimientoOcio`. Entran con el origen literal que dice DERA (decisión del mantenedor del 2026-12-18, riesgo ODbL asumido). Se añade un campo opcional `nota_origen` en el recurso (copia literal del `source_note` del manifiesto; el riesgo no va a la interfaz), que la ficha muestra en el recurso.
+4. **14 capas `review_required` aprobadas por el mantenedor (2026-12-26):** 12 que solo citan OSM o Google Maps para validar (`T08_03_CADE`, `T09_29_CentrosConservacionCarreteras`, `T10_27_Edar`, `T12_01`, `T12_02`, `T12_03`, `T12_05`, `T12_06`, `T12_07`, `T12_11`, `T12_18`, `T12_32`) y las 2 con OSM integrado (`T09_09`, `T12_22`). El manifiesto de la unidad 1 no se modifica: la aprobación consta en `catalogo.json` (`revision_mantenedor` con `fecha` y `motivo` por capa; `con_nota_origen` para las 2 con OSM). El publicador acepta `review_required` solo con esa aprobación explícita y sigue fallando para cualquier otra capa.
+5. **Pesadas incluidas:** `T06_01_UsoSuelo` y `T09_14_RedCarreteras`.
+6. **Temas nuevos** (INSPIRE propuesto, a revisar en la PR): `cartografia-geodesia` (paquete 02), `medio-fisico-territorio` (04 y 06), `economia-actividad` (08) y `energia-infraestructuras` (10).
+
+## Reparación de geometrías tras el redondeo (decisión del mantenedor, 2026-12-26)
+
+Al reproyectar y redondear a 6 decimales, algunas geometrías válidas en origen dejan de serlo (autointersección de anillo o línea colapsada). El publicador, sin cambiar los decimales ni el redondeo:
+
+- aplica `make_valid`, conserva solo las partes de la misma dimensión (polígonos o líneas), las une y normaliza a `Multi*`; comprueba que el resultado es válido, no vacío y sigue dentro del término;
+- mide el cambio de área o longitud respecto al origen en EPSG:25830 y **falla** si una reparación cambia el área más de un 0,1 % o la longitud más de 1 m (umbrales de seguridad);
+- si no quedan partes utilizables (vacía o colapsada a un punto), **descarta** la entidad;
+- cuenta y lista cada reparación y descarte por `dera_fid` en la salida del subcomando y en `transformaciones` del recurso afectado; el recuento publicado es `n_salida` menos las descartadas documentadas, y `entidades` refleja lo realmente publicado.
+
+Las capas ya publicadas en la primera tanda no necesitan reparación: sus GeoJSON y SHA-256 no cambian.
 
 ## Non-Goals
 
 - Sin cambios en la extracción, el recorte ni las exclusiones de la unidad 1.
 - Sin simplificar geometrías, sin almacenamiento externo ni formatos nuevos.
 - Sin cambios de interfaz salvo `nota_origen` en la ficha y los iconos de los temas nuevos.
+- Sin modificar el manifiesto de la unidad 1 ni los GeoJSON de la primera tanda.
 
 ## Acceptance Scenarios
 
-1. **Publicación:** `publish` genera los 100 GeoJSON, fusiona en `index.json` de forma idempotente, no cambia los datos municipales ni los de la primera tanda (mismo SHA-256) y es determinista.
+1. **Publicación:** `publish` genera los 116 GeoJSON, fusiona en `index.json` de forma idempotente, no cambia los datos municipales ni los de la primera tanda (mismo SHA-256) y es determinista.
 2. **Corrección:** cada GeoJSON tiene el mismo nº de entidades que `n_salida`, ninguna geometría vacía o inválida y todas dentro del término.
-3. **Catálogo y visor:** los 12 conjuntos de datos DERA aparecen con licencia CC-BY-4.0, atribución del IECA y, en las 4 capas OSM, la nota de origen de DERA; cualquier capa se carga en el visor.
-4. **Fallo:** una capa no permitida o un recuento distinto detiene la publicación sin escribir nada.
+3. **Catálogo y visor:** los 12 conjuntos de datos DERA aparecen con licencia CC-BY-4.0, atribución del IECA y, en las 6 capas OSM, la nota de origen de DERA; cualquier capa se carga en el visor.
+4. **Fallo:** una capa no permitida (incluida una `review_required` sin aprobación), un recuento que no cuadre o una reparación fuera de umbral detiene la publicación sin escribir nada.
 
 ## Expected File Changes
 
-- `data-pipeline/sources/dera/catalogo.json`: añadir capas, 5 conjuntos de datos nuevos y 4 temas nuevos.
-- `data-pipeline/src/qurtuba_geohub_data/territorial/publish.py` y su test: campo opcional `nota_origen` desde el manifiesto (`source_note`) y comprobación de que las capas OSM lo llevan.
+- `data-pipeline/sources/dera/catalogo.json`: añadir capas, 5 conjuntos de datos nuevos, 4 temas nuevos, aprobaciones `revision_mantenedor` y nuevas descripciones generales.
+- `data-pipeline/src/qurtuba_geohub_data/territorial/publish.py`, `cli.py` y el test de publicación: `nota_origen`, aprobación explícita de `review_required`, reparación y descarte de geometrías.
 - `src/catalogo-data.ts`, `src/catalogo.ts` (+ tests): campo opcional y su presentación en la ficha; iconos de temas.
 - `public/data/catalogo/dera/**`, `public/data/catalogo/index.json`: generados.
 - `feature_list.json`, `PROGRESS.md`: estado y evidencia.
@@ -79,7 +96,8 @@ El publicador debe seguir fallando si una capa de la lista no está `included`, 
 
 - Licencia y OSM: como en la primera tanda; las 4 capas OSM añaden el riesgo ODbL ya asumido.
 - Calidad heredada: `T12_24_InstalacionesDeportivas` ya publicada tiene discrepancias de código conocidas; las capas del paquete 04 son de cobertura total del término y su sentido cartográfico se revisa en la PR.
-- Catálogo con más de 100 recursos: la lista de un conjunto de datos puede ser larga (el paquete 12 tendría 24); si molesta, es un ajuste de interfaz posterior.
+- Catálogo con más de 100 recursos: la lista de un conjunto de datos puede ser larga (el paquete 12 tiene 34); si molesta, es un ajuste de interfaz posterior.
+- `T06_01_UsoSuelo` pesa unos 6,1 MB publicados (275.576 vértices): revisar su rendimiento en el visor.
 
 ## Modelo recomendado para la implementación
 

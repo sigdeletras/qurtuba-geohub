@@ -46,7 +46,7 @@ Origen: `qurtuba-data/cdau/{portalpk,tramo,vial}.shp` (fuera del repo), EPSG:425
 - `vial` tiene **1 entidad con geometría nula**; `portalpk` y `tramo` no tienen geometrías nulas, vacías ni inválidas.
 - `portalpk`: 75 entidades sin `refcatparc`; 43.108 `PORTAL`, 525 `DISEMINADO`, 259 `PUNTO KILOMETRICO`, 2 `ACCESORIO`.
 - Total publicado ≈ 50,5 MB sin comprimir (cada regeneración añade blobs al historial de Git). Las mediciones son de un GeoJSON de prueba fuera del repo; el tamaño definitivo depende del formato final.
-- Licencia: según datos.gob.es el CDAU es CC BY 4.0; **no verificada** en el aviso legal vigente del IECA. El publicador debe fallar mientras el estado de licencia no sea `verified`.
+- Licencia: **CC BY 4.0 (Creative Commons Reconocimiento 4.0)**, confirmada por el mantenedor el 2026-12-26 con el texto de la fuente: «La licencia de uso general a aplicar a la información del Callejero Digital de Andalucía Unificado (CDAU) es la Creative Commons Reconocimiento 4.0 (CC BY 4.0) que implica la autorización para la reutilización de la información en condiciones no restrictivas, siendo posible la copia, distribución y comunicación pública, así como la producción de obras derivadas, incluso con finalidad comercial citando la autoría de la fuente.» Falta registrar la URL de la página oficial y la fecha de consulta. El publicador debe fallar si el estado de licencia de la lista curada no es `verified`.
 
 ## Acceptance Scenarios
 
@@ -111,11 +111,11 @@ Diferencias con DERA que impiden reutilizar `convert_layer` tal cual: CRS de ori
 
 ## Evidence To Capture
 
-Recuentos, bytes y SHA-256 por capa; tamaño total en Git; tiempos de carga de `portalpk` en el visor; resultados de los gates; confirmación de la licencia con URL y fecha de consulta.
+Recuentos, bytes y SHA-256 por capa; tamaño total en Git; tiempos de carga de `portalpk` en el visor; resultados de los gates; licencia CC BY 4.0 con URL oficial y fecha de consulta.
 
 ## Riesgos
 
-- **Licencia no verificada:** bloquea la publicación hasta confirmarla en el aviso legal del IECA y registrar la decisión del mantenedor.
+- **Licencia:** CC BY 4.0 confirmada por el mantenedor; queda registrar la URL oficial y la fecha de consulta en la lista curada. La atribución es obligatoria (citar la autoría de la fuente).
 - **Peso:** ≈ 50,5 MB en Git y 36 MB de GeoJSON de `portalpk` que el navegador debe analizar (1,3 MB transferidos con gzip). Excepción aceptada por el mantenedor; si el visor no rinde, se propondrá otro formato con ADR (fuera de esta unidad).
 - **CRS:** ETRS89 → WGS84 con diferencia submétrica; no usar los GeoJSON para mediciones.
 - **Datos personales:** `txt_app` y otros campos de texto libre de `portalpk` pueden contener nombres de edificios o de instalaciones. El CDAU es un callejero público; el implementador muestrea esos campos y avisa al mantenedor si aparece algún dato de persona física.
@@ -123,7 +123,7 @@ Recuentos, bytes y SHA-256 por capa; tamaño total en Git; tiempos de carga de `
 
 ## Preguntas abiertas
 
-Pendientes de la documentación oficial del CDAU, sin bloquear la aprobación: descripciones literales y fecha de actualización de las capas, y confirmación de la licencia.
+Pendientes de la documentación oficial del CDAU, sin bloquear la aprobación: descripciones literales y fecha de actualización de las capas, y la URL oficial de la licencia con su fecha de consulta.
 
 ## Modelo recomendado para la implementación
 

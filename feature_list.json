@@ -1487,5 +1487,33 @@
       "2026-12-26: PR #188 integrada en master (c78a0bb). Revisión visual del mantenedor en visor.html y catalogo.html hecha y aprobada; ./init.sh completo en verde en master. El mantenedor acepta la segunda tanda (L1, sin feature-validator); estado accepted. Quedan sin publicar 8 capas con entidades: T02_08_Malla250m, T01_05_IntervaloAltimetrico, T08_09_TerrenosCinegeticos y las 5 cuadrículas y mallas."
     ],
     "notes": "Nivel L1 (mismo criterio que la primera tanda). Quedan fuera 3 capas pesadas (T02_08_Malla250m, T01_05_IntervaloAltimetrico, T08_09_TerrenosCinegeticos) y 5 capas de soporte cartográfico."
+  },
+  {
+    "id": "enriquecimiento-lod1-portales",
+    "area": "gemelo-digital",
+    "title": "Enriquecer el LOD1 con portal, barrio y distrito mediante unión al vuelo",
+    "user_visible_behavior": "Al seleccionar un edificio del LOD1 en el visor, su ficha muestra las direcciones de los portales de su parcela, el barrio, el distrito (DERA), el código postal y la sección censal, calculados en el navegador a partir de los ficheros del catálogo (portales CDAU y barrios DERA) sin regenerar el LOD1.",
+    "depends_on": [
+      "alta-catalogo-cdau",
+      "alta-catalogo-visor-dera",
+      "lod1-noroeste-piloto",
+      "visor-capas-catalogo-gestion"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Unión por referencia catastral verificada contra un cálculo independiente en Python (geopandas): 1.336 de 1.370 edificios del piloto con portal, 34 sin él.",
+      "Asignación de barrio y distrito por cruce espacial del portal, con la regla de empate y de barrio múltiple (2 edificios en el piloto) y sin presentar el distrito DERA como municipal.",
+      "Ficha del edificio con direcciones, barrio, distrito, código postal, sección censal y tabla de portales accesible; responsive.",
+      "Degradación sin errores si falla la carga de portalpk o de los barrios; recalculado al sustituir los ficheros del catálogo.",
+      "Rendimiento de carga medido en el navegador, con puerta de salida al fichero auxiliar si supera el presupuesto.",
+      "Ejecutar los gates de Python, npm run check, npm run build y ./init.sh.",
+      "Validación independiente L2 con feature-validator en otra sesión."
+    ],
+    "evidence": [
+      "Especificación L2 propuesta, pendiente de aprobación: docs/specs/enriquecimiento-lod1-portales.md.",
+      "Issue #193: https://github.com/sigdeletras/qurtuba-geohub/issues/193",
+      "2026-12-26: medición sobre los ficheros publicados: 2.066 portales enlazados con 1.336 edificios; 34 edificios sin portal; los 2.066 portales caen dentro de un barrio DERA; 2 edificios con portales en 2 barrios del mismo distrito; ninguno en más de un distrito; el distrito DERA del piloto es «Norte Centro» frente al municipal «Noroeste»."
+    ],
+    "notes": "Nivel L2 propuesto (unión espacial y por clave sobre la capa 3D, modelo de datos del edificio, rendimiento en cliente). Decisiones del mantenedor del 2026-12-26: 13 atributos de portal, derivados barrio, distrito, direccion_resumen y n_portales, almacenamiento en portales[] y campos de resumen, barrio y distrito por portal y unión en el navegador sobre ficheros estáticos. Depende de que alta-catalogo-cdau pase a accepted tras la revisión del visor."
   }
 ]

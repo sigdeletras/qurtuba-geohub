@@ -1,10 +1,12 @@
 // Descarga manual (local) de los GeoJSON municipales del catálogo y genera
-// public/data/catalogo/index.json. No se ejecuta en el build ni en CI.
+// public/data/catalogo/index.json, conservando los datasets DERA (dera-*).
+// No se ejecuta en el build ni en CI.
 // Uso: node scripts/catalogo-datos.mjs
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { conservarDera } from "./catalogo-dera.mjs";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const salida = resolve(raiz, "public/data/catalogo");
@@ -181,11 +183,21 @@ for (const ds of fuente.datasets) {
   });
 }
 
+// Los datasets DERA (dera-*) los publica `qurtuba-extract-territory publish`:
+// se conservan, con sus temas, del índice anterior.
+let anterior = null;
+try {
+  anterior = JSON.parse(await readFile(resolve(salida, "index.json"), "utf8"));
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
+const conservado = conservarDera(anterior, TEMAS, datasets);
+
 const indice = {
   schema_version: "1.0",
   descargado: new Date().toISOString().slice(0, 10),
-  temas: TEMAS,
-  datasets,
+  temas: conservado.temas,
+  datasets: conservado.datasets,
 };
 await writeFile(resolve(salida, "index.json"), `${JSON.stringify(indice, null, 2)}\n`);
 console.log("index.json escrito");

@@ -20,6 +20,8 @@ export type Recurso = {
   entidades: number;
   geometria: string[];
   bbox: [number, number, number, number];
+  /** Transformaciones aplicadas al original (recorte, reproyección…); opcional. */
+  transformaciones?: string[];
 };
 
 export type Dataset = {

@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0",
+  "comun": {
+    "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+    "ambito": ["Municipio de Córdoba"]
+  },
+  "temas": [
+    {
+      "id": "relieve-elevaciones",
+      "nombre": "Relieve y elevaciones",
+      "descripcion": "Curvas de nivel y otras formas del relieve del término municipal.",
+      "icono": "relieve",
+      "inspire": "Elevación (Anexo II)"
+    },
+    {
+      "id": "hidrografia",
+      "nombre": "Hidrografía",
+      "descripcion": "Ríos, masas de agua, embalses y canales del término municipal.",
+      "icono": "agua",
+      "inspire": "Hidrografía (Anexo I)"
+    },
+    {
+      "id": "ciudad-limites",
+      "nombre": "Ciudad y límites administrativos",
+      "descripcion": "Núcleos urbanos y divisiones administrativas del municipio.",
+      "icono": "ciudad",
+      "inspire": "Unidades administrativas (Anexo I)"
+    },
+    {
+      "id": "patrimonio-espacios-protegidos",
+      "nombre": "Patrimonio y espacios protegidos",
+      "descripcion": "Bienes culturales protegidos y espacios de la Red Natura 2000.",
+      "icono": "patrimonio",
+      "inspire": "Lugares protegidos (Anexo I)"
+    },
+    {
+      "id": "equipamientos-servicios",
+      "nombre": "Equipamientos y servicios",
+      "descripcion": "Servicios y equipamientos públicos y privados de uso ciudadano.",
+      "icono": "servicios",
+      "inspire": "Servicios de utilidad pública y estatales (Anexo III)"
+    }
+  ],
+  "datasets": [
+    {
+      "id": "dera-relieve",
+      "paquete": "01_relieve",
+      "titulo": "DERA · Relieve",
+      "descripcion": "Curvas de nivel de la cartografía de referencia de Andalucía (DERA), recortadas al término municipal de Córdoba.",
+      "temas": ["relieve-elevaciones"],
+      "color": "#8a5a2b",
+      "capas": [{ "id": "T01_03_CurvaNivel", "nombre": "Curvas de nivel" }]
+    },
+    {
+      "id": "dera-hidrografia",
+      "paquete": "03_hidrografia",
+      "titulo": "DERA · Hidrografía",
+      "descripcion": "Ríos, masas de agua, embalses y canales artificiales de DERA, recortados al término municipal de Córdoba.",
+      "temas": ["hidrografia"],
+      "color": "#1565c0",
+      "capas": [
+        { "id": "T03_01_Rio", "nombre": "Ríos" },
+        { "id": "T03_02_MasaAgua", "nombre": "Masas de agua" },
+        { "id": "T03_06_Embalse", "nombre": "Embalses" },
+        { "id": "T03_13_CanalArtificial", "nombre": "Canales artificiales" }
+      ]
+    },
+    {
+      "id": "dera-sistema-urbano",
+      "paquete": "07_sistema_urbano",
+      "titulo": "DERA · Sistema urbano",
+      "descripcion": "Núcleos urbanos de DERA (polígonos), recortados al término municipal de Córdoba.",
+      "temas": ["ciudad-limites"],
+      "color": "#c2410c",
+      "capas": [
+        { "id": "T07_07_NucleosUrbanos_pol", "nombre": "Núcleos urbanos" }
+      ]
+    },
+    {
+      "id": "dera-transportes-comunicaciones",
+      "paquete": "09_transportes_comunicaciones",
+      "titulo": "DERA · Transportes y comunicaciones",
+      "descripcion": "Gasolineras, estaciones de tren, ferrocarril y vías pecuarias de DERA, recortados al término municipal de Córdoba.",
+      "temas": ["movilidad-transporte"],
+      "color": "#6d28d9",
+      "capas": [
+        { "id": "T09_07_Gasolinera", "nombre": "Gasolineras" },
+        { "id": "T09_10_EstacionTren", "nombre": "Estaciones de tren" },
+        { "id": "T09_21_Ferrocarril", "nombre": "Ferrocarril" },
+        { "id": "T09_22_ViasPecuarias", "nombre": "Vías pecuarias" }
+      ]
+    },
+    {
+      "id": "dera-patrimonio",
+      "paquete": "11_patrimonio",
+      "titulo": "DERA · Patrimonio",
+      "descripcion": "Espacios de la Red Natura 2000 y bienes de patrimonio cultural protegidos de DERA, recortados al término municipal de Córdoba.",
+      "temas": ["patrimonio-espacios-protegidos"],
+      "color": "#9d174d",
+      "capas": [
+        { "id": "T11_09_RedNatura_ZEC", "nombre": "Red Natura 2000: zonas de especial conservación (ZEC)" },
+        { "id": "T11_09_RedNatura_ZEPA", "nombre": "Red Natura 2000: zonas de especial protección para las aves (ZEPA)" },
+        { "id": "T11_18_BienesProtegidos_pol", "nombre": "Bienes protegidos (polígonos)" },
+        { "id": "T11_19_EntornosProteccionBIC", "nombre": "Entornos de protección de BIC" },
+        { "id": "T11_21_PatrimonioMundialBienes_pol", "nombre": "Bienes del Patrimonio Mundial (polígonos)" }
+      ]
+    },
+    {
+      "id": "dera-servicios",
+      "paquete": "12_servicios",
+      "titulo": "DERA · Servicios",
+      "descripcion": "Farmacias, archivos y bibliotecas, museos, alojamientos e instalaciones deportivas de DERA, recortados al término municipal de Córdoba.",
+      "temas": ["equipamientos-servicios"],
+      "color": "#0f766e",
+      "capas": [
+        { "id": "T12_04_Farmacia", "nombre": "Farmacias" },
+        { "id": "T12_09_ArchivoBiblioteca", "nombre": "Archivos y bibliotecas" },
+        { "id": "T12_20_Museo", "nombre": "Museos" },
+        { "id": "T12_21_Alojamiento", "nombre": "Alojamientos" },
+        { "id": "T12_24_InstalacionesDeportivas", "nombre": "Instalaciones deportivas" }
+      ]
+    },
+    {
+      "id": "dera-limites-administrativos",
+      "paquete": "13_limites_administrativos",
+      "titulo": "DERA · Límites administrativos",
+      "descripcion": "Barrios urbanos de DERA, recortados al término municipal de Córdoba.",
+      "temas": ["ciudad-limites"],
+      "color": "#475569",
+      "capas": [{ "id": "T13_24_BarrioUrbano", "nombre": "Barrios urbanos" }]
+    }
+  ]
+}

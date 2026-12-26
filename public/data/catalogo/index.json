@@ -29,6 +29,41 @@
       "descripcion": "Instalaciones de recogida y gestión de residuos.",
       "icono": "residuos",
       "inspire": "Servicios de utilidad pública y estatales (Anexo III)"
+    },
+    {
+      "id": "relieve-elevaciones",
+      "nombre": "Relieve y elevaciones",
+      "descripcion": "Curvas de nivel y otras formas del relieve del término municipal.",
+      "icono": "relieve",
+      "inspire": "Elevación (Anexo II)"
+    },
+    {
+      "id": "hidrografia",
+      "nombre": "Hidrografía",
+      "descripcion": "Ríos, masas de agua, embalses y canales del término municipal.",
+      "icono": "agua",
+      "inspire": "Hidrografía (Anexo I)"
+    },
+    {
+      "id": "ciudad-limites",
+      "nombre": "Ciudad y límites administrativos",
+      "descripcion": "Núcleos urbanos y divisiones administrativas del municipio.",
+      "icono": "ciudad",
+      "inspire": "Unidades administrativas (Anexo I)"
+    },
+    {
+      "id": "patrimonio-espacios-protegidos",
+      "nombre": "Patrimonio y espacios protegidos",
+      "descripcion": "Bienes culturales protegidos y espacios de la Red Natura 2000.",
+      "icono": "patrimonio",
+      "inspire": "Lugares protegidos (Anexo I)"
+    },
+    {
+      "id": "equipamientos-servicios",
+      "nombre": "Equipamientos y servicios",
+      "descripcion": "Servicios y equipamientos públicos y privados de uso ciudadano.",
+      "icono": "servicios",
+      "inspire": "Servicios de utilidad pública y estatales (Anexo III)"
     }
   ],
   "datasets": [
@@ -246,6 +281,699 @@
             37.848103,
             -4.750049,
             37.902934
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dera-relieve",
+      "titulo": "DERA · Relieve",
+      "descripcion": "Curvas de nivel de la cartografía de referencia de Andalucía (DERA), recortadas al término municipal de Córdoba.",
+      "temas": [
+        "relieve-elevaciones"
+      ],
+      "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2026-06-18",
+      "licencia": {
+        "id": "CC-BY-4.0",
+        "nombre": "Creative Commons Atribución 4.0",
+        "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/aviso-legal"
+      },
+      "atribucion": "Fuente: Instituto de Estadística y Cartografía de Andalucía",
+      "fuente_url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera",
+      "formato": "GeoJSON",
+      "color": "#8a5a2b",
+      "recursos": [
+        {
+          "id": "t01-03-curvanivel",
+          "nombre": "Curvas de nivel",
+          "descripcion": "Curvas de nivel del relieve andaluz. La equidistancia entre curvas es de 100 metros, aunque entre la primera curva y la línea de costa se añade una curva intermedia (50 metros) para añadir precisión. La información es resultado de la selección y generalización de las curvas de nivel que aparecen en el Mapa Topográfico de Andalucía 1:10.000 vectorial, producido por el antiguo Instituto de Cartografía de Andalucía, siendo su última versión la correspondiente a la revisión geométrica que se hizo sobre la Ortofotografía Digital Color de Andalucía 2007.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-relieve/t01-03-curvanivel.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 888108,
+          "sha256": "8776b61e33f19680fa851f68f9efb64d2996935aa8b66f9ca98b421d838b808e",
+          "entidades": 339,
+          "geometria": [
+            "MultiLineString"
+          ],
+          "bbox": [
+            -4.998462,
+            37.666601,
+            -4.366191,
+            38.031512
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dera-hidrografia",
+      "titulo": "DERA · Hidrografía",
+      "descripcion": "Ríos, masas de agua, embalses y canales artificiales de DERA, recortados al término municipal de Córdoba.",
+      "temas": [
+        "hidrografia"
+      ],
+      "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2026-06-18",
+      "licencia": {
+        "id": "CC-BY-4.0",
+        "nombre": "Creative Commons Atribución 4.0",
+        "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/aviso-legal"
+      },
+      "atribucion": "Fuente: Instituto de Estadística y Cartografía de Andalucía",
+      "fuente_url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera",
+      "formato": "GeoJSON",
+      "color": "#1565c0",
+      "recursos": [
+        {
+          "id": "t03-01-rio",
+          "nombre": "Ríos",
+          "descripcion": "Cursos fluviales ubicados en Andalucía. Este conjunto de datos procede de la Base Cartográfica de Andalucía (BCA) a escala 1:10.000 seleccionando de la capa “TM8_0012_CorrienteNatural_L” todos aquellos registros que están identificados y se ha realizado un dissolve por el atributo nombre.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-hidrografia/t03-01-rio.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 1391447,
+          "sha256": "8bf2da44df03dfb6fe315c6b16e6a37543fd305880e3bac734a613346ce86b1e",
+          "entidades": 165,
+          "geometria": [
+            "MultiLineString"
+          ],
+          "bbox": [
+            -4.992497,
+            37.666648,
+            -4.361153,
+            38.024569
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t03-02-masaagua",
+          "nombre": "Masas de agua",
+          "descripcion": "Contiene la localización de las láminas de aguas continentales, tanto naturales como artificiales, de Andalucía. Esta información procede de las Infraestructuras Geográfica de Referencia Hidrografía (IGR-HI) publicada en el portal de descarga del Instituto Geográfico Nacional (IGN) a nivel de Demarcación Hidrográfica, y se ha obtenido uniendo los shapes “hi_aguaestanc_s” y “hi_tramocurso_s ” y eliminando aquellos registros que están completamente fuera de los límites autonómicos de Andalucía.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-hidrografia/t03-02-masaagua.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 594590,
+          "sha256": "43cd056691f2033c3690a08bd273f07923afe28788d9ce68b4e2a8f8a3cf6011",
+          "entidades": 86,
+          "geometria": [
+            "MultiPolygon"
+          ],
+          "bbox": [
+            -4.995278,
+            37.721484,
+            -4.545701,
+            38.026331
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t03-06-embalse",
+          "nombre": "Embalses",
+          "descripcion": "Contiene información sobre los embalses existentes en Andalucía, así como sobre algunas de de sus características. Este conjunto de datos espaciales procede del Ministerio para la Transición Ecológica y el Reto Demográfico y la capa de embalses extraídos del Mapa Topográfico Nacional del Instituto Geográfico Nacional a escala 1:25.000. Así mismo se han digitalizado embalses que no aparecían en las hojas correspondientes.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-hidrografia/t03-06-embalse.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 187655,
+          "sha256": "3d0f82ed86d2e48573809647114534fb6ff7722f7e6c30f57a31c842d505a87f",
+          "entidades": 12,
+          "geometria": [
+            "MultiPolygon"
+          ],
+          "bbox": [
+            -4.992573,
+            37.736154,
+            -4.571129,
+            38.026331
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t03-13-canalartificial",
+          "nombre": "Canales artificiales",
+          "descripcion": "Contiene información acerca de la localización de los canales artificiales existentes en Andalucía. Este conjunto de datos se ha conformado por la integración geométrica y alfanumérica de la información procedente de la Base Cartográfica de Andalucía (BCA) a escala 1:10.000.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-hidrografia/t03-13-canalartificial.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 257117,
+          "sha256": "bde64c860cfeecc4fda82a5fb2bd3763fbaaa31438278e4016e6495c9eabb638",
+          "entidades": 691,
+          "geometria": [
+            "MultiLineString"
+          ],
+          "bbox": [
+            -4.978316,
+            37.729999,
+            -4.621863,
+            38.005981
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dera-sistema-urbano",
+      "titulo": "DERA · Sistema urbano",
+      "descripcion": "Núcleos urbanos de DERA (polígonos), recortados al término municipal de Córdoba.",
+      "temas": [
+        "ciudad-limites"
+      ],
+      "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2026-06-18",
+      "licencia": {
+        "id": "CC-BY-4.0",
+        "nombre": "Creative Commons Atribución 4.0",
+        "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/aviso-legal"
+      },
+      "atribucion": "Fuente: Instituto de Estadística y Cartografía de Andalucía",
+      "fuente_url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera",
+      "formato": "GeoJSON",
+      "color": "#c2410c",
+      "recursos": [
+        {
+          "id": "t07-07-nucleosurbanos-pol",
+          "nombre": "Núcleos urbanos",
+          "descripcion": "Contiene las áreas de población correspondientes a los núcleos de población recogidos en el Nomenclátor o Padrón Continuo por Unidad Poblacional en el territorio de Andalucía, que publica el Instituto Nacional de Estadística (INE) anualmente. Según la definición del INE, el núcleo de población es \"el área del territorio identificada con un conjunto de al menos diez edificaciones, que están formando calles, plazas y otras vías urbanas. Por excepción, el número de edificaciones podrá ser inferior a 10, siempre que la población que habita las mismas supere los 50 habitantes\". Jerárquicamente, entre las Unidades Poblacionales del Nomenclátor, el Núcleo es una área de población de una entidad singular. Entre los núcleos de población, se diferencia entre las Cabeceras municipales (una sola Cabecera por municipio) y los núcleos secundarios. Un Núcleo INE se caracteriza por su nombre (topónimo proporcionado por el Nomenclátor) y su población. El conjunto de datos se actualiza una vez al año e incluye las modificaciones que anualmente estén recogidas en el Nomenclátor del INE (Datos 01/01/2023, publicado 23/01/2024). La capa \"Núcleo de población INE\" está relacionada con el Nomenclátor INE. Por lo tanto, la construcción de la capa necesita el Nomenclátor INE y la capa de agrupaciones de población (capa \"d_agrupacion\" interna a SIPob). Geométricamente, este conjunto de datos se obtiene por agrupación de los edificios o grupo de edificios que se encuentran en una tabla interna a SIPob que representan las agrupaciones de población, seleccionando aquellas que cumplen las condiciones siguientes: 1. Llevar un código INE (11 dígitos) identificado como Núcleo en el Nomenclátor (tipo de entidad = 4 en el Nomenclátor INE). 2. Estar marcado específicamente como relacionado con el Nomenclátor INE (agr_and_id=S). La frecuencia de actualización del conjunto de datos es anual, según la publicación del conjunto de datos fuente (Nomenclátor INE). La capa se genera mediante un flujo FME. Los datos representados son poligonales. Página web del proyecto Sistema de Información de Poblaciones de Andalucía (SIPob): https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/sistema-de-informacion-de-poblaciones-de-andalucia-sipob",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-sistema-urbano/t07-07-nucleosurbanos-pol.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 189352,
+          "sha256": "e8fb61442188b9e1d428673308e7a1fb87efb5b97d4812fe781bd06ac47bafb4",
+          "entidades": 56,
+          "geometria": [
+            "MultiPolygon"
+          ],
+          "bbox": [
+            -4.939285,
+            37.730786,
+            -4.628574,
+            38.012388
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dera-transportes-comunicaciones",
+      "titulo": "DERA · Transportes y comunicaciones",
+      "descripcion": "Gasolineras, estaciones de tren, ferrocarril y vías pecuarias de DERA, recortados al término municipal de Córdoba.",
+      "temas": [
+        "movilidad-transporte"
+      ],
+      "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2026-06-18",
+      "licencia": {
+        "id": "CC-BY-4.0",
+        "nombre": "Creative Commons Atribución 4.0",
+        "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/aviso-legal"
+      },
+      "atribucion": "Fuente: Instituto de Estadística y Cartografía de Andalucía",
+      "fuente_url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera",
+      "formato": "GeoJSON",
+      "color": "#6d28d9",
+      "recursos": [
+        {
+          "id": "t09-07-gasolinera",
+          "nombre": "Gasolineras",
+          "descripcion": "Contiene la localización de las gasolineras existentes en Andalucía. La información ha sido descargada del Ministerio para la Transición Ecológica y El Reto Demográfico de su geoportal https://geoportalgasolineras.es/geoportal-instalaciones/Inicio por provincias. Se procesan las capas vectoriales uniéndolas y se consiguen un total de 2332 registros para las ocho provincias de Andalucía.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-transportes-comunicaciones/t09-07-gasolinera.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 21268,
+          "sha256": "70db4175e31c9194af45ec3c341f73523cebac0259569cc99039380259289d62",
+          "entidades": 61,
+          "geometria": [
+            "MultiPoint"
+          ],
+          "bbox": [
+            -4.915528,
+            37.737417,
+            -4.60775,
+            37.925806
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t09-10-estaciontren",
+          "nombre": "Estaciones de tren",
+          "descripcion": "Contiene la localización tanto de estaciones, apeaderos, apartaderos, apartadero-cargadero, apeadero-cargadero y cargaderos de ferrocarril. Esta información procede de la Red de Transporte publicada en el portal de descarga del Instituto Geográfico Nacional (IGN).",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-transportes-comunicaciones/t09-10-estaciontren.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 4997,
+          "sha256": "20708226f1e53bf4a4ad691e0351785776b4939620f244f85f5d2c593c2ed198",
+          "entidades": 12,
+          "geometria": [
+            "MultiPoint"
+          ],
+          "bbox": [
+            -4.914061,
+            37.70144,
+            -4.602102,
+            38.002036
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t09-21-ferrocarril",
+          "nombre": "Ferrocarril",
+          "descripcion": "Contiene información sobre el trazado de las líneas (convencional y alta velocidad) de la Red Ferroviaria de Andalucía. Esta información procede de la Red de Transporte publicada en el portal de descarga del Instituto Geográfico Nacional (IGN).",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-transportes-comunicaciones/t09-21-ferrocarril.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 101881,
+          "sha256": "d32c74d9527a365a5ed12bb87d21ba7e7a190229a5fd244a37878d031f0f8968",
+          "entidades": 151,
+          "geometria": [
+            "MultiLineString"
+          ],
+          "bbox": [
+            -4.939511,
+            37.673585,
+            -4.578149,
+            38.003291
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t09-22-viaspecuarias",
+          "nombre": "Vías pecuarias",
+          "descripcion": "Contiene el trazado de las vías pecuarias de Andalucía. Trazado aproximado previo al deslinde de las VVPP y trazado del eje real en aquellas ya deslindadas e incorporadas en la capa. Los datos proceden del Inventario de Vías Pecuarias de Andalucía incluido en el banco de datos de la Red de Información Ambiental de Andalucía (REDIAM). La tipología se ha extraído del nombre de la vía pecuaria.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-transportes-comunicaciones/t09-22-viaspecuarias.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 134458,
+          "sha256": "64a2534c913884dfc21f6cf8694f143b68c054bc6f6c19af48cf9bb8cc792288",
+          "entidades": 70,
+          "geometria": [
+            "MultiLineString"
+          ],
+          "bbox": [
+            -4.992514,
+            37.678414,
+            -4.359708,
+            38.002366
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dera-patrimonio",
+      "titulo": "DERA · Patrimonio",
+      "descripcion": "Espacios de la Red Natura 2000 y bienes de patrimonio cultural protegidos de DERA, recortados al término municipal de Córdoba.",
+      "temas": [
+        "patrimonio-espacios-protegidos"
+      ],
+      "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2026-06-18",
+      "licencia": {
+        "id": "CC-BY-4.0",
+        "nombre": "Creative Commons Atribución 4.0",
+        "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/aviso-legal"
+      },
+      "atribucion": "Fuente: Instituto de Estadística y Cartografía de Andalucía",
+      "fuente_url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera",
+      "formato": "GeoJSON",
+      "color": "#9d174d",
+      "recursos": [
+        {
+          "id": "t11-09-rednatura-zec",
+          "nombre": "Red Natura 2000: zonas de especial conservación (ZEC)",
+          "descripcion": "Capa poligonal con la delimitación de la Red Ecológica Europea Red Natura 2000 en Andalucía. Incluye los tres tipos de espacios protegidos Red Natura 2000: Lugares de Importancia Comunitaria (LIC), Zonas Especiales de Conservación (ZEC) y Zonas de Especial Protección para las Aves (ZEPA), competencia de la Junta de Andalucía. Este conjunto de datos procede del catálogo de información espacial de la Red de Información Ambiental de Andalucía (REDIAM). Se representan aquellos datos que para el campo “figura” contiene los valores siguientes ZEC: Zona Especial de Conservación.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-patrimonio/t11-09-rednatura-zec.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 348061,
+          "sha256": "14c3f7254f582e191f8f35527c186c89726df0cdd90dc1c40ed03e69d8a43e55",
+          "entidades": 5,
+          "geometria": [
+            "MultiPolygon"
+          ],
+          "bbox": [
+            -4.9986,
+            37.72052,
+            -4.571129,
+            38.031517
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t11-09-rednatura-zepa",
+          "nombre": "Red Natura 2000: zonas de especial protección para las aves (ZEPA)",
+          "descripcion": "Capa poligonal con la delimitación de la Red Ecológica Europea Red Natura 2000 en Andalucía. Incluye los tres tipos de espacios protegidos Red Natura 2000: Lugares de Importancia Comunitaria (LIC), Zonas Especiales de Conservación (ZEC) y Zonas de Especial Protección para las Aves (ZEPA), competencia de la Junta de Andalucía. Este conjunto de datos procede del catálogo de información espacial de la Red de Información Ambiental de Andalucía (REDIAM). Se representan aquellos datos que para el campo “figura” contiene los valores siguientes ZEPA: Zona de Especial Protección para las Aves.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-patrimonio/t11-09-rednatura-zepa.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 4924,
+          "sha256": "263798232272ad133c3462973767166440ae99d34956265def865f3ccc943cf6",
+          "entidades": 1,
+          "geometria": [
+            "MultiPolygon"
+          ],
+          "bbox": [
+            -4.9986,
+            37.900595,
+            -4.979744,
+            37.94046
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t11-18-bienesprotegidos-pol",
+          "nombre": "Bienes protegidos (polígonos)",
+          "descripcion": "Contiene información acerca de los Bienes de Interés Cultural (BIC) y Bienes de Catalogación General (CG) declarados en Andalucía. Capa de geometría poligonal. Contiene Actividad etnológica, Conjunto histórico, Conjunto histórico Sitio Histórico, Jardín Histórico, Lugar de interés Etnológico, Lugar de interés Industrial, Monumento, Otras, Otros, Paraje Pintoresco, Sitio Histórico, Zona Arqueológica y Zona Patrimonial. Los datos proceden de la Consejería de Cultura y Patrimonio Histórico, y se encuentran inscritos en el Catálogo General de Patrimonio Histórico Andaluz.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-patrimonio/t11-18-bienesprotegidos-pol.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 200372,
+          "sha256": "ef9392ad37e9134b44938828d3c66101b4626b94cfa0d8cb7b8adc4652c1c7b1",
+          "entidades": 91,
+          "geometria": [
+            "MultiPolygon"
+          ],
+          "bbox": [
+            -4.898225,
+            37.750983,
+            -4.367486,
+            38.009837
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t11-19-entornosproteccionbic",
+          "nombre": "Entornos de protección de BIC",
+          "descripcion": "Contiene información acerca de los entornos de protección de los Bienes de Interés Cultural (BIC). Capa de geometría poligonal. Contiene Conjunto Histórico, Jardín Histórico, Lugar de interés Etnológico, Lugar de Interés Industrial, Monumento, Sitio Histórico y Zona Arqueológica. Los datos proceden de la Consejería de Cultura y Patrimonio Histórico, y se encuentran inscritos en el Catálogo General de Patrimonio Histórico Andaluz.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-patrimonio/t11-19-entornosproteccionbic.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 69778,
+          "sha256": "47199a635690ec40992a9ebb1501a53638032f603a4fc51170624d3b7ae3c88b",
+          "entidades": 24,
+          "geometria": [
+            "MultiPolygon"
+          ],
+          "bbox": [
+            -4.825672,
+            37.747692,
+            -4.564439,
+            38.002234
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t11-21-patrimoniomundialbienes-pol",
+          "nombre": "Bienes del Patrimonio Mundial (polígonos)",
+          "descripcion": "Contiene información acerca de los Bienes Patrimoniales Culturales Andaluces presentes en la Lista del Patrimonio Mundial de la UNESCO. Capa de geometría poligonal. Contiene Ciudad Califal de Medina Azahara, Alhambra, Generalife Y Albaicín de Granada, Catedral, Alcázar y Archivo de Indias de Sevilla, Conjuntos Monumentales Renacentistas de Úbeda y Baeza, Centro Histórico de Córdoba, Parque Nacional de Doñana y Sitio de los Dólmenes Antequera. Los datos proceden de la Consejería de Cultura y Patrimonio Histórico, y se encuentran inscritos en la Lista de Patrimonio Mundial de UNESCO.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-patrimonio/t11-21-patrimoniomundialbienes-pol.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 3699,
+          "sha256": "0f2b846e85079ea20a7002fba2ee28af8d88ca922aa13ce0ce91e622f0a1672a",
+          "entidades": 2,
+          "geometria": [
+            "MultiPolygon"
+          ],
+          "bbox": [
+            -4.876129,
+            37.871286,
+            -4.774406,
+            37.890429
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dera-servicios",
+      "titulo": "DERA · Servicios",
+      "descripcion": "Farmacias, archivos y bibliotecas, museos, alojamientos e instalaciones deportivas de DERA, recortados al término municipal de Córdoba.",
+      "temas": [
+        "equipamientos-servicios"
+      ],
+      "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2026-06-18",
+      "licencia": {
+        "id": "CC-BY-4.0",
+        "nombre": "Creative Commons Atribución 4.0",
+        "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/aviso-legal"
+      },
+      "atribucion": "Fuente: Instituto de Estadística y Cartografía de Andalucía",
+      "fuente_url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera",
+      "formato": "GeoJSON",
+      "color": "#0f766e",
+      "recursos": [
+        {
+          "id": "t12-04-farmacia",
+          "nombre": "Farmacias",
+          "descripcion": "Oficinas de farmacia de Andalucía. Consejería de Salud y Consumo. Datos procedentes del Registro de Centros, Establecimientos y Servicios Sanitarios (SICESS). Se ha revisado por parte del Instituto de Estadística y Cartografía de Andalucía, la ubicación de la totalidad de oficinas de farmacia.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-servicios/t12-04-farmacia.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 67018,
+          "sha256": "6975c0c471d1471a3b3447135db44468e80034cec9ffeadc609b6dc9ad289670",
+          "entidades": 191,
+          "geometria": [
+            "MultiPoint"
+          ],
+          "bbox": [
+            -4.933428,
+            37.733475,
+            -4.633934,
+            38.003411
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t12-09-archivobiblioteca",
+          "nombre": "Archivos y bibliotecas",
+          "descripcion": "Contiene información acerca de la localización de los Archivos y las Bibliotecas existentes en Andalucía. Estos datos proceden de la Consejería de Cultura y Patrimonio Histórico de la Junta de Andalucía.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-servicios/t12-09-archivobiblioteca.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 5537,
+          "sha256": "e0533f900449aa00a26adca5f7f3ac97351b6523a8a09cfe32bd2fa2ecd19183",
+          "entidades": 15,
+          "geometria": [
+            "MultiPoint"
+          ],
+          "bbox": [
+            -4.928668,
+            37.831437,
+            -4.758571,
+            37.906013
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t12-20-museo",
+          "nombre": "Museos",
+          "descripcion": "Contiene datos sobre los Museos existentes en Andalucía. Los datos de partida proceden del Inventario de Sedes y Equipamientos de la Junta de Andalucía los cuales se han completado con los museos que aparecen Registro Andaluz de Museos y Colecciones Museográficas.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-servicios/t12-20-museo.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 3126,
+          "sha256": "a0929bc9ba98f0d72ee2f4adc080ba44f3af34916e869773b46c1cafcbea858b",
+          "entidades": 9,
+          "geometria": [
+            "MultiPoint"
+          ],
+          "bbox": [
+            -4.866304,
+            37.875698,
+            -4.771707,
+            37.888287
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t12-21-alojamiento",
+          "nombre": "Alojamientos",
+          "descripcion": "Contiene información acerca de la localización de los distintos tipos de Equipamientos Turísticos existentes en Andalucía. Este conjunto de datos procede de las capas de los equipamientos de uso público ofertados por la Consejería de Turismo, Regeneración, Justicia y Administración Local de la Junta de Andalucía. que se encuentran en GNOIDE, procediéndose a su descarga y uniendo los datos ya que la información tiene la misma estructura. Se han incluido los datos procedentes de la Red de Información Ambiental de Andalucía (REDIAM) seleccionando los Hoteles de Montaña y las Casas Rurales y por último se han incluido otro conjunto de equipamientos turísticos de datos procedente de la versión anterior de DERA, llevándose a cabo una revisión con la información publicada en Inturjoven ya que incluye los Albergues. En este conjunto de datos se encuentran recogidos los Hoteles, Hostales, Pensiones, Balnearios, Camping, Paradores, Albergues, etc.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-servicios/t12-21-alojamiento.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 40084,
+          "sha256": "b38270e8cb02ef9146993058ab0634706b694b589174c993a42ea6e81e23769c",
+          "entidades": 109,
+          "geometria": [
+            "MultiPoint"
+          ],
+          "bbox": [
+            -4.857376,
+            37.732601,
+            -4.636694,
+            37.959847
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        },
+        {
+          "id": "t12-24-instalacionesdeportivas",
+          "nombre": "Instalaciones deportivas",
+          "descripcion": "Contiene información acerca de la localización de las principales Instalaciones Deportivas existentes en Andalucía. No se ha incluido las instalaciones deportivas lineales (senderos, vías verdes, carril bici, coto de pesca y caza, caminos y rutas) ya que se encuentran recogidas en otras capas en DERA. La información procede de los datos del Inventario Andaluz de Instalaciones y Equipamientos Deportivos de la Consejería de Cultura y Deporte.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-servicios/t12-24-instalacionesdeportivas.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 108980,
+          "sha256": "dba31c0f86c1b3ee4aeb726caf49ff73b680e32319c379aec3ca9e57823a3e5a",
+          "entidades": 252,
+          "geometria": [
+            "MultiPoint"
+          ],
+          "bbox": [
+            -4.929519,
+            37.733319,
+            -4.635831,
+            38.005696
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dera-limites-administrativos",
+      "titulo": "DERA · Límites administrativos",
+      "descripcion": "Barrios urbanos de DERA, recortados al término municipal de Córdoba.",
+      "temas": [
+        "ciudad-limites"
+      ],
+      "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2026-06-18",
+      "licencia": {
+        "id": "CC-BY-4.0",
+        "nombre": "Creative Commons Atribución 4.0",
+        "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/aviso-legal"
+      },
+      "atribucion": "Fuente: Instituto de Estadística y Cartografía de Andalucía",
+      "fuente_url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera",
+      "formato": "GeoJSON",
+      "color": "#475569",
+      "recursos": [
+        {
+          "id": "t13-24-barriourbano",
+          "nombre": "Barrios urbanos",
+          "descripcion": "Contiene una delimitación aproximada de los Distritos y Barrios de las grandes ciudades andaluzas. En unos casos: Sevilla, Málaga, Córdoba y Granada ha sido establecida por los respectivos ayuntamientos para la descentralización de sus servicios en respuesta a lo previsto en la Ley 57/2003 de 16 de diciembre de Medidas para la Modernización del Gobierno Local y a la Ley 2/2008 de 10 de diciembre que regula el acceso de los municipios andaluces al régimen de organización de los municipios de gran población. Aunque se ha incluido una división de barrios, basada en información obtenida de las webs municipales, los Ayuntamientos de Almería, Marbella, Huelva, Jerez de la Frontera y Cádiz solo han oficializado la división en distritos. En el resto de casos: Jaén, Algeciras y Dos Hermanas la información facilitada tiene solo un valor toponímico ya que no existe una división oficial. Este conjunto de datos procede de la anterior versión de los Datos Espaciales de Referencia de Andalucía (DERA).",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-limites-administrativos/t13-24-barriourbano.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 89900,
+          "sha256": "2bf8e97b3162e679effacd70ba27f9c136f1d27c827b8610908d5a672effab0c",
+          "entidades": 70,
+          "geometria": [
+            "MultiPolygon"
+          ],
+          "bbox": [
+            -4.826666,
+            37.843745,
+            -4.745622,
+            37.934851
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
           ]
         }
       ]

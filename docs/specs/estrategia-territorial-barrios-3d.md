@@ -5,7 +5,7 @@
 - **Issue:** [#180](https://github.com/sigdeletras/qurtuba-geohub/issues/180).
 - **Clasificación:** L2 (modelo de dominio, contratos de datos, pipeline y metodología geoespacial).
 - **Alcance:** análisis y documentación. No autoriza implementación.
-- **Referencias principales:** ADR 0001, 0002, 0003, 0005, 0008, 0009 y 0011; \`docs/domain-model.md\`; \`docs/technical-discovery.md\`; especificaciones LOD1, catálogo y procedencia.
+- **Referencias principales:** ADR 0001, 0002, 0003, 0005, 0008, 0009 y 0011; `docs/domain-model.md`; `docs/technical-discovery.md`; especificaciones LOD1, catálogo y procedencia.
 
 ## 1. Resumen ejecutivo
 
@@ -33,7 +33,7 @@ Los JOIN, cruces espaciales y agregaciones se realizarán en el pipeline Python,
 - ADR 0001 establece una plataforma estática, sin base de datos ni servidor propio en v1. Los procesos programados publican ficheros.
 - ADR 0002 establece MapLibre GL JS + deck.gl y el uso de teselas vectoriales/PMTiles para el visor.
 - ADR 0003 diferencia las teselas PNOA/LiDAR como contexto visual y el LOD1 derivado de Catastro INSPIRE como capa interactiva y analítica.
-- La especificación \`lod1-buildingpart.md\` y la especificación del piloto Noroeste describen el modelo y su ámbito actual. El fichero de delimitación del piloto se encuentra en \`data-pipeline/sources/lod1/noroeste-boundary.geojson\`.
+- La especificación `lod1-buildingpart.md` y la especificación del piloto Noroeste describen el modelo y su ámbito actual. El fichero de delimitación del piloto se encuentra en `data-pipeline/sources/lod1/noroeste-boundary.geojson`.
 - ADR 0005 y ADR 0011 regulan la selección curada de fuentes, la captura autorizada, el trabajo sobre copias y la publicación de derivados.
 - ADR 0008 ya contempla perfiles técnicos, clasificación semántica y productos analíticos estáticos con metodología y procedencia.
 - El registro municipal actual incluye cuatro datasets y seis recursos seleccionados: Recursos Cartográficos (incluidos distritos, carga/descarga y paradas de taxi), Zonas verdes por distritos, Fuentes de agua para beber y Ecoparques.
@@ -65,16 +65,16 @@ El futuro visor por barrios debe utilizar una entidad territorial administrativa
 
 | Entidad | Identidad propuesta | Descripción |
 |---|---|---|
-| Edificio | \`building_id\` / \`id_edificio\` | Entidad física canónica a la que se asocian atributos y fuentes. |
-| Parte de edificio | \`building_part_id\` | Unidad geométrica/constructiva representada en LOD1; puede haber varias por edificio. |
-| Barrio | \`neighborhood_id\` | Ámbito territorial versionado, con código estable interno y códigos externos cuando existan. |
-| Distrito | \`district_id\` | Ámbito administrativo superior, versionado y relacionado jerárquicamente cuando proceda. |
-| Equipamiento | \`facility_id\` | Entidad independiente: centro educativo, sanitario, deportivo, cultural, etc. |
-| Elemento patrimonial | \`heritage_id\` | Bien, monumento o elemento catalogado con identidad y geometría propias. |
-| Dirección/portal | \`address_id\` | Entidad postal/de localización, cuando una fuente adecuada permita identificarla. |
-| Código postal | \`postal_area_id\` | Área o código postal versionado; no equivale a barrio o distrito. |
+| Edificio | `building_id` / `id_edificio` | Entidad física canónica a la que se asocian atributos y fuentes. |
+| Parte de edificio | `building_part_id` | Unidad geométrica/constructiva representada en LOD1; puede haber varias por edificio. |
+| Barrio | `neighborhood_id` | Ámbito territorial versionado, con código estable interno y códigos externos cuando existan. |
+| Distrito | `district_id` | Ámbito administrativo superior, versionado y relacionado jerárquicamente cuando proceda. |
+| Equipamiento | `facility_id` | Entidad independiente: centro educativo, sanitario, deportivo, cultural, etc. |
+| Elemento patrimonial | `heritage_id` | Bien, monumento o elemento catalogado con identidad y geometría propias. |
+| Dirección/portal | `address_id` | Entidad postal/de localización, cuando una fuente adecuada permita identificarla. |
+| Código postal | `postal_area_id` | Área o código postal versionado; no equivale a barrio o distrito. |
 | Fuente/dataset/recurso | IDs del catálogo | Se reutiliza el modelo existente de fuente, dataset, recurso, distribución y versión. |
-| Producto analítico | \`product_id\` | Artefacto estático derivado, con metodología, ámbito, fecha y procedencia. |
+| Producto analítico | `product_id` | Artefacto estático derivado, con metodología, ámbito, fecha y procedencia. |
 
 Las entidades canónicas no sustituyen los identificadores de origen. Se conserva la clave externa, el organismo productor y el recurso del que procede.
 
@@ -96,20 +96,20 @@ No se propone inferir automáticamente que dos geometrías son el mismo edificio
 
 ### 3.3. Tabla de correspondencias externas
 
-Se propone una tabla lógica \`entity_identifier\`:
+Se propone una tabla lógica `entity_identifier`:
 
 | Campo | Función |
 |---|---|
-| \`entity_type\` | Tipo de entidad interna: building, facility, heritage, etc. |
-| \`entity_id\` | Identificador interno persistente. |
-| \`identifier_namespace\` | Sistema productor: Catastro, CartoCiudad, inventario municipal, etc. |
-| \`identifier_value\` | Identificador externo original, sin perder formato. |
-| \`source_dataset_id\` | Dataset/recurso del que se obtuvo. |
-| \`valid_from\`, \`valid_to\` | Vigencia conocida de la correspondencia. |
-| \`match_method\` | Método de asociación aplicado. |
-| \`confidence\` | Nivel de confianza cualitativo o métrica calibrada. |
-| \`review_status\` | Estado: automático, revisado, ambiguo, rechazado. |
-| \`observed_at\` | Fecha de observación/proceso. |
+| `entity_type` | Tipo de entidad interna: building, facility, heritage, etc. |
+| `entity_id` | Identificador interno persistente. |
+| `identifier_namespace` | Sistema productor: Catastro, CartoCiudad, inventario municipal, etc. |
+| `identifier_value` | Identificador externo original, sin perder formato. |
+| `source_dataset_id` | Dataset/recurso del que se obtuvo. |
+| `valid_from`, `valid_to` | Vigencia conocida de la correspondencia. |
+| `match_method` | Método de asociación aplicado. |
+| `confidence` | Nivel de confianza cualitativo o métrica calibrada. |
+| `review_status` | Estado: automático, revisado, ambiguo, rechazado. |
+| `observed_at` | Fecha de observación/proceso. |
 
 Restricciones: una clave externa puede relacionarse con más de una entidad si el modelo de origen lo permite; una entidad interna puede tener varias claves externas. Las claves originales se conservan literalmente y se normalizan en campos auxiliares, nunca mediante sustitución destructiva.
 
@@ -138,7 +138,7 @@ Ante una división o agrupación real, registrar un evento con entidades de orig
 
 ### 3.6. Diagrama de entidades y relaciones
 
-\`\`\`mermaid
+```mermaid
 erDiagram
   BUILDING ||--o{ BUILDING_PART : contiene
   BUILDING ||--o{ ENTITY_IDENTIFIER : identifica
@@ -186,7 +186,7 @@ erDiagram
     date reference_date
     string methodology_version
   }
-\`\`\`
+```
 
 El diagrama es conceptual: no prescribe tablas SQL ni almacenamiento persistente. Las entidades se materializarán como datasets versionados y artefactos estáticos.
 
@@ -199,7 +199,7 @@ Aplicar el método más fiable disponible, conservando siempre el método y la e
 1. Identificador oficial compartido y validado.
 2. Referencia catastral o código de portal/dirección, tras normalizar y comprobar cardinalidad.
 3. Relación espacial mediante geometría y regla específica del tipo de entidad.
-4. Punto representativo interior (\`point_on_surface\`) para asignación territorial única.
+4. Punto representativo interior (`point_on_surface`) para asignación territorial única.
 5. Proximidad como último recurso, con umbral explícito, candidatos y revisión; no convertir la cercanía en identidad.
 
 La intersección geométrica es una relación espacial, no prueba por sí sola de identidad semántica.
@@ -213,7 +213,7 @@ No existe una regla única válida para todos los indicadores:
 - **Altura y número de plantas:** asociar el atributo a la entidad; para estadísticas por barrio utilizar la asignación primaria o una ponderación documentada, sin duplicar edificios.
 - **Edificios con varias partes:** definir si el indicador opera sobre edificio o parte; no mezclar unidades en una misma serie.
 
-La relación de asignación debe guardar \`entity_id\`, \`territorial_unit_id\`, versión de límites, método, fecha, proporción de superficie (si aplica), indicador de asignación primaria y estado de revisión. Si la geometría toca varios barrios pero no permite una asignación robusta, se conserva como ambigua.
+La relación de asignación debe guardar `entity_id`, `territorial_unit_id`, versión de límites, método, fecha, proporción de superficie (si aplica), indicador de asignación primaria y estado de revisión. Si la geometría toca varios barrios pero no permite una asignación robusta, se conserva como ambigua.
 
 ### 4.3. Equipamientos y patrimonio
 
@@ -333,7 +333,7 @@ No se propone desplegar DuckDB como servidor ni incorporarlo al navegador. Su ad
 
 ### 6.4. Secuencia lógica del pipeline
 
-\`\`\`mermaid
+```mermaid
 flowchart TD
   A[Fuentes originales y registro curado] --> B[Captura autorizada y procedencia]
   B --> C[Validación de formato, licencia, CRS y calidad]
@@ -355,7 +355,7 @@ flowchart TD
   G --> N
   I --> N
   J --> N
-\`\`\`
+```
 
 Cada ejecución registra versión de pipeline, configuración, fecha, entradas exactas y resultados de validación. Un fallo no sustituye la última publicación válida.
 
@@ -363,14 +363,14 @@ Cada ejecución registra versión de pipeline, configuración, fecha, entradas e
 
 Las teselas deben contener solo los atributos necesarios para interacción rápida:
 
-- \`building_id\` estable.
+- `building_id` estable.
 - Identificador de parte si la geometría se publica por partes.
 - Altura o atributo de extrusión y unidad.
 - Categoría principal solo si está validada y es útil para simbolización.
 - Identificador de barrio/distrito primario cuando se haya calculado con regla documentada.
 - Referencia de versión del producto.
 
-No introducir en las teselas todo el esquema de fuentes. La información detallada se consulta desde productos estáticos independientes, indexados por \`building_id\` o agrupados por ámbito para reducir peticiones. El contrato concreto de consulta queda pendiente del diseño de interfaz y del tamaño real de los datos.
+No introducir en las teselas todo el esquema de fuentes. La información detallada se consulta desde productos estáticos independientes, indexados por `building_id` o agrupados por ámbito para reducir peticiones. El contrato concreto de consulta queda pendiente del diseño de interfaz y del tamaño real de los datos.
 
 La aplicación no ejecutará JOIN masivos ni agregaciones espaciales. La selección de un barrio carga su geometría, capas publicadas, ficha e indicadores ya calculados.
 
@@ -380,7 +380,7 @@ La aplicación no ejecutará JOIN masivos ni agregaciones espaciales. La selecci
 
 Cada indicador deberá incluir:
 
-- \`indicator_id\` y nombre.
+- `indicator_id` y nombre.
 - Definición y fórmula.
 - Valor y unidad.
 - Ámbito territorial y código de barrio.
@@ -451,7 +451,7 @@ La inclusión en esta tabla no equivale a autorización automática de descarga 
 
 Priorizar la reutilización de lo registrado antes de abrir nuevas integraciones:
 
-- CKAN municipal: \`movilidad-cartografia\`, \`zonas-verdes-por-distritos\`, \`fuentes-de-agua-para-beber\` y \`ecoparques\`.
+- CKAN municipal: `movilidad-cartografia`, `zonas-verdes-por-distritos`, `fuentes-de-agua-para-beber` y `ecoparques`.
 - DERA: manifiesto y paquetes de referencia ya registrados, incluido límite municipal, patrimonio y servicios.
 - LOD1: especificación y datos del piloto Noroeste.
 - PNOA: fuentes y productos ya considerados en la arquitectura 3D.
@@ -496,7 +496,7 @@ El visor por barrios será una aplicación de análisis territorial y no una vis
 
 ### 9.3. Diagrama funcional
 
-\`\`\`mermaid
+```mermaid
 flowchart TD
   U[Usuario] --> S[Índice / selector de barrios]
   S --> B[Identificador y versión del barrio]
@@ -513,7 +513,7 @@ flowchart TD
   E --> V
   P --> V
   T --> V
-\`\`\`
+```
 
 ### 9.4. Contrato de carga conceptual
 
@@ -521,7 +521,7 @@ El frontend recibe un identificador de barrio y consume recursos estáticos prev
 
 - Geometría/identidad territorial del barrio.
 - Índice de capas disponibles para ese ámbito.
-- Índice de edificios o teselas con \`building_id\`.
+- Índice de edificios o teselas con `building_id`.
 - Producto de indicadores y distribuciones.
 - Índice o recurso de detalle de entidades.
 - Metadatos de procedencia y actualización.
@@ -530,7 +530,7 @@ No se fijan rutas, nombres de endpoint ni componentes UI en esta propuesta. Se d
 
 ## 10. Procedencia, calidad y trazabilidad
 
-El esquema de procedencia existente en \`docs/specs/metadatos-procedencia.md\` debe reutilizarse. Se propone ampliarlo conceptualmente para que las relaciones derivadas también sean auditables.
+El esquema de procedencia existente en `docs/specs/metadatos-procedencia.md` debe reutilizarse. Se propone ampliarlo conceptualmente para que las relaciones derivadas también sean auditables.
 
 Cada dataset debe registrar fuente, productor, identificador externo, licencia/evidencia, atribución, fecha de captura, fecha de referencia, versión, CRS, cobertura, transformaciones, checksum cuando exista y estado de validación.
 
@@ -638,7 +638,7 @@ Tras su revisión:
 3. Seleccionar una muestra de datasets y evaluar correspondencias.
 4. Realizar una prueba técnica aislada de GeoParquet y DuckDB Spatial sin integrarla aún en el pipeline productivo.
 5. Descomponer la implementación posterior en features L2/L1 con especificaciones propias.
-6. Si se aceptan cambios normativos del modelo de dominio, actualizar entonces \`docs/domain-model.md\` y \`CONTEXT.md\`; no hacerlo antes de validar esta propuesta.
+6. Si se aceptan cambios normativos del modelo de dominio, actualizar entonces `docs/domain-model.md` y `CONTEXT.md`; no hacerlo antes de validar esta propuesta.
 7. Crear o actualizar ADR solo si la implementación requiere cambiar una decisión arquitectónica aceptada.
 
 ## 15. Referencias internas

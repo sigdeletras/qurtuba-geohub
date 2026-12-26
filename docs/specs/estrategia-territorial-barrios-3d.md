@@ -647,7 +647,7 @@ Tras su revisión:
 - [Descubrimiento técnico](../technical-discovery.md)
 - [Visión de plataforma](../project-vision.md)
 - [ADR 0001 — Arquitectura estática](../adr/0001-arquitectura-estatica-sin-base-de-datos.md)
-- [ADR 0002 — MapLibre + deck.gl](../adr/0002-maplibre-deckgl-como-motor 3d.md)
+- [ADR 0002 — MapLibre + deck.gl](../adr/0002-maplibre-deckgl-como-motor-3d.md)
 - [ADR 0003 — Fuentes 3D y LOD1](../adr/0003-fuentes-3d-contexto-y-lod1.md)
 - [ADR 0005 — Catálogo híbrido](../adr/0005-catalogo-hibrido-registro-y-recolector.md)
 - [ADR 0008 — Catálogo enriquecido y observatorio](../adr/0008-catalogo-enriquecido-y-observatorio.md)

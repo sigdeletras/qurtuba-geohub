@@ -126,8 +126,8 @@ Recuentos, bytes y SHA-256 por capa; tamaño total en Git; tiempos de carga de `
 Fuentes: Glosario del CDAU (<https://www.callejerodeandalucia.es/portal/sites/default/files/public/Glosario.pdf>) y «Especificaciones del CDAU» v7.3, 15/09/2025 (<https://www.callejerodeandalucia.es/portal/especificaciones>). Texto extraído de los PDF por el agente; las páginas HTML por sí solas no definen las capas.
 
 - **Atribución** (decidida por el mantenedor): «Fuente: Callejero Digital de Andalucía Unificado (CDAU)».
-- **Productor:** la hoja de control de las Especificaciones v7.3 indica como organismo al Instituto de Estadística y Cartografía de Andalucía; el mantenimiento de los datos es descentralizado (Entidades Locales). El campo `productor` del dataset usa el nombre del IECA con esa referencia; la atribución no lo nombra.
-- **Fecha de actualización:** la fuente no declara una fecha de los datos (15/09/2025 es la versión de las Especificaciones). El publicador calcula `actualizado` como la `fecha_real` más reciente entre las tres capas y la documenta (propuesta del agente, a confirmar en la PR).
+- **Productor:** la hoja de control de las Especificaciones v7.3 indica como organismo al Instituto de Estadística y Cartografía de Andalucía; el mantenimiento de los datos es descentralizado (Entidades Locales). El campo `productor` del dataset usa el nombre del IECA con esa referencia (confirmado por el mantenedor el 2026-12-26); la atribución no lo nombra.
+- **Fecha de actualización:** la fuente no declara una fecha de los datos (15/09/2025 es la versión de las Especificaciones). El publicador calcula `actualizado` como la `fecha_real` más reciente entre las tres capas y la documenta (confirmado por el mantenedor el 2026-12-26).
 - **Descripciones literales** (Glosario; `descripcion` de cada recurso):
   - `portalpk`: «Portal, número o número de policía. Entidad básica puntual de un callejero que identifica y permite el acceso a una construcción o edificación tanto en núcleos de población como en diseminados. En general, se representa geométricamente en CDAU como un punto en el centro de la línea que delimita la parcela en la que se ubica la construcción.» Más «Punto kilométrico (PK). Entidad básica puntual de un callejero que señala en determinadas vías interurbanas la distancia, medida en kilómetros, desde el origen de la vía. En CDAU, los PK se mantienen en la misma tabla que los portales y los diseminados.» y «Diseminado. Por exclusión, edificación o vivienda de una entidad de población que no pueden ser incluida en el concepto de núcleo.»
   - `tramo`: «Entidad lineal básica de un callejero en la que puede descomponerse una vía y que contiene información sobre su posición y otros atributos relacionados con utilidades como la navegación o el cálculo de rutas. Todo tramo deberá estar relacionado en CDAU como mínimo con una vía.»
@@ -142,7 +142,7 @@ Fuentes: Glosario del CDAU (<https://www.callejerodeandalucia.es/portal/sites/de
 
 ## Preguntas abiertas
 
-Ninguna que bloquee la aprobación. Quedan por confirmar en la PR la fecha `actualizado` propuesta y el uso del IECA como `productor`.
+Ninguna. El mantenedor confirmó el 2026-12-26 la fecha `actualizado` y el IECA como `productor`.
 
 ## Modelo recomendado para la implementación
 

@@ -16,6 +16,18 @@ import {
   type RgbaColor,
 } from "./viewer-lod1-legend";
 import { cadastralParcelUrl } from "./catastro";
+import { CATALOGO_INDEX_URL, buscarRecurso, type Catalogo } from "./catalogo-data";
+import {
+  countPortalsWithoutBarrio,
+  enrichCollection,
+  formatAddressText,
+  indexPortals,
+  parseBarrios,
+  summarizeEnrichment,
+  type EnrichmentSummary,
+  type Lod1Enrichment,
+  type Lod1Portal,
+} from "./lod1-enrichment";
 import {
   ISO_DATE_PATTERN,
   lod1DwellingScale,
@@ -35,7 +47,7 @@ export {
   type Lod1EditionScale,
 };
 
-export type Lod1BuildingProperties = {
+export type Lod1BuildingProperties = Partial<Lod1Enrichment> & {
   building_id: string;
   gml_id: string;
   use: string;
@@ -79,6 +91,24 @@ export type Lod1Collection = {
   features: Lod1BuildingFeature[];
 };
 
+/** Estado de los datos de dirección: llegan después de dibujar la capa. */
+export type Lod1AddressStatus = "pending" | "unavailable";
+
+export type Lod1AddressDetails = {
+  status: "ready";
+  count: number;
+  summary: string | null;
+  barrio: string | null;
+  distrito: string | null;
+  barrioMultiple: boolean;
+  barrios: string[];
+  postalCodes: string[];
+  sections: string[];
+  portals: Lod1Portal[];
+};
+
+export type Lod1AddressInfo = { status: Lod1AddressStatus } | Lod1AddressDetails;
+
 export type Lod1Selection = {
   buildingId: string;
   gmlId: string;
@@ -99,6 +129,7 @@ export type Lod1Selection = {
   editDate: string | null;
   cadastreUrl: string | null;
   facadeImageUrl: string | null;
+  address: Lod1AddressInfo;
 };
 
 export type Lod1ColorMode = "use" | "dwellings" | "edition";
@@ -119,6 +150,9 @@ export type Lod1SelectionPanel = {
   setOpen: (open: boolean) => void;
   isOpen: () => boolean;
   show: (selection: Lod1Selection) => void;
+  /** Actualiza la ficha abierta sin cambiar el estado del panel ni el mensaje. */
+  update: (selection: Lod1Selection) => void;
+  setAddressStatus: (status: Lod1AddressStatus | "ready") => void;
   clear: (message?: string) => void;
   setLegend: (legend: Lod1Legend) => void;
   setTheme: (mode: Lod1ColorMode) => void;
@@ -322,6 +356,196 @@ export async function loadLod1Collection(
   return collection;
 }
 
+/** Fuentes del catálogo (identificador `dataset/recurso`) que alimentan el enriquecimiento. */
+export const LOD1_PORTALES_REF = "cdau-callejero/portalpk";
+export const LOD1_BARRIOS_REF = "dera-limites-administrativos/t13-24-barriourbano";
+
+export type Lod1EnrichmentSources = { portalsUrl: string; barriosUrl: string };
+
+export type Lod1EnrichmentTimings = {
+  /** Descarga (red) de portales y barrios, en paralelo. */
+  downloadMs: number;
+  /** `JSON.parse` de portales y barrios. */
+  parseMs: number;
+  /** Índice de portales, parseo de barrios y unión. */
+  joinMs: number;
+  totalMs: number;
+};
+
+export type Lod1EnrichmentResult = {
+  collection: Lod1Collection;
+  summary: EnrichmentSummary;
+  /** Portales enlazados cuya posición no cae en ningún barrio DERA. */
+  portalsWithoutBarrio: number;
+  timings: Lod1EnrichmentTimings;
+};
+
+function catalogResourceUrl(catalogo: unknown, ref: string): string {
+  if (!isRecord(catalogo) || !Array.isArray(catalogo.datasets)) {
+    throw new Error("El índice del catálogo no tiene la estructura esperada.");
+  }
+  const found = buscarRecurso(catalogo as unknown as Catalogo, ref);
+  if (!found) {
+    throw new Error(`El recurso ${ref} no figura en el catálogo.`);
+  }
+  const { archivo, sha256 } = found.recurso;
+  if (
+    typeof archivo !== "string" ||
+    !/^[A-Za-z0-9_./-]+$/.test(archivo) ||
+    archivo.startsWith("/") ||
+    archivo.includes("..")
+  ) {
+    throw new Error(`La ruta del recurso ${ref} no es válida.`);
+  }
+  const version =
+    typeof sha256 === "string" && /^[0-9a-f]{64}$/i.test(sha256) ? `?v=${sha256}` : "";
+  return `./${archivo}${version}`;
+}
+
+/** Resuelve las rutas por identificador desde `index.json` (sin rutas fijas) y versiona con `sha256`. */
+export function resolveLod1EnrichmentSources(catalogo: unknown): Lod1EnrichmentSources {
+  return {
+    portalsUrl: catalogResourceUrl(catalogo, LOD1_PORTALES_REF),
+    barriosUrl: catalogResourceUrl(catalogo, LOD1_BARRIOS_REF),
+  };
+}
+
+function nextTask(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+async function fetchText(url: string, fetchImpl: typeof fetch): Promise<string> {
+  const response = await fetchImpl(url);
+  if (!response.ok) {
+    throw new Error(`No se pudo cargar ${url} (${response.status}).`);
+  }
+  return response.text();
+}
+
+function parseJson(text: string, label: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new Error(`${label} no es un JSON válido.`);
+  }
+}
+
+/**
+ * Enriquece el LOD1 con portales y barrios del catálogo. Descarga en paralelo,
+ * cede el hilo entre fases (el único bloque largo es el `JSON.parse` de `portalpk`) y
+ * devuelve una colección nueva; la entrada no se modifica. Lanza si falla la red o
+ * algún fichero es inválido: el llamador decide cómo degradar.
+ */
+export async function loadLod1Enrichment(
+  collection: Lod1Collection,
+  options: { fetchImpl?: typeof fetch; indexUrl?: string } = {},
+): Promise<Lod1EnrichmentResult> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const start = performance.now();
+  const catalogo = parseJson(
+    await fetchText(options.indexUrl ?? CATALOGO_INDEX_URL, fetchImpl),
+    "El índice del catálogo",
+  );
+  const sources = resolveLod1EnrichmentSources(catalogo);
+
+  const [portalsText, barriosText] = await Promise.all([
+    fetchText(sources.portalsUrl, fetchImpl),
+    fetchText(sources.barriosUrl, fetchImpl),
+  ]);
+  const downloaded = performance.now();
+
+  await nextTask();
+  const portalsJson = parseJson(portalsText, "El GeoJSON de portales");
+  const barriosJson = parseJson(barriosText, "El GeoJSON de barrios");
+  const parsed = performance.now();
+
+  await nextTask();
+  const buildingIds = new Set(
+    collection.features.map((feature) => feature.properties.building_id),
+  );
+  const index = indexPortals(portalsJson, buildingIds);
+  const areas = parseBarrios(barriosJson);
+  const enriched = enrichCollection(collection.features, index.byParcel, areas);
+  const features: Lod1BuildingFeature[] = enriched;
+  const portalsWithoutBarrio = countPortalsWithoutBarrio(index.byParcel, areas);
+  const end = performance.now();
+
+  const timings: Lod1EnrichmentTimings = {
+    downloadMs: downloaded - start,
+    parseMs: parsed - downloaded,
+    joinMs: end - parsed,
+    totalMs: end - start,
+  };
+  try {
+    performance.measure("lod1-enrichment", { start, end, detail: timings });
+  } catch {
+    // La instrumentación es opcional.
+  }
+  return {
+    collection: { ...collection, features },
+    summary: summarizeEnrichment(enriched),
+    portalsWithoutBarrio,
+    timings,
+  };
+}
+
+export type Lod1EnrichmentState = "idle" | "pending" | "ready" | "unavailable";
+
+export type Lod1EnrichmentController = {
+  /** Inicia el enriquecimiento si no está en curso ni terminado (reintenta tras un fallo). */
+  start: () => void;
+  state: () => Lod1EnrichmentState;
+};
+
+/**
+ * Orquesta el enriquecimiento diferido: la capa no espera; si la carga falla el estado
+ * pasa a `unavailable` sin propagar el error y la colección base queda como estaba.
+ */
+export function createLod1EnrichmentController(hooks: {
+  getCollection: () => Lod1Collection | undefined;
+  onResult: (result: Lod1EnrichmentResult) => void;
+  onStateChange: (state: Lod1EnrichmentState) => void;
+  load?: (collection: Lod1Collection) => Promise<Lod1EnrichmentResult>;
+  onError?: (error: unknown) => void;
+}): Lod1EnrichmentController {
+  const load = hooks.load ?? ((collection) => loadLod1Enrichment(collection));
+  let state: Lod1EnrichmentState = "idle";
+  let running = false;
+  const change = (next: Lod1EnrichmentState): void => {
+    state = next;
+    hooks.onStateChange(next);
+  };
+  return {
+    state: () => state,
+    start: (): void => {
+      const base = hooks.getCollection();
+      if (!base || running || state === "ready") {
+        return;
+      }
+      running = true;
+      change("pending");
+      void load(base)
+        .then(
+          (result) => {
+            if (hooks.getCollection() !== base) {
+              change("idle");
+              return;
+            }
+            hooks.onResult(result);
+            change("ready");
+          },
+          (error: unknown) => {
+            hooks.onError?.(error);
+            change("unavailable");
+          },
+        )
+        .finally(() => {
+          running = false;
+        });
+    },
+  };
+}
+
 export function lod1DwellingColor(
   dwellings: number | null,
   scale: Lod1DwellingScale | null,
@@ -518,9 +742,46 @@ export function createLod1Overlay(): MapboxOverlay {
   return new MapboxOverlay({ interleaved: true, layers: [] as Layer[] });
 }
 
-export function describeLod1Building(feature: Lod1BuildingFeature): Lod1Selection {
+function uniqueSorted(values: readonly (string | null)[]): string[] {
+  return Array.from(
+    new Set(values.filter((value): value is string => value !== null && value !== "")),
+  ).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/**
+ * Datos de dirección del edificio. Un edificio con `n_portales` definido está
+ * enriquecido (con 0 portales: sin dirección en el CDAU); si no, depende del estado
+ * global de la carga diferida (`pending` o `unavailable`).
+ */
+export function describeLod1Address(
+  properties: Lod1BuildingProperties,
+  status: Lod1AddressStatus = "pending",
+): Lod1AddressInfo {
+  if (typeof properties.n_portales !== "number") {
+    return { status };
+  }
+  const portals = Array.isArray(properties.portales) ? properties.portales : [];
+  return {
+    status: "ready",
+    count: properties.n_portales,
+    summary: properties.direccion_resumen ?? null,
+    barrio: properties.barrio ?? null,
+    distrito: properties.distrito ?? null,
+    barrioMultiple: properties.barrio_multiple === true,
+    barrios: properties.barrios ?? [],
+    postalCodes: uniqueSorted(portals.map((portal) => portal.cod_postal)),
+    sections: uniqueSorted(portals.map((portal) => portal.seccion_ce)),
+    portals,
+  };
+}
+
+export function describeLod1Building(
+  feature: Lod1BuildingFeature,
+  addressStatus: Lod1AddressStatus = "pending",
+): Lod1Selection {
   const properties = feature.properties;
   return {
+    address: describeLod1Address(properties, addressStatus),
     buildingId: properties.building_id,
     gmlId: properties.gml_id,
     use: properties.use,
@@ -610,6 +871,180 @@ export function formatLod1Attributes(selection: Lod1Selection): Lod1Attribute[] 
   ];
 }
 
+export const LOD1_NO_ADDRESS_MESSAGE = "Sin dirección en el CDAU";
+export const LOD1_ADDRESS_PENDING_MESSAGE = "Cargando direcciones del CDAU…";
+export const LOD1_ADDRESS_UNAVAILABLE_MESSAGE = "Datos de dirección no disponibles";
+
+const NO_VALUE = "—";
+
+/**
+ * Filas de dirección y ámbito de un edificio con portales. El barrio y el distrito
+ * proceden de DERA; el distrito DERA no equivale al distrito municipal del piloto.
+ */
+export function formatLod1AddressRows(address: Lod1AddressDetails): Lod1Attribute[] {
+  const rows: Lod1Attribute[] = [
+    {
+      label: address.count > 1 ? "Direcciones" : "Dirección",
+      value: address.summary ? formatAddressText(address.summary) : "No disponible",
+    },
+    { label: "Barrio (DERA)", value: address.barrio ?? "Sin barrio en DERA" },
+  ];
+  if (address.barrioMultiple) {
+    rows.push({
+      label: "Barrios de sus portales (DERA)",
+      value: address.barrios.join(", "),
+    });
+  }
+  rows.push(
+    { label: "Distrito (DERA)", value: address.distrito ?? "Sin distrito en DERA" },
+    {
+      label: "Código postal",
+      value:
+        address.postalCodes.length > 0
+          ? address.postalCodes.join(", ")
+          : "No disponible",
+    },
+    {
+      label: "Sección censal",
+      value:
+        address.sections.length > 0 ? address.sections.join(", ") : "No disponible",
+    },
+  );
+  return rows;
+}
+
+export const LOD1_PORTAL_COLUMNS = [
+  "Vía",
+  "Etiqueta",
+  "Número",
+  "Extensión",
+  "Portal",
+  "Bloque",
+  "Texto adicional",
+  "Código postal",
+  "Sección censal",
+  "Núcleo",
+  "Fecha real",
+  "Id. de vial",
+] as const;
+
+function portalDate(value: string | null): string | null {
+  const match = value ? ISO_DATE_PATTERN.exec(value) : null;
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
+}
+
+/** Celdas de la tabla de portales (`null` = sin dato), en el orden de `LOD1_PORTAL_COLUMNS`. */
+export function formatLod1PortalRows(
+  portals: readonly Lod1Portal[],
+): (string | null)[][] {
+  return portals.map((portal) => {
+    const street = [portal.nom_tip_vi, portal.nom_via]
+      .filter((part): part is string => part !== null && part.trim() !== "")
+      .join(" ");
+    return [
+      street === "" ? null : formatAddressText(street),
+      portal.etiqueta,
+      portal.num_por_de === null ? null : String(portal.num_por_de),
+      portal.ext_desde,
+      portal.portal,
+      portal.bloque,
+      portal.txt_app,
+      portal.cod_postal,
+      portal.seccion_ce,
+      portal.nom_nucleo,
+      portalDate(portal.fecha_real),
+      portal.id_vial === null ? null : String(portal.id_vial),
+    ];
+  });
+}
+
+function renderAddress(container: HTMLElement, selection: Lod1Selection): void {
+  container.replaceChildren();
+  const address = selection.address;
+  const heading = document.createElement("h3");
+  heading.className = "lod1-address-heading";
+  heading.textContent = "Dirección y ámbito";
+  container.append(heading);
+
+  if (address.status !== "ready" || address.count === 0) {
+    const note = document.createElement("p");
+    note.className = "lod1-address-note";
+    note.textContent =
+      address.status === "pending"
+        ? LOD1_ADDRESS_PENDING_MESSAGE
+        : address.status === "unavailable"
+          ? `${LOD1_ADDRESS_UNAVAILABLE_MESSAGE}.`
+          : LOD1_NO_ADDRESS_MESSAGE;
+    container.append(note);
+    return;
+  }
+
+  const list = document.createElement("dl");
+  list.className = "lod1-attributes";
+  for (const { label, value } of formatLod1AddressRows(address)) {
+    const term = document.createElement("dt");
+    term.textContent = label;
+    const definition = document.createElement("dd");
+    definition.textContent = value;
+    list.append(term, definition);
+  }
+  container.append(list);
+
+  const details = document.createElement("details");
+  details.className = "lod1-portals";
+  const summary = document.createElement("summary");
+  summary.textContent =
+    address.count === 1 ? "Ver el portal (1)" : `Ver los portales (${address.count})`;
+  const scroll = document.createElement("div");
+  scroll.className = "lod1-portals-scroll";
+  scroll.tabIndex = 0;
+  scroll.setAttribute("role", "region");
+  scroll.setAttribute(
+    "aria-label",
+    `Tabla de portales de la parcela ${selection.buildingId}`,
+  );
+  const table = document.createElement("table");
+  table.className = "lod1-portals-table";
+  const caption = document.createElement("caption");
+  caption.textContent = `Portales del CDAU de la parcela ${selection.buildingId}`;
+  const head = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  for (const column of LOD1_PORTAL_COLUMNS) {
+    const cell = document.createElement("th");
+    cell.scope = "col";
+    cell.textContent = column;
+    headRow.append(cell);
+  }
+  head.append(headRow);
+  const body = document.createElement("tbody");
+  for (const row of formatLod1PortalRows(address.portals)) {
+    const tr = document.createElement("tr");
+    row.forEach((value, index) => {
+      const cell = document.createElement(index === 0 ? "th" : "td");
+      if (index === 0) {
+        cell.scope = "row";
+      }
+      if (value === null || value === "") {
+        const mark = document.createElement("span");
+        mark.setAttribute("aria-hidden", "true");
+        mark.textContent = NO_VALUE;
+        const hidden = document.createElement("span");
+        hidden.className = "visually-hidden";
+        hidden.textContent = "Sin dato";
+        cell.append(mark, hidden);
+      } else {
+        cell.textContent = value;
+      }
+      tr.append(cell);
+    });
+    body.append(tr);
+  }
+  table.append(caption, head, body);
+  scroll.append(table);
+  details.append(summary, scroll);
+  container.append(details);
+}
+
 export function createLod1SelectionPanel(
   root: HTMLElement,
   options: {
@@ -634,6 +1069,8 @@ export function createLod1SelectionPanel(
   const legendContainer = root.querySelector<HTMLElement>(".lod1-legend");
   const legendTitle = root.querySelector<HTMLElement>("#lod1-legend-title");
   const legendList = root.querySelector<HTMLElement>("#lod1-legend-list");
+  const addressSection = root.querySelector<HTMLElement>("#lod1-selection-address");
+  const addressNotice = root.querySelector<HTMLElement>("#lod1-address-notice");
 
   if (!panel || !fields || !message || !clearButton) {
     throw new Error("No se encontró el panel LOD1 del visor.");
@@ -641,6 +1078,7 @@ export function createLod1SelectionPanel(
 
   let enabled = false;
   let openState = true;
+  let shownBuildingId: string | null = null;
 
   const syncVisibility = (): void => {
     panel.hidden = !(enabled && openState);
@@ -649,8 +1087,41 @@ export function createLod1SelectionPanel(
 
   const clear = (nextMessage: string = DEFAULT_MESSAGE): void => {
     fields.replaceChildren();
+    addressSection?.replaceChildren();
+    shownBuildingId = null;
     clearButton.disabled = true;
     message.textContent = nextMessage;
+  };
+
+  const renderSelection = (selection: Lod1Selection): void => {
+    fields.replaceChildren();
+    for (const { label, value, href } of formatLod1Attributes(selection)) {
+      const term = document.createElement("dt");
+      term.textContent = label;
+      const definition = document.createElement("dd");
+      if (href) {
+        const anchor = document.createElement("a");
+        anchor.className = "lod1-attribute-link";
+        anchor.href = href;
+        anchor.textContent = value;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        if (label === "Referencia catastral") {
+          anchor.setAttribute(
+            "aria-label",
+            `Abrir la referencia catastral ${value} en la Sede Electrónica del Catastro`,
+          );
+        }
+        definition.append(anchor);
+      } else {
+        definition.textContent = value;
+      }
+      fields.append(term, definition);
+    }
+    if (addressSection) {
+      renderAddress(addressSection, selection);
+    }
+    shownBuildingId = selection.buildingId;
   };
 
   const setLegend = (legend: Lod1Legend): void => {
@@ -726,34 +1197,24 @@ export function createLod1SelectionPanel(
       if (!enabled) {
         return;
       }
-      fields.replaceChildren();
-      for (const { label, value, href } of formatLod1Attributes(selection)) {
-        const term = document.createElement("dt");
-        term.textContent = label;
-        const definition = document.createElement("dd");
-        if (href) {
-          const anchor = document.createElement("a");
-          anchor.className = "lod1-attribute-link";
-          anchor.href = href;
-          anchor.textContent = value;
-          anchor.target = "_blank";
-          anchor.rel = "noopener noreferrer";
-          if (label === "Referencia catastral") {
-            anchor.setAttribute(
-              "aria-label",
-              `Abrir la referencia catastral ${value} en la Sede Electrónica del Catastro`,
-            );
-          }
-          definition.append(anchor);
-        } else {
-          definition.textContent = value;
-        }
-        fields.append(term, definition);
-      }
+      renderSelection(selection);
       clearButton.disabled = false;
       message.textContent = `Edificio ${selection.buildingId} seleccionado.`;
       openState = true;
       syncVisibility();
+    },
+    update: (selection: Lod1Selection): void => {
+      if (enabled && shownBuildingId === selection.buildingId) {
+        renderSelection(selection);
+      }
+    },
+    setAddressStatus: (status: Lod1AddressStatus | "ready"): void => {
+      if (!addressNotice) {
+        return;
+      }
+      addressNotice.hidden = status !== "unavailable";
+      addressNotice.textContent =
+        status === "unavailable" ? `${LOD1_ADDRESS_UNAVAILABLE_MESSAGE}.` : "";
     },
     clear,
     setLegend,

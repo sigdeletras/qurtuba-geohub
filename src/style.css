@@ -1215,6 +1215,100 @@ main {
   outline-offset: 2px;
 }
 
+.lod1-address {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.lod1-address:empty {
+  display: none;
+}
+
+.lod1-address-heading {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lod1-address-note {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.lod1-address-notice {
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-control);
+  color: var(--color-muted);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.lod1-address-notice[hidden] {
+  display: none;
+}
+
+.lod1-portals summary {
+  color: var(--signal-ink);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.lod1-portals summary:focus-visible,
+.lod1-portals-scroll:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.lod1-portals-scroll {
+  max-height: 14rem;
+  margin-top: 0.4rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+.lod1-portals-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.7rem;
+}
+
+.lod1-portals-table caption {
+  padding: 0.3rem 0.4rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.lod1-portals-table th,
+.lod1-portals-table td {
+  padding: 0.22rem 0.4rem;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lod1-portals-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--mist);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.lod1-portals-table tbody th {
+  font-weight: 600;
+}
+
 .lod1-note {
   margin: 0;
   padding-top: 0.45rem;

@@ -8,7 +8,7 @@
 - `status`: `not_started`
 - Issue: [#193](https://github.com/sigdeletras/qurtuba-geohub/issues/193)
 - Nivel propuesto: **L2** (unión espacial y por clave sobre la capa 3D, modelo de datos del edificio, rendimiento en cliente). Requiere aprobación del mantenedor y validación independiente con `feature-validator` en otra sesión.
-- Estado: **aprobada por el mantenedor el 2026-12-26** con las decisiones 1 a 8. La implementación queda a la espera de que `alta-catalogo-cdau` pase a `accepted`.
+- Estado: **aprobada por el mantenedor el 2026-12-26** con las decisiones 1 a 8. `alta-catalogo-cdau` está `accepted` (2026-12-26). Implementada en la rama `feat/lod1-portales` (estado `passing`, pendiente de la validación independiente L2).
 - `build-brief` no se ha aplicado: las decisiones de producto están cerradas (ver «Decisiones») y no queda ambigüedad de dominio significativa.
 
 ## Goal
@@ -122,6 +122,19 @@ ADR relevantes: 0001 (arquitectura estática, respetada), 0002 (MapLibre + deck.
 ## Evidence To Capture
 
 Recuentos de unión, comparación con la referencia, tiempos y memoria de carga, capturas de la ficha y resultados de los gates.
+
+## Decisiones de implementación (2026-12-26)
+
+Donde la spec dejaba libertad, la implementación fija (y la referencia Python replica):
+
+- **`num_por_de` = 0 es «sin número»:** el CDAU publica 0 con `etiqueta` «S/N» en los 1.141 portales sin número del municipio; `direccion_resumen` usa `S/N` si ningún portal de la vía tiene `num_por_de` > 0 y, si hay mezcla, el rango solo cuenta los portales con número.
+- **Sin filtro por `tipo_porta`:** la clave es `refcatparc` (contrato). En el piloto los 2.066 portales enlazados son todos `PORTAL`; si en el futuro un punto kilométrico o un diseminado llevara `refcatparc` de un edificio del LOD1, se uniría.
+- **Orden de las vías en `direccion_resumen`:** el de aparición en `portales[]` (por `id_vial`); portales de distinta `id_vial` con el mismo texto de vía se agrupan. Un portal sin tipo ni nombre de vía se muestra como «Vía sin nombre».
+- **`distrito` independiente de `barrio`:** se calcula como el distrito más frecuente entre los portales (empate: alfabético), no como el distrito del barrio elegido. En el piloto no puede diferir (0 edificios con más de un distrito); si en otro ámbito difiriera, `distritos[]` lo muestra.
+- **Comparación de textos** (empates y orden de `barrios[]`/`distritos[]`): por código Unicode, igual en TypeScript y Python.
+- **Borde y huecos:** un punto sobre cualquier anillo (también el de un hueco) cuenta como dentro; la prueba de «sobre el segmento» usa producto vectorial exacto en coma flotante, equivalente al predicado `intersects` de geopandas para coordenadas con 6 decimales salvo en casos degenerados de redondeo.
+- **Portales sin geometría válida** se conservan (cuentan en `n_portales` y `portales[]`) y quedan sin barrio.
+- **Carga:** `fetch` + `text()` + `JSON.parse` por separado (se cede el hilo entre fases con `setTimeout`); los recursos se resuelven desde `index.json` con `archivo` y `?v=<sha256>`. El resultado sustituye la colección en memoria; la capa deck.gl no se vuelve a crear.
 
 ## Riesgos
 

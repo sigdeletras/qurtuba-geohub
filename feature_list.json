@@ -1510,10 +1510,10 @@
       "Validación independiente L2 con feature-validator en otra sesión."
     ],
     "evidence": [
-      "Especificación L2 propuesta, pendiente de aprobación: docs/specs/enriquecimiento-lod1-portales.md.",
+      "Especificación L2 aprobada por el mantenedor el 2026-12-26: docs/specs/enriquecimiento-lod1-portales.md.",
       "Issue #193: https://github.com/sigdeletras/qurtuba-geohub/issues/193",
       "2026-12-26: medición sobre los ficheros publicados: 2.066 portales enlazados con 1.336 edificios; 34 edificios sin portal; los 2.066 portales caen dentro de un barrio DERA; 2 edificios con portales en 2 barrios del mismo distrito; ninguno en más de un distrito; el distrito DERA del piloto es «Norte Centro» frente al municipal «Noroeste»."
     ],
-    "notes": "Nivel L2 propuesto (unión espacial y por clave sobre la capa 3D, modelo de datos del edificio, rendimiento en cliente). Decisiones del mantenedor del 2026-12-26: 13 atributos de portal, derivados barrio, distrito, direccion_resumen y n_portales, almacenamiento en portales[] y campos de resumen, barrio y distrito por portal y unión en el navegador sobre ficheros estáticos. Depende de que alta-catalogo-cdau pase a accepted tras la revisión del visor."
+    "notes": "Nivel L2 (unión espacial y por clave sobre la capa 3D, modelo de datos del edificio, rendimiento en cliente). Decisiones del mantenedor del 2026-12-26: 13 atributos de portal, derivados barrio, distrito, direccion_resumen y n_portales, almacenamiento en portales[] y campos de resumen, barrio y distrito por portal y unión en el navegador sobre ficheros estáticos. Spec aprobada por el mantenedor el 2026-12-26, con barrio múltiple (más frecuente más marca), direccion_resumen formateada al mostrar y salida al fichero auxiliar si el análisis de portalpk supera 3 s. Depende de que alta-catalogo-cdau pase a accepted tras la revisión del visor."
   }
 ]

@@ -8,7 +8,7 @@
 - `status`: `not_started`
 - Issue: [#193](https://github.com/sigdeletras/qurtuba-geohub/issues/193)
 - Nivel propuesto: **L2** (unión espacial y por clave sobre la capa 3D, modelo de datos del edificio, rendimiento en cliente). Requiere aprobación del mantenedor y validación independiente con `feature-validator` en otra sesión.
-- Estado: **propuesta, pendiente de aprobación del mantenedor**.
+- Estado: **aprobada por el mantenedor el 2026-12-26** con las decisiones 1 a 8. La implementación queda a la espera de que `alta-catalogo-cdau` pase a `accepted`.
 - `build-brief` no se ha aplicado: las decisiones de producto están cerradas (ver «Decisiones») y no queda ambigüedad de dominio significativa.
 
 ## Goal
@@ -22,6 +22,9 @@ Al cargar el LOD1 en el visor, enriquecer cada edificio **en el navegador** con 
 3. **Almacenamiento en el edificio:** lista `portales[]` (13 campos por portal) **y** campos de resumen.
 4. **Barrio y distrito por portal**, no por centroide del edificio.
 5. **Unión en el navegador** sobre ficheros estáticos del catálogo.
+6. **Barrio múltiple:** el barrio (y el distrito) más frecuente entre los portales, con `barrio_multiple`, `barrios[]` y `distritos[]`; nunca se infiere de otra fuente.
+7. **`direccion_resumen`:** se guarda el texto tal como lo publica CDAU y se formatea al mostrarlo en la ficha (por ejemplo «Crucero Baleares»).
+8. **Presupuesto de rendimiento:** si el análisis de `portalpk` supera 3 s en un equipo de gama media, se detiene la unidad y se propone el fichero auxiliar por referencia, con aprobación del mantenedor.
 
 ## Non-Goals
 
@@ -130,9 +133,7 @@ Recuentos de unión, comparación con la referencia, tiempos y memoria de carga,
 
 ## Preguntas abiertas
 
-1. Regla de barrio múltiple (barrio más frecuente + marca) y de no inferir el barrio de otra fuente.
-2. Formato de visualización de `direccion_resumen` (texto de CDAU en mayúsculas o formateado).
-3. Presupuesto de rendimiento que activa la salida al fichero auxiliar (propuesta: análisis de `portalpk` > 3 s o uso de memoria que afecte al visor en un equipo de gama media).
+Ninguna. El mantenedor aceptó el 2026-12-26 las propuestas de barrio múltiple, formato de `direccion_resumen` y presupuesto de rendimiento (decisiones 6 a 8).
 
 ## Modelo recomendado para la implementación
 

@@ -4,6 +4,11 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   contarPorTema,
+  contarRecursos,
+  contarRecursosPorTema,
+  etiquetaConjuntos,
+  etiquetaRecursos,
+  resumirTexto,
   filtrarDatasets,
   filtrosDesdeUrl,
   urlCatalogo,
@@ -90,6 +95,31 @@ describe("filtros", () => {
     expect([...cuentas.values()]).toEqual([2, 1, 1, 1, 1, 1, 2, 1, 1]);
   });
 
+  it("suma los recursos por temática y en total", () => {
+    const porTema = contarRecursosPorTema(catalogo);
+    expect(porTema.get("movilidad-transporte")).toBe(7);
+    const suma = [...porTema.values()].reduce((a, b) => a + b, 0);
+    expect(suma).toBe(contarRecursos(catalogo.datasets));
+    expect(contarRecursos(catalogo.datasets)).toBe(27);
+    expect(contarRecursos([])).toBe(0);
+  });
+
+  it("usa la traducción española y el singular correcto", () => {
+    expect(etiquetaConjuntos(1)).toBe("1 conjunto de datos");
+    expect(etiquetaConjuntos(2)).toBe("2 conjuntos de datos");
+    expect(etiquetaRecursos(1)).toBe("1 recurso");
+    expect(etiquetaRecursos(0)).toBe("0 recursos");
+  });
+
+  it("resume los textos largos en un límite de palabra", () => {
+    expect(resumirTexto("Texto corto")).toBe("Texto corto");
+    const largo = "palabra ".repeat(40).trim();
+    const corto = resumirTexto(largo, 30);
+    expect(corto.endsWith("…")).toBe(true);
+    expect(corto.length).toBeLessThanOrEqual(31);
+    expect(corto.slice(0, -1).endsWith("palabra")).toBe(true);
+  });
+
   it("busca por texto ignorando tildes y mayúsculas", () => {
     expect(
       filtrarDatasets(catalogo, { texto: "FUENTES agua" }).map((d) => d.id),
@@ -140,8 +170,13 @@ describe("interfaz del catálogo", () => {
   it("muestra las temáticas con su recuento y el listado", () => {
     const root = document.createElement("div");
     renderListado(root, catalogo, filtros);
+    expect(root.querySelector("#cat-count")?.textContent).toBe(
+      "11 conjuntos de datos · 27 recursos en total",
+    );
     expect(root.querySelectorAll(".cat-theme")).toHaveLength(9);
-    expect(root.querySelector(".cat-theme__count")?.textContent).toBe("2 datasets");
+    expect(root.querySelector(".cat-theme__count")?.textContent).toBe(
+      "2 conjuntos de datos · 7 recursos",
+    );
     expect(root.querySelectorAll(".cat-card")).toHaveLength(11);
     for (const icono of root.querySelectorAll(".cat-theme .cat-icon")) {
       expect(icono.innerHTML).not.toBe("");
@@ -200,5 +235,27 @@ describe("interfaz del catálogo", () => {
     );
     expect(root.textContent).toContain("derivados");
     expect(root.querySelector(".cat-table")).not.toBeNull();
+  });
+
+  it("la ficha resume las descripciones largas y permite desplegarlas completas", () => {
+    const root = document.createElement("div");
+    const dataset = dera.find((d) => d.id === "dera-hidrografia")!;
+    const larga = "Descripción muy extensa de una capa. ".repeat(12).trim();
+    const adaptado = {
+      ...dataset,
+      recursos: [
+        { ...dataset.recursos[0], descripcion: larga },
+        { ...dataset.recursos[1], descripcion: "Descripción corta." },
+      ],
+    };
+    renderFichaDataset(root, catalogo, adaptado, "./catalogo.html");
+    const desplegables = root.querySelectorAll("details.cat-desc");
+    expect(desplegables).toHaveLength(1);
+    const corto = desplegables[0].querySelector(".cat-desc__short")?.textContent ?? "";
+    expect(corto.length).toBeLessThan(larga.length);
+    expect(corto.endsWith("…")).toBe(true);
+    expect(desplegables[0].querySelector(".cat-desc__full")?.textContent).toBe(larga);
+    expect(desplegables[0].hasAttribute("open")).toBe(false);
+    expect(root.textContent).toContain("Descripción corta.");
   });
 });

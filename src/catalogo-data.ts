@@ -140,6 +140,36 @@ export function contarPorTema(catalogo: Catalogo): Map<string, number> {
   return cuentas;
 }
 
+export function contarRecursos(datasets: Dataset[]): number {
+  return datasets.reduce((total, dataset) => total + dataset.recursos.length, 0);
+}
+
+export function contarRecursosPorTema(catalogo: Catalogo): Map<string, number> {
+  const cuentas = new Map<string, number>();
+  for (const tema of catalogo.temas) cuentas.set(tema.id, 0);
+  for (const dataset of catalogo.datasets) {
+    for (const id of dataset.temas) {
+      cuentas.set(id, (cuentas.get(id) ?? 0) + dataset.recursos.length);
+    }
+  }
+  return cuentas;
+}
+
+export function etiquetaConjuntos(total: number): string {
+  return `${total} ${total === 1 ? "conjunto de datos" : "conjuntos de datos"}`;
+}
+
+export function etiquetaRecursos(total: number): string {
+  return `${total} ${total === 1 ? "recurso" : "recursos"}`;
+}
+
+/** Texto de apoyo: recorta en un límite de palabra y añade puntos suspensivos. */
+export function resumirTexto(texto: string, maximo = 140): string {
+  const limpio = texto.trim();
+  if (limpio.length <= maximo) return limpio;
+  return `${limpio.slice(0, maximo).replace(/\s+\S*$/, "")}…`;
+}
+
 export function valoresUnicos(
   catalogo: Catalogo,
   campo: "ambito" | "productor" | "licencia",

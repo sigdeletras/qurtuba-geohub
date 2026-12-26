@@ -2,6 +2,11 @@ import {
   FILTROS_VACIOS,
   cargarCatalogo,
   contarPorTema,
+  contarRecursos,
+  contarRecursosPorTema,
+  etiquetaConjuntos,
+  etiquetaRecursos,
+  resumirTexto,
   escaparHtml as escapar,
   filtrarDatasets,
   filtrosDesdeUrl,
@@ -75,9 +80,11 @@ function renderCabecera(): string {
 
 function renderTemas(catalogo: Catalogo, filtros: Filtros): string {
   const cuentas = contarPorTema(catalogo);
+  const recursosPorTema = contarRecursosPorTema(catalogo);
   return catalogo.temas
     .map((tema) => {
       const total = cuentas.get(tema.id) ?? 0;
+      const recursos = recursosPorTema.get(tema.id) ?? 0;
       const activo = filtros.tema === tema.id;
       const destino = urlCatalogo({ ...filtros, tema: activo ? "" : tema.id });
       return `
@@ -86,7 +93,7 @@ function renderTemas(catalogo: Catalogo, filtros: Filtros): string {
             ${icono(tema.icono)}
             <span class="cat-theme__name">${escapar(tema.nombre)}</span>
             <span class="cat-theme__desc">${escapar(tema.descripcion)}</span>
-            <span class="cat-theme__count">${total} ${total === 1 ? "dataset" : "datasets"}</span>
+            <span class="cat-theme__count">${etiquetaConjuntos(total)} · ${etiquetaRecursos(recursos)}</span>
           </a>
         </li>`;
     })
@@ -117,7 +124,7 @@ function renderTarjetaDataset(
 function renderResultados(catalogo: Catalogo, filtros: Filtros): string {
   const datasets = filtrarDatasets(catalogo, filtros);
   if (datasets.length === 0) {
-    return `<p class="cat-empty">Ningún dataset coincide con la búsqueda. Prueba a quitar algún filtro.</p>`;
+    return `<p class="cat-empty">Ningún conjunto de datos coincide con la búsqueda. Prueba a quitar algún filtro.</p>`;
   }
   return `<ul class="cat-list">${datasets
     .map((dataset) => renderTarjetaDataset(catalogo, dataset, filtros))
@@ -125,9 +132,9 @@ function renderResultados(catalogo: Catalogo, filtros: Filtros): string {
 }
 
 function textoRecuento(catalogo: Catalogo, filtros: Filtros): string {
-  const total = filtrarDatasets(catalogo, filtros).length;
+  const filtrados = filtrarDatasets(catalogo, filtros);
   const tema = catalogo.temas.find((item) => item.id === filtros.tema);
-  const base = `${total} ${total === 1 ? "dataset" : "datasets"}`;
+  const base = `${etiquetaConjuntos(filtrados.length)} · ${etiquetaRecursos(contarRecursos(filtrados))} en total`;
   return tema ? `${base} en «${tema.nombre}»` : base;
 }
 
@@ -156,7 +163,7 @@ export function renderListado(
         </p>
         <form class="cat-search" role="search" id="cat-form">
           <div class="cat-search__row">
-            <label class="visually-hidden" for="cat-q">Buscar datasets</label>
+            <label class="visually-hidden" for="cat-q">Buscar conjuntos de datos</label>
             <input id="cat-q" name="q" type="search" value="${escapar(filtros.texto)}"
               placeholder="Buscar por nombre, descripción o temática" autocomplete="off" />
             <button class="primary-link" type="submit">Buscar</button>
@@ -194,7 +201,7 @@ export function renderListado(
       </section>
 
       <section class="cat-section" aria-labelledby="cat-res-title">
-        <h2 id="cat-res-title">Datasets</h2>
+        <h2 id="cat-res-title">Conjuntos de datos</h2>
         <p class="cat-count" id="cat-count" role="status" aria-live="polite">${textoRecuento(catalogo, filtros)}</p>
         <div id="cat-resultados">${renderResultados(catalogo, filtros)}</div>
       </section>
@@ -227,13 +234,27 @@ function renderTransformaciones(recurso: Recurso): string {
         </details>`;
 }
 
+function renderDescripcion(texto: string): string {
+  const corto = resumirTexto(texto);
+  if (corto === texto.trim()) return `<p>${escapar(texto)}</p>`;
+  return `
+        <details class="cat-desc">
+          <summary>
+            <span class="cat-desc__short">${escapar(corto)}</span>
+            <span class="cat-desc__more">Leer descripción completa</span>
+            <span class="cat-desc__less">Ocultar descripción completa</span>
+          </summary>
+          <p class="cat-desc__full">${escapar(texto)}</p>
+        </details>`;
+}
+
 function renderRecurso(dataset: Dataset, recurso: Recurso): string {
   const geometria = recurso.geometria.join(", ");
   return `
     <li class="cat-resource">
       <div>
         <h3>${escapar(recurso.nombre)}</h3>
-        <p>${escapar(recurso.descripcion)}</p>
+        ${renderDescripcion(recurso.descripcion)}
         <p class="cat-card__meta">
           ${escapar(recurso.formato)} · ${escapar(geometria)} ·
           ${recurso.entidades.toLocaleString("es-ES")} entidades · ${formatearBytes(recurso.bytes)}
@@ -262,7 +283,7 @@ function renderTablaRecursos(dataset: Dataset): string {
     .join("");
   return `
     <table class="cat-table">
-      <caption class="visually-hidden">Recursos del dataset ${escapar(dataset.titulo)}</caption>
+      <caption class="visually-hidden">Recursos del conjunto de datos ${escapar(dataset.titulo)}</caption>
       <thead>
         <tr><th scope="col">Recurso</th><th scope="col">Geometría</th><th scope="col">Entidades</th><th scope="col">Tamaño</th><th scope="col">Fuente original</th><th scope="col">SHA-256</th></tr>
       </thead>
@@ -286,7 +307,7 @@ export function renderFichaDataset(
     <main class="cat-main">
       <article class="cat-sheet" aria-labelledby="cat-sheet-title">
         <a class="secondary-link cat-back" href="${volver}" data-nav>← Volver al catálogo</a>
-        <p class="eyebrow">Ficha de dataset</p>
+        <p class="eyebrow">Ficha de conjunto de datos</p>
         <h1 id="cat-sheet-title">${escapar(dataset.titulo)}</h1>
         <p class="hero-copy">${escapar(dataset.descripcion)}</p>
         <ul class="cat-chips" aria-label="Temáticas">${temas
@@ -368,8 +389,8 @@ export async function iniciarCatalogo(root: HTMLElement): Promise<void> {
         vistaListado = false;
         renderMensaje(
           root,
-          "Dataset no encontrado",
-          "El dataset solicitado no existe.",
+          "Conjunto de datos no encontrado",
+          "El conjunto de datos solicitado no existe.",
         );
         return;
       }

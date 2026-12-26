@@ -121,9 +121,28 @@ Recuentos, bytes y SHA-256 por capa; tamaño total en Git; tiempos de carga de `
 - **Datos personales:** `txt_app` y otros campos de texto libre de `portalpk` pueden contener nombres de edificios o de instalaciones. El CDAU es un callejero público; el implementador muestrea esos campos y avisa al mantenedor si aparece algún dato de persona física.
 - **Conflictos:** otra tarea (`alta-catalogo-visor-dera-tanda-2`) modifica `publish.py` y la lista DERA; coordinar el orden de integración.
 
+## Metadatos de la fuente (consultados el 2026-12-26)
+
+Fuentes: Glosario del CDAU (<https://www.callejerodeandalucia.es/portal/sites/default/files/public/Glosario.pdf>) y «Especificaciones del CDAU» v7.3, 15/09/2025 (<https://www.callejerodeandalucia.es/portal/especificaciones>). Texto extraído de los PDF por el agente; las páginas HTML por sí solas no definen las capas.
+
+- **Atribución** (decidida por el mantenedor): «Fuente: Callejero Digital de Andalucía Unificado (CDAU)».
+- **Productor:** la hoja de control de las Especificaciones v7.3 indica como organismo al Instituto de Estadística y Cartografía de Andalucía; el mantenimiento de los datos es descentralizado (Entidades Locales). El campo `productor` del dataset usa el nombre del IECA con esa referencia; la atribución no lo nombra.
+- **Fecha de actualización:** la fuente no declara una fecha de los datos (15/09/2025 es la versión de las Especificaciones). El publicador calcula `actualizado` como la `fecha_real` más reciente entre las tres capas y la documenta (propuesta del agente, a confirmar en la PR).
+- **Descripciones literales** (Glosario; `descripcion` de cada recurso):
+  - `portalpk`: «Portal, número o número de policía. Entidad básica puntual de un callejero que identifica y permite el acceso a una construcción o edificación tanto en núcleos de población como en diseminados. En general, se representa geométricamente en CDAU como un punto en el centro de la línea que delimita la parcela en la que se ubica la construcción.» Más «Punto kilométrico (PK). Entidad básica puntual de un callejero que señala en determinadas vías interurbanas la distancia, medida en kilómetros, desde el origen de la vía. En CDAU, los PK se mantienen en la misma tabla que los portales y los diseminados.» y «Diseminado. Por exclusión, edificación o vivienda de una entidad de población que no pueden ser incluida en el concepto de núcleo.»
+  - `tramo`: «Entidad lineal básica de un callejero en la que puede descomponerse una vía y que contiene información sobre su posición y otros atributos relacionados con utilidades como la navegación o el cálculo de rutas. Todo tramo deberá estar relacionado en CDAU como mínimo con una vía.»
+  - `vial`: «Entidad lineal básica de un callejero que pone en conexión los números y portales conformando una red topológica que da soporte a los movimientos de personas y vehículos. Se representa geométricamente en CDAU por el eje de la vía. Toda vía deberá estar relacionada en CDAU como mínimo con un tramo.»
+- **Derechos de las Especificaciones:** el documento prohíbe reproducirlo sin consentimiento de la Junta de Andalucía. Se usan solo datos objetivos (versión, fecha, organismo, definición del campo `refcatparc`) y no se copia su texto; las descripciones salen del Glosario, que no declara esa restricción.
+- **No declarado en las fuentes consultadas:** sistema de referencia de coordenadas (se usa el del `.prj` de los shapefiles, EPSG:4258).
+
+### Notas para la unidad 2 (`enriquecimiento-lod1-portales`)
+
+- `refcatparc` es la **referencia catastral de la parcela** (Especificaciones v7.3), igual que el identificador del edificio del LOD1; un edificio hereda los portales de su parcela.
+- El portal se representa como un punto en el centro de la línea que delimita la parcela, es decir, **sobre el lindero**: el cruce espacial con los barrios puede caer en el límite entre dos barrios. La regla de desempate de la unidad 2 debe contemplarlo.
+
 ## Preguntas abiertas
 
-Pendientes de la documentación oficial del CDAU, sin bloquear la aprobación: descripciones literales y fecha de actualización de las capas, y la confirmación de que el aviso legal citado coincide con el texto de la licencia.
+Ninguna que bloquee la aprobación. Quedan por confirmar en la PR la fecha `actualizado` propuesta y el uso del IECA como `productor`.
 
 ## Modelo recomendado para la implementación
 

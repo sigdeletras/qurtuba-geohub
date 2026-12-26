@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.792402,37.885546]],"type":"MultiPoint"},"properties":{"ano":"2012","cod_mun":"14021","dera_fid":24,"dera_recortada":false,"id_dera":11214500000024,"municipio":"Córdoba","nombre":"Centro Comercial Abierto Centro Córdoba","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.765835,37.892477]],"type":"MultiPoint"},"properties":{"ano":"2012","cod_mun":"14021","dera_fid":30,"dera_recortada":false,"id_dera":11214500000030,"municipio":"Córdoba","nombre":"Centro Comercial Abierto La Viñuela","provincia":"Córdoba"},"type":"Feature"}
+],"type":"FeatureCollection"}

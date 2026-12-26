@@ -93,6 +93,23 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"{layer.relative_path}: {res['entidades']} entidades, "
                 f"{res['bytes']} B, sha256 {res['sha256']}"
             )
+        for repair in published.repairs:
+            change = (
+                f"área {repair.area_change:+.5%}"
+                if repair.area_change is not None
+                else f"longitud {repair.length_change_m:+.3f} m"
+            )
+            print(
+                f"Reparada con make_valid: {repair.layer_id} "
+                f"dera_fid={repair.dera_fid} ({change})"
+            )
+        for layer in published.layers:
+            for fid in layer.discarded:
+                print(f"Descartada: {layer.resource['id']} dera_fid={fid}")
+        print(
+            f"Geometrías reparadas: {len(published.repairs)}; "
+            f"descartadas: {len(published.discarded)}."
+        )
         print(
             f"Publicadas {len(published.layers)} capas "
             f"({published.total_bytes} B) en {args.public}."

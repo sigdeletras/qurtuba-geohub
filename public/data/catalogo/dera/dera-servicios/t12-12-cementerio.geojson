@@ -1,0 +1,6 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.788945,37.874938]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":23,"dera_recortada":false,"id_dera":11214200006171,"municipio":"Córdoba","nombre":"Cementerio Nuestra Señora de la Salud","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.631409,37.736308]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":469,"dera_recortada":false,"id_dera":11214200006617,"municipio":"Córdoba","nombre":"Cementerio","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.707526,37.92195]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":1061,"dera_recortada":false,"id_dera":11214200007209,"municipio":"Córdoba","nombre":"Cementerio de la Fuensanta","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.76031,37.887467]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":1082,"dera_recortada":false,"id_dera":11214200007230,"municipio":"Córdoba","nombre":"Cementerio de San Rafael","provincia":"Córdoba"},"type":"Feature"}
+],"type":"FeatureCollection"}

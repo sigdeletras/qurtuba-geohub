@@ -22,6 +22,8 @@ export type Recurso = {
   bbox: [number, number, number, number];
   /** Transformaciones aplicadas al original (recorte, reproyección…); opcional. */
   transformaciones?: string[];
+  /** Origen literal que declara el productor cuando integra datos de terceros; opcional. */
+  nota_origen?: string;
 };
 
 export type Dataset = {

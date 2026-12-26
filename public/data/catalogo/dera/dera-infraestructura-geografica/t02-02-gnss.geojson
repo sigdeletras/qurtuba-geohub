@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.787835,37.8774]],"type":"MultiPoint"},"properties":{"cod_iers":"13461M001","dera_fid":7,"dera_recortada":false,"id_dera":10200600000007,"nombre":"CRDB","red":"RAP","ubicacion":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.721111,37.915604]],"type":"MultiPoint"},"properties":{"cod_iers":"13453M001","dera_fid":26,"dera_recortada":false,"id_dera":10200600000026,"nombre":"COBA","red":"ERGNSS","ubicacion":"Córdoba"},"type":"Feature"}
+],"type":"FeatureCollection"}

@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.783574,37.890137]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":2,"dera_recortada":false,"id_dera":10806200000002,"municipio":"Córdoba","nombre":"Surgenia. Centro Tecnológico Andaluz del Diseño","provincia":"Córdoba","tipo":"Centro Tecnológico"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.726059,37.909616]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":34,"dera_recortada":false,"id_dera":10806200000034,"municipio":"Córdoba","nombre":"Parque Científico Tecnológico de Córdoba. Rabanales 21","provincia":"Córdoba","tipo":"Parque Tecnológico"},"type":"Feature"}
+],"type":"FeatureCollection"}

@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.758207,37.873962]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":32,"dera_recortada":false,"direccion":"A-4, p.k. 401,000","id_dera":10925900000234,"localidad":"Sin dato","municipio":"Córdoba","nombre":"SECTOR CO-3","provincia":"Córdoba","telefono":"Sin dato","tipo_ccons":"Centro de conservación. Red de Carreteras del Estado","web":"Sin dato"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.758902,37.874285]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":40,"dera_recortada":false,"direccion":"A-4, p.k. 401,000","id_dera":10925900000230,"localidad":"Sin dato","municipio":"Córdoba","nombre":"SECTOR CO-1","provincia":"Córdoba","telefono":"Sin dato","tipo_ccons":"Centro de conservación. Red de Carreteras del Estado","web":"Sin dato"},"type":"Feature"}
+],"type":"FeatureCollection"}

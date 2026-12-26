@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.797875,37.887404]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":9,"dera_recortada":false,"direccion":"CALLE ISLA LANZAROTE, 0","id_dera":11213300016816,"localidad":"Córdoba","municipio":"Córdoba","nombre":"Distrito sanitario de Córdoba","provincia":"Córdoba","web":"https://web.sas.junta-andalucia.es/servicioandaluzdesalud/el-sas/servicios-y-centros"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.797875,37.887404]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":20,"dera_recortada":false,"direccion":"CALLE ISLA LANZAROTE, 0","id_dera":11213300016827,"localidad":"Córdoba","municipio":"Córdoba","nombre":"Distrito sanitario de Guadalquivir","provincia":"Córdoba","web":"https://web.sas.junta-andalucia.es/servicioandaluzdesalud/el-sas/servicios-y-centros"},"type":"Feature"}
+],"type":"FeatureCollection"}

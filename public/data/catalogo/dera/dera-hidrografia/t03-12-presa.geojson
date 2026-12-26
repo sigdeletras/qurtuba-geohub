@@ -1,0 +1,12 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.650848,37.737108]],"type":"MultiPoint"},"properties":{"codigo":1434,"dera_fid":58,"dera_recortada":false,"estado":"Sin Dato","id_dera":10302100000058,"nombre":"REINA, LA","tipo":"Dique de cierre de balsa"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.740067,37.886606]],"type":"MultiPoint"},"properties":{"codigo":1491,"dera_fid":67,"dera_recortada":false,"estado":"Sin Dato","id_dera":10302100000067,"nombre":"LOPE GARCIA","tipo":"Azud"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.941037,37.86279]],"type":"MultiPoint"},"properties":{"codigo":1501,"dera_fid":131,"dera_recortada":false,"estado":"Sin Dato","id_dera":10302100000131,"nombre":"GUADARROMAN, BALSA DE","tipo":"Dique de cierre de balsa"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.741739,37.880372]],"type":"MultiPoint"},"properties":{"codigo":1489,"dera_fid":155,"dera_recortada":false,"estado":"Sin Dato","id_dera":10302100000155,"nombre":"CARBONELL","tipo":"Azud"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.698652,37.888536]],"type":"MultiPoint"},"properties":{"codigo":1488,"dera_fid":190,"dera_recortada":false,"estado":"Sin Dato","id_dera":10302100000190,"nombre":"QUEMADILLAS","tipo":"Azud"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.672295,38.00507]],"type":"MultiPoint"},"properties":{"codigo":1451,"dera_fid":276,"dera_recortada":false,"estado":"Explotación","id_dera":10302100000276,"nombre":"GUADALMELLATO","tipo":"Azud"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.9125,37.907406]],"type":"MultiPoint"},"properties":{"codigo":1456,"dera_fid":283,"dera_recortada":false,"estado":"Explotación","id_dera":10302100000283,"nombre":"GUADARROMAN","tipo":"Presa principal"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.598857,37.955822]],"type":"MultiPoint"},"properties":{"codigo":1471,"dera_fid":376,"dera_recortada":false,"estado":"Explotación","id_dera":10302100000376,"nombre":"VILLAFRANCA","tipo":"Presa principal"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.627049,37.955264]],"type":"MultiPoint"},"properties":{"codigo":1440,"dera_fid":466,"dera_recortada":false,"estado":"Explotación","id_dera":10302100000466,"nombre":"SAN RAFAEL DE NAVALLANA","tipo":"Presa principal"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.846797,37.963536]],"type":"MultiPoint"},"properties":{"codigo":1446,"dera_fid":568,"dera_recortada":false,"estado":"Explotación","id_dera":10302100000568,"nombre":"ENCANTADA, LA","tipo":"Presa principal"},"type":"Feature"}
+],"type":"FeatureCollection"}

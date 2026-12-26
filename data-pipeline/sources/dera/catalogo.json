@@ -39,6 +39,34 @@
       "descripcion": "Servicios y equipamientos públicos y privados de uso ciudadano.",
       "icono": "servicios",
       "inspire": "Servicios de utilidad pública y estatales (Anexo III)"
+    },
+    {
+      "id": "cartografia-geodesia",
+      "nombre": "Cartografía y geodesia",
+      "descripcion": "Vértices geodésicos y estaciones de referencia para el posicionamiento.",
+      "icono": "cartografia",
+      "inspire": "Sistemas de cuadrículas geográficas (Anexo I)"
+    },
+    {
+      "id": "medio-fisico-territorio",
+      "nombre": "Medio físico y territorio",
+      "descripcion": "Geología, clima, aguas subterráneas, paisaje y unidades del territorio.",
+      "icono": "medio-fisico",
+      "inspire": "Geología y Cubierta terrestre (Anexo II)"
+    },
+    {
+      "id": "economia-actividad",
+      "nombre": "Economía y actividad productiva",
+      "descripcion": "Espacios productivos, industria, minería y otros elementos de la actividad económica.",
+      "icono": "economia",
+      "inspire": "Instalaciones de producción e industriales (Anexo III)"
+    },
+    {
+      "id": "energia-infraestructuras",
+      "nombre": "Energía e infraestructuras",
+      "descripcion": "Producción y transporte de energía, tratamiento de residuos y equipamientos medioambientales.",
+      "icono": "energia",
+      "inspire": "Recursos energéticos (Anexo III)"
     }
   ],
   "datasets": [
@@ -46,88 +74,358 @@
       "id": "dera-relieve",
       "paquete": "01_relieve",
       "titulo": "DERA · Relieve",
-      "descripcion": "Curvas de nivel de la cartografía de referencia de Andalucía (DERA), recortadas al término municipal de Córdoba.",
+      "descripcion": "Capas de relieve de DERA: curvas de nivel, puertos de montaña y otros elementos del relieve, recortadas al término municipal de Córdoba.",
       "temas": ["relieve-elevaciones"],
       "color": "#8a5a2b",
-      "capas": [{ "id": "T01_03_CurvaNivel", "nombre": "Curvas de nivel" }]
+      "capas": [
+        { "id": "T01_02_PuertoMontana", "nombre": "Puertos de montaña" },
+        { "id": "T01_03_CurvaNivel", "nombre": "Curvas de nivel" }
+      ]
+    },
+    {
+      "id": "dera-infraestructura-geografica",
+      "paquete": "02_infraestructura_geografica",
+      "titulo": "DERA · Infraestructura geográfica",
+      "descripcion": "Capas de infraestructura geográfica de DERA: red geodésica y estaciones de referencia para el posicionamiento, recortadas al término municipal de Córdoba.",
+      "temas": ["cartografia-geodesia"],
+      "color": "#4d7c0f",
+      "capas": [
+        { "id": "T02_01_RedNacional", "nombre": "Red geodésica nacional" },
+        { "id": "T02_02_GNSS", "nombre": "Estaciones permanentes GNSS" }
+      ]
     },
     {
       "id": "dera-hidrografia",
       "paquete": "03_hidrografia",
       "titulo": "DERA · Hidrografía",
-      "descripcion": "Ríos, masas de agua, embalses y canales artificiales de DERA, recortados al término municipal de Córdoba.",
+      "descripcion": "Capas de hidrografía de DERA: ríos, masas de agua, cuencas, embalses, canales e infraestructuras hidráulicas, recortadas al término municipal de Córdoba.",
       "temas": ["hidrografia"],
       "color": "#1565c0",
       "capas": [
         { "id": "T03_01_Rio", "nombre": "Ríos" },
         { "id": "T03_02_MasaAgua", "nombre": "Masas de agua" },
+        { "id": "T03_03_Cuenca", "nombre": "Cuencas hidrográficas" },
+        { "id": "T03_04_Manantial", "nombre": "Manantiales" },
         { "id": "T03_06_Embalse", "nombre": "Embalses" },
-        { "id": "T03_13_CanalArtificial", "nombre": "Canales artificiales" }
+        { "id": "T03_07_Captacion", "nombre": "Captaciones de agua" },
+        { "id": "T03_08_Conduccion", "nombre": "Conducciones de agua" },
+        { "id": "T03_09_Deposito", "nombre": "Depósitos de agua" },
+        { "id": "T03_10_Balsa", "nombre": "Balsas" },
+        { "id": "T03_11_Canalizacion", "nombre": "Canales y acequias" },
+        { "id": "T03_12_Presa", "nombre": "Presas" },
+        { "id": "T03_13_CanalArtificial", "nombre": "Canales artificiales" },
+        { "id": "T03_14_EstacionAforo", "nombre": "Estaciones de aforo hidrológicas" },
+        { "id": "T03_15_Colector", "nombre": "Colectores" }
+      ]
+    },
+    {
+      "id": "dera-medio-fisico",
+      "paquete": "04_medio_fisico",
+      "titulo": "DERA · Medio físico",
+      "descripcion": "Capas del medio físico de DERA: geología, clima, aguas subterráneas, fisiografía y otras unidades del territorio, recortadas al término municipal de Córdoba.",
+      "temas": ["medio-fisico-territorio"],
+      "color": "#a16207",
+      "capas": [
+        { "id": "T04_01_FracturaGeologica", "nombre": "Fracturas geológicas" },
+        { "id": "T04_02_UnidadEstructural", "nombre": "Unidades estructurales" },
+        { "id": "T04_03_UnidadBiogeografica", "nombre": "Unidades biogeográficas" },
+        { "id": "T04_05_UnidadClimatica", "nombre": "Unidades climáticas" },
+        { "id": "T04_06_CronologiaGeologica", "nombre": "Cronología geológica" },
+        { "id": "T04_07_Precipitaciones", "nombre": "Precipitaciones" },
+        { "id": "T04_08_Temperatura", "nombre": "Temperaturas" },
+        { "id": "T04_09_EstacionMeteorologica", "nombre": "Estaciones meteorológicas" },
+        { "id": "T04_10_DominioTerritorial", "nombre": "Dominios territoriales" },
+        { "id": "T04_11_UnidadLitologica", "nombre": "Unidades litológicas" },
+        { "id": "T04_12_Acuifero", "nombre": "Acuíferos" },
+        { "id": "T04_13_FisiograficoTerrestre", "nombre": "Unidades fisiográficas terrestres" }
+      ]
+    },
+    {
+      "id": "dera-usos-suelo",
+      "paquete": "06_usos_del_suelo",
+      "titulo": "DERA · Usos del suelo",
+      "descripcion": "Capas de usos del suelo y paisaje de DERA, recortadas al término municipal de Córdoba.",
+      "temas": ["medio-fisico-territorio"],
+      "color": "#15803d",
+      "capas": [
+        { "id": "T06_01_UsoSuelo", "nombre": "Usos del suelo" },
+        { "id": "T06_02_Paisaje", "nombre": "Paisajes" }
       ]
     },
     {
       "id": "dera-sistema-urbano",
       "paquete": "07_sistema_urbano",
       "titulo": "DERA · Sistema urbano",
-      "descripcion": "Núcleos urbanos de DERA (polígonos), recortados al término municipal de Córdoba.",
+      "descripcion": "Capas del sistema urbano de DERA: poblaciones, núcleos urbanos, entidades de población y zonas verdes, recortadas al término municipal de Córdoba.",
       "temas": ["ciudad-limites"],
       "color": "#c2410c",
       "capas": [
-        { "id": "T07_07_NucleosUrbanos_pol", "nombre": "Núcleos urbanos" }
+        { "id": "T07_01_Poblaciones", "nombre": "Poblaciones" },
+        { "id": "T07_02_EntidadSingular", "nombre": "Entidades singulares de población" },
+        { "id": "T07_05_Edificacion", "nombre": "Edificaciones aisladas" },
+        { "id": "T07_06_ZonaVerde", "nombre": "Zonas verdes" },
+        { "id": "T07_07_NucleosUrbanos_pol", "nombre": "Núcleos urbanos" },
+        { "id": "T07_07_NucleosUrbanos_pun", "nombre": "Núcleos urbanos (puntos)" }
+      ]
+    },
+    {
+      "id": "dera-tejido-economico-productivo",
+      "paquete": "08_tejido_economico_productivo",
+      "titulo": "DERA · Tejido económico y productivo",
+      "descripcion": "Capas del tejido económico y productivo de DERA: espacios productivos, industria, actividad extractiva y otros elementos de la actividad económica, recortadas al término municipal de Córdoba.",
+      "temas": ["economia-actividad"],
+      "color": "#b91c1c",
+      "capas": [
+        { "id": "T08_01_EspacioProductivo", "nombre": "Espacios productivos" },
+        { "id": "T08_02_AreaLogistica", "nombre": "Áreas logísticas" },
+        {
+          "id": "T08_03_CADE",
+          "nombre": "Centros de Apoyo al Desarrollo Empresarial (CADE)",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Cita OpenStreetMap o Google Maps solo para validar los datos; no integra datos de terceros."
+          }
+        },
+        { "id": "T08_04_Guadalinfo_PuntosVuela", "nombre": "Puntos Vuela (Guadalinfo)" },
+        { "id": "T08_05_EspacioTecnologico", "nombre": "Espacios tecnológicos" },
+        { "id": "T08_06_IndustriaAgroalimentaria", "nombre": "Industria agroalimentaria" },
+        { "id": "T08_07_ActividadExtractiva", "nombre": "Actividad extractiva" },
+        { "id": "T08_08_BalsaMinera", "nombre": "Balsas mineras" },
+        { "id": "T08_10_CotosPesca", "nombre": "Cotos de pesca" },
+        { "id": "T08_11_MarcaPNatural", "nombre": "Marca Parque Natural" }
       ]
     },
     {
       "id": "dera-transportes-comunicaciones",
       "paquete": "09_transportes_comunicaciones",
       "titulo": "DERA · Transportes y comunicaciones",
-      "descripcion": "Gasolineras, estaciones de tren, ferrocarril y vías pecuarias de DERA, recortados al término municipal de Córdoba.",
+      "descripcion": "Capas de transportes y comunicaciones de DERA: carreteras, caminos, ferrocarril, vías pecuarias e infraestructuras de transporte, recortadas al término municipal de Córdoba.",
       "temas": ["movilidad-transporte"],
       "color": "#6d28d9",
       "capas": [
+        { "id": "T09_02_Aeropuerto_pol", "nombre": "Aeropuertos (polígonos)" },
+        { "id": "T09_02_Aeropuerto_pun", "nombre": "Aeropuertos (puntos)" },
+        { "id": "T09_03_Helipuerto", "nombre": "Helipuertos" },
+        { "id": "T09_04_Itv", "nombre": "Estaciones ITV" },
+        { "id": "T09_06_AreaServicio", "nombre": "Áreas de servicio" },
         { "id": "T09_07_Gasolinera", "nombre": "Gasolineras" },
+        { "id": "T09_08_EstacionAutobus", "nombre": "Estaciones de autobús" },
+        {
+          "id": "T09_09_ParadaAutobus",
+          "nombre": "Paradas de autobús",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Integra datos de OpenStreetMap con el origen que declara DERA; riesgo ODbL asumido por el mantenedor.",
+            "con_nota_origen": true
+          }
+        },
         { "id": "T09_10_EstacionTren", "nombre": "Estaciones de tren" },
+        { "id": "T09_14_RedCarreteras", "nombre": "Red de carreteras" },
+        { "id": "T09_15_ViarioUrbano", "nombre": "Viario urbano" },
+        { "id": "T09_17_PuntoKilometrico", "nombre": "Puntos kilométricos" },
+        { "id": "T09_18_RedAforos", "nombre": "Estaciones de aforo de tráfico" },
+        { "id": "T09_19_Camino", "nombre": "Caminos" },
+        { "id": "T09_20_Sendero", "nombre": "Senderos" },
         { "id": "T09_21_Ferrocarril", "nombre": "Ferrocarril" },
-        { "id": "T09_22_ViasPecuarias", "nombre": "Vías pecuarias" }
+        { "id": "T09_22_ViasPecuarias", "nombre": "Vías pecuarias" },
+        { "id": "T09_23_CarrilBici", "nombre": "Carril bici" },
+        { "id": "T09_24_ViaVerde", "nombre": "Vías verdes" },
+        { "id": "T09_26_Antena", "nombre": "Antenas de telecomunicaciones" },
+        { "id": "T09_28_CCverdes", "nombre": "Corredores y puertas verdes" },
+        {
+          "id": "T09_29_CentrosConservacionCarreteras",
+          "nombre": "Centros de conservación de carreteras",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Cita OpenStreetMap o Google Maps solo para validar los datos; no integra datos de terceros."
+          }
+        }
+      ]
+    },
+    {
+      "id": "dera-infraestructuras-energeticas-medioambientales",
+      "paquete": "10_infraestructuras_energeticas_medioambientales",
+      "titulo": "DERA · Infraestructuras energéticas y medioambientales",
+      "descripcion": "Capas de infraestructuras energéticas y medioambientales de DERA: producción y transporte de energía, tratamiento de agua y residuos y equipamientos medioambientales, recortadas al término municipal de Córdoba.",
+      "temas": ["energia-infraestructuras"],
+      "color": "#1e3a8a",
+      "capas": [
+        { "id": "T10_01_CentralHidroelectrica", "nombre": "Centrales hidroeléctricas" },
+        { "id": "T10_03_PlantaSolar", "nombre": "Plantas solares" },
+        { "id": "T10_05_Biogas", "nombre": "Plantas de biogás" },
+        { "id": "T10_13_SubestacionElectrica", "nombre": "Subestaciones eléctricas" },
+        { "id": "T10_14_LineaElectrica", "nombre": "Líneas eléctricas" },
+        { "id": "T10_18_Gasoducto", "nombre": "Gasoductos" },
+        { "id": "T10_19_Oleoducto", "nombre": "Oleoductos" },
+        { "id": "T10_21_AlmacenPetrolifero", "nombre": "Almacenes petrolíferos" },
+        { "id": "T10_25_EquipamientoNaturaleza", "nombre": "Equipamientos de uso público en la naturaleza" },
+        { "id": "T10_26_Infoca", "nombre": "Equipamientos del Plan INFOCA" },
+        {
+          "id": "T10_27_Edar",
+          "nombre": "Estaciones depuradoras de aguas residuales (EDAR)",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Cita OpenStreetMap o Google Maps solo para validar los datos; no integra datos de terceros."
+          }
+        },
+        { "id": "T10_28_TratamientoRSU", "nombre": "Tratamiento de residuos sólidos urbanos" },
+        { "id": "T10_29_Etap", "nombre": "Estaciones de tratamiento de agua potable (ETAP)" },
+        { "id": "T10_30_PuntosLimpios", "nombre": "Puntos limpios" }
       ]
     },
     {
       "id": "dera-patrimonio",
       "paquete": "11_patrimonio",
       "titulo": "DERA · Patrimonio",
-      "descripcion": "Espacios de la Red Natura 2000 y bienes de patrimonio cultural protegidos de DERA, recortados al término municipal de Córdoba.",
+      "descripcion": "Capas de patrimonio de DERA: espacios protegidos, Red Natura 2000, bienes culturales y otros espacios de interés, recortadas al término municipal de Córdoba.",
       "temas": ["patrimonio-espacios-protegidos"],
       "color": "#9d174d",
       "capas": [
+        { "id": "T11_03_Reca_pol", "nombre": "Red de Espacios Culturales de Andalucía (polígonos)" },
+        { "id": "T11_03_Reca_pun", "nombre": "Red de Espacios Culturales de Andalucía (puntos)" },
+        { "id": "T11_04_InventarioAndaluzGeorrecursos", "nombre": "Inventario andaluz de georrecursos" },
+        { "id": "T11_05_Cavidad", "nombre": "Cavidades" },
+        { "id": "T11_07_Enp_FiguraProteccion", "nombre": "Espacios naturales protegidos" },
         { "id": "T11_09_RedNatura_ZEC", "nombre": "Red Natura 2000: zonas de especial conservación (ZEC)" },
         { "id": "T11_09_RedNatura_ZEPA", "nombre": "Red Natura 2000: zonas de especial protección para las aves (ZEPA)" },
+        { "id": "T11_10_ReservaBiosfera", "nombre": "Reservas de la biosfera" },
+        { "id": "T11_11_EspecialProteccion", "nombre": "Espacios de protección especial del medio físico" },
+        { "id": "T11_15_Montes", "nombre": "Montes" },
         { "id": "T11_18_BienesProtegidos_pol", "nombre": "Bienes protegidos (polígonos)" },
         { "id": "T11_19_EntornosProteccionBIC", "nombre": "Entornos de protección de BIC" },
-        { "id": "T11_21_PatrimonioMundialBienes_pol", "nombre": "Bienes del Patrimonio Mundial (polígonos)" }
+        { "id": "T11_21_PatrimonioMundialBienes_pol", "nombre": "Bienes del Patrimonio Mundial (polígonos)" },
+        { "id": "T11_22_PatrimonioMundialAmortiguamiento", "nombre": "Zona de amortiguamiento del Patrimonio Mundial" }
       ]
     },
     {
       "id": "dera-servicios",
       "paquete": "12_servicios",
       "titulo": "DERA · Servicios",
-      "descripcion": "Farmacias, archivos y bibliotecas, museos, alojamientos e instalaciones deportivas de DERA, recortados al término municipal de Córdoba.",
+      "descripcion": "Capas de servicios de DERA: sanidad, educación, administración, seguridad, comercio, turismo y otros equipamientos de uso ciudadano, recortadas al término municipal de Córdoba.",
       "temas": ["equipamientos-servicios"],
       "color": "#0f766e",
       "capas": [
+        {
+          "id": "T12_01_CentroSalud",
+          "nombre": "Centros de salud",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Cita OpenStreetMap o Google Maps solo para validar los datos; no integra datos de terceros."
+          }
+        },
+        {
+          "id": "T12_02_Hospital_CAE",
+          "nombre": "Hospitales y centros de atención especializada",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Cita OpenStreetMap o Google Maps solo para validar los datos; no integra datos de terceros."
+          }
+        },
+        {
+          "id": "T12_03_SedeDistritoSanidad",
+          "nombre": "Sedes de distritos sanitarios",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Cita OpenStreetMap o Google Maps solo para validar los datos; no integra datos de terceros."
+          }
+        },
         { "id": "T12_04_Farmacia", "nombre": "Farmacias" },
+        {
+          "id": "T12_05_CentroEducativo",
+          "nombre": "Centros educativos",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Cita OpenStreetMap o Google Maps solo para validar los datos; no integra datos de terceros."
+          }
+        },
+        {
+          "id": "T12_06_Universidad",
+          "nombre": "Universidades",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Cita OpenStreetMap o Google Maps solo para validar los datos; no integra datos de terceros."
+          }
+        },
+        {
+          "id": "T12_07_Facultad",
+          "nombre": "Facultades",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Cita OpenStreetMap o Google Maps solo para validar los datos; no integra datos de terceros."
+          }
+        },
+        { "id": "T12_08_Campus", "nombre": "Campus universitarios" },
         { "id": "T12_09_ArchivoBiblioteca", "nombre": "Archivos y bibliotecas" },
+        { "id": "T12_10_Juzgado", "nombre": "Juzgados" },
+        {
+          "id": "T12_11_Ayuntamiento",
+          "nombre": "Ayuntamientos",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Cita OpenStreetMap o Google Maps solo para validar los datos; no integra datos de terceros."
+          }
+        },
+        { "id": "T12_12_Cementerio", "nombre": "Cementerios" },
+        { "id": "T12_13_EdificioReligioso", "nombre": "Edificios religiosos" },
+        { "id": "T12_14_GranComercio", "nombre": "Grandes superficies comerciales" },
+        { "id": "T12_15_ComercioAbierto", "nombre": "Centros comerciales abiertos" },
+        { "id": "T12_16_Abasto", "nombre": "Mercados de abastos" },
+        { "id": "T12_17_SAE", "nombre": "Oficinas del Servicio Andaluz de Empleo" },
+        {
+          "id": "T12_18_FPE",
+          "nombre": "Centros de formación profesional para el empleo (FPE)",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Cita OpenStreetMap o Google Maps solo para validar los datos; no integra datos de terceros."
+          }
+        },
         { "id": "T12_20_Museo", "nombre": "Museos" },
         { "id": "T12_21_Alojamiento", "nombre": "Alojamientos" },
-        { "id": "T12_24_InstalacionesDeportivas", "nombre": "Instalaciones deportivas" }
+        {
+          "id": "T12_22_EstablecimientoOcio",
+          "nombre": "Establecimientos de ocio",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Integra datos de OpenStreetMap con el origen que declara DERA; riesgo ODbL asumido por el mantenedor.",
+            "con_nota_origen": true
+          }
+        },
+        { "id": "T12_23_OficinaTurismo", "nombre": "Oficinas de turismo" },
+        { "id": "T12_24_InstalacionesDeportivas", "nombre": "Instalaciones deportivas" },
+        { "id": "T12_25_CampoGolf", "nombre": "Campos de golf" },
+        { "id": "T12_26_Policia", "nombre": "Policía" },
+        { "id": "T12_27_Prision", "nombre": "Prisiones" },
+        { "id": "T12_28_Correos", "nombre": "Oficinas de Correos" },
+        { "id": "T12_29_ParqueBomberos", "nombre": "Parques de bomberos" },
+        { "id": "T12_30_PalacioCongresos", "nombre": "Palacios de congresos" },
+        { "id": "T12_31_ZonaMilitar", "nombre": "Zonas militares" },
+        {
+          "id": "T12_32_CentrosJuntaAndalucia",
+          "nombre": "Centros de la Junta de Andalucía",
+          "revision_mantenedor": {
+            "fecha": "2026-12-26",
+            "motivo": "Cita OpenStreetMap o Google Maps solo para validar los datos; no integra datos de terceros."
+          }
+        },
+        { "id": "T12_34_GuardiaCivil", "nombre": "Guardia Civil" },
+        { "id": "T12_35_GestionEmergencias", "nombre": "Gestión de emergencias" },
+        { "id": "T12_36_OrganizacionesHumanitarias", "nombre": "Organizaciones humanitarias" }
       ]
     },
     {
       "id": "dera-limites-administrativos",
       "paquete": "13_limites_administrativos",
       "titulo": "DERA · Límites administrativos",
-      "descripcion": "Barrios urbanos de DERA, recortados al término municipal de Córdoba.",
+      "descripcion": "Capas de límites administrativos de DERA: término municipal, barrios, secciones censales y otras divisiones administrativas, recortadas al término municipal de Córdoba.",
       "temas": ["ciudad-limites"],
       "color": "#475569",
-      "capas": [{ "id": "T13_24_BarrioUrbano", "nombre": "Barrios urbanos" }]
+      "capas": [
+        { "id": "T13_01_TerminoMunicipal", "nombre": "Término municipal" },
+        { "id": "T13_24_BarrioUrbano", "nombre": "Barrios urbanos" },
+        { "id": "T13_27_SeccionCensal", "nombre": "Secciones censales" },
+        { "id": "T13_31_DemarcacionZBSS", "nombre": "Zonas básicas de servicios sociales" },
+        { "id": "T13_45_AreasCinegeticas", "nombre": "Áreas cinegéticas" }
+      ]
     }
   ]
 }

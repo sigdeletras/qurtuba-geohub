@@ -1,0 +1,4 @@
+{"features":[
+{"geometry":{"coordinates":[[-4.786665,37.870334]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":19,"dera_recortada":false,"id_dera":11215200004603,"municipio":"Córdoba","nombre":"Parque Zoológico de Córdoba","provincia":"Córdoba"},"type":"Feature"},
+{"geometry":{"coordinates":[[-4.78548,37.869923]],"type":"MultiPoint"},"properties":{"cod_mun":"14021","dera_fid":20,"dera_recortada":false,"id_dera":11215200004604,"municipio":"Córdoba","nombre":"Jardín Botánico de Córdoba","provincia":"Córdoba"},"type":"Feature"}
+],"type":"FeatureCollection"}

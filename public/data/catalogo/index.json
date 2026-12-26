@@ -92,6 +92,13 @@
       "descripcion": "Producción y transporte de energía, tratamiento de residuos y equipamientos medioambientales.",
       "icono": "energia",
       "inspire": "Recursos energéticos (Anexo III)"
+    },
+    {
+      "id": "callejero-direcciones",
+      "nombre": "Callejero y direcciones",
+      "descripcion": "Portales, tramos y viales del callejero oficial del municipio.",
+      "icono": "callejero",
+      "inspire": "Direcciones (Anexo I)"
     }
   ],
   "datasets": [
@@ -4038,6 +4045,104 @@
             "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
             "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
             "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cdau-callejero",
+      "titulo": "Callejero Digital de Andalucía Unificado (CDAU)",
+      "descripcion": "Portales y puntos kilométricos, tramos y viales del Callejero Digital de Andalucía Unificado (CDAU) para el municipio de Córdoba.",
+      "temas": [
+        "callejero-direcciones"
+      ],
+      "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2026-10-21",
+      "licencia": {
+        "id": "CC-BY-4.0",
+        "nombre": "Creative Commons Atribución 4.0",
+        "url": "https://www.callejerodeandalucia.es/portal/aviso-legal"
+      },
+      "atribucion": "Fuente: Callejero Digital de Andalucía Unificado (CDAU)",
+      "fuente_url": "https://www.callejerodeandalucia.es",
+      "formato": "GeoJSON",
+      "color": "#8a4fa0",
+      "recursos": [
+        {
+          "id": "portalpk",
+          "nombre": "Portales y puntos kilométricos",
+          "descripcion": "Portal, número o número de policía. Entidad básica puntual de un callejero que identifica y permite el acceso a una construcción o edificación tanto en núcleos de población como en diseminados. En general, se representa geométricamente en CDAU como un punto en el centro de la línea que delimita la parcela en la que se ubica la construcción. Punto kilométrico (PK). Entidad básica puntual de un callejero que señala en determinadas vías interurbanas la distancia, medida en kilómetros, desde el origen de la vía. En CDAU, los PK se mantienen en la misma tabla que los portales y los diseminados. Diseminado. Por exclusión, edificación o vivienda de una entidad de población que no pueden ser incluida en el concepto de núcleo.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/cdau/cdau-callejero/portalpk.geojson",
+          "url_origen": "https://www.callejerodeandalucia.es",
+          "bytes": 31356221,
+          "sha256": "705e2207a2c41e49e1bc4fe5775caafcf8735d7b3a095032c31f154742ebd5ae",
+          "entidades": 43894,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.969253,
+            37.678557,
+            -4.362893,
+            38.024187
+          ],
+          "transformaciones": [
+            "Reproyección de EPSG:4258 (ETRS89 geográfico) a EPSG:4326 (WGS84), con 6 decimales; diferencia submétrica, no apta para mediciones.",
+            "Atributos del origen conservados sin cambios; fechas como texto ISO y valores nulos como null. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+          ]
+        },
+        {
+          "id": "tramo",
+          "nombre": "Tramos",
+          "descripcion": "Entidad lineal básica de un callejero en la que puede descomponerse una vía y que contiene información sobre su posición y otros atributos relacionados con utilidades como la navegación o el cálculo de rutas. Todo tramo deberá estar relacionado en CDAU como mínimo con una vía.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/cdau/cdau-callejero/tramo.geojson",
+          "url_origen": "https://www.callejerodeandalucia.es",
+          "bytes": 8289955,
+          "sha256": "053f79d8b711929556c5bf230b2e90c935c4584d1e10489eb267193b445b915a",
+          "entidades": 15486,
+          "geometria": [
+            "LineString"
+          ],
+          "bbox": [
+            -4.974473,
+            37.676011,
+            -4.352447,
+            38.02821
+          ],
+          "transformaciones": [
+            "Reproyección de EPSG:4258 (ETRS89 geográfico) a EPSG:4326 (WGS84), con 6 decimales; diferencia submétrica, no apta para mediciones.",
+            "Atributos del origen conservados sin cambios; fechas como texto ISO y valores nulos como null. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+          ]
+        },
+        {
+          "id": "vial",
+          "nombre": "Viales",
+          "descripcion": "Entidad lineal básica de un callejero que pone en conexión los números y portales conformando una red topológica que da soporte a los movimientos de personas y vehículos. Se representa geométricamente en CDAU por el eje de la vía. Toda vía deberá estar relacionada en CDAU como mínimo con un tramo.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/cdau/cdau-callejero/vial.geojson",
+          "url_origen": "https://www.callejerodeandalucia.es",
+          "bytes": 4164675,
+          "sha256": "a72d157695a3a8126f6ce7c33c521fab41530ad8144d51a2bdb8b398f6ffc516",
+          "entidades": 3671,
+          "geometria": [
+            "LineString",
+            "MultiLineString"
+          ],
+          "bbox": [
+            -4.974473,
+            37.676011,
+            -4.352447,
+            38.02821
+          ],
+          "transformaciones": [
+            "Reproyección de EPSG:4258 (ETRS89 geográfico) a EPSG:4326 (WGS84), con 6 decimales; diferencia submétrica, no apta para mediciones.",
+            "Exclusión de 1 entidad sin geometría en el origen (id_vial 167002576).",
+            "Atributos del origen conservados sin cambios; fechas como texto ISO y valores nulos como null. Versión del pipeline: qurtuba-geohub-data 0.1.0."
           ]
         }
       ]

@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "fuente": {
+    "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+    "ambito": [
+      "Municipio de Córdoba"
+    ],
+    "fuente_url": "https://www.callejerodeandalucia.es",
+    "ine_mun": "14021",
+    "crs": "EPSG:4258",
+    "licencia": {
+      "id": "CC-BY-4.0",
+      "nombre": "Creative Commons Reconocimiento 4.0",
+      "url": "https://www.callejerodeandalucia.es/portal/aviso-legal",
+      "estado": "verified",
+      "verificada_por": "mantenedor",
+      "fecha_verificacion": "2026-12-26"
+    },
+    "atribucion": "Fuente: Callejero Digital de Andalucía Unificado (CDAU)"
+  },
+  "tema": {
+    "id": "callejero-direcciones",
+    "nombre": "Callejero y direcciones",
+    "descripcion": "Portales, tramos y viales del callejero oficial del municipio.",
+    "icono": "callejero",
+    "inspire": "Direcciones (Anexo I)"
+  },
+  "dataset": {
+    "id": "cdau-callejero",
+    "titulo": "Callejero Digital de Andalucía Unificado (CDAU)",
+    "descripcion": "Portales y puntos kilométricos, tramos y viales del Callejero Digital de Andalucía Unificado (CDAU) para el municipio de Córdoba.",
+    "temas": [
+      "callejero-direcciones"
+    ],
+    "color": "#8a4fa0"
+  },
+  "capas": [
+    {
+      "id": "portalpk",
+      "nombre": "Portales y puntos kilométricos",
+      "descripcion": "Portal, número o número de policía. Entidad básica puntual de un callejero que identifica y permite el acceso a una construcción o edificación tanto en núcleos de población como en diseminados. En general, se representa geométricamente en CDAU como un punto en el centro de la línea que delimita la parcela en la que se ubica la construcción. Punto kilométrico (PK). Entidad básica puntual de un callejero que señala en determinadas vías interurbanas la distancia, medida en kilómetros, desde el origen de la vía. En CDAU, los PK se mantienen en la misma tabla que los portales y los diseminados. Diseminado. Por exclusión, edificación o vivienda de una entidad de población que no pueden ser incluida en el concepto de núcleo.",
+      "origen": "portalpk.shp",
+      "clave": "id_por_pk",
+      "entidades_origen": 43894,
+      "sha256_shp": "215515c620e73099d2d87c442981bc4313632394311b2e27e15daf50d791931d",
+      "sha256_dbf": "1954259bc3308aafe1acd1fba9ec66824ff4c12f7e8d5e2270eb0dcb67c7d8b0"
+    },
+    {
+      "id": "tramo",
+      "nombre": "Tramos",
+      "descripcion": "Entidad lineal básica de un callejero en la que puede descomponerse una vía y que contiene información sobre su posición y otros atributos relacionados con utilidades como la navegación o el cálculo de rutas. Todo tramo deberá estar relacionado en CDAU como mínimo con una vía.",
+      "origen": "tramo.shp",
+      "clave": "id_tramo",
+      "entidades_origen": 15486,
+      "sha256_shp": "7c9cade78ba22c7e2280a72f9e5bc21b7ed145be1253c3f639d23d0280238fa1",
+      "sha256_dbf": "9fa55d0ac104f4ca1d134ef83288acb1b9e9b0abcf0030d6c85b00b11803c21f"
+    },
+    {
+      "id": "vial",
+      "nombre": "Viales",
+      "descripcion": "Entidad lineal básica de un callejero que pone en conexión los números y portales conformando una red topológica que da soporte a los movimientos de personas y vehículos. Se representa geométricamente en CDAU por el eje de la vía. Toda vía deberá estar relacionada en CDAU como mínimo con un tramo.",
+      "origen": "vial.shp",
+      "clave": "id_vial",
+      "entidades_origen": 3672,
+      "sha256_shp": "5188efbd1a8ff628ea45a058e8b716b8cbaa289726691f6ee53925e8a0bcd07f",
+      "sha256_dbf": "9aef3665065b4f3b0ef56b8a09ebda15f961679a9e4935f071c399118385f9e5"
+    }
+  ]
+}

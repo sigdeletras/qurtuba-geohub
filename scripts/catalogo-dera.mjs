@@ -1,8 +1,11 @@
-// Conserva en el índice del catálogo los datasets DERA (ids con prefijo `dera-`)
-// y los temas que usan, publicados por `qurtuba-extract-territory publish`.
+// Conserva en el índice del catálogo los datasets publicados por el pipeline de datos
+// (DERA, ids `dera-*`, con `qurtuba-extract-territory publish`; CDAU, ids `cdau-*`,
+// con `publish-cdau`) y los temas que usan.
 // `scripts/catalogo-datos.mjs` regenera solo la parte municipal y no los toca.
 
 export const PREFIJO_DERA = "dera-";
+export const PREFIJO_CDAU = "cdau-";
+export const PREFIJOS_CONSERVADOS = [PREFIJO_DERA, PREFIJO_CDAU];
 
 /**
  * @param {{temas?: any[], datasets?: any[]} | null | undefined} anterior índice anterior
@@ -11,7 +14,9 @@ export const PREFIJO_DERA = "dera-";
  * @returns {{temas: any[], datasets: any[]}}
  */
 export function conservarDera(anterior, temas, datasets) {
-  const dera = (anterior?.datasets ?? []).filter((d) => d.id.startsWith(PREFIJO_DERA));
+  const dera = (anterior?.datasets ?? []).filter((d) =>
+    PREFIJOS_CONSERVADOS.some((prefijo) => d.id.startsWith(prefijo)),
+  );
   const propios = new Set(datasets.map((d) => d.id));
   const choque = dera.find((d) => propios.has(d.id));
   if (choque) throw new Error(`Dataset municipal con prefijo reservado: ${choque.id}`);

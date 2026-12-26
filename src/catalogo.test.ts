@@ -22,16 +22,37 @@ const catalogo = JSON.parse(
   readFileSync(resolve(raiz, "public/data/catalogo/index.json"), "utf8"),
 ) as Catalogo;
 
-const municipales = catalogo.datasets.filter((d) => !d.id.startsWith("dera-"));
+const municipales = catalogo.datasets.filter(
+  (d) => !d.id.startsWith("dera-") && !d.id.startsWith("cdau-"),
+);
+const cdau = catalogo.datasets.filter((d) => d.id.startsWith("cdau-"));
 const dera = catalogo.datasets.filter((d) => d.id.startsWith("dera-"));
 
 describe("datos del catálogo", () => {
-  it("incluye 4 datasets municipales y 12 de DERA, con 13 temáticas y 143 recursos", () => {
+  it("incluye 4 datasets municipales, 12 de DERA y 1 de CDAU, con 14 temáticas y 146 recursos", () => {
     expect(municipales).toHaveLength(4);
     expect(dera).toHaveLength(12);
-    expect(catalogo.temas).toHaveLength(13);
+    expect(cdau).toHaveLength(1);
+    expect(catalogo.temas).toHaveLength(14);
     expect(municipales.flatMap((d) => d.recursos)).toHaveLength(6);
     expect(dera.flatMap((d) => d.recursos)).toHaveLength(137);
+    expect(cdau.flatMap((d) => d.recursos)).toHaveLength(3);
+  });
+
+  it("el dataset CDAU tiene licencia CC BY 4.0, atribución literal y transformaciones", () => {
+    const [dataset] = cdau;
+    expect(dataset.licencia.id).toBe("CC-BY-4.0");
+    expect(dataset.licencia.url).toBe(
+      "https://www.callejerodeandalucia.es/portal/aviso-legal",
+    );
+    expect(dataset.atribucion).toBe(
+      "Fuente: Callejero Digital de Andalucía Unificado (CDAU)",
+    );
+    expect(dataset.recursos.map((r) => r.id)).toEqual(["portalpk", "tramo", "vial"]);
+    for (const recurso of dataset.recursos) {
+      expect(recurso.transformaciones?.[0]).toContain("EPSG:4258");
+    }
+    expect(dataset.recursos[2].transformaciones?.join(" ")).toContain("sin geometría");
   });
 
   it("las descripciones de los datasets DERA son generales y no enumeran capas", () => {
@@ -125,7 +146,7 @@ describe("datos del catálogo", () => {
 describe("filtros", () => {
   it("cuenta datasets por temática", () => {
     const cuentas = contarPorTema(catalogo);
-    expect([...cuentas.values()]).toEqual([2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1]);
+    expect([...cuentas.values()]).toEqual([2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1]);
   });
 
   it("suma los recursos por temática y en total", () => {
@@ -135,7 +156,7 @@ describe("filtros", () => {
     expect(porTema.get("equipamientos-servicios")).toBe(34);
     const suma = [...porTema.values()].reduce((a, b) => a + b, 0);
     expect(suma).toBe(contarRecursos(catalogo.datasets));
-    expect(contarRecursos(catalogo.datasets)).toBe(143);
+    expect(contarRecursos(catalogo.datasets)).toBe(146);
     expect(contarRecursos([])).toBe(0);
   });
 
@@ -184,7 +205,7 @@ describe("filtros", () => {
         (d) => d.id,
       ),
     ).toEqual(["movilidad-cartografia"]);
-    expect(filtrarDatasets(catalogo, { desde: "2026-01-01" })).toHaveLength(12);
+    expect(filtrarDatasets(catalogo, { desde: "2026-01-01" })).toHaveLength(13);
     expect(filtrarDatasets(catalogo, { hasta: "2024-02-28" }).map((d) => d.id)).toEqual(
       ["fuentes-de-agua-para-beber"],
     );
@@ -206,13 +227,13 @@ describe("interfaz del catálogo", () => {
     const root = document.createElement("div");
     renderListado(root, catalogo, filtros);
     expect(root.querySelector("#cat-count")?.textContent).toBe(
-      "16 conjuntos de datos · 143 recursos en total",
+      "17 conjuntos de datos · 146 recursos en total",
     );
-    expect(root.querySelectorAll(".cat-theme")).toHaveLength(13);
+    expect(root.querySelectorAll(".cat-theme")).toHaveLength(14);
     expect(root.querySelector(".cat-theme__count")?.textContent).toBe(
       "2 conjuntos de datos · 25 recursos",
     );
-    expect(root.querySelectorAll(".cat-card")).toHaveLength(16);
+    expect(root.querySelectorAll(".cat-card")).toHaveLength(17);
     for (const icono of root.querySelectorAll(".cat-theme .cat-icon")) {
       expect(icono.innerHTML).not.toBe("");
     }

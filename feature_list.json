@@ -1432,5 +1432,27 @@
       "2026-12-26: PR #183 integrada en master (9a0095f). Revisión visual del mantenedor en visor.html y catalogo.html hecha y aprobada; ./init.sh completo en verde en master (npm ci, hook, checks y build). El mantenedor acepta la unidad 2 (L1, sin feature-validator); estado accepted. Pendientes no bloqueantes: tandas posteriores (resto de capas con salida, 14 review_required y 2 pesadas) y sustitución no atómica de las 21 salidas."
     ],
     "notes": "Nivel L1, reclasificado por el mantenedor el 2026-12-26 (la reproyección ETRS89 a WGS84 es submétrica). Unidad 2 de 2 de DERA; primera tanda de 21 capas. Spec aprobada por el mantenedor el 2026-12-26. Capas restantes, las 14 review_required y las pesadas: tandas posteriores."
+  },
+  {
+    "id": "alta-catalogo-visor-dera-tanda-2",
+    "area": "datos",
+    "title": "Segunda tanda de capas DERA en el catálogo y el visor",
+    "user_visible_behavior": "El catálogo y el visor incorporan 100 capas DERA más, recortadas al término de Córdoba, hasta 12 conjuntos de datos DERA, con licencia, atribución y nota de origen en las capas con datos de OpenStreetMap.",
+    "depends_on": [
+      "alta-catalogo-visor-dera"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Publicación determinista de las 100 capas, con recuentos, validez y contención iguales a la salida de la unidad 1.",
+      "Datasets municipales y de la primera tanda sin cambios en el índice.",
+      "Nota de origen de DERA visible en las 4 capas con datos de OSM.",
+      "Ejecutar los gates de Python, npm run check y npm run build.",
+      "Revisión del mantenedor en la PR."
+    ],
+    "evidence": [
+      "Especificación L1 aprobada por el mantenedor el 2026-12-26: docs/specs/alta-catalogo-visor-dera-tanda-2.md.",
+      "Issue #187: https://github.com/sigdeletras/qurtuba-geohub/issues/187"
+    ],
+    "notes": "Nivel L1 (mismo criterio que la primera tanda). Quedan fuera las 14 review_required, 5 capas de más de 2 MB y 5 capas de soporte cartográfico."
   }
 ]

@@ -1432,5 +1432,29 @@
       "2026-12-26: PR #183 integrada en master (9a0095f). Revisión visual del mantenedor en visor.html y catalogo.html hecha y aprobada; ./init.sh completo en verde en master (npm ci, hook, checks y build). El mantenedor acepta la unidad 2 (L1, sin feature-validator); estado accepted. Pendientes no bloqueantes: tandas posteriores (resto de capas con salida, 14 review_required y 2 pesadas) y sustitución no atómica de las 21 salidas."
     ],
     "notes": "Nivel L1, reclasificado por el mantenedor el 2026-12-26 (la reproyección ETRS89 a WGS84 es submétrica). Unidad 2 de 2 de DERA; primera tanda de 21 capas. Spec aprobada por el mantenedor el 2026-12-26. Capas restantes, las 14 review_required y las pesadas: tandas posteriores."
+  },
+  {
+    "id": "alta-catalogo-cdau",
+    "area": "datos",
+    "title": "Alta de las capas CDAU (portales, tramos y viales) en el catálogo y el visor",
+    "user_visible_behavior": "Las capas portalpk, tramo y vial del Callejero Digital de Andalucía Unificado (CDAU) del municipio de Córdoba aparecen en el catálogo con metadatos, licencia, atribución y enlace a la fuente, y se pueden cargar en el visor 2D/3D como el resto de capas del catálogo.",
+    "depends_on": [
+      "alta-catalogo-visor-dera",
+      "visor-capas-catalogo-gestion"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Conversión a GeoJSON EPSG:4326 reproducible, con recuentos, validez y todos los atributos iguales a los shapefiles; entidades sin geometría excluidas y contadas.",
+      "Fallo sin sustituir la última publicación válida ni alterar los datos municipales y DERA, incluida la licencia no verificada.",
+      "Catálogo y visor con las 3 capas: ficha con licencia, atribución, peso y transformaciones, y carga en el visor con rendimiento medido en portalpk.",
+      "Ejecutar los gates de Python, npm run check, npm run build y ./init.sh.",
+      "Revisión del mantenedor en la PR (sin feature-validator por ser L1)."
+    ],
+    "evidence": [
+      "Especificación L1 aprobada por el mantenedor el 2026-12-26: docs/specs/alta-catalogo-cdau.md.",
+      "Issue #189: https://github.com/sigdeletras/qurtuba-geohub/issues/189",
+      "2026-12-26: medición sobre los shapefiles locales: portalpk 43.894 entidades (35,8 MB en GeoJSON, 1,3 MB con gzip), tramo 15.486 (9,8 MB) y vial 3.672 (4,9 MB, una entidad sin geometría); todas del municipio 14021; EPSG:4258."
+    ],
+    "notes": "Nivel L1 aprobado por el mantenedor el 2026-12-26 (reproyección ETRS89 a WGS84 submétrica). Decisiones del mantenedor del 2026-12-26: portalpk íntegra y con todos sus atributos, con excepción de peso documentada; entidad de vial sin geometría excluida; un dataset cdau-callejero con 3 recursos. Licencia CC BY 4.0 pendiente de verificar en el aviso legal del IECA. Unidad previa a enriquecimiento-lod1-portales (L2, por redactar), que unirá los datos de portal con el LOD1 por referencia catastral y asignará barrio y distrito."
   }
 ]

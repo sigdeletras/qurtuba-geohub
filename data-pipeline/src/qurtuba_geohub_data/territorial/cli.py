@@ -7,6 +7,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from .cdau import CdauConfig, run_cdau_publication
 from .clip import ClipParams
 from .extract import ExtractConfig, run_extraction
 from .manifest import ManifestError, build_manifest, write_manifest
@@ -17,6 +18,7 @@ DEFAULT_MANIFEST = DATA_PIPELINE_ROOT / "sources" / "dera" / "manifest.json"
 DEFAULT_OUT = DATA_PIPELINE_ROOT / "out" / "dera"
 DEFAULT_CATALOG = DATA_PIPELINE_ROOT / "sources" / "dera" / "catalogo.json"
 DEFAULT_PUBLIC = DATA_PIPELINE_ROOT.parent / "public" / "data" / "catalogo"
+DEFAULT_CDAU_CATALOG = DATA_PIPELINE_ROOT / "sources" / "cdau" / "catalogo.json"
 DEFAULTS = ClipParams()
 
 
@@ -60,6 +62,19 @@ def build_parser() -> argparse.ArgumentParser:
     publish.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     publish.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     publish.add_argument("--public", type=Path, default=DEFAULT_PUBLIC)
+
+    cdau = sub.add_parser(
+        "publish-cdau",
+        help="Publica las capas del CDAU (shapefiles locales) como GeoJSON WGS84.",
+    )
+    cdau.add_argument(
+        "--source",
+        type=Path,
+        required=True,
+        help="Directorio con portalpk.shp, tramo.shp y vial.shp (fuera del repo).",
+    )
+    cdau.add_argument("--catalog", type=Path, default=DEFAULT_CDAU_CATALOG)
+    cdau.add_argument("--public", type=Path, default=DEFAULT_PUBLIC)
     return parser
 
 
@@ -75,6 +90,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(
             f"Manifiesto escrito en {args.output}: {len(manifest['layers'])} capas, "
             f"{len(manifest['out_of_scope'])} fuera de alcance."
+        )
+        return 0
+
+    if args.command == "publish-cdau":
+        try:
+            cdau_result = run_cdau_publication(
+                CdauConfig(args.source, args.catalog, args.public)
+            )
+        except PublishError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+        for cdau_layer in cdau_result.layers:
+            res = cdau_layer.resource
+            print(
+                f"{cdau_layer.relative_path}: origen {cdau_layer.source_count}, "
+                f"salida {res['entidades']} entidades, {res['bytes']} B, "
+                f"sha256 {res['sha256']}"
+            )
+            for key in cdau_layer.excluded:
+                print(f"Excluida (sin geometría): {res['id']} clave={key}")
+        print(f"actualizado (fecha_real más reciente): {cdau_result.actualizado}")
+        print(
+            f"Publicadas {len(cdau_result.layers)} capas "
+            f"({cdau_result.total_bytes} B) en {args.public}."
         )
         return 0
 

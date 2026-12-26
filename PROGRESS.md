@@ -13,6 +13,7 @@
 - Extracción territorial de capas DERA (Issue #174, L2, `docs/specs/extraccion-capas-dera-cordoba.md`, ADR 0011 aceptado el 2026-12-18, rama `feat/dera-recorte-cordoba`): especificación y ADR aprobados por el mantenedor; implementación completada con `qurtuba-extract-territory` (gates de Python y ejecución real verificados, 145 capas con salida y 34.687 entidades tras excluir 25 capas T13), en estado `accepted` desde el 2026-12-26 (`./init.sh` completo en verde el 2026-12-19; validación independiente L2 con accept el 2026-12-21 y umbral de longitud de 1 m confirmado por el mantenedor).
 - Alta de las capas DERA en el catálogo y el visor (Issue #176, L1, `docs/specs/alta-catalogo-visor-dera.md`, rama `feat/dera-catalogo-visor`): primera tanda de 21 capas publicadas como GeoJSON WGS84 (4,7 MB) con `qurtuba-extract-territory publish`; estado `accepted` desde el 2026-12-26 (revisión visual del mantenedor y `./init.sh` en verde); quedan para tandas posteriores el resto de capas, las 14 `review_required` y las 2 pesadas.
 - Segunda tanda de capas DERA (Issue #187, L1, `docs/specs/alta-catalogo-visor-dera-tanda-2.md`, rama `docs/dera-tanda-2`): estado `passing`; 116 capas más (137 DERA en total, 143 recursos en el catálogo), `accepted` desde el 2026-12-26 (revisión visual del mantenedor y `./init.sh` en verde); quedan sin publicar 8 capas con entidades (3 pesadas y 5 cuadrículas y mallas).
+- Alta de las capas CDAU en el catálogo y el visor (Issue #189, L1, `docs/specs/alta-catalogo-cdau.md`, rama `feat/cdau-catalogo-visor`): estado `passing`; `qurtuba-extract-territory publish-cdau` publica portalpk (43.894), tramo (15.486) y vial (3.671 de 3.672; una sin geometría excluida) como GeoJSON WGS84 (43,8 MB en total) en el dataset `cdau-callejero` (CC BY 4.0, 17 conjuntos de datos y 146 recursos en el catálogo); pendiente la revisión del mantenedor y la medición de portalpk en el visor. Siguiente tarea: `enriquecimiento-lod1-portales` (L2, por redactar).
 - Ruta de arranque estándar: `./init.sh`.
 - Ruta de verificación estándar: `./init.sh`.
 - Feature activa: `buscador-geolocalizador-transversal` en estado `in_progress` (Issue #81; corrección catastral Issue #93), con la búsqueda por referencia catastral corregida y pendiente de validación independiente L2. `licencia-ckan-municipal` fue aceptada por el mantenedor el 2026-12-14 (PR #67, Issue #58 cerrado). `recolector-dataset` pasa a `accepted` tras la validación independiente L2 aceptada y la confirmación del mantenedor el 2026-12-14; integrada en `master` mediante PR #134 (merge `f522663`, Issue #133 cerrado). `visor-navegacion-compacta` y su dependencia `aplicaciones-visor` fueron aceptadas por el mantenedor el 2026-12-08; ambas están integradas en `master` (merges `a239c71` y `50ea8eb`).
@@ -40,6 +41,18 @@
 - Verificación de código (2026-12-15, rama `fix/metadatos-procedencia-recursion`): `pytest` (198 tests, 70 de `test_provenance.py`), `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` completo en verde; ejecución real de `qurtuba-provenance` con 0 escritos y 4 sin cambios.
 
 ## Registro de sesiones
+
+### Sesión 098
+
+- Fecha: 2026-12-26
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), implementación delegada con effort `medium`; el coordinador revisa el resultado.
+- Objetivo: implementar `alta-catalogo-cdau` (Issue #189, L1, `docs/specs/alta-catalogo-cdau.md`).
+- Rama: `feat/cdau-catalogo-visor`.
+- Implementado: módulo `territorial/cdau.py` y subcomando `publish-cdau` (reutiliza las funciones auxiliares de `publish.py` sin cambiarlas); lista curada `data-pipeline/sources/cdau/catalogo.json` con SHA-256 de `.shp` y `.dbf`; validaciones de CRS, recuentos, `ine_mun`, clave única, geometrías, licencia `verified` y SHA-256, con fallo sin escribir nada; fusión idempotente en `index.json` (reemplaza en su posición o añade al final); `scripts/catalogo-dera.mjs` conserva también `cdau-*`; icono `callejero`; 20 tests Python nuevos y tests Vitest actualizados (17 conjuntos de datos, 14 temáticas, 146 recursos).
+- Evidencia: ver `feature_list.json` (recuentos, bytes y SHA-256 por capa, gates en verde).
+- Riesgos: peso de portalpk (31,4 MB, excepción aceptada); rendimiento en el navegador sin medir; los GeoJSON no son aptos para mediciones (ETRS89 a WGS84 submétrico).
+- Siguiente tarea: tras la revisión de la PR, `enriquecimiento-lod1-portales` (L2, por redactar).
 
 ### Sesión 097
 

@@ -37,6 +37,7 @@ const ICONOS: Record<string, string> = {
   patrimonio: '<path d="M3 9l9-5 9 5zM5 9v9M9.500 9v9M14.500 9v9M19 9v9M3 20h18"/>',
   cartografia:
     '<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>',
+  callejero: '<path d="M5 21l3-18M19 21L16 3M12 5v3M12 11v3M12 17v3"/>',
   "medio-fisico": '<path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/>',
   economia: '<path d="M4 20h16M7 20v-7M12 20V6M17 20v-10"/>',
   energia: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',

@@ -11,7 +11,7 @@
 - Nivel: **L2** (reproyección EPSG:25830 → EPSG:4326, integridad de datos geoespaciales, licencia de terceros y almacenamiento de datos). Unidad 2 de 2 de la iniciativa DERA (unidad 1: `docs/specs/extraccion-capas-dera-cordoba.md`, §11).
 - Estado de la spec: **propuesta; no autoriza implementación.** Requiere aprobación del mantenedor de las decisiones de §14, Issue propio y rama propia (la rama `feat/dera-recorte-cordoba` / PR #175 es solo de la unidad 1).
 - Relación con `publicar-dataset-estatico` (`in_progress`): no es dependencia; esta unidad usa su propio publicador de derivados territoriales y debe alinear el contrato de metadatos de distribución si esa feature se integra antes.
-- Bloqueo de dependencia: `extraccion-capas-dera-cordoba` está `passing`, no `accepted`. Esta unidad no debe implementarse hasta su validación independiente (`feature-validator`) y la integración de la PR #175.
+- Dependencia: `extraccion-capas-dera-cordoba` está `accepted` desde el 2026-12-26 y la PR #175 está integrada; la implementación solo espera la aprobación de esta spec y de las decisiones de §14.
 
 ## Goal
 

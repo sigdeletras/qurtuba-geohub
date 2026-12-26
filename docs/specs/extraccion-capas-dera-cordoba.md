@@ -1,6 +1,6 @@
 # Especificación: extracción territorial de capas DERA para Córdoba
 
-Estado: aprobada por el mantenedor el 2026-12-18 (nivel L2), con los umbrales fijados por el spike de solo lectura de esa fecha (§16). Implementada (§17); validada por un subagente con `feature-validator` el 2026-12-21 (accept, sin hallazgos bloqueantes); pendiente de la aceptación del mantenedor.
+Estado: aprobada por el mantenedor el 2026-12-18 (nivel L2), con los umbrales fijados por el spike de solo lectura de esa fecha (§16). Implementada (§17); validada por un subagente con `feature-validator` el 2026-12-21 (accept, sin hallazgos bloqueantes); aceptada por el mantenedor el 2026-12-26.
 Fecha: 2026-12-18.
 Feature: `extraccion-capas-dera-cordoba`.
 Issue: #174.
@@ -175,7 +175,7 @@ No realizan peticiones de red.
 - [x] El informe es reproducible entre ejecuciones con las mismas entradas.
 - [x] Un fallo no sustituye la última salida válida.
 - [x] Las pruebas con datos sintéticos pequeños cubren los casos de §12 y los gates del repositorio pasan.
-- [ ] La validación independiente L2 (`feature-validator`) confirma la coherencia entre ADR, especificación, manifiesto, informe y pruebas. Ejecutada el 2026-12-21 por un subagente de la misma sesión (accept); pendiente de confirmación del mantenedor o de una sesión distinta.
+- [x] La validación independiente L2 (`feature-validator`) confirma la coherencia entre ADR, especificación, manifiesto, informe y pruebas. Ejecutada el 2026-12-21 por un subagente de la misma sesión (accept); el mantenedor la acepta el 2026-12-26.
 
 ## 11. Unidad 2 (fuera de esta especificación)
 
@@ -301,7 +301,7 @@ La verificación independiente del coordinador sobre los GeoPackage de salida co
 
 **Medidas heredadas sin recalcular:** 21 capas (las 14 del spike más `T03_05_Marisma` y varias de `T11_*` con `superf_ha`). El detalle está en `informe.md`.
 
-**Pendiente:** el umbral de longitud de 1 m descarta 10 entidades en `T09_14_RedCarreteras` y 6 en `T09_19_Camino` y sigue siendo provisional; revisar con `informe.md`. `./init.sh` no pudo completarse en esta sesión por un bloqueo de `node_modules` ajeno al código (ver `PROGRESS.md`). La validación independiente L2 (`feature-validator`) sigue pendiente.
+**Resuelto el 2026-12-26:** el mantenedor confirma el umbral de longitud de 1 m (descarta 10 entidades en `T09_14_RedCarreteras` y 6 en `T09_19_Camino`, listadas en `informe.md`). `./init.sh` no pudo completarse en esta sesión por un bloqueo de `node_modules` ajeno al código (ver `PROGRESS.md`). La validación independiente L2 (`feature-validator`) sigue pendiente.
 
 ### Actualización del 2026-12-21: exclusión de 25 capas
 

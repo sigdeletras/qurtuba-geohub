@@ -1,0 +1,95 @@
+# Feature Implementation Spec: Ficha simplificada del panel «Edificios»
+
+## Source Feature
+
+- `id`: `lod1-ficha-simplificada`
+- `area`: `gemelo-digital`
+- `depends_on`: `lod1-noroeste-piloto` (`accepted`), `enriquecimiento-lod1-portales` (`accepted`)
+- Relacionado con (no es dependencia): `visor-unico-capacidades`, que sigue en `passing`; su texto sobre el datum vertical se conserva en la ficha de la capacidad.
+- `status`: `not_started`
+- Issue: [#201](https://github.com/sigdeletras/qurtuba-geohub/issues/201)
+- Nivel: **L1** propuesto: solo presentación; no cambia datos, CRS ni cálculos. La advertencia del datum vertical se conserva y sigue alcanzable, por lo que no se rebaja ninguna salvaguarda del L2 del piloto. A confirmar por el mantenedor.
+- Estado: **propuesta, pendiente de aprobación del mantenedor**.
+
+## Goal
+
+Hacer más corta y legible la ficha del edificio del panel «Edificios»: ocultar las cotas, quitar el texto visible «Edificio … seleccionado.» y sustituir la nota fija del pie por una ayuda contextual en el campo «Altura», sin perder la advertencia del datum vertical ni el anuncio de la selección a los lectores de pantalla.
+
+## Decisiones (mantenedor, 2026-12-27)
+
+1. Se ocultan los campos «Cota base» y «Cota superior» de la ficha. `base_z` y `top_z` siguen publicados en el GeoJSON.
+2. Se elimina el texto visible «Edificio … seleccionado.».
+3. El anuncio de la selección se **conserva oculto** para lectores de pantalla.
+4. Se elimina la nota del pie (`.lod1-note`). Su contenido pasa íntegro a una **ayuda contextual en «Altura»**.
+
+## Non-Goals
+
+- Sin cambios en los datos, el GeoJSON, el modelo de edificio ni los cálculos; sin tocar la ficha de dirección (#193), las estadísticas, la leyenda ni la temática.
+- Sin ayudas contextuales en otros campos ni un sistema general de ayudas; sin dependencias nuevas.
+- Sin cambios en la ficha de la capacidad (`ficha.html`) ni en `LOD1_DATUM_NOTE`, que se sigue mostrando allí.
+- Sin modificar el mensaje inicial de orientación («Haz clic en un edificio…») salvo lo necesario para el anuncio.
+
+## Acceptance Scenarios
+
+### Scenario 1: Cotas fuera de la ficha
+Given un edificio seleccionado
+When se abre su ficha
+Then no aparecen «Cota base» ni «Cota superior»; el resto de campos y su orden no cambian; `base_z` y `top_z` siguen en las propiedades del edificio.
+
+### Scenario 2: Anuncio de la selección
+Given un edificio seleccionado con el mismo flujo de hoy
+When cambia la selección
+Then no hay texto visible «Edificio … seleccionado.»; un lector de pantalla recibe el anuncio de la selección (región `role="status"` con `aria-live="polite"`, texto visualmente oculto) con la referencia del edificio; antes de seleccionar sigue visible el mensaje de orientación.
+
+### Scenario 3: Ayuda en «Altura»
+Given la ficha de un edificio
+When el usuario activa la ayuda de «Altura» con ratón, teclado o lector de pantalla
+Then se muestra, sin salir de la ficha, el texto literal: «Un volumen por edificio: huella del Catastro y altura agregada de sus partes. Delimitación manual. Datum vertical sin verificar; la capa LOD1 no se combina con las teselas 3D PNOA: sin co-registro vertical ni mediciones combinadas.»; el control tiene nombre accesible («Ayuda sobre la altura»), estado expandido anunciado, foco visible y objetivo táctil suficiente; se cierra con el mismo control y con Escape; no depende de hover ni solo del color; no tapa otros campos ni desborda el panel a 375 y 1280 px.
+
+### Scenario 4: Sin nota fija
+Given el panel «Edificios»
+When se muestra con o sin edificio seleccionado
+Then no hay nota fija al pie (`.lod1-note`) y el texto de la advertencia vive solo en la ayuda de «Altura» y en la ficha de la capacidad.
+
+### Scenario 5: Sin regresiones
+Given la ficha de dirección, la temática, la leyenda y el resumen
+When se usan como hasta ahora
+Then se comportan igual; la ayuda se conserva al actualizar la ficha con los datos de dirección (la actualización del bloque de dirección no la reconstruye ni pierde su estado ni el foco).
+
+## Repository Research
+
+Inspeccionado: `src/viewer-lod1.ts` (`formatLod1Attributes` líneas ~871-915 con los campos y las cotas; `renderSelection`; el mensaje de estado en la línea ~1260), `src/viewer.ts` (plantilla del panel, `#lod1-selection-status` y `.lod1-note` en ~404-406; mensaje equivalente del estado global en ~973), `src/viewer-capabilities.ts` (`LOD1_DATUM_NOTE`), `src/ficha.ts`, `src/style.css` (`.lod1-note`, `.visually-hidden`), tests `src/viewer-lod1.test.ts` (comprueba `.lod1-note`) y `src/viewer-lod1-enrichment.test.ts` (comprueba el mensaje «Edificio A seleccionado.»). No hay un componente de ayuda contextual reutilizable en el proyecto; hay `details` nativos en varios paneles y un `tooltip` propio en la tabla del catálogo.
+
+## Technical Approach
+
+1. **Cotas:** retirar los dos campos de `formatLod1Attributes`; mantener `baseZ`/`topZ` en `describeLod1Building` si otros usos los necesitan.
+2. **Anuncio:** el mensaje de selección pasa a una región `role="status"` visualmente oculta (`.visually-hidden`) con el texto «Edificio <referencia> seleccionado.». El mensaje de orientación inicial sigue visible. El mensaje equivalente de `src/viewer.ts` (estado global, ya oculto) se deja como está.
+3. **Ayuda en «Altura»:** componente mínimo en la fila de «Altura», preferentemente con un `<button>` de información (`aria-expanded`, `aria-controls`, `aria-label`) que muestra un párrafo, o un `details` nativo si cumple todos los criterios de accesibilidad y de Escape. El texto procede de una constante exportada (por ejemplo `LOD1_HEIGHT_HELP`), compuesta a partir de `LOD1_DATUM_NOTE` para que haya una sola fuente del aviso. Todo texto va con `textContent`.
+4. **Nota del pie:** eliminar el párrafo `.lod1-note` y sus estilos; añadir los estilos mínimos de la ayuda reutilizando variables CSS existentes.
+5. **Documentación:** nota de vigencia en `docs/specs/lod1-noroeste-piloto.md` (la ficha pasa de 14 a 12 campos visibles y la nota del pie se traslada) y en `docs/specs/visor-unico-capacidades.md`.
+
+## Expected File Changes
+
+- `src/viewer-lod1.ts`, `src/viewer.ts`, `src/viewer-capabilities.ts` (constante de ayuda), `src/style.css` — modificar.
+- `src/viewer-lod1.test.ts`, `src/viewer-lod1-enrichment.test.ts` — actualizar (sin `.lod1-note`, sin las cotas, anuncio oculto, ayuda accesible).
+- `docs/specs/lod1-noroeste-piloto.md`, `docs/specs/visor-unico-capacidades.md`, `feature_list.json`, `PROGRESS.md`, `docs/specs/lod1-ficha-simplificada.md` — actualizar.
+
+## Verification Plan
+
+- `npm run check` y `npm run build`; no ejecutar `./init.sh` ni `npm ci` con un servidor en marcha.
+- Tests: ausencia de las cotas y de `.lod1-note`; anuncio presente y oculto con la referencia; ayuda con nombre accesible, `aria-expanded`, apertura y cierre por teclado y con Escape, texto literal; la ayuda sobrevive a `update` de la dirección; `base_z` y `top_z` intactos en los datos.
+- Manual (mantenedor, en la PR): ficha y ayuda a 375 y 1280 px; teclado y foco; lector de pantalla si es posible; comprobar que la ayuda no tapa campos.
+
+## Evidence To Capture
+
+Resultados de los gates, capturas antes y después de la ficha a 375 y 1280 px y la comprobación de accesibilidad realizada.
+
+## Riesgos
+
+- **Accesibilidad del anuncio:** eliminar el texto sin conservar la región `status` dejaría a los lectores de pantalla sin aviso de la selección.
+- **Descubribilidad del aviso del datum:** la advertencia deja de ser permanente. Se mitiga con el control de ayuda visible junto a «Altura» y con la ficha de la capacidad, que no cambia. El mantenedor asume esta decisión al aprobar la spec.
+- **Texto de «Delimitación manual»:** habla del ámbito del piloto, no de la altura; se mueve íntegro por decisión del mantenedor.
+
+## Modelo recomendado para la implementación
+
+`sonnet` (`claude-sonnet-5-5`), reasoning effort `medium`: cambio acotado de presentación con tests. Escalar a `high` si el patrón de ayuda accesible exige más de un componente simple o si hay regresiones en la ficha de dirección.

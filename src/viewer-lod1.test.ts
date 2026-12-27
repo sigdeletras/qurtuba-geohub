@@ -1047,6 +1047,10 @@ describe("createLod1SelectionPanel", () => {
       '[data-lod1-theme="construction"]',
     );
     expect(constructionButton?.textContent).toBe("Construcción");
+    expect(useButton?.textContent).toBe("Uso");
+    expect(useButton?.getAttribute("aria-label")).toBe("Uso prioritario");
+    expect(dwellingsButton?.textContent).toBe("Residenciales");
+    expect(dwellingsButton?.getAttribute("aria-label")).toBe("Inmuebles residenciales");
     expect(root.querySelector('[data-lod1-theme="edition"]')).toBeNull();
     expect(title?.textContent).toContain("cuantiles");
     expect(list?.querySelectorAll("li")).toHaveLength(8);

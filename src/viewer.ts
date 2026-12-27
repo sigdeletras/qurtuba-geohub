@@ -401,8 +401,8 @@ function renderLod1SelectionPanel(): string {
       <p class="lod1-address-notice" id="lod1-address-notice" role="status" aria-live="polite" hidden></p>
       <p class="visually-hidden" id="lod1-selection-announcement" role="status" aria-live="polite"></p>
       <div class="lod1-theme" role="group" aria-label="Temática de la capa LOD1">
-        <button type="button" class="lod1-theme-button" data-lod1-theme="use" aria-pressed="true">Uso prioritario</button>
-        <button type="button" class="lod1-theme-button" data-lod1-theme="dwellings" aria-pressed="false">Inmuebles residenciales</button>
+        <button type="button" class="lod1-theme-button" data-lod1-theme="use" aria-pressed="true" aria-label="Uso prioritario" title="Uso prioritario">Uso</button>
+        <button type="button" class="lod1-theme-button" data-lod1-theme="dwellings" aria-pressed="false" aria-label="Inmuebles residenciales" title="Inmuebles residenciales">Residenciales</button>
         <button type="button" class="lod1-theme-button" data-lod1-theme="construction" aria-pressed="false">Construcción</button>
       </div>
       ${renderLod1Legend()}

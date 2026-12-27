@@ -103,3 +103,5 @@ Resultados de los gates, capturas antes y después de la ficha a 375 y 1280 px y
 ## Ampliación 2026-12-27 (terminología unificada)
 
 Por decisión del mantenedor, los nombres de la ficha se aplican también a los botones de temática («Uso prioritario», «Inmuebles residenciales», «Edición»), los títulos y clases de la leyenda («N inmuebles residenciales») y el panel de resumen (tarjeta, gráficos y tablas). Los identificadores de datos y de modo (`dwellings`, `use`) no cambian.
+
+Nota de vigencia (2026-12-27, #209): los botones de temática se rotulan hoy «Uso», «Residenciales» y «Construcción» (el nombre completo se conserva en `aria-label` y `title`), los títulos de la leyenda no incluyen el número de clases ni el método, y la ficha se agrupa en cinco secciones (Identificación, Localización, Uso y construcción, Volumen, Fuente y comprobación).

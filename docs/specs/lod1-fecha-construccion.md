@@ -63,7 +63,7 @@ Then el segundo campo se llama «Fecha de construcción» y muestra «1969» (so
 ### Scenario 5: Temática y leyenda
 Given el botón de temática (hoy «Edición»)
 When se activa
-Then el botón pasa a «Construcción» (identificador de modo `construction`, que sustituye a `edition`); el mapa se colorea en 7 clases por cuantiles sobre los años válidos del piloto con la rampa fría BuPu existente; la leyenda muestra título «Fecha de construcción (7 clases por cuantiles)», los tramos de años contiguos sin solapes con los cortes derivados de los datos (no fijados a mano) y una clase «Sin dato» diferenciada; los edificios con `null` no se colorean como un año.
+Then el botón pasa a «Construcción» (identificador de modo `construction`, que sustituye a `edition`); el mapa se colorea en 7 clases por cuantiles sobre los años válidos del piloto con la rampa fría BuPu existente; la leyenda muestra título «Fecha de construcción» (desde 2026-12-27 sin el número de clases ni el método entre paréntesis), los tramos de años contiguos sin solapes con los cortes derivados de los datos (no fijados a mano) y una clase «Sin dato» diferenciada; los edificios con `null` no se colorean como un año.
 
 ### Scenario 6: Resumen estadístico
 Given el panel Resumen

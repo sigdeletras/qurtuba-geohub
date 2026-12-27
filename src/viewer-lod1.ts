@@ -16,6 +16,7 @@ import {
   type RgbaColor,
 } from "./viewer-lod1-legend";
 import { cadastralParcelUrl } from "./catastro";
+import { LOD1_HEIGHT_HELP } from "./viewer-capabilities";
 import { CATALOGO_INDEX_URL, buscarRecurso, type Catalogo } from "./catalogo-data";
 import {
   countPortalsWithoutBarrio,
@@ -143,6 +144,8 @@ export type Lod1Attribute = {
   label: string;
   value: string;
   href?: string;
+  /** Ayuda contextual del campo, mostrada bajo demanda. */
+  help?: string;
 };
 
 export type Lod1SelectionPanel = {
@@ -893,9 +896,11 @@ export function formatLod1Attributes(selection: Lod1Selection): Lod1Attribute[] 
       label: "Plantas sobre rasante",
       value: countLabel(selection.floors),
     },
-    { label: "Altura", value: `${numberFormat.format(selection.height)} m` },
-    { label: "Cota base", value: `${numberFormat.format(selection.baseZ)} m` },
-    { label: "Cota superior", value: `${numberFormat.format(selection.topZ)} m` },
+    {
+      label: "Altura",
+      value: `${numberFormat.format(selection.height)} m`,
+      help: LOD1_HEIGHT_HELP,
+    },
     { label: "Calidad de altura", value: qualityLabel(selection.quality) },
     {
       label: "Superficie de huella",
@@ -1113,6 +1118,7 @@ export function createLod1SelectionPanel(
   const panel = root.querySelector<HTMLElement>("#lod1-selection");
   const fields = root.querySelector<HTMLElement>("#lod1-selection-fields");
   const message = root.querySelector<HTMLElement>("#lod1-selection-status");
+  const announcement = root.querySelector<HTMLElement>("#lod1-selection-announcement");
   const clearButton = root.querySelector<HTMLButtonElement>(
     '[data-lod1-action="clear"]',
   );
@@ -1149,13 +1155,54 @@ export function createLod1SelectionPanel(
     shownBuildingId = null;
     clearButton.disabled = true;
     message.textContent = nextMessage;
+    message.hidden = false;
+    if (announcement) {
+      announcement.textContent = "";
+    }
   };
 
   const renderSelection = (selection: Lod1Selection): void => {
     fields.replaceChildren();
-    for (const { label, value, href } of formatLod1Attributes(selection)) {
+    let helpCount = 0;
+    for (const { label, value, href, help } of formatLod1Attributes(selection)) {
       const term = document.createElement("dt");
       term.textContent = label;
+      let helpBlock: HTMLElement | null = null;
+      if (help) {
+        helpCount += 1;
+        const helpId = `lod1-help-${helpCount}`;
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "lod1-help-button";
+        toggle.textContent = "?";
+        toggle.setAttribute("aria-label", `Ayuda sobre la ${label.toLowerCase()}`);
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-controls", helpId);
+        helpBlock = document.createElement("dd");
+        helpBlock.id = helpId;
+        helpBlock.className = "lod1-help";
+        helpBlock.hidden = true;
+        helpBlock.textContent = help;
+        const block = helpBlock;
+        toggle.addEventListener("click", () => {
+          block.hidden = !block.hidden;
+          toggle.setAttribute("aria-expanded", String(!block.hidden));
+        });
+        block.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            block.hidden = true;
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.focus();
+          }
+        });
+        toggle.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !block.hidden) {
+            block.hidden = true;
+            toggle.setAttribute("aria-expanded", "false");
+          }
+        });
+        term.append(toggle);
+      }
       const definition = document.createElement("dd");
       if (href) {
         const anchor = document.createElement("a");
@@ -1175,6 +1222,9 @@ export function createLod1SelectionPanel(
         definition.textContent = value;
       }
       fields.append(term, definition);
+      if (helpBlock) {
+        fields.append(helpBlock);
+      }
     }
     if (addressSection) {
       renderAddress(addressSection, selection, addressSources);
@@ -1257,7 +1307,10 @@ export function createLod1SelectionPanel(
       }
       renderSelection(selection);
       clearButton.disabled = false;
-      message.textContent = `Edificio ${selection.buildingId} seleccionado.`;
+      message.hidden = true;
+      if (announcement) {
+        announcement.textContent = `Edificio ${selection.buildingId} seleccionado.`;
+      }
       openState = true;
       syncVisibility();
     },

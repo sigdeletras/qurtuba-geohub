@@ -80,6 +80,8 @@ export type OverrideEstadoVisor = {
 export const LOD1_DATUM_NOTE =
   "Datum vertical sin verificar; la capa LOD1 no se combina con las teselas 3D PNOA: sin co-registro vertical ni mediciones combinadas.";
 
+export const LOD1_HEIGHT_HELP = `Un volumen por edificio: huella del Catastro y altura agregada de sus partes. Delimitación manual. ${LOD1_DATUM_NOTE}`;
+
 export const PNOA_UNAVAILABLE_MESSAGE =
   "Activa la capa «Teselas 3D PNOA» en el menú Capas para consultar coordenadas en 3D.";
 

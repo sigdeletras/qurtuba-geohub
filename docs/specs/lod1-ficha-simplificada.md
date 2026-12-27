@@ -6,10 +6,10 @@
 - `area`: `gemelo-digital`
 - `depends_on`: `lod1-noroeste-piloto` (`accepted`), `enriquecimiento-lod1-portales` (`accepted`)
 - Relacionado con (no es dependencia): `visor-unico-capacidades`, que sigue en `passing`; su texto sobre el datum vertical se conserva en la ficha de la capacidad.
-- `status`: `not_started`
+- `status`: `passing`
 - Issue: [#201](https://github.com/sigdeletras/qurtuba-geohub/issues/201)
 - Nivel: **L1** propuesto: solo presentación; no cambia datos, CRS ni cálculos. La advertencia del datum vertical se conserva y sigue alcanzable, por lo que no se rebaja ninguna salvaguarda del L2 del piloto. A confirmar por el mantenedor.
-- Estado: **propuesta, pendiente de aprobación del mantenedor**.
+- Estado: **aprobada por el mantenedor (2026-12-27); implementada en `passing`** (sesión 101), pendiente de revisión del mantenedor en la PR.
 
 ## Goal
 
@@ -70,7 +70,7 @@ Inspeccionado: `src/viewer-lod1.ts` (`formatLod1Attributes` líneas ~871-915 con
 
 ## Expected File Changes
 
-- `src/viewer-lod1.ts`, `src/viewer.ts`, `src/viewer-capabilities.ts` (constante de ayuda), `src/style.css` — modificar.
+- Realizado: `src/viewer-lod1.ts` (campos, anuncio, botón de ayuda), `src/viewer.ts` (región `#lod1-selection-announcement`, sin `.lod1-note`; el mensaje de orientación pierde su rol live), `src/viewer-capabilities.ts` (`LOD1_HEIGHT_HELP`), `src/style.css` (ayuda; sin `.lod1-note`).
 - `src/viewer-lod1.test.ts`, `src/viewer-lod1-enrichment.test.ts` — actualizar (sin `.lod1-note`, sin las cotas, anuncio oculto, ayuda accesible).
 - `docs/specs/lod1-noroeste-piloto.md`, `docs/specs/visor-unico-capacidades.md`, `feature_list.json`, `PROGRESS.md`, `docs/specs/lod1-ficha-simplificada.md` — actualizar.
 

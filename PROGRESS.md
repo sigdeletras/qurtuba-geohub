@@ -43,6 +43,18 @@
 
 ## Registro de sesiones
 
+### Sesión 101
+
+- Fecha: 2026-12-27
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), implementación delegada con effort `medium`.
+- Objetivo: implementar `lod1-ficha-simplificada` (Issue #201, L1, `docs/specs/lod1-ficha-simplificada.md`, spec aprobada por el mantenedor).
+- Rama: `feat/lod1-ficha-simplificada`.
+- Implementado: la ficha pierde «Cota base» y «Cota superior» (12 campos visibles; `base_z` y `top_z` intactos); el texto visible «Edificio … seleccionado.» se sustituye por una región `role="status"` visualmente oculta (`#lod1-selection-announcement`) y el mensaje de orientación (`#lod1-selection-status`, ya sin rol live) se oculta al seleccionar y reaparece al limpiar; se elimina `.lod1-note`; la advertencia pasa a una ayuda contextual en «Altura» (botón «?» con `aria-label` «Ayuda sobre la altura», `aria-expanded`, `aria-controls`, Escape que devuelve el foco) con el texto de `LOD1_HEIGHT_HELP`, compuesto a partir de `LOD1_DATUM_NOTE`. `update` solo reconstruye la dirección: la ayuda y el foco se conservan. Notas de vigencia en `lod1-noroeste-piloto.md` y `visor-unico-capacidades.md`.
+- Evidencia: `npm run check` y `npm run build` en verde; ver `feature_list.json`. No se tocó Python ni `./init.sh`.
+- Riesgos: sin verificar en navegador (ficha y ayuda a 375 y 1280 px, foco real, lector de pantalla); la advertencia del datum deja de ser permanente (asumido por el mantenedor).
+- Siguiente tarea: revisión del mantenedor en la PR; después, aceptar la unidad.
+
 ### Sesión 100
 
 - Fecha: 2026-12-27

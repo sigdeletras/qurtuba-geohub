@@ -1309,13 +1309,49 @@ main {
   font-weight: 600;
 }
 
-.lod1-note {
-  margin: 0;
-  padding-top: 0.45rem;
-  border-top: 1px solid var(--color-line);
+.lod1-help-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -0.5rem 0 -0.5rem 0.25rem;
+  padding: 0;
+  border: 1px solid var(--signal-ink);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--signal-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.lod1-help-button[aria-expanded="true"] {
+  background: var(--signal-ink);
+  color: var(--paper);
+}
+
+.lod1-help-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.lod1-attributes dd.lod1-help {
+  grid-column: 1 / -1;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   color: var(--color-muted);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
+  font-weight: 400;
   line-height: 1.4;
+}
+
+.lod1-attributes dd.lod1-help[hidden] {
+  display: none;
 }
 
 .lod1-frame-warning {

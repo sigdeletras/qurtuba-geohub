@@ -1532,7 +1532,7 @@
       "lod1-noroeste-piloto",
       "enriquecimiento-lod1-portales"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "La ficha no muestra «Cota base» ni «Cota superior» y base_z y top_z siguen en los datos.",
       "El texto «Edificio … seleccionado.» no es visible y un lector de pantalla recibe el anuncio de la selección (región status visualmente oculta).",
@@ -1542,9 +1542,10 @@
       "Revisión del mantenedor en la PR (sin feature-validator por ser L1)."
     ],
     "evidence": [
-      "Especificación L1 propuesta, pendiente de aprobación: docs/specs/lod1-ficha-simplificada.md.",
+      "Especificación L1 aprobada por el mantenedor: docs/specs/lod1-ficha-simplificada.md.",
       "Issue #201: https://github.com/sigdeletras/qurtuba-geohub/issues/201",
-      "2026-12-27: decisiones del mantenedor: ayuda contextual en «Altura» y anuncio de la selección conservado oculto para lectores de pantalla."
+      "2026-12-27: decisiones del mantenedor: ayuda contextual en «Altura» y anuncio de la selección conservado oculto para lectores de pantalla.",
+      "2026-12-27: implementada (sesión 101): npm run check (350 tests Vitest en 26 ficheros) y npm run build en verde; tests de ausencia de cotas y .lod1-note, base_z/top_z intactos, anuncio oculto, ayuda accesible (aria-expanded, teclado, Escape, texto literal) y supervivencia de la ayuda y el foco a update. Pendiente: revisión visual del mantenedor a 375 y 1280 px, foco real y lector de pantalla."
     ],
     "notes": "Nivel L1 propuesto (solo presentación; sin cambios de datos, CRS ni cálculos). La advertencia del datum vertical se conserva en la ayuda de «Altura» y en la ficha de la capacidad. visor-unico-capacidades sigue en passing y no se toma como dependencia."
   }

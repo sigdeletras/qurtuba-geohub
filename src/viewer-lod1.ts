@@ -771,13 +771,13 @@ export function lod1Legend(
 ): Lod1Legend {
   if (mode === "dwellings") {
     return {
-      title: "Nº de inmuebles residenciales (0 separado + 7 clases por cuantiles)",
+      title: "Nº de inmuebles residenciales",
       items: lod1DwellingLegendItems(dwellingScale),
     };
   }
   if (mode === "construction") {
     return {
-      title: "Fecha de construcción (7 clases por cuantiles)",
+      title: "Fecha de construcción",
       items: lod1ConstructionLegendItems(constructionScale),
     };
   }

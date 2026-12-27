@@ -334,7 +334,7 @@ describe("createLod1Layer", () => {
     expect(DWELLING_ZERO_COLOR).not.toEqual(DWELLING_NO_DATA_COLOR);
 
     const legend = lod1Legend("dwellings", scale);
-    expect(legend.title).toContain("7 clases por cuantiles");
+    expect(legend.title).toBe("Nº de inmuebles residenciales");
     expect(legend.items).toHaveLength(8);
     expect(legend.items.map((item) => item.label)).toEqual([
       "0 inmuebles residenciales",
@@ -432,7 +432,7 @@ describe("createLod1Layer", () => {
     });
 
     const legend = lod1Legend("construction", null, scale);
-    expect(legend.title).toBe("Fecha de construcción (7 clases por cuantiles)");
+    expect(legend.title).toBe("Fecha de construcción");
     expect(legend.items.map((item) => item.label)).toEqual([
       "2001",
       "2002",
@@ -1052,7 +1052,7 @@ describe("createLod1SelectionPanel", () => {
     expect(dwellingsButton?.textContent).toBe("Residenciales");
     expect(dwellingsButton?.getAttribute("aria-label")).toBe("Inmuebles residenciales");
     expect(root.querySelector('[data-lod1-theme="edition"]')).toBeNull();
-    expect(title?.textContent).toContain("cuantiles");
+    expect(title?.textContent).toBe("Nº de inmuebles residenciales");
     expect(list?.querySelectorAll("li")).toHaveLength(8);
     expect(list?.textContent).toContain("0 inmuebles residenciales");
     expect(list?.textContent).toContain("21–319");

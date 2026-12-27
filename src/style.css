@@ -598,6 +598,9 @@ main {
   min-height: 0;
   flex: 0 1 auto;
   flex-direction: column;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -610,12 +613,14 @@ main {
 /* Los contenedores ocupan el ancho de la barra: no deben capturar el puntero
    en las zonas vacías, solo sus controles y paneles. */
 .viewer-tools,
-.viewer-tool-dock,
-.viewer-tool-stack {
+.viewer-tool-dock {
   pointer-events: none;
 }
 
+/* La columna mide lo que sus paneles, de modo que su barra de scroll queda pegada
+   a ellos y puede usarse con el ratón. */
 .viewer-toolbar,
+.viewer-tool-stack,
 .viewer-tool-stack > *,
 .viewer-menu-panels > * {
   pointer-events: auto;

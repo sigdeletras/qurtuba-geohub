@@ -70,6 +70,7 @@ import type {
   Lod1ColorMode,
   Lod1DwellingScale,
   Lod1EditionScale,
+  Lod1EnrichmentController,
   Lod1SelectionPanel,
 } from "./viewer-lod1";
 import { LOD1_USE_COLORS, LOD1_USE_LEGEND, rgbaCss } from "./viewer-lod1-legend";
@@ -398,8 +399,10 @@ function renderLod1SelectionPanel(): string {
       </div>
       ${renderLod1Legend()}
       <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>No hay edificios del piloto en el encuadre actual. Usa «Centrar en el piloto» para ir a la zona del Noroeste.</p>
+      <div class="lod1-address" id="lod1-selection-address"></div>
       <dl class="lod1-attributes" id="lod1-selection-fields"></dl>
       <p class="tool-result" id="lod1-selection-status" role="status" aria-live="polite">Haz clic en un edificio del Distrito Noroeste para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.</p>
+      <p class="lod1-address-notice" id="lod1-address-notice" role="status" aria-live="polite" hidden></p>
       <p class="lod1-note">Un volumen por edificio: huella del Catastro y altura agregada de sus partes. Delimitación manual. ${LOD1_DATUM_NOTE}</p>
     </section>
   `;
@@ -876,6 +879,8 @@ export function renderViewer(root: HTMLElement): void {
   let lod1EditionScale: Lod1EditionScale | null = null;
   let lod1StatsPoints: Lod1StatsPoint[] | null = null;
   let lod1LoadPromise: Promise<void> | null = null;
+  let lod1AddressState: "idle" | "pending" | "ready" | "unavailable" = "idle";
+  let lod1Enrichment: Lod1EnrichmentController | undefined;
   let lod1Token = 0;
   let viewToken = 0;
   let vistaInicializada = false;
@@ -953,7 +958,7 @@ export function renderViewer(root: HTMLElement): void {
         )
       : undefined;
     if (feature && lod1Ui && lod1Api) {
-      lod1Ui.show(lod1Api.describeLod1Building(feature));
+      lod1Ui.show(lod1Api.describeLod1Building(feature, estadoDireccionLod1()));
       status.textContent = `Edificio ${feature.properties.building_id} seleccionado.`;
     } else {
       lod1Ui?.clear();
@@ -962,6 +967,57 @@ export function renderViewer(root: HTMLElement): void {
       }
     }
     actualizarCapaLod1();
+  }
+
+  function estadoDireccionLod1(): "pending" | "unavailable" {
+    return lod1AddressState === "unavailable" ? "unavailable" : "pending";
+  }
+
+  function refrescarFichaLod1(): void {
+    if (!lod1SelectedId || !lod1Collection || !lod1Ui || !lod1Api) {
+      return;
+    }
+    const feature = lod1Collection.features.find(
+      (item) => item.properties.building_id === lod1SelectedId,
+    );
+    if (feature) {
+      lod1Ui.update(lod1Api.describeLod1Building(feature, estadoDireccionLod1()));
+    }
+  }
+
+  /**
+   * Enriquecimiento diferido con portales y barrios (spec enriquecimiento-lod1-portales):
+   * la capa ya está dibujada y no espera. Si falla, la capa sigue como antes y solo
+   * se avisa de que no hay datos de dirección.
+   */
+  function iniciarEnriquecimientoLod1(): void {
+    const api = lod1Api;
+    if (!api) {
+      return;
+    }
+    lod1Enrichment ??= api.createLod1EnrichmentController({
+      getCollection: () => lod1Collection,
+      onResult: (resultado) => {
+        lod1Collection = resultado.collection;
+      },
+      onStateChange: (estado) => {
+        lod1AddressState = estado;
+        lod1Ui?.setAddressStatus(
+          estado === "ready" || estado === "unavailable" ? estado : "pending",
+        );
+        if (estado === "ready" || estado === "unavailable") {
+          refrescarFichaLod1();
+        }
+        if (estado === "unavailable" && capaActiva["lod1-noroeste"]) {
+          status.textContent =
+            "Datos de dirección no disponibles. La capa de edificios sigue funcionando.";
+        }
+      },
+      onError: (error) => {
+        console.warn("No se pudieron cargar los datos de dirección del LOD1.", error);
+      },
+    });
+    lod1Enrichment.start();
   }
 
   function actualizarCapaLod1(): void {
@@ -1186,13 +1242,18 @@ export function renderViewer(root: HTMLElement): void {
         onCenter: () => centrarEnPiloto(),
       });
       lod1Ui.setEnabled(true);
+      lod1Ui.setAddressStatus(
+        lod1AddressState === "ready" || lod1AddressState === "unavailable"
+          ? lod1AddressState
+          : "pending",
+      );
       actualizarLeyendaLod1();
       if (lod1SelectedId && lod1Collection) {
         const feature = lod1Collection.features.find(
           (item) => item.properties.building_id === lod1SelectedId,
         );
         if (feature) {
-          lod1Ui.show(api.describeLod1Building(feature));
+          lod1Ui.show(api.describeLod1Building(feature, estadoDireccionLod1()));
         } else {
           lod1SelectedId = null;
         }
@@ -1238,6 +1299,7 @@ export function renderViewer(root: HTMLElement): void {
       status.textContent = mensajePrevio
         ? `${mensajePrevio} ${estadoCargado}`
         : estadoCargado;
+      iniciarEnriquecimientoLod1();
     } catch (error) {
       console.error("No se pudo cargar el LOD1 del Distrito Noroeste.", error);
       if (token !== lod1Token) {

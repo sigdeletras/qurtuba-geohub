@@ -1,0 +1,673 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { renderViewerLayout } from "./viewer";
+import { crearEstadoVisor } from "./viewer-capabilities";
+import type { Lod1Portal } from "./lod1-enrichment";
+import {
+  LOD1_ADDRESS_PENDING_MESSAGE,
+  LOD1_BARRIOS_REF,
+  LOD1_NO_ADDRESS_MESSAGE,
+  LOD1_PORTALES_REF,
+  LOD1_PORTAL_COLUMNS,
+  createLod1EnrichmentController,
+  createLod1SelectionPanel,
+  describeLod1Address,
+  describeLod1Building,
+  formatLod1AddressRows,
+  formatLod1Attributes,
+  formatLod1PortalRows,
+  loadLod1Enrichment,
+  resolveLod1EnrichmentSources,
+  type Lod1AddressDetails,
+  type Lod1BuildingFeature,
+  type Lod1Collection,
+  type Lod1EnrichmentResult,
+  type Lod1EnrichmentState,
+} from "./viewer-lod1";
+
+const FIXTURES = resolve(process.cwd(), "data-pipeline/tests/fixtures/lod1-enrichment");
+const readFixture = (name: string): string =>
+  readFileSync(resolve(FIXTURES, name), "utf8");
+
+function portal(overrides: Partial<Lod1Portal> = {}): Lod1Portal {
+  return {
+    nom_tip_vi: "CALLE",
+    nom_via: "CRUCERO BALEARES",
+    etiqueta: "2-A",
+    num_por_de: 2,
+    ext_desde: "A",
+    portal: null,
+    bloque: null,
+    txt_app: null,
+    cod_postal: "14012",
+    seccion_ce: "06023",
+    nom_nucleo: "Córdoba",
+    fecha_real: "2000-01-01",
+    id_vial: 167000319,
+    ...overrides,
+  };
+}
+
+function feature(
+  buildingId: string,
+  extra: Record<string, unknown> = {},
+): Lod1BuildingFeature {
+  return {
+    type: "Feature",
+    geometry: {
+      type: "Polygon",
+      coordinates: [
+        [
+          [-4.795, 37.891],
+          [-4.795, 37.8912],
+          [-4.7948, 37.8912],
+          [-4.795, 37.891],
+        ],
+      ],
+    },
+    properties: {
+      building_id: buildingId,
+      gml_id: `ES.SDGC.BU.${buildingId}`,
+      use: "residential",
+      use_label: "Residencial",
+      condition: "functional",
+      floors: 2,
+      height_m: 8,
+      base_z: 100,
+      top_z: 108,
+      height_quality: "baja",
+      footprint_m2: 96,
+      gross_area_m2: 300,
+      dwellings: 4,
+      units: 5,
+      parts: 2,
+      volume_m3: 768,
+      edit_date: "2012-08-16",
+      cadastre_url: null,
+      facade_image_url: null,
+      ...extra,
+    } as Lod1BuildingFeature["properties"],
+  };
+}
+
+function enrichedFeature(
+  buildingId: string,
+  portales: Lod1Portal[],
+  extra: Record<string, unknown> = {},
+): Lod1BuildingFeature {
+  return feature(buildingId, {
+    portales,
+    n_portales: portales.length,
+    direccion_resumen: portales.length > 0 ? "CALLE CRUCERO BALEARES 2" : null,
+    barrio: portales.length > 0 ? "Parque Figueroa" : null,
+    distrito: portales.length > 0 ? "Norte Centro" : null,
+    barrio_multiple: false,
+    barrios: portales.length > 0 ? ["Parque Figueroa"] : [],
+    distritos: portales.length > 0 ? ["Norte Centro"] : [],
+    ...extra,
+  });
+}
+
+function ready(selection: ReturnType<typeof describeLod1Building>): Lod1AddressDetails {
+  if (selection.address.status !== "ready") {
+    throw new Error("La dirección debería estar lista.");
+  }
+  return selection.address;
+}
+
+function mountPanel() {
+  const root = document.createElement("div");
+  renderViewerLayout(
+    root,
+    crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+  );
+  const panel = createLod1SelectionPanel(root, { onClear: vi.fn() });
+  panel.setEnabled(true);
+  return { root, panel };
+}
+
+describe("datos de dirección de la ficha", () => {
+  it("distingue edificio sin enriquecer, sin portal y con portales", () => {
+    expect(describeLod1Address(feature("A").properties)).toEqual({ status: "pending" });
+    expect(describeLod1Address(feature("A").properties, "unavailable")).toEqual({
+      status: "unavailable",
+    });
+    const without = describeLod1Address(enrichedFeature("A", []).properties);
+    expect(without).toMatchObject({ status: "ready", count: 0, barrio: null });
+
+    const details = describeLod1Address(
+      enrichedFeature("A", [
+        portal({ cod_postal: "14012", seccion_ce: "06023" }),
+        portal({ cod_postal: "14003", seccion_ce: "06023", num_por_de: 4 }),
+        portal({ cod_postal: null, seccion_ce: null }),
+      ]).properties,
+    );
+    expect(details).toMatchObject({
+      status: "ready",
+      count: 3,
+      postalCodes: ["14003", "14012"],
+      sections: ["06023"],
+      barrio: "Parque Figueroa",
+      distrito: "Norte Centro",
+    });
+  });
+
+  it("describeLod1Building no cambia los 14 atributos existentes", () => {
+    const selection = describeLod1Building(enrichedFeature("A", [portal()]));
+
+    expect(formatLod1Attributes(selection)).toHaveLength(14);
+    expect(selection.address.status).toBe("ready");
+  });
+
+  it("formatea dirección, barrio y distrito con su origen DERA", () => {
+    const address = ready(
+      describeLod1Building(
+        enrichedFeature("A", [portal(), portal({ num_por_de: 6 })], {
+          direccion_resumen: "CALLE CRUCERO BALEARES 2–6; PLAZA ABADES (DE) S/N",
+        }),
+      ),
+    );
+    const rows = formatLod1AddressRows(address);
+
+    expect(rows).toEqual([
+      {
+        label: "Direcciones",
+        value: "Calle Crucero Baleares 2–6; Plaza Abades (de) S/N",
+      },
+      { label: "Barrio (DERA)", value: "Parque Figueroa" },
+      { label: "Distrito (DERA)", value: "Norte Centro" },
+      { label: "Código postal", value: "14012" },
+      { label: "Sección censal", value: "06023" },
+    ]);
+  });
+
+  it("indica los barrios múltiples y los valores ausentes sin ocultarlos", () => {
+    const multiple = ready(
+      describeLod1Building(
+        enrichedFeature("A", [portal(), portal()], {
+          barrio: "Huerta de Santa Isabel",
+          barrio_multiple: true,
+          barrios: ["Huerta de Santa Isabel", "Parque Figueroa"],
+        }),
+      ),
+    );
+    const rows = formatLod1AddressRows(multiple);
+    expect(rows.map((row) => row.label)).toContain("Barrios de sus portales (DERA)");
+    expect(rows.find((row) => row.label === "Barrio (DERA)")?.value).toBe(
+      "Huerta de Santa Isabel",
+    );
+    expect(
+      rows.find((row) => row.label === "Barrios de sus portales (DERA)")?.value,
+    ).toBe("Huerta de Santa Isabel, Parque Figueroa");
+
+    const missing = ready(
+      describeLod1Building(
+        enrichedFeature("A", [portal({ cod_postal: null, seccion_ce: null })], {
+          barrio: null,
+          distrito: null,
+          direccion_resumen: null,
+        }),
+      ),
+    );
+    const values = Object.fromEntries(
+      formatLod1AddressRows(missing).map((row) => [row.label, row.value]),
+    );
+    expect(values["Barrio (DERA)"]).toBe("Sin barrio en DERA");
+    expect(values["Distrito (DERA)"]).toBe("Sin distrito en DERA");
+    expect(values["Código postal"]).toBe("No disponible");
+    expect(values["Dirección"]).toBe("No disponible");
+  });
+
+  it("da una celda por columna en la tabla de portales", () => {
+    const rows = formatLod1PortalRows([
+      portal(),
+      portal({
+        nom_tip_vi: null,
+        nom_via: null,
+        etiqueta: null,
+        num_por_de: null,
+        ext_desde: null,
+        fecha_real: "no-fecha",
+        id_vial: null,
+      }),
+    ]);
+
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveLength(LOD1_PORTAL_COLUMNS.length);
+    expect(rows[0]?.slice(0, 4)).toEqual(["Calle Crucero Baleares", "2-A", "2", "A"]);
+    expect(rows[0]?.[10]).toBe("01/01/2000");
+    expect(rows[1]?.[0]).toBeNull();
+    expect(rows[1]?.[10]).toBe("no-fecha");
+    expect(rows[1]?.[11]).toBeNull();
+  });
+});
+
+describe("ficha del edificio con direcciones", () => {
+  it("muestra la lista de portales en un details con tabla accesible", () => {
+    const { root, panel } = mountPanel();
+    panel.show(
+      describeLod1Building(
+        enrichedFeature("1234567AB1234A", [portal(), portal({ ext_desde: null })]),
+      ),
+    );
+
+    const section = root.querySelector<HTMLElement>("#lod1-selection-address");
+    const details = section?.querySelector<HTMLDetailsElement>("details.lod1-portals");
+    const table = details?.querySelector("table");
+    expect(section?.textContent).toContain("Barrio (DERA)");
+    expect(section?.textContent).toContain("Distrito (DERA)");
+    expect(section?.querySelector("dl")?.textContent).toContain(
+      "Calle Crucero Baleares 2",
+    );
+    expect(details?.open).toBe(false);
+    expect(details?.querySelector("summary")?.textContent).toBe("Ver los portales (2)");
+    expect(table?.querySelector("caption")?.textContent).toContain("1234567AB1234A");
+    expect(table?.querySelectorAll("thead th[scope='col']")).toHaveLength(12);
+    expect(table?.querySelectorAll("tbody tr")).toHaveLength(2);
+    expect(table?.querySelector("tbody th[scope='row']")?.textContent).toBe(
+      "Calle Crucero Baleares",
+    );
+    const region = details?.querySelector<HTMLElement>(".lod1-portals-scroll");
+    expect(region?.tabIndex).toBe(0);
+    expect(region?.getAttribute("role")).toBe("region");
+    expect(region?.getAttribute("aria-label")).toContain("1234567AB1234A");
+    // Los atributos existentes siguen en su lista y no se mezclan con la dirección.
+    expect(root.querySelectorAll("#lod1-selection-fields dt")).toHaveLength(14);
+  });
+
+  it("marca las celdas sin dato con texto alternativo y no solo con el guion", () => {
+    const { root, panel } = mountPanel();
+    panel.show(
+      describeLod1Building(
+        enrichedFeature("A", [portal({ ext_desde: null, bloque: null })]),
+      ),
+    );
+
+    const cell = root.querySelector("tbody tr td:nth-child(4)");
+    expect(cell?.querySelector("[aria-hidden='true']")?.textContent).toBe("—");
+    expect(cell?.querySelector(".visually-hidden")?.textContent).toBe("Sin dato");
+  });
+
+  it("indica «Sin dirección en el CDAU» para un edificio sin portal, sin tabla", () => {
+    const { root, panel } = mountPanel();
+    panel.show(describeLod1Building(enrichedFeature("A", [])));
+
+    const section = root.querySelector("#lod1-selection-address");
+    expect(section?.textContent).toContain(LOD1_NO_ADDRESS_MESSAGE);
+    expect(LOD1_NO_ADDRESS_MESSAGE).toBe("Sin dirección en el CDAU");
+    expect(section?.querySelector("table")).toBeNull();
+    expect(section?.querySelector("dl")).toBeNull();
+  });
+
+  it("muestra el estado pendiente y actualiza la ficha abierta cuando llegan los datos", () => {
+    const { root, panel } = mountPanel();
+    panel.show(describeLod1Building(feature("A")));
+    const section = root.querySelector("#lod1-selection-address");
+    expect(section?.textContent).toContain(LOD1_ADDRESS_PENDING_MESSAGE);
+
+    panel.setOpen(false);
+    panel.update(describeLod1Building(enrichedFeature("A", [portal()])));
+    expect(section?.querySelector("table")).not.toBeNull();
+    // `update` no reabre el panel ni cambia el mensaje de estado.
+    expect(panel.isOpen()).toBe(false);
+    expect(root.querySelector("#lod1-selection-status")?.textContent).toBe(
+      "Edificio A seleccionado.",
+    );
+
+    panel.update(describeLod1Building(enrichedFeature("OTRO", [])));
+    expect(section?.querySelector("table")).not.toBeNull();
+  });
+
+  it("avisa con discreción cuando los datos de dirección no están disponibles", () => {
+    const { root, panel } = mountPanel();
+    const notice = root.querySelector<HTMLElement>("#lod1-address-notice");
+    expect(notice?.hidden).toBe(true);
+    expect(notice?.getAttribute("role")).toBe("status");
+
+    panel.setAddressStatus("unavailable");
+    expect(notice?.hidden).toBe(false);
+    expect(notice?.textContent).toBe("Datos de dirección no disponibles.");
+
+    panel.show(describeLod1Building(feature("A"), "unavailable"));
+    expect(root.querySelector("#lod1-selection-address")?.textContent).toContain(
+      "Datos de dirección no disponibles",
+    );
+    expect(
+      root.querySelector("#lod1-selection-fields")?.querySelectorAll("dt"),
+    ).toHaveLength(14);
+
+    panel.setAddressStatus("ready");
+    expect(notice?.hidden).toBe(true);
+    panel.clear();
+    expect(root.querySelector("#lod1-selection-address")?.children).toHaveLength(0);
+  });
+});
+
+const INDEX = JSON.parse(
+  readFileSync(resolve(process.cwd(), "public/data/catalogo/index.json"), "utf8"),
+) as unknown;
+
+type MockCatalog = { datasets: { id: string; recursos: Record<string, unknown>[] }[] };
+
+function mockIndex(
+  mutate: (catalog: MockCatalog) => void = () => undefined,
+): MockCatalog {
+  const catalog = structuredClone(INDEX) as MockCatalog;
+  mutate(catalog);
+  return catalog;
+}
+
+describe("resolveLod1EnrichmentSources", () => {
+  it("resuelve las rutas por identificador desde el índice con la versión sha256", () => {
+    const sources = resolveLod1EnrichmentSources(INDEX);
+    const catalog = INDEX as MockCatalog;
+    const find = (ref: string): Record<string, string> => {
+      const [datasetId, resourceId] = ref.split("/");
+      const resource = catalog.datasets
+        .find((dataset) => dataset.id === datasetId)
+        ?.recursos.find((item) => item.id === resourceId);
+      return resource as unknown as Record<string, string>;
+    };
+
+    const portales = find(LOD1_PORTALES_REF);
+    const barrios = find(LOD1_BARRIOS_REF);
+    expect(sources.portalsUrl).toBe(`./${portales?.archivo}?v=${portales?.sha256}`);
+    expect(sources.barriosUrl).toBe(`./${barrios?.archivo}?v=${barrios?.sha256}`);
+    expect(sources.portalsUrl).toMatch(/\?v=[0-9a-f]{64}$/);
+  });
+
+  it("sigue una ruta sustituida en el catálogo y omite la versión si falta el hash", () => {
+    const catalog = mockIndex((current) => {
+      const resource = current.datasets
+        .find((dataset) => dataset.id === "cdau-callejero")
+        ?.recursos.find((item) => item.id === "portalpk");
+      if (resource) {
+        resource.archivo = "data/otro/portalpk-v2.geojson";
+        resource.sha256 = "";
+      }
+    });
+
+    expect(resolveLod1EnrichmentSources(catalog).portalsUrl).toBe(
+      "./data/otro/portalpk-v2.geojson",
+    );
+  });
+
+  it("rechaza índices incompletos o rutas peligrosas", () => {
+    expect(() => resolveLod1EnrichmentSources(null)).toThrow();
+    expect(() => resolveLod1EnrichmentSources({ datasets: {} })).toThrow();
+    expect(() => resolveLod1EnrichmentSources({ datasets: [] })).toThrow(/catálogo/);
+    for (const archivo of [
+      "../secreto.geojson",
+      "/abs/portalpk.geojson",
+      "https://x.test/a.geojson",
+      "data/a b.geojson",
+      7,
+    ]) {
+      const catalog = mockIndex((current) => {
+        const resource = current.datasets
+          .find((dataset) => dataset.id === "cdau-callejero")
+          ?.recursos.find((item) => item.id === "portalpk");
+        if (resource) {
+          resource.archivo = archivo;
+        }
+      });
+      expect(() => resolveLod1EnrichmentSources(catalog)).toThrow();
+    }
+  });
+});
+
+function fixtureCollection(): Lod1Collection {
+  const ids = (
+    JSON.parse(readFixture("lod1-edificios.geojson")) as {
+      features: { properties: { building_id: string } }[];
+    }
+  ).features.map((item) => item.properties.building_id);
+  return { type: "FeatureCollection", features: ids.map((id) => feature(id)) };
+}
+
+function fixtureFetch(
+  overrides: Record<string, () => Response | Promise<Response>> = {},
+): { fetchImpl: typeof fetch; calls: string[] } {
+  const catalog = mockIndex((current) => {
+    for (const [datasetId, resourceId, archivo] of [
+      ["cdau-callejero", "portalpk", "data/test/portalpk.geojson"],
+      [
+        "dera-limites-administrativos",
+        "t13-24-barriourbano",
+        "data/test/barrios.geojson",
+      ],
+    ] as const) {
+      const resource = current.datasets
+        .find((dataset) => dataset.id === datasetId)
+        ?.recursos.find((item) => item.id === resourceId);
+      if (resource) {
+        resource.archivo = archivo;
+      }
+    }
+  });
+  const responses: Record<string, () => Response | Promise<Response>> = {
+    "./data/catalogo/index.json": () => new Response(JSON.stringify(catalog)),
+    "./data/test/portalpk.geojson": () =>
+      new Response(readFixture("portalpk-subconjunto.geojson")),
+    "./data/test/barrios.geojson": () =>
+      new Response(readFixture("barrios-subconjunto.geojson")),
+    ...overrides,
+  };
+  const calls: string[] = [];
+  const fetchImpl = (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    calls.push(url);
+    const key = url.split("?")[0] ?? url;
+    const handler = responses[key];
+    return handler ? handler() : new Response("no encontrado", { status: 404 });
+  }) as typeof fetch;
+  return { fetchImpl, calls };
+}
+
+describe("loadLod1Enrichment", () => {
+  it("enriquece el LOD1 sin mutar la colección original (Scenario 1 y 2)", async () => {
+    const original = fixtureCollection();
+    const snapshot = JSON.stringify(original);
+    const { fetchImpl, calls } = fixtureFetch();
+
+    const result = await loadLod1Enrichment(original, { fetchImpl });
+
+    expect(JSON.stringify(original)).toBe(snapshot);
+    expect(result.collection).not.toBe(original);
+    expect(result.collection.features).toHaveLength(original.features.length);
+    expect(result.summary).toMatchObject({
+      buildings: 19,
+      enriched: 15,
+      withoutPortal: 4,
+      portals: 105,
+      multipleBarrio: 2,
+      multipleDistrito: 0,
+    });
+    expect(result.portalsWithoutBarrio).toBe(0);
+    expect(result.timings.totalMs).toBeGreaterThanOrEqual(0);
+    expect(calls[0]).toBe("./data/catalogo/index.json");
+    expect(calls.slice(1).every((url) => /\?v=[0-9a-f]{64}$/.test(url))).toBe(true);
+    const multi = result.collection.features.find(
+      (item) => item.properties.building_id === "1651201UG4915S",
+    );
+    expect(multi?.properties.barrio_multiple).toBe(true);
+    expect(multi?.properties.barrios).toEqual([
+      "Huerta de Santa Isabel",
+      "Parque Figueroa",
+    ]);
+  });
+
+  const failures: [string, Record<string, () => Response | Promise<Response>>][] = [
+    [
+      "falla la descarga de portalpk",
+      { "./data/test/portalpk.geojson": () => new Response("x", { status: 500 }) },
+    ],
+    [
+      "falla la descarga de los barrios",
+      { "./data/test/barrios.geojson": () => new Response("x", { status: 404 }) },
+    ],
+    [
+      "portalpk no es JSON",
+      { "./data/test/portalpk.geojson": () => new Response("<html>") },
+    ],
+    [
+      "portalpk no es una FeatureCollection",
+      { "./data/test/portalpk.geojson": () => new Response('{"type":"Topology"}') },
+    ],
+    [
+      "los barrios no tienen estructura válida",
+      { "./data/test/barrios.geojson": () => new Response('{"features":3}') },
+    ],
+    [
+      "los barrios no contienen ningún polígono válido",
+      {
+        "./data/test/barrios.geojson": () =>
+          new Response('{"type":"FeatureCollection","features":[]}'),
+      },
+    ],
+    [
+      "falla la red",
+      {
+        "./data/test/portalpk.geojson": () => Promise.reject(new TypeError("offline")),
+      },
+    ],
+    [
+      "el índice del catálogo es inválido",
+      { "./data/catalogo/index.json": () => new Response("{") },
+    ],
+    [
+      "el índice del catálogo no se puede descargar",
+      { "./data/catalogo/index.json": () => new Response("x", { status: 503 }) },
+    ],
+  ];
+
+  it.each(failures)(
+    "rechaza de forma controlada si %s y deja intacta la colección (Scenario 4)",
+    async (_name, overrides) => {
+      const original = fixtureCollection();
+      const snapshot = JSON.stringify(original);
+      const { fetchImpl } = fixtureFetch(overrides);
+
+      await expect(loadLod1Enrichment(original, { fetchImpl })).rejects.toThrow();
+      expect(JSON.stringify(original)).toBe(snapshot);
+    },
+  );
+
+  it("recalcula la unión si el catálogo sirve otros portales sin cambiar el LOD1", async () => {
+    const original = fixtureCollection();
+    const empty = '{"type":"FeatureCollection","features":[]}';
+    const { fetchImpl } = fixtureFetch({
+      "./data/test/portalpk.geojson": () => new Response(empty),
+    });
+
+    const result = await loadLod1Enrichment(original, { fetchImpl });
+
+    expect(result.summary.enriched).toBe(0);
+    expect(result.summary.withoutPortal).toBe(original.features.length);
+  });
+});
+
+describe("createLod1EnrichmentController", () => {
+  function fakeResult(collection: Lod1Collection): Lod1EnrichmentResult {
+    return {
+      collection,
+      summary: {
+        buildings: 0,
+        enriched: 0,
+        withoutPortal: 0,
+        portals: 0,
+        multipleBarrio: 0,
+        multipleDistrito: 0,
+      },
+      portalsWithoutBarrio: 0,
+      timings: { downloadMs: 0, parseMs: 0, joinMs: 0, totalMs: 0 },
+    };
+  }
+
+  it("no espera: arranca en pending y entrega el resultado al terminar", async () => {
+    const base = fixtureCollection();
+    const enriched = { ...base };
+    let release: (value: Lod1EnrichmentResult) => void = () => undefined;
+    const states: Lod1EnrichmentState[] = [];
+    const onResult = vi.fn();
+    const controller = createLod1EnrichmentController({
+      getCollection: () => base,
+      onResult,
+      onStateChange: (state) => states.push(state),
+      load: () => new Promise((resolveLoad) => (release = resolveLoad)),
+    });
+
+    expect(controller.state()).toBe("idle");
+    controller.start();
+    expect(controller.state()).toBe("pending");
+    expect(onResult).not.toHaveBeenCalled();
+    controller.start();
+    release(fakeResult(enriched));
+    await vi.waitFor(() => expect(controller.state()).toBe("ready"));
+
+    expect(states).toEqual(["pending", "ready"]);
+    expect(onResult).toHaveBeenCalledTimes(1);
+    expect(onResult.mock.calls[0]?.[0].collection).toBe(enriched);
+    controller.start();
+    expect(states).toEqual(["pending", "ready"]);
+  });
+
+  it("degrada a unavailable sin propagar el error y permite reintentar", async () => {
+    const base = fixtureCollection();
+    const onError = vi.fn();
+    const onResult = vi.fn();
+    const load = vi
+      .fn<(collection: Lod1Collection) => Promise<Lod1EnrichmentResult>>()
+      .mockRejectedValueOnce(new Error("sin red"))
+      .mockResolvedValueOnce(fakeResult(base));
+    const controller = createLod1EnrichmentController({
+      getCollection: () => base,
+      onResult,
+      onStateChange: () => undefined,
+      onError,
+      load,
+    });
+
+    controller.start();
+    await vi.waitFor(() => expect(controller.state()).toBe("unavailable"));
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onResult).not.toHaveBeenCalled();
+
+    controller.start();
+    await vi.waitFor(() => expect(controller.state()).toBe("ready"));
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("descarta el resultado si la colección base ha cambiado", async () => {
+    let current: Lod1Collection | undefined = fixtureCollection();
+    const onResult = vi.fn();
+    const controller = createLod1EnrichmentController({
+      getCollection: () => current,
+      onResult,
+      onStateChange: () => undefined,
+      load: async (collection) => {
+        current = fixtureCollection();
+        return fakeResult(collection);
+      },
+    });
+
+    controller.start();
+    await vi.waitFor(() => expect(controller.state()).toBe("idle"));
+    expect(onResult).not.toHaveBeenCalled();
+  });
+
+  it("no hace nada si todavía no hay colección", () => {
+    const load = vi.fn();
+    const controller = createLod1EnrichmentController({
+      getCollection: () => undefined,
+      onResult: vi.fn(),
+      onStateChange: vi.fn(),
+      load,
+    });
+
+    controller.start();
+    expect(load).not.toHaveBeenCalled();
+    expect(controller.state()).toBe("idle");
+  });
+});

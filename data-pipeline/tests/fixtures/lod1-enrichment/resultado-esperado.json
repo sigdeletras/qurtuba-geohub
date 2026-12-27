@@ -1,0 +1,246 @@
+{
+  "buildings": {
+    "1346802UG4914N": {
+      "barrio": null,
+      "barrio_multiple": false,
+      "barrios": [],
+      "direccion_resumen": null,
+      "distrito": null,
+      "distritos": [],
+      "n_portales": 0
+    },
+    "1350702UG4915S": {
+      "barrio": "Huerta de Santa Isabel",
+      "barrio_multiple": false,
+      "barrios": [
+        "Huerta de Santa Isabel"
+      ],
+      "direccion_resumen": "CALLE ISLA FUERTEVENTURA 56–60; CALLE ISLA GRACIOSA 8",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 5
+    },
+    "1353101UG4915S": {
+      "barrio": null,
+      "barrio_multiple": false,
+      "barrios": [],
+      "direccion_resumen": null,
+      "distrito": null,
+      "distritos": [],
+      "n_portales": 0
+    },
+    "1354801UG4915S": {
+      "barrio": null,
+      "barrio_multiple": false,
+      "barrios": [],
+      "direccion_resumen": null,
+      "distrito": null,
+      "distritos": [],
+      "n_portales": 0
+    },
+    "1452701UG4915S": {
+      "barrio": "Parque Figueroa",
+      "barrio_multiple": false,
+      "barrios": [
+        "Parque Figueroa"
+      ],
+      "direccion_resumen": "CALLE CRUCERO BALEARES S/N",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 1
+    },
+    "1452702UG4915S": {
+      "barrio": null,
+      "barrio_multiple": false,
+      "barrios": [],
+      "direccion_resumen": null,
+      "distrito": null,
+      "distritos": [],
+      "n_portales": 0
+    },
+    "1545330UG4914N": {
+      "barrio": "Huerta de Santa Isabel",
+      "barrio_multiple": false,
+      "barrios": [
+        "Huerta de Santa Isabel"
+      ],
+      "direccion_resumen": "CALLE DUQUE CORNEJO 13; CALLE MANOS UNIDAS 34–56",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 13
+    },
+    "1548501UG4914N": {
+      "barrio": "Huerta de Santa Isabel",
+      "barrio_multiple": false,
+      "barrios": [
+        "Huerta de Santa Isabel"
+      ],
+      "direccion_resumen": "CALLE ISLA FUERTEVENTURA 51; CALLE FELIPE MELLIZO CUADRADO 3–7",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 4
+    },
+    "1651201UG4915S": {
+      "barrio": "Huerta de Santa Isabel",
+      "barrio_multiple": true,
+      "barrios": [
+        "Huerta de Santa Isabel",
+        "Parque Figueroa"
+      ],
+      "direccion_resumen": "CALLE ISLA GOMERA 13; CALLE ISLA HIERRO 16",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 2
+    },
+    "1748601UG4914N": {
+      "barrio": "Arroyo del Moro",
+      "barrio_multiple": false,
+      "barrios": [
+        "Arroyo del Moro"
+      ],
+      "direccion_resumen": "CALLE ISLA DE TABARCA S/N",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 1
+    },
+    "1856401UG4915N": {
+      "barrio": "Arroyo del Moro",
+      "barrio_multiple": true,
+      "barrios": [
+        "Arroyo del Moro",
+        "Arruzafilla"
+      ],
+      "direccion_resumen": "GLORIETA AMADORA 2",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 7
+    },
+    "1953201UG4915S": {
+      "barrio": "Arroyo del Moro",
+      "barrio_multiple": false,
+      "barrios": [
+        "Arroyo del Moro"
+      ],
+      "direccion_resumen": "CALLE ISLA GOMERA 4; CALLE ATLANTICO 11; CALLE ISLA FORMENTERA 12–14 (+1)",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 14
+    },
+    "2050804UG4925S": {
+      "barrio": "Arroyo del Moro",
+      "barrio_multiple": false,
+      "barrios": [
+        "Arroyo del Moro"
+      ],
+      "direccion_resumen": "CALLE ISLA LANZAROTE S/N; CALLE ISLA FORMENTERA S/N",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 2
+    },
+    "2059701UG4925N": {
+      "barrio": "Arruzafilla",
+      "barrio_multiple": false,
+      "barrios": [
+        "Arruzafilla"
+      ],
+      "direccion_resumen": "CALLE MARIA MONTESSORI 1; CALLE DOLORES IBARRURI 17–27; CALLE MARIA DE MOLINA 6 (+1)",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 18
+    },
+    "2255301UG4925N": {
+      "barrio": "Las Margaritas",
+      "barrio_multiple": false,
+      "barrios": [
+        "Las Margaritas"
+      ],
+      "direccion_resumen": "CALLE SANTA CECILIA 2",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 1
+    },
+    "2454629UG4925S": {
+      "barrio": "Las Margaritas",
+      "barrio_multiple": false,
+      "barrios": [
+        "Las Margaritas"
+      ],
+      "direccion_resumen": "CALLE PLATERO RODRIGO DE LEON 9",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 1
+    },
+    "2856323UG4925N": {
+      "barrio": "Moreras",
+      "barrio_multiple": false,
+      "barrios": [
+        "Moreras"
+      ],
+      "direccion_resumen": "CALLE MUSICO JUAN DEL ENCINA 1–7; CALLE MUSICO ANTONIO DE CABEZON 10–14; CALLE MUSICO TOMAS LUIS DE VICTORIA 15–18 (+1)",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 34
+    },
+    "3055203UG4935N": {
+      "barrio": "Huerta de la Reina",
+      "barrio_multiple": false,
+      "barrios": [
+        "Huerta de la Reina"
+      ],
+      "direccion_resumen": "CALLE MARQUES DE GUADALCAZAR 6",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 1
+    },
+    "3358110UG4935N": {
+      "barrio": "Huerta de la Reina",
+      "barrio_multiple": false,
+      "barrios": [
+        "Huerta de la Reina"
+      ],
+      "direccion_resumen": "CALLE ABDERRAMAN III 18",
+      "distrito": "Norte Centro",
+      "distritos": [
+        "Norte Centro"
+      ],
+      "n_portales": 1
+    }
+  },
+  "summary": {
+    "buildings": 19,
+    "enriched": 15,
+    "multiple_barrio": 2,
+    "multiple_distrito": 0,
+    "portals_linked": 105,
+    "portals_without_barrio": 0,
+    "without_portal": 4
+  }
+}

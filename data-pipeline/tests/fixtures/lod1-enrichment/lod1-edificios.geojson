@@ -1,0 +1,21 @@
+{"type": "FeatureCollection", "features": [
+{"type":"Feature","geometry":null,"properties":{"building_id":"1346802UG4914N"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"1350702UG4915S"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"1353101UG4915S"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"1354801UG4915S"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"1452701UG4915S"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"1452702UG4915S"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"1545330UG4914N"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"1548501UG4914N"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"1651201UG4915S"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"1748601UG4914N"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"1856401UG4915N"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"1953201UG4915S"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"2050804UG4925S"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"2059701UG4925N"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"2255301UG4925N"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"2454629UG4925S"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"2856323UG4925N"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"3055203UG4935N"}},
+{"type":"Feature","geometry":null,"properties":{"building_id":"3358110UG4935N"}}
+]}

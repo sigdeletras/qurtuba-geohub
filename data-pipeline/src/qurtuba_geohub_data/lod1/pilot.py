@@ -696,6 +696,9 @@ def build_pilot(
     output_dir: Path,
     public_dir: Path,
     dataset_name: str = "noroeste",
+    feature_id: str = "lod1-noroeste-piloto",
+    issue: int = 126,
+    license_status: str = "pending",
     max_unmatched_fraction: float = MAX_UNMATCHED_FRACTION,
     reference_year: int | None = None,
 ) -> PilotSummary:
@@ -882,8 +885,8 @@ def build_pilot(
 
     manifest: dict[str, Any] = {
         "dataset": f"lod1-{dataset_name}-piloto",
-        "feature": "lod1-noroeste-piloto",
-        "issue": 126,
+        "feature": feature_id,
+        "issue": issue,
         "pipeline_version": PIPELINE_VERSION,
         "unit": "building",
         "generated_at": generated_at,
@@ -964,7 +967,7 @@ def build_pilot(
             "vertical": "not_declared",
         },
         "vertical_datum_status": "unverified",
-        "license_status": "pending",
+        "license_status": license_status,
         "attribution": (
             "Building y BuildingPart de la Dirección General del Catastro; cotas "
             "derivadas de MDT02 (IGN/CNIG); ortofotografía PNOA (IGN, CC BY 4.0). "
@@ -997,13 +1000,12 @@ def build_pilot(
             },
         },
         "limitations": [
-            "Delimitación manual de trabajo; no es el límite administrativo oficial.",
+            _boundary_limitation(boundary_properties),
             "Datum vertical no verificado; no se combina con PNOA 3D Tiles.",
             "Un volumen por edificio: la huella es la del Catastro y la altura es la "
             "envolvente de sus partes, sin modelar cubiertas ni cuerpos interiores.",
             "Volumetría aproximada basada en altura derivada de MDS y cota MDT02.",
-            "Licencias de Catastro, MDT02 y PNOA pendientes de registro antes "
-            "de publicar.",
+            _license_limitation(license_status),
         ],
     }
     manifest_content = (
@@ -1038,6 +1040,30 @@ def build_pilot(
         construction_years_valid=years_valid,
         construction_years_null=years_null,
         construction_year_null_reasons=year_null_reasons,
+    )
+
+
+def _boundary_limitation(boundary_properties: dict[str, str]) -> str:
+    if boundary_properties.get("kind") == "manual-working-boundary":
+        return "Delimitación manual de trabajo; no es el límite administrativo oficial."
+    return (
+        "Recorte con el polígono DERA del ámbito por centroide del edificio; los "
+        "edificios cuyo centroide cae dentro pueden tener la huella parcialmente "
+        "fuera del polígono."
+    )
+
+
+def _license_limitation(license_status: str) -> str:
+    if license_status == "pending":
+        return (
+            "Licencias de Catastro, MDT02 y PNOA pendientes de registro antes "
+            "de publicar."
+        )
+    return (
+        "Reutilización de Catastro y MDT02 aceptada por el mantenedor (2026-12-27); "
+        "falta registrar la URL de las condiciones oficiales, la fecha de "
+        "comprobación y la fórmula de atribución literal antes de publicar. "
+        "PNOA queda fuera de esta aceptación."
     )
 
 

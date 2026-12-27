@@ -770,3 +770,41 @@ def test_exclusion_reason_precedence() -> None:
         exclusion_reason(height_m=5, base_z=100, top_z=106, geometry=polygon)
         == "inconsistent_altimetry"
     )
+
+
+def test_manifest_defaults_keep_the_pilot_contract(tmp_path: Path) -> None:
+    summary = build(tmp_path)
+
+    manifest = json.loads(summary.manifest_path.read_text(encoding="utf-8"))
+    assert manifest["feature"] == "lod1-noroeste-piloto"
+    assert manifest["issue"] == 126
+    assert any("Delimitación manual" in text for text in manifest["limitations"])
+    assert any("pendientes de registro" in text for text in manifest["limitations"])
+
+
+def test_manifest_records_feature_issue_and_license_for_an_ambito(
+    tmp_path: Path,
+) -> None:
+    arguments = source_arguments(tmp_path)
+    boundary = tmp_path / "boundary.geojson"
+    frame = gpd.read_file(boundary)
+    frame["kind"] = "dera-polygon"
+    frame.to_file(boundary, driver="GeoJSON")
+
+    summary = build_pilot(
+        **arguments,  # type: ignore[arg-type]
+        feature_id="lod1-ambitos-fase1",
+        issue=209,
+        license_status="accepted_by_maintainer",
+    )
+
+    manifest = json.loads(summary.manifest_path.read_text(encoding="utf-8"))
+    assert manifest["feature"] == "lod1-ambitos-fase1"
+    assert manifest["issue"] == 209
+    assert manifest["license_status"] == "accepted_by_maintainer"
+    assert manifest["boundary"]["kind"] == "dera-polygon"
+    limitations = " ".join(manifest["limitations"])
+    assert "Delimitación manual" not in limitations
+    assert "polígono DERA" in limitations
+    assert "aceptada por el mantenedor" in limitations
+    assert "pendientes de registro" not in limitations

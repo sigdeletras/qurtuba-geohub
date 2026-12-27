@@ -178,9 +178,9 @@ export const CAPAS: Capa[] = [
   },
   {
     id: "lod1-noroeste",
-    nombre: "Edificios LOD1 (piloto Noroeste)",
+    nombre: "Edificios LOD1",
     descripcion:
-      "Piloto LOD1 del Distrito Noroeste. Se carga al activar la capa y se muestra extruido en 3D o en vista cenital en 2D; es excluyente con las teselas 3D PNOA.",
+      "LOD1 del Distrito Noroeste, Santa Cruz y el Pol. Ind. Las Quemadas. Se carga al activar la capa y se muestra extruido en 3D o en vista cenital en 2D; es excluyente con las teselas 3D PNOA.",
     vistas: ["2d", "3d"],
     activaPorDefecto: false,
     cargaBajoDemanda: true,
@@ -284,9 +284,10 @@ export const MEDICIONES: Capacidad = {
 export const EDIFICIOS_NOROESTE: Capacidad = {
   id: "edificios-noroeste",
   nombre: "Edificios 3D",
-  tarea: "Explorar los volúmenes LOD1 del Distrito Noroeste y consultar sus atributos.",
+  tarea:
+    "Explorar los volúmenes LOD1 del Distrito Noroeste, Santa Cruz y el Pol. Ind. Las Quemadas y consultar sus atributos.",
   resumen:
-    "Piloto de gemelo digital: 1.370 edificios del Distrito Noroeste como capa independiente sobre el mapa base seleccionado (PNOA por defecto), extruidos en 3D y en vista cenital en 2D, con temáticas por uso prioritario, inmuebles residenciales y fecha de construcción, resumen estadístico de la zona visible, ficha catastral y enlaces al Catastro y a la imagen de fachada.",
+    "Piloto de gemelo digital: 2.198 edificios de tres ámbitos (Distrito Noroeste, núcleo de Santa Cruz y Pol. Ind. Las Quemadas) como capa independiente sobre el mapa base seleccionado (PNOA por defecto), extruidos en 3D y en vista cenital en 2D, con temáticas por uso prioritario, inmuebles residenciales y fecha de construcción, resumen estadístico de la zona visible, ficha catastral y enlaces al Catastro y a la imagen de fachada.",
   estado: "disponible",
   herramientas: ["vista-2d", "vista-3d", "seleccionar-edificio"],
   capa: "lod1-noroeste",
@@ -308,25 +309,25 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
   ambito: { tipo: "municipal" },
   contenidoFicha: {
     quePermite:
-      "Navegar por la muestra del Distrito Noroeste en 3D o en vista cenital 2D como capa del visor único, identificar los edificios por uso prioritario, inmuebles residenciales o fecha de construcción, consultar un resumen estadístico de los edificios visibles en el encuadre, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, inmuebles, plantas, altura y superficies.",
+      "Navegar por la muestra de los tres ámbitos en 3D o en vista cenital 2D como capa del visor único, identificar los edificios por uso prioritario, inmuebles residenciales o fecha de construcción, consultar un resumen estadístico de los edificios visibles en el encuadre, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, inmuebles, plantas, altura y superficies.",
     comoSeUsa: [
-      "Abre el menú Capas del visor único y activa «Edificios LOD1 (piloto Noroeste)»; la capa se carga bajo demanda, se muestra extruida en 3D o como huellas en vista cenital en 2D y su activación desactiva las teselas 3D PNOA.",
+      "Abre el menú Capas del visor único y activa «Edificios LOD1»; la capa se carga bajo demanda, se muestra extruida en 3D o como huellas en vista cenital en 2D y su activación desactiva las teselas 3D PNOA.",
       "Cambia el mapa base desde la barra de herramientas entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG sin perder la selección.",
       "Haz clic en un edificio para seleccionarlo y leer sus atributos en el panel Edificios.",
       "Cambia la temática entre Uso prioritario, Inmuebles residenciales y Construcción para recolorear los edificios y su leyenda.",
       "Pulsa Resumen para consultar edificios, inmuebles residenciales y alturas de la zona visible, con gráficos por uso prioritario, inmuebles residenciales y fecha de construcción por décadas; se actualiza al desplazar o acercar el mapa.",
       "Pulsa Edificios o Resumen para plegar o desplegar cada panel de forma independiente y ver el que prefieras o ambos.",
-      "Usa «Centrar en el piloto» para ir a la zona del Distrito Noroeste si el encuadre actual no contiene edificios.",
+      "Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona si el encuadre actual no contiene edificios.",
       "Abre la referencia catastral o la imagen de fachada para consultar el edificio en el Catastro.",
       "Haz clic fuera de los edificios o pulsa Limpiar selección para deseleccionar.",
       "Cambia a 2D para ver la capa de edificios en vista cenital, sin extrusión, o vuelve a 3D para recuperar los volúmenes; la temática y la selección se conservan.",
     ],
     alcance: [
-      "Piloto del 05 Distrito NOROESTE con una delimitación manual de trabajo que no es el límite administrativo oficial.",
-      "Un volumen por edificio: 1.370 con altimetría válida de 1.377 candidatos; 7 quedan fuera por no tener ninguna parte con altura y cota.",
+      "Tres ámbitos: el 05 Distrito NOROESTE (delimitación manual de trabajo, no el límite administrativo oficial), el núcleo secundario de Santa Cruz y el Pol. Ind. Las Quemadas (polígonos DERA). La ficha indica el ámbito de cada edificio.",
+      "Un volumen por edificio: 2.198 con altimetría válida de 2.210 candidatos (1.370 de 1.377 en Noroeste, 386 de 387 en Santa Cruz y 442 de 446 en Las Quemadas); 12 quedan fuera por no tener ninguna parte con altura y cota.",
       "La huella es la del Building del Catastro y la altura se agrega de sus 6.722 partes enlazadas (5.689 con altimetría válida).",
       "El color representa el uso del edificio o, en las temáticas por inmuebles residenciales y fecha de construcción, siete clases por cuantiles con sendas rampas cálida y fría; la calidad de la altura se indica solo en la ficha.",
-      "El Resumen cuenta en el navegador los edificios publicados cuyo centro de huella cae dentro del encuadre del mapa; no incluye los 7 edificios excluidos del piloto ni constituye una estadística oficial.",
+      "El Resumen cuenta en el navegador los edificios publicados cuyo centro de huella cae dentro del encuadre del mapa; no incluye los 12 edificios excluidos por falta de altimetría ni constituye una estadística oficial.",
       "La capa LOD1 y las teselas 3D PNOA son excluyentes: al activar una se desactiva la otra, porque usan sistemas de renderizado y formatos que no coinciden visualmente.",
     ],
     datos: [
@@ -339,7 +340,7 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
     ],
     limitaciones: [
       LOD1_DATUM_NOTE,
-      "Las licencias de Catastro y MDT02 están pendientes de registro; el piloto se ofrece para validación.",
+      "La reutilización de Catastro y MDT02 está aceptada por el mantenedor, pero falta registrar la evidencia (URL, fecha y atribución literal) antes de presentar la capa como publicación; se ofrece para validación.",
       "La volumetría es aproximada: no modela cubiertas, cuerpos interiores ni patios detallados.",
       "La extrusión relativa no incorpora la pendiente del terreno y no sustituye a un levantamiento.",
       "No se permiten mediciones métricas combinadas entre LOD1 y PNOA 3D.",

@@ -26,7 +26,7 @@ import {
   type Herramienta,
   type Vista,
 } from "./viewer-capabilities";
-import { PNOA_TILESET_URL, LOD1_NOROESTE_URL } from "./viewer-sources";
+import { PNOA_TILESET_URL } from "./viewer-sources";
 import { buscarRecurso, cargarCatalogo, type Catalogo } from "./catalogo-data";
 import {
   CATALOGO_PARAM,
@@ -62,6 +62,7 @@ import {
   type BasemapSelector,
 } from "./viewer-basemaps";
 import type { GeoSearchResult } from "./geosearch";
+import type { Lod1Ambito } from "./lod1-ambitos";
 import { createMeasurementTools } from "./viewer-measurements-2d";
 import type {
   Lod1BuildingFeature,
@@ -148,7 +149,7 @@ function renderLod1StatsPanel(activo: boolean): string {
         <summary>Ver datos en tabla</summary>
         <div class="lod1-stats-table-content" id="lod1-stats-table"></div>
       </details>
-      <p class="lod1-stats-note">Resumen calculado en tu navegador sobre los edificios publicados del piloto dentro del encuadre. Los 7 edificios excluidos por falta de altimetría no se incluyen; no es una estadística oficial.</p>
+      <p class="lod1-stats-note">Resumen calculado en tu navegador sobre los edificios publicados dentro del encuadre. Los 7 edificios excluidos por falta de altimetría no se incluyen; no es una estadística oficial.</p>
     </aside>
   `;
 }
@@ -332,7 +333,7 @@ function renderCapasPanel(
         </button>
         <p class="layer-hint" id="layer-pnoa-3d-hint"${vistaActiva === "3d" ? " hidden" : ""}>Disponible solo en 3D</p>
         <button type="button" class="layer-toggle" data-layer="lod1-noroeste" aria-pressed="${capaActiva["lod1-noroeste"]}">
-          <span class="layer-toggle-name">${lod1?.nombre ?? "Edificios LOD1 (piloto Noroeste)"}</span>
+          <span class="layer-toggle-name">${lod1?.nombre ?? "Edificios LOD1"}</span>
           <span class="layer-toggle-state" data-layer-state>${renderLayerState(capaActiva["lod1-noroeste"])}</span>
         </button>
       </div>
@@ -387,7 +388,9 @@ function renderLod1SelectionPanel(): string {
   return `
     <section class="tool-context lod1-selection" id="lod1-selection" aria-labelledby="lod1-selection-heading" hidden>
       <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de la capa LOD1">
-        <button type="button" data-lod1-action="center">Centrar en el piloto</button>
+        <label class="lod1-ambito-label" for="lod1-ambito-select">Ámbito</label>
+        <select id="lod1-ambito-select" class="lod1-ambito-select"></select>
+        <button type="button" data-lod1-action="center">Centrar en el ámbito</button>
         <button type="button" data-lod1-action="clear" disabled>Limpiar selección</button>
       </div>
       <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
@@ -397,10 +400,11 @@ function renderLod1SelectionPanel(): string {
         <button type="button" class="lod1-theme-button" data-lod1-theme="construction" aria-pressed="false">Construcción</button>
       </div>
       ${renderLod1Legend()}
-      <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>No hay edificios del piloto en el encuadre actual. Usa «Centrar en el piloto» para ir a la zona del Noroeste.</p>
+      <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>No hay edificios LOD1 en el encuadre actual. Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.</p>
+      <p class="lod1-address-notice" id="lod1-ambitos-notice" role="status" aria-live="polite" hidden></p>
       <div class="lod1-address" id="lod1-selection-address"></div>
       <dl class="lod1-attributes" id="lod1-selection-fields"></dl>
-      <p class="tool-result" id="lod1-selection-status">Haz clic en un edificio del Distrito Noroeste para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.</p>
+      <p class="tool-result" id="lod1-selection-status">Haz clic en un edificio para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.</p>
       <p class="lod1-address-notice" id="lod1-address-notice" role="status" aria-live="polite" hidden></p>
       <p class="visually-hidden" id="lod1-selection-announcement" role="status" aria-live="polite"></p>
     </section>
@@ -882,6 +886,10 @@ export function renderViewer(root: HTMLElement): void {
     typeof import("./viewer-search-3d").createSearchHighlightLayers | undefined;
   let lod1Api: typeof import("./viewer-lod1") | undefined;
   let lod1Collection: Lod1Collection | undefined;
+  let lod1Ambitos: { loaded: Lod1Ambito[]; unavailable: Lod1Ambito[] } = {
+    loaded: [],
+    unavailable: [],
+  };
   let lod1Layer: Layer | undefined;
   let lod1SelectedId: string | null = null;
   let lod1ColorMode: Lod1ColorMode = "use";
@@ -1081,7 +1089,9 @@ export function renderViewer(root: HTMLElement): void {
         const api = (lod1Api ??= await import("./viewer-lod1"));
         let collection = lod1Collection;
         if (!collection) {
-          collection = await api.loadLod1Collection(LOD1_NOROESTE_URL);
+          const load = await api.loadLod1Ambitos();
+          collection = load.collection;
+          lod1Ambitos = { loaded: load.ambitos, unavailable: load.unavailable };
           lod1DwellingScale = api.lod1DwellingScale(collection);
           lod1ConstructionScale = api.lod1ConstructionScale(collection);
           lod1Collection = collection;
@@ -1223,8 +1233,21 @@ export function renderViewer(root: HTMLElement): void {
     );
   }
 
-  function centrarEnPiloto(): void {
+  function centrarEnAmbito(ambitoId: string | null): void {
     if (!capaActiva["lod1-noroeste"]) {
+      return;
+    }
+    const ambito = lod1Ambitos.loaded.find((item) => item.id === ambitoId);
+    if (ambito && ambito.id !== "noroeste") {
+      const [west, south, east, north] = ambito.bbox;
+      map.fitBounds(
+        [
+          [west, south],
+          [east, north],
+        ],
+        { padding: 40, maxZoom: 17, pitch: activeView === "3d" ? 55 : 0 },
+      );
+      status.textContent = `Vista centrada en ${ambito.nombre}.`;
       return;
     }
     const destino = configEfectiva("lod1-noroeste", activeView);
@@ -1234,7 +1257,7 @@ export function renderViewer(root: HTMLElement): void {
       pitch: destino.pitch ?? 0,
       bearing: destino.bearing ?? 0,
     });
-    status.textContent = "Vista centrada en el piloto Noroeste.";
+    status.textContent = "Vista centrada en el Distrito Noroeste.";
   }
 
   function crearControlesLod1(): void {
@@ -1254,9 +1277,10 @@ export function renderViewer(root: HTMLElement): void {
           actualizarLeyendaLod1();
           actualizarCapaLod1();
         },
-        onCenter: () => centrarEnPiloto(),
+        onCenter: (ambitoId) => centrarEnAmbito(ambitoId),
       });
       lod1Ui.setEnabled(true);
+      lod1Ui.setAmbitos(lod1Ambitos.loaded, lod1Ambitos.unavailable);
       lod1Ui.setAddressStatus(
         lod1AddressState === "ready" || lod1AddressState === "unavailable"
           ? lod1AddressState
@@ -1309,14 +1333,14 @@ export function renderViewer(root: HTMLElement): void {
       actualizarAvisoEncuadreLod1();
       const estadoCargado =
         activeView === "3d"
-          ? `LOD1 del Distrito Noroeste cargado: ${collection.features.length} edificios. Haz clic en un volumen para consultar la ficha del edificio.`
-          : `LOD1 del Distrito Noroeste cargado: ${collection.features.length} edificios en vista cenital. Haz clic en un edificio para consultar su ficha.`;
+          ? `LOD1 cargado: ${collection.features.length} edificios de ${lod1Ambitos.loaded.length} ámbitos. Haz clic en un volumen para consultar la ficha del edificio.`
+          : `LOD1 cargado: ${collection.features.length} edificios de ${lod1Ambitos.loaded.length} ámbitos en vista cenital. Haz clic en un edificio para consultar su ficha.`;
       status.textContent = mensajePrevio
         ? `${mensajePrevio} ${estadoCargado}`
         : estadoCargado;
       iniciarEnriquecimientoLod1();
     } catch (error) {
-      console.error("No se pudo cargar el LOD1 del Distrito Noroeste.", error);
+      console.error("No se pudo cargar el LOD1.", error);
       if (token !== lod1Token) {
         return;
       }
@@ -1328,7 +1352,7 @@ export function renderViewer(root: HTMLElement): void {
       sincronizarAtribucion(activeView);
       actualizarCapasOverlay();
       const mensajeError =
-        "No se pudo cargar el LOD1 del Distrito Noroeste. La capa sigue desactivada; el resto del visor continúa disponible.";
+        "No se pudo cargar el LOD1. La capa sigue desactivada; el resto del visor continúa disponible.";
       status.textContent = mensajePrevio
         ? `${mensajePrevio} ${mensajeError}`
         : mensajeError;
@@ -1350,8 +1374,8 @@ export function renderViewer(root: HTMLElement): void {
     sincronizarControlesCapas(root, { vista: activeView, capaActiva });
     sincronizarAtribucion(activeView);
     status.textContent = pnoaActiva
-      ? "Capa «Teselas 3D PNOA» desactivada. Cargando LOD1 del Distrito Noroeste…"
-      : "Cargando LOD1 del Distrito Noroeste…";
+      ? "Capa «Teselas 3D PNOA» desactivada. Cargando LOD1…"
+      : "Cargando LOD1…";
     void cargarYMostrarLod1(token);
   }
 
@@ -1518,7 +1542,7 @@ export function renderViewer(root: HTMLElement): void {
     if (capaActiva["lod1-noroeste"]) {
       montarUiLod1();
       const token = ++lod1Token;
-      status.textContent = "Cargando LOD1 del Distrito Noroeste…";
+      status.textContent = "Cargando LOD1…";
       void cargarYMostrarLod1(token, estadoInicial.mensaje);
       return;
     }

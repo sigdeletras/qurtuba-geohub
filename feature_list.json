@@ -1398,8 +1398,8 @@
       "ADR 0011 aceptado por el mantenedor el 2026-12-18: docs/adr/0011-ingesta-fuentes-recorte-territorial.md.",
       "Inventario de solo lectura 2026-12-18: 229 capas vectoriales en EPSG:25830; 228 en alcance (excluida T07_04_Manzana); 228 con descripción.",
       "Issue #174: https://github.com/sigdeletras/qurtuba-geohub/issues/174",
-    "2026-12-18: especificación aprobada por el mantenedor. Spike de solo lectura sobre 228 capas: 172 con entidades, 56 sin ninguna, 34.817 entidades de salida (unos 36 MB en GeoJSON), 0 errores, umbral de astilla por anchura media de 1 m (docs/specs/extraccion-capas-dera-cordoba.md, sección 16).",
-    "2026-12-18: implementación en data-pipeline/src/qurtuba_geohub_data/territorial/ (CLI qurtuba-extract-territory) y data-pipeline/sources/dera/manifest.json; ruff, formato, mypy estricto y 243 tests de Python en verde; ejecución real sobre los 13 paquetes: 228 capas sin errores, 170 con salida, 34.754 entidades (2.430 recortadas), todas dentro del término, válidas y en EPSG:25830, verificado de forma independiente por el coordinador. Implementación delegada a sonnet (claude-sonnet-5-5) con effort medium. 2026-12-19: tras reinstalar node_modules (el servidor Vite que lo bloqueaba ya no estaba en ejecución), ./init.sh completo en verde (npm ci, hook, checks y build); commit d17f9b7 con el hook en verde. 2026-12-21: 25 capas de límites administrativos excluidas por el mantenedor; nueva ejecución real sobre 203 capas (145 con salida, 34.687 entidades, 0 errores) y 245 tests de Python en verde. Pendiente: validación independiente L2 y revisión humana del informe (umbral de longitud de 1 m).",
+      "2026-12-18: especificación aprobada por el mantenedor. Spike de solo lectura sobre 228 capas: 172 con entidades, 56 sin ninguna, 34.817 entidades de salida (unos 36 MB en GeoJSON), 0 errores, umbral de astilla por anchura media de 1 m (docs/specs/extraccion-capas-dera-cordoba.md, sección 16).",
+      "2026-12-18: implementación en data-pipeline/src/qurtuba_geohub_data/territorial/ (CLI qurtuba-extract-territory) y data-pipeline/sources/dera/manifest.json; ruff, formato, mypy estricto y 243 tests de Python en verde; ejecución real sobre los 13 paquetes: 228 capas sin errores, 170 con salida, 34.754 entidades (2.430 recortadas), todas dentro del término, válidas y en EPSG:25830, verificado de forma independiente por el coordinador. Implementación delegada a sonnet (claude-sonnet-5-5) con effort medium. 2026-12-19: tras reinstalar node_modules (el servidor Vite que lo bloqueaba ya no estaba en ejecución), ./init.sh completo en verde (npm ci, hook, checks y build); commit d17f9b7 con el hook en verde. 2026-12-21: 25 capas de límites administrativos excluidas por el mantenedor; nueva ejecución real sobre 203 capas (145 con salida, 34.687 entidades, 0 errores) y 245 tests de Python en verde. Pendiente: validación independiente L2 y revisión humana del informe (umbral de longitud de 1 m).",
       "2026-12-21: validación independiente L2 con feature-validator (subagente de la sesión, no una sesión distinta): accept, sin hallazgos bloqueantes; recuentos, validez, CRS y contención recomputados desde los ZIP originales, 245 tests, reejecución con contenido idéntico en las 12 salidas. Hallazgo 1 (hash del manifiesto según saltos de línea) y 2 (documentación) corregidos en la PR #179 (eol=lf en data-pipeline/sources/dera/*.json).",
       "2026-12-26: el mantenedor confirma el umbral de longitud de 1 m para astillas (16 entidades de carreteras y caminos descartadas, listadas en el informe) y acepta la unidad 1; estado accepted. Pendientes no bloqueantes: sustitución no atómica entre ficheros de out/ (riesgo bajo) y mostrar la atribución de OSM en la unidad 2."
     ],
@@ -1459,7 +1459,7 @@
       "2026-12-26: PR #192 integrada en master. El mantenedor revisa portalpk en el visor y la ficha en el catálogo y acepta la unidad (L1, sin feature-validator); estado accepted."
     ],
     "notes": "Nivel L1 aprobado por el mantenedor el 2026-12-26 (reproyección ETRS89 a WGS84 submétrica). Decisiones del mantenedor del 2026-12-26: portalpk íntegra y con todos sus atributos, con excepción de peso documentada; entidad de vial sin geometría excluida; un dataset cdau-callejero con 3 recursos. Atribución decidida por el mantenedor el 2026-12-26: «Fuente: Callejero Digital de Andalucía Unificado (CDAU)»; descripciones literales del Glosario del CDAU y productor IECA según la hoja de control de las Especificaciones v7.3 (docs/specs/alta-catalogo-cdau.md). Licencia CC BY 4.0 confirmada por el mantenedor el 2026-12-26; fuente: https://www.callejerodeandalucia.es/portal/aviso-legal (indicada por el mantenedor). Unidad previa a enriquecimiento-lod1-portales (L2, por redactar), que unirá los datos de portal con el LOD1 por referencia catastral y asignará barrio y distrito."
-      },
+  },
   {
     "id": "alta-catalogo-visor-dera-tanda-2",
     "area": "datos",
@@ -1583,5 +1583,35 @@
       "2026-12-27: PR #206 integrada en master (merge 0ffd840) tras la revisión del mantenedor; feature aceptada por el mantenedor (L2, validación independiente accept). Sin verificar: contraste con la Sede Electrónica del Catastro y navegador a 375 px con lector de pantalla."
     ],
     "notes": "Nivel L2 (cambio de contrato de datos y calidad de datos); implementación en la misma PR que la documentación. Año de construcción solo con precisión de año; años de 3 dígitos y '--01-01' pasan a null (no se corrigen). Se añade el motivo ambiguous (localId repetido en el GML) a los motivos de nulo del manifiesto. No usa end (semántica no verificada). El histograma del resumen pasa de años 2001–2026 a décadas. noroeste.geojson y su manifiesto se regeneran con el pipeline."
+  },
+  {
+    "id": "lod1-ambitos-fase1",
+    "area": "gemelo-digital",
+    "title": "Ampliar el LOD1 a un núcleo secundario (Santa Cruz) y un polígono industrial (Pol. Ind. Las Quemadas)",
+    "user_visible_behavior": "El visor carga como una sola capa LOD1 el Distrito Noroeste, Santa Cruz y Pol. Ind. Las Quemadas; la ficha del edificio muestra su ámbito (nombre, tipo y fuente DERA) y el usuario puede centrar la vista en cada ámbito, con degradación si falla la descarga de alguno.",
+    "depends_on": [
+      "lod1-noroeste-piloto",
+      "enriquecimiento-lod1-portales",
+      "alta-catalogo-visor-dera",
+      "lod1-ficha-simplificada"
+    ],
+    "status": "passing",
+    "verification": [
+      "Pipeline: santa-cruz.geojson y las-quemadas.geojson con su manifiesto, recortados con el polígono DERA por centroide (387 y 446 edificios esperados, a recalcular).",
+      "Comparación con un cálculo independiente en Python (geopandas): 0 diferencias en building_id, use, floors, height_m, base_z y top_z.",
+      "Registro ambitos.json válido y coherente con los manifiestos; noroeste.geojson sin cambios (mismo sha256).",
+      "Visor: carga combinada, ficha con fila «Ámbito», centrado por ámbito, uso agrícola etiquetado y degradación sin errores en consola; responsive y accesible por teclado.",
+      "Ejecutar los gates de Python, npm run check, npm run build, pre-commit y ./init.sh.",
+      "Validación independiente L2 con feature-validator en otra sesión."
+    ],
+    "evidence": [
+      "Issue #209: https://github.com/sigdeletras/qurtuba-geohub/issues/209",
+      "Especificación L2 en borrador: docs/specs/lod1-ambitos-fase1.md (PR #208); pendiente de aprobación del mantenedor.",
+      "2026-12-27: medición sobre los insumos locales: 387 edificios (1.053 partes) en Santa Cruz y 446 (1.520 partes) en Pol. Ind. Las Quemadas por centroide.",
+      "2026-12-27: spec aprobada por el mantenedor; licencias de Catastro y MDT02 aceptadas por el mantenedor (decisión 6). Rama feat/lod1-ambitos-fase1; implementación por el coordinador con sonnet (claude-sonnet-5-5, effort high), sin delegar (el modelo recomendado es el de la sesión).",
+      "2026-12-27: generados santa-cruz.geojson (387 candidatos, 386 con volumen, 1 excluido; 0,40 MB) y las-quemadas.geojson (446 candidatos, 442 con volumen, 4 excluidos; 0,43 MB) con fronteras DERA versionadas en data-pipeline/sources/lod1/. Comparación con la referencia independiente (ambitos_reference.py, geopandas): 0 diferencias en building_id, use, floors, height_m, base_z y top_z (386 y 442 edificios). noroeste.geojson regenerado en un directorio temporal con sha256 idéntico (b830cb26…aa30) y sin cambios en el repositorio.",
+      "2026-12-27: visor con carga combinada (registro public/data/lod1/ambitos.json, 2.198 edificios), fila «Ámbito» en la ficha (12 campos), selector de ámbito con «Centrar en el ámbito», aviso de ámbitos no disponibles y caída al piloto Noroeste si falla el registro. Gates: ruff check, ruff format --check, mypy src, pytest (314), npm run check (380 tests Vitest en 27 ficheros y 9 Node) y npm run build. Pendiente: ./init.sh final, validación independiente con feature-validator en sesión distinta, revisión manual a 375 y 1280 px con teclado y medición de carga, y registro de la evidencia de licencia (URL, fecha y atribución literal) en los manifiestos."
+    ],
+    "notes": "Nivel L2 propuesto. Fase 1 de la ampliación; la capa completa del municipio (fase 2) queda fuera y requiere ADR y registro de licencias de Catastro y MDT02."
   }
 ]

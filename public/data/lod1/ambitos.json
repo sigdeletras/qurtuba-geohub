@@ -1,0 +1,50 @@
+{
+  "descripcion": "Registro curado de los ficheros que forman la capa LOD1 y del ámbito que cubre cada uno.",
+  "ambitos": [
+    {
+      "id": "noroeste",
+      "nombre": "Distrito Noroeste",
+      "tipo": "cabecera-distrito",
+      "fuente": "Delimitación manual del piloto (no es el límite oficial del distrito)",
+      "geojson": "noroeste.geojson",
+      "manifest": "noroeste.manifest.json",
+      "bbox": [
+        -4.807073,
+        37.882373,
+        -4.783499,
+        37.898174
+      ],
+      "edificios": 1370
+    },
+    {
+      "id": "santa-cruz",
+      "nombre": "Santa Cruz",
+      "tipo": "nucleo-secundario",
+      "fuente": "DERA T07_07_NucleosUrbanos_pol",
+      "geojson": "santa-cruz.geojson",
+      "manifest": "santa-cruz.manifest.json",
+      "bbox": [
+        -4.638196,
+        37.731701,
+        -4.628701,
+        37.736484
+      ],
+      "edificios": 386
+    },
+    {
+      "id": "las-quemadas",
+      "nombre": "Pol. Ind. Las Quemadas",
+      "tipo": "poligono-industrial",
+      "fuente": "DERA T07_01_Poblaciones",
+      "geojson": "las-quemadas.geojson",
+      "manifest": "las-quemadas.manifest.json",
+      "bbox": [
+        -4.730611,
+        37.897652,
+        -4.705852,
+        37.912228
+      ],
+      "edificios": 442
+    }
+  ]
+}

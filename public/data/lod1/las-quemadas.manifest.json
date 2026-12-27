@@ -1,0 +1,141 @@
+{
+  "attribution": "Building y BuildingPart de la Dirección General del Catastro; cotas derivadas de MDT02 (IGN/CNIG); ortofotografía PNOA (IGN, CC BY 4.0). Condiciones de reutilización del derivado pendientes de registro.",
+  "boundary": {
+    "area_m2": 2322512.4,
+    "clip_rule": "building_centroid_within_boundary",
+    "consulted_at": "2026-12-27 00:00:00",
+    "consulted_license": "Capa DERA del catálogo del proyecto; licencia y atribución según su registro en el catálogo (ADR 0011).",
+    "consulted_source": "public/data/catalogo/dera/dera-sistema-urbano/t07-01-poblaciones.geojson",
+    "crs": "EPSG:4326",
+    "derivation": "Polígono único copiado sin simplificar de la capa T07_01_Poblaciones del catálogo (public/data/catalogo/dera/dera-sistema-urbano/t07-01-poblaciones.geojson); cod_sipob 140210022990020, dera_fid 44048, dera_recortada false.",
+    "kind": "dera-polygon",
+    "name": "Pol. Ind. Las Quemadas (polígono industrial)",
+    "note": "Polígono DERA del ámbito usado como recorte del LOD1; no se simplifica. La generalización DERA puede dejar edificios de borde fuera o con la huella parcialmente fuera.",
+    "projected_crs": "EPSG:25830",
+    "vertex_count": 102
+  },
+  "construction_year": {
+    "join": {
+      "candidates": 446,
+      "max_unmatched_fraction": 0.01,
+      "rule": "error si los edificios candidatos sin correspondencia en el GML superan max_unmatched_fraction de los candidatos",
+      "unmatched": 0
+    },
+    "null": 2,
+    "null_reasons": {
+      "malformed": 2
+    },
+    "precision": "year",
+    "precision_note": "Catastro INSPIRE informa 'beginning' con precisión de año (los valores bien formados son AAAA-01-01T00:00:00); solo se publica el año. Los valores sin año fiable (año desconocido '--01-01', años truncados de tres dígitos o fuera de rango) se publican como null y no se corrigen. No se usa 'end'.",
+    "source_field": "beginning",
+    "valid": 440,
+    "valid_range": {
+      "max": 2026,
+      "min": 1000
+    },
+    "year_max": 2020,
+    "year_min": 1955
+  },
+  "counts": {
+    "buildings": {
+      "candidates": 446,
+      "eligible": 442,
+      "excluded": 4
+    },
+    "parts": {
+      "eligible": 1481,
+      "excluded": 39,
+      "linked": 1520
+    }
+  },
+  "crs": {
+    "source": "EPSG:25830",
+    "vertical": "not_declared",
+    "web": "EPSG:4326"
+  },
+  "dataset": "lod1-las-quemadas-piloto",
+  "exclusions": {
+    "buildings": {
+      "no_eligible_part": 4
+    },
+    "parts": {
+      "missing_height": 39
+    }
+  },
+  "extrusion": {
+    "field": "height_m",
+    "method": "relative_from_map_plane",
+    "note": "La huella del edificio se extruye desde el plano del mapa con la altura agregada de sus partes (top_z máximo menos base_z mínimo). base_z y top_z se publican como atributos y no se declara corrección vertical."
+  },
+  "feature": "lod1-ambitos-fase1",
+  "files": {
+    "geojson": {
+      "bytes": 434912,
+      "features": 442,
+      "path": "las-quemadas.geojson",
+      "sha256": "f06f84b907cb95b91e146336879b587a8c1ae99de9b879a1efefe650d0a840b0"
+    },
+    "gpkg": {
+      "layers": [
+        "lod1_buildings",
+        "lod1_buildings_excluded",
+        "lod1_parts"
+      ],
+      "path": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-geohub\\data-pipeline\\out\\lod1\\lod1_las-quemadas_piloto.gpkg"
+    }
+  },
+  "generated_at": "2026-12-27T13:09:45Z",
+  "issue": 209,
+  "license_status": "accepted_by_maintainer",
+  "limitations": [
+    "Recorte con el polígono DERA del ámbito por centroide del edificio; los edificios cuyo centroide cae dentro pueden tener la huella parcialmente fuera del polígono.",
+    "Datum vertical no verificado; no se combina con PNOA 3D Tiles.",
+    "Un volumen por edificio: la huella es la del Catastro y la altura es la envolvente de sus partes, sin modelar cubiertas ni cuerpos interiores.",
+    "Volumetría aproximada basada en altura derivada de MDS y cota MDT02.",
+    "Reutilización de Catastro y MDT02 aceptada por el mantenedor (2026-12-27); falta registrar la URL de las condiciones oficiales, la fecha de comprobación y la fórmula de atribución literal antes de publicar. PNOA queda fuera de esta aceptación."
+  ],
+  "pipeline_version": "0.4.0",
+  "sources": {
+    "buildings": {
+      "features": 37850,
+      "file": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-data\\Building_INSPIRE.gpkg",
+      "layer": "building",
+      "sha256": "4d36738293d15dd4defe8a15989153e4f3c83bea8219af4c5a55c581d8bc13e7"
+    },
+    "buildings_gml": {
+      "features": 37850,
+      "field": "beginning",
+      "field_path": "dateOfConstruction/DateOfEvent/beginning",
+      "file": "A.ES.SDGC.BU.14900.building.gml",
+      "join_key": "localId",
+      "layer": "Building",
+      "sha256": "3de31d14d5abf6b2d4cd46da34df71544e8910d3f225454d60977f5764898514"
+    },
+    "parts": {
+      "features": 1520,
+      "file": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-data\\BuildingPart_MDT02.gpkg",
+      "layer": "buildingpart_mdt02",
+      "sha256": "34b321673542a494f4519a07996fc2597b8439d2d751dea73e5a5f149114cff4"
+    }
+  },
+  "unit": "building",
+  "uses": {
+    "counts": {
+      "industrial": 358,
+      "office": 47,
+      "public_services": 4,
+      "residential": 9,
+      "retail": 22,
+      "unknown": 2
+    },
+    "labels": {
+      "industrial": "Industrial",
+      "office": "Oficinas",
+      "public_services": "Servicios públicos",
+      "residential": "Residencial",
+      "retail": "Comercio",
+      "unknown": "Sin uso declarado"
+    }
+  },
+  "vertical_datum_status": "unverified"
+}

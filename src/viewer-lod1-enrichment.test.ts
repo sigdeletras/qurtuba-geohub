@@ -153,10 +153,10 @@ describe("datos de dirección de la ficha", () => {
     });
   });
 
-  it("describeLod1Building no cambia los 11 atributos visibles", () => {
+  it("describeLod1Building conserva los 11 atributos y añade el ámbito (12)", () => {
     const selection = describeLod1Building(enrichedFeature("A", [portal()]));
 
-    expect(formatLod1Attributes(selection)).toHaveLength(11);
+    expect(formatLod1Attributes(selection)).toHaveLength(12);
     expect(selection.address.status).toBe("ready");
   });
 
@@ -275,7 +275,7 @@ describe("ficha del edificio con direcciones", () => {
     expect(section?.querySelector("dl")?.textContent).toContain(
       "Calle Crucero Baleares 2",
     );
-    expect(root.querySelectorAll("#lod1-selection-fields dt")).toHaveLength(11);
+    expect(root.querySelectorAll("#lod1-selection-fields dt")).toHaveLength(12);
   });
 
   function additionalValue(root: HTMLElement): string | undefined {
@@ -428,7 +428,7 @@ describe("ficha del edificio con direcciones", () => {
     );
     expect(
       root.querySelector("#lod1-selection-fields")?.querySelectorAll("dt"),
-    ).toHaveLength(11);
+    ).toHaveLength(12);
 
     panel.setAddressStatus("ready");
     expect(notice?.hidden).toBe(true);

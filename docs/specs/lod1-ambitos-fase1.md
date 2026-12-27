@@ -2,11 +2,11 @@
 
 ## Source Feature
 
-- `id`: `lod1-ambitos-fase1` (propuesto; **aún no registrado** en `feature_list.json`: se registra al aprobar la spec)
+- `id`: `lod1-ambitos-fase1`
 - `area`: `gemelo-digital`
 - `depends_on`: `lod1-noroeste-piloto` (`accepted`), `enriquecimiento-lod1-portales` (`accepted`), `alta-catalogo-visor-dera` (`accepted`), `lod1-ficha-simplificada` (`accepted`)
-- `status`: propuesta (borrador para aprobación del mantenedor)
-- Issue: **pendiente de crear** (no se ha abierto ninguno; el contenido de este borrador sirve de cuerpo)
+- `status`: `passing` (implementada; pendiente de validación independiente y revisión del mantenedor)
+- Issue: [#209](https://github.com/sigdeletras/qurtuba-geohub/issues/209)
 - Nivel propuesto: **L2** (derivado 3D con recorte espacial, CRS, modelo de datos de la capa y cambio de la arquitectura de carga del visor). Requiere aprobación del mantenedor y validación independiente con `feature-validator` en otra sesión.
 - Contexto: análisis del 2026-12-27 sobre el enriquecimiento por ámbito (núcleos urbanos DERA y polígonos industriales) y la capa completa de edificios. Esta unidad es la **fase 1**; la capa completa del municipio (fase 2) queda fuera.
 
@@ -19,13 +19,14 @@ Ampliar la capa LOD1 del visor, hoy solo el Distrito Noroeste, con dos ámbitos 
 
 El visor carga los tres ámbitos como una sola capa LOD1, muestra el **ámbito** de cada edificio en su ficha y ofrece centrar la vista en cada ámbito.
 
-## Decisiones propuestas (a confirmar por el mantenedor)
+## Decisiones (aprobadas por el mantenedor el 2026-12-27)
 
 1. **Un fichero GeoJSON por ámbito** (`santa-cruz`, `las-quemadas`) con su manifiesto, generados con el mismo pipeline que el piloto. `noroeste.geojson` no se regenera ni cambia.
 2. **Recorte con el polígono DERA del ámbito**, regla `building_centroid_within_boundary` (la misma del piloto). Se guarda un GeoJSON de frontera por ámbito en `data-pipeline/sources/lod1/` con su procedencia (fuente, fecha de consulta, `cod_sipob`, `dera_fid`).
 3. **Ámbito declarado por dataset, no calculado por edificio.** Un registro estático `public/data/lod1/ambitos.json` lista los datasets con `id`, `nombre`, `tipo` (`cabecera-distrito` | `nucleo-secundario` | `poligono-industrial`), rutas del GeoJSON y del manifiesto, y encuadre. El visor asigna ese ámbito a los edificios de cada fichero. El cruce espacial por edificio queda para la fase 2, donde los ámbitos ya no coincidirán con los ficheros.
 4. **Un solo identificador de capa en el visor.** `lod1-noroeste` se mantiene como id interno por compatibilidad con alias y URLs; el nombre visible pasa a «Edificios LOD1» (nombre exacto a decidir).
 5. **Sin enriquecimiento por portal nuevo:** la unión con `portalpk` y barrios de #193 se aplica a la colección combinada tal como está; no se modifica su contrato.
+6. **Licencias de Catastro y MDT02: aceptadas por el mantenedor (2026-12-27).** La reutilización de ambas fuentes queda aceptada para el LOD1. La aceptación no sustituye la evidencia: al implementar se registra en cada manifiesto la URL de las condiciones oficiales, la fecha de comprobación, la fórmula de atribución literal de cada fuente (Catastro, MDT02/CNIG, y «Obra derivada de» si el texto oficial la exige para el derivado) y `license_status`; el implementador lee los textos oficiales y no inventa las fórmulas. PNOA queda fuera de esta aceptación y no interviene en la unidad.
 
 ## Non-Goals
 
@@ -34,7 +35,7 @@ El visor carga los tres ámbitos como una sola capa LOD1, muestra el **ámbito**
 - Sin localizador por ámbito, sin filtros ni estadísticas por ámbito, sin coloreado por ámbito.
 - Sin cálculo espacial del ámbito por edificio, sin capa derivada «Polígonos industriales» y sin cambios en las capas del catálogo.
 - Sin servidor, base de datos ni dependencias nuevas de frontend; sin cambios de CRS ni de datum vertical.
-- Sin presentar el resultado como publicación municipal mientras `license_status` siga `pending`.
+- Sin presentar el resultado como publicación municipal mientras falte la evidencia de licencia en los manifiestos (decisión 6).
 
 ## Hechos verificados (2026-12-27, insumos locales de `qurtuba-data`)
 
@@ -141,7 +142,7 @@ Recuentos por manifiesto, comparación con la referencia, sha256 de `noroeste.ge
 
 ## Riesgos y preguntas abiertas
 
-- **Licencias:** Catastro y MDT02 sin evidencia registrada (`license_status = pending`). No bloquea el desarrollo; sí presentar la capa como publicación. La revisión de los textos oficiales está pendiente.
+- **Licencias:** aceptadas por el mantenedor el 2026-12-27 (decisión 6). Falta registrar en los manifiestos la evidencia (URL, fecha de comprobación y atribución literal); sin ella no se presenta la capa como publicación. La licencia de los derivados y el enlace externo de fachada siguen por revisar.
 - **Datum vertical** sin verificar: sin cambios respecto al piloto.
 - **Frontera DERA frente a Catastro:** 11 edificios de Santa Cruz y 1 de Las Quemadas cruzan el borde; se incluyen por centroide. Documentarlo en el manifiesto.
 - **Ámbito por dataset:** no sirve cuando los ámbitos solapen o cuando haya un único fichero municipal (fase 2).
@@ -150,3 +151,13 @@ Recuentos por manifiesto, comparación con la referencia, sha256 de `noroeste.ge
 ## Modelo recomendado para la implementación
 
 `sonnet` (`claude-sonnet-5-5`), effort `high`: reutiliza el pipeline y el cargador existentes, pero hay corrección espacial, un contrato de datos nuevo y refactor del cargador del visor. Escalar a `opus` (`claude-opus-5-5`) si la carga combinada exige rediseñar el cargador o el estado de la capa, o si la validación independiente devuelve `revise` por la corrección del recorte.
+
+## Decisiones de implementación (2026-12-27)
+
+- **Spec aprobada** por el mantenedor, con las decisiones 1 a 6 y los valores por defecto siguientes para las preguntas abiertas: nombre visible de la capa «Edificios LOD1» (el id interno sigue siendo `lod1-noroeste`); control de ámbito como lista desplegable con etiqueta «Ámbito» y botón «Centrar en el ámbito»; Noroeste aparece como «Distrito Noroeste · distrito de la cabecera».
+- **Recuentos medidos:** Santa Cruz 387 candidatos y 386 con volumen (1 sin parte con altura); Las Quemadas 446 y 442 (4 sin altura); la capa suma 2.198 edificios publicados.
+- **Pipeline:** `build_pilot` y la CLI aceptan `--feature`, `--issue` y `--license-status` (`pending` por defecto, `accepted_by_maintainer`); con una frontera que no es `manual-working-boundary` la limitación del manifiesto describe el recorte DERA por centroide. La salida de Noroeste no cambia.
+- **Licencia:** los manifiestos nuevos llevan `license_status = accepted_by_maintainer` y una limitación que recuerda que falta registrar URL, fecha y atribución literal. Esa evidencia no se ha registrado: no se han leído los textos oficiales en esta sesión.
+- **Referencia independiente:** `data-pipeline/src/qurtuba_geohub_data/lod1/ambitos_reference.py` (verificación, no producción).
+- **Visor:** `src/lod1-ambitos.ts` (registro y tipos), `loadLod1Ambitos` en `src/viewer-lod1.ts` (unión, deduplicación por `building_id` y degradación), selector y aviso en `src/viewer.ts`; `ambito` se asigna al cargar y no viene del GeoJSON.
+- **No inspeccionado:** los alias de URL de la capacidad `edificios-noroeste` no se han modificado; `src/viewer-lod1-stats.ts` etiqueta el uso agrícola con `use_label` del GeoJSON y las pruebas existentes pasan; el texto de la portada (`src/app.ts`, `src/ficha.ts`) sigue hablando del «piloto Noroeste».

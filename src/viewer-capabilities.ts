@@ -325,7 +325,7 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
     alcance: [
       "Tres ámbitos: el 05 Distrito NOROESTE (delimitación manual de trabajo, no el límite administrativo oficial), el núcleo secundario de Santa Cruz y el Pol. Ind. Las Quemadas (polígonos DERA). La ficha indica el ámbito de cada edificio.",
       "Un volumen por edificio: 2.198 con altimetría válida de 2.210 candidatos (1.370 de 1.377 en Noroeste, 386 de 387 en Santa Cruz y 442 de 446 en Las Quemadas); 12 quedan fuera por no tener ninguna parte con altura y cota.",
-      "La huella es la del Building del Catastro y la altura se agrega de sus 6.722 partes enlazadas (5.689 con altimetría válida).",
+      "La huella es la del Building del Catastro y la altura se agrega de sus 9.295 partes enlazadas (8.162 con altimetría válida: 5.689 de 6.722 en Noroeste, 992 de 1.053 en Santa Cruz y 1.481 de 1.520 en Las Quemadas).",
       "El color representa el uso del edificio o, en las temáticas por inmuebles residenciales y fecha de construcción, siete clases por cuantiles con sendas rampas cálida y fría; la calidad de la altura se indica solo en la ficha.",
       "El Resumen cuenta en el navegador los edificios publicados cuyo centro de huella cae dentro del encuadre del mapa; no incluye los 12 edificios excluidos por falta de altimetría ni constituye una estadística oficial.",
       "La capa LOD1 y las teselas 3D PNOA son excluyentes: al activar una se desactiva la otra, porque usan sistemas de renderizado y formatos que no coinciden visualmente.",

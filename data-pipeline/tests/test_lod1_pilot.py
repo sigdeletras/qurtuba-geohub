@@ -808,3 +808,60 @@ def test_manifest_records_feature_issue_and_license_for_an_ambito(
     assert "polígono DERA" in limitations
     assert "aceptada por el mantenedor" in limitations
     assert "pendientes de registro" not in limitations
+
+
+def test_ambito_manifest_attribution_does_not_cite_pnoa(tmp_path: Path) -> None:
+    (tmp_path / "pending").mkdir()
+    (tmp_path / "accepted").mkdir()
+    pending = build(tmp_path / "pending")
+    accepted = build(
+        tmp_path / "accepted",
+        license_status="accepted_by_maintainer",
+    )
+
+    pending_manifest = json.loads(pending.manifest_path.read_text(encoding="utf-8"))
+    accepted_manifest = json.loads(accepted.manifest_path.read_text(encoding="utf-8"))
+    assert "PNOA" in pending_manifest["attribution"]
+    assert "PNOA" not in accepted_manifest["attribution"]
+    assert "MDT02" in accepted_manifest["attribution"]
+
+
+def test_independent_reference_matches_published_geojson(tmp_path: Path) -> None:
+    from qurtuba_geohub_data.lod1.ambitos_reference import compare, compute
+
+    arguments = source_arguments(tmp_path)
+    summary = build_pilot(**arguments)  # type: ignore[arg-type]
+
+    expected = compute(
+        Path(str(arguments["boundary_path"])),
+        Path(str(arguments["buildings_path"])),
+        Path(str(arguments["parts_path"])),
+        buildings_layer="building",
+        parts_layer="parts",
+    )
+    count, problems = compare(expected, summary.geojson_path)
+
+    assert count == summary.buildings_eligible
+    assert problems == []
+
+
+def test_independent_reference_detects_a_tampered_geojson(tmp_path: Path) -> None:
+    from qurtuba_geohub_data.lod1.ambitos_reference import compare, compute
+
+    arguments = source_arguments(tmp_path)
+    summary = build_pilot(**arguments)  # type: ignore[arg-type]
+    payload = json.loads(summary.geojson_path.read_text(encoding="utf-8"))
+    payload["features"][0]["properties"]["height_m"] += 1.0
+    tampered = tmp_path / "tampered.geojson"
+    tampered.write_text(json.dumps(payload), encoding="utf-8")
+
+    expected = compute(
+        Path(str(arguments["boundary_path"])),
+        Path(str(arguments["buildings_path"])),
+        Path(str(arguments["parts_path"])),
+        buildings_layer="building",
+        parts_layer="parts",
+    )
+    _, problems = compare(expected, tampered)
+
+    assert any("height_m" in problem for problem in problems)

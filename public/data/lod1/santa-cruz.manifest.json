@@ -1,5 +1,5 @@
 {
-  "attribution": "Building y BuildingPart de la Dirección General del Catastro; cotas derivadas de MDT02 (IGN/CNIG); ortofotografía PNOA (IGN, CC BY 4.0). Condiciones de reutilización del derivado pendientes de registro.",
+  "attribution": "Building y BuildingPart de la Dirección General del Catastro; cotas derivadas de MDT02 (IGN/CNIG). Fórmula de atribución literal pendiente de registro.",
   "boundary": {
     "area_m2": 246431.4,
     "clip_rule": "building_centroid_within_boundary",
@@ -85,7 +85,7 @@
       "path": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-geohub\\data-pipeline\\out\\lod1\\lod1_santa-cruz_piloto.gpkg"
     }
   },
-  "generated_at": "2026-12-27T13:09:34Z",
+  "generated_at": "2026-12-27T13:44:51Z",
   "issue": 209,
   "license_status": "accepted_by_maintainer",
   "limitations": [

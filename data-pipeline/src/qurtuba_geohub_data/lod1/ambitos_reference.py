@@ -53,13 +53,18 @@ def _use(value: object) -> str:
 
 
 def compute(
-    boundary: Path, buildings: Path, parts: Path
+    boundary: Path,
+    buildings: Path,
+    parts: Path,
+    *,
+    buildings_layer: str = "building",
+    parts_layer: str = "buildingpart_mdt02",
 ) -> dict[str, dict[str, object]]:
     polygon = gpd.read_file(boundary).to_crs(25830).geometry.iloc[0]
-    source = gpd.read_file(buildings, layer="building")
+    source = gpd.read_file(buildings, layer=buildings_layer)
     inside = source[source.geometry.centroid.within(polygon)]
     refs = set(inside["localId"].astype(str))
-    frame = gpd.read_file(parts, layer="buildingpart_mdt02")
+    frame = gpd.read_file(parts, layer=parts_layer)
     frame = frame[frame["catastro_ref"].astype(str).isin(refs)]
     result: dict[str, dict[str, object]] = {}
     for row in inside.itertuples(index=False):

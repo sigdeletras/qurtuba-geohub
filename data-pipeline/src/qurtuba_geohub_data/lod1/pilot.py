@@ -968,11 +968,7 @@ def build_pilot(
         },
         "vertical_datum_status": "unverified",
         "license_status": license_status,
-        "attribution": (
-            "Building y BuildingPart de la Dirección General del Catastro; cotas "
-            "derivadas de MDT02 (IGN/CNIG); ortofotografía PNOA (IGN, CC BY 4.0). "
-            "Condiciones de reutilización del derivado pendientes de registro."
-        ),
+        "attribution": _attribution(license_status),
         "extrusion": {
             "method": "relative_from_map_plane",
             "field": "height_m",
@@ -1040,6 +1036,20 @@ def build_pilot(
         construction_years_valid=years_valid,
         construction_years_null=years_null,
         construction_year_null_reasons=year_null_reasons,
+    )
+
+
+def _attribution(license_status: str) -> str:
+    if license_status == "pending":
+        return (
+            "Building y BuildingPart de la Dirección General del Catastro; cotas "
+            "derivadas de MDT02 (IGN/CNIG); ortofotografía PNOA (IGN, CC BY 4.0). "
+            "Condiciones de reutilización del derivado pendientes de registro."
+        )
+    return (
+        "Building y BuildingPart de la Dirección General del Catastro; cotas "
+        "derivadas de MDT02 (IGN/CNIG). Fórmula de atribución literal pendiente de "
+        "registro."
     )
 
 

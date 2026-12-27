@@ -43,10 +43,10 @@ El visor carga los tres ámbitos como una sola capa LOD1, muestra el **ámbito**
 |---|---|
 | `Building_INSPIRE.gpkg` (capa `building`) | 37.850 edificios, EPSG:25830 |
 | `BuildingPart_MDT02.gpkg` (capa `buildingpart_mdt02`) | 155.670 partes con `height_m`, `base_z`, `top_z` |
-| Santa Cruz | polígono único DERA (`cod_sipob 140210029010001`, `dera_recortada = false`, 87 vértices, 0,25 km²); **387** edificios por centroide (misma cifra por punto sobre la superficie); 377 con huella íntegra dentro y 11 que cruzan el borde |
+| Santa Cruz | polígono único DERA (`cod_sipob 140210029010001`, `dera_recortada = false`, 87 vértices, 0,25 km²); **387** edificios por centroide (misma cifra por punto sobre la superficie); 377 con huella íntegra dentro y 10 que no lo están (11 si se cuentan las que solo tocan el borde) |
 | Partes de Santa Cruz | 1.053; 52 sin `height_m` y 13 sin `base_z` |
 | Usos de Santa Cruz | 335 residencial, 36 industrial, 6 comercio, 6 servicios públicos, 2 oficinas, **1 agrícola** |
-| Pol. Ind. Las Quemadas | polígono único DERA (`cod_sipob 140210022990020`, 102 vértices, 2,32 km²); **446** edificios; 1 cruza el borde |
+| Pol. Ind. Las Quemadas | polígono único DERA (`cod_sipob 140210022990020`, 102 vértices, 2,32 km²); **446** edificios; ninguno o uno cruza el borde según cómo se cuente el contacto |
 | Partes de Las Quemadas | 1.520; 39 sin `height_m` y 11 sin `base_z` |
 | Usos de Las Quemadas | 362 industrial, 47 oficinas, 22 comercio, 9 residencial, 4 servicios públicos |
 | Total fase 1 | 833 edificios nuevos (+ 1.370 del piloto = 2.203) |
@@ -59,7 +59,7 @@ Las cifras son evidencia fechada: se recalculan en la implementación. Las parte
 ### Scenario 1: Generación de los dos ámbitos
 Given los insumos `Building_INSPIRE.gpkg` y `BuildingPart_MDT02.gpkg` y las fronteras DERA versionadas
 When se ejecuta el pipeline para Santa Cruz y para Las Quemadas
-Then se publican `santa-cruz.geojson` y `las-quemadas.geojson` con sus manifiestos (conteos, exclusiones, sha256 de los insumos, regla de recorte, procedencia de la frontera, `license_status = pending`, `vertical_datum_status = unverified`); los edificios con volumen coinciden con el cálculo independiente (Scenario 6) y el uso «agrícola» aparece con etiqueta.
+Then se publican `santa-cruz.geojson` y `las-quemadas.geojson` con sus manifiestos (conteos, exclusiones, sha256 de los insumos, regla de recorte, procedencia de la frontera, `license_status = accepted_by_maintainer` según la decisión 6, `vertical_datum_status = unverified`); los edificios con volumen coinciden con el cálculo independiente (Scenario 6) y el uso «agrícola» aparece con etiqueta.
 
 ### Scenario 2: Carga combinada
 Given el registro `ambitos.json` y los tres ficheros
@@ -85,6 +85,8 @@ Then se dibujan los ámbitos disponibles, se avisa de forma discreta de cuáles 
 Given un script de referencia en Python (geopandas, fuera del código de producción) que recorta y agrega por su cuenta
 When se compara con los GeoJSON publicados
 Then coinciden, edificio a edificio, `building_id`, `use`, `floors`, `height_m`, `base_z` y `top_z` con 0 diferencias, y los recuentos de los manifiestos; el fixture y el resultado esperado se versionan.
+
+> Desviación aceptada: la comparación con los `.gpkg` completos solo es reproducible en local (`qurtuba-data` es externo al repositorio). En el repositorio se versiona un fixture sintético (`test_independent_reference_matches_published_geojson` y `test_independent_reference_detects_a_tampered_geojson` en `data-pipeline/tests/test_lod1_pilot.py`) que ejecuta `ambitos_reference.py` contra la salida de `build_pilot`.
 
 ## Repository Research
 
@@ -134,7 +136,7 @@ Tareas ordenadas: (1) fronteras y script de referencia; (2) pipeline y generaci�
 - Frontend: `npm run check` y `npm run build`; pruebas de registro inválido, un fichero que falla, uso agrícola, ficha con ámbito y orden de carga.
 - Pre-commit y `./init.sh`.
 - Manual (mantenedor): los tres ámbitos en `visor.html` en 3D y 2D, a 375 y 1280 px, con teclado; fallo de red simulado; tiempo de carga y memoria anotados (esperable: +~1 MB de GeoJSON).
-- Validación independiente L2 con `feature-validator`: recuentos, CRS, regla de recorte, bordes (11 y 1 edificios que cruzan), atribución y que Noroeste no cambia (sha256 del GeoJSON idéntico).
+- Validación independiente L2 con `feature-validator`: recuentos, CRS, regla de recorte, bordes (unos 10 edificios de Santa Cruz y 0 o 1 de Las Quemadas con la huella parcialmente fuera), atribución y que Noroeste no cambia (sha256 del GeoJSON idéntico).
 
 ## Evidence To Capture
 
@@ -144,7 +146,7 @@ Recuentos por manifiesto, comparación con la referencia, sha256 de `noroeste.ge
 
 - **Licencias:** aceptadas por el mantenedor el 2026-12-27 (decisión 6). Falta registrar en los manifiestos la evidencia (URL, fecha de comprobación y atribución literal); sin ella no se presenta la capa como publicación. La licencia de los derivados y el enlace externo de fachada siguen por revisar.
 - **Datum vertical** sin verificar: sin cambios respecto al piloto.
-- **Frontera DERA frente a Catastro:** 11 edificios de Santa Cruz y 1 de Las Quemadas cruzan el borde; se incluyen por centroide. Documentarlo en el manifiesto.
+- **Frontera DERA frente a Catastro:** unos 10 edificios de Santa Cruz y 0 o 1 de Las Quemadas tienen la huella parcialmente fuera del polígono; se incluyen por centroide. El manifiesto declara la regla, no el número.
 - **Ámbito por dataset:** no sirve cuando los ámbitos solapen o cuando haya un único fichero municipal (fase 2).
 - **Preguntas:** nombre visible de la capa y de la capacidad «Edificios»; si el control de ámbito es lista o conmutador; si Noroeste se presenta como «Distrito Noroeste» (distrito, no núcleo) en el campo «Ámbito».
 
@@ -160,4 +162,5 @@ Recuentos por manifiesto, comparación con la referencia, sha256 de `noroeste.ge
 - **Licencia:** los manifiestos nuevos llevan `license_status = accepted_by_maintainer` y una limitación que recuerda que falta registrar URL, fecha y atribución literal. Esa evidencia no se ha registrado: no se han leído los textos oficiales en esta sesión.
 - **Referencia independiente:** `data-pipeline/src/qurtuba_geohub_data/lod1/ambitos_reference.py` (verificación, no producción).
 - **Visor:** `src/lod1-ambitos.ts` (registro y tipos), `loadLod1Ambitos` en `src/viewer-lod1.ts` (unión, deduplicación por `building_id` y degradación), selector y aviso en `src/viewer.ts`; `ambito` se asigna al cargar y no viene del GeoJSON.
-- **No inspeccionado:** los alias de URL de la capacidad `edificios-noroeste` no se han modificado; `src/viewer-lod1-stats.ts` etiqueta el uso agrícola con `use_label` del GeoJSON y las pruebas existentes pasan; el texto de la portada (`src/app.ts`, `src/ficha.ts`) sigue hablando del «piloto Noroeste».
+- **Revisión del validador (2026-12-27, `revise`) y correcciones:** textos con cifras de Noroeste o «piloto» corregidos en el Resumen, la capacidad, la ficha, la portada y las estadísticas; `bearing: 0` en el centrado de ámbitos nuevos; atribución de los manifiestos de ámbito sin PNOA; test del script de referencia con fixture sintético; test de que `ambito` sobrevive al enriquecimiento. Deuda anotada: reintentar un ámbito que falló sin recargar la página, anuncio del aviso de ámbitos no disponibles en lectores de pantalla y definición de «ámbito» en `CONTEXT.md`.
+- **No inspeccionado:** los alias de URL de la capacidad `edificios-noroeste` no se han modificado; `src/viewer-lod1-stats.ts` etiqueta el uso agrícola con `use_label` del GeoJSON y las pruebas existentes pasan.

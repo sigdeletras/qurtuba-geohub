@@ -113,7 +113,7 @@ function renderCapacidadesVisor(): string {
       <p class="section-intro apps-intro">
         Explora Córdoba en el <a class="text-link" href="./visor.html">visor único</a>
         y activa sus capacidades sin recargar la página: mediciones, capa de
-        edificios LOD1 del piloto Noroeste y teselas 3D PNOA.
+        edificios LOD1 (Noroeste, Santa Cruz y Las Quemadas) y teselas 3D PNOA.
       </p>
       <div class="app-list">${tarjetas}</div>
     </section>
@@ -331,7 +331,7 @@ export function renderApp(root: HTMLElement): void {
             <h3>Visor único 2D y 3D</h3>
             <p>
               Explora Córdoba con ortofotografía PNOA, teselas 3D y capas
-              independientes como el piloto LOD1 del Distrito Noroeste. El
+              independientes como los edificios LOD1 de tres ámbitos. El
               ámbito actual es municipal; la delimitación de áreas demostrativas
               sigue pendiente.
             </p>

@@ -149,7 +149,7 @@ function renderLod1StatsPanel(activo: boolean): string {
         <summary>Ver datos en tabla</summary>
         <div class="lod1-stats-table-content" id="lod1-stats-table"></div>
       </details>
-      <p class="lod1-stats-note">Resumen calculado en tu navegador sobre los edificios publicados dentro del encuadre. Los 7 edificios excluidos por falta de altimetría no se incluyen; no es una estadística oficial.</p>
+      <p class="lod1-stats-note">Resumen calculado en tu navegador sobre los edificios publicados dentro del encuadre. Los edificios excluidos por falta de altimetría (12 en los tres ámbitos) no se incluyen; no es una estadística oficial.</p>
     </aside>
   `;
 }
@@ -1245,7 +1245,7 @@ export function renderViewer(root: HTMLElement): void {
           [west, south],
           [east, north],
         ],
-        { padding: 40, maxZoom: 17, pitch: activeView === "3d" ? 55 : 0 },
+        { padding: 40, maxZoom: 17, bearing: 0, pitch: activeView === "3d" ? 55 : 0 },
       );
       status.textContent = `Vista centrada en ${ambito.nombre}.`;
       return;

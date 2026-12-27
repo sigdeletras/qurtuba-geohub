@@ -7,7 +7,7 @@
 - `depends_on`: `lod1-noroeste-piloto` (`accepted`), `enriquecimiento-lod1-portales` (`accepted`), `alta-catalogo-visor-dera` (`accepted`), `lod1-ficha-simplificada` (`accepted`)
 - `status`: `passing` (implementada; pendiente de validación independiente y revisión del mantenedor)
 - Issue: [#209](https://github.com/sigdeletras/qurtuba-geohub/issues/209)
-- Nivel propuesto: **L2** (derivado 3D con recorte espacial, CRS, modelo de datos de la capa y cambio de la arquitectura de carga del visor). Requiere aprobación del mantenedor y validación independiente con `feature-validator` en otra sesión.
+- Nivel: **L2** (derivado 3D con recorte espacial, CRS, modelo de datos de la capa y cambio de la arquitectura de carga del visor). Requiere aprobación del mantenedor y validación independiente con `feature-validator` en otra sesión.
 - Contexto: análisis del 2026-12-27 sobre el enriquecimiento por ámbito (núcleos urbanos DERA y polígonos industriales) y la capa completa de edificios. Esta unidad es la **fase 1**; la capa completa del municipio (fase 2) queda fuera.
 
 ## Goal

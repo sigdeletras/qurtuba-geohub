@@ -126,8 +126,8 @@ function renderFichaGeneralVisor(): string {
               OpenStreetMap o Mapa Base del IGN/CNIG; localizar direcciones,
               lugares y referencias catastrales; medir coordenadas, distancias,
               longitudes y superficies en 2D; consultar coordenadas sobre las
-              teselas 3D PNOA; y activar la capa de edificios LOD1 del Distrito
-              Noroeste con sus temáticas, ficha del edificio, enlaces al
+              teselas 3D PNOA; y activar la capa de edificios LOD1 de Noroeste,
+              Santa Cruz y Las Quemadas con sus temáticas, ficha del edificio, enlaces al
               Catastro y resumen de la zona visible.
             </p>
           </section>

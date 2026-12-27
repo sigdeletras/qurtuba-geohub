@@ -671,7 +671,7 @@ export function construirAtribucionCustom(estado: {
   }
   const fuentesLod1 = lod1Activa ? (estado.lod1Fuentes ?? []) : [];
   if (lod1Activa) {
-    partes.push("LOD1 piloto: Catastro (Building y BuildingPart) y MDT02 · IGN/CNIG.");
+    partes.push("LOD1: Catastro (Building y BuildingPart) y MDT02 · IGN/CNIG.");
     if (fuentesLod1.length > 0) {
       partes.push(fuentesLod1.join(" · "));
     }
@@ -1224,10 +1224,10 @@ export function renderViewer(root: HTMLElement): void {
         console.error("No se pudo cargar el resumen del LOD1.", error);
         if (capaActiva["lod1-noroeste"]) {
           lod1StatsUi?.setError(
-            "No se pudieron cargar los datos del piloto LOD1. Comprueba la conexión.",
+            "No se pudieron cargar los datos del LOD1. Comprueba la conexión.",
           );
           status.textContent =
-            "No se pudieron cargar los datos del piloto LOD1. Comprueba la conexión.";
+            "No se pudieron cargar los datos del LOD1. Comprueba la conexión.";
         }
       },
     );

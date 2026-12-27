@@ -4900,6 +4900,8 @@ main {
 
 /* Popup de atributos al clic */
 .catalog-popup-container .maplibregl-popup-content {
+  -webkit-user-select: text;
+  user-select: text;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);

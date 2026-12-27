@@ -56,7 +56,8 @@
 - Licencias: evidencia oficial registrada (2026-12-27) en el bloque `license` de los tres manifiestos y en la atribución del mapa: Catastro INSPIRE v1.0 (licencia propia, no CC BY; sin fórmula de atribución; solo información transformada; sin fehaciencia) y CNIG (CC-BY 4.0; «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es»). Pendiente: confirmación del mantenedor sobre la condición de transformación del Catastro.
 - Riesgos: sin verificar en navegador (375 y 1280 px, teclado) ni medido el rendimiento de carga. Deuda: reintento de un ámbito fallido, anuncio accesible del aviso, definición de «ámbito» en `CONTEXT.md`.
 - Revalidación acotada con `feature-validator` (agente nuevo): `accept` sin bloqueantes; observaciones menores corregidas.
-- Siguiente tarea: revisión del mantenedor en navegador y registro de la evidencia de licencia; después, la fase 2 (capa completa) con ADR.
+- Revisión visual del mantenedor: dos fallos de interacción corregidos. `.viewer-tools`, `.viewer-tool-dock` y `.viewer-tool-stack` capturaban el puntero en la zona vacía bajo la barra (ahora `pointer-events: none` con `auto` en barra y paneles; confirmado en navegador), y se evitó que la selección de texto del panel LOD1 bloquee el mapa (`user-select`). Revalidación acotada de esos commits y de la evidencia de licencia: `accept`; observación del popup del catálogo (texto no seleccionable) corregida.
+- Siguiente tarea: confirmación del mantenedor sobre la condición de transformación del Catastro y revisión en navegador a 375 px y con teclado; después, la fase 2 (capa completa) con ADR.
 
 ### Sesión 103
 

@@ -1,6 +1,6 @@
 import {
-  EDITION_COLORS,
-  EDITION_NO_DATA_COLOR,
+  CONSTRUCTION_COLORS,
+  CONSTRUCTION_NO_DATA_COLOR,
   type RgbaColor,
 } from "./viewer-lod1-legend";
 
@@ -12,7 +12,7 @@ export type Lod1DwellingScale = {
   hasMissing: boolean;
 };
 
-export type Lod1EditionScale = {
+export type Lod1ConstructionScale = {
   breaks: number[];
   min: number;
   max: number;
@@ -23,12 +23,10 @@ type ScaleBuildingCollection = {
   features: Array<{
     properties: {
       dwellings: number | null;
-      edit_date: string | null;
+      construction_year: number | null;
     };
   }>;
 };
-
-export const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 const CLASS_COUNT = 7;
 
@@ -90,33 +88,22 @@ export function lod1DwellingScale(
   };
 }
 
-export function lod1EditionYear(editDate: string | null): number | null {
-  if (!editDate) {
-    return null;
-  }
-  const match = ISO_DATE_PATTERN.exec(editDate);
-  if (!match) {
-    return null;
-  }
-  const year = Number(match[1]);
-  return Number.isFinite(year) ? year : null;
-}
-
 /**
- * Cortes de cuantiles para el año de edición del edificio.
+ * Cortes de cuantiles para el año de construcción del edificio.
  *
  * Usa la misma separación en siete clases que la temática de viviendas: seis
- * cortes calculados sobre los años publicados y elevados al entero
+ * cortes calculados sobre los años válidos publicados y elevados al entero
  * estrictamente creciente más próximo cuando los cuantiles brutos se repiten.
+ * Los edificios sin año no participan en el cálculo (`hasMissing`).
  */
-export function lod1EditionScale(
+export function lod1ConstructionScale(
   collection: ScaleBuildingCollection,
-): Lod1EditionScale | null {
+): Lod1ConstructionScale | null {
   const years: number[] = [];
   let hasMissing = false;
   for (const feature of collection.features) {
-    const year = lod1EditionYear(feature.properties.edit_date);
-    if (year === null) {
+    const year = feature.properties.construction_year;
+    if (year === null || !Number.isFinite(year)) {
       hasMissing = true;
       continue;
     }
@@ -139,19 +126,18 @@ export function lod1EditionScale(
   };
 }
 
-export function lod1EditionColor(
-  editDate: string | null,
-  scale: Lod1EditionScale | null,
+export function lod1ConstructionColor(
+  year: number | null,
+  scale: Lod1ConstructionScale | null,
 ): RgbaColor {
-  const year = lod1EditionYear(editDate);
-  if (year === null || !scale) {
-    return EDITION_NO_DATA_COLOR;
+  if (year === null || !Number.isFinite(year) || !scale) {
+    return CONSTRUCTION_NO_DATA_COLOR;
   }
   for (let index = 0; index < scale.breaks.length; index += 1) {
     const limit = scale.breaks[index];
     if (limit !== undefined && year <= limit) {
-      return EDITION_COLORS[index] ?? EDITION_NO_DATA_COLOR;
+      return CONSTRUCTION_COLORS[index] ?? CONSTRUCTION_NO_DATA_COLOR;
     }
   }
-  return EDITION_COLORS[scale.breaks.length] ?? EDITION_NO_DATA_COLOR;
+  return CONSTRUCTION_COLORS[scale.breaks.length] ?? CONSTRUCTION_NO_DATA_COLOR;
 }

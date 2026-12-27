@@ -1,6 +1,7 @@
 """Generación del piloto LOD1 del Distrito Noroeste."""
 
 from .pilot import (
+    MAX_UNMATCHED_FRACTION,
     PIPELINE_VERSION,
     USE_LABELS,
     BuildingAggregate,
@@ -9,17 +10,21 @@ from .pilot import (
     aggregate_parts,
     build_features,
     build_pilot,
+    construction_year_outcome,
     exclusion_reason,
     geometry_hash,
     load_boundary,
     normalize_condition,
     normalize_use,
+    read_construction_years,
+    resolve_construction_years,
     sha256_file,
     validate_buildings,
     validate_parts,
 )
 
 __all__ = [
+    "MAX_UNMATCHED_FRACTION",
     "PIPELINE_VERSION",
     "USE_LABELS",
     "BuildingAggregate",
@@ -28,11 +33,14 @@ __all__ = [
     "aggregate_parts",
     "build_features",
     "build_pilot",
+    "construction_year_outcome",
     "exclusion_reason",
     "geometry_hash",
     "load_boundary",
     "normalize_condition",
     "normalize_use",
+    "read_construction_years",
+    "resolve_construction_years",
     "sha256_file",
     "validate_buildings",
     "validate_parts",

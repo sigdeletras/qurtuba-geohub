@@ -83,7 +83,7 @@ function feature(
       units: 5,
       parts: 2,
       volume_m3: 768,
-      edit_date: "2012-08-16",
+      construction_year: 1969,
       cadastre_url: null,
       facade_image_url: null,
       ...extra,

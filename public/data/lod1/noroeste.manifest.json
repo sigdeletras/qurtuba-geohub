@@ -14,6 +14,28 @@
     "projected_crs": "EPSG:25830",
     "vertex_count": 10
   },
+  "construction_year": {
+    "join": {
+      "candidates": 1377,
+      "max_unmatched_fraction": 0.01,
+      "rule": "error si los edificios candidatos sin correspondencia en el GML superan max_unmatched_fraction de los candidatos",
+      "unmatched": 0
+    },
+    "null": 2,
+    "null_reasons": {
+      "malformed": 2
+    },
+    "precision": "year",
+    "precision_note": "Catastro INSPIRE informa 'beginning' con precisión de año (los valores bien formados son AAAA-01-01T00:00:00); solo se publica el año. Los valores sin año fiable (año desconocido '--01-01', años truncados de tres dígitos o fuera de rango) se publican como null y no se corrigen. No se usa 'end'.",
+    "source_field": "beginning",
+    "valid": 1368,
+    "valid_range": {
+      "max": 2026,
+      "min": 1000
+    },
+    "year_max": 2026,
+    "year_min": 1900
+  },
   "counts": {
     "buildings": {
       "candidates": 1377,
@@ -52,7 +74,7 @@
       "bytes": 1614445,
       "features": 1370,
       "path": "noroeste.geojson",
-      "sha256": "f32862264f769a9e7c0c919c512572a8c92bb37006febbe73ceb81e370f7abe7"
+      "sha256": "b830cb2610218ee2f70e5436e149031c7dd066954b190c0d2200ded73b61aa30"
     },
     "gpkg": {
       "layers": [
@@ -63,7 +85,7 @@
       "path": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-geohub\\data-pipeline\\out\\lod1\\lod1_noroeste_piloto.gpkg"
     }
   },
-  "generated_at": "2026-12-14T16:32:21Z",
+  "generated_at": "2026-12-27T12:23:11Z",
   "issue": 126,
   "license_status": "pending",
   "limitations": [
@@ -73,13 +95,22 @@
     "Volumetría aproximada basada en altura derivada de MDS y cota MDT02.",
     "Licencias de Catastro, MDT02 y PNOA pendientes de registro antes de publicar."
   ],
-  "pipeline_version": "0.3.0",
+  "pipeline_version": "0.4.0",
   "sources": {
     "buildings": {
       "features": 37850,
       "file": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-data\\Building_INSPIRE.gpkg",
       "layer": "building",
       "sha256": "4d36738293d15dd4defe8a15989153e4f3c83bea8219af4c5a55c581d8bc13e7"
+    },
+    "buildings_gml": {
+      "features": 37850,
+      "field": "beginning",
+      "field_path": "dateOfConstruction/DateOfEvent/beginning",
+      "file": "A.ES.SDGC.BU.14900.building.gml",
+      "join_key": "localId",
+      "layer": "Building",
+      "sha256": "3de31d14d5abf6b2d4cd46da34df71544e8910d3f225454d60977f5764898514"
     },
     "parts": {
       "features": 6722,

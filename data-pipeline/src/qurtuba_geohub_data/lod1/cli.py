@@ -48,6 +48,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="Capa de edificios del GeoPackage.",
     )
     parser.add_argument(
+        "--buildings-gml",
+        type=Path,
+        default=REPOSITORY_ROOT.parent
+        / "qurtuba-data"
+        / "14900"
+        / "A.ES.SDGC.BU.14900.building.gml",
+        help=(
+            "GML INSPIRE de edificios de Catastro; aporta `beginning` (año de "
+            "construcción), unido por localId."
+        ),
+    )
+    parser.add_argument(
         "--boundary",
         type=Path,
         default=DATA_PIPELINE_ROOT / "sources" / "lod1" / "noroeste-boundary.geojson",
@@ -81,6 +93,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             parts_layer=args.parts_layer,
             buildings_path=args.buildings,
             buildings_layer=args.buildings_layer,
+            buildings_gml_path=args.buildings_gml,
             boundary_path=args.boundary,
             output_dir=args.output_dir,
             public_dir=args.public_dir,
@@ -110,6 +123,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"Exclusiones de partes: {part_exclusions or 'ninguna'}")
     print(f"Exclusiones de edificios: {building_exclusions or 'ninguna'}")
     print(f"Usos: {uses or 'ninguno'}")
+    year_null_reasons = ", ".join(
+        f"{reason}={count}"
+        for reason, count in sorted(summary.construction_year_null_reasons.items())
+    )
+    print(
+        f"Año de construcción: {summary.construction_years_valid} válidos, "
+        f"{summary.construction_years_null} nulos ({year_null_reasons or 'ninguno'})."
+    )
     print(
         f"GeoJSON: {summary.geojson_path} ({summary.geojson_bytes / 1_000_000:.2f} MB)"
     )
@@ -117,6 +138,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"GeoPackage: {summary.gpkg_path}")
     print(f"parts_sha256={summary.source_sha256}")
     print(f"buildings_sha256={summary.buildings_sha256}")
+    print(f"buildings_gml_sha256={summary.buildings_gml_sha256}")
     print(f"content_sha256={summary.content_sha256}")
     return 0
 

@@ -11,6 +11,8 @@
 - Nivel: **L1** propuesto: solo presentación; no cambia datos, CRS ni cálculos. La advertencia del datum vertical se conserva y sigue alcanzable, por lo que no se rebaja ninguna salvaguarda del L2 del piloto. A confirmar por el mantenedor.
 - Estado: **aprobada por el mantenedor (2026-12-27); implementada (sesión 101, PR #203) y aceptada por el mantenedor tras su revisión (`accepted`)**.
 
+> **Nota de vigencia (2026-12-27):** la feature `lod1-fecha-construccion` (`docs/specs/lod1-fecha-construccion.md`, Issue #205) sustituye el segundo campo de la ficha: «Fecha de edición» (`edit_date`, procedente de `beginLifespanVersion`) pasa a ser **«Fecha de construcción»** (`construction_year`, entero procedente de `beginning` de Catastro INSPIRE), que muestra solo el año o «Sin dato». El orden y el resto de campos (11) no cambian.
+
 ## Goal
 
 Hacer más corta y legible la ficha del edificio del panel «Edificios»: ocultar las cotas, quitar el texto visible «Edificio … seleccionado.» y sustituir la nota fija del pie por una ayuda contextual en el campo «Altura», sin perder la advertencia del datum vertical ni el anuncio de la selección a los lectores de pantalla.

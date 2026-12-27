@@ -3,11 +3,11 @@ import { crearEstadoVisor } from "./viewer-capabilities";
 import { renderViewerLayout } from "./viewer";
 import {
   createLod1SelectionPanel,
-  lod1EditionColor,
+  lod1ConstructionColor,
   type Lod1BuildingFeature,
   type Lod1Collection,
   type Lod1DwellingScale,
-  type Lod1EditionScale,
+  type Lod1ConstructionScale,
 } from "./viewer-lod1";
 import {
   DWELLING_COLORS,
@@ -61,7 +61,7 @@ function featureAt(
       units: 5,
       parts: 2,
       volume_m3: 768,
-      edit_date: "2012-08-16",
+      construction_year: 2012,
       cadastre_url: null,
       facade_image_url: null,
       ...overrides,
@@ -77,7 +77,7 @@ const DWELLING_SCALE: Lod1DwellingScale = {
   hasMissing: true,
 };
 
-const EDITION_SCALE: Lod1EditionScale = {
+const CONSTRUCTION_SCALE: Lod1ConstructionScale = {
   breaks: [2001, 2002, 2003, 2007, 2012, 2015],
   min: 2001,
   max: 2026,
@@ -95,7 +95,7 @@ function sampleSummary(): Lod1StatsSummary {
         use_label: "Comercio",
         dwellings: 0,
         height_m: 12,
-        edit_date: "2001-02-03",
+        construction_year: 2001,
       }),
       featureAt(-4.795, 37.891, {
         building_id: "C",
@@ -103,13 +103,13 @@ function sampleSummary(): Lod1StatsSummary {
         use_label: "Oficinas",
         dwellings: null,
         height_m: 5,
-        edit_date: null,
+        construction_year: null,
       }),
       featureAt(-4.9, 37.891, {
         building_id: "D",
         dwellings: 10,
         height_m: 20,
-        edit_date: "2020-01-01",
+        construction_year: 2020,
       }),
     ],
   };
@@ -118,7 +118,7 @@ function sampleSummary(): Lod1StatsSummary {
     collection,
     points,
     { west: -4.8, south: 37.89, east: -4.79, north: 37.892 },
-    { dwellingScale: DWELLING_SCALE, editionScale: EDITION_SCALE },
+    { dwellingScale: DWELLING_SCALE, constructionScale: CONSTRUCTION_SCALE },
   );
 }
 
@@ -195,18 +195,29 @@ describe("summarizeLod1Visible", () => {
       color: rgbaCss(DWELLING_COLORS[3]),
     });
 
-    expect(summary.editions.minYear).toBe(2001);
-    expect(summary.editions.maxYear).toBe(2020);
-    expect(summary.editions.bars).toHaveLength(20);
-    expect(summary.editions.medianYear).toBe(2006.5);
-    expect(summary.editions.missing).toBe(1);
-    expect(summary.editions.bars[0]).toMatchObject({
-      year: 2001,
+    expect(summary.constructions.minYear).toBe(2001);
+    expect(summary.constructions.maxYear).toBe(2020);
+    expect(summary.constructions.visibleMinYear).toBe(2001);
+    expect(summary.constructions.visibleMaxYear).toBe(2012);
+    expect(summary.constructions.medianYear).toBe(2006.5);
+    expect(summary.constructions.missing).toBe(1);
+    expect(summary.constructions.bars).toHaveLength(3);
+    expect(summary.constructions.bars[0]).toMatchObject({
+      decade: 2000,
+      label: "2000–2009",
       count: 1,
-      color: rgbaCss(lod1EditionColor("2001-01-01", EDITION_SCALE)),
+      color: rgbaCss(lod1ConstructionColor(2005, CONSTRUCTION_SCALE)),
     });
-    expect(summary.editions.bars[11]).toMatchObject({ year: 2012, count: 1 });
-    expect(summary.editions.bars[5]).toMatchObject({ year: 2006, count: 0 });
+    expect(summary.constructions.bars[1]).toMatchObject({
+      decade: 2010,
+      count: 1,
+      color: rgbaCss(lod1ConstructionColor(2015, CONSTRUCTION_SCALE)),
+    });
+    expect(summary.constructions.bars[2]).toMatchObject({ decade: 2020, count: 0 });
+    // El último tramo se colorea con el último año del rango de la capa (2020).
+    expect(summary.constructions.bars[2]?.color).toBe(
+      rgbaCss(lod1ConstructionColor(2020, CONSTRUCTION_SCALE)),
+    );
   });
 
   it("devuelve un resumen vacío cuando no hay edificios en el encuadre", () => {
@@ -228,7 +239,82 @@ describe("summarizeLod1Visible", () => {
     expect(summary.heightMedian).toBeNull();
     expect(summary.heightMax).toBeNull();
     expect(summary.uses).toEqual([]);
-    expect(summary.editions.medianYear).toBeNull();
+    expect(summary.constructions.medianYear).toBeNull();
+    expect(summary.constructions.bars.every((bar) => bar.count === 0)).toBe(true);
+    expect(summary.constructions.visibleMinYear).toBeNull();
+  });
+});
+
+describe("histograma de fecha de construcción por décadas", () => {
+  const BOUNDS = { west: -4.8, south: 37.89, east: -4.79, north: 37.892 };
+
+  function decadeCollection(): Lod1Collection {
+    const years: Array<number | null> = [1900, 1969, 1969, 1975, 2001, 2026, null];
+    return {
+      type: "FeatureCollection",
+      features: years.map((construction_year, index) =>
+        featureAt(-4.795, 37.891, { building_id: `D${index}`, construction_year }),
+      ),
+    };
+  }
+
+  it("agrupa por décadas completas desde 1900 hasta 2020 y cuenta el sin dato", () => {
+    const collection = decadeCollection();
+    const summary = summarizeLod1Visible(
+      collection,
+      buildLod1StatsPoints(collection),
+      BOUNDS,
+    );
+    const { constructions } = summary;
+
+    expect(constructions.bars).toHaveLength(13);
+    expect(constructions.bars[0]).toMatchObject({
+      decade: 1900,
+      label: "1900–1909",
+      count: 1,
+    });
+    expect(constructions.bars[6]).toMatchObject({ decade: 1960, count: 2 });
+    expect(constructions.bars[7]).toMatchObject({ decade: 1970, count: 1 });
+    expect(constructions.bars[12]).toMatchObject({ decade: 2020, count: 1 });
+    expect(constructions.bars.reduce((sum, bar) => sum + bar.count, 0)).toBe(6);
+    expect(constructions.missing).toBe(1);
+    expect(constructions.visibleMinYear).toBe(1900);
+    expect(constructions.visibleMaxYear).toBe(2026);
+    expect(constructions.medianYear).toBe(1972);
+  });
+
+  it("muestra solo marcas de décadas cuando hay muchas barras y una tabla accesible", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+    );
+    const panel = createLod1StatsPanel(root);
+    const collection = decadeCollection();
+    panel.update(
+      summarizeLod1Visible(collection, buildLod1StatsPoints(collection), BOUNDS),
+    );
+
+    const section = root.querySelectorAll(".lod1-stats-chart")[2];
+    expect(section?.querySelector("h3")?.textContent).toBe("Fecha de construcción");
+    expect(section?.querySelector(".lod1-stats-chart-meta")?.textContent).toBe(
+      "Fecha de construcción entre 1900 y 2026 · mediana 1972",
+    );
+    expect(section?.querySelector(".lod1-stats-chart-note")?.textContent).toBe(
+      "Catastro informa solo el año de construcción. Sin dato: 1 edificios.",
+    );
+    const svg = section?.querySelector("svg");
+    expect(svg?.querySelectorAll("text.lod1-stats-svg-label")).toHaveLength(0);
+    expect(
+      Array.from(svg?.querySelectorAll("text.lod1-stats-svg-tick") ?? []).map(
+        (tick) => tick.textContent,
+      ),
+    ).toEqual(["1900", "1960", "2020"]);
+    expect(svg?.getAttribute("aria-label")).toContain("por décadas");
+
+    const table = Array.from(root.querySelectorAll("#lod1-stats-table table")).at(-1);
+    expect(table?.querySelectorAll("tbody tr")).toHaveLength(14);
+    expect(table?.textContent).toContain("1960–1969");
   });
 });
 
@@ -385,7 +471,7 @@ describe("panel de resumen LOD1", () => {
     ).toEqual([
       "Uso prioritario",
       "Inmuebles residenciales por tramos",
-      "Fecha de edición",
+      "Fecha de construcción",
     ]);
     const useRows = Array.from(
       chartSections[0]?.querySelectorAll(".lod1-stats-bar-row") ?? [],
@@ -397,9 +483,14 @@ describe("panel de resumen LOD1", () => {
         .background ?? "",
     ).toContain("rgba(198, 118, 58");
     expect(chartSections[2]?.textContent).toContain(
-      "Fecha administrativa del Catastro, no de construcción.",
+      "Fecha de construcción entre 2001 y 2012 · mediana 2007",
+    );
+    expect(chartSections[2]?.textContent).toContain(
+      "Catastro informa solo el año de construcción.",
     );
     expect(chartSections[2]?.textContent).toContain("Sin dato: 1 edificios");
+    expect(chartSections[2]?.textContent).not.toContain("administrativa");
+    expect(charts?.textContent).not.toContain("Fecha de edición");
 
     const svgs = Array.from(
       charts?.querySelectorAll<SVGSVGElement>(".lod1-stats-svg") ?? [],
@@ -411,10 +502,10 @@ describe("panel de resumen LOD1", () => {
       6,
     );
     expect(svgs[1]?.querySelectorAll("circle.lod1-stats-svg-empty-bar")).toHaveLength(
-      18,
+      1,
     );
-    expect(svgs[1]?.querySelectorAll("text.lod1-stats-svg-tick")).toHaveLength(3);
-    expect(svgs[1]?.textContent).toContain("2001");
+    expect(svgs[1]?.querySelectorAll("text.lod1-stats-svg-label")).toHaveLength(3);
+    expect(svgs[1]?.textContent).toContain("2000");
     expect(svgs[1]?.textContent).toContain("2020");
     expect(svgs[1]?.getAttribute("aria-label")).toContain("mediana");
 
@@ -424,7 +515,16 @@ describe("panel de resumen LOD1", () => {
     expect(tables[0]?.querySelector("caption")?.textContent).toBe("Uso prioritario");
     expect(tables[1]?.querySelectorAll("tbody tr")).toHaveLength(9);
     expect(tables[1]?.textContent).toContain("Sin dato");
-    expect(tables[2]?.querySelectorAll("tbody tr")).toHaveLength(21);
+    expect(tables[2]?.querySelector("caption")?.textContent).toBe(
+      "Fecha de construcción",
+    );
+    expect(
+      Array.from(tables[2]?.querySelectorAll("thead th") ?? []).map(
+        (cell) => cell.textContent,
+      ),
+    ).toEqual(["Década", "Edificios"]);
+    expect(tables[2]?.querySelectorAll("tbody tr")).toHaveLength(4);
+    expect(tables[2]?.textContent).toContain("2000–2009");
     expect(tables[2]?.textContent).toContain("Sin dato");
 
     panel.update({
@@ -438,10 +538,12 @@ describe("panel de resumen LOD1", () => {
       heightMax: null,
       uses: [],
       dwellings: [],
-      editions: {
+      constructions: {
         bars: [],
         minYear: null,
         maxYear: null,
+        visibleMinYear: null,
+        visibleMaxYear: null,
         medianYear: null,
         missing: 0,
       },

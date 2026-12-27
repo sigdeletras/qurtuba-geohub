@@ -5,7 +5,7 @@
 - `id`: `lod1-fecha-construccion`
 - `area`: `gemelo-digital`
 - `depends_on`: `lod1-noroeste-piloto` (`accepted`), `lod1-ficha-simplificada` (`accepted`)
-- `status`: `not_started`
+- `status`: `passing`
 - Issue: [#205](https://github.com/sigdeletras/qurtuba-geohub/issues/205)
 - Nivel: **L2 provisional** (a confirmar por el mantenedor). Motivo: cambia el contrato de datos publicado y el pipeline, y trata calidad de datos (valores malformados, precisión de año). Aplica `docs/development/change-planning.md` §3. Requiere validación independiente con `feature-validator` en una sesión distinta.
 - Estado: **aprobada por el mantenedor (2026-12-27) como L2; implementación en la misma PR que la documentación**.

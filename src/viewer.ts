@@ -68,7 +68,7 @@ import type {
   Lod1Collection,
   Lod1ColorMode,
   Lod1DwellingScale,
-  Lod1EditionScale,
+  Lod1ConstructionScale,
   Lod1EnrichmentController,
   Lod1SelectionPanel,
 } from "./viewer-lod1";
@@ -394,7 +394,7 @@ function renderLod1SelectionPanel(): string {
       <div class="lod1-theme" role="group" aria-label="Temática de la capa LOD1">
         <button type="button" class="lod1-theme-button" data-lod1-theme="use" aria-pressed="true">Uso prioritario</button>
         <button type="button" class="lod1-theme-button" data-lod1-theme="dwellings" aria-pressed="false">Inmuebles residenciales</button>
-        <button type="button" class="lod1-theme-button" data-lod1-theme="edition" aria-pressed="false">Edición</button>
+        <button type="button" class="lod1-theme-button" data-lod1-theme="construction" aria-pressed="false">Construcción</button>
       </div>
       ${renderLod1Legend()}
       <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>No hay edificios del piloto en el encuadre actual. Usa «Centrar en el piloto» para ir a la zona del Noroeste.</p>
@@ -886,7 +886,7 @@ export function renderViewer(root: HTMLElement): void {
   let lod1SelectedId: string | null = null;
   let lod1ColorMode: Lod1ColorMode = "use";
   let lod1DwellingScale: Lod1DwellingScale | null = null;
-  let lod1EditionScale: Lod1EditionScale | null = null;
+  let lod1ConstructionScale: Lod1ConstructionScale | null = null;
   let lod1StatsPoints: Lod1StatsPoint[] | null = null;
   let lod1LoadPromise: Promise<void> | null = null;
   let lod1AddressState: "idle" | "pending" | "ready" | "unavailable" = "idle";
@@ -953,7 +953,7 @@ export function renderViewer(root: HTMLElement): void {
     }
     lod1Ui.setTheme(lod1ColorMode);
     lod1Ui.setLegend(
-      lod1Api.lod1Legend(lod1ColorMode, lod1DwellingScale, lod1EditionScale),
+      lod1Api.lod1Legend(lod1ColorMode, lod1DwellingScale, lod1ConstructionScale),
     );
   }
 
@@ -1049,7 +1049,7 @@ export function renderViewer(root: HTMLElement): void {
       {
         colorMode: lod1ColorMode,
         dwellingScale: lod1DwellingScale,
-        editionScale: lod1EditionScale,
+        constructionScale: lod1ConstructionScale,
         extruded: activeView === "3d",
         pickable: !queryActive,
         overTiles: true,
@@ -1083,7 +1083,7 @@ export function renderViewer(root: HTMLElement): void {
         if (!collection) {
           collection = await api.loadLod1Collection(LOD1_NOROESTE_URL);
           lod1DwellingScale = api.lod1DwellingScale(collection);
-          lod1EditionScale = api.lod1EditionScale(collection);
+          lod1ConstructionScale = api.lod1ConstructionScale(collection);
           lod1Collection = collection;
         }
         lod1StatsPoints ??= buildLod1StatsPoints(collection);
@@ -1185,7 +1185,7 @@ export function renderViewer(root: HTMLElement): void {
     lod1StatsUi.update(
       summarizeLod1Visible(lod1Collection, lod1StatsPoints, bounds, {
         dwellingScale: lod1DwellingScale,
-        editionScale: lod1EditionScale,
+        constructionScale: lod1ConstructionScale,
       }),
     );
   }

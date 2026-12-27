@@ -11,16 +11,81 @@ from pyproj import Transformer
 from shapely.geometry import MultiPolygon, Polygon, box
 
 from qurtuba_geohub_data.lod1 import (
+    MAX_UNMATCHED_FRACTION,
     PilotError,
     build_pilot,
+    construction_year_outcome,
     exclusion_reason,
     normalize_condition,
     normalize_use,
+    read_construction_years,
+    resolve_construction_years,
     sha256_file,
 )
+from qurtuba_geohub_data.lod1.cli import build_parser
 
 BASE_X = 342_000.0
 BASE_Y = 4_195_300.0
+REFERENCE_YEAR = 2026
+
+GML_TEMPLATE = """<?xml version="1.0" encoding="UTF-8"?>
+<gml:FeatureCollection gml:id="ES.SDGC.BU"
+  xmlns:base="urn:x-inspire:specification:gmlas:BaseTypes:3.2"
+  xmlns:bu-core2d="http://inspire.jrc.ec.europa.eu/schemas/bu-core2d/2.0"
+  xmlns:bu-ext2d="http://inspire.jrc.ec.europa.eu/schemas/bu-ext2d/2.0"
+  xmlns:gml="http://www.opengis.net/gml/3.2">
+{members}</gml:FeatureCollection>
+"""
+
+GML_MEMBER = """  <gml:featureMember>
+    <bu-ext2d:Building gml:id="ES.SDGC.BU.{local_id}">
+{date_of_construction}      <bu-core2d:inspireId><base:Identifier>
+        <base:localId>{local_id}</base:localId>
+      </base:Identifier></bu-core2d:inspireId>
+      <bu-ext2d:geometry><bu-core2d:BuildingGeometry><bu-core2d:geometry>
+        <gml:Surface gml:id="S_{local_id}" srsName="urn:ogc:def:crs:EPSG::25830">
+          <gml:patches><gml:PolygonPatch><gml:exterior><gml:LinearRing>
+            <gml:posList srsDimension="2">0 0 1 0 1 1 0 1 0 0</gml:posList>
+          </gml:LinearRing></gml:exterior></gml:PolygonPatch></gml:patches>
+        </gml:Surface>
+      </bu-core2d:geometry></bu-core2d:BuildingGeometry></bu-ext2d:geometry>
+    </bu-ext2d:Building>
+  </gml:featureMember>
+"""
+
+GML_DATE = """      <bu-core2d:dateOfConstruction><bu-core2d:DateOfEvent>
+        <bu-core2d:beginning>{beginning}</bu-core2d:beginning>
+        <bu-core2d:end>2099-01-01T00:00:00</bu-core2d:end>
+      </bu-core2d:DateOfEvent></bu-core2d:dateOfConstruction>
+"""
+
+GFS_BEGINNING = (
+    "<PropertyDefn><Name>beginning</Name>"
+    "<ElementPath>dateOfConstruction|DateOfEvent|beginning</ElementPath>"
+    "<Type>String</Type><Width>19</Width></PropertyDefn>"
+)
+
+GFS_TEMPLATE = """<GMLFeatureClassList>
+  <GMLFeatureClass>
+    <Name>Building</Name>
+    <ElementPath>Building</ElementPath>
+    <GeometryName>geometry</GeometryName>
+    <GeometryElementPath>geometry|BuildingGeometry|geometry</GeometryElementPath>
+    <SRSName>{srs}</SRSName>
+    {beginning}
+    <PropertyDefn><Name>localId</Name>
+      <ElementPath>inspireId|Identifier|localId</ElementPath>
+      <Type>String</Type><Width>14</Width></PropertyDefn>
+  </GMLFeatureClass>
+</GMLFeatureClassList>
+"""
+
+DEFAULT_BEGINNINGS: list[tuple[str, str | None]] = [
+    ("A", "1949-01-01T00:00:00"),
+    ("B", "2001-01-01T00:00:00"),
+    ("C", "--01-01T00:00:00"),
+    ("D", "1990-01-01T00:00:00"),
+]
 
 
 def square(offset_x: float, offset_y: float, size: float = 10.0) -> Polygon:
@@ -86,7 +151,6 @@ def building(
     units: int | None = 4,
     dwellings: int | None = 4,
     value: float | None = 300.0,
-    edit_date: str | None = "2015-03-04",
     cadastre_url: str
     | None = "https://www1.sedecatastro.gob.es/OVCListaBienes.aspx?rc1=A&rc2=B",
     facade_image_url: str | None = (
@@ -103,11 +167,33 @@ def building(
         "numberOfBuildingUnits": units,
         "numberOfDwellings": dwellings,
         "value": value,
-        "beginLifespanVersion": edit_date,
+        "beginLifespanVersion": "2015-03-04",
         "sedecatastro_url": cadastre_url,
         "facade_image_url": facade_image_url,
         "geometry": geometry,
     }
+
+
+def write_gml(
+    path: Path,
+    rows: list[tuple[str, str | None]] | None = None,
+    *,
+    declare_beginning: bool = True,
+    srs: str = "urn:ogc:def:crs:EPSG::25830",
+) -> Path:
+    """GML INSPIRE mínimo con su .gfs; `None` omite dateOfConstruction."""
+    members = ""
+    for local_id, beginning in DEFAULT_BEGINNINGS if rows is None else rows:
+        date = "" if beginning is None else GML_DATE.format(beginning=beginning)
+        members += GML_MEMBER.format(local_id=local_id, date_of_construction=date)
+    path.write_text(GML_TEMPLATE.format(members=members), encoding="utf-8")
+    path.with_suffix(".gfs").write_text(
+        GFS_TEMPLATE.format(
+            srs=srs, beginning=GFS_BEGINNING if declare_beginning else ""
+        ),
+        encoding="utf-8",
+    )
+    return path
 
 
 def write_sources(
@@ -179,10 +265,12 @@ def source_arguments(tmp_path: Path) -> dict[str, object]:
         "parts_layer": "parts",
         "buildings_path": buildings_path,
         "buildings_layer": "building",
+        "buildings_gml_path": write_gml(tmp_path / "buildings.gml"),
         "boundary_path": boundary,
         "output_dir": tmp_path / "out",
         "public_dir": tmp_path / "public",
         "dataset_name": "test",
+        "reference_year": REFERENCE_YEAR,
     }
 
 
@@ -225,7 +313,9 @@ def test_build_pilot_aggregates_parts_into_one_building(tmp_path: Path) -> None:
     assert properties["units"] == 4
     assert properties["dwellings"] == 4
     assert properties["gross_area_m2"] == 300.0
-    assert properties["edit_date"] == "2015-03-04"
+    assert properties["construction_year"] == 1949
+    assert "edit_date" not in properties
+    assert "beginLifespanVersion" not in properties
     assert properties["cadastre_url"] == (
         "https://www1.sedecatastro.gob.es/OVCListaBienes.aspx?rc1=A&rc2=B"
     )
@@ -262,6 +352,30 @@ def test_build_pilot_aggregates_parts_into_one_building(tmp_path: Path) -> None:
     assert manifest["files"]["geojson"]["sha256"] == summary.content_sha256
     assert manifest["files"]["geojson"]["sha256"] == sha256_file(summary.geojson_path)
 
+    gml_source = manifest["sources"]["buildings_gml"]
+    assert gml_source["file"] == "buildings.gml"
+    assert gml_source["layer"] == "Building"
+    assert gml_source["sha256"] == sha256_file(tmp_path / "buildings.gml")
+    assert gml_source["sha256"] == summary.buildings_gml_sha256
+    assert gml_source["features"] == 4
+    assert gml_source["join_key"] == "localId"
+    construction = manifest["construction_year"]
+    assert construction["valid"] == 1
+    assert construction["null"] == 0
+    assert construction["null_reasons"] == {}
+    assert construction["precision"] == "year"
+    assert "precisión de año" in construction["precision_note"]
+    assert construction["valid_range"] == {"min": 1000, "max": REFERENCE_YEAR}
+    assert construction["year_min"] == construction["year_max"] == 1949
+    assert construction["join"] == {
+        "candidates": 3,
+        "unmatched": 0,
+        "max_unmatched_fraction": MAX_UNMATCHED_FRACTION,
+        "rule": construction["join"]["rule"],
+    }
+    assert summary.construction_years_valid == 1
+    assert summary.construction_years_null == 0
+
 
 def test_build_is_deterministic_and_keeps_sources_untouched(tmp_path: Path) -> None:
     arguments = source_arguments(tmp_path)
@@ -297,6 +411,7 @@ def test_multipolygon_building_is_published_as_multipolygon(tmp_path: Path) -> N
         parts_layer="parts",
         buildings_path=buildings_path,
         buildings_layer="building",
+        buildings_gml_path=write_gml(tmp_path / "buildings.gml"),
         boundary_path=boundary,
         output_dir=tmp_path / "out",
         public_dir=tmp_path / "public",
@@ -323,6 +438,7 @@ def test_parts_crs_mismatch_fails_before_writing(tmp_path: Path) -> None:
             parts_layer="parts",
             buildings_path=buildings_path,
             buildings_layer="building",
+            buildings_gml_path=write_gml(tmp_path / "buildings.gml"),
             boundary_path=boundary,
             output_dir=tmp_path / "out",
             public_dir=tmp_path / "public",
@@ -351,6 +467,7 @@ def test_buildings_with_line_geometry_are_rejected(tmp_path: Path) -> None:
             parts_layer="parts",
             buildings_path=buildings_path,
             buildings_layer="building",
+            buildings_gml_path=write_gml(tmp_path / "buildings.gml"),
             boundary_path=boundary,
             output_dir=tmp_path / "out",
             public_dir=tmp_path / "public",
@@ -373,6 +490,7 @@ def test_missing_part_columns_are_reported(tmp_path: Path) -> None:
             parts_layer="parts",
             buildings_path=buildings_path,
             buildings_layer="building",
+            buildings_gml_path=write_gml(tmp_path / "buildings.gml"),
             boundary_path=boundary,
             output_dir=tmp_path / "out",
             public_dir=tmp_path / "public",
@@ -380,13 +498,12 @@ def test_missing_part_columns_are_reported(tmp_path: Path) -> None:
         )
 
 
-def test_missing_or_invalid_edit_and_link_values_become_null(tmp_path: Path) -> None:
+def test_invalid_link_values_become_null(tmp_path: Path) -> None:
     parts_path = tmp_path / "parts.gpkg"
     buildings_path = tmp_path / "buildings.gpkg"
     write_sources(parts_path, buildings_path)
     buildings = gpd.read_file(buildings_path, layer="building")
     mask = buildings["localId"] == "A"
-    buildings.loc[mask, "beginLifespanVersion"] = "--01-01"
     buildings.loc[mask, "sedecatastro_url"] = "javascript:alert(1)"
     buildings.loc[mask, "facade_image_url"] = None
     buildings.to_file(buildings_path, layer="building", driver="GPKG")
@@ -398,6 +515,7 @@ def test_missing_or_invalid_edit_and_link_values_become_null(tmp_path: Path) -> 
         parts_layer="parts",
         buildings_path=buildings_path,
         buildings_layer="building",
+        buildings_gml_path=write_gml(tmp_path / "buildings.gml"),
         boundary_path=boundary,
         output_dir=tmp_path / "out",
         public_dir=tmp_path / "public",
@@ -406,33 +524,210 @@ def test_missing_or_invalid_edit_and_link_values_become_null(tmp_path: Path) -> 
     properties = json.loads(summary.geojson_path.read_text(encoding="utf-8"))[
         "features"
     ][0]["properties"]
-    assert properties["edit_date"] is None
     assert properties["cadastre_url"] is None
     assert properties["facade_image_url"] is None
 
 
-def test_missing_building_date_and_link_columns_are_reported(tmp_path: Path) -> None:
+def test_missing_building_link_columns_are_reported(tmp_path: Path) -> None:
     parts_path = tmp_path / "parts.gpkg"
     buildings_path = tmp_path / "buildings.gpkg"
     write_sources(parts_path, buildings_path)
     buildings = gpd.read_file(buildings_path, layer="building").drop(
-        columns=["beginLifespanVersion"]
+        columns=["sedecatastro_url"]
     )
     buildings.to_file(buildings_path, layer="building", driver="GPKG")
     boundary = tmp_path / "boundary.geojson"
     write_boundary(boundary)
 
-    with pytest.raises(PilotError, match="beginLifespanVersion"):
+    with pytest.raises(PilotError, match="sedecatastro_url"):
         build_pilot(
             parts_path=parts_path,
             parts_layer="parts",
             buildings_path=buildings_path,
             buildings_layer="building",
+            buildings_gml_path=write_gml(tmp_path / "buildings.gml"),
             boundary_path=boundary,
             output_dir=tmp_path / "out",
             public_dir=tmp_path / "public",
             dataset_name="test",
         )
+
+
+def test_construction_year_normalization_scenario() -> None:
+    cases: list[tuple[object, int | None, str | None]] = [
+        ("1949-01-01T00:00:00", 1949, None),
+        ("--01-01T00:00:00", None, "malformed"),
+        ("200-01-01T00:00:00", None, "malformed"),
+        ("", None, "malformed"),
+        (None, None, "malformed"),
+        ("2099-01-01T00:00:00", None, "out_of_range"),
+        ("0950-01-01T00:00:00", None, "out_of_range"),
+        ("1000-01-01T00:00:00", 1000, None),
+        ("1199-01-01T00:00:00", 1199, None),
+        ("2026-01-01T00:00:00", 2026, None),
+        ("2027-01-01T00:00:00", None, "out_of_range"),
+        ("1969-07-20T23:59:59+02:00", 1969, None),
+    ]
+    for value, year, reason in cases:
+        assert construction_year_outcome(value, max_year=2026) == (year, reason), value
+
+
+def test_construction_year_range_follows_reference_year() -> None:
+    assert construction_year_outcome("2027-01-01T00:00:00", max_year=2030)[0] == 2027
+    assert construction_year_outcome("2027-01-01T00:00:00", max_year=2026)[0] is None
+
+
+def test_read_construction_years_reads_local_id_and_beginning(tmp_path: Path) -> None:
+    gml = write_gml(tmp_path / "buildings.gml")
+
+    frame = read_construction_years(gml)
+
+    assert list(frame.columns) == ["localId", "beginning"]
+    assert dict(zip(frame["localId"], frame["beginning"], strict=True)) == {
+        "A": "1949-01-01T00:00:00",
+        "B": "2001-01-01T00:00:00",
+        "C": "--01-01T00:00:00",
+        "D": "1990-01-01T00:00:00",
+    }
+
+
+def test_resolve_construction_years_joins_by_local_id(tmp_path: Path) -> None:
+    gml = write_gml(
+        tmp_path / "buildings.gml",
+        [
+            ("A", "1949-01-01T00:00:00"),
+            ("B", "200-01-01T00:00:00"),
+            ("C", "2099-01-01T00:00:00"),
+            ("D", "1980-01-01T00:00:00"),
+            ("D", "1990-01-01T00:00:00"),
+            ("E", None),
+        ],
+    )
+
+    resolved = resolve_construction_years(
+        ["A", "B", "C", "D", "E", "Z"], read_construction_years(gml), max_year=2026
+    )
+
+    assert resolved == {
+        "A": (1949, None),
+        "B": (None, "malformed"),
+        "C": (None, "out_of_range"),
+        "D": (None, "ambiguous"),
+        "E": (None, "malformed"),
+        "Z": (None, "no_match"),
+    }
+
+
+def test_malformed_and_unmatched_years_become_null_and_are_counted(
+    tmp_path: Path,
+) -> None:
+    arguments = source_arguments(tmp_path)
+    arguments["buildings_gml_path"] = write_gml(
+        tmp_path / "buildings.gml", [("A", "200-01-01T00:00:00"), ("D", "1990-01-01")]
+    )
+    arguments["max_unmatched_fraction"] = 0.9
+
+    summary = build_pilot(**arguments)  # type: ignore[arg-type]
+
+    properties = json.loads(summary.geojson_path.read_text(encoding="utf-8"))[
+        "features"
+    ][0]["properties"]
+    assert properties["construction_year"] is None
+    assert summary.construction_years_valid == 0
+    assert summary.construction_years_null == 1
+    assert summary.construction_year_null_reasons == {"malformed": 1}
+    manifest = json.loads(summary.manifest_path.read_text(encoding="utf-8"))
+    assert manifest["construction_year"]["valid"] == 0
+    assert manifest["construction_year"]["null"] == 1
+    assert manifest["construction_year"]["null_reasons"] == {"malformed": 1}
+    assert manifest["construction_year"]["year_min"] is None
+    assert manifest["construction_year"]["join"]["unmatched"] == 2
+    assert manifest["construction_year"]["join"]["candidates"] == 3
+
+
+def test_unmatched_building_without_correspondence_counts_as_no_match(
+    tmp_path: Path,
+) -> None:
+    arguments = source_arguments(tmp_path)
+    arguments["buildings_gml_path"] = write_gml(
+        tmp_path / "buildings.gml", [("B", "2001-01-01T00:00:00")]
+    )
+    arguments["max_unmatched_fraction"] = 0.9
+
+    summary = build_pilot(**arguments)  # type: ignore[arg-type]
+
+    assert summary.construction_year_null_reasons == {"no_match": 1}
+    manifest = json.loads(summary.manifest_path.read_text(encoding="utf-8"))
+    assert manifest["construction_year"]["null_reasons"] == {"no_match": 1}
+
+
+def test_unmatched_threshold_is_explicit_and_fails_before_writing(
+    tmp_path: Path,
+) -> None:
+    assert MAX_UNMATCHED_FRACTION == 0.01
+    arguments = source_arguments(tmp_path)
+    arguments["buildings_gml_path"] = write_gml(
+        tmp_path / "buildings.gml", [("A", "1949-01-01T00:00:00")]
+    )
+
+    with pytest.raises(PilotError, match="correspondencia por localId"):
+        build_pilot(**arguments)  # type: ignore[arg-type]
+
+    assert not (tmp_path / "public").exists()
+    assert not (tmp_path / "out").exists()
+
+
+def test_missing_gml_fails_with_clear_error(tmp_path: Path) -> None:
+    arguments = source_arguments(tmp_path)
+    arguments["buildings_gml_path"] = tmp_path / "no-existe.gml"
+
+    with pytest.raises(PilotError, match="No existe el GML"):
+        build_pilot(**arguments)  # type: ignore[arg-type]
+
+    assert not (tmp_path / "public").exists()
+
+
+def test_gml_without_beginning_field_is_rejected(tmp_path: Path) -> None:
+    arguments = source_arguments(tmp_path)
+    arguments["buildings_gml_path"] = write_gml(
+        tmp_path / "buildings.gml", declare_beginning=False
+    )
+
+    with pytest.raises(PilotError, match="beginning"):
+        build_pilot(**arguments)  # type: ignore[arg-type]
+
+    assert not (tmp_path / "public").exists()
+
+
+def test_gml_with_other_crs_is_rejected(tmp_path: Path) -> None:
+    arguments = source_arguments(tmp_path)
+    gml = tmp_path / "buildings.gml"
+    write_gml(gml, srs="urn:ogc:def:crs:EPSG::4326")
+    gml.write_text(
+        gml.read_text(encoding="utf-8").replace("EPSG::25830", "EPSG::4326"),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(PilotError, match="EPSG:25830"):
+        build_pilot(**arguments)  # type: ignore[arg-type]
+
+
+def test_unreadable_gml_is_rejected(tmp_path: Path) -> None:
+    arguments = source_arguments(tmp_path)
+    broken = tmp_path / "broken.gml"
+    broken.write_text("esto no es un GML", encoding="utf-8")
+    arguments["buildings_gml_path"] = broken
+
+    with pytest.raises(PilotError, match="GML"):
+        build_pilot(**arguments)  # type: ignore[arg-type]
+
+
+def test_cli_declares_buildings_gml_with_catastro_default() -> None:
+    args = build_parser().parse_args([])
+
+    assert args.buildings_gml.name == "A.ES.SDGC.BU.14900.building.gml"
+    assert args.buildings_gml.parent.name == "14900"
+    assert args.buildings_gml.parent.parent.name == "qurtuba-data"
 
 
 def test_use_and_condition_normalization() -> None:

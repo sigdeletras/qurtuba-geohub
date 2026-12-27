@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   LOD1_DATUM_NOTE,
@@ -11,12 +13,12 @@ import {
   createLod1SelectionPanel,
   describeLod1Building,
   formatLod1Attributes,
+  lod1ConstructionColor,
+  lod1ConstructionLegendItems,
+  lod1ConstructionScale,
   lod1DwellingColor,
   lod1DwellingLegendItems,
   lod1DwellingScale,
-  lod1EditionColor,
-  lod1EditionLegendItems,
-  lod1EditionScale,
   lod1FillColor,
   lod1Legend,
   parseLod1Collection,
@@ -24,11 +26,11 @@ import {
   type Lod1Collection,
 } from "./viewer-lod1";
 import {
+  CONSTRUCTION_COLORS,
+  CONSTRUCTION_NO_DATA_COLOR,
   DWELLING_COLORS,
   DWELLING_NO_DATA_COLOR,
   DWELLING_ZERO_COLOR,
-  EDITION_COLORS,
-  EDITION_NO_DATA_COLOR,
   LOD1_USE_COLORS,
   SELECTED_FILL,
 } from "./viewer-lod1-legend";
@@ -73,7 +75,7 @@ function sampleFeature(
       units: 5,
       parts: 2,
       volume_m3: 768,
-      edit_date: "2012-08-16",
+      construction_year: 1969,
       cadastre_url:
         "https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCListaBienes.aspx?rc1=1234567&rc2=AB1234A",
       facade_image_url:
@@ -122,7 +124,8 @@ describe("parseLod1Collection", () => {
     expect(parsed?.features[0]?.properties.building_id).toBe("1234567AB1234A");
     expect(parsed?.features[0]?.properties.use).toBe("residential");
     expect(parsed?.features[0]?.properties.parts).toBe(2);
-    expect(parsed?.features[0]?.properties.edit_date).toBe("2012-08-16");
+    expect(parsed?.features[0]?.properties.construction_year).toBe(1969);
+    expect(parsed?.features[0]?.properties).not.toHaveProperty("edit_date");
     expect(parsed?.features[0]?.properties.cadastre_url).toContain(
       "OVCListaBienes.aspx",
     );
@@ -178,18 +181,38 @@ describe("parseLod1Collection", () => {
     ).toBeNull();
   });
 
-  it("drops malformed edit dates and non-http links while keeping missing data", () => {
+  it("accepts only integer construction years of four digits up to the current year", () => {
+    const yearOf = (value: unknown): number | null =>
+      parseLod1Collection({
+        type: "FeatureCollection",
+        features: [sampleFeature({ construction_year: value as number | null })],
+      })?.features[0]?.properties.construction_year ?? null;
+    const currentYear = new Date().getFullYear();
+
+    expect(yearOf(1000)).toBe(1000);
+    expect(yearOf(1969)).toBe(1969);
+    expect(yearOf(currentYear)).toBe(currentYear);
+    expect(yearOf(null)).toBeNull();
+    expect(yearOf(undefined)).toBeNull();
+    expect(yearOf("1969")).toBeNull();
+    expect(yearOf("2012-08-16")).toBeNull();
+    expect(yearOf(1969.5)).toBeNull();
+    expect(yearOf(999)).toBeNull();
+    expect(yearOf(200)).toBeNull();
+    expect(yearOf(currentYear + 1)).toBeNull();
+    expect(yearOf(Number.NaN)).toBeNull();
+  });
+
+  it("drops non-http links while keeping missing data", () => {
     const parsed = parseLod1Collection({
       type: "FeatureCollection",
       features: [
         sampleFeature({
-          edit_date: "16/08/2012",
           cadastre_url: "javascript:alert(1)",
           facade_image_url: "data:image/jpeg;base64,AAAA",
         }),
       ],
     });
-    expect(parsed?.features[0]?.properties.edit_date).toBeNull();
     expect(parsed?.features[0]?.properties.cadastre_url).toBeNull();
     expect(parsed?.features[0]?.properties.facade_image_url).toBeNull();
   });
@@ -348,65 +371,65 @@ describe("createLod1Layer", () => {
     });
   });
 
-  it("colours by edit-date quantile classes with a separate cool ramp", () => {
+  it("colours by construction-year quantile classes with a separate cool ramp", () => {
     const collection: Lod1Collection = {
       type: "FeatureCollection",
-      features: [
-        "2001-01-01",
-        "2001-02-01",
-        "2001-03-01",
-        "2003-04-01",
-        "2007-05-01",
-        "2012-06-01",
-        "2015-07-01",
-        "2026-08-01",
-      ].map((edit_date, index) =>
-        sampleFeature({ building_id: `E${index}`, edit_date }),
+      features: [2001, 2001, 2001, 2003, 2007, 2012, 2015, 2026].map(
+        (construction_year, index) =>
+          sampleFeature({ building_id: `E${index}`, construction_year }),
       ),
     };
-    const scale = lod1EditionScale(collection);
+    const scale = lod1ConstructionScale(collection);
     expect(scale).not.toBeNull();
     expect(scale?.breaks).toEqual([2001, 2002, 2003, 2007, 2012, 2015]);
     expect(scale?.min).toBe(2001);
     expect(scale?.max).toBe(2026);
     expect(scale?.hasMissing).toBe(false);
 
-    expect(lod1EditionColor("2001-01-01", scale)).toEqual(EDITION_COLORS[0]);
-    expect(lod1EditionColor("2002-10-07", scale)).toEqual(EDITION_COLORS[1]);
-    expect(lod1EditionColor("2003-02-04", scale)).toEqual(EDITION_COLORS[2]);
-    expect(lod1EditionColor("2004-01-01", scale)).toEqual(EDITION_COLORS[3]);
-    expect(lod1EditionColor("2012-12-31", scale)).toEqual(EDITION_COLORS[4]);
-    expect(lod1EditionColor("2015-01-01", scale)).toEqual(EDITION_COLORS[5]);
-    expect(lod1EditionColor("2016-01-01", scale)).toEqual(EDITION_COLORS[6]);
-    expect(lod1EditionColor(null, scale)).toEqual(EDITION_NO_DATA_COLOR);
-    expect(EDITION_COLORS[0]).not.toEqual(DWELLING_COLORS[0]);
+    expect(lod1ConstructionColor(2001, scale)).toEqual(CONSTRUCTION_COLORS[0]);
+    expect(lod1ConstructionColor(2002, scale)).toEqual(CONSTRUCTION_COLORS[1]);
+    expect(lod1ConstructionColor(2003, scale)).toEqual(CONSTRUCTION_COLORS[2]);
+    expect(lod1ConstructionColor(2004, scale)).toEqual(CONSTRUCTION_COLORS[3]);
+    expect(lod1ConstructionColor(2012, scale)).toEqual(CONSTRUCTION_COLORS[4]);
+    expect(lod1ConstructionColor(2015, scale)).toEqual(CONSTRUCTION_COLORS[5]);
+    expect(lod1ConstructionColor(2016, scale)).toEqual(CONSTRUCTION_COLORS[6]);
+    expect(lod1ConstructionColor(null, scale)).toEqual(CONSTRUCTION_NO_DATA_COLOR);
+    expect(CONSTRUCTION_COLORS[0]).not.toEqual(DWELLING_COLORS[0]);
     expect(
       lod1FillColor(
-        sampleFeature({ edit_date: "2001-01-01" }).properties,
+        sampleFeature({ construction_year: 2001 }).properties,
         "1234567AB1234A",
-        "edition",
+        "construction",
         null,
         scale,
       ),
     ).toEqual(SELECTED_FILL);
+    expect(
+      lod1FillColor(
+        sampleFeature({ building_id: "X", construction_year: null }).properties,
+        null,
+        "construction",
+        null,
+        scale,
+      ),
+    ).toEqual(CONSTRUCTION_NO_DATA_COLOR);
 
     const layer = createLod1Layer(collection, null, vi.fn(), {
-      colorMode: "edition",
-      editionScale: scale,
+      colorMode: "construction",
+      constructionScale: scale,
     });
     const getFillColor = layer.props.getFillColor as unknown as (
       feature: Lod1BuildingFeature,
     ) => number[];
     expect(getFillColor(collection.features[0] as Lod1BuildingFeature)).toEqual(
-      EDITION_COLORS[0],
+      CONSTRUCTION_COLORS[0],
     );
     expect(layer.props.updateTriggers).toEqual({
-      getFillColor: "edition|||2001,2002,2003,2007,2012,2015",
+      getFillColor: "construction|||2001,2002,2003,2007,2012,2015",
     });
 
-    const legend = lod1Legend("edition", null, scale);
-    expect(legend.title).toContain("Fecha de edición");
-    expect(legend.title).toContain("cuantiles");
+    const legend = lod1Legend("construction", null, scale);
+    expect(legend.title).toBe("Fecha de construcción (7 clases por cuantiles)");
     expect(legend.items.map((item) => item.label)).toEqual([
       "2001",
       "2002",
@@ -416,13 +439,43 @@ describe("createLod1Layer", () => {
       "2013–2015",
       "2016–2026",
     ]);
-    expect(lod1EditionLegendItems(scale)).toHaveLength(7);
+    expect(lod1ConstructionLegendItems(scale)).toHaveLength(7);
     if (!scale) {
-      throw new Error("La escala de edición debería existir.");
+      throw new Error("La escala de construcción debería existir.");
     }
+    const withMissing = lod1Legend("construction", null, {
+      ...scale,
+      hasMissing: true,
+    });
+    expect(withMissing.items).toHaveLength(8);
+    expect(withMissing.items[7]?.label).toBe("Sin dato");
+    expect(withMissing.items[7]?.color).not.toBe(withMissing.items[0]?.color);
+  });
+
+  it("derives the construction cut points from the data and ignores missing years", () => {
+    const years = [
+      1900, 1925, 1950, 1957, 1960, 1965, 1969, 1970, 1973, 1980, 1994, 2001, 2005,
+      2026,
+    ];
+    const collection: Lod1Collection = {
+      type: "FeatureCollection",
+      features: [...years, null, null].map((construction_year, index) =>
+        sampleFeature({ building_id: `Y${index}`, construction_year }),
+      ),
+    };
+    const scale = lod1ConstructionScale(collection);
+
+    expect(scale?.hasMissing).toBe(true);
+    expect(scale?.min).toBe(1900);
+    expect(scale?.max).toBe(2026);
+    expect(scale?.breaks).toHaveLength(6);
+    for (let index = 1; index < (scale?.breaks.length ?? 0); index += 1) {
+      expect(scale?.breaks[index]).toBeGreaterThan(scale?.breaks[index - 1] ?? 0);
+    }
+    expect(lod1ConstructionScale({ features: [] })).toBeNull();
     expect(
-      lod1Legend("edition", null, { ...scale, hasMissing: true }).items,
-    ).toHaveLength(8);
+      lod1ConstructionScale({ features: [sampleFeature({ construction_year: null })] }),
+    ).toBeNull();
   });
 });
 
@@ -433,7 +486,7 @@ describe("selection formatting", () => {
 
     expect(selection.buildingId).toBe("1234567AB1234A");
     expect(selection.useLabel).toBe("Residencial");
-    expect(selection.editDate).toBe("2012-08-16");
+    expect(selection.constructionYear).toBe(1969);
     expect(selection.cadastreUrl).toContain("OVCListaBienes.aspx");
     expect(selection.facadeImageUrl).toContain("RecuperarFotoFachadaGet");
     expect(attributes).toHaveLength(11);
@@ -443,8 +496,8 @@ describe("selection formatting", () => {
       href: selection.cadastreUrl,
     });
     expect(attributes).toContainEqual({
-      label: "Fecha de edición",
-      value: "16/08/2012",
+      label: "Fecha de construcción",
+      value: "1969",
     });
     expect(attributes).toContainEqual({
       label: "Imagen de fachada",
@@ -459,7 +512,7 @@ describe("selection formatting", () => {
     const labels = attributes.map((attribute) => attribute.label);
     expect(labels).toEqual([
       "Referencia catastral",
-      "Fecha de edición",
+      "Fecha de construcción",
       "Uso prioritario",
       "Inmuebles",
       "Inmuebles residenciales",
@@ -471,6 +524,7 @@ describe("selection formatting", () => {
       "Imagen de fachada",
     ]);
     for (const old of [
+      "Fecha de edición",
       "Uso",
       "Viviendas",
       "Unidades del edificio",
@@ -509,7 +563,7 @@ describe("selection formatting", () => {
         dwellings: null,
         units: null,
         height_quality: null,
-        edit_date: null,
+        construction_year: null,
         cadastre_url: null,
         facade_image_url: null,
       }),
@@ -521,8 +575,8 @@ describe("selection formatting", () => {
       value: "No disponible",
     });
     expect(attributes).toContainEqual({
-      label: "Fecha de edición",
-      value: "No disponible",
+      label: "Fecha de construcción",
+      value: "Sin dato",
     });
     expect(attributes).toContainEqual({
       label: "Imagen de fachada",
@@ -668,7 +722,7 @@ describe("createLod1SelectionPanel", () => {
     expect(fields?.querySelectorAll("dt")).toHaveLength(11);
     expect(fields?.textContent).toContain("Referencia catastral");
     expect(fields?.textContent).toContain("1234567AB1234A");
-    expect(fields?.textContent).toContain("16/08/2012");
+    expect(fields?.textContent).toContain("1969");
     expect(fields?.textContent).toContain("Residencial");
     expect(clearButton?.textContent).toBe("Limpiar selección");
     const referenceLink =
@@ -915,7 +969,7 @@ describe("createLod1SelectionPanel", () => {
     expect(root.textContent).toContain("Sin uso declarado");
   });
 
-  it("switches the thematic legend between use, dwellings and edition", () => {
+  it("switches the thematic legend between use, dwellings and construction", () => {
     const root = document.createElement("div");
     renderViewerLayout(
       root,
@@ -931,19 +985,11 @@ describe("createLod1SelectionPanel", () => {
       ),
     };
     const scale = lod1DwellingScale(collection);
-    const editionCollection: Lod1Collection = {
+    const constructionCollection: Lod1Collection = {
       type: "FeatureCollection",
-      features: [
-        "2001-01-01",
-        "2001-02-01",
-        "2001-03-01",
-        "2003-04-01",
-        "2007-05-01",
-        "2012-06-01",
-        "2015-07-01",
-        "2026-08-01",
-      ].map((edit_date, index) =>
-        sampleFeature({ building_id: `E${index}`, edit_date }),
+      features: [2001, 2001, 2001, 2003, 2007, 2012, 2015, 2026].map(
+        (construction_year, index) =>
+          sampleFeature({ building_id: `E${index}`, construction_year }),
       ),
     };
     const themeButtons = root.querySelectorAll("[data-lod1-theme]");
@@ -956,9 +1002,11 @@ describe("createLod1SelectionPanel", () => {
     const dwellingsButton = root.querySelector<HTMLButtonElement>(
       '[data-lod1-theme="dwellings"]',
     );
-    const editionButton = root.querySelector<HTMLButtonElement>(
-      '[data-lod1-theme="edition"]',
+    const constructionButton = root.querySelector<HTMLButtonElement>(
+      '[data-lod1-theme="construction"]',
     );
+    expect(constructionButton?.textContent).toBe("Construcción");
+    expect(root.querySelector('[data-lod1-theme="edition"]')).toBeNull();
     expect(title?.textContent).toContain("cuantiles");
     expect(list?.querySelectorAll("li")).toHaveLength(8);
     expect(list?.textContent).toContain("0 inmuebles residenciales");
@@ -974,15 +1022,47 @@ describe("createLod1SelectionPanel", () => {
     expect(onThemeChange).toHaveBeenCalledWith("dwellings");
     expect(dwellingsButton?.getAttribute("aria-pressed")).toBe("true");
 
-    const editionScale = lod1EditionScale(editionCollection);
-    panel.setLegend(lod1Legend("edition", scale, editionScale));
-    expect(title?.textContent).toContain("Fecha de edición");
+    const constructionScale = lod1ConstructionScale(constructionCollection);
+    panel.setLegend(lod1Legend("construction", scale, constructionScale));
+    expect(title?.textContent).toContain("Fecha de construcción");
     expect(list?.querySelectorAll("li")).toHaveLength(7);
     expect(list?.textContent).toContain("2001");
     expect(list?.textContent).toContain("2016–2026");
-    editionButton?.click();
-    expect(onThemeChange).toHaveBeenCalledWith("edition");
-    expect(editionButton?.getAttribute("aria-pressed")).toBe("true");
+    constructionButton?.click();
+    expect(onThemeChange).toHaveBeenCalledWith("construction");
+    expect(constructionButton?.getAttribute("aria-pressed")).toBe("true");
     expect(dwellingsButton?.getAttribute("aria-pressed")).toBe("false");
+  });
+});
+
+describe("GeoJSON publicado del piloto", () => {
+  const payload = JSON.parse(
+    readFileSync(resolve(process.cwd(), "public/data/lod1/noroeste.geojson"), "utf8"),
+  ) as { features: Array<{ properties: Record<string, unknown> }> };
+
+  it("publica construction_year y ya no edit_date", () => {
+    expect(payload.features).toHaveLength(1370);
+    for (const feature of payload.features) {
+      expect(feature.properties).not.toHaveProperty("edit_date");
+      const year = feature.properties.construction_year;
+      expect(
+        year === null || (Number.isInteger(year) && (year as number) >= 1000),
+      ).toBe(true);
+    }
+    const collection = parseLod1Collection({ type: "FeatureCollection", ...payload });
+    expect(collection?.features).toHaveLength(1370);
+    const years = collection?.features.map(
+      (feature) => feature.properties.construction_year,
+    );
+    expect(years?.filter((year) => year !== null)).toHaveLength(1368);
+    expect(years?.filter((year) => year === null)).toHaveLength(2);
+  });
+
+  it("deriva de los datos los cortes de cuantiles del piloto", () => {
+    const collection = parseLod1Collection({ type: "FeatureCollection", ...payload });
+    const scale = lod1ConstructionScale(collection ?? { features: [] });
+
+    expect(scale).toMatchObject({ min: 1900, max: 2026, hasMissing: true });
+    expect(scale?.breaks).toEqual([1957, 1969, 1973, 1994, 2001, 2005]);
   });
 });

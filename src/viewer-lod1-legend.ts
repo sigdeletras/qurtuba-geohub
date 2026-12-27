@@ -60,10 +60,10 @@ export const DWELLING_COLORS: RgbaColor[] = [
   [128, 0, 38, 230],
 ];
 
-export const EDITION_NO_DATA_COLOR: RgbaColor = [130, 130, 130, 195];
+export const CONSTRUCTION_NO_DATA_COLOR: RgbaColor = [130, 130, 130, 195];
 
-/** Rampa secuencial fría (BuPu) para la fecha de edición, distinta de viviendas. */
-export const EDITION_COLORS: RgbaColor[] = [
+/** Rampa secuencial fría (BuPu) para la fecha de construcción, distinta de viviendas. */
+export const CONSTRUCTION_COLORS: RgbaColor[] = [
   [237, 248, 251, 215],
   [191, 211, 230, 220],
   [158, 188, 218, 220],

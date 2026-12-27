@@ -1562,7 +1562,7 @@
       "lod1-noroeste-piloto",
       "lod1-ficha-simplificada"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "El pipeline une beginning del GML por localId y normaliza a construction_year (4 dígitos, 1000 al año de ejecución); malformados y sin correspondencia pasan a null y se cuentan en el manifiesto.",
       "El GeoJSON regenerado no contiene edit_date y sí construction_year; el manifiesto declara el GML (sha256) y los recuentos de válidos y nulos.",
@@ -1575,8 +1575,11 @@
       "Issue #205: https://github.com/sigdeletras/qurtuba-geohub/issues/205",
       "2026-12-27: investigación sobre el GML municipal: 37.850 edificios con un beginning cada uno; BuildingPart no lo contiene; 156 malformados; solo precisión de año; GDAL lo lee del GML, la omisión es de la exportación a Building_INSPIRE.gpkg (causa no verificada).",
       "2026-12-27: decisiones del mantenedor: unir desde el GML por localId, malformados a null, construction_year sustituye a edit_date.",
-      "Especificación L2 provisional pendiente de aprobación del mantenedor: docs/specs/lod1-fecha-construccion.md."
+      "Especificación L2 aprobada por el mantenedor el 2026-12-27: docs/specs/lod1-fecha-construccion.md.",
+      "2026-12-27 (implementación, sesión 102): pipeline 0.4.0 con --buildings-gml (read_construction_years, resolve_construction_years, construction_year_outcome; umbral de fallo MAX_UNMATCHED_FRACTION = 1 % de los candidatos sin correspondencia por localId). noroeste.geojson y manifiesto regenerados con qurtuba-build-lod1-pilot: 1.370 edificios, 1.368 años válidos (1900–2026) y 2 nulos (malformed=2), 0 sin correspondencia; sha256 del GML 3de31d14d5abf6b2d4cd46da34df71544e8910d3f225454d60977f5764898514; geojson 1.614.445 bytes (sha256 b830cb2610218ee2f70e5436e149031c7dd066954b190c0d2200ded73b61aa30), regeneración determinista (mismo sha256 en dos ejecuciones); el resto de propiedades, geometrías y recuentos idéntico al GeoJSON anterior.",
+      "2026-12-27: contraste de 20 edificios al azar del piloto (semilla 205) con beginning del GML por regex independiente: 20 de 20 coinciden; comprobación completa de los 1.370: 0 discrepancias. Sin contraste con la Sede Electrónica del Catastro (no consultable desde la sesión): pendiente del mantenedor.",
+      "2026-12-27: gates en verde: ruff check, ruff format --check, mypy src, pytest (312 tests), npm run check (361 tests Vitest en 26 ficheros y 9 tests Node) y npm run build. Pendiente: validación independiente con feature-validator en sesión distinta y revisión manual a 375 y 1280 px (ficha, temática, leyenda y resumen)."
     ],
-    "notes": "Nivel L2 provisional (cambio de contrato de datos y calidad de datos). No usa end (semántica no verificada). El histograma del resumen pasa de años 2001–2026 a décadas. Requiere regenerar noroeste.geojson y su manifiesto."
+    "notes": "Nivel L2 (cambio de contrato de datos y calidad de datos); implementación en la misma PR que la documentación. Año de construcción solo con precisión de año; años de 3 dígitos y '--01-01' pasan a null (no se corrigen). Se añade el motivo ambiguous (localId repetido en el GML) a los motivos de nulo del manifiesto. No usa end (semántica no verificada). El histograma del resumen pasa de años 2001–2026 a décadas. noroeste.geojson y su manifiesto se regeneran con el pipeline."
   }
 ]

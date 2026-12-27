@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -14,12 +15,13 @@ from typing import Any, cast
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import pyogrio
 import shapely
-from pyproj import Transformer
+from pyproj import CRS, Transformer
 from shapely.geometry import shape
 from shapely.geometry.base import BaseGeometry
 
-PIPELINE_VERSION = "0.3.0"
+PIPELINE_VERSION = "0.4.0"
 SOURCE_CRS = "EPSG:25830"
 WEB_CRS = "EPSG:4326"
 MIN_AREA_M2 = 0.01
@@ -48,12 +50,32 @@ BUILDING_REQUIRED_COLUMNS = (
     "numberOfBuildingUnits",
     "numberOfDwellings",
     "value",
-    "beginLifespanVersion",
     "sedecatastro_url",
     "facade_image_url",
 )
 
-ISO_DATE_PREFIX = re.compile(r"^\d{4}-\d{2}-\d{2}")
+BUILDINGS_GML_LAYER = "Building"
+GML_CONSTRUCTION_COLUMNS = ("localId", "beginning")
+
+# `beginning` (dateOfConstruction/DateOfEvent) llega como AAAA-MM-DDThh:mm:ss. Solo
+# se acepta un año de cuatro dígitos; no se interpreta zona horaria ni se convierte.
+CONSTRUCTION_DATE_PREFIX = re.compile(r"^(\d{4})-\d{2}-\d{2}")
+CONSTRUCTION_YEAR_MIN = 1000
+CONSTRUCTION_YEAR_NULL_REASONS = (
+    "no_match",
+    "ambiguous",
+    "malformed",
+    "out_of_range",
+)
+# Umbral de fallo: si más de este porcentaje de los edificios candidatos del piloto
+# no tiene correspondencia por localId en el GML, el GML no es el de la capa base.
+MAX_UNMATCHED_FRACTION = 0.01
+CONSTRUCTION_YEAR_PRECISION_NOTE = (
+    "Catastro INSPIRE informa 'beginning' con precisión de año (los valores bien "
+    "formados son AAAA-01-01T00:00:00); solo se publica el año. Los valores sin "
+    "año fiable (año desconocido '--01-01', años truncados de tres dígitos o fuera "
+    "de rango) se publican como null y no se corrigen. No se usa 'end'."
+)
 
 BOUNDARY_PROPERTIES = (
     "name",
@@ -126,6 +148,10 @@ class PilotSummary:
     content_sha256: str
     source_sha256: str
     buildings_sha256: str
+    buildings_gml_sha256: str
+    construction_years_valid: int
+    construction_years_null: int
+    construction_year_null_reasons: dict[str, int]
 
 
 @dataclass
@@ -406,12 +432,104 @@ def _text(value: object) -> str | None:
     return str(value)
 
 
-def _iso_date(value: object) -> str | None:
-    """Fecha ISO (YYYY-MM-DD) a partir del valor GML, o None si no es válida."""
+def construction_year_outcome(
+    value: object, *, max_year: int
+) -> tuple[int | None, str | None]:
+    """Año de construcción a partir de `beginning`, o (None, motivo) si no vale.
+
+    Solo se acepta un año de cuatro dígitos entre CONSTRUCTION_YEAR_MIN y max_year.
+    Sin zona horaria ni conversión de fecha. Los valores malformados (vacío, año
+    desconocido `--01-01`, años truncados como `200-01-01`) no se corrigen.
+    """
     text = _text(value)
-    if text is None or not ISO_DATE_PREFIX.match(text):
-        return None
-    return text[:10]
+    if text is None:
+        return None, "malformed"
+    match = CONSTRUCTION_DATE_PREFIX.match(text.strip())
+    if match is None:
+        return None, "malformed"
+    year = int(match.group(1))
+    if year < CONSTRUCTION_YEAR_MIN or year > max_year:
+        return None, "out_of_range"
+    return year, None
+
+
+def _construction_year(value: object, *, max_year: int) -> int | None:
+    return construction_year_outcome(value, max_year=max_year)[0]
+
+
+def read_construction_years(path: Path) -> pd.DataFrame:
+    """Lee `localId` y `beginning` de la capa Building del GML de Catastro."""
+    if not path.is_file():
+        raise PilotError(f"No existe el GML de edificios de Catastro: {path}")
+    try:
+        layer_names = [str(name) for name, _ in pyogrio.list_layers(path)]
+    except Exception as exc:  # noqa: BLE001 - se traduce a un error de contrato
+        raise PilotError(f"No se pudo leer el GML de edificios {path}: {exc}") from exc
+    if BUILDINGS_GML_LAYER not in layer_names:
+        raise PilotError(
+            f"El GML de edificios no contiene la capa {BUILDINGS_GML_LAYER}: {path}"
+        )
+
+    try:
+        info = pyogrio.read_info(path, layer=BUILDINGS_GML_LAYER)
+    except Exception as exc:  # noqa: BLE001 - se traduce a un error de contrato
+        raise PilotError(f"No se pudo leer el GML de edificios {path}: {exc}") from exc
+    fields = {str(name) for name in info["fields"]}
+    missing = [column for column in GML_CONSTRUCTION_COLUMNS if column not in fields]
+    if missing:
+        raise PilotError(
+            "El GML de edificios no declara los campos obligatorios: "
+            + ", ".join(sorted(missing))
+            + " (dateOfConstruction/DateOfEvent/beginning); revisa el .gfs."
+        )
+    crs = info.get("crs")
+    if crs is None or CRS.from_user_input(crs).to_epsg() != 25830:
+        declared = str(crs) if crs is not None else "sin CRS"
+        raise PilotError(
+            f"El GML de edificios debe estar en EPSG:25830; declara {declared}."
+        )
+
+    try:
+        frame = pyogrio.read_dataframe(
+            path,
+            layer=BUILDINGS_GML_LAYER,
+            columns=list(GML_CONSTRUCTION_COLUMNS),
+            read_geometry=False,
+        )
+    except Exception as exc:  # noqa: BLE001 - se traduce a un error de contrato
+        raise PilotError(f"No se pudo leer el GML de edificios {path}: {exc}") from exc
+    if frame["localId"].isna().any():
+        raise PilotError("El GML de edificios contiene localId nulos.")
+    return pd.DataFrame(
+        {
+            "localId": frame["localId"].astype(str),
+            "beginning": frame["beginning"],
+        }
+    )
+
+
+def resolve_construction_years(
+    local_ids: Iterable[str], gml: pd.DataFrame, *, max_year: int
+) -> dict[str, tuple[int | None, str | None]]:
+    """Une `beginning` por localId; devuelve (año, motivo del nulo) por edificio.
+
+    Un localId ausente del GML da `no_match`; repetido en el GML (varios
+    `beginning` posibles) da `ambiguous`; el resto, según el valor.
+    """
+    counts = gml["localId"].value_counts()
+    values = dict(zip(gml["localId"], gml["beginning"], strict=True))
+    resolved: dict[str, tuple[int | None, str | None]] = {}
+    for local_id in local_ids:
+        occurrences = int(counts.get(local_id, 0))
+        if occurrences == 0:
+            resolved[local_id] = (None, "no_match")
+        elif occurrences > 1:
+            resolved[local_id] = (None, "ambiguous")
+        else:
+            resolved[local_id] = construction_year_outcome(
+                values[local_id], max_year=max_year
+            )
+    return resolved
 
 
 def _http_url(value: object) -> str | None:
@@ -461,7 +579,10 @@ def aggregate_parts(parts: gpd.GeoDataFrame) -> dict[str, BuildingAggregate]:
 
 
 def _building_properties(
-    row: Any, aggregate: BuildingAggregate, footprint_m2: float
+    row: Any,
+    aggregate: BuildingAggregate,
+    footprint_m2: float,
+    construction_year: int | None,
 ) -> dict[str, Any]:
     use = normalize_use(row.currentUse)
     volume_m3 = footprint_m2 * aggregate.height
@@ -482,10 +603,19 @@ def _building_properties(
         "units": _int_or_none(row.numberOfBuildingUnits),
         "parts": aggregate.parts_eligible,
         "volume_m3": round(volume_m3, 1),
-        "edit_date": _iso_date(row.beginLifespanVersion),
+        "construction_year": construction_year,
         "cadastre_url": _http_url(row.sedecatastro_url),
         "facade_image_url": _http_url(row.facade_image_url),
     }
+
+
+def _json_value(value: object) -> object:
+    """Valor serializable: nulos de pandas a None y enteros de NumPy a int."""
+    if is_missing(value):
+        return None
+    if isinstance(value, np.integer):
+        return int(value)
+    return value
 
 
 def build_features(buildings: gpd.GeoDataFrame) -> tuple[dict[str, Any], bytes]:
@@ -507,13 +637,13 @@ def build_features(buildings: gpd.GeoDataFrame) -> tuple[dict[str, Any], bytes]:
         "units",
         "parts",
         "volume_m3",
-        "edit_date",
+        "construction_year",
         "cadastre_url",
         "facade_image_url",
     )
     features: list[dict[str, Any]] = []
     for row in web.itertuples(index=False):
-        properties = {name: getattr(row, name) for name in property_names}
+        properties = {name: _json_value(getattr(row, name)) for name in property_names}
         features.append(
             {
                 "type": "Feature",
@@ -525,6 +655,11 @@ def build_features(buildings: gpd.GeoDataFrame) -> tuple[dict[str, Any], bytes]:
     collection: dict[str, Any] = {"type": "FeatureCollection", "features": features}
     content = json.dumps(collection, ensure_ascii=False, separators=(",", ":")) + "\n"
     return collection, content.encode("utf-8")
+
+
+def _year_bound(eligible: gpd.GeoDataFrame, bound: Any) -> int | None:
+    years = [int(year) for year in eligible["construction_year"].dropna()]
+    return int(bound(years)) if years else None
 
 
 def _write_bytes(path: Path, content: bytes) -> None:
@@ -556,13 +691,18 @@ def build_pilot(
     parts_layer: str,
     buildings_path: Path,
     buildings_layer: str,
+    buildings_gml_path: Path,
     boundary_path: Path,
     output_dir: Path,
     public_dir: Path,
     dataset_name: str = "noroeste",
+    max_unmatched_fraction: float = MAX_UNMATCHED_FRACTION,
+    reference_year: int | None = None,
 ) -> PilotSummary:
     parts_path = parts_path.resolve()
     buildings_path = buildings_path.resolve()
+    buildings_gml_path = buildings_gml_path.resolve()
+    max_year = reference_year if reference_year is not None else datetime.now(UTC).year
     boundary_path = boundary_path.resolve()
     output_dir = output_dir.resolve()
     public_dir = public_dir.resolve()
@@ -570,6 +710,8 @@ def build_pilot(
     parts_sha256 = sha256_file(parts_path)
     buildings_sha256 = sha256_file(buildings_path)
     boundary, boundary_properties = load_boundary(boundary_path)
+    gml_years = read_construction_years(buildings_gml_path)
+    buildings_gml_sha256 = sha256_file(buildings_gml_path)
 
     parts = read_source(parts_path, parts_layer, "la capa de partes de edificio")
     validate_parts(parts)
@@ -581,6 +723,20 @@ def build_pilot(
         raise PilotError(
             "Ningún edificio del insumo tiene su centroide dentro del "
             "polígono de ámbito."
+        )
+
+    candidate_years = resolve_construction_years(
+        [str(local_id) for local_id in candidates["localId"]],
+        gml_years,
+        max_year=max_year,
+    )
+    unmatched = sum(1 for _, reason in candidate_years.values() if reason == "no_match")
+    if unmatched > max_unmatched_fraction * len(candidates):
+        raise PilotError(
+            f"{unmatched} de {len(candidates)} edificios candidatos no tienen "
+            "correspondencia por localId en el GML de Catastro (umbral "
+            f"{max_unmatched_fraction:.0%}); el GML no parece corresponder a la "
+            "capa base de edificios."
         )
 
     part_rows = parts[parts["catastro_ref"].isin(set(candidates["localId"]))].copy()
@@ -639,7 +795,9 @@ def build_pilot(
 
         geometry = cast(BaseGeometry, row.geometry)
         footprint_m2 = float(geometry.area)
-        properties = _building_properties(row, aggregate, footprint_m2)
+        properties = _building_properties(
+            row, aggregate, footprint_m2, candidate_years[reference][0]
+        )
         eligible_rows.append(
             {
                 **properties,
@@ -658,6 +816,7 @@ def build_pilot(
                 "generated_at": generated_at,
                 "source_sha256": parts_sha256,
                 "buildings_sha256": buildings_sha256,
+                "buildings_gml_sha256": buildings_gml_sha256,
             }
         )
         eligible_geometries.append(geometry)
@@ -675,6 +834,20 @@ def build_pilot(
         eligible_rows, geometry=eligible_geometries, crs=SOURCE_CRS
     ).sort_values("building_id", kind="stable")
     eligible = eligible.reset_index(drop=True)
+    eligible["construction_year"] = pd.array(
+        [candidate_years[str(reference)][0] for reference in eligible["building_id"]],
+        dtype="Int64",
+    )
+    years_valid = int(eligible["construction_year"].notna().sum())
+    year_null_reasons = {reason: 0 for reason in CONSTRUCTION_YEAR_NULL_REASONS}
+    for reference in eligible["building_id"]:
+        null_reason = candidate_years[str(reference)][1]
+        if null_reason is not None:
+            year_null_reasons[null_reason] += 1
+    year_null_reasons = {
+        reason: count for reason, count in year_null_reasons.items() if count
+    }
+    years_null = int(len(eligible)) - years_valid
 
     excluded = gpd.GeoDataFrame(
         excluded_rows, geometry=excluded_geometries, crs=SOURCE_CRS
@@ -727,6 +900,15 @@ def build_pilot(
                 "sha256": buildings_sha256,
                 "features": int(len(buildings)),
             },
+            "buildings_gml": {
+                "file": buildings_gml_path.name,
+                "layer": BUILDINGS_GML_LAYER,
+                "sha256": buildings_gml_sha256,
+                "features": int(len(gml_years)),
+                "join_key": "localId",
+                "field": "beginning",
+                "field_path": "dateOfConstruction/DateOfEvent/beginning",
+            },
         },
         "boundary": {
             **boundary_properties,
@@ -746,6 +928,26 @@ def build_pilot(
                 "linked": int(len(parts)),
                 "eligible": parts_eligible,
                 "excluded": int(len(parts) - parts_eligible),
+            },
+        },
+        "construction_year": {
+            "source_field": "beginning",
+            "precision": "year",
+            "precision_note": CONSTRUCTION_YEAR_PRECISION_NOTE,
+            "valid_range": {"min": CONSTRUCTION_YEAR_MIN, "max": max_year},
+            "valid": years_valid,
+            "null": years_null,
+            "null_reasons": year_null_reasons,
+            "year_min": _year_bound(eligible, min),
+            "year_max": _year_bound(eligible, max),
+            "join": {
+                "candidates": int(len(candidates)),
+                "unmatched": unmatched,
+                "max_unmatched_fraction": max_unmatched_fraction,
+                "rule": (
+                    "error si los edificios candidatos sin correspondencia en el GML "
+                    "superan max_unmatched_fraction de los candidatos"
+                ),
             },
         },
         "exclusions": {
@@ -813,6 +1015,8 @@ def build_pilot(
         raise PilotError("El insumo de partes cambió durante la ejecución.")
     if sha256_file(buildings_path) != buildings_sha256:
         raise PilotError("El insumo de edificios cambió durante la ejecución.")
+    if sha256_file(buildings_gml_path) != buildings_gml_sha256:
+        raise PilotError("El GML de edificios cambió durante la ejecución.")
 
     return PilotSummary(
         buildings_candidates=int(len(candidates)),
@@ -830,6 +1034,10 @@ def build_pilot(
         content_sha256=content_sha256,
         source_sha256=parts_sha256,
         buildings_sha256=buildings_sha256,
+        buildings_gml_sha256=buildings_gml_sha256,
+        construction_years_valid=years_valid,
+        construction_years_null=years_null,
+        construction_year_null_reasons=year_null_reasons,
     )
 
 

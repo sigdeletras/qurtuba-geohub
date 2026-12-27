@@ -43,6 +43,20 @@
 
 ## Registro de sesiones
 
+### Sesión 102
+
+- Fecha: 2026-12-27
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), implementación delegada.
+- Objetivo: implementar `lod1-fecha-construccion` (Issue #205, L2, `docs/specs/lod1-fecha-construccion.md`, spec aprobada por el mantenedor), en la misma PR que la documentación. Estado `passing`; pendiente de integración y de validación independiente con `feature-validator` en sesión distinta.
+- Rama: `docs/lod1-fecha-construccion`.
+- Implementado (pipeline 0.4.0): `--buildings-gml` (por defecto `qurtuba-data/14900/A.ES.SDGC.BU.14900.building.gml`); `read_construction_years` lee `localId` y `beginning` de la capa `Building` con pyogrio (sin geometría; error claro si el GML no existe, no se lee, no declara `beginning` o no está en EPSG:25830) y `resolve_construction_years` los une por `localId`; `construction_year_outcome` acepta solo año de 4 dígitos entre 1000 y el año de la ejecución. Nulos con motivo (`no_match`, `ambiguous` por `localId` repetido, `malformed`, `out_of_range`) contados en el manifiesto junto con el `sha256` del GML y la nota de precisión de año. Umbral de fallo `MAX_UNMATCHED_FRACTION` = 1 % de los edificios candidatos sin correspondencia (con test). `edit_date` y `beginLifespanVersion` salen del GeoJSON y de las columnas obligatorias.
+- Implementado (visor): `construction_year` (entero o `null`, validado en la carga) sustituye a `edit_date`; ficha «Fecha de construcción» (solo año o «Sin dato»); temática «Construcción» (modo `construction`) con leyenda «Fecha de construcción (7 clases por cuantiles)» y «Sin dato»; resumen con histograma por décadas, nota de que Catastro informa solo el año con el nº de edificios sin dato y tabla accesible por década; textos de la ficha de la capacidad.
+- Datos regenerados con `qurtuba-build-lod1-pilot`: 1.370 edificios, 1.368 años válidos (1900–2026) y 2 nulos (`malformed`), 0 sin correspondencia; GeoJSON 1.614.445 bytes, regeneración determinista, resto de propiedades y geometrías idéntico al anterior; cortes de cuantiles 1957, 1969, 1973, 1994, 2001 y 2005.
+- Evidencia: `ruff check`, `ruff format --check`, `mypy src`, `pytest` (312 tests), `npm run check` (361 tests Vitest y 9 Node) y `npm run build` en verde; `./init.sh` previo a los cambios en verde. Contraste de 20 edificios al azar con `beginning` del GML por regex independiente: 20 de 20 (y 0 discrepancias en los 1.370).
+- Riesgos: sin contraste con la Sede Electrónica del Catastro (no consultable desde la sesión); sin verificar en navegador a 375 y 1280 px (ficha, botón «Construcción», leyenda e histograma por décadas); años antiguos (1199, 1328, 1500 en el municipio) se conservarían por ser de 4 dígitos; semántica de `end` no verificada y no usada; la causa de que `beginning` falte en `Building_INSPIRE.gpkg` no está verificada.
+- Siguiente tarea: validación independiente con `feature-validator` en sesión distinta, revisión del mantenedor en la PR y contraste manual con la Sede del Catastro.
+
 ### Sesión 101
 
 - Fecha: 2026-12-27

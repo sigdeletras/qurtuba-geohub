@@ -8,12 +8,11 @@ import {
   rgbaCss,
 } from "./viewer-lod1-legend";
 import {
+  lod1ConstructionColor,
+  lod1ConstructionScale,
   lod1DwellingScale,
-  lod1EditionColor,
-  lod1EditionScale,
-  lod1EditionYear,
+  type Lod1ConstructionScale,
   type Lod1DwellingScale,
-  type Lod1EditionScale,
 } from "./viewer-lod1-scale";
 import type { Lod1BuildingFeature, Lod1Collection } from "./viewer-lod1";
 
@@ -44,8 +43,12 @@ export type Lod1StatsUseBar = {
   color: string;
 };
 
-export type Lod1StatsEditionBar = {
-  year: number;
+/** Barra del histograma de fecha de construcción: una década completa. */
+export type Lod1StatsConstructionBar = {
+  /** Primer año de la década (1960 para 1960–1969). */
+  decade: number;
+  /** Rango de la década, p. ej. «1960–1969». */
+  label: string;
   count: number;
   color: string;
 };
@@ -61,11 +64,16 @@ export type Lod1StatsSummary = {
   heightMax: number | null;
   uses: Lod1StatsUseBar[];
   dwellings: Lod1StatsBar[];
-  editions: {
-    bars: Lod1StatsEditionBar[];
+  constructions: {
+    bars: Lod1StatsConstructionBar[];
+    /** Rango de años de toda la capa (dominio de las décadas). */
     minYear: number | null;
     maxYear: number | null;
+    /** Rango real de años de los edificios visibles. */
+    visibleMinYear: number | null;
+    visibleMaxYear: number | null;
     medianYear: number | null;
+    /** Edificios visibles sin año de construcción. */
     missing: number;
   };
 };
@@ -249,26 +257,31 @@ function buildDwellingBins(
   return { bins, missing };
 }
 
+/** Primer año de la década de un año (1969 → 1960). */
+export function lod1Decade(year: number): number {
+  return Math.floor(year / 10) * 10;
+}
+
 export function summarizeLod1Visible(
   collection: Lod1Collection,
   points: Lod1StatsPoint[],
   bounds: Lod1StatsBounds,
   scales: {
     dwellingScale?: Lod1DwellingScale | null;
-    editionScale?: Lod1EditionScale | null;
+    constructionScale?: Lod1ConstructionScale | null;
   } = {},
 ): Lod1StatsSummary {
   const dwellingScale =
     scales.dwellingScale === undefined
       ? lod1DwellingScale(collection)
       : scales.dwellingScale;
-  const editionScale =
-    scales.editionScale === undefined
-      ? lod1EditionScale(collection)
-      : scales.editionScale;
+  const constructionScale =
+    scales.constructionScale === undefined
+      ? lod1ConstructionScale(collection)
+      : scales.constructionScale;
 
   const globalYears = collection.features
-    .map((feature) => lod1EditionYear(feature.properties.edit_date))
+    .map((feature) => feature.properties.construction_year)
     .filter((year): year is number => year !== null);
   const minYear = globalYears.length > 0 ? Math.min(...globalYears) : null;
   const maxYear = globalYears.length > 0 ? Math.max(...globalYears) : null;
@@ -285,7 +298,7 @@ export function summarizeLod1Visible(
   const heights: number[] = [];
   const visibleYears: number[] = [];
   let dwellingsTotal = 0;
-  let editionMissing = 0;
+  let constructionMissing = 0;
 
   for (const feature of visibleFeatures) {
     const properties = feature.properties;
@@ -304,9 +317,9 @@ export function summarizeLod1Visible(
       dwellingValues.push(properties.dwellings);
     }
     heights.push(properties.height_m);
-    const year = lod1EditionYear(properties.edit_date);
+    const year = properties.construction_year;
     if (year === null) {
-      editionMissing += 1;
+      constructionMissing += 1;
     } else {
       visibleYears.push(year);
     }
@@ -328,17 +341,21 @@ export function summarizeLod1Visible(
 
   const dwellingData = buildDwellingBins(visibleFeatures, dwellingScale);
 
-  const editionCounts = new Map<number, number>();
+  const decadeCounts = new Map<number, number>();
   for (const year of visibleYears) {
-    editionCounts.set(year, (editionCounts.get(year) ?? 0) + 1);
+    const decade = lod1Decade(year);
+    decadeCounts.set(decade, (decadeCounts.get(decade) ?? 0) + 1);
   }
-  const editionBars: Lod1StatsEditionBar[] = [];
+  const constructionBars: Lod1StatsConstructionBar[] = [];
   if (minYear !== null && maxYear !== null) {
-    for (let year = minYear; year <= maxYear; year += 1) {
-      editionBars.push({
-        year,
-        count: editionCounts.get(year) ?? 0,
-        color: rgbaCss(lod1EditionColor(`${year}-01-01`, editionScale)),
+    for (let decade = lod1Decade(minYear); decade <= maxYear; decade += 10) {
+      // El color de la década es el de su año central dentro del rango de la capa.
+      const colorYear = Math.min(Math.max(decade + 5, minYear), maxYear);
+      constructionBars.push({
+        decade,
+        label: `${decade}–${decade + 9}`,
+        count: decadeCounts.get(decade) ?? 0,
+        color: rgbaCss(lod1ConstructionColor(colorYear, constructionScale)),
       });
     }
   }
@@ -357,12 +374,14 @@ export function summarizeLod1Visible(
     heightMax: heights.length > 0 ? Math.max(...heights) : null,
     uses,
     dwellings: dwellingData.bins,
-    editions: {
-      bars: editionBars,
+    constructions: {
+      bars: constructionBars,
       minYear,
       maxYear,
+      visibleMinYear: visibleYears.length > 0 ? Math.min(...visibleYears) : null,
+      visibleMaxYear: visibleYears.length > 0 ? Math.max(...visibleYears) : null,
       medianYear: median(visibleYears),
-      missing: editionMissing,
+      missing: constructionMissing,
     },
   };
 }
@@ -612,42 +631,53 @@ function renderDwellingChart(summary: Lod1StatsSummary): HTMLElement {
   );
 }
 
-function renderEditionChart(summary: Lod1StatsSummary): HTMLElement {
-  const { bars: editionBars, minYear, maxYear, medianYear, missing } = summary.editions;
-  const showAnnualLabels = editionBars.length <= 12;
-  const bars: VerticalBar[] = editionBars.map((bar) => ({
-    label: String(bar.year),
+function renderConstructionChart(summary: Lod1StatsSummary): HTMLElement {
+  const {
+    bars: constructionBars,
+    visibleMinYear,
+    visibleMaxYear,
+    medianYear,
+    missing,
+  } = summary.constructions;
+  const showDecadeLabels = constructionBars.length <= 12;
+  const bars: VerticalBar[] = constructionBars.map((bar) => ({
+    label: String(bar.decade),
     value: bar.count,
     color: bar.color,
-    title: `${bar.year}: ${NUMBER_FORMAT.format(bar.count)} edificios`,
-    showLabel: showAnnualLabels,
+    title: `${bar.label}: ${NUMBER_FORMAT.format(bar.count)} edificios`,
+    showLabel: showDecadeLabels,
   }));
   const axisLabels: Array<{ position: number; label: string; anchor: string }> = [];
-  if (minYear !== null && maxYear !== null && editionBars.length > 0) {
-    const yearSpan = Math.max(1, editionBars.length - 1);
-    const tickYears = [minYear, Math.round((minYear + maxYear) / 2), maxYear];
-    const uniqueTickYears = Array.from(new Set(tickYears));
-    for (const year of uniqueTickYears) {
-      const position = (year - minYear) / yearSpan;
+  if (!showDecadeLabels && constructionBars.length > 0) {
+    const lastIndex = Math.max(1, constructionBars.length - 1);
+    const tickIndexes = Array.from(
+      new Set([0, Math.round((constructionBars.length - 1) / 2), lastIndex]),
+    ).filter((index) => index < constructionBars.length);
+    for (const index of tickIndexes) {
+      const position = index / lastIndex;
       axisLabels.push({
         position,
-        label: String(year),
+        label: String(constructionBars[index]?.decade ?? ""),
         anchor: position === 0 ? "start" : position === 1 ? "end" : "middle",
       });
     }
   }
-  const yearWithMax = editionBars.reduce<Lod1StatsEditionBar | null>(
+  const decadeWithMax = constructionBars.reduce<Lod1StatsConstructionBar | null>(
     (best, bar) => (best === null || bar.count > best.count ? bar : best),
     null,
   );
+  const range =
+    visibleMinYear === null || visibleMaxYear === null
+      ? null
+      : `Fecha de construcción entre ${visibleMinYear} y ${visibleMaxYear}`;
   const ariaLabel =
-    minYear === null || maxYear === null
-      ? "Fecha de edición sin datos"
-      : `Fecha de edición entre ${minYear} y ${maxYear}${
+    range === null
+      ? "Fecha de construcción sin datos"
+      : `${range} por décadas${
           medianYear === null ? "" : `, mediana ${Math.round(medianYear)}`
         }${
-          yearWithMax
-            ? `; año con más edificios: ${yearWithMax.year} (${NUMBER_FORMAT.format(yearWithMax.count)})`
+          decadeWithMax && decadeWithMax.count > 0
+            ? `; década con más edificios: ${decadeWithMax.label} (${NUMBER_FORMAT.format(decadeWithMax.count)})`
             : ""
         }`;
   const chart = createVerticalBarChart({
@@ -655,12 +685,18 @@ function renderEditionChart(summary: Lod1StatsSummary): HTMLElement {
     bars,
     axisLabels,
   });
-  const meta = `Mediana ${medianYear === null ? "—" : Math.round(medianYear)}`;
-  const note =
-    missing > 0
-      ? `Fecha administrativa del Catastro, no de construcción. Sin dato: ${NUMBER_FORMAT.format(missing)} edificios.`
-      : "Fecha administrativa del Catastro, no de construcción.";
-  return createChartSection("edition-title", "Fecha de edición", meta, chart, note);
+  const meta =
+    range === null
+      ? "Sin datos"
+      : `${range}${medianYear === null ? "" : ` · mediana ${Math.round(medianYear)}`}`;
+  const note = `Catastro informa solo el año de construcción. Sin dato: ${NUMBER_FORMAT.format(missing)} edificios.`;
+  return createChartSection(
+    "construction-title",
+    "Fecha de construcción",
+    meta,
+    chart,
+    note,
+  );
 }
 
 function createKpi(label: string, value: string, detail: string): HTMLElement {
@@ -735,15 +771,17 @@ function renderTables(summary: Lod1StatsSummary): DocumentFragment {
       dwellingRows,
     ),
   );
-  const editionRows: Array<[string, string]> = summary.editions.bars.map((bar) => [
-    String(bar.year),
-    NUMBER_FORMAT.format(bar.count),
-  ]);
-  if (summary.editions.missing > 0) {
-    editionRows.push(["Sin dato", NUMBER_FORMAT.format(summary.editions.missing)]);
+  const constructionRows: Array<[string, string]> = summary.constructions.bars.map(
+    (bar) => [bar.label, NUMBER_FORMAT.format(bar.count)],
+  );
+  if (summary.constructions.missing > 0) {
+    constructionRows.push([
+      "Sin dato",
+      NUMBER_FORMAT.format(summary.constructions.missing),
+    ]);
   }
   fragment.append(
-    createDataTable("Fecha de edición", ["Año", "Edificios"], editionRows),
+    createDataTable("Fecha de construcción", ["Década", "Edificios"], constructionRows),
   );
   return fragment;
 }
@@ -873,7 +911,7 @@ export function createLod1StatsPanel(
     charts.append(
       renderUseChart(summary),
       renderDwellingChart(summary),
-      renderEditionChart(summary),
+      renderConstructionChart(summary),
     );
     table.replaceChildren(renderTables(summary));
     tableDetails.hidden = false;

@@ -1157,8 +1157,8 @@ main {
 
 .lod1-theme {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.25rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.1fr);
+  gap: 0.2rem;
   padding: 0.2rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -1167,15 +1167,18 @@ main {
 
 .lod1-theme-button {
   min-height: 44px;
-  padding-inline: 0.45rem;
+  padding-inline: 0.25rem;
   border: 0;
   border-radius: calc(var(--radius-control) - 2px);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 650;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .lod1-theme-button[aria-pressed="true"] {

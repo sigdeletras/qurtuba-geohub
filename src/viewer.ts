@@ -393,20 +393,19 @@ function renderLod1SelectionPanel(): string {
         <button type="button" data-lod1-action="center">Centrar en el ámbito</button>
         <button type="button" data-lod1-action="clear" disabled>Limpiar selección</button>
       </div>
+      <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>No hay edificios LOD1 en el encuadre actual. Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.</p>
+      <p class="lod1-address-notice" id="lod1-ambitos-notice" role="status" aria-live="polite" hidden></p>
       <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
+      <div class="lod1-ficha" id="lod1-selection-fields"></div>
+      <p class="tool-result" id="lod1-selection-status">Haz clic en un edificio para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.</p>
+      <p class="lod1-address-notice" id="lod1-address-notice" role="status" aria-live="polite" hidden></p>
+      <p class="visually-hidden" id="lod1-selection-announcement" role="status" aria-live="polite"></p>
       <div class="lod1-theme" role="group" aria-label="Temática de la capa LOD1">
         <button type="button" class="lod1-theme-button" data-lod1-theme="use" aria-pressed="true">Uso prioritario</button>
         <button type="button" class="lod1-theme-button" data-lod1-theme="dwellings" aria-pressed="false">Inmuebles residenciales</button>
         <button type="button" class="lod1-theme-button" data-lod1-theme="construction" aria-pressed="false">Construcción</button>
       </div>
       ${renderLod1Legend()}
-      <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>No hay edificios LOD1 en el encuadre actual. Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.</p>
-      <p class="lod1-address-notice" id="lod1-ambitos-notice" role="status" aria-live="polite" hidden></p>
-      <div class="lod1-address" id="lod1-selection-address"></div>
-      <dl class="lod1-attributes" id="lod1-selection-fields"></dl>
-      <p class="tool-result" id="lod1-selection-status">Haz clic en un edificio para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.</p>
-      <p class="lod1-address-notice" id="lod1-address-notice" role="status" aria-live="polite" hidden></p>
-      <p class="visually-hidden" id="lod1-selection-announcement" role="status" aria-live="polite"></p>
     </section>
   `;
 }

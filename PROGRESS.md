@@ -57,6 +57,7 @@
 - Riesgos: sin verificar en navegador (375 y 1280 px, teclado) ni medido el rendimiento de carga. Deuda: reintento de un ámbito fallido, anuncio accesible del aviso, definición de «ámbito» en `CONTEXT.md`.
 - Revalidación acotada con `feature-validator` (agente nuevo): `accept` sin bloqueantes; observaciones menores corregidas.
 - Revisión visual del mantenedor: dos fallos de interacción corregidos. `.viewer-tools`, `.viewer-tool-dock` y `.viewer-tool-stack` capturaban el puntero en la zona vacía bajo la barra (ahora `pointer-events: none` con `auto` en barra y paneles; confirmado en navegador), y se evitó que la selección de texto del panel LOD1 bloquee el mapa (`user-select`). Revalidación acotada de esos commits y de la evidencia de licencia: `accept`; observación del popup del catálogo (texto no seleccionable) corregida.
+- Ficha del edificio reordenada por petición del mantenedor: cinco secciones con título (Identificación, Localización, Uso y construcción, Volumen, Fuente y comprobación); la dirección entra en Identificación y barrio, distrito, código postal y sección censal en Localización tras la carga diferida; la ficha sube sobre la temática y la leyenda. Sin cambios de datos. Sin revalidación independiente de este último cambio.
 - Siguiente tarea: confirmación del mantenedor sobre la condición de transformación del Catastro y revisión en navegador a 375 px y con teclado; después, la fase 2 (capa completa) con ADR.
 
 ### Sesión 103

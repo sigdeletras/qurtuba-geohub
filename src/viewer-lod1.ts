@@ -966,54 +966,92 @@ function constructionYearLabel(value: number | null): string {
   return value === null ? "Sin dato" : String(value);
 }
 
-export function formatLod1Attributes(selection: Lod1Selection): Lod1Attribute[] {
+export type Lod1FichaSection = {
+  id: "identity" | "location" | "use" | "volume" | "source";
+  title: string;
+  rows: Lod1Attribute[];
+};
+
+/**
+ * Filas de la ficha que no dependen de la carga diferida de direcciones, agrupadas por
+ * tema. El orden va de lo que identifica al edificio a lo que lo describe y, al final,
+ * lo que permite comprobarlo. Las filas de dirección, barrio y distrito se insertan
+ * después en «Identificación» y «Localización» (ver `renderAddress`).
+ */
+export function formatLod1Sections(selection: Lod1Selection): Lod1FichaSection[] {
   const cadastreHref =
     selection.cadastreUrl ?? cadastralParcelUrl(selection.buildingId);
   const facadeImageUrl = selection.facadeImageUrl;
   return [
     {
-      label: "Referencia catastral",
-      value: selection.buildingId,
-      href: cadastreHref,
+      id: "identity",
+      title: "Identificación",
+      rows: [
+        {
+          label: "Referencia catastral",
+          value: selection.buildingId,
+          href: cadastreHref,
+        },
+      ],
     },
     {
-      label: "Ámbito",
-      value: selection.ambito ?? "No disponible",
+      id: "location",
+      title: "Localización",
+      rows: [{ label: "Ámbito", value: selection.ambito ?? "No disponible" }],
     },
     {
-      label: "Fecha de construcción",
-      value: constructionYearLabel(selection.constructionYear),
-    },
-    { label: "Uso prioritario", value: selection.useLabel, help: LOD1_USE_HELP },
-    { label: "Inmuebles", value: countLabel(selection.units) },
-    { label: "Inmuebles residenciales", value: countLabel(selection.dwellings) },
-    {
-      label: "Plantas sobre rasante",
-      value: countLabel(selection.floors),
-    },
-    {
-      label: "Altura",
-      value: `${numberFormat.format(selection.height)} m`,
-      help: LOD1_HEIGHT_HELP,
+      id: "use",
+      title: "Uso y construcción",
+      rows: [
+        { label: "Uso prioritario", value: selection.useLabel, help: LOD1_USE_HELP },
+        {
+          label: "Fecha de construcción",
+          value: constructionYearLabel(selection.constructionYear),
+        },
+        { label: "Inmuebles", value: countLabel(selection.units) },
+        { label: "Inmuebles residenciales", value: countLabel(selection.dwellings) },
+      ],
     },
     {
-      label: "Superficie de huella",
-      value: `${areaFormat.format(selection.footprint)} m²`,
+      id: "volume",
+      title: "Volumen",
+      rows: [
+        { label: "Plantas sobre rasante", value: countLabel(selection.floors) },
+        {
+          label: "Altura",
+          value: `${numberFormat.format(selection.height)} m`,
+          help: LOD1_HEIGHT_HELP,
+        },
+        {
+          label: "Superficie de huella",
+          value: `${areaFormat.format(selection.footprint)} m²`,
+        },
+        {
+          label: "Superficie construida",
+          value:
+            selection.grossArea === null
+              ? "No disponible"
+              : `${areaFormat.format(selection.grossArea)} m²`,
+        },
+      ],
     },
     {
-      label: "Superficie construida",
-      value:
-        selection.grossArea === null
-          ? "No disponible"
-          : `${areaFormat.format(selection.grossArea)} m²`,
-    },
-    { label: "Partes agregadas", value: String(selection.parts) },
-    {
-      label: "Imagen de fachada",
-      value: facadeImageUrl ? "Ver imagen en el Catastro" : "No disponible",
-      ...(facadeImageUrl ? { href: facadeImageUrl } : {}),
+      id: "source",
+      title: "Fuente y comprobación",
+      rows: [
+        {
+          label: "Imagen de fachada",
+          value: facadeImageUrl ? "Ver imagen en el Catastro" : "No disponible",
+          ...(facadeImageUrl ? { href: facadeImageUrl } : {}),
+        },
+        { label: "Partes agregadas", value: String(selection.parts) },
+      ],
     },
   ];
+}
+
+export function formatLod1Attributes(selection: Lod1Selection): Lod1Attribute[] {
+  return formatLod1Sections(selection).flatMap((section) => section.rows);
 }
 
 export const LOD1_NO_ADDRESS_MESSAGE = "Sin dirección en el CDAU";
@@ -1042,7 +1080,9 @@ export function lod1AdditionalInfo(portals: readonly Lod1Portal[]): string | nul
  * del edificio se lea junto a ella. El barrio y el distrito proceden de DERA; el
  * distrito DERA no equivale al distrito municipal del piloto.
  */
-export function formatLod1AddressRows(address: Lod1AddressDetails): Lod1Attribute[] {
+export function formatLod1AddressIdentityRows(
+  address: Lod1AddressDetails,
+): Lod1Attribute[] {
   const rows: Lod1Attribute[] = [
     {
       label: address.count > 1 ? "Direcciones" : "Dirección",
@@ -1053,7 +1093,15 @@ export function formatLod1AddressRows(address: Lod1AddressDetails): Lod1Attribut
   if (additional !== null) {
     rows.push({ label: "Información adicional", value: additional });
   }
-  rows.push({ label: "Barrio (DERA)", value: address.barrio ?? "Sin barrio en DERA" });
+  return rows;
+}
+
+export function formatLod1AddressLocationRows(
+  address: Lod1AddressDetails,
+): Lod1Attribute[] {
+  const rows: Lod1Attribute[] = [
+    { label: "Barrio (DERA)", value: address.barrio ?? "Sin barrio en DERA" },
+  ];
   if (address.barrioMultiple) {
     rows.push({
       label: "Barrios de sus portales (DERA)",
@@ -1076,6 +1124,13 @@ export function formatLod1AddressRows(address: Lod1AddressDetails): Lod1Attribut
     },
   );
   return rows;
+}
+
+export function formatLod1AddressRows(address: Lod1AddressDetails): Lod1Attribute[] {
+  return [
+    ...formatLod1AddressIdentityRows(address),
+    ...formatLod1AddressLocationRows(address),
+  ];
 }
 
 /**
@@ -1158,37 +1213,89 @@ function attachHelpTooltip(
   // listener de documento se retira al cerrarla; se cierra también al perder el foco.
 }
 
+const ASYNC_ROW_ATTRIBUTE = "data-lod1-async";
+
+function appendAttributeRow(
+  list: HTMLElement,
+  { label, value, href, help }: Lod1Attribute,
+  helpId: string | null,
+  isAsync = false,
+): void {
+  const term = document.createElement("dt");
+  term.textContent = label;
+  if (help && helpId) {
+    term.textContent = "";
+    term.classList.add("lod1-help-term");
+    attachHelpTooltip(term, label, help, helpId);
+  }
+  const definition = document.createElement("dd");
+  if (href) {
+    const anchor = document.createElement("a");
+    anchor.className = "lod1-attribute-link";
+    anchor.href = href;
+    anchor.textContent = value;
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    if (label === "Referencia catastral") {
+      anchor.setAttribute(
+        "aria-label",
+        `Abrir la referencia catastral ${value} en la Sede Electrónica del Catastro`,
+      );
+    }
+    definition.append(anchor);
+  } else {
+    definition.textContent = value;
+  }
+  if (isAsync) {
+    term.setAttribute(ASYNC_ROW_ATTRIBUTE, "");
+    definition.setAttribute(ASYNC_ROW_ATTRIBUTE, "");
+  }
+  list.append(term, definition);
+}
+
+/**
+ * Inserta las filas que dependen de la carga diferida de direcciones: «Dirección» (y la
+ * información adicional) al principio de «Identificación», y barrio, distrito, código
+ * postal y sección censal al final de «Localización». Solo toca esos nodos (marcados con
+ * `data-lod1-async`), de modo que el resto de la ficha y el foco no se alteran.
+ */
 function renderAddress(container: HTMLElement, selection: Lod1Selection): void {
-  container.replaceChildren();
+  for (const node of container.querySelectorAll(`[${ASYNC_ROW_ATTRIBUTE}]`)) {
+    node.remove();
+  }
+  const identity = container.querySelector<HTMLElement>(
+    '[data-lod1-section="identity"] dl',
+  );
+  const location = container.querySelector<HTMLElement>(
+    '[data-lod1-section="location"] dl',
+  );
+  if (!identity || !location) {
+    return;
+  }
   const address = selection.address;
-  const heading = document.createElement("h3");
-  heading.className = "lod1-address-heading";
-  heading.textContent = "Dirección y ámbito";
-  container.append(heading);
+  const holder = document.createElement("dl");
 
   if (address.status !== "ready" || address.count === 0) {
-    const note = document.createElement("p");
-    note.className = "lod1-address-note";
-    note.textContent =
+    const note =
       address.status === "pending"
         ? LOD1_ADDRESS_PENDING_MESSAGE
         : address.status === "unavailable"
           ? `${LOD1_ADDRESS_UNAVAILABLE_MESSAGE}.`
           : LOD1_NO_ADDRESS_MESSAGE;
-    container.append(note);
+    appendAttributeRow(holder, { label: "Dirección", value: note }, null, true);
+    identity.prepend(...Array.from(holder.children));
     return;
   }
 
-  const list = document.createElement("dl");
-  list.className = "lod1-attributes";
-  for (const { label, value } of formatLod1AddressRows(address)) {
-    const term = document.createElement("dt");
-    term.textContent = label;
-    const definition = document.createElement("dd");
-    definition.textContent = value;
-    list.append(term, definition);
+  for (const row of formatLod1AddressIdentityRows(address)) {
+    appendAttributeRow(holder, row, null, true);
   }
-  container.append(list);
+  identity.prepend(...Array.from(holder.children));
+  const tail = document.createElement("dl");
+  for (const row of formatLod1AddressLocationRows(address)) {
+    appendAttributeRow(tail, row, null, true);
+  }
+  location.append(...Array.from(tail.children));
 }
 
 export function createLod1SelectionPanel(
@@ -1218,7 +1325,6 @@ export function createLod1SelectionPanel(
   const legendContainer = root.querySelector<HTMLElement>(".lod1-legend");
   const legendTitle = root.querySelector<HTMLElement>("#lod1-legend-title");
   const legendList = root.querySelector<HTMLElement>("#lod1-legend-list");
-  const addressSection = root.querySelector<HTMLElement>("#lod1-selection-address");
   const addressNotice = root.querySelector<HTMLElement>("#lod1-address-notice");
 
   if (!panel || !fields || !message || !clearButton) {
@@ -1236,7 +1342,6 @@ export function createLod1SelectionPanel(
 
   const clear = (nextMessage: string = DEFAULT_MESSAGE): void => {
     fields.replaceChildren();
-    addressSection?.replaceChildren();
     shownBuildingId = null;
     clearButton.disabled = true;
     message.textContent = nextMessage;
@@ -1249,38 +1354,27 @@ export function createLod1SelectionPanel(
   const renderSelection = (selection: Lod1Selection): void => {
     fields.replaceChildren();
     let helpCount = 0;
-    for (const { label, value, href, help } of formatLod1Attributes(selection)) {
-      const term = document.createElement("dt");
-      term.textContent = label;
-      if (help) {
-        helpCount += 1;
-        term.textContent = "";
-        term.classList.add("lod1-help-term");
-        attachHelpTooltip(term, label, help, `lod1-help-${helpCount}`);
-      }
-      const definition = document.createElement("dd");
-      if (href) {
-        const anchor = document.createElement("a");
-        anchor.className = "lod1-attribute-link";
-        anchor.href = href;
-        anchor.textContent = value;
-        anchor.target = "_blank";
-        anchor.rel = "noopener noreferrer";
-        if (label === "Referencia catastral") {
-          anchor.setAttribute(
-            "aria-label",
-            `Abrir la referencia catastral ${value} en la Sede Electrónica del Catastro`,
-          );
+    for (const section of formatLod1Sections(selection)) {
+      const wrapper = document.createElement("section");
+      wrapper.className = "lod1-ficha-section";
+      wrapper.dataset.lod1Section = section.id;
+      const heading = document.createElement("h3");
+      heading.className = "lod1-address-heading";
+      heading.id = `lod1-section-${section.id}`;
+      heading.textContent = section.title;
+      const list = document.createElement("dl");
+      list.className = "lod1-attributes";
+      list.setAttribute("aria-labelledby", heading.id);
+      for (const row of section.rows) {
+        if (row.help) {
+          helpCount += 1;
         }
-        definition.append(anchor);
-      } else {
-        definition.textContent = value;
+        appendAttributeRow(list, row, row.help ? `lod1-help-${helpCount}` : null);
       }
-      fields.append(term, definition);
+      wrapper.append(heading, list);
+      fields.append(wrapper);
     }
-    if (addressSection) {
-      renderAddress(addressSection, selection);
-    }
+    renderAddress(fields, selection);
     shownBuildingId = selection.buildingId;
   };
 
@@ -1394,10 +1488,8 @@ export function createLod1SelectionPanel(
     },
     update: (selection: Lod1Selection): void => {
       if (enabled && shownBuildingId === selection.buildingId) {
-        // Solo el bloque de dirección: el resto de la ficha (y el foco) no se toca.
-        if (addressSection) {
-          renderAddress(addressSection, selection);
-        }
+        // Solo las filas de dirección: el resto de la ficha (y el foco) no se toca.
+        renderAddress(fields, selection);
       }
     },
     setAddressStatus: (status: Lod1AddressStatus | "ready"): void => {

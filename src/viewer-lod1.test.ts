@@ -516,16 +516,16 @@ describe("selection formatting", () => {
     expect(labels).toEqual([
       "Referencia catastral",
       "Ámbito",
-      "Fecha de construcción",
       "Uso prioritario",
+      "Fecha de construcción",
       "Inmuebles",
       "Inmuebles residenciales",
       "Plantas sobre rasante",
       "Altura",
       "Superficie de huella",
       "Superficie construida",
-      "Partes agregadas",
       "Imagen de fachada",
+      "Partes agregadas",
     ]);
     for (const old of [
       "Fecha de edición",
@@ -760,7 +760,7 @@ describe("createLod1SelectionPanel", () => {
     expect(container?.hidden).toBe(false);
     expect(toggle?.getAttribute("aria-expanded")).toBe("true");
     expect(panel.isOpen()).toBe(true);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(12);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(13);
     expect(fields?.textContent).toContain("Referencia catastral");
     expect(fields?.textContent).toContain("1234567AB1234A");
     expect(fields?.textContent).toContain("1969");
@@ -793,7 +793,7 @@ describe("createLod1SelectionPanel", () => {
     expect(container?.hidden).toBe(true);
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
     expect(panel.isOpen()).toBe(false);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(12);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(13);
 
     panel.show(selection);
     expect(container?.hidden).toBe(false);

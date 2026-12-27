@@ -1140,8 +1140,7 @@ main {
 
 /* Un arrastre que empieza en el panel no debe iniciar una selección de texto
    que capture el puntero y bloquee el mapa; los atributos siguen copiables. */
-.lod1-selection .lod1-attributes,
-.lod1-selection .lod1-address {
+.lod1-selection .lod1-ficha {
   -webkit-user-select: text;
   user-select: text;
 }
@@ -1267,13 +1266,18 @@ main {
   outline-offset: 2px;
 }
 
-.lod1-address {
+.lod1-ficha {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.7rem;
 }
 
-.lod1-address:empty {
+.lod1-ficha:empty {
   display: none;
+}
+
+.lod1-ficha-section {
+  display: grid;
+  gap: 0.35rem;
 }
 
 .lod1-address-heading {

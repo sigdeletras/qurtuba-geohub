@@ -11,6 +11,8 @@
 - Estado: **aprobada por el mantenedor el 2026-12-26** con las decisiones 1 a 8. `alta-catalogo-cdau` está `accepted` (2026-12-26). Implementada (PR #196). El `feature-validator` emitió `revise` el 2026-12-27; los hallazgos se corrigieron en la PR #199 (atribución de CDAU y DERA en el mapa y en la ficha, robustez del controlador, foco, recuento de barrios descartados) y la revalidación acotada devolvió `accept`. El mantenedor confirmó `accepted` el 2026-12-27 y aceptó la atribución con el identificador de licencia entre paréntesis.
 - `build-brief` no se ha aplicado: las decisiones de producto están cerradas (ver «Decisiones») y no queda ambigüedad de dominio significativa.
 
+> Nota de vigencia (2026-12-27): la línea de fuente («Fuente: CDAU … · Fuente: IECA …») de la ficha de dirección se retiró por decisión del mantenedor; la atribución de CDAU y DERA permanece en el control de atribuciones del mapa.
+
 ## Goal
 
 Al cargar el LOD1 en el visor, enriquecer cada edificio **en el navegador** con los datos de los portales de su parcela (unión por referencia catastral) y con su barrio y distrito (cruce espacial del portal con los barrios DERA, trasladado al edificio por la misma referencia), y mostrarlos en la ficha. Si se sustituyen los ficheros del catálogo, el resultado cambia sin regenerar el LOD1.

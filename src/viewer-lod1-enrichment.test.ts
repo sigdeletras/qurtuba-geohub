@@ -324,37 +324,27 @@ describe("ficha del edificio con direcciones", () => {
     const { root, panel } = mountPanel();
     document.body.append(root);
     panel.show(describeLod1Building(feature("A")));
-    const button = root.querySelector<HTMLButtonElement>(".lod1-help-button");
-    button?.focus();
-    button?.click();
-    const help = root.querySelector<HTMLElement>(".lod1-help");
-    expect(help?.hidden).toBe(false);
+    const trigger = root.querySelector<HTMLButtonElement>(".lod1-help-trigger");
+    trigger?.focus();
+    const tooltip = root.querySelector<HTMLElement>(".lod1-help-tooltip");
+    expect(tooltip?.hidden).toBe(false);
 
     panel.update(describeLod1Building(enrichedFeature("A", [portal()])));
-    expect(root.querySelector(".lod1-help-button")).toBe(button);
-    expect(root.querySelector(".lod1-help")).toBe(help);
-    expect(button?.getAttribute("aria-expanded")).toBe("true");
-    expect(help?.hidden).toBe(false);
-    expect(document.activeElement).toBe(button);
+    expect(root.querySelector(".lod1-help-trigger")).toBe(trigger);
+    expect(root.querySelector(".lod1-help-tooltip")).toBe(tooltip);
+    expect(tooltip?.hidden).toBe(false);
+    expect(document.activeElement).toBe(trigger);
     root.remove();
   });
 
-  it("muestra la línea de fuente solo con datos de dirección y la lee como texto", () => {
+  it("no muestra línea de fuentes en la ficha de dirección", () => {
     const { root, panel } = mountPanel();
-    panel.setAddressSources(["Fuente: CDAU (CC-BY-4.0)", "Fuente: IECA (CC-BY-4.0)"]);
-    panel.show(describeLod1Building(feature("A")));
+    panel.show(describeLod1Building(enrichedFeature("A", [portal()])));
     const section = root.querySelector("#lod1-selection-address");
+    expect(section?.querySelector("table")).not.toBeNull();
     expect(section?.querySelector(".lod1-address-source")).toBeNull();
-
-    panel.update(describeLod1Building(enrichedFeature("A", [portal()])));
-    expect(section?.querySelector(".lod1-address-source")?.textContent).toBe(
-      "Fuente: CDAU (CC-BY-4.0) · Fuente: IECA (CC-BY-4.0)",
-    );
-
-    panel.update(describeLod1Building(enrichedFeature("A", [])));
-    expect(section?.querySelector(".lod1-address-source")).toBeNull();
-    panel.update(describeLod1Building(feature("A"), "unavailable"));
-    expect(section?.querySelector(".lod1-address-source")).toBeNull();
+    expect(section?.textContent).not.toContain("Fuente:");
+    expect("setAddressSources" in panel).toBe(false);
   });
 
   it("al llegar los datos solo se reconstruye el bloque de dirección y se conserva el foco", () => {

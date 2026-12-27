@@ -156,8 +156,6 @@ export type Lod1SelectionPanel = {
   /** Actualiza la ficha abierta sin cambiar el estado del panel ni el mensaje. */
   update: (selection: Lod1Selection) => void;
   setAddressStatus: (status: Lod1AddressStatus | "ready") => void;
-  /** Fuentes (atribuciones) de los datos de dirección; se muestran en la ficha cuando hay datos. */
-  setAddressSources: (sources: string[]) => void;
   clear: (message?: string) => void;
   setLegend: (legend: Lod1Legend) => void;
   setTheme: (mode: Lod1ColorMode) => void;
@@ -1009,11 +1007,87 @@ export function formatLod1PortalRows(
   });
 }
 
-function renderAddress(
-  container: HTMLElement,
-  selection: Lod1Selection,
-  sources: readonly string[] = [],
+/**
+ * Convierte el rótulo en un disparador de ayuda con burbuja (tooltip): hover,
+ * foco de teclado y toque/pulsación; se cierra con Escape, al salir o al perder el foco.
+ */
+function attachHelpTooltip(
+  term: HTMLElement,
+  label: string,
+  help: string,
+  tooltipId: string,
 ): void {
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "lod1-help-trigger";
+  trigger.textContent = label;
+  trigger.setAttribute("aria-describedby", tooltipId);
+  const tooltip = document.createElement("span");
+  tooltip.id = tooltipId;
+  tooltip.className = "lod1-help-tooltip";
+  tooltip.setAttribute("role", "tooltip");
+  tooltip.hidden = true;
+  tooltip.textContent = help;
+  term.append(trigger, tooltip);
+
+  let touchInput = false;
+  const onDocumentKey = (event: KeyboardEvent): void => {
+    if (event.key === "Escape") {
+      const hadFocus = term.contains(document.activeElement);
+      close();
+      if (hadFocus) {
+        trigger.focus();
+      }
+    }
+  };
+  function open(): void {
+    tooltip.hidden = false;
+    document.addEventListener("keydown", onDocumentKey);
+  }
+  function close(): void {
+    tooltip.hidden = true;
+    document.removeEventListener("keydown", onDocumentKey);
+  }
+  const keyboardFocus = (): boolean => {
+    try {
+      return trigger.matches(":focus-visible");
+    } catch {
+      return true;
+    }
+  };
+
+  trigger.addEventListener("pointerenter", (event) => {
+    touchInput = event.pointerType === "touch";
+  });
+  trigger.addEventListener("mouseenter", () => {
+    if (!touchInput) {
+      open();
+    }
+  });
+  trigger.addEventListener("mouseleave", () => {
+    if (!touchInput) {
+      close();
+    }
+  });
+  // Solo el foco de teclado abre la burbuja: el foco por toque o ratón lo gestiona el clic.
+  trigger.addEventListener("focus", () => {
+    if (keyboardFocus()) {
+      open();
+    }
+  });
+  trigger.addEventListener("blur", close);
+  trigger.addEventListener("click", () => {
+    if (tooltip.hidden) {
+      open();
+    } else {
+      close();
+    }
+  });
+  // Si el elemento se desmonta (nueva selección) con la burbuja abierta, el
+  // listener de documento se retira al cerrarla; se cierra también al perder el foco.
+}
+
+function renderAddress(container: HTMLElement, selection: Lod1Selection): void {
   container.replaceChildren();
   const address = selection.address;
   const heading = document.createElement("h3");
@@ -1098,13 +1172,6 @@ function renderAddress(
   scroll.append(table);
   details.append(summary, scroll);
   container.append(details);
-
-  if (sources.length > 0) {
-    const source = document.createElement("p");
-    source.className = "lod1-address-source";
-    source.textContent = sources.join(" · ");
-    container.append(source);
-  }
 }
 
 export function createLod1SelectionPanel(
@@ -1142,7 +1209,6 @@ export function createLod1SelectionPanel(
   let enabled = false;
   let openState = true;
   let shownBuildingId: string | null = null;
-  let addressSources: string[] = [];
 
   const syncVisibility = (): void => {
     panel.hidden = !(enabled && openState);
@@ -1167,41 +1233,11 @@ export function createLod1SelectionPanel(
     for (const { label, value, href, help } of formatLod1Attributes(selection)) {
       const term = document.createElement("dt");
       term.textContent = label;
-      let helpBlock: HTMLElement | null = null;
       if (help) {
         helpCount += 1;
-        const helpId = `lod1-help-${helpCount}`;
-        const toggle = document.createElement("button");
-        toggle.type = "button";
-        toggle.className = "lod1-help-button";
-        toggle.textContent = "?";
-        toggle.setAttribute("aria-label", `Ayuda sobre la ${label.toLowerCase()}`);
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-controls", helpId);
-        helpBlock = document.createElement("dd");
-        helpBlock.id = helpId;
-        helpBlock.className = "lod1-help";
-        helpBlock.hidden = true;
-        helpBlock.textContent = help;
-        const block = helpBlock;
-        toggle.addEventListener("click", () => {
-          block.hidden = !block.hidden;
-          toggle.setAttribute("aria-expanded", String(!block.hidden));
-        });
-        block.addEventListener("keydown", (event) => {
-          if (event.key === "Escape") {
-            block.hidden = true;
-            toggle.setAttribute("aria-expanded", "false");
-            toggle.focus();
-          }
-        });
-        toggle.addEventListener("keydown", (event) => {
-          if (event.key === "Escape" && !block.hidden) {
-            block.hidden = true;
-            toggle.setAttribute("aria-expanded", "false");
-          }
-        });
-        term.append(toggle);
+        term.textContent = "";
+        term.classList.add("lod1-help-term");
+        attachHelpTooltip(term, label, help, `lod1-help-${helpCount}`);
       }
       const definition = document.createElement("dd");
       if (href) {
@@ -1222,12 +1258,9 @@ export function createLod1SelectionPanel(
         definition.textContent = value;
       }
       fields.append(term, definition);
-      if (helpBlock) {
-        fields.append(helpBlock);
-      }
     }
     if (addressSection) {
-      renderAddress(addressSection, selection, addressSources);
+      renderAddress(addressSection, selection);
     }
     shownBuildingId = selection.buildingId;
   };
@@ -1318,12 +1351,9 @@ export function createLod1SelectionPanel(
       if (enabled && shownBuildingId === selection.buildingId) {
         // Solo el bloque de dirección: el resto de la ficha (y el foco) no se toca.
         if (addressSection) {
-          renderAddress(addressSection, selection, addressSources);
+          renderAddress(addressSection, selection);
         }
       }
-    },
-    setAddressSources: (sources: string[]): void => {
-      addressSources = [...sources];
     },
     setAddressStatus: (status: Lod1AddressStatus | "ready"): void => {
       if (!addressNotice) {

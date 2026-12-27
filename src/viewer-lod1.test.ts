@@ -744,7 +744,7 @@ describe("createLod1SelectionPanel", () => {
     expect(orientation?.hidden).toBe(false);
   });
 
-  it("ofrece la ayuda de «Altura» como botón accesible con texto literal", () => {
+  it("ofrece la ayuda de «Altura» como tooltip del propio rótulo con texto literal", () => {
     expect(LOD1_HEIGHT_HELP).toBe(
       "Un volumen por edificio: huella del Catastro y altura agregada de sus partes. Delimitación manual. Datum vertical sin verificar; la capa LOD1 no se combina con las teselas 3D PNOA: sin co-registro vertical ni mediciones combinadas.",
     );
@@ -760,36 +760,53 @@ describe("createLod1SelectionPanel", () => {
     panel.setEnabled(true);
     panel.show(describeLod1Building(sampleFeature()));
 
-    const button = root.querySelector<HTMLButtonElement>(".lod1-help-button");
-    expect(button?.getAttribute("aria-label")).toBe("Ayuda sobre la altura");
-    expect(button?.getAttribute("aria-expanded")).toBe("false");
-    const help = root.querySelector<HTMLElement>(
-      `#${button?.getAttribute("aria-controls")}`,
+    const trigger = root.querySelector<HTMLButtonElement>(".lod1-help-trigger");
+    expect(trigger?.textContent).toBe("Altura");
+    expect(trigger?.getAttribute("aria-label")).toBeNull();
+    expect(trigger?.getAttribute("aria-expanded")).toBeNull();
+    expect(root.querySelector(".lod1-help-button")).toBeNull();
+    expect(root.querySelectorAll(".lod1-help-trigger")).toHaveLength(1);
+    const tooltip = root.querySelector<HTMLElement>(
+      `#${trigger?.getAttribute("aria-describedby")}`,
     );
-    expect(help?.hidden).toBe(true);
-    expect(help?.textContent).toBe(LOD1_HEIGHT_HELP);
-    expect(root.querySelectorAll(".lod1-help-button")).toHaveLength(1);
+    expect(tooltip?.getAttribute("role")).toBe("tooltip");
+    expect(tooltip?.hidden).toBe(true);
+    expect(tooltip?.textContent).toBe(LOD1_HEIGHT_HELP);
 
-    button?.focus();
-    button?.click();
-    expect(button?.getAttribute("aria-expanded")).toBe("true");
-    expect(help?.hidden).toBe(false);
-    button?.click();
-    expect(button?.getAttribute("aria-expanded")).toBe("false");
-    expect(help?.hidden).toBe(true);
+    // Hover
+    trigger?.dispatchEvent(new MouseEvent("mouseenter"));
+    expect(tooltip?.hidden).toBe(false);
+    trigger?.dispatchEvent(new MouseEvent("mouseleave"));
+    expect(tooltip?.hidden).toBe(true);
 
-    button?.click();
-    help?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    expect(help?.hidden).toBe(true);
-    expect(button?.getAttribute("aria-expanded")).toBe("false");
-    expect(document.activeElement).toBe(button);
+    // Foco de teclado
+    trigger?.focus();
+    expect(tooltip?.hidden).toBe(false);
+    trigger?.blur();
+    expect(tooltip?.hidden).toBe(true);
 
-    button?.click();
-    button?.dispatchEvent(
+    // Toque / pulsación: alterna
+    trigger?.dispatchEvent(
+      Object.assign(new Event("pointerenter"), { pointerType: "touch" }),
+    );
+    trigger?.dispatchEvent(new MouseEvent("mouseenter"));
+    expect(tooltip?.hidden).toBe(true);
+    trigger?.click();
+    expect(tooltip?.hidden).toBe(false);
+    trigger?.click();
+    expect(tooltip?.hidden).toBe(true);
+
+    // Escape cierra y devuelve el foco al rótulo
+    trigger?.click();
+    trigger?.focus();
+    expect(tooltip?.hidden).toBe(false);
+    document.body.focus();
+    trigger?.focus();
+    document.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
-    expect(help?.hidden).toBe(true);
-    expect(document.activeElement).toBe(button);
+    expect(tooltip?.hidden).toBe(true);
+    expect(document.activeElement).toBe(trigger);
     root.remove();
   });
 

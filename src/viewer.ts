@@ -1016,7 +1016,6 @@ export function renderViewer(root: HTMLElement): void {
         if (estado !== "ready") {
           lod1Fuentes = [];
         }
-        lod1Ui?.setAddressSources(lod1Fuentes);
         sincronizarAtribucion(activeView, true);
         lod1Ui?.setAddressStatus(
           estado === "ready" || estado === "unavailable" ? estado : "pending",

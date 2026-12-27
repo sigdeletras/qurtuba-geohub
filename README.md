@@ -83,6 +83,7 @@ Consulta los ADR para conocer el alcance y la justificación de cada decisión. 
 - [Contexto y vocabulario](CONTEXT.md)
 - [Build brief: objetivos y MVP](docs/build-brief.md)
 - [Modelo de dominio](docs/domain-model.md)
+- [Aplicaciones y análisis temáticos territoriales](docs/strategy/aplicaciones-analisis-tematicos-territoriales.md)
 - [Descubrimiento técnico](docs/technical-discovery.md)
 - [Riesgos y preguntas abiertas](docs/risks-and-open-questions.md)
 - [Diseño visual y de interfaz](DESIGN.md)

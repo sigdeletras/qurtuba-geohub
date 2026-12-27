@@ -1116,6 +1116,21 @@ main {
 .lod1-selection {
   max-height: min(72vh, 560px);
   overflow-y: auto;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Un arrastre que empieza en el panel no debe iniciar una selección de texto
+   que capture el puntero y bloquee el mapa; los atributos siguen copiables. */
+.lod1-selection .lod1-attributes,
+.lod1-selection .lod1-address {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.viewer-map {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .lod1-legend {

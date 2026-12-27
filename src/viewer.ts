@@ -780,6 +780,10 @@ export function renderViewer(root: HTMLElement): void {
   );
   const initialBasemap = DEFAULT_BASEMAP_ID;
 
+  mapContainer.addEventListener("pointerdown", () => {
+    window.getSelection()?.removeAllRanges();
+  });
+
   const map = new MapLibreMap({
     container: mapContainer,
     center: config.centro,

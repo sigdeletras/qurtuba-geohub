@@ -1,5 +1,5 @@
 {
-  "attribution": "Building y BuildingPart de la Dirección General del Catastro; cotas derivadas de MDT02 (IGN/CNIG). Fórmula de atribución literal pendiente de registro.",
+  "attribution": "Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es. Elaborado a partir de datos INSPIRE (Edificios) de la Dirección General del Catastro, transformados; no sustituye a los productos del Catastro ni tiene fehaciencia.",
   "boundary": {
     "area_m2": 2322512.4,
     "clip_rule": "building_centroid_within_boundary",
@@ -84,15 +84,50 @@
       "path": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-geohub\\data-pipeline\\out\\lod1\\lod1_las-quemadas_piloto.gpkg"
     }
   },
-  "generated_at": "2026-12-27T13:45:03Z",
+  "generated_at": "2026-12-27T16:42:49Z",
   "issue": 209,
+  "license": {
+    "accepted_at": "2026-12-27",
+    "checked_at": "2026-12-27",
+    "pending": [
+      "Confirmar por el mantenedor que el GeoJSON publicado (huella y atributos del Catastro transformados en volúmenes agregados) cumple la condición de transformación del Catastro; no es asesoramiento jurídico.",
+      "PNOA queda fuera de esta evidencia."
+    ],
+    "sources": {
+      "catastro": {
+        "attribution": "El documento no fija una fórmula de atribución; se cita a la Dirección General del Catastro como origen de los datos.",
+        "conditions": [
+          "«Se autoriza el uso público, incluido el comercial, de la información catastral que haya sido sometida a cualquier proceso previo de transformación».",
+          "«no se autoriza la difusión, distribución o comercialización de la información original suministrada».",
+          "«La transformación de la información catastral no podrá suponer alteración del contenido de la información catastral ni desnaturalización de su sentido».",
+          "Los nuevos productos no suplantarán a los del Catastro: se entiende que suplantan si se identifican como «cartografía catastral», «información catastral» o términos equivalentes que puedan inducir a confusión.",
+          "La información distribuida a terceros «carecerá de fehaciencia» respecto de las circunstancias físicas, jurídicas o económicas de los inmuebles; la DG del Catastro no es responsable de los productos generados."
+        ],
+        "document": "Licencia de acceso y uso de los servicios y conjuntos de datos INSPIRE de la Dirección General del Catastro (Parcela Catastral, Direcciones, Edificios)",
+        "license": "Licencia de cesión de derechos propia del Catastro (no es CC BY).",
+        "url": "https://www.catastro.hacienda.gob.es/webinspire/documentos/Licencia.pdf",
+        "version": "1.0 (julio 2016)"
+      },
+      "mdt02": {
+        "attribution_derived_work": "Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es",
+        "legal_basis": "Orden FOM/2807/2015",
+        "license": "CC-BY 4.0 (uso libre y gratuito con mención del origen y propiedad).",
+        "license_url": "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf",
+        "metadata_rule": "Al generar un nuevo conjunto de datos por modificación, la expresión de reconocimiento debe incluirse también en los metadatos (resumen, linaje y restricciones de acceso o equivalentes).",
+        "policy_url": "https://centrodedescargas.cnig.es/CentroDescargas/politica-datos",
+        "product": "MDT02-cob2 2015-2021",
+        "product_table_url": "https://www.scne.es/productos.html"
+      }
+    },
+    "status": "accepted_by_maintainer"
+  },
   "license_status": "accepted_by_maintainer",
   "limitations": [
     "Recorte con el polígono DERA del ámbito por centroide del edificio; los edificios cuyo centroide cae dentro pueden tener la huella parcialmente fuera del polígono.",
     "Datum vertical no verificado; no se combina con PNOA 3D Tiles.",
     "Un volumen por edificio: la huella es la del Catastro y la altura es la envolvente de sus partes, sin modelar cubiertas ni cuerpos interiores.",
     "Volumetría aproximada basada en altura derivada de MDS y cota MDT02.",
-    "Reutilización de Catastro y MDT02 aceptada por el mantenedor (2026-12-27); falta registrar la URL de las condiciones oficiales, la fecha de comprobación y la fórmula de atribución literal antes de publicar. PNOA queda fuera de esta aceptación."
+    "Reutilización de Catastro y MDT02 aceptada por el mantenedor (2026-12-27); condiciones oficiales y atribución registradas en `license` (comprobadas el 2026-12-27). Queda pendiente la confirmación de la condición de transformación del Catastro. PNOA queda fuera de esta aceptación."
   ],
   "pipeline_version": "0.4.0",
   "sources": {

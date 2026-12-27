@@ -865,3 +865,33 @@ def test_independent_reference_detects_a_tampered_geojson(tmp_path: Path) -> Non
     _, problems = compare(expected, tampered)
 
     assert any("height_m" in problem for problem in problems)
+
+
+def test_accepted_license_registers_official_evidence_in_the_manifest(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "pending").mkdir()
+    (tmp_path / "accepted").mkdir()
+    pending = build(tmp_path / "pending")
+    accepted = build(
+        tmp_path / "accepted",
+        license_status="accepted_by_maintainer",
+    )
+
+    pending_manifest = json.loads(pending.manifest_path.read_text(encoding="utf-8"))
+    accepted_manifest = json.loads(accepted.manifest_path.read_text(encoding="utf-8"))
+    assert "license" not in pending_manifest
+    license_block = accepted_manifest["license"]
+    assert license_block["status"] == "accepted_by_maintainer"
+    assert license_block["checked_at"] == "2026-12-27"
+    catastro = license_block["sources"]["catastro"]
+    assert catastro["url"].endswith("/webinspire/documentos/Licencia.pdf")
+    assert catastro["version"] == "1.0 (julio 2016)"
+    assert any("desnaturalización" in text for text in catastro["conditions"])
+    assert any("fehaciencia" in text for text in catastro["conditions"])
+    mdt02 = license_block["sources"]["mdt02"]
+    assert mdt02["attribution_derived_work"] == (
+        "Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es"
+    )
+    assert mdt02["attribution_derived_work"] in accepted_manifest["attribution"]
+    assert license_block["pending"]

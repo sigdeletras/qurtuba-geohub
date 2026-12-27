@@ -671,7 +671,9 @@ export function construirAtribucionCustom(estado: {
   }
   const fuentesLod1 = lod1Activa ? (estado.lod1Fuentes ?? []) : [];
   if (lod1Activa) {
-    partes.push("LOD1: Catastro (Building y BuildingPart) y MDT02 · IGN/CNIG.");
+    partes.push(
+      "LOD1: Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es · datos INSPIRE de la Dirección General del Catastro, transformados.",
+    );
     if (fuentesLod1.length > 0) {
       partes.push(fuentesLod1.join(" · "));
     }

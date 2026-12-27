@@ -257,6 +257,38 @@ describe("registro publicado", () => {
     }
   });
 
+  it("los tres manifiestos registran la evidencia de licencia y la atribución", () => {
+    const ambitos = parseAmbitosRegistry(registry, REGISTRY_URL) ?? [];
+    expect(ambitos).toHaveLength(3);
+    for (const ambito of ambitos) {
+      const manifest = JSON.parse(
+        readFileSync(resolve(dir, ambito.manifest.replace("./data/lod1/", "")), "utf8"),
+      ) as {
+        license_status: string;
+        attribution: string;
+        license: {
+          checked_at: string;
+          sources: {
+            catastro: { url: string };
+            mdt02: { attribution_derived_work: string };
+          };
+        };
+      };
+
+      expect(manifest.license_status).toBe("accepted_by_maintainer");
+      expect(manifest.license.sources.catastro.url).toContain(
+        "catastro.hacienda.gob.es/webinspire/documentos/Licencia.pdf",
+      );
+      expect(manifest.license.sources.mdt02.attribution_derived_work).toBe(
+        "Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es",
+      );
+      expect(manifest.attribution).toContain(
+        manifest.license.sources.mdt02.attribution_derived_work,
+      );
+      expect(manifest.license.checked_at).toBe("2026-12-27");
+    }
+  });
+
   it("la caja de cada ámbito contiene todas sus huellas", () => {
     const ambitos = parseAmbitosRegistry(registry, REGISTRY_URL) ?? [];
     for (const ambito of ambitos) {

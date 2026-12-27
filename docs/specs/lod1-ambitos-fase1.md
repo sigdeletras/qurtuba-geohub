@@ -26,7 +26,7 @@ El visor carga los tres ámbitos como una sola capa LOD1, muestra el **ámbito**
 3. **Ámbito declarado por dataset, no calculado por edificio.** Un registro estático `public/data/lod1/ambitos.json` lista los datasets con `id`, `nombre`, `tipo` (`cabecera-distrito` | `nucleo-secundario` | `poligono-industrial`), rutas del GeoJSON y del manifiesto, y encuadre. El visor asigna ese ámbito a los edificios de cada fichero. El cruce espacial por edificio queda para la fase 2, donde los ámbitos ya no coincidirán con los ficheros.
 4. **Un solo identificador de capa en el visor.** `lod1-noroeste` se mantiene como id interno por compatibilidad con alias y URLs; el nombre visible pasa a «Edificios LOD1» (nombre exacto a decidir).
 5. **Sin enriquecimiento por portal nuevo:** la unión con `portalpk` y barrios de #193 se aplica a la colección combinada tal como está; no se modifica su contrato.
-6. **Licencias de Catastro y MDT02: aceptadas por el mantenedor (2026-12-27).** La reutilización de ambas fuentes queda aceptada para el LOD1. La aceptación no sustituye la evidencia: al implementar se registra en cada manifiesto la URL de las condiciones oficiales, la fecha de comprobación, la fórmula de atribución literal de cada fuente (Catastro, MDT02/CNIG, y «Obra derivada de» si el texto oficial la exige para el derivado) y `license_status`; el implementador lee los textos oficiales y no inventa las fórmulas. PNOA queda fuera de esta aceptación y no interviene en la unidad.
+6. **Licencias de Catastro y MDT02: aceptadas por el mantenedor (2026-12-27) y evidencia registrada (2026-12-27).** La reutilización de ambas fuentes queda aceptada para el LOD1 y la evidencia de las condiciones oficiales consta en el bloque `license` de los manifiestos (ver «Evidencia de licencias»). PNOA queda fuera de esta aceptación y no interviene en la unidad.
 
 ## Non-Goals
 
@@ -35,7 +35,7 @@ El visor carga los tres ámbitos como una sola capa LOD1, muestra el **ámbito**
 - Sin localizador por ámbito, sin filtros ni estadísticas por ámbito, sin coloreado por ámbito.
 - Sin cálculo espacial del ámbito por edificio, sin capa derivada «Polígonos industriales» y sin cambios en las capas del catálogo.
 - Sin servidor, base de datos ni dependencias nuevas de frontend; sin cambios de CRS ni de datum vertical.
-- Sin presentar el resultado como publicación municipal mientras falte la evidencia de licencia en los manifiestos (decisión 6).
+- Sin presentar el resultado como publicación municipal mientras el mantenedor no confirme la condición de transformación del Catastro (decisión 6 y «Evidencia de licencias»).
 
 ## Hechos verificados (2026-12-27, insumos locales de `qurtuba-data`)
 
@@ -144,7 +144,7 @@ Recuentos por manifiesto, comparación con la referencia, sha256 de `noroeste.ge
 
 ## Riesgos y preguntas abiertas
 
-- **Licencias:** aceptadas por el mantenedor el 2026-12-27 (decisión 6). Falta registrar en los manifiestos la evidencia (URL, fecha de comprobación y atribución literal); sin ella no se presenta la capa como publicación. La licencia de los derivados y el enlace externo de fachada siguen por revisar.
+- **Licencias:** aceptadas por el mantenedor el 2026-12-27 (decisión 6) y evidencia oficial registrada en los manifiestos. Queda pendiente confirmar la condición de transformación del Catastro (ver «Evidencia de licencias»). La licencia de los derivados y el enlace externo de fachada siguen por revisar.
 - **Datum vertical** sin verificar: sin cambios respecto al piloto.
 - **Frontera DERA frente a Catastro:** unos 10 edificios de Santa Cruz y 0 o 1 de Las Quemadas tienen la huella parcialmente fuera del polígono; se incluyen por centroide. El manifiesto declara la regla, no el número.
 - **Ámbito por dataset:** no sirve cuando los ámbitos solapen o cuando haya un único fichero municipal (fase 2).
@@ -159,8 +159,25 @@ Recuentos por manifiesto, comparación con la referencia, sha256 de `noroeste.ge
 - **Spec aprobada** por el mantenedor, con las decisiones 1 a 6 y los valores por defecto siguientes para las preguntas abiertas: nombre visible de la capa «Edificios LOD1» (el id interno sigue siendo `lod1-noroeste`); control de ámbito como lista desplegable con etiqueta «Ámbito» y botón «Centrar en el ámbito»; Noroeste aparece como «Distrito Noroeste · distrito de la cabecera».
 - **Recuentos medidos:** Santa Cruz 387 candidatos y 386 con volumen (1 sin parte con altura); Las Quemadas 446 y 442 (4 sin altura); la capa suma 2.198 edificios publicados.
 - **Pipeline:** `build_pilot` y la CLI aceptan `--feature`, `--issue` y `--license-status` (`pending` por defecto, `accepted_by_maintainer`); con una frontera que no es `manual-working-boundary` la limitación del manifiesto describe el recorte DERA por centroide. La salida de Noroeste no cambia.
-- **Licencia:** los manifiestos nuevos llevan `license_status = accepted_by_maintainer` y una limitación que recuerda que falta registrar URL, fecha y atribución literal. Esa evidencia no se ha registrado: no se han leído los textos oficiales en esta sesión.
+- **Licencia:** los tres manifiestos (Noroeste, Santa Cruz y Las Quemadas) llevan `license_status = accepted_by_maintainer` y un bloque `license` con la evidencia oficial; ver «Evidencia de licencias».
 - **Referencia independiente:** `data-pipeline/src/qurtuba_geohub_data/lod1/ambitos_reference.py` (verificación, no producción).
 - **Visor:** `src/lod1-ambitos.ts` (registro y tipos), `loadLod1Ambitos` en `src/viewer-lod1.ts` (unión, deduplicación por `building_id` y degradación), selector y aviso en `src/viewer.ts`; `ambito` se asigna al cargar y no viene del GeoJSON.
 - **Revisión del validador (2026-12-27, `revise`) y correcciones:** textos con cifras de Noroeste o «piloto» corregidos en el Resumen, la capacidad, la ficha, la portada y las estadísticas; `bearing: 0` en el centrado de ámbitos nuevos; atribución de los manifiestos de ámbito sin PNOA; test del script de referencia con fixture sintético; test de que `ambito` sobrevive al enriquecimiento. Deuda anotada: reintentar un ámbito que falló sin recargar la página, anuncio del aviso de ámbitos no disponibles en lectores de pantalla y definición de «ámbito» en `CONTEXT.md`.
 - **No inspeccionado:** los alias de URL de la capacidad `edificios-noroeste` no se han modificado; `src/viewer-lod1-stats.ts` etiqueta el uso agrícola con `use_label` del GeoJSON y las pruebas existentes pasan.
+
+## Evidencia de licencias (comprobada el 2026-12-27)
+
+Textos oficiales leídos íntegros; se registran en el bloque `license` de cada manifiesto.
+
+**Catastro (INSPIRE, Edificios).** «Licencia de acceso y uso de los servicios y conjuntos de datos INSPIRE de la Dirección General del Catastro», versión 1.0, julio 2016: <https://www.catastro.hacienda.gob.es/webinspire/documentos/Licencia.pdf>.
+
+- Es una licencia de cesión de derechos propia del Catastro; **no es CC BY**. El documento **no fija una fórmula de atribución**: se cita a la Dirección General del Catastro como origen.
+- «Se autoriza el uso público, incluido el comercial, de la información catastral que haya sido sometida a cualquier proceso previo de transformación»; «no se autoriza la difusión, distribución o comercialización de la información original suministrada, que no puede ser difundida por Internet […] sin su previa transformación».
+- «La transformación […] no podrá suponer alteración del contenido de la información catastral ni desnaturalización de su sentido». Los nuevos productos no suplantarán a los del Catastro: se entiende que suplantan si se identifican como «cartografía catastral», «información catastral» o términos equivalentes. Por ello la ficha de capacidades dice «ficha del edificio» y no «ficha catastral».
+- La información distribuida «carecerá de fehaciencia» respecto de las circunstancias físicas, jurídicas o económicas de los inmuebles, y la DG del Catastro no responde de los productos generados.
+
+**MDT02 (IGN/CNIG).** Política de datos del Centro de Descargas <https://centrodedescargas.cnig.es/CentroDescargas/politica-datos> y licencia <https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf> (Orden FOM/2807/2015): uso libre y gratuito con licencia CC-BY 4.0 y mención del origen y propiedad. La cadena del producto procede de la tabla <https://www.scne.es/productos.html>: producto `MDT02-cob2`, fecha `2015-2021` (los ficheros usados son COB2). Para una obra derivada: **«Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es»**, visible junto a los datos (a pie de mapa) y repetida en los metadatos (resumen, linaje y restricciones de acceso o equivalentes).
+
+**Dónde se aplica.** Atribución del mapa (`src/viewer.ts`), `attribution` y `license` de los tres manifiestos, y limitaciones de la capacidad y de la ficha de la aplicación.
+
+**Pendiente (no resuelto por esta evidencia).** Que el mantenedor confirme que el GeoJSON publicado (huella y atributos del Catastro transformados en volúmenes con altura agregada) cumple la condición de transformación: el texto prohíbe difundir la información original sin transformar. No es asesoramiento jurídico.

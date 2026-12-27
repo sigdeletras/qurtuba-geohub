@@ -1552,5 +1552,31 @@
       "2026-12-27: terminología unificada en temáticas, leyenda y resumen («Uso prioritario», «Inmuebles residenciales»); PR #203 integrada en master (f81d47c) tras la revisión local del mantenedor; aceptada por el mantenedor (L1, sin feature-validator). Sin verificar en navegador real a 375 px ni con lector de pantalla."
     ],
     "notes": "Nivel L1 propuesto (solo presentación; sin cambios de datos, CRS ni cálculos). La advertencia del datum vertical se conserva en la ayuda de «Altura» y en la ficha de la capacidad. visor-unico-capacidades sigue en passing y no se toma como dependencia."
+  },
+  {
+    "id": "lod1-fecha-construccion",
+    "area": "gemelo-digital",
+    "title": "Sustituir la fecha de edición por la fecha de construcción (beginning) en el panel Edificios",
+    "user_visible_behavior": "La ficha, la temática con su leyenda por cuantiles, el resumen estadístico y la ficha de la capacidad del panel Edificios muestran el año de construcción del edificio (campo beginning de Catastro INSPIRE) en lugar de la fecha de edición administrativa; los edificios sin dato válido se muestran como «Sin dato».",
+    "depends_on": [
+      "lod1-noroeste-piloto",
+      "lod1-ficha-simplificada"
+    ],
+    "status": "not_started",
+    "verification": [
+      "El pipeline une beginning del GML por localId y normaliza a construction_year (4 dígitos, 1000 al año de ejecución); malformados y sin correspondencia pasan a null y se cuentan en el manifiesto.",
+      "El GeoJSON regenerado no contiene edit_date y sí construction_year; el manifiesto declara el GML (sha256) y los recuentos de válidos y nulos.",
+      "La ficha muestra «Fecha de construcción» solo con el año o «Sin dato»; la temática, la leyenda (7 clases por cuantiles y Sin dato) y el resumen (histograma por décadas) usan construction_year.",
+      "Contraste empírico de 20 edificios con la Sede Electrónica del Catastro.",
+      "Gates Python y npm run check, npm run build y ./init.sh en verde.",
+      "Validación independiente con feature-validator en sesión distinta y revisión del mantenedor en la PR."
+    ],
+    "evidence": [
+      "Issue #205: https://github.com/sigdeletras/qurtuba-geohub/issues/205",
+      "2026-12-27: investigación sobre el GML municipal: 37.850 edificios con un beginning cada uno; BuildingPart no lo contiene; 156 malformados; solo precisión de año; GDAL lo lee del GML, la omisión es de la exportación a Building_INSPIRE.gpkg (causa no verificada).",
+      "2026-12-27: decisiones del mantenedor: unir desde el GML por localId, malformados a null, construction_year sustituye a edit_date.",
+      "Especificación L2 provisional pendiente de aprobación del mantenedor: docs/specs/lod1-fecha-construccion.md."
+    ],
+    "notes": "Nivel L2 provisional (cambio de contrato de datos y calidad de datos). No usa end (semántica no verificada). El histograma del resumen pasa de años 2001–2026 a décadas. Requiere regenerar noroeste.geojson y su manifiesto."
   }
 ]

@@ -97,3 +97,7 @@ Resultados de los gates, capturas antes y después de la ficha a 375 y 1280 px y
 ## Modelo recomendado para la implementación
 
 `sonnet` (`claude-sonnet-5-5`), reasoning effort `medium`: cambio acotado de presentación con tests. Escalar a `high` si el patrón de ayuda accesible exige más de un componente simple o si hay regresiones en la ficha de dirección.
+
+## Ampliación 2026-12-27 (terminología unificada)
+
+Por decisión del mantenedor, los nombres de la ficha se aplican también a los botones de temática («Uso prioritario», «Inmuebles residenciales», «Edición»), los títulos y clases de la leyenda («N inmuebles residenciales») y el panel de resumen (tarjeta, gráficos y tablas). Los identificadores de datos y de modo (`dwellings`, `use`) no cambian.

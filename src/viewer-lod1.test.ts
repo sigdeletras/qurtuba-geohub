@@ -311,7 +311,7 @@ describe("createLod1Layer", () => {
     expect(legend.title).toContain("7 clases por cuantiles");
     expect(legend.items).toHaveLength(8);
     expect(legend.items.map((item) => item.label)).toEqual([
-      "0 viviendas",
+      "0 inmuebles residenciales",
       "1",
       "2",
       "3",
@@ -961,7 +961,7 @@ describe("createLod1SelectionPanel", () => {
     );
     expect(title?.textContent).toContain("cuantiles");
     expect(list?.querySelectorAll("li")).toHaveLength(8);
-    expect(list?.textContent).toContain("0 viviendas");
+    expect(list?.textContent).toContain("0 inmuebles residenciales");
     expect(list?.textContent).toContain("21–319");
     expect(dwellingsButton?.getAttribute("aria-pressed")).toBe("false");
 

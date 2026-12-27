@@ -624,7 +624,10 @@ export function lod1DwellingLegendItems(
   }
   const items: Lod1LegendItem[] = [];
   if (scale.hasZero) {
-    items.push({ label: "0 viviendas", color: rgbaCss(DWELLING_ZERO_COLOR) });
+    items.push({
+      label: "0 inmuebles residenciales",
+      color: rgbaCss(DWELLING_ZERO_COLOR),
+    });
   }
   for (let index = 0; index < DWELLING_COLORS.length; index += 1) {
     const previousLimit = scale.breaks[index - 1];
@@ -666,7 +669,7 @@ export function lod1Legend(
 ): Lod1Legend {
   if (mode === "dwellings") {
     return {
-      title: "Nº de viviendas (0 separado + 7 clases por cuantiles)",
+      title: "Nº de inmuebles residenciales (0 separado + 7 clases por cuantiles)",
       items: lod1DwellingLegendItems(dwellingScale),
     };
   }
@@ -676,7 +679,7 @@ export function lod1Legend(
       items: lod1EditionLegendItems(editionScale),
     };
   }
-  return { title: "Uso del edificio", items: lod1UseLegendItems() };
+  return { title: "Uso prioritario", items: lod1UseLegendItems() };
 }
 
 export function lod1FillColor(

@@ -175,20 +175,20 @@ describe("summarizeLod1Visible", () => {
 
     expect(summary.dwellings).toHaveLength(8);
     expect(summary.dwellings[0]).toMatchObject({
-      label: "0 viviendas",
+      label: "0 inmuebles residenciales",
       shortLabel: "0",
       count: 1,
       color: rgbaCss(DWELLING_ZERO_COLOR),
     });
     expect(summary.dwellings.map((item) => item.label)).toEqual([
-      "0 viviendas",
-      "1 vivienda",
-      "2 viviendas",
-      "3 viviendas",
-      "4 viviendas",
-      "5–13 viviendas",
-      "14–20 viviendas",
-      "21–319 viviendas",
+      "0 inmuebles residenciales",
+      "1 inmueble residencial",
+      "2 inmuebles residenciales",
+      "3 inmuebles residenciales",
+      "4 inmuebles residenciales",
+      "5–13 inmuebles residenciales",
+      "14–20 inmuebles residenciales",
+      "21–319 inmuebles residenciales",
     ]);
     expect(summary.dwellings[4]).toMatchObject({
       count: 1,
@@ -370,7 +370,7 @@ describe("panel de resumen LOD1", () => {
     expect(cards).toHaveLength(3);
     expect(cards[0]?.textContent).toContain("Edificios");
     expect(cards[0]?.textContent).toContain("3");
-    expect(cards[1]?.textContent).toContain("Viviendas");
+    expect(cards[1]?.textContent).toContain("Inmuebles residenciales");
     expect(cards[1]?.textContent).toContain("4");
     expect(cards[1]?.textContent).toContain("Mediana 2");
     expect(cards[2]?.textContent).toContain("Altura");
@@ -382,7 +382,11 @@ describe("panel de resumen LOD1", () => {
     );
     expect(
       chartSections.map((section) => section.querySelector("h3")?.textContent),
-    ).toEqual(["Uso del edificio", "Viviendas por tramos", "Fecha de edición"]);
+    ).toEqual([
+      "Uso prioritario",
+      "Inmuebles residenciales por tramos",
+      "Fecha de edición",
+    ]);
     const useRows = Array.from(
       chartSections[0]?.querySelectorAll(".lod1-stats-bar-row") ?? [],
     );
@@ -417,7 +421,7 @@ describe("panel de resumen LOD1", () => {
     expect(details?.hidden).toBe(false);
     const tables = Array.from(table?.querySelectorAll("table") ?? []);
     expect(tables).toHaveLength(3);
-    expect(tables[0]?.querySelector("caption")?.textContent).toBe("Uso del edificio");
+    expect(tables[0]?.querySelector("caption")?.textContent).toBe("Uso prioritario");
     expect(tables[1]?.querySelectorAll("tbody tr")).toHaveLength(9);
     expect(tables[1]?.textContent).toContain("Sin dato");
     expect(tables[2]?.querySelectorAll("tbody tr")).toHaveLength(21);

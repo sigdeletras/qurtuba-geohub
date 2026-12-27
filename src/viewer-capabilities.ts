@@ -82,6 +82,8 @@ export const LOD1_DATUM_NOTE =
 
 export const LOD1_HEIGHT_HELP = `Un volumen por edificio: huella del Catastro y altura agregada de sus partes. Delimitación manual. ${LOD1_DATUM_NOTE}`;
 
+export const LOD1_USE_HELP = "Uso prioritario según Catastro";
+
 export const PNOA_UNAVAILABLE_MESSAGE =
   "Activa la capa «Teselas 3D PNOA» en el menú Capas para consultar coordenadas en 3D.";
 

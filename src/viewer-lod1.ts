@@ -16,7 +16,7 @@ import {
   type RgbaColor,
 } from "./viewer-lod1-legend";
 import { cadastralParcelUrl } from "./catastro";
-import { LOD1_HEIGHT_HELP } from "./viewer-capabilities";
+import { LOD1_HEIGHT_HELP, LOD1_USE_HELP } from "./viewer-capabilities";
 import { CATALOGO_INDEX_URL, buscarRecurso, type Catalogo } from "./catalogo-data";
 import {
   countPortalsWithoutBarrio,
@@ -851,19 +851,6 @@ export function describeLod1Building(
   };
 }
 
-function qualityLabel(value: string | null): string {
-  switch (value) {
-    case "suficiente":
-      return "Suficiente";
-    case "baja":
-      return "Baja";
-    case "sin_datos":
-      return "Sin datos";
-    default:
-      return value ?? "No disponible";
-  }
-}
-
 function countLabel(value: number | null): string {
   return value === null ? "No disponible" : String(value);
 }
@@ -887,9 +874,9 @@ export function formatLod1Attributes(selection: Lod1Selection): Lod1Attribute[] 
       href: cadastreHref,
     },
     { label: "Fecha de edición", value: editionDateLabel(selection.editDate) },
-    { label: "Uso", value: selection.useLabel },
-    { label: "Viviendas", value: countLabel(selection.dwellings) },
-    { label: "Unidades del edificio", value: countLabel(selection.units) },
+    { label: "Uso prioritario", value: selection.useLabel, help: LOD1_USE_HELP },
+    { label: "Inmuebles", value: countLabel(selection.units) },
+    { label: "Inmuebles residenciales", value: countLabel(selection.dwellings) },
     {
       label: "Plantas sobre rasante",
       value: countLabel(selection.floors),
@@ -899,7 +886,6 @@ export function formatLod1Attributes(selection: Lod1Selection): Lod1Attribute[] 
       value: `${numberFormat.format(selection.height)} m`,
       help: LOD1_HEIGHT_HELP,
     },
-    { label: "Calidad de altura", value: qualityLabel(selection.quality) },
     {
       label: "Superficie de huella",
       value: `${areaFormat.format(selection.footprint)} m²`,

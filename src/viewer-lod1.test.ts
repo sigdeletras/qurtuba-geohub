@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   LOD1_DATUM_NOTE,
   LOD1_HEIGHT_HELP,
+  LOD1_USE_HELP,
   crearEstadoVisor,
 } from "./viewer-capabilities";
 import { renderViewerLayout } from "./viewer";
@@ -435,7 +436,7 @@ describe("selection formatting", () => {
     expect(selection.editDate).toBe("2012-08-16");
     expect(selection.cadastreUrl).toContain("OVCListaBienes.aspx");
     expect(selection.facadeImageUrl).toContain("RecuperarFotoFachadaGet");
-    expect(attributes).toHaveLength(12);
+    expect(attributes).toHaveLength(11);
     expect(attributes).toContainEqual({
       label: "Referencia catastral",
       value: "1234567AB1234A",
@@ -450,8 +451,34 @@ describe("selection formatting", () => {
       value: "Ver imagen en el Catastro",
       href: selection.facadeImageUrl,
     });
-    expect(attributes).toContainEqual({ label: "Uso", value: "Residencial" });
+    expect(attributes).toContainEqual({
+      label: "Uso prioritario",
+      value: "Residencial",
+      help: LOD1_USE_HELP,
+    });
     const labels = attributes.map((attribute) => attribute.label);
+    expect(labels).toEqual([
+      "Referencia catastral",
+      "Fecha de edición",
+      "Uso prioritario",
+      "Inmuebles",
+      "Inmuebles residenciales",
+      "Plantas sobre rasante",
+      "Altura",
+      "Superficie de huella",
+      "Superficie construida",
+      "Partes agregadas",
+      "Imagen de fachada",
+    ]);
+    for (const old of [
+      "Uso",
+      "Viviendas",
+      "Unidades del edificio",
+      "Calidad de altura",
+    ]) {
+      expect(labels).not.toContain(old);
+    }
+    expect(selection.quality).toBe("baja");
     expect(labels).not.toContain("Identificador INSPIRE");
     expect(labels).not.toContain("Estado de conservación");
     expect(attributes).toContainEqual({
@@ -470,10 +497,6 @@ describe("selection formatting", () => {
     expect(attributes).toContainEqual({
       label: "Partes agregadas",
       value: "2",
-    });
-    expect(attributes).toContainEqual({
-      label: "Calidad de altura",
-      value: "Baja",
     });
   });
 
@@ -494,7 +517,7 @@ describe("selection formatting", () => {
     const attributes = formatLod1Attributes(selection);
 
     expect(attributes).toContainEqual({
-      label: "Viviendas",
+      label: "Inmuebles residenciales",
       value: "No disponible",
     });
     expect(attributes).toContainEqual({
@@ -514,10 +537,10 @@ describe("selection formatting", () => {
       label: "Superficie construida",
       value: "No disponible",
     });
-    expect(attributes).toContainEqual({
-      label: "Calidad de altura",
-      value: "No disponible",
-    });
+    expect(attributes.map((attribute) => attribute.label)).not.toContain(
+      "Calidad de altura",
+    );
+    expect(selection.quality).toBeNull();
   });
 });
 
@@ -642,7 +665,7 @@ describe("createLod1SelectionPanel", () => {
     expect(container?.hidden).toBe(false);
     expect(toggle?.getAttribute("aria-expanded")).toBe("true");
     expect(panel.isOpen()).toBe(true);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(12);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(11);
     expect(fields?.textContent).toContain("Referencia catastral");
     expect(fields?.textContent).toContain("1234567AB1234A");
     expect(fields?.textContent).toContain("16/08/2012");
@@ -675,7 +698,7 @@ describe("createLod1SelectionPanel", () => {
     expect(container?.hidden).toBe(true);
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
     expect(panel.isOpen()).toBe(false);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(12);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(11);
 
     panel.show(selection);
     expect(container?.hidden).toBe(false);
@@ -760,12 +783,14 @@ describe("createLod1SelectionPanel", () => {
     panel.setEnabled(true);
     panel.show(describeLod1Building(sampleFeature()));
 
-    const trigger = root.querySelector<HTMLButtonElement>(".lod1-help-trigger");
+    const trigger = Array.from(
+      root.querySelectorAll<HTMLButtonElement>(".lod1-help-trigger"),
+    ).find((button) => button.textContent === "Altura");
     expect(trigger?.textContent).toBe("Altura");
     expect(trigger?.getAttribute("aria-label")).toBeNull();
     expect(trigger?.getAttribute("aria-expanded")).toBeNull();
     expect(root.querySelector(".lod1-help-button")).toBeNull();
-    expect(root.querySelectorAll(".lod1-help-trigger")).toHaveLength(1);
+    expect(root.querySelectorAll(".lod1-help-trigger")).toHaveLength(2);
     const tooltip = root.querySelector<HTMLElement>(
       `#${trigger?.getAttribute("aria-describedby")}`,
     );
@@ -807,6 +832,72 @@ describe("createLod1SelectionPanel", () => {
     );
     expect(tooltip?.hidden).toBe(true);
     expect(document.activeElement).toBe(trigger);
+    root.remove();
+  });
+
+  it("ofrece la ayuda de «Uso prioritario» con el mismo patrón de tooltip e ids únicos", () => {
+    expect(LOD1_USE_HELP).toBe("Uso prioritario según Catastro");
+
+    const root = document.createElement("div");
+    document.body.append(root);
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+    );
+    const panel = createLod1SelectionPanel(root, { onClear: vi.fn() });
+    panel.setEnabled(true);
+    panel.show(describeLod1Building(sampleFeature()));
+
+    const triggers = Array.from(
+      root.querySelectorAll<HTMLButtonElement>(".lod1-help-trigger"),
+    );
+    expect(triggers.map((button) => button.textContent)).toEqual([
+      "Uso prioritario",
+      "Altura",
+    ]);
+    const ids = triggers.map((button) => button.getAttribute("aria-describedby"));
+    expect(new Set(ids).size).toBe(2);
+    const trigger = triggers[0];
+    const heightTrigger = triggers[1];
+    const tooltip = root.querySelector<HTMLElement>(`#${ids[0]}`);
+    const heightTooltip = root.querySelector<HTMLElement>(`#${ids[1]}`);
+    expect(trigger?.getAttribute("aria-label")).toBeNull();
+    expect(tooltip?.getAttribute("role")).toBe("tooltip");
+    expect(tooltip?.textContent).toBe("Uso prioritario según Catastro");
+    expect(tooltip?.hidden).toBe(true);
+
+    trigger?.dispatchEvent(new MouseEvent("mouseenter"));
+    expect(tooltip?.hidden).toBe(false);
+    expect(heightTooltip?.hidden).toBe(true);
+    trigger?.dispatchEvent(new MouseEvent("mouseleave"));
+    expect(tooltip?.hidden).toBe(true);
+
+    trigger?.focus();
+    expect(tooltip?.hidden).toBe(false);
+    trigger?.blur();
+    expect(tooltip?.hidden).toBe(true);
+
+    trigger?.dispatchEvent(
+      Object.assign(new Event("pointerenter"), { pointerType: "touch" }),
+    );
+    trigger?.click();
+    expect(tooltip?.hidden).toBe(false);
+    trigger?.click();
+    expect(tooltip?.hidden).toBe(true);
+
+    trigger?.click();
+    trigger?.focus();
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(tooltip?.hidden).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+
+    // «Altura» sigue funcionando por su lado.
+    heightTrigger?.dispatchEvent(new MouseEvent("mouseenter"));
+    expect(heightTooltip?.hidden).toBe(false);
+    expect(tooltip?.hidden).toBe(true);
+    heightTrigger?.dispatchEvent(new MouseEvent("mouseleave"));
     root.remove();
   });
 

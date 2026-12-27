@@ -409,6 +409,39 @@ describe("sincronizarControlesCapas y atribución", () => {
     expect(estadoInvalido).toContain("LOD1 piloto");
   });
 
+  it("añade las atribuciones de CDAU y DERA solo con LOD1 activo y enriquecido, sin duplicarlas", () => {
+    const fuentes = [
+      "Fuente: Callejero Digital de Andalucía Unificado (CDAU) (CC-BY-4.0)",
+      "Fuente: Instituto de Estadística y Cartografía de Andalucía (CC-BY-4.0)",
+    ];
+    const activa = { "pnoa-3d": false, "lod1-noroeste": true };
+    const con = construirAtribucionCustom({
+      vista: "3d",
+      capaActiva: activa,
+      lod1Fuentes: fuentes,
+    });
+    expect(con).toContain(fuentes[0]);
+    expect(con).toContain(fuentes[1]);
+    expect(
+      construirAtribucionCustom({ vista: "3d", capaActiva: activa, lod1Fuentes: [] }),
+    ).not.toContain("CDAU");
+    expect(
+      construirAtribucionCustom({
+        vista: "3d",
+        capaActiva: { ...activa, "lod1-noroeste": false },
+        lod1Fuentes: fuentes,
+      }),
+    ).toBeUndefined();
+    const dedup = construirAtribucionCustom({
+      vista: "3d",
+      capaActiva: activa,
+      lod1Fuentes: fuentes,
+      catalogo: [fuentes[0] as string, "Otra fuente (CC0)"],
+    }) as string;
+    expect(dedup.split(fuentes[0] as string)).toHaveLength(2);
+    expect(dedup).toContain("Catálogo: Otra fuente (CC0)");
+  });
+
   it("colapsa el control de atribución sin desactivar su desplegable", () => {
     const container = document.createElement("div");
     container.innerHTML = `

@@ -5,10 +5,10 @@
 - `id`: `enriquecimiento-lod1-portales`
 - `area`: `gemelo-digital`
 - `depends_on`: `alta-catalogo-cdau` (debe estar `accepted`; hoy `passing`), `alta-catalogo-visor-dera` (`accepted`), `lod1-noroeste-piloto` (`accepted`), `visor-capas-catalogo-gestion` (`accepted`)
-- `status`: `not_started`
+- `status`: `passing` (implementada; pendiente de revalidación acotada tras el veredicto `revise` del validador de 2026-12-27)
 - Issue: [#193](https://github.com/sigdeletras/qurtuba-geohub/issues/193)
 - Nivel propuesto: **L2** (unión espacial y por clave sobre la capa 3D, modelo de datos del edificio, rendimiento en cliente). Requiere aprobación del mantenedor y validación independiente con `feature-validator` en otra sesión.
-- Estado: **aprobada por el mantenedor el 2026-12-26** con las decisiones 1 a 8. `alta-catalogo-cdau` está `accepted` (2026-12-26). Implementada en la rama `feat/lod1-portales` (estado `passing`, pendiente de la validación independiente L2).
+- Estado: **aprobada por el mantenedor el 2026-12-26** con las decisiones 1 a 8. `alta-catalogo-cdau` está `accepted` (2026-12-26). Implementada en la rama `feat/lod1-portales` (estado `passing`). El `feature-validator` emitió `revise` el 2026-12-27; los hallazgos se corrigen en `fix/lod1-portales-atribucion` (atribución de CDAU y DERA en el mapa y en la ficha, robustez del controlador, foco, recuento de barrios descartados) y queda pendiente la revalidación acotada y la revisión del mantenedor en navegador.
 - `build-brief` no se ha aplicado: las decisiones de producto están cerradas (ver «Decisiones») y no queda ambigüedad de dominio significativa.
 
 ## Goal
@@ -107,7 +107,7 @@ ADR relevantes: 0001 (arquitectura estática, respetada), 0002 (MapLibre + deck.
 ## Expected File Changes
 
 - `src/lod1-enrichment.ts`, `src/lod1-enrichment.test.ts` — crear.
-- `src/viewer-lod1.ts`, `src/viewer.ts`, `src/viewer-lod1.test.ts` — modificar.
+- `src/viewer-lod1.ts`, `src/viewer.ts` — modificar; `src/viewer-lod1-enrichment.test.ts` (ficha, carga y controlador) y `src/viewer.test.ts` (atribución) — pruebas.
 - `src/style.css` — estilos mínimos de la ficha.
 - `data-pipeline/` script y fixture de referencia; `data-pipeline/tests/` si procede — crear.
 - `feature_list.json`, `PROGRESS.md`, `docs/specs/enriquecimiento-lod1-portales.md` — actualizar; `docs/specs/lod1-noroeste-piloto.md` — nota de vigencia.

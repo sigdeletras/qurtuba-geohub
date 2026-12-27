@@ -656,6 +656,8 @@ export function construirAtribucionCustom(estado: {
   vista: Vista;
   capaActiva: Record<CapaId, boolean>;
   catalogo?: string[];
+  /** Atribuciones de CDAU y DERA; solo con el enriquecimiento del LOD1 disponible. */
+  lod1Fuentes?: string[];
 }): string | undefined {
   const partes: string[] = [];
   const lod1Activa = estado.capaActiva["lod1-noroeste"];
@@ -664,11 +666,18 @@ export function construirAtribucionCustom(estado: {
       `<a href="${PNOA_TILESET_URL}" target="_blank" rel="noreferrer">Teselas 3D PNOA · IDEE</a>`,
     );
   }
+  const fuentesLod1 = lod1Activa ? (estado.lod1Fuentes ?? []) : [];
   if (lod1Activa) {
     partes.push("LOD1 piloto: Catastro (Building y BuildingPart) y MDT02 · IGN/CNIG.");
+    if (fuentesLod1.length > 0) {
+      partes.push(fuentesLod1.join(" · "));
+    }
   }
-  if (estado.catalogo && estado.catalogo.length > 0) {
-    partes.push(`Catálogo: ${estado.catalogo.join(" · ")}`);
+  const catalogo = (estado.catalogo ?? []).filter(
+    (fuente) => !fuentesLod1.includes(fuente),
+  );
+  if (catalogo.length > 0) {
+    partes.push(`Catálogo: ${catalogo.join(" · ")}`);
   }
   return partes.length > 0 ? partes.join(" · ") : undefined;
 }
@@ -747,6 +756,7 @@ export function renderViewer(root: HTMLElement): void {
   let catalogPopup: PopupCatalogo | null = null;
   let tablaAtributos: ControladorTabla | null = null;
   let atribucionesDeCatalogo: string[] = [];
+  let lod1Fuentes: string[] = [];
 
   const toolMenus = setupToolMenus(root, {
     onOpen: () => {
@@ -801,6 +811,7 @@ export function renderViewer(root: HTMLElement): void {
       vista: view,
       capaActiva,
       catalogo: atribucionesDeCatalogo,
+      lod1Fuentes: lod1Fuentes,
     });
     if (!force && attributionControl && next === currentCustomAttribution) {
       return;
@@ -999,9 +1010,15 @@ export function renderViewer(root: HTMLElement): void {
       getCollection: () => lod1Collection,
       onResult: (resultado) => {
         lod1Collection = resultado.collection;
+        lod1Fuentes = resultado.attributions;
       },
       onStateChange: (estado) => {
         lod1AddressState = estado;
+        if (estado !== "ready") {
+          lod1Fuentes = [];
+        }
+        lod1Ui?.setAddressSources(lod1Fuentes);
+        sincronizarAtribucion(activeView, true);
         lod1Ui?.setAddressStatus(
           estado === "ready" || estado === "unavailable" ? estado : "pending",
         );

@@ -22,7 +22,7 @@ import {
   enrichCollection,
   formatAddressText,
   indexPortals,
-  parseBarrios,
+  parseBarriosDetailed,
   summarizeEnrichment,
   type EnrichmentSummary,
   type Lod1Enrichment,
@@ -153,6 +153,8 @@ export type Lod1SelectionPanel = {
   /** Actualiza la ficha abierta sin cambiar el estado del panel ni el mensaje. */
   update: (selection: Lod1Selection) => void;
   setAddressStatus: (status: Lod1AddressStatus | "ready") => void;
+  /** Fuentes (atribuciones) de los datos de dirección; se muestran en la ficha cuando hay datos. */
+  setAddressSources: (sources: string[]) => void;
   clear: (message?: string) => void;
   setLegend: (legend: Lod1Legend) => void;
   setTheme: (mode: Lod1ColorMode) => void;
@@ -377,6 +379,10 @@ export type Lod1EnrichmentResult = {
   summary: EnrichmentSummary;
   /** Portales enlazados cuya posición no cae en ningún barrio DERA. */
   portalsWithoutBarrio: number;
+  /** Elementos del GeoJSON de barrios descartados por inválidos (nombre o geometría). */
+  barriosDiscarded: number;
+  /** Atribuciones (con licencia) del CDAU y DERA, leídas del índice del catálogo. */
+  attributions: string[];
   timings: Lod1EnrichmentTimings;
 };
 
@@ -408,6 +414,18 @@ export function resolveLod1EnrichmentSources(catalogo: unknown): Lod1EnrichmentS
     portalsUrl: catalogResourceUrl(catalogo, LOD1_PORTALES_REF),
     barriosUrl: catalogResourceUrl(catalogo, LOD1_BARRIOS_REF),
   };
+}
+
+/** Atribuciones de las fuentes del enriquecimiento, con el mismo formato que `atribucionesCatalogo`. */
+export function resolveLod1EnrichmentAttributions(catalogo: unknown): string[] {
+  const result = new Set<string>();
+  for (const ref of [LOD1_PORTALES_REF, LOD1_BARRIOS_REF]) {
+    const found = buscarRecurso(catalogo as Catalogo, ref);
+    if (found) {
+      result.add(`${found.dataset.atribucion} (${found.dataset.licencia.id})`);
+    }
+  }
+  return [...result];
 }
 
 function nextTask(): Promise<void> {
@@ -464,7 +482,12 @@ export async function loadLod1Enrichment(
     collection.features.map((feature) => feature.properties.building_id),
   );
   const index = indexPortals(portalsJson, buildingIds);
-  const areas = parseBarrios(barriosJson);
+  const { areas, discarded: barriosDiscarded } = parseBarriosDetailed(barriosJson);
+  if (barriosDiscarded > 0) {
+    console.warn(
+      `LOD1: ${barriosDiscarded} elemento(s) del GeoJSON de barrios se descartaron por inválidos.`,
+    );
+  }
   const enriched = enrichCollection(collection.features, index.byParcel, areas);
   const features: Lod1BuildingFeature[] = enriched;
   const portalsWithoutBarrio = countPortalsWithoutBarrio(index.byParcel, areas);
@@ -485,6 +508,8 @@ export async function loadLod1Enrichment(
     collection: { ...collection, features },
     summary: summarizeEnrichment(enriched),
     portalsWithoutBarrio,
+    barriosDiscarded,
+    attributions: resolveLod1EnrichmentAttributions(catalogo),
     timings,
   };
 }
@@ -523,20 +548,41 @@ export function createLod1EnrichmentController(hooks: {
         return;
       }
       running = true;
-      change("pending");
+      const fail = (error: unknown): void => {
+        try {
+          hooks.onError?.(error);
+        } catch {
+          // Un fallo al informar del error no debe propagarse.
+        }
+        try {
+          change("unavailable");
+        } catch {
+          state = "unavailable";
+        }
+      };
+      try {
+        change("pending");
+      } catch (error) {
+        fail(error);
+        running = false;
+        return;
+      }
       void load(base)
         .then(
           (result) => {
-            if (hooks.getCollection() !== base) {
-              change("idle");
-              return;
+            try {
+              if (hooks.getCollection() !== base) {
+                change("idle");
+                return;
+              }
+              hooks.onResult(result);
+              change("ready");
+            } catch (error) {
+              fail(error);
             }
-            hooks.onResult(result);
-            change("ready");
           },
           (error: unknown) => {
-            hooks.onError?.(error);
-            change("unavailable");
+            fail(error);
           },
         )
         .finally(() => {
@@ -958,7 +1004,11 @@ export function formatLod1PortalRows(
   });
 }
 
-function renderAddress(container: HTMLElement, selection: Lod1Selection): void {
+function renderAddress(
+  container: HTMLElement,
+  selection: Lod1Selection,
+  sources: readonly string[] = [],
+): void {
   container.replaceChildren();
   const address = selection.address;
   const heading = document.createElement("h3");
@@ -1043,6 +1093,13 @@ function renderAddress(container: HTMLElement, selection: Lod1Selection): void {
   scroll.append(table);
   details.append(summary, scroll);
   container.append(details);
+
+  if (sources.length > 0) {
+    const source = document.createElement("p");
+    source.className = "lod1-address-source";
+    source.textContent = sources.join(" · ");
+    container.append(source);
+  }
 }
 
 export function createLod1SelectionPanel(
@@ -1079,6 +1136,7 @@ export function createLod1SelectionPanel(
   let enabled = false;
   let openState = true;
   let shownBuildingId: string | null = null;
+  let addressSources: string[] = [];
 
   const syncVisibility = (): void => {
     panel.hidden = !(enabled && openState);
@@ -1119,7 +1177,7 @@ export function createLod1SelectionPanel(
       fields.append(term, definition);
     }
     if (addressSection) {
-      renderAddress(addressSection, selection);
+      renderAddress(addressSection, selection, addressSources);
     }
     shownBuildingId = selection.buildingId;
   };
@@ -1205,8 +1263,14 @@ export function createLod1SelectionPanel(
     },
     update: (selection: Lod1Selection): void => {
       if (enabled && shownBuildingId === selection.buildingId) {
-        renderSelection(selection);
+        // Solo el bloque de dirección: el resto de la ficha (y el foco) no se toca.
+        if (addressSection) {
+          renderAddress(addressSection, selection, addressSources);
+        }
       }
+    },
+    setAddressSources: (sources: string[]): void => {
+      addressSources = [...sources];
     },
     setAddressStatus: (status: Lod1AddressStatus | "ready"): void => {
       if (!addressNotice) {

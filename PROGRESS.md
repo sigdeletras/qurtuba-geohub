@@ -43,6 +43,18 @@
 
 ## Registro de sesiones
 
+### Sesión 100
+
+- Fecha: 2026-12-27
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`).
+- Objetivo: corregir los hallazgos del `feature-validator` (veredicto `revise`) sobre `enriquecimiento-lod1-portales` (Issue #193, L2).
+- Rama: `fix/lod1-portales-atribucion`.
+- Implementado: atribución de CDAU y DERA (leída del índice, formato de `atribucionesCatalogo`, sin duplicados) en la atribución del mapa y en una línea de fuente de la ficha, solo con el enriquecimiento `ready`; controlador a prueba de fallos en `onResult`/`onStateChange`; `update` solo reconstruye el bloque de dirección (foco preservado); recuento y `console.warn` de barrios descartados; trazabilidad de spec y `feature_list.json`. Sin cambios en la unión, los datos, el catálogo ni H4 (rendimiento/Worker).
+- Evidencia: `npm run check` (346 tests Vitest en 26 ficheros) y `npm run build` en verde; ver `feature_list.json`. No se tocó Python.
+- Riesgos: sin verificar en navegador (foco, línea de fuente y atribución a 375 y 1280 px); rendimiento real sin medir (H4 sin cambios).
+- Siguiente tarea: revalidación acotada con `feature-validator` y revisión del mantenedor en navegador; después, aceptar la unidad.
+
 ### Sesión 099
 
 - Fecha: 2026-12-26

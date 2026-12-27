@@ -11,6 +11,7 @@ import {
   formatAddressText,
   indexPortals,
   parseBarrios,
+  parseBarriosDetailed,
   summarizeEnrichment,
   type BarrioArea,
   type Lod1Portal,
@@ -243,6 +244,24 @@ describe("parseBarrios", () => {
     expect(areas.map((area) => area.id)).toEqual([4, 9]);
     expect(areas[1]?.bbox).toEqual([0, 0, 12, 13]);
     expect(areas[0]?.distrito).toBeNull();
+  });
+
+  it("cuenta los elementos descartados sin cambiar cuáles se descartan", () => {
+    const { areas, discarded } = parseBarriosDetailed(
+      collection([
+        barrioFeature(1, "Bueno", "X", polygon(square(0, 0, 1, 1))),
+        barrioFeature(2, "Anillo roto", "X", polygon(square(0, 0, 1, 1), [[0, 0]])),
+        barrioFeature(3, "", "X", polygon(square(0, 0, 1, 1))),
+        barrioFeature(4, "Sin geometría", "X", null),
+      ]),
+    );
+    expect(areas.map((area) => area.nombre)).toEqual(["Bueno"]);
+    expect(discarded).toBe(3);
+    expect(
+      parseBarriosDetailed(
+        collection([barrioFeature(1, "A", null, polygon(square(0, 0, 1, 1)))]),
+      ).discarded,
+    ).toBe(0);
   });
 
   it("ignora las entidades inválidas y exige al menos un barrio válido", () => {

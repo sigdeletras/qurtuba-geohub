@@ -1157,7 +1157,7 @@ main {
 
 .lod1-theme {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.1fr);
+  grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr));
   gap: 0.2rem;
   padding: 0.2rem;
   border: 1px solid var(--line);
@@ -1177,7 +1177,7 @@ main {
   font-size: 0.76rem;
   font-weight: 650;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   text-align: center;
 }
 

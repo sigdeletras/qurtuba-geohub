@@ -82,6 +82,23 @@ def build_parser() -> argparse.ArgumentParser:
         default="noroeste",
         help="Nombre base de los ficheros publicados.",
     )
+    parser.add_argument(
+        "--feature",
+        default="lod1-noroeste-piloto",
+        help="Identificador de la feature registrada en el manifiesto.",
+    )
+    parser.add_argument(
+        "--issue",
+        type=int,
+        default=126,
+        help="Número del Issue registrado en el manifiesto.",
+    )
+    parser.add_argument(
+        "--license-status",
+        default="pending",
+        choices=("pending", "accepted_by_maintainer"),
+        help="Estado de la licencia registrado en el manifiesto.",
+    )
     return parser
 
 
@@ -98,6 +115,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             output_dir=args.output_dir,
             public_dir=args.public_dir,
             dataset_name=args.dataset_name,
+            feature_id=args.feature,
+            issue=args.issue,
+            license_status=args.license_status,
         )
     except PilotError as error:
         print(f"Error: {error}", file=sys.stderr)

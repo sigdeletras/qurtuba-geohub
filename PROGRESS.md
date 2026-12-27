@@ -43,6 +43,20 @@
 
 ## Registro de sesiones
 
+### Sesión 104
+
+- Fecha: 2026-12-27
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), implementación directa del coordinador (el modelo recomendado coincide con el de la sesión; sin delegación).
+- Objetivo: fase 1 de ámbitos del LOD1 (`lod1-ambitos-fase1`, Issue #209, L2): Santa Cruz (núcleo secundario) y Pol. Ind. Las Quemadas (polígono industrial).
+- Rama: `feat/lod1-ambitos-fase1`, desde `master` tras integrar la spec (PR #208).
+- Implementado: fronteras DERA versionadas; pipeline con `--feature`, `--issue` y `--license-status`; `santa-cruz.geojson` (386 edificios) y `las-quemadas.geojson` (442) con sus manifiestos; registro `ambitos.json`; carga combinada de 2.198 edificios, fila «Ámbito» en la ficha, selector «Centrar en el ámbito» y degradación; script de referencia `ambitos_reference.py`.
+- Evidencia: referencia independiente con 0 diferencias; `noroeste.geojson` regenerado con sha256 idéntico; ruff, mypy, pytest (314), `npm run check` (380 tests Vitest) y `npm run build` en verde; ver `feature_list.json`.
+- Validación independiente (`feature-validator`, agente nuevo): `revise` sin bloqueantes; corregidos los textos con cifras de Noroeste o «piloto», `bearing`, la atribución de ámbito, y añadidos el test del script de referencia (fixture sintético) y el de persistencia de `ambito`; pytest 317 y Vitest 382 en verde.
+- Riesgos: evidencia de licencia (URL, fecha, atribución literal) sin registrar en los manifiestos; sin verificar en navegador (375 y 1280 px, teclado) ni medido el rendimiento de carga. Deuda: reintento de un ámbito fallido, anuncio accesible del aviso, definición de «ámbito» en `CONTEXT.md`.
+- Revalidación acotada con `feature-validator` (agente nuevo): `accept` sin bloqueantes; observaciones menores corregidas.
+- Siguiente tarea: revisión del mantenedor en navegador y registro de la evidencia de licencia; después, la fase 2 (capa completa) con ADR.
+
 ### Sesión 103
 
 - Fecha: 2026-12-27

@@ -333,7 +333,7 @@ describe("panel de resumen LOD1", () => {
     expect(toggle?.closest(".viewer-toolbar")).not.toBeNull();
     expect(panel?.hidden).toBe(true);
     expect(panel?.textContent).toContain(
-      "Los 7 edificios excluidos por falta de altimetría no se incluyen",
+      "Los edificios excluidos por falta de altimetría (12 en los tres ámbitos) no se incluyen",
     );
     expect(panel?.textContent).toContain("no es una estadística oficial");
 
@@ -437,9 +437,9 @@ describe("panel de resumen LOD1", () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
 
     panel.setLoading();
-    expect(scope?.textContent).toContain("Cargando datos del piloto");
+    expect(scope?.textContent).toContain("Cargando datos de la capa LOD1");
     expect(kpis?.childElementCount).toBe(0);
-    expect(charts?.textContent).toContain("Cargando datos del piloto");
+    expect(charts?.textContent).toContain("Cargando datos de la capa LOD1");
     expect(details?.hidden).toBe(true);
 
     panel.setError("No se pudieron cargar los datos del piloto LOD1.");
@@ -451,7 +451,7 @@ describe("panel de resumen LOD1", () => {
     const summary = sampleSummary();
     panel.update(summary);
     expect(scope?.textContent).toContain("3 edificios visibles");
-    expect(scope?.textContent).toContain("75 % del piloto (4)");
+    expect(scope?.textContent).toContain("75 % de la capa (4)");
     const cards = Array.from(kpis?.querySelectorAll(".lod1-stats-kpi") ?? []);
     expect(cards).toHaveLength(3);
     expect(cards[0]?.textContent).toContain("Edificios");
@@ -548,7 +548,7 @@ describe("panel de resumen LOD1", () => {
         missing: 0,
       },
     });
-    expect(scope?.textContent).toBe("0 edificios visibles de 4 del piloto");
+    expect(scope?.textContent).toBe("0 edificios visibles de 4 de la capa");
     expect(charts?.textContent).toContain("Acerca o desplaza el mapa");
     expect(charts?.querySelector(".lod1-stats-svg")).toBeNull();
     expect(table?.childElementCount).toBe(0);

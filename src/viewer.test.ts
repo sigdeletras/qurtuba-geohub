@@ -392,7 +392,7 @@ describe("sincronizarControlesCapas y atribución", () => {
       capaActiva: { "pnoa-3d": false, "lod1-noroeste": true },
     });
     expect(soloLod1).not.toContain("Teselas 3D PNOA");
-    expect(soloLod1).toContain("LOD1 piloto");
+    expect(soloLod1).toContain("LOD1: Catastro");
     expect(soloLod1).toContain("Catastro");
     expect(soloLod1).toContain("MDT02");
     const soloPnoa = construirAtribucionCustom({
@@ -400,13 +400,13 @@ describe("sincronizarControlesCapas y atribución", () => {
       capaActiva: { "pnoa-3d": true, "lod1-noroeste": false },
     });
     expect(soloPnoa).toContain("Teselas 3D PNOA · IDEE");
-    expect(soloPnoa).not.toContain("LOD1 piloto");
+    expect(soloPnoa).not.toContain("LOD1: Catastro");
     const estadoInvalido = construirAtribucionCustom({
       vista: "3d",
       capaActiva: { "pnoa-3d": true, "lod1-noroeste": true },
     });
     expect(estadoInvalido).not.toContain("Teselas 3D PNOA");
-    expect(estadoInvalido).toContain("LOD1 piloto");
+    expect(estadoInvalido).toContain("LOD1: Catastro");
   });
 
   it("añade las atribuciones de CDAU y DERA solo con LOD1 activo y enriquecido, sin duplicarlas", () => {

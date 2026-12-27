@@ -106,7 +106,7 @@ function renderFichaGeneralVisor(): string {
         <h1 id="sheet-title">Visor único</h1>
         <p class="sheet-task">
           Explorar Córdoba y activar mediciones, la capa de edificios LOD1 del
-          piloto Noroeste o las teselas 3D PNOA en un mismo mapa.
+          edificios LOD1 (Noroeste, Santa Cruz y Las Quemadas) o las teselas 3D PNOA en un mismo mapa.
         </p>
         <p class="sheet-summary">
           Visor geoespacial estático de Qurtuba GeoHub con MapLibre GL JS y
@@ -126,8 +126,8 @@ function renderFichaGeneralVisor(): string {
               OpenStreetMap o Mapa Base del IGN/CNIG; localizar direcciones,
               lugares y referencias catastrales; medir coordenadas, distancias,
               longitudes y superficies en 2D; consultar coordenadas sobre las
-              teselas 3D PNOA; y activar la capa de edificios LOD1 del Distrito
-              Noroeste con sus temáticas, ficha del edificio, enlaces al
+              teselas 3D PNOA; y activar la capa de edificios LOD1 de Noroeste,
+              Santa Cruz y Las Quemadas con sus temáticas, ficha del edificio, enlaces al
               Catastro y resumen de la zona visible.
             </p>
           </section>
@@ -153,7 +153,7 @@ function renderFichaGeneralVisor(): string {
             <h2 id="sheet-alcance">Alcance</h2>
             ${renderLista([
               "Ámbito municipal de Córdoba; no se limita la navegación a un barrio o área demostrativa concreta.",
-              "La capa LOD1 corresponde al piloto del 05 Distrito NOROESTE con una delimitación manual de trabajo que no es el límite administrativo oficial.",
+              "La capa LOD1 cubre tres ámbitos: el 05 Distrito NOROESTE (delimitación manual de trabajo, no el límite administrativo oficial), el núcleo secundario de Santa Cruz y el Pol. Ind. Las Quemadas (polígonos DERA).",
               "Las mediciones 2D usan una proyección local ETRS89 / UTM 30N (EPSG:25830) adaptada al entorno urbano de Córdoba.",
               "Las teselas 3D PNOA y la capa LOD1 son excluyentes: no pueden mostrarse a la vez porque usan sistemas de renderizado y formatos que no coinciden visualmente. Las mediciones propias sobre teselas 3D están pendientes de desarrollo.",
             ])}
@@ -176,7 +176,7 @@ function renderFichaGeneralVisor(): string {
               "El valor Z devuelto por PNOA 3D se muestra como valor bruto del servicio; no se etiqueta como altitud ni se usa para mediciones verticales.",
               "No se permiten mediciones métricas combinadas entre LOD1 y PNOA 3D.",
               "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen.",
-              "Las licencias de Catastro y MDT02 están pendientes de registro; el piloto LOD1 se ofrece para validación.",
+              "La reutilización de Catastro y MDT02 está aceptada por el mantenedor, pero falta registrar la evidencia (URL, fecha y atribución literal) antes de presentar la capa como publicación; la capa LOD1 se ofrece para validación.",
               "Los resultados de medición, la selección del mapa base y el estado de las capas no se guardan al recargar la página.",
             ])}
           </section>

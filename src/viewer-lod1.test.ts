@@ -35,6 +35,9 @@ import {
   SELECTED_FILL,
 } from "./viewer-lod1-legend";
 import { cadastralParcelUrl } from "./catastro";
+import { LOD1_AMBITO_NOROESTE, type Lod1Ambito } from "./lod1-ambitos";
+
+const NOROESTE_TEST: Lod1Ambito = LOD1_AMBITO_NOROESTE;
 
 function sampleFeature(
   overrides: Partial<Lod1BuildingFeature["properties"]> = {},
@@ -489,7 +492,7 @@ describe("selection formatting", () => {
     expect(selection.constructionYear).toBe(1969);
     expect(selection.cadastreUrl).toContain("OVCListaBienes.aspx");
     expect(selection.facadeImageUrl).toContain("RecuperarFotoFachadaGet");
-    expect(attributes).toHaveLength(11);
+    expect(attributes).toHaveLength(12);
     expect(attributes).toContainEqual({
       label: "Referencia catastral",
       value: "1234567AB1234A",
@@ -512,6 +515,7 @@ describe("selection formatting", () => {
     const labels = attributes.map((attribute) => attribute.label);
     expect(labels).toEqual([
       "Referencia catastral",
+      "Ámbito",
       "Fecha de construcción",
       "Uso prioritario",
       "Inmuebles",
@@ -669,7 +673,7 @@ describe("createLod1Layer opciones de convivencia con PNOA 3D", () => {
 });
 
 describe("createLod1SelectionPanel", () => {
-  it("ofrece una acción accesible para centrar en el piloto Noroeste", () => {
+  it("ofrece una acción accesible para centrar en un ámbito", () => {
     const root = document.createElement("div");
     renderViewerLayout(
       root,
@@ -683,12 +687,49 @@ describe("createLod1SelectionPanel", () => {
     );
     const warning = root.querySelector<HTMLElement>("#lod1-frame-warning");
 
-    expect(centerButton?.textContent).toBe("Centrar en el piloto");
-    expect(warning?.textContent).toContain("No hay edificios del piloto");
+    expect(centerButton?.textContent).toBe("Centrar en el ámbito");
+    expect(root.querySelector("label[for=lod1-ambito-select]")?.textContent).toBe(
+      "Ámbito",
+    );
+    expect(warning?.textContent).toContain("No hay edificios LOD1");
     expect(warning?.hidden).toBe(true);
 
+    panel.setAmbitos(
+      [
+        { ...NOROESTE_TEST, id: "noroeste" },
+        {
+          ...NOROESTE_TEST,
+          id: "santa-cruz",
+          nombre: "Santa Cruz",
+          tipo: "nucleo-secundario",
+        },
+      ],
+      [
+        {
+          ...NOROESTE_TEST,
+          id: "las-quemadas",
+          nombre: "Pol. Ind. Las Quemadas",
+          tipo: "poligono-industrial",
+        },
+      ],
+    );
+    const select = root.querySelector<HTMLSelectElement>("#lod1-ambito-select");
+    expect(
+      Array.from(select?.options ?? []).map((option) => option.textContent),
+    ).toEqual([
+      "Distrito Noroeste · distrito de la cabecera",
+      "Santa Cruz · núcleo secundario",
+    ]);
+    const notice = root.querySelector<HTMLElement>("#lod1-ambitos-notice");
+    expect(notice?.hidden).toBe(false);
+    expect(notice?.textContent).toBe("Ámbitos no disponibles: Pol. Ind. Las Quemadas.");
+
+    if (select) {
+      select.value = "santa-cruz";
+    }
     centerButton?.click();
     expect(onCenter).toHaveBeenCalledTimes(1);
+    expect(onCenter).toHaveBeenCalledWith("santa-cruz");
     expect(root.querySelector(".lod1-note")).toBeNull();
   });
 
@@ -719,7 +760,7 @@ describe("createLod1SelectionPanel", () => {
     expect(container?.hidden).toBe(false);
     expect(toggle?.getAttribute("aria-expanded")).toBe("true");
     expect(panel.isOpen()).toBe(true);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(11);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(12);
     expect(fields?.textContent).toContain("Referencia catastral");
     expect(fields?.textContent).toContain("1234567AB1234A");
     expect(fields?.textContent).toContain("1969");
@@ -752,7 +793,7 @@ describe("createLod1SelectionPanel", () => {
     expect(container?.hidden).toBe(true);
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
     expect(panel.isOpen()).toBe(false);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(11);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(12);
 
     panel.show(selection);
     expect(container?.hidden).toBe(false);

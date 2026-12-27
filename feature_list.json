@@ -1583,5 +1583,35 @@
       "2026-12-27: PR #206 integrada en master (merge 0ffd840) tras la revisión del mantenedor; feature aceptada por el mantenedor (L2, validación independiente accept). Sin verificar: contraste con la Sede Electrónica del Catastro y navegador a 375 px con lector de pantalla."
     ],
     "notes": "Nivel L2 (cambio de contrato de datos y calidad de datos); implementación en la misma PR que la documentación. Año de construcción solo con precisión de año; años de 3 dígitos y '--01-01' pasan a null (no se corrigen). Se añade el motivo ambiguous (localId repetido en el GML) a los motivos de nulo del manifiesto. No usa end (semántica no verificada). El histograma del resumen pasa de años 2001–2026 a décadas. noroeste.geojson y su manifiesto se regeneran con el pipeline."
+  },
+  {
+    "id": "lod1-ambitos-fase1",
+    "area": "gemelo-digital",
+    "title": "Ampliar el LOD1 a un núcleo secundario (Santa Cruz) y un polígono industrial (Pol. Ind. Las Quemadas)",
+    "user_visible_behavior": "El visor carga como una sola capa LOD1 el Distrito Noroeste, Santa Cruz y Pol. Ind. Las Quemadas; la ficha del edificio muestra su ámbito (nombre, tipo y fuente DERA) y el usuario puede centrar la vista en cada ámbito, con degradación si falla la descarga de alguno.",
+    "depends_on": [
+      "lod1-noroeste-piloto",
+      "enriquecimiento-lod1-portales",
+      "alta-catalogo-visor-dera",
+      "lod1-ficha-simplificada"
+    ],
+    "status": "passing",
+    "verification": [
+      "Pipeline: santa-cruz.geojson y las-quemadas.geojson con su manifiesto, recortados con el polígono DERA por centroide (387 y 446 candidatos medidos; 386 y 442 con volumen).",
+      "Comparación con un cálculo independiente en Python (geopandas): 0 diferencias en building_id, use, floors, height_m, base_z y top_z.",
+      "Registro ambitos.json válido y coherente con los manifiestos; noroeste.geojson sin cambios (mismo sha256).",
+      "Visor: carga combinada, ficha con fila «Ámbito», centrado por ámbito, uso agrícola etiquetado y degradación sin errores en consola; responsive y accesible por teclado.",
+      "Ejecutar los gates de Python, npm run check, npm run build, pre-commit y ./init.sh.",
+      "Validación independiente L2 con feature-validator en otra sesión."
+    ],
+    "evidence": [
+      "Issue #209: https://github.com/sigdeletras/qurtuba-geohub/issues/209",
+      "Especificación L2 docs/specs/lod1-ambitos-fase1.md: aprobada por el mantenedor el 2026-12-27 (PR #208 integrada); licencias de Catastro y MDT02 aceptadas por el mantenedor (decisión 6).",
+      "2026-12-27: implementación en la rama feat/lod1-ambitos-fase1 (PR #210) por el coordinador con sonnet (claude-sonnet-5-5, effort high), sin delegar. Generados santa-cruz.geojson (387 candidatos, 386 con volumen) y las-quemadas.geojson (446 candidatos, 442 con volumen) con fronteras DERA versionadas en data-pipeline/sources/lod1/; ambitos_reference.py (geopandas): 0 diferencias en los 386 y 442 edificios; noroeste.geojson regenerado con sha256 idéntico (b830cb26…aa30).",
+      "2026-12-27: visor con carga combinada (registro public/data/lod1/ambitos.json, 2.198 edificios), fila «Ámbito» en la ficha (12 campos), selector «Centrar en el ámbito», aviso de ámbitos no disponibles y caída al piloto Noroeste si falla el registro.",
+      "2026-12-27: validación independiente con feature-validator (agente nuevo, solo lectura): revise. Datos, recuentos, sha256, fronteras, Noroeste y gates reproducidos; 4 hallazgos importantes (cifras y textos de «piloto»/7 edificios/6.722 partes, test del script de referencia) y varios menores.",
+      "2026-12-27: correcciones del veredicto revise: textos del Resumen, capacidad, ficha, portada y estadísticas; bearing 0 en el centrado; atribución de ámbito sin PNOA; tests (pytest 317, Vitest 382). Revalidación acotada con feature-validator (agente nuevo, solo lectura): accept, sin bloqueantes; observaciones menores corregidas (textos «piloto» sueltos, cifra de tests). Pendiente: revisión manual en navegador a 375 y 1280 px con teclado, medición de carga y registro de la evidencia de licencia (URL, fecha y atribución literal) en los manifiestos."
+    ],
+    "notes": "Nivel L2. Fase 1 de la ampliación; la capa completa del municipio (fase 2) queda fuera y requiere ADR y registro de licencias de Catastro y MDT02. Deuda: reintento de ámbitos fallidos, anuncio accesible del aviso y definición de «ámbito» en CONTEXT.md."
   }
 ]

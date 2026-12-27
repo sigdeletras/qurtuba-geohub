@@ -16,6 +16,15 @@ import {
   type RgbaColor,
 } from "./viewer-lod1-legend";
 import { cadastralParcelUrl } from "./catastro";
+import {
+  LOD1_AMBITOS_URL,
+  LOD1_AMBITO_NOROESTE,
+  formatAmbito,
+  parseAmbitosRegistry,
+  toAmbitoRef,
+  type Lod1Ambito,
+  type Lod1AmbitoRef,
+} from "./lod1-ambitos";
 import { LOD1_HEIGHT_HELP, LOD1_USE_HELP } from "./viewer-capabilities";
 import { CATALOGO_INDEX_URL, buscarRecurso, type Catalogo } from "./catalogo-data";
 import {
@@ -69,6 +78,8 @@ export type Lod1BuildingProperties = Partial<Lod1Enrichment> & {
   construction_year: number | null;
   cadastre_url: string | null;
   facade_image_url: string | null;
+  /** Ámbito del fichero que aporta el edificio; se asigna al cargar, no viene del GeoJSON. */
+  ambito?: Lod1AmbitoRef;
 };
 
 export type Lod1PolygonCoordinates = [number, number][][];
@@ -131,6 +142,7 @@ export type Lod1Selection = {
   constructionYear: number | null;
   cadastreUrl: string | null;
   facadeImageUrl: string | null;
+  ambito: string | null;
   address: Lod1AddressInfo;
 };
 
@@ -160,10 +172,15 @@ export type Lod1SelectionPanel = {
   clear: (message?: string) => void;
   setLegend: (legend: Lod1Legend) => void;
   setTheme: (mode: Lod1ColorMode) => void;
+  /** Rellena el selector de ámbito y el aviso de ámbitos no disponibles. */
+  setAmbitos: (
+    loaded: readonly Lod1Ambito[],
+    unavailable: readonly Lod1Ambito[],
+  ) => void;
 };
 
 const DEFAULT_MESSAGE =
-  "Haz clic en un edificio del Distrito Noroeste para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.";
+  "Haz clic en un edificio para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.";
 
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const areaFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
@@ -367,6 +384,81 @@ export async function loadLod1Collection(
     throw new Error("El GeoJSON LOD1 no tiene la estructura esperada.");
   }
   return collection;
+}
+
+export type Lod1AmbitosLoad = {
+  collection: Lod1Collection;
+  /** Ámbitos cuyo fichero se cargó. */
+  ambitos: Lod1Ambito[];
+  /** Ámbitos cuyo fichero no se pudo cargar. */
+  unavailable: Lod1Ambito[];
+  /** Edificios descartados por repetir `building_id` de un ámbito anterior. */
+  duplicates: number;
+};
+
+/**
+ * Carga la capa LOD1 como unión de los ficheros del registro de ámbitos. Si el
+ * registro falla o es inválido, cae al piloto Noroeste. Un fichero que falla no
+ * impide dibujar los demás; si fallan todos, lanza el error.
+ */
+export async function loadLod1Ambitos(
+  registryUrl: string = LOD1_AMBITOS_URL,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Lod1AmbitosLoad> {
+  let registry: Lod1Ambito[] = [LOD1_AMBITO_NOROESTE];
+  try {
+    const response = await fetchImpl(registryUrl);
+    if (response.ok) {
+      registry = parseAmbitosRegistry(await response.json(), registryUrl) ?? registry;
+    }
+  } catch {
+    registry = [LOD1_AMBITO_NOROESTE];
+  }
+
+  const results = await Promise.allSettled(
+    registry.map((ambito) => loadLod1Collection(ambito.geojson, fetchImpl)),
+  );
+  const ambitos: Lod1Ambito[] = [];
+  const unavailable: Lod1Ambito[] = [];
+  const features: Lod1BuildingFeature[] = [];
+  const seen = new Set<string>();
+  let duplicates = 0;
+  let firstError: unknown = null;
+  results.forEach((result, index) => {
+    const ambito = registry[index];
+    if (!ambito) {
+      return;
+    }
+    if (result.status === "rejected") {
+      firstError ??= result.reason;
+      unavailable.push(ambito);
+      return;
+    }
+    ambitos.push(ambito);
+    const ref = toAmbitoRef(ambito);
+    for (const feature of result.value.features) {
+      if (seen.has(feature.properties.building_id)) {
+        duplicates += 1;
+        continue;
+      }
+      seen.add(feature.properties.building_id);
+      features.push({
+        ...feature,
+        properties: { ...feature.properties, ambito: ref },
+      });
+    }
+  });
+  if (ambitos.length === 0) {
+    throw firstError instanceof Error
+      ? firstError
+      : new Error("No se pudo cargar ningún ámbito del LOD1.");
+  }
+  return {
+    collection: { type: "FeatureCollection", features },
+    ambitos,
+    unavailable,
+    duplicates,
+  };
 }
 
 /** Fuentes del catálogo (identificador `dataset/recurso`) que alimentan el enriquecimiento. */
@@ -861,6 +953,7 @@ export function describeLod1Building(
     constructionYear: properties.construction_year,
     cadastreUrl: properties.cadastre_url,
     facadeImageUrl: properties.facade_image_url,
+    ambito: properties.ambito ? formatAmbito(properties.ambito) : null,
   };
 }
 
@@ -882,6 +975,10 @@ export function formatLod1Attributes(selection: Lod1Selection): Lod1Attribute[] 
       label: "Referencia catastral",
       value: selection.buildingId,
       href: cadastreHref,
+    },
+    {
+      label: "Ámbito",
+      value: selection.ambito ?? "No disponible",
     },
     {
       label: "Fecha de construcción",
@@ -1099,7 +1196,7 @@ export function createLod1SelectionPanel(
   options: {
     onClear: () => void;
     onThemeChange?: (mode: Lod1ColorMode) => void;
-    onCenter?: () => void;
+    onCenter?: (ambitoId: string | null) => void;
   },
 ): Lod1SelectionPanel {
   const panel = root.querySelector<HTMLElement>("#lod1-selection");
@@ -1112,6 +1209,8 @@ export function createLod1SelectionPanel(
   const centerButton = root.querySelector<HTMLButtonElement>(
     '[data-lod1-action="center"]',
   );
+  const ambitoSelect = root.querySelector<HTMLSelectElement>("#lod1-ambito-select");
+  const ambitosNotice = root.querySelector<HTMLElement>("#lod1-ambitos-notice");
   const panelToggle = root.querySelector<HTMLButtonElement>("#lod1-panel-toggle");
   const themeButtons = Array.from(
     root.querySelectorAll<HTMLButtonElement>("[data-lod1-theme]"),
@@ -1212,6 +1311,32 @@ export function createLod1SelectionPanel(
     }
   };
 
+  const setAmbitos = (
+    loaded: readonly Lod1Ambito[],
+    unavailable: readonly Lod1Ambito[],
+  ): void => {
+    if (ambitoSelect) {
+      const previous = ambitoSelect.value;
+      ambitoSelect.replaceChildren();
+      for (const ambito of loaded) {
+        const option = document.createElement("option");
+        option.value = ambito.id;
+        option.textContent = formatAmbito(ambito);
+        ambitoSelect.append(option);
+      }
+      if (loaded.some((ambito) => ambito.id === previous)) {
+        ambitoSelect.value = previous;
+      }
+    }
+    if (ambitosNotice) {
+      ambitosNotice.hidden = unavailable.length === 0;
+      ambitosNotice.textContent =
+        unavailable.length === 0
+          ? ""
+          : `Ámbitos no disponibles: ${unavailable.map((ambito) => ambito.nombre).join(", ")}.`;
+    }
+  };
+
   for (const button of themeButtons) {
     button.addEventListener("click", () => {
       const mode = button.dataset.lod1Theme;
@@ -1228,7 +1353,7 @@ export function createLod1SelectionPanel(
     options.onClear();
   });
   centerButton?.addEventListener("click", () => {
-    options.onCenter?.();
+    options.onCenter?.(ambitoSelect?.value || null);
   });
   panelToggle?.addEventListener("click", () => {
     if (!enabled) {
@@ -1286,5 +1411,6 @@ export function createLod1SelectionPanel(
     clear,
     setLegend,
     setTheme,
+    setAmbitos,
   };
 }

@@ -858,8 +858,8 @@ export function createLod1StatsPanel(
   };
 
   const setLoading = (): void => {
-    scope.textContent = "Cargando datos del piloto…";
-    showMessage("Cargando datos del piloto…");
+    scope.textContent = "Cargando datos de la capa LOD1…";
+    showMessage("Cargando datos de la capa LOD1…");
   };
 
   const setError = (message: string): void => {
@@ -870,14 +870,14 @@ export function createLod1StatsPanel(
   const update = (summary: Lod1StatsSummary): void => {
     scope.textContent =
       summary.visible === 0
-        ? `0 edificios visibles de ${NUMBER_FORMAT.format(summary.totalPilot)} del piloto`
-        : `${NUMBER_FORMAT.format(summary.visible)} edificios visibles · ${PERCENT_FORMAT.format(summary.visiblePercent)} % del piloto (${NUMBER_FORMAT.format(summary.totalPilot)})`;
+        ? `0 edificios visibles de ${NUMBER_FORMAT.format(summary.totalPilot)} de la capa`
+        : `${NUMBER_FORMAT.format(summary.visible)} edificios visibles · ${PERCENT_FORMAT.format(summary.visiblePercent)} % de la capa (${NUMBER_FORMAT.format(summary.totalPilot)})`;
 
     kpis.replaceChildren(
       createKpi(
         "Edificios",
         NUMBER_FORMAT.format(summary.visible),
-        `${PERCENT_FORMAT.format(summary.visiblePercent)} % del piloto`,
+        `${PERCENT_FORMAT.format(summary.visiblePercent)} % de la capa`,
       ),
       createKpi(
         "Inmuebles residenciales",

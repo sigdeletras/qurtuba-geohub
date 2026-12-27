@@ -5,10 +5,10 @@
 - `id`: `enriquecimiento-lod1-portales`
 - `area`: `gemelo-digital`
 - `depends_on`: `alta-catalogo-cdau` (debe estar `accepted`; hoy `passing`), `alta-catalogo-visor-dera` (`accepted`), `lod1-noroeste-piloto` (`accepted`), `visor-capas-catalogo-gestion` (`accepted`)
-- `status`: `passing` (implementada; pendiente de revalidación acotada tras el veredicto `revise` del validador de 2026-12-27)
+- `status`: `accepted` (aceptada por el mantenedor el 2026-12-27 tras la revalidación acotada del `feature-validator`)
 - Issue: [#193](https://github.com/sigdeletras/qurtuba-geohub/issues/193)
 - Nivel propuesto: **L2** (unión espacial y por clave sobre la capa 3D, modelo de datos del edificio, rendimiento en cliente). Requiere aprobación del mantenedor y validación independiente con `feature-validator` en otra sesión.
-- Estado: **aprobada por el mantenedor el 2026-12-26** con las decisiones 1 a 8. `alta-catalogo-cdau` está `accepted` (2026-12-26). Implementada en la rama `feat/lod1-portales` (estado `passing`). El `feature-validator` emitió `revise` el 2026-12-27; los hallazgos se corrigen en `fix/lod1-portales-atribucion` (atribución de CDAU y DERA en el mapa y en la ficha, robustez del controlador, foco, recuento de barrios descartados) y queda pendiente la revalidación acotada y la revisión del mantenedor en navegador.
+- Estado: **aprobada por el mantenedor el 2026-12-26** con las decisiones 1 a 8. `alta-catalogo-cdau` está `accepted` (2026-12-26). Implementada (PR #196). El `feature-validator` emitió `revise` el 2026-12-27; los hallazgos se corrigieron en la PR #199 (atribución de CDAU y DERA en el mapa y en la ficha, robustez del controlador, foco, recuento de barrios descartados) y la revalidación acotada devolvió `accept`. El mantenedor confirmó `accepted` el 2026-12-27 y aceptó la atribución con el identificador de licencia entre paréntesis.
 - `build-brief` no se ha aplicado: las decisiones de producto están cerradas (ver «Decisiones») y no queda ambigüedad de dominio significativa.
 
 ## Goal

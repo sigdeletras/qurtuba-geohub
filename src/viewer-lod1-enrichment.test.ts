@@ -18,6 +18,7 @@ import {
   formatLod1Attributes,
   formatLod1PortalRows,
   loadLod1Enrichment,
+  resolveLod1EnrichmentAttributions,
   resolveLod1EnrichmentSources,
   type Lod1AddressDetails,
   type Lod1BuildingFeature,
@@ -319,6 +320,43 @@ describe("ficha del edificio con direcciones", () => {
     expect(section?.querySelector("table")).not.toBeNull();
   });
 
+  it("muestra la línea de fuente solo con datos de dirección y la lee como texto", () => {
+    const { root, panel } = mountPanel();
+    panel.setAddressSources(["Fuente: CDAU (CC-BY-4.0)", "Fuente: IECA (CC-BY-4.0)"]);
+    panel.show(describeLod1Building(feature("A")));
+    const section = root.querySelector("#lod1-selection-address");
+    expect(section?.querySelector(".lod1-address-source")).toBeNull();
+
+    panel.update(describeLod1Building(enrichedFeature("A", [portal()])));
+    expect(section?.querySelector(".lod1-address-source")?.textContent).toBe(
+      "Fuente: CDAU (CC-BY-4.0) · Fuente: IECA (CC-BY-4.0)",
+    );
+
+    panel.update(describeLod1Building(enrichedFeature("A", [])));
+    expect(section?.querySelector(".lod1-address-source")).toBeNull();
+    panel.update(describeLod1Building(feature("A"), "unavailable"));
+    expect(section?.querySelector(".lod1-address-source")).toBeNull();
+  });
+
+  it("al llegar los datos solo se reconstruye el bloque de dirección y se conserva el foco", () => {
+    const { root, panel } = mountPanel();
+    document.body.append(root);
+    panel.show(describeLod1Building(feature("A")));
+    const fields = root.querySelector<HTMLElement>("#lod1-selection-fields");
+    const dt = fields?.querySelector("dt");
+    const anchor = fields?.querySelector<HTMLAnchorElement>("a");
+    const focusable = anchor ?? root.querySelector<HTMLButtonElement>("button");
+    expect(focusable).not.toBeNull();
+    focusable?.focus();
+    expect(document.activeElement).toBe(focusable);
+
+    panel.update(describeLod1Building(enrichedFeature("A", [portal()])));
+    expect(document.activeElement).toBe(focusable);
+    expect(fields?.querySelector("dt")).toBe(dt);
+    expect(root.querySelector("#lod1-selection-address table")).not.toBeNull();
+    root.remove();
+  });
+
   it("avisa con discreción cuando los datos de dirección no están disponibles", () => {
     const { root, panel } = mountPanel();
     const notice = root.querySelector<HTMLElement>("#lod1-address-notice");
@@ -465,7 +503,49 @@ function fixtureFetch(
   return { fetchImpl, calls };
 }
 
+function licencia(datasetId: string): string {
+  const dataset = (
+    INDEX as { datasets: { id: string; licencia: { id: string } }[] }
+  ).datasets.find((item) => item.id === datasetId);
+  return dataset?.licencia.id ?? "";
+}
+
+describe("resolveLod1EnrichmentAttributions", () => {
+  it("lee del índice las atribuciones de CDAU y DERA sin duplicarlas", () => {
+    const fuentes = resolveLod1EnrichmentAttributions(INDEX);
+    expect(fuentes).toHaveLength(2);
+    expect(fuentes[0]).toContain(
+      "Fuente: Callejero Digital de Andalucía Unificado (CDAU)",
+    );
+    expect(fuentes[1]).toContain(
+      "Fuente: Instituto de Estadística y Cartografía de Andalucía",
+    );
+  });
+});
+
 describe("loadLod1Enrichment", () => {
+  it("informa una sola vez de los barrios descartados", async () => {
+    const barrios = JSON.parse(readFixture("barrios-subconjunto.geojson")) as {
+      features: unknown[];
+    };
+    barrios.features.push({
+      type: "Feature",
+      properties: { id: 9999, nombre: "Roto", distrito: null },
+      geometry: { type: "Polygon", coordinates: [[[0, 0]]] },
+    });
+    const { fetchImpl } = fixtureFetch({
+      "./data/test/barrios.geojson": () => new Response(JSON.stringify(barrios)),
+    });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const result = await loadLod1Enrichment(fixtureCollection(), { fetchImpl });
+      expect(result.barriosDiscarded).toBe(1);
+      expect(warn).toHaveBeenCalledTimes(1);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it("enriquece el LOD1 sin mutar la colección original (Scenario 1 y 2)", async () => {
     const original = fixtureCollection();
     const snapshot = JSON.stringify(original);
@@ -485,6 +565,15 @@ describe("loadLod1Enrichment", () => {
       multipleDistrito: 0,
     });
     expect(result.portalsWithoutBarrio).toBe(0);
+    expect(result.barriosDiscarded).toBe(0);
+    expect(result.attributions).toEqual([
+      "Fuente: Callejero Digital de Andalucía Unificado (CDAU) (" +
+        licencia("cdau-callejero") +
+        ")",
+      "Fuente: Instituto de Estadística y Cartografía de Andalucía (" +
+        licencia("dera-limites-administrativos") +
+        ")",
+    ]);
     expect(result.timings.totalMs).toBeGreaterThanOrEqual(0);
     expect(calls[0]).toBe("./data/catalogo/index.json");
     expect(calls.slice(1).every((url) => /\?v=[0-9a-f]{64}$/.test(url))).toBe(true);
@@ -581,6 +670,8 @@ describe("createLod1EnrichmentController", () => {
         multipleDistrito: 0,
       },
       portalsWithoutBarrio: 0,
+      barriosDiscarded: 0,
+      attributions: [],
       timings: { downloadMs: 0, parseMs: 0, joinMs: 0, totalMs: 0 },
     };
   }
@@ -637,6 +728,49 @@ describe("createLod1EnrichmentController", () => {
     controller.start();
     await vi.waitFor(() => expect(controller.state()).toBe("ready"));
     expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("pasa a unavailable y avisa si onResult o onStateChange lanzan", async () => {
+    const base = fixtureCollection();
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    try {
+      const states: Lod1EnrichmentState[] = [];
+      const onError = vi.fn();
+      const fromResult = createLod1EnrichmentController({
+        getCollection: () => base,
+        onResult: () => {
+          throw new Error("onResult roto");
+        },
+        onStateChange: (state) => states.push(state),
+        onError,
+        load: async () => fakeResult(base),
+      });
+      fromResult.start();
+      await vi.waitFor(() => expect(fromResult.state()).toBe("unavailable"));
+      expect(states).toEqual(["pending", "unavailable"]);
+      expect(onError).toHaveBeenCalledTimes(1);
+
+      const onError2 = vi.fn();
+      const fromState = createLod1EnrichmentController({
+        getCollection: () => base,
+        onResult: vi.fn(),
+        onStateChange: (state) => {
+          if (state === "ready") {
+            throw new Error("onStateChange roto");
+          }
+        },
+        onError: onError2,
+        load: async () => fakeResult(base),
+      });
+      fromState.start();
+      await vi.waitFor(() => expect(fromState.state()).toBe("unavailable"));
+      expect(onError2).toHaveBeenCalledTimes(1);
+      await new Promise((resolveWait) => setTimeout(resolveWait, 10));
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off("unhandledRejection", unhandled);
+    }
   });
 
   it("descarta el resultado si la colección base ha cambiado", async () => {

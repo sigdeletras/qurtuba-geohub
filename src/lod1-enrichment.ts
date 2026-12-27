@@ -273,6 +273,17 @@ function polygonsBbox(polygons: PolygonRings[]): [number, number, number, number
  * compartido, el primer polígono que lo contiene es el de menor `id`.
  */
 export function parseBarrios(value: unknown): BarrioArea[] {
+  return parseBarriosDetailed(value).areas;
+}
+
+/**
+ * Como `parseBarrios`, pero informa de cuántos elementos se descartaron (sin nombre,
+ * sin propiedades o con alguna geometría o anillo inválido). No cambia qué se descarta.
+ */
+export function parseBarriosDetailed(value: unknown): {
+  areas: BarrioArea[];
+  discarded: number;
+} {
   if (
     !isRecord(value) ||
     value.type !== "FeatureCollection" ||
@@ -281,16 +292,20 @@ export function parseBarrios(value: unknown): BarrioArea[] {
     throw new Error("El GeoJSON de barrios no tiene la estructura esperada.");
   }
   const areas: BarrioArea[] = [];
+  let discarded = 0;
   for (const item of value.features as unknown[]) {
     if (!isRecord(item) || !isRecord(item.properties)) {
+      discarded += 1;
       continue;
     }
     const nombre = item.properties.nombre;
     if (typeof nombre !== "string" || nombre.trim() === "") {
+      discarded += 1;
       continue;
     }
     const polygons = parsePolygons(item.geometry);
     if (!polygons) {
+      discarded += 1;
       continue;
     }
     areas.push({
@@ -304,7 +319,8 @@ export function parseBarrios(value: unknown): BarrioArea[] {
   if (areas.length === 0) {
     throw new Error("El GeoJSON de barrios no contiene barrios válidos.");
   }
-  return areas.sort((a, b) => (a.id === b.id ? 0 : a.id < b.id ? -1 : 1));
+  areas.sort((a, b) => (a.id === b.id ? 0 : a.id < b.id ? -1 : 1));
+  return { areas, discarded };
 }
 
 type RingPosition = "inside" | "boundary" | "outside";

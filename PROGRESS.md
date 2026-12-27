@@ -43,6 +43,16 @@
 
 ## Registro de sesiones
 
+### Sesión 103
+
+- Fecha: 2026-12-27
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`).
+- Objetivo: registrar la integración y la aceptación de `lod1-fecha-construccion` (Issue #205, L2).
+- Integración: PR #206 integrada en `master` (merge `0ffd840`, 2026-12-27) con la especificación y la implementación; Issue #205 cerrado. Validación independiente con `feature-validator` (agente nuevo, solo lectura): accept. Feature en `accepted` por decisión del mantenedor tras su revisión.
+- Riesgos abiertos: sin contraste con la Sede Electrónica del Catastro; sin verificar en navegador real a 375 px ni con lector de pantalla; causa de la omisión de `beginning` en `Building_INSPIRE.gpkg` sin verificar; semántica de `end` no verificada y no usada; años anteriores a 1800 del municipio (1199, 1328, 1500) se conservarían por tener 4 dígitos.
+- Siguiente tarea: seleccionar la siguiente feature pendiente cuyas dependencias estén `accepted`.
+
 ### Sesión 102
 
 - Fecha: 2026-12-27

@@ -607,6 +607,24 @@ main {
   flex: none;
 }
 
+/* Los contenedores ocupan el ancho de la barra: no deben capturar el puntero
+   en las zonas vacías, solo sus controles y paneles. */
+.viewer-tools,
+.viewer-tool-dock,
+.viewer-tool-stack {
+  pointer-events: none;
+}
+
+.viewer-toolbar,
+.viewer-tool-stack > *,
+.viewer-menu-panels > * {
+  pointer-events: auto;
+}
+
+.viewer-menu-panels {
+  pointer-events: none;
+}
+
 .viewer-notice {
   position: absolute;
   z-index: 3;

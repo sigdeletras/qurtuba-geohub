@@ -189,7 +189,7 @@ function buildDwellingBins(
   const positiveStart = hasZeroBin ? 1 : 0;
   if (hasZeroBin) {
     bins.push({
-      label: "0 viviendas",
+      label: "0 inmuebles residenciales",
       shortLabel: "0",
       count: 0,
       color: rgbaCss(DWELLING_ZERO_COLOR),
@@ -203,7 +203,8 @@ function buildDwellingBins(
       const high = scale.breaks[index] ?? scale.max;
       const range = dwellingRangeLabel(low, high);
       bins.push({
-        label: range === "1" ? "1 vivienda" : `${range} viviendas`,
+        label:
+          range === "1" ? "1 inmueble residencial" : `${range} inmuebles residenciales`,
         shortLabel: range,
         count: 0,
         color: rgbaCss(DWELLING_COLORS[index] ?? DWELLING_NO_DATA_COLOR),
@@ -570,7 +571,7 @@ function renderUseChart(summary: Lod1StatsSummary): HTMLElement {
     container.append(row);
   }
   const meta = `${NUMBER_FORMAT.format(total)} edificios`;
-  return createChartSection("use-title", "Uso del edificio", meta, container);
+  return createChartSection("use-title", "Uso prioritario", meta, container);
 }
 
 function renderDwellingChart(summary: Lod1StatsSummary): HTMLElement {
@@ -590,7 +591,7 @@ function renderDwellingChart(summary: Lod1StatsSummary): HTMLElement {
       showValue: true,
     });
   }
-  const ariaLabel = `Viviendas por tramos: ${bars
+  const ariaLabel = `Inmuebles residenciales por tramos: ${bars
     .map((bar) => `${bar.title.replace(" edificios", "")}`)
     .join("; ")}`;
   const chart = createVerticalBarChart({
@@ -598,12 +599,17 @@ function renderDwellingChart(summary: Lod1StatsSummary): HTMLElement {
     bars,
     axisLabels: [],
   });
-  const meta = `${NUMBER_FORMAT.format(summary.dwellingsTotal)} viviendas${
+  const meta = `${NUMBER_FORMAT.format(summary.dwellingsTotal)} inmuebles residenciales${
     summary.dwellingsMedian === null
       ? ""
       : ` · mediana ${DECIMAL_FORMAT.format(summary.dwellingsMedian)}`
   }`;
-  return createChartSection("dwellings-title", "Viviendas por tramos", meta, chart);
+  return createChartSection(
+    "dwellings-title",
+    "Inmuebles residenciales por tramos",
+    meta,
+    chart,
+  );
 }
 
 function renderEditionChart(summary: Lod1StatsSummary): HTMLElement {
@@ -722,8 +728,12 @@ function renderTables(summary: Lod1StatsSummary): DocumentFragment {
     dwellingRows.push(["Sin dato", NUMBER_FORMAT.format(summary.dwellingsMissing)]);
   }
   fragment.append(
-    createDataTable("Uso del edificio", ["Uso", "Edificios"], useRows),
-    createDataTable("Viviendas por tramos", ["Tramo", "Edificios"], dwellingRows),
+    createDataTable("Uso prioritario", ["Uso prioritario", "Edificios"], useRows),
+    createDataTable(
+      "Inmuebles residenciales por tramos",
+      ["Tramo", "Edificios"],
+      dwellingRows,
+    ),
   );
   const editionRows: Array<[string, string]> = summary.editions.bars.map((bar) => [
     String(bar.year),
@@ -832,7 +842,7 @@ export function createLod1StatsPanel(
         `${PERCENT_FORMAT.format(summary.visiblePercent)} % del piloto`,
       ),
       createKpi(
-        "Viviendas",
+        "Inmuebles residenciales",
         summary.dwellingsMedian === null
           ? "—"
           : NUMBER_FORMAT.format(summary.dwellingsTotal),

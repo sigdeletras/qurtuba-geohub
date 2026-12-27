@@ -10,7 +10,6 @@ import type { Layer } from "@deck.gl/core";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./style.css";
 import {
-  LOD1_DATUM_NOTE,
   MEDICIONES,
   PNOA_UNAVAILABLE_MESSAGE,
   activarCapaExclusiva,
@@ -156,8 +155,8 @@ function renderLod1StatsPanel(activo: boolean): string {
 
 function renderLod1Legend(): string {
   return `
-    <div class="lod1-legend" role="group" aria-label="Leyenda: Uso del edificio">
-      <p class="lod1-legend-title" id="lod1-legend-title">Uso del edificio</p>
+    <div class="lod1-legend" role="group" aria-label="Leyenda: Uso prioritario">
+      <p class="lod1-legend-title" id="lod1-legend-title">Uso prioritario</p>
       <ul class="lod1-legend-list" id="lod1-legend-list">
         ${LOD1_USE_LEGEND.map(
           ({ use, label }) =>
@@ -393,17 +392,17 @@ function renderLod1SelectionPanel(): string {
       </div>
       <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
       <div class="lod1-theme" role="group" aria-label="Temática de la capa LOD1">
-        <button type="button" class="lod1-theme-button" data-lod1-theme="use" aria-pressed="true">Uso</button>
-        <button type="button" class="lod1-theme-button" data-lod1-theme="dwellings" aria-pressed="false">Viviendas</button>
+        <button type="button" class="lod1-theme-button" data-lod1-theme="use" aria-pressed="true">Uso prioritario</button>
+        <button type="button" class="lod1-theme-button" data-lod1-theme="dwellings" aria-pressed="false">Inmuebles residenciales</button>
         <button type="button" class="lod1-theme-button" data-lod1-theme="edition" aria-pressed="false">Edición</button>
       </div>
       ${renderLod1Legend()}
       <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>No hay edificios del piloto en el encuadre actual. Usa «Centrar en el piloto» para ir a la zona del Noroeste.</p>
       <div class="lod1-address" id="lod1-selection-address"></div>
       <dl class="lod1-attributes" id="lod1-selection-fields"></dl>
-      <p class="tool-result" id="lod1-selection-status" role="status" aria-live="polite">Haz clic en un edificio del Distrito Noroeste para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.</p>
+      <p class="tool-result" id="lod1-selection-status">Haz clic en un edificio del Distrito Noroeste para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.</p>
       <p class="lod1-address-notice" id="lod1-address-notice" role="status" aria-live="polite" hidden></p>
-      <p class="lod1-note">Un volumen por edificio: huella del Catastro y altura agregada de sus partes. Delimitación manual. ${LOD1_DATUM_NOTE}</p>
+      <p class="visually-hidden" id="lod1-selection-announcement" role="status" aria-live="polite"></p>
     </section>
   `;
 }
@@ -1017,7 +1016,6 @@ export function renderViewer(root: HTMLElement): void {
         if (estado !== "ready") {
           lod1Fuentes = [];
         }
-        lod1Ui?.setAddressSources(lod1Fuentes);
         sincronizarAtribucion(activeView, true);
         lod1Ui?.setAddressStatus(
           estado === "ready" || estado === "unavailable" ? estado : "pending",

@@ -16,6 +16,7 @@ import {
   type RgbaColor,
 } from "./viewer-lod1-legend";
 import { cadastralParcelUrl } from "./catastro";
+import { LOD1_HEIGHT_HELP, LOD1_USE_HELP } from "./viewer-capabilities";
 import { CATALOGO_INDEX_URL, buscarRecurso, type Catalogo } from "./catalogo-data";
 import {
   countPortalsWithoutBarrio,
@@ -143,6 +144,8 @@ export type Lod1Attribute = {
   label: string;
   value: string;
   href?: string;
+  /** Ayuda contextual del campo, mostrada bajo demanda. */
+  help?: string;
 };
 
 export type Lod1SelectionPanel = {
@@ -153,8 +156,6 @@ export type Lod1SelectionPanel = {
   /** Actualiza la ficha abierta sin cambiar el estado del panel ni el mensaje. */
   update: (selection: Lod1Selection) => void;
   setAddressStatus: (status: Lod1AddressStatus | "ready") => void;
-  /** Fuentes (atribuciones) de los datos de dirección; se muestran en la ficha cuando hay datos. */
-  setAddressSources: (sources: string[]) => void;
   clear: (message?: string) => void;
   setLegend: (legend: Lod1Legend) => void;
   setTheme: (mode: Lod1ColorMode) => void;
@@ -623,7 +624,10 @@ export function lod1DwellingLegendItems(
   }
   const items: Lod1LegendItem[] = [];
   if (scale.hasZero) {
-    items.push({ label: "0 viviendas", color: rgbaCss(DWELLING_ZERO_COLOR) });
+    items.push({
+      label: "0 inmuebles residenciales",
+      color: rgbaCss(DWELLING_ZERO_COLOR),
+    });
   }
   for (let index = 0; index < DWELLING_COLORS.length; index += 1) {
     const previousLimit = scale.breaks[index - 1];
@@ -665,7 +669,7 @@ export function lod1Legend(
 ): Lod1Legend {
   if (mode === "dwellings") {
     return {
-      title: "Nº de viviendas (0 separado + 7 clases por cuantiles)",
+      title: "Nº de inmuebles residenciales (0 separado + 7 clases por cuantiles)",
       items: lod1DwellingLegendItems(dwellingScale),
     };
   }
@@ -675,7 +679,7 @@ export function lod1Legend(
       items: lod1EditionLegendItems(editionScale),
     };
   }
-  return { title: "Uso del edificio", items: lod1UseLegendItems() };
+  return { title: "Uso prioritario", items: lod1UseLegendItems() };
 }
 
 export function lod1FillColor(
@@ -850,19 +854,6 @@ export function describeLod1Building(
   };
 }
 
-function qualityLabel(value: string | null): string {
-  switch (value) {
-    case "suficiente":
-      return "Suficiente";
-    case "baja":
-      return "Baja";
-    case "sin_datos":
-      return "Sin datos";
-    default:
-      return value ?? "No disponible";
-  }
-}
-
 function countLabel(value: number | null): string {
   return value === null ? "No disponible" : String(value);
 }
@@ -886,17 +877,18 @@ export function formatLod1Attributes(selection: Lod1Selection): Lod1Attribute[] 
       href: cadastreHref,
     },
     { label: "Fecha de edición", value: editionDateLabel(selection.editDate) },
-    { label: "Uso", value: selection.useLabel },
-    { label: "Viviendas", value: countLabel(selection.dwellings) },
-    { label: "Unidades del edificio", value: countLabel(selection.units) },
+    { label: "Uso prioritario", value: selection.useLabel, help: LOD1_USE_HELP },
+    { label: "Inmuebles", value: countLabel(selection.units) },
+    { label: "Inmuebles residenciales", value: countLabel(selection.dwellings) },
     {
       label: "Plantas sobre rasante",
       value: countLabel(selection.floors),
     },
-    { label: "Altura", value: `${numberFormat.format(selection.height)} m` },
-    { label: "Cota base", value: `${numberFormat.format(selection.baseZ)} m` },
-    { label: "Cota superior", value: `${numberFormat.format(selection.topZ)} m` },
-    { label: "Calidad de altura", value: qualityLabel(selection.quality) },
+    {
+      label: "Altura",
+      value: `${numberFormat.format(selection.height)} m`,
+      help: LOD1_HEIGHT_HELP,
+    },
     {
       label: "Superficie de huella",
       value: `${areaFormat.format(selection.footprint)} m²`,
@@ -921,11 +913,27 @@ export const LOD1_NO_ADDRESS_MESSAGE = "Sin dirección en el CDAU";
 export const LOD1_ADDRESS_PENDING_MESSAGE = "Cargando direcciones del CDAU…";
 export const LOD1_ADDRESS_UNAVAILABLE_MESSAGE = "Datos de dirección no disponibles";
 
-const NO_VALUE = "—";
+/**
+ * Texto adicional de los portales (`txt_app`, a veces el nombre del edificio): valores
+ * no vacíos tras `trim`, sin duplicados exactos y en el orden de `portales[]`. Se
+ * muestra tal como viene del dato.
+ */
+export function lod1AdditionalInfo(portals: readonly Lod1Portal[]): string | null {
+  const values: string[] = [];
+  for (const portal of portals) {
+    const text = portal.txt_app?.trim() ?? "";
+    if (text !== "" && !values.includes(text)) {
+      values.push(text);
+    }
+  }
+  return values.length > 0 ? values.join(" · ") : null;
+}
 
 /**
- * Filas de dirección y ámbito de un edificio con portales. El barrio y el distrito
- * proceden de DERA; el distrito DERA no equivale al distrito municipal del piloto.
+ * Filas de dirección y ámbito de un edificio con portales. La «Información adicional»
+ * (solo si existe) va justo tras la dirección y antes del barrio, para que el nombre
+ * del edificio se lea junto a ella. El barrio y el distrito proceden de DERA; el
+ * distrito DERA no equivale al distrito municipal del piloto.
  */
 export function formatLod1AddressRows(address: Lod1AddressDetails): Lod1Attribute[] {
   const rows: Lod1Attribute[] = [
@@ -933,8 +941,12 @@ export function formatLod1AddressRows(address: Lod1AddressDetails): Lod1Attribut
       label: address.count > 1 ? "Direcciones" : "Dirección",
       value: address.summary ? formatAddressText(address.summary) : "No disponible",
     },
-    { label: "Barrio (DERA)", value: address.barrio ?? "Sin barrio en DERA" },
   ];
+  const additional = lod1AdditionalInfo(address.portals);
+  if (additional !== null) {
+    rows.push({ label: "Información adicional", value: additional });
+  }
+  rows.push({ label: "Barrio (DERA)", value: address.barrio ?? "Sin barrio en DERA" });
   if (address.barrioMultiple) {
     rows.push({
       label: "Barrios de sus portales (DERA)",
@@ -959,56 +971,87 @@ export function formatLod1AddressRows(address: Lod1AddressDetails): Lod1Attribut
   return rows;
 }
 
-export const LOD1_PORTAL_COLUMNS = [
-  "Vía",
-  "Etiqueta",
-  "Número",
-  "Extensión",
-  "Portal",
-  "Bloque",
-  "Texto adicional",
-  "Código postal",
-  "Sección censal",
-  "Núcleo",
-  "Fecha real",
-  "Id. de vial",
-] as const;
-
-function portalDate(value: string | null): string | null {
-  const match = value ? ISO_DATE_PATTERN.exec(value) : null;
-  return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
-}
-
-/** Celdas de la tabla de portales (`null` = sin dato), en el orden de `LOD1_PORTAL_COLUMNS`. */
-export function formatLod1PortalRows(
-  portals: readonly Lod1Portal[],
-): (string | null)[][] {
-  return portals.map((portal) => {
-    const street = [portal.nom_tip_vi, portal.nom_via]
-      .filter((part): part is string => part !== null && part.trim() !== "")
-      .join(" ");
-    return [
-      street === "" ? null : formatAddressText(street),
-      portal.etiqueta,
-      portal.num_por_de === null ? null : String(portal.num_por_de),
-      portal.ext_desde,
-      portal.portal,
-      portal.bloque,
-      portal.txt_app,
-      portal.cod_postal,
-      portal.seccion_ce,
-      portal.nom_nucleo,
-      portalDate(portal.fecha_real),
-      portal.id_vial === null ? null : String(portal.id_vial),
-    ];
-  });
-}
-
-function renderAddress(
-  container: HTMLElement,
-  selection: Lod1Selection,
-  sources: readonly string[] = [],
+/**
+ * Convierte el rótulo en un disparador de ayuda con burbuja (tooltip): hover,
+ * foco de teclado y toque/pulsación; se cierra con Escape, al salir o al perder el foco.
+ */
+function attachHelpTooltip(
+  term: HTMLElement,
+  label: string,
+  help: string,
+  tooltipId: string,
 ): void {
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "lod1-help-trigger";
+  trigger.textContent = label;
+  trigger.setAttribute("aria-describedby", tooltipId);
+  const tooltip = document.createElement("span");
+  tooltip.id = tooltipId;
+  tooltip.className = "lod1-help-tooltip";
+  tooltip.setAttribute("role", "tooltip");
+  tooltip.hidden = true;
+  tooltip.textContent = help;
+  term.append(trigger, tooltip);
+
+  let touchInput = false;
+  const onDocumentKey = (event: KeyboardEvent): void => {
+    if (event.key === "Escape") {
+      const hadFocus = term.contains(document.activeElement);
+      close();
+      if (hadFocus) {
+        trigger.focus();
+      }
+    }
+  };
+  function open(): void {
+    tooltip.hidden = false;
+    document.addEventListener("keydown", onDocumentKey);
+  }
+  function close(): void {
+    tooltip.hidden = true;
+    document.removeEventListener("keydown", onDocumentKey);
+  }
+  const keyboardFocus = (): boolean => {
+    try {
+      return trigger.matches(":focus-visible");
+    } catch {
+      return true;
+    }
+  };
+
+  trigger.addEventListener("pointerenter", (event) => {
+    touchInput = event.pointerType === "touch";
+  });
+  trigger.addEventListener("mouseenter", () => {
+    if (!touchInput) {
+      open();
+    }
+  });
+  trigger.addEventListener("mouseleave", () => {
+    if (!touchInput) {
+      close();
+    }
+  });
+  // Solo el foco de teclado abre la burbuja: el foco por toque o ratón lo gestiona el clic.
+  trigger.addEventListener("focus", () => {
+    if (keyboardFocus()) {
+      open();
+    }
+  });
+  trigger.addEventListener("blur", close);
+  trigger.addEventListener("click", () => {
+    if (tooltip.hidden) {
+      open();
+    } else {
+      close();
+    }
+  });
+  // Si el elemento se desmonta (nueva selección) con la burbuja abierta, el
+  // listener de documento se retira al cerrarla; se cierra también al perder el foco.
+}
+
+function renderAddress(container: HTMLElement, selection: Lod1Selection): void {
   container.replaceChildren();
   const address = selection.address;
   const heading = document.createElement("h3");
@@ -1039,67 +1082,6 @@ function renderAddress(
     list.append(term, definition);
   }
   container.append(list);
-
-  const details = document.createElement("details");
-  details.className = "lod1-portals";
-  const summary = document.createElement("summary");
-  summary.textContent =
-    address.count === 1 ? "Ver el portal (1)" : `Ver los portales (${address.count})`;
-  const scroll = document.createElement("div");
-  scroll.className = "lod1-portals-scroll";
-  scroll.tabIndex = 0;
-  scroll.setAttribute("role", "region");
-  scroll.setAttribute(
-    "aria-label",
-    `Tabla de portales de la parcela ${selection.buildingId}`,
-  );
-  const table = document.createElement("table");
-  table.className = "lod1-portals-table";
-  const caption = document.createElement("caption");
-  caption.textContent = `Portales del CDAU de la parcela ${selection.buildingId}`;
-  const head = document.createElement("thead");
-  const headRow = document.createElement("tr");
-  for (const column of LOD1_PORTAL_COLUMNS) {
-    const cell = document.createElement("th");
-    cell.scope = "col";
-    cell.textContent = column;
-    headRow.append(cell);
-  }
-  head.append(headRow);
-  const body = document.createElement("tbody");
-  for (const row of formatLod1PortalRows(address.portals)) {
-    const tr = document.createElement("tr");
-    row.forEach((value, index) => {
-      const cell = document.createElement(index === 0 ? "th" : "td");
-      if (index === 0) {
-        cell.scope = "row";
-      }
-      if (value === null || value === "") {
-        const mark = document.createElement("span");
-        mark.setAttribute("aria-hidden", "true");
-        mark.textContent = NO_VALUE;
-        const hidden = document.createElement("span");
-        hidden.className = "visually-hidden";
-        hidden.textContent = "Sin dato";
-        cell.append(mark, hidden);
-      } else {
-        cell.textContent = value;
-      }
-      tr.append(cell);
-    });
-    body.append(tr);
-  }
-  table.append(caption, head, body);
-  scroll.append(table);
-  details.append(summary, scroll);
-  container.append(details);
-
-  if (sources.length > 0) {
-    const source = document.createElement("p");
-    source.className = "lod1-address-source";
-    source.textContent = sources.join(" · ");
-    container.append(source);
-  }
 }
 
 export function createLod1SelectionPanel(
@@ -1113,6 +1095,7 @@ export function createLod1SelectionPanel(
   const panel = root.querySelector<HTMLElement>("#lod1-selection");
   const fields = root.querySelector<HTMLElement>("#lod1-selection-fields");
   const message = root.querySelector<HTMLElement>("#lod1-selection-status");
+  const announcement = root.querySelector<HTMLElement>("#lod1-selection-announcement");
   const clearButton = root.querySelector<HTMLButtonElement>(
     '[data-lod1-action="clear"]',
   );
@@ -1136,7 +1119,6 @@ export function createLod1SelectionPanel(
   let enabled = false;
   let openState = true;
   let shownBuildingId: string | null = null;
-  let addressSources: string[] = [];
 
   const syncVisibility = (): void => {
     panel.hidden = !(enabled && openState);
@@ -1149,13 +1131,24 @@ export function createLod1SelectionPanel(
     shownBuildingId = null;
     clearButton.disabled = true;
     message.textContent = nextMessage;
+    message.hidden = false;
+    if (announcement) {
+      announcement.textContent = "";
+    }
   };
 
   const renderSelection = (selection: Lod1Selection): void => {
     fields.replaceChildren();
-    for (const { label, value, href } of formatLod1Attributes(selection)) {
+    let helpCount = 0;
+    for (const { label, value, href, help } of formatLod1Attributes(selection)) {
       const term = document.createElement("dt");
       term.textContent = label;
+      if (help) {
+        helpCount += 1;
+        term.textContent = "";
+        term.classList.add("lod1-help-term");
+        attachHelpTooltip(term, label, help, `lod1-help-${helpCount}`);
+      }
       const definition = document.createElement("dd");
       if (href) {
         const anchor = document.createElement("a");
@@ -1177,7 +1170,7 @@ export function createLod1SelectionPanel(
       fields.append(term, definition);
     }
     if (addressSection) {
-      renderAddress(addressSection, selection, addressSources);
+      renderAddress(addressSection, selection);
     }
     shownBuildingId = selection.buildingId;
   };
@@ -1257,7 +1250,10 @@ export function createLod1SelectionPanel(
       }
       renderSelection(selection);
       clearButton.disabled = false;
-      message.textContent = `Edificio ${selection.buildingId} seleccionado.`;
+      message.hidden = true;
+      if (announcement) {
+        announcement.textContent = `Edificio ${selection.buildingId} seleccionado.`;
+      }
       openState = true;
       syncVisibility();
     },
@@ -1265,12 +1261,9 @@ export function createLod1SelectionPanel(
       if (enabled && shownBuildingId === selection.buildingId) {
         // Solo el bloque de dirección: el resto de la ficha (y el foco) no se toca.
         if (addressSection) {
-          renderAddress(addressSection, selection, addressSources);
+          renderAddress(addressSection, selection);
         }
       }
-    },
-    setAddressSources: (sources: string[]): void => {
-      addressSources = [...sources];
     },
     setAddressStatus: (status: Lod1AddressStatus | "ready"): void => {
       if (!addressNotice) {

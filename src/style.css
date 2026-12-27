@@ -1253,69 +1253,49 @@ main {
   display: none;
 }
 
-.lod1-portals summary {
-  color: var(--signal-ink);
-  cursor: pointer;
-  font-size: 0.78rem;
-  font-weight: 700;
+.lod1-attributes dt.lod1-help-term {
+  position: relative;
 }
 
-.lod1-portals summary:focus-visible,
-.lod1-portals-scroll:focus-visible {
+.lod1-help-trigger {
+  min-height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted currentcolor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5rem;
+  text-align: left;
+  cursor: help;
+}
+
+.lod1-help-trigger:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.lod1-portals-scroll {
-  max-height: 14rem;
-  margin-top: 0.4rem;
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-}
-
-.lod1-portals-table {
+.lod1-help-tooltip {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + 0.15rem);
+  left: 0;
   width: max-content;
-  min-width: 100%;
-  border-collapse: collapse;
-  font-size: 0.7rem;
-}
-
-.lod1-portals-table caption {
-  padding: 0.3rem 0.4rem;
-  color: var(--muted);
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-align: left;
-}
-
-.lod1-portals-table th,
-.lod1-portals-table td {
-  padding: 0.22rem 0.4rem;
-  border-bottom: 1px solid var(--line-soft);
-  text-align: left;
-  white-space: nowrap;
-}
-
-.lod1-portals-table thead th {
-  position: sticky;
-  top: 0;
-  background: var(--mist);
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.lod1-portals-table tbody th {
-  font-weight: 600;
-}
-
-.lod1-note {
-  margin: 0;
-  padding-top: 0.45rem;
-  border-top: 1px solid var(--color-line);
-  color: var(--color-muted);
-  font-size: 0.72rem;
+  max-width: min(16rem, calc(100vw - 3rem));
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  box-shadow: 0 2px 8px rgb(11 27 19 / 0.2);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 400;
   line-height: 1.4;
+}
+
+.lod1-help-tooltip[hidden] {
+  display: none;
 }
 
 .lod1-frame-warning {

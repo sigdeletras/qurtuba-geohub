@@ -80,6 +80,10 @@ export type OverrideEstadoVisor = {
 export const LOD1_DATUM_NOTE =
   "Datum vertical sin verificar; la capa LOD1 no se combina con las teselas 3D PNOA: sin co-registro vertical ni mediciones combinadas.";
 
+export const LOD1_HEIGHT_HELP = `Un volumen por edificio: huella del Catastro y altura agregada de sus partes. Delimitación manual. ${LOD1_DATUM_NOTE}`;
+
+export const LOD1_USE_HELP = "Uso prioritario según Catastro";
+
 export const PNOA_UNAVAILABLE_MESSAGE =
   "Activa la capa «Teselas 3D PNOA» en el menú Capas para consultar coordenadas en 3D.";
 
@@ -282,7 +286,7 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
   nombre: "Edificios 3D",
   tarea: "Explorar los volúmenes LOD1 del Distrito Noroeste y consultar sus atributos.",
   resumen:
-    "Piloto de gemelo digital: 1.370 edificios del Distrito Noroeste como capa independiente sobre el mapa base seleccionado (PNOA por defecto), extruidos en 3D y en vista cenital en 2D, con temáticas por uso, viviendas y fecha de edición, resumen estadístico de la zona visible, ficha catastral y enlaces al Catastro y a la imagen de fachada.",
+    "Piloto de gemelo digital: 1.370 edificios del Distrito Noroeste como capa independiente sobre el mapa base seleccionado (PNOA por defecto), extruidos en 3D y en vista cenital en 2D, con temáticas por uso prioritario, inmuebles residenciales y fecha de edición, resumen estadístico de la zona visible, ficha catastral y enlaces al Catastro y a la imagen de fachada.",
   estado: "disponible",
   herramientas: ["vista-2d", "vista-3d", "seleccionar-edificio"],
   capa: "lod1-noroeste",
@@ -304,13 +308,13 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
   ambito: { tipo: "municipal" },
   contenidoFicha: {
     quePermite:
-      "Navegar por la muestra del Distrito Noroeste en 3D o en vista cenital 2D como capa del visor único, identificar los edificios por uso, viviendas o fecha de edición, consultar un resumen estadístico de los edificios visibles en el encuadre, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, viviendas, plantas, altura, cotas y superficies.",
+      "Navegar por la muestra del Distrito Noroeste en 3D o en vista cenital 2D como capa del visor único, identificar los edificios por uso prioritario, inmuebles residenciales o fecha de edición, consultar un resumen estadístico de los edificios visibles en el encuadre, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, inmuebles, plantas, altura y superficies.",
     comoSeUsa: [
       "Abre el menú Capas del visor único y activa «Edificios LOD1 (piloto Noroeste)»; la capa se carga bajo demanda, se muestra extruida en 3D o como huellas en vista cenital en 2D y su activación desactiva las teselas 3D PNOA.",
       "Cambia el mapa base desde la barra de herramientas entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG sin perder la selección.",
       "Haz clic en un edificio para seleccionarlo y leer sus atributos en el panel Edificios.",
-      "Cambia la temática entre Uso, Viviendas y Edición para recolorear los edificios y su leyenda.",
-      "Pulsa Resumen para consultar edificios, viviendas y alturas de la zona visible, con gráficos por uso, viviendas y fecha de edición; se actualiza al desplazar o acercar el mapa.",
+      "Cambia la temática entre Uso prioritario, Inmuebles residenciales y Edición para recolorear los edificios y su leyenda.",
+      "Pulsa Resumen para consultar edificios, inmuebles residenciales y alturas de la zona visible, con gráficos por uso prioritario, inmuebles residenciales y fecha de edición; se actualiza al desplazar o acercar el mapa.",
       "Pulsa Edificios o Resumen para plegar o desplegar cada panel de forma independiente y ver el que prefieras o ambos.",
       "Usa «Centrar en el piloto» para ir a la zona del Distrito Noroeste si el encuadre actual no contiene edificios.",
       "Abre la referencia catastral o la imagen de fachada para consultar el edificio en el Catastro.",
@@ -321,12 +325,12 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
       "Piloto del 05 Distrito NOROESTE con una delimitación manual de trabajo que no es el límite administrativo oficial.",
       "Un volumen por edificio: 1.370 con altimetría válida de 1.377 candidatos; 7 quedan fuera por no tener ninguna parte con altura y cota.",
       "La huella es la del Building del Catastro y la altura se agrega de sus 6.722 partes enlazadas (5.689 con altimetría válida).",
-      "El color representa el uso del edificio o, en las temáticas por viviendas y fecha de edición, siete clases por cuantiles con sendas rampas cálida y fría; la calidad de la altura se indica solo en la ficha.",
+      "El color representa el uso del edificio o, en las temáticas por inmuebles residenciales y fecha de edición, siete clases por cuantiles con sendas rampas cálida y fría; la calidad de la altura se indica solo en la ficha.",
       "El Resumen cuenta en el navegador los edificios publicados cuyo centro de huella cae dentro del encuadre del mapa; no incluye los 7 edificios excluidos del piloto ni constituye una estadística oficial.",
       "La capa LOD1 y las teselas 3D PNOA son excluyentes: al activar una se desactiva la otra, porque usan sistemas de renderizado y formatos que no coinciden visualmente.",
     ],
     datos: [
-      "Building de Catastro para huella, uso, superficies, viviendas, fecha de edición y enlaces al Catastro y a la imagen de fachada, y BuildingPart enriquecida con alturas y cotas derivadas de MDT02 (IGN/CNIG).",
+      "Building de Catastro para huella, uso, superficies, inmuebles, fecha de edición y enlaces al Catastro y a la imagen de fachada, y BuildingPart enriquecida con alturas y cotas derivadas de MDT02 (IGN/CNIG).",
       "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE (mapa base por defecto).",
       "OpenStreetMap Standard Tile Layer, datos © OpenStreetMap contributors, ODbL 1.0, conforme a la política de uso de teselas de OSM.",
       "Mapa Base del IGN/CNIG (WMTS IGNBaseTodo), con licencia CC BY 4.0.",

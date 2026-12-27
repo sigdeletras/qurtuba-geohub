@@ -6,10 +6,10 @@
 - `area`: `gemelo-digital`
 - `depends_on`: `lod1-noroeste-piloto` (`accepted`), `enriquecimiento-lod1-portales` (`accepted`)
 - Relacionado con (no es dependencia): `visor-unico-capacidades`, que sigue en `passing`; su texto sobre el datum vertical se conserva en la ficha de la capacidad.
-- `status`: `not_started`
+- `status`: `passing`
 - Issue: [#201](https://github.com/sigdeletras/qurtuba-geohub/issues/201)
 - Nivel: **L1** propuesto: solo presentación; no cambia datos, CRS ni cálculos. La advertencia del datum vertical se conserva y sigue alcanzable, por lo que no se rebaja ninguna salvaguarda del L2 del piloto. A confirmar por el mantenedor.
-- Estado: **propuesta, pendiente de aprobación del mantenedor**.
+- Estado: **aprobada por el mantenedor (2026-12-27); implementada en `passing`** (sesión 101), pendiente de revisión del mantenedor en la PR.
 
 ## Goal
 
@@ -43,8 +43,8 @@ Then no hay texto visible «Edificio … seleccionado.»; un lector de pantalla 
 
 ### Scenario 3: Ayuda en «Altura»
 Given la ficha de un edificio
-When el usuario activa la ayuda de «Altura» con ratón, teclado o lector de pantalla
-Then se muestra, sin salir de la ficha, el texto literal: «Un volumen por edificio: huella del Catastro y altura agregada de sus partes. Delimitación manual. Datum vertical sin verificar; la capa LOD1 no se combina con las teselas 3D PNOA: sin co-registro vertical ni mediciones combinadas.»; el control tiene nombre accesible («Ayuda sobre la altura»), estado expandido anunciado, foco visible y objetivo táctil suficiente; se cierra con el mismo control y con Escape; no depende de hover ni solo del color; no tapa otros campos ni desborda el panel a 375 y 1280 px.
+When el usuario pasa el ratón sobre el rótulo «Altura», lo enfoca con el teclado o lo toca/pulsa (ajuste del mantenedor del 2026-12-27 tras la revisión de la PR #203: el botón «?» se sustituye por el propio rótulo)
+Then se muestra, sin salir de la ficha, el texto literal: «Un volumen por edificio: huella del Catastro y altura agregada de sus partes. Delimitación manual. Datum vertical sin verificar; la capa LOD1 no se combina con las teselas 3D PNOA: sin co-registro vertical ni mediciones combinadas.»; el rótulo es un `<button type="button">` con nombre accesible «Altura», subrayado punteado y cursor de ayuda, sin icono ni elemento adicional, y la burbuja (`role="tooltip"`, enlazada con `aria-describedby`) se abre con hover o foco de teclado y se alterna al tocar; se cierra al salir el ratón, al perder el foco, al volver a tocar y con Escape (que devuelve el foco al rótulo); foco visible y altura de línea de al menos 24 px; no depende solo del hover ni del color; la burbuja está posicionada de forma absoluta, no altera el layout ni desborda el panel a 375 y 1280 px.
 
 ### Scenario 4: Sin nota fija
 Given el panel «Edificios»
@@ -64,13 +64,17 @@ Inspeccionado: `src/viewer-lod1.ts` (`formatLod1Attributes` líneas ~871-915 con
 
 1. **Cotas:** retirar los dos campos de `formatLod1Attributes`; mantener `baseZ`/`topZ` en `describeLod1Building` si otros usos los necesitan.
 2. **Anuncio:** el mensaje de selección pasa a una región `role="status"` visualmente oculta (`.visually-hidden`) con el texto «Edificio <referencia> seleccionado.». El mensaje de orientación inicial sigue visible. El mensaje equivalente de `src/viewer.ts` (estado global, ya oculto) se deja como está.
-3. **Ayuda en «Altura»:** componente mínimo en la fila de «Altura», preferentemente con un `<button>` de información (`aria-expanded`, `aria-controls`, `aria-label`) que muestra un párrafo, o un `details` nativo si cumple todos los criterios de accesibilidad y de Escape. El texto procede de una constante exportada (por ejemplo `LOD1_HEIGHT_HELP`), compuesta a partir de `LOD1_DATUM_NOTE` para que haya una sola fuente del aviso. Todo texto va con `textContent`.
+3. **Ayuda en «Altura»:** (revisado el 2026-12-27 por decisión del mantenedor) el propio rótulo «Altura» es un `<button type="button">` con estilo de texto (subrayado punteado, `cursor: help`) y `aria-describedby` hacia una burbuja `role="tooltip"` absoluta; hover, foco de teclado (`:focus-visible`) y toque/clic la abren, y salir, blur, nuevo toque y Escape la cierran. Sin `aria-expanded` (patrón tooltip). Se elimina además la línea de fuentes de la ficha de dirección (`setAddressSources`, `.lod1-address-source`); la atribución de CDAU y DERA permanece en el control de atribuciones del mapa. El texto procede de una constante exportada (por ejemplo `LOD1_HEIGHT_HELP`), compuesta a partir de `LOD1_DATUM_NOTE` para que haya una sola fuente del aviso. Todo texto va con `textContent`.
 4. **Nota del pie:** eliminar el párrafo `.lod1-note` y sus estilos; añadir los estilos mínimos de la ayuda reutilizando variables CSS existentes.
 5. **Documentación:** nota de vigencia en `docs/specs/lod1-noroeste-piloto.md` (la ficha pasa de 14 a 12 campos visibles y la nota del pie se traslada) y en `docs/specs/visor-unico-capacidades.md`.
 
 ## Expected File Changes
 
-- `src/viewer-lod1.ts`, `src/viewer.ts`, `src/viewer-capabilities.ts` (constante de ayuda), `src/style.css` — modificar.
+- Revisión 2026-12-27: tooltip en el rótulo «Altura» y retirada de la línea de fuentes de la ficha (`src/viewer-lod1.ts`, `src/viewer.ts`, `src/style.css` y tests).
+- Alcance añadido el 2026-12-27 por decisión del mantenedor (tras revisar la PR #203): se retira de la ficha el desplegable «Ver los portales (N)» con su tabla (no aporta nada que no esté en las direcciones; el modelo `portales[]`, `n_portales`, etc. se conserva sin cambios en los datos del edificio y `src/lod1-enrichment.ts` no se toca) y se añade a «Dirección y ámbito» la fila «Información adicional» (`src/viewer-lod1.ts`, `src/style.css` y tests). La fila se deriva en la interfaz de `portales[].txt_app`: valores no vacíos tras `trim`, sin duplicados exactos, en el orden de `portales[]`, unidos con « · » y mostrados tal como vienen del dato (sin `formatAddressText`); si ningún portal tiene texto adicional, la fila no se muestra. Posición: justo tras la(s) dirección(es) y antes de «Barrio (DERA)», para leer el nombre del edificio junto a la dirección. Todo con `textContent`; `dd` ya usa `overflow-wrap: anywhere`.
+- Alcance añadido el 2026-12-27 por decisión del mantenedor (tras revisar la PR #203, ajuste de etiquetas): en la ficha del edificio (solo `formatLod1Attributes`) «Unidades del edificio» pasa a llamarse «Inmuebles» y va antes de «Viviendas», que pasa a «Inmuebles residenciales»; «Uso» pasa a «Uso prioritario» con la misma ayuda en tooltip que «Altura» (texto literal «Uso prioritario según Catastro», constante `LOD1_USE_HELP`; el tooltip se generaliza a cualquier atributo con `help`, con ids únicos por campo); y «Calidad de altura» sale de la ficha (`height_quality` y `quality` siguen en los datos y en `describeLod1Building`). Orden resultante (11 campos): Referencia catastral, Fecha de edición, Uso prioritario, Inmuebles, Inmuebles residenciales, Plantas sobre rasante, Altura, Superficie de huella, Superficie construida, Partes agregadas, Imagen de fachada. No cambian los botones de temática («Uso», «Viviendas», «Edición»), la leyenda, el resumen, el buscador ni la ficha de la capacidad.
+
+- Realizado: `src/viewer-lod1.ts` (campos, anuncio, botón de ayuda), `src/viewer.ts` (región `#lod1-selection-announcement`, sin `.lod1-note`; el mensaje de orientación pierde su rol live), `src/viewer-capabilities.ts` (`LOD1_HEIGHT_HELP`), `src/style.css` (ayuda; sin `.lod1-note`).
 - `src/viewer-lod1.test.ts`, `src/viewer-lod1-enrichment.test.ts` — actualizar (sin `.lod1-note`, sin las cotas, anuncio oculto, ayuda accesible).
 - `docs/specs/lod1-noroeste-piloto.md`, `docs/specs/visor-unico-capacidades.md`, `feature_list.json`, `PROGRESS.md`, `docs/specs/lod1-ficha-simplificada.md` — actualizar.
 
@@ -93,3 +97,7 @@ Resultados de los gates, capturas antes y después de la ficha a 375 y 1280 px y
 ## Modelo recomendado para la implementación
 
 `sonnet` (`claude-sonnet-5-5`), reasoning effort `medium`: cambio acotado de presentación con tests. Escalar a `high` si el patrón de ayuda accesible exige más de un componente simple o si hay regresiones en la ficha de dirección.
+
+## Ampliación 2026-12-27 (terminología unificada)
+
+Por decisión del mantenedor, los nombres de la ficha se aplican también a los botones de temática («Uso prioritario», «Inmuebles residenciales», «Edición»), los títulos y clases de la leyenda («N inmuebles residenciales») y el panel de resumen (tarjeta, gráficos y tablas). Los identificadores de datos y de modo (`dwellings`, `use`) no cambian.

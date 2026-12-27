@@ -6,10 +6,10 @@
 - `area`: `gemelo-digital`
 - `depends_on`: `lod1-noroeste-piloto` (`accepted`), `enriquecimiento-lod1-portales` (`accepted`)
 - Relacionado con (no es dependencia): `visor-unico-capacidades`, que sigue en `passing`; su texto sobre el datum vertical se conserva en la ficha de la capacidad.
-- `status`: `passing`
+- `status`: `accepted`
 - Issue: [#201](https://github.com/sigdeletras/qurtuba-geohub/issues/201)
 - Nivel: **L1** propuesto: solo presentación; no cambia datos, CRS ni cálculos. La advertencia del datum vertical se conserva y sigue alcanzable, por lo que no se rebaja ninguna salvaguarda del L2 del piloto. A confirmar por el mantenedor.
-- Estado: **aprobada por el mantenedor (2026-12-27); implementada en `passing`** (sesión 101), pendiente de revisión del mantenedor en la PR.
+- Estado: **aprobada por el mantenedor (2026-12-27); implementada (sesión 101, PR #203) y aceptada por el mantenedor tras su revisión (`accepted`)**.
 
 ## Goal
 

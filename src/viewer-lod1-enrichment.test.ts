@@ -9,14 +9,13 @@ import {
   LOD1_BARRIOS_REF,
   LOD1_NO_ADDRESS_MESSAGE,
   LOD1_PORTALES_REF,
-  LOD1_PORTAL_COLUMNS,
   createLod1EnrichmentController,
   createLod1SelectionPanel,
   describeLod1Address,
   describeLod1Building,
   formatLod1AddressRows,
   formatLod1Attributes,
-  formatLod1PortalRows,
+  lod1AdditionalInfo,
   loadLod1Enrichment,
   resolveLod1EnrichmentAttributions,
   resolveLod1EnrichmentSources,
@@ -220,32 +219,47 @@ describe("datos de dirección de la ficha", () => {
     expect(values["Dirección"]).toBe("No disponible");
   });
 
-  it("da una celda por columna en la tabla de portales", () => {
-    const rows = formatLod1PortalRows([
-      portal(),
-      portal({
-        nom_tip_vi: null,
-        nom_via: null,
-        etiqueta: null,
-        num_por_de: null,
-        ext_desde: null,
-        fecha_real: "no-fecha",
-        id_vial: null,
-      }),
-    ]);
+  it("deriva la información adicional de los portales sin duplicados ni vacíos", () => {
+    expect(lod1AdditionalInfo([portal(), portal({ txt_app: null })])).toBeNull();
+    expect(
+      lod1AdditionalInfo([portal({ txt_app: "" }), portal({ txt_app: "  " })]),
+    ).toBeNull();
+    expect(lod1AdditionalInfo([portal({ txt_app: ' "EDIFICIO SOL" ' })])).toBe(
+      '"EDIFICIO SOL"',
+    );
+    expect(
+      lod1AdditionalInfo([
+        portal({ txt_app: "EDIFICIO SOL" }),
+        portal({ txt_app: "Bloque B" }),
+        portal({ txt_app: " EDIFICIO SOL " }),
+        portal({ txt_app: "edificio sol" }),
+      ]),
+    ).toBe("EDIFICIO SOL · Bloque B · edificio sol");
+  });
 
-    expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveLength(LOD1_PORTAL_COLUMNS.length);
-    expect(rows[0]?.slice(0, 4)).toEqual(["Calle Crucero Baleares", "2-A", "2", "A"]);
-    expect(rows[0]?.[10]).toBe("01/01/2000");
-    expect(rows[1]?.[0]).toBeNull();
-    expect(rows[1]?.[10]).toBe("no-fecha");
-    expect(rows[1]?.[11]).toBeNull();
+  it("coloca «Información adicional» tras la dirección y antes del barrio", () => {
+    const address = ready(
+      describeLod1Building(enrichedFeature("A", [portal({ txt_app: "EDIFICIO SOL" })])),
+    );
+    expect(formatLod1AddressRows(address).map((row) => row.label)).toEqual([
+      "Dirección",
+      "Información adicional",
+      "Barrio (DERA)",
+      "Distrito (DERA)",
+      "Código postal",
+      "Sección censal",
+    ]);
+  });
+
+  it("el modelo conserva los 13 campos de cada portal", () => {
+    const address = ready(describeLod1Building(enrichedFeature("A", [portal()])));
+    expect(Object.keys(address.portals[0] ?? {})).toHaveLength(13);
+    expect(address.count).toBe(1);
   });
 });
 
 describe("ficha del edificio con direcciones", () => {
-  it("muestra la lista de portales en un details con tabla accesible", () => {
+  it("no incluye desplegable ni tabla de portales", () => {
     const { root, panel } = mountPanel();
     panel.show(
       describeLod1Building(
@@ -254,40 +268,62 @@ describe("ficha del edificio con direcciones", () => {
     );
 
     const section = root.querySelector<HTMLElement>("#lod1-selection-address");
-    const details = section?.querySelector<HTMLDetailsElement>("details.lod1-portals");
-    const table = details?.querySelector("table");
+    expect(section?.querySelector("details")).toBeNull();
+    expect(section?.querySelector("table")).toBeNull();
+    expect(section?.textContent).not.toContain("Ver los portales");
     expect(section?.textContent).toContain("Barrio (DERA)");
-    expect(section?.textContent).toContain("Distrito (DERA)");
     expect(section?.querySelector("dl")?.textContent).toContain(
       "Calle Crucero Baleares 2",
     );
-    expect(details?.open).toBe(false);
-    expect(details?.querySelector("summary")?.textContent).toBe("Ver los portales (2)");
-    expect(table?.querySelector("caption")?.textContent).toContain("1234567AB1234A");
-    expect(table?.querySelectorAll("thead th[scope='col']")).toHaveLength(12);
-    expect(table?.querySelectorAll("tbody tr")).toHaveLength(2);
-    expect(table?.querySelector("tbody th[scope='row']")?.textContent).toBe(
-      "Calle Crucero Baleares",
-    );
-    const region = details?.querySelector<HTMLElement>(".lod1-portals-scroll");
-    expect(region?.tabIndex).toBe(0);
-    expect(region?.getAttribute("role")).toBe("region");
-    expect(region?.getAttribute("aria-label")).toContain("1234567AB1234A");
-    // Los atributos existentes siguen en su lista y no se mezclan con la dirección.
     expect(root.querySelectorAll("#lod1-selection-fields dt")).toHaveLength(12);
   });
 
-  it("marca las celdas sin dato con texto alternativo y no solo con el guion", () => {
+  function additionalValue(root: HTMLElement): string | undefined {
+    const terms = Array.from(root.querySelectorAll("#lod1-selection-address dt"));
+    const term = terms.find((item) => item.textContent === "Información adicional");
+    return term?.nextElementSibling?.textContent ?? undefined;
+  }
+
+  it("muestra «Información adicional» con uno o varios valores distintos", () => {
     const { root, panel } = mountPanel();
     panel.show(
       describeLod1Building(
-        enrichedFeature("A", [portal({ ext_desde: null, bloque: null })]),
+        enrichedFeature("A", [
+          portal({ txt_app: '"EDIFICIO SOL"' }),
+          portal({ txt_app: '"EDIFICIO SOL"' }),
+          portal({ txt_app: "Bloque B" }),
+        ]),
       ),
     );
+    expect(additionalValue(root)).toBe('"EDIFICIO SOL" · Bloque B');
 
-    const cell = root.querySelector("tbody tr td:nth-child(4)");
-    expect(cell?.querySelector("[aria-hidden='true']")?.textContent).toBe("—");
-    expect(cell?.querySelector(".visually-hidden")?.textContent).toBe("Sin dato");
+    panel.show(
+      describeLod1Building(enrichedFeature("B", [portal({ txt_app: "SOLO" })])),
+    );
+    expect(additionalValue(root)).toBe("SOLO");
+  });
+
+  it("no muestra la fila si ningún portal tiene texto adicional", () => {
+    const { root, panel } = mountPanel();
+    for (const txt_app of [null, "", "   "]) {
+      panel.show(describeLod1Building(enrichedFeature("A", [portal({ txt_app })])));
+      expect(additionalValue(root)).toBeUndefined();
+      expect(root.querySelector("#lod1-selection-address")?.textContent).not.toContain(
+        "Información adicional",
+      );
+    }
+  });
+
+  it("no interpreta HTML del texto adicional y sobrevive a update", () => {
+    const { root, panel } = mountPanel();
+    panel.show(describeLod1Building(feature("A")));
+    expect(additionalValue(root)).toBeUndefined();
+
+    panel.update(
+      describeLod1Building(enrichedFeature("A", [portal({ txt_app: "<b>x</b>" })])),
+    );
+    expect(additionalValue(root)).toBe("<b>x</b>");
+    expect(root.querySelector("#lod1-selection-address b")).toBeNull();
   });
 
   it("indica «Sin dirección en el CDAU» para un edificio sin portal, sin tabla", () => {
@@ -309,7 +345,7 @@ describe("ficha del edificio con direcciones", () => {
 
     panel.setOpen(false);
     panel.update(describeLod1Building(enrichedFeature("A", [portal()])));
-    expect(section?.querySelector("table")).not.toBeNull();
+    expect(section?.querySelector("dl")).not.toBeNull();
     // `update` no reabre el panel ni cambia el mensaje de estado.
     expect(panel.isOpen()).toBe(false);
     expect(root.querySelector("#lod1-selection-announcement")?.textContent).toBe(
@@ -317,7 +353,7 @@ describe("ficha del edificio con direcciones", () => {
     );
 
     panel.update(describeLod1Building(enrichedFeature("OTRO", [])));
-    expect(section?.querySelector("table")).not.toBeNull();
+    expect(section?.querySelector("dl")).not.toBeNull();
   });
 
   it("conserva la ayuda de «Altura» (estado y foco) al actualizar la dirección", () => {
@@ -341,7 +377,7 @@ describe("ficha del edificio con direcciones", () => {
     const { root, panel } = mountPanel();
     panel.show(describeLod1Building(enrichedFeature("A", [portal()])));
     const section = root.querySelector("#lod1-selection-address");
-    expect(section?.querySelector("table")).not.toBeNull();
+    expect(section?.querySelector("dl")).not.toBeNull();
     expect(section?.querySelector(".lod1-address-source")).toBeNull();
     expect(section?.textContent).not.toContain("Fuente:");
     expect("setAddressSources" in panel).toBe(false);
@@ -362,7 +398,7 @@ describe("ficha del edificio con direcciones", () => {
     panel.update(describeLod1Building(enrichedFeature("A", [portal()])));
     expect(document.activeElement).toBe(focusable);
     expect(fields?.querySelector("dt")).toBe(dt);
-    expect(root.querySelector("#lod1-selection-address table")).not.toBeNull();
+    expect(root.querySelector("#lod1-selection-address dl")).not.toBeNull();
     root.remove();
   });
 

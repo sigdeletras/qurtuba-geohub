@@ -924,11 +924,27 @@ export const LOD1_NO_ADDRESS_MESSAGE = "Sin dirección en el CDAU";
 export const LOD1_ADDRESS_PENDING_MESSAGE = "Cargando direcciones del CDAU…";
 export const LOD1_ADDRESS_UNAVAILABLE_MESSAGE = "Datos de dirección no disponibles";
 
-const NO_VALUE = "—";
+/**
+ * Texto adicional de los portales (`txt_app`, a veces el nombre del edificio): valores
+ * no vacíos tras `trim`, sin duplicados exactos y en el orden de `portales[]`. Se
+ * muestra tal como viene del dato.
+ */
+export function lod1AdditionalInfo(portals: readonly Lod1Portal[]): string | null {
+  const values: string[] = [];
+  for (const portal of portals) {
+    const text = portal.txt_app?.trim() ?? "";
+    if (text !== "" && !values.includes(text)) {
+      values.push(text);
+    }
+  }
+  return values.length > 0 ? values.join(" · ") : null;
+}
 
 /**
- * Filas de dirección y ámbito de un edificio con portales. El barrio y el distrito
- * proceden de DERA; el distrito DERA no equivale al distrito municipal del piloto.
+ * Filas de dirección y ámbito de un edificio con portales. La «Información adicional»
+ * (solo si existe) va justo tras la dirección y antes del barrio, para que el nombre
+ * del edificio se lea junto a ella. El barrio y el distrito proceden de DERA; el
+ * distrito DERA no equivale al distrito municipal del piloto.
  */
 export function formatLod1AddressRows(address: Lod1AddressDetails): Lod1Attribute[] {
   const rows: Lod1Attribute[] = [
@@ -936,8 +952,12 @@ export function formatLod1AddressRows(address: Lod1AddressDetails): Lod1Attribut
       label: address.count > 1 ? "Direcciones" : "Dirección",
       value: address.summary ? formatAddressText(address.summary) : "No disponible",
     },
-    { label: "Barrio (DERA)", value: address.barrio ?? "Sin barrio en DERA" },
   ];
+  const additional = lod1AdditionalInfo(address.portals);
+  if (additional !== null) {
+    rows.push({ label: "Información adicional", value: additional });
+  }
+  rows.push({ label: "Barrio (DERA)", value: address.barrio ?? "Sin barrio en DERA" });
   if (address.barrioMultiple) {
     rows.push({
       label: "Barrios de sus portales (DERA)",
@@ -960,51 +980,6 @@ export function formatLod1AddressRows(address: Lod1AddressDetails): Lod1Attribut
     },
   );
   return rows;
-}
-
-export const LOD1_PORTAL_COLUMNS = [
-  "Vía",
-  "Etiqueta",
-  "Número",
-  "Extensión",
-  "Portal",
-  "Bloque",
-  "Texto adicional",
-  "Código postal",
-  "Sección censal",
-  "Núcleo",
-  "Fecha real",
-  "Id. de vial",
-] as const;
-
-function portalDate(value: string | null): string | null {
-  const match = value ? ISO_DATE_PATTERN.exec(value) : null;
-  return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
-}
-
-/** Celdas de la tabla de portales (`null` = sin dato), en el orden de `LOD1_PORTAL_COLUMNS`. */
-export function formatLod1PortalRows(
-  portals: readonly Lod1Portal[],
-): (string | null)[][] {
-  return portals.map((portal) => {
-    const street = [portal.nom_tip_vi, portal.nom_via]
-      .filter((part): part is string => part !== null && part.trim() !== "")
-      .join(" ");
-    return [
-      street === "" ? null : formatAddressText(street),
-      portal.etiqueta,
-      portal.num_por_de === null ? null : String(portal.num_por_de),
-      portal.ext_desde,
-      portal.portal,
-      portal.bloque,
-      portal.txt_app,
-      portal.cod_postal,
-      portal.seccion_ce,
-      portal.nom_nucleo,
-      portalDate(portal.fecha_real),
-      portal.id_vial === null ? null : String(portal.id_vial),
-    ];
-  });
 }
 
 /**
@@ -1118,60 +1093,6 @@ function renderAddress(container: HTMLElement, selection: Lod1Selection): void {
     list.append(term, definition);
   }
   container.append(list);
-
-  const details = document.createElement("details");
-  details.className = "lod1-portals";
-  const summary = document.createElement("summary");
-  summary.textContent =
-    address.count === 1 ? "Ver el portal (1)" : `Ver los portales (${address.count})`;
-  const scroll = document.createElement("div");
-  scroll.className = "lod1-portals-scroll";
-  scroll.tabIndex = 0;
-  scroll.setAttribute("role", "region");
-  scroll.setAttribute(
-    "aria-label",
-    `Tabla de portales de la parcela ${selection.buildingId}`,
-  );
-  const table = document.createElement("table");
-  table.className = "lod1-portals-table";
-  const caption = document.createElement("caption");
-  caption.textContent = `Portales del CDAU de la parcela ${selection.buildingId}`;
-  const head = document.createElement("thead");
-  const headRow = document.createElement("tr");
-  for (const column of LOD1_PORTAL_COLUMNS) {
-    const cell = document.createElement("th");
-    cell.scope = "col";
-    cell.textContent = column;
-    headRow.append(cell);
-  }
-  head.append(headRow);
-  const body = document.createElement("tbody");
-  for (const row of formatLod1PortalRows(address.portals)) {
-    const tr = document.createElement("tr");
-    row.forEach((value, index) => {
-      const cell = document.createElement(index === 0 ? "th" : "td");
-      if (index === 0) {
-        cell.scope = "row";
-      }
-      if (value === null || value === "") {
-        const mark = document.createElement("span");
-        mark.setAttribute("aria-hidden", "true");
-        mark.textContent = NO_VALUE;
-        const hidden = document.createElement("span");
-        hidden.className = "visually-hidden";
-        hidden.textContent = "Sin dato";
-        cell.append(mark, hidden);
-      } else {
-        cell.textContent = value;
-      }
-      tr.append(cell);
-    });
-    body.append(tr);
-  }
-  table.append(caption, head, body);
-  scroll.append(table);
-  details.append(summary, scroll);
-  container.append(details);
 }
 
 export function createLod1SelectionPanel(

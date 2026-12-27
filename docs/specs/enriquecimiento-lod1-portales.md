@@ -13,6 +13,8 @@
 
 > Nota de vigencia (2026-12-27): la línea de fuente («Fuente: CDAU … · Fuente: IECA …») de la ficha de dirección se retiró por decisión del mantenedor; la atribución de CDAU y DERA permanece en el control de atribuciones del mapa.
 
+> Nota de vigencia (2026-12-27, PR #203): el Scenario 3 ya no incluye el desplegable «Ver los portales (N)» con la tabla de portales; el modelo `portales[]` se conserva en los datos del edificio y solo cambia la presentación. En su lugar, «Dirección y ámbito» muestra la fila «Información adicional» (texto adicional `txt_app` de los portales, sin duplicados y solo si existe). Ver `docs/specs/lod1-ficha-simplificada.md`.
+
 ## Goal
 
 Al cargar el LOD1 en el visor, enriquecer cada edificio **en el navegador** con los datos de los portales de su parcela (unión por referencia catastral) y con su barrio y distrito (cruce espacial del portal con los barrios DERA, trasladado al edificio por la misma referencia), y mostrarlos en la ficha. Si se sustituyen los ficheros del catálogo, el resultado cambia sin regenerar el LOD1.

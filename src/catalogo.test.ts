@@ -23,13 +23,17 @@ const catalogo = JSON.parse(
 ) as Catalogo;
 
 const municipales = catalogo.datasets.filter(
-  (d) => !d.id.startsWith("dera-") && !d.id.startsWith("cdau-"),
+  (d) =>
+    !d.id.startsWith("dera-") &&
+    !d.id.startsWith("cdau-") &&
+    !d.id.startsWith("espand-"),
 );
 const cdau = catalogo.datasets.filter((d) => d.id.startsWith("cdau-"));
 const dera = catalogo.datasets.filter((d) => d.id.startsWith("dera-"));
+const espand = catalogo.datasets.filter((d) => d.id.startsWith("espand-"));
 
 describe("datos del catálogo", () => {
-  it("incluye 4 datasets municipales, 12 de DERA y 1 de CDAU, con 14 temáticas y 146 recursos", () => {
+  it("incluye 4 datasets municipales, 12 de DERA, 1 de CDAU y 1 de ESPAND, con 14 temáticas y 148 recursos", () => {
     expect(municipales).toHaveLength(4);
     expect(dera).toHaveLength(12);
     expect(cdau).toHaveLength(1);
@@ -37,6 +41,8 @@ describe("datos del catálogo", () => {
     expect(municipales.flatMap((d) => d.recursos)).toHaveLength(6);
     expect(dera.flatMap((d) => d.recursos)).toHaveLength(137);
     expect(cdau.flatMap((d) => d.recursos)).toHaveLength(3);
+    expect(espand).toHaveLength(1);
+    expect(espand.flatMap((d) => d.recursos)).toHaveLength(2);
   });
 
   it("el dataset CDAU tiene licencia CC BY 4.0, atribución literal y transformaciones", () => {
@@ -53,6 +59,20 @@ describe("datos del catálogo", () => {
       expect(recurso.transformaciones?.[0]).toContain("EPSG:4258");
     }
     expect(dataset.recursos[2].transformaciones?.join(" ")).toContain("sin geometría");
+  });
+
+  it("el dataset ESPAND tiene licencia CC BY 4.0, atribución, fecha y recursos", () => {
+    const [dataset] = espand;
+    expect(dataset.licencia.id).toBe("CC-BY-4.0");
+    expect(dataset.atribucion).toContain("ESPAND");
+    expect(dataset.actualizado).toBe("2026-12-18");
+    expect(dataset.recursos.map((r) => r.id)).toEqual([
+      "parcelas-catastrales",
+      "directorio-establecimientos",
+    ]);
+    for (const recurso of dataset.recursos) {
+      expect(recurso.transformaciones?.join(" ")).toContain("EPSG:25830");
+    }
   });
 
   it("las descripciones de los datasets DERA son generales y no enumeran capas", () => {
@@ -146,7 +166,7 @@ describe("datos del catálogo", () => {
 describe("filtros", () => {
   it("cuenta datasets por temática", () => {
     const cuentas = contarPorTema(catalogo);
-    expect([...cuentas.values()]).toEqual([2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1]);
+    expect([...cuentas.values()]).toEqual([2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 2, 1, 1]);
   });
 
   it("suma los recursos por temática y en total", () => {
@@ -156,7 +176,7 @@ describe("filtros", () => {
     expect(porTema.get("equipamientos-servicios")).toBe(34);
     const suma = [...porTema.values()].reduce((a, b) => a + b, 0);
     expect(suma).toBe(contarRecursos(catalogo.datasets));
-    expect(contarRecursos(catalogo.datasets)).toBe(146);
+    expect(contarRecursos(catalogo.datasets)).toBe(148);
     expect(contarRecursos([])).toBe(0);
   });
 
@@ -215,7 +235,7 @@ describe("filtros", () => {
         (d) => d.id,
       ),
     ).toEqual(["movilidad-cartografia"]);
-    expect(filtrarDatasets(catalogo, { desde: "2026-01-01" })).toHaveLength(13);
+    expect(filtrarDatasets(catalogo, { desde: "2026-01-01" })).toHaveLength(14);
     expect(filtrarDatasets(catalogo, { hasta: "2024-02-28" }).map((d) => d.id)).toEqual(
       ["fuentes-de-agua-para-beber"],
     );
@@ -237,13 +257,13 @@ describe("interfaz del catálogo", () => {
     const root = document.createElement("div");
     renderListado(root, catalogo, filtros);
     expect(root.querySelector("#cat-count")?.textContent).toBe(
-      "17 conjuntos de datos · 146 recursos en total",
+      "18 conjuntos de datos · 148 recursos en total",
     );
     expect(root.querySelectorAll(".cat-theme")).toHaveLength(14);
     expect(root.querySelector(".cat-theme__count")?.textContent).toBe(
       "2 conjuntos de datos · 25 recursos",
     );
-    expect(root.querySelectorAll(".cat-card")).toHaveLength(17);
+    expect(root.querySelectorAll(".cat-card")).toHaveLength(18);
     for (const icono of root.querySelectorAll(".cat-theme .cat-icon")) {
       expect(icono.innerHTML).not.toBe("");
     }

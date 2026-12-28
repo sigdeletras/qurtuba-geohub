@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .cdau import CdauConfig, run_cdau_publication
 from .clip import ClipParams
+from .espand import EspandConfig, run_espand_publication
 from .extract import ExtractConfig, run_extraction
 from .manifest import ManifestError, build_manifest, write_manifest
 from .publish import PublishConfig, PublishError, run_publication
@@ -19,6 +20,7 @@ DEFAULT_OUT = DATA_PIPELINE_ROOT / "out" / "dera"
 DEFAULT_CATALOG = DATA_PIPELINE_ROOT / "sources" / "dera" / "catalogo.json"
 DEFAULT_PUBLIC = DATA_PIPELINE_ROOT.parent / "public" / "data" / "catalogo"
 DEFAULT_CDAU_CATALOG = DATA_PIPELINE_ROOT / "sources" / "cdau" / "catalogo.json"
+DEFAULT_ESPAND_CATALOG = DATA_PIPELINE_ROOT / "sources" / "espand" / "catalogo.json"
 DEFAULTS = ClipParams()
 
 
@@ -75,6 +77,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     cdau.add_argument("--catalog", type=Path, default=DEFAULT_CDAU_CATALOG)
     cdau.add_argument("--public", type=Path, default=DEFAULT_PUBLIC)
+
+    espand = sub.add_parser(
+        "publish-espand",
+        help="Publica las capas de ESPAND (shapefiles locales) como GeoJSON WGS84.",
+    )
+    espand.add_argument(
+        "--source",
+        type=Path,
+        required=True,
+        help="Directorio de ESPAND con una carpeta por capa (fuera del repo).",
+    )
+    espand.add_argument("--catalog", type=Path, default=DEFAULT_ESPAND_CATALOG)
+    espand.add_argument("--public", type=Path, default=DEFAULT_PUBLIC)
     return parser
 
 
@@ -114,6 +129,32 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(
             f"Publicadas {len(cdau_result.layers)} capas "
             f"({cdau_result.total_bytes} B) en {args.public}."
+        )
+        return 0
+
+    if args.command == "publish-espand":
+        try:
+            espand_result = run_espand_publication(
+                EspandConfig(args.source, args.catalog, args.public)
+            )
+        except PublishError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+        for espand_layer in espand_result.layers:
+            res = espand_layer.resource
+            print(
+                f"{espand_layer.relative_path}: origen {espand_layer.source_count}, "
+                f"salida {res['entidades']} entidades, {res['bytes']} B, "
+                f"sha256 {res['sha256']}"
+            )
+            for fix in espand_layer.repairs:
+                print(
+                    f"Reparada con make_valid: {fix.identifier} "
+                    f"(área {fix.area_change:+.5%})"
+                )
+        print(
+            f"Publicadas {len(espand_result.layers)} capas "
+            f"({espand_result.total_bytes} B) en {args.public}."
         )
         return 0
 

@@ -186,6 +186,16 @@ describe("filtros", () => {
     expect(filtrarDatasets(catalogo, { texto: "inexistente" })).toEqual([]);
   });
 
+  it("antepone las coincidencias en el nombre a las de la descripción", () => {
+    const ids = filtrarDatasets(catalogo, { texto: "portales" }).map((d) => d.id);
+    expect(ids).toEqual([
+      "cdau-callejero",
+      "dera-tejido-economico-productivo",
+      "dera-transportes-comunicaciones",
+      "dera-servicios",
+    ]);
+  });
+
   it("combina varios filtros", () => {
     expect(
       filtrarDatasets(catalogo, {

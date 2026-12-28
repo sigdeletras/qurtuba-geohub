@@ -34,6 +34,7 @@ import {
   CATALOGO_PARAM,
   atribucionesCatalogo,
   crearGestorCapasCatalogo,
+  insertarSegunOrden,
   parsearReferencias,
   serializarReferencias,
   type CapaCatalogo,
@@ -1418,6 +1419,20 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     };
   };
 
+  /** Capas para el enlace: las reales más las del enlace inicial que aún cargan. */
+  const capasParaEnlace = (): readonly { ref: string; visible: boolean }[] => {
+    const gestor = gestorCatalogo;
+    if (!gestor) {
+      return capasPendientes ?? [];
+    }
+    return (capasPendientes ?? [])
+      .filter((capa) => gestor.estaCargando(capa.ref))
+      .reduce<readonly { ref: string; visible: boolean }[]>(
+        (capas, capa) => insertarSegunOrden(capas, capa, refsEnlace),
+        gestor.capas(),
+      );
+  };
+
   // El menú se consulta antes de abrir el panel, que lo cierra.
   let menuAlCompartir: "mediciones" | null = null;
   const sharePanel = setupSharePanel(root, {
@@ -1441,7 +1456,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
           vista: activeView,
           vistaPorDefecto: vistaInicialDeComposicion(app),
           base: basemapUi?.getSelected(),
-          capas: capasPendientes ?? gestorCatalogo?.capas() ?? [],
+          capas: capasParaEnlace(),
           tema: lod1ColorMode,
           ambito: lod1AmbitoPendiente ?? lod1Ui?.getAmbito(),
           menu: menuAlCompartir,
@@ -1580,6 +1595,8 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
             })
             .then(() => {
               capasPendientes = null;
+              // Con todo cargado (o fallado), la barra de direcciones se iguala.
+              sincronizarUrlCatalogo(gestor.capas());
               if (refsEnlace.some((ref) => !buscarRecurso(catalogo, ref))) {
                 const aviso = "El enlace incluye capas que no existen en el catálogo.";
                 sumarAvisos([aviso]);

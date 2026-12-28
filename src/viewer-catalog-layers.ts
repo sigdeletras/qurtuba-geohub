@@ -193,6 +193,23 @@ export function colocarCapa(
   return copia;
 }
 
+/**
+ * Inserta una capa de un enlace respetando su orden: delante de la primera capa
+ * ya presente que vaya después en `orden`. Las demás no se mueven, así que se
+ * conserva lo que el usuario haya reordenado o añadido mientras cargaban.
+ */
+export function insertarSegunOrden<T extends { ref: string }>(
+  capas: readonly T[],
+  capa: T,
+  orden: readonly string[],
+): T[] {
+  const posicion = orden.indexOf(capa.ref);
+  const siguiente = capas.findIndex((otra) => orden.indexOf(otra.ref) > posicion);
+  const copia = [...capas];
+  copia.splice(siguiente < 0 ? copia.length : siguiente, 0, capa);
+  return copia;
+}
+
 /** `arriba` acerca la capa al principio de la lista (se dibuja encima). */
 export function moverCapa(
   capas: CapaCatalogo[],
@@ -313,7 +330,7 @@ export type GestorCapasCatalogo = {
   estaCargando: (ref: string) => boolean;
   cargar: (
     ref: string,
-    opciones?: { encuadrar?: boolean; visible?: boolean },
+    opciones?: { encuadrar?: boolean; visible?: boolean; orden?: readonly string[] },
   ) => Promise<boolean>;
   cargarVarias: (
     refs: string[],
@@ -536,13 +553,16 @@ export function crearGestorCapasCatalogo(
         await conEstiloListo(() =>
           anadirAlMapa(ref, recurso, datos, estiloPorDefecto(dataset, recurso)),
         );
-        const nuevas = agregarCapa(capas, ref, estiloPorDefecto(dataset, recurso));
+        let nuevas = agregarCapa(capas, ref, estiloPorDefecto(dataset, recurso));
+        if (opciones.orden) {
+          const [nueva, ...resto] = nuevas as [CapaCatalogo, ...CapaCatalogo[]];
+          nuevas = insertarSegunOrden(resto, nueva, opciones.orden);
+        }
         if (opciones.visible === false) {
           fijarVisibilidad(ref, false);
-          cambiar(alternarCapa(nuevas, ref));
-        } else {
-          cambiar(nuevas);
+          nuevas = alternarCapa(nuevas, ref);
         }
+        cambiar(nuevas);
         ordenarEnMapa();
         if (opciones.encuadrar !== false) encuadrarRecursos([recurso]);
         hooks.onMensaje(`Capa cargada: ${recurso.nombre}.`);
@@ -566,6 +586,7 @@ export function crearGestorCapasCatalogo(
           gestor.cargar(ref, {
             encuadrar: false,
             visible: !opciones.ocultas?.includes(ref),
+            orden: refs,
           }),
         ),
       );
@@ -574,12 +595,6 @@ export function crearGestorCapasCatalogo(
         .map((ref) => buscarRecurso(catalogo, ref)?.recurso)
         .filter((recurso): recurso is Recurso => Boolean(recurso));
       if (opciones.encuadrar !== false) encuadrarRecursos(cargadas);
-      // Las cargas terminan en orden arbitrario: se restaura el orden de la URL.
-      const orden = new Map(refs.map((ref, i) => [ref, i]));
-      cambiar(
-        [...capas].sort((a, b) => (orden.get(a.ref) ?? 0) - (orden.get(b.ref) ?? 0)),
-      );
-      ordenarEnMapa();
     },
 
     quitar(ref) {

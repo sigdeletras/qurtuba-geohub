@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { configEfectiva, crearEstadoVisor } from "./viewer-capabilities";
@@ -38,6 +39,12 @@ vi.mock("maplibre-gl", () => {
     getPitch = () => 0;
     doubleClickZoom = { enable: vi.fn(), disable: vi.fn() };
     getCanvas = () => ({ style: {} });
+    addSource = vi.fn();
+    addLayer = vi.fn();
+    moveLayer = vi.fn();
+    setLayoutProperty = vi.fn();
+    setPaintProperty = vi.fn();
+    fitBounds = vi.fn();
     getSource = () => undefined;
     getLayer = () => undefined;
   }
@@ -599,5 +606,88 @@ describe("enlace de la vista en el visor", () => {
     );
     expect(root.querySelector("#viewer-notice")?.textContent).toContain("mapa base");
     expect(mapa.opciones.zoom).toEqual(configEfectiva(null, "2d").zoom);
+  });
+});
+
+describe("enlace mientras cargan las capas", () => {
+  const DISTRITOS = "movilidad-cartografia/distritos";
+  const TAXI = "movilidad-cartografia/paradas-de-taxi";
+  const vacio = { type: "FeatureCollection", features: [] };
+
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.unstubAllGlobals();
+  });
+
+  /** Abre el Explorador; la capa de taxis queda pendiente hasta llamar a `fallar`. */
+  async function abrirConCapaPendiente(consulta: string) {
+    const indice: unknown = JSON.parse(
+      readFileSync("public/data/catalogo/index.json", "utf8"),
+    );
+    let fallar: () => void = () => {};
+    const respuesta = (datos: unknown) => ({
+      ok: true,
+      json: () => Promise.resolve(datos),
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url.includes("index.json")) return Promise.resolve(respuesta(indice));
+        if (url.includes("taxi")) {
+          return new Promise((_, rechazar) => {
+            fallar = () => rechazar(new Error("sin red"));
+          });
+        }
+        return Promise.resolve(respuesta(vacio));
+      }),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    window.history.replaceState(null, "", `/visor.html?${consulta}`);
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewer(root, EXPLORADOR);
+    await vi.waitFor(() =>
+      expect(root.querySelector(".catalog-layer-check")).not.toBeNull(),
+    );
+    const enlace = (): URLSearchParams => {
+      root.querySelector<HTMLButtonElement>("#share-toggle")?.click();
+      const url = root.querySelector<HTMLInputElement>("#share-url")!.value;
+      root.querySelector<HTMLButtonElement>("#share-toggle")?.click();
+      return new URL(url).searchParams;
+    };
+    return { root, enlace, fallar: () => fallar() };
+  }
+
+  it("refleja la capa ocultada y conserva la pendiente con su visibilidad", async () => {
+    const { root, enlace, fallar } = await abrirConCapaPendiente(
+      `catalogo=${DISTRITOS},${TAXI}&ocultas=${TAXI}`,
+    );
+
+    root.querySelector<HTMLInputElement>(".catalog-layer-check")?.click();
+
+    expect(enlace().get("catalogo")).toBe(`${DISTRITOS},${TAXI}`);
+    expect(enlace().get("ocultas")).toBe(`${DISTRITOS},${TAXI}`);
+
+    fallar();
+    await vi.waitFor(() => {
+      const barra = new URLSearchParams(window.location.search);
+      expect(barra.get("catalogo")).toBe(DISTRITOS);
+      expect(barra.get("ocultas")).toBe(DISTRITOS);
+    });
+    expect(enlace().get("catalogo")).toBe(DISTRITOS);
+  });
+
+  it("si falla una capa oculta, `ocultas` no queda huérfana", async () => {
+    const { fallar } = await abrirConCapaPendiente(
+      `catalogo=${DISTRITOS},${TAXI}&ocultas=${TAXI}`,
+    );
+
+    fallar();
+
+    await vi.waitFor(() => {
+      const barra = new URLSearchParams(window.location.search);
+      expect(barra.get("catalogo")).toBe(DISTRITOS);
+      expect(barra.has("ocultas")).toBe(false);
+    });
   });
 });

@@ -339,6 +339,33 @@ describe("gestor de capas del catálogo", () => {
     );
   });
 
+  it("no deshace lo que el usuario añade o reordena mientras cargan las del enlace", async () => {
+    let soltar: () => void = () => {};
+    const espera = new Promise<void>((resolver) => {
+      soltar = resolver;
+    });
+    const gestor = crearGestorCapasCatalogo(
+      mapaFalso().mapa as unknown as MapaCatalogo,
+      catalogo,
+      {
+        onChange: () => {},
+        onMensaje: () => {},
+        obtenerGeoJson: async (url) => {
+          if (url.includes("distritos")) await espera;
+          return { type: "FeatureCollection", features: [] };
+        },
+      },
+    );
+    const carga = gestor.cargarVarias([DISTRITOS, ECO, TAXI]);
+    await vi.waitFor(() => expect(gestor.capas()).toHaveLength(2));
+    gestor.mover(TAXI, "arriba");
+
+    soltar();
+    await carga;
+
+    expect(gestor.capas().map((c) => c.ref)).toEqual([DISTRITOS, TAXI, ECO]);
+  });
+
   it("distingue las propiedades de estilo KML de los atributos", () => {
     for (const clave of ["styleUrl", "fill", "stroke-width", "marker-color"]) {
       expect(esPropiedadEstilo(clave)).toBe(true);

@@ -57,6 +57,8 @@
 - Estado: `separacion-tres-aplicaciones` sigue en `in_progress`; falta la unidad 3 (Vista aérea 3D), que retira de `visor.html` las teselas PNOA y el selector 2D/3D.
 - Riesgos abiertos: `COMPOSICION_COMPLETA` y `EXPLORADOR_TRANSITORIO` son transitorios y se retiran en la unidad 3; orden de dibujado del catálogo con LOD1 en 3D sin probar a fondo (las capas del catálogo no se activaron en la comprobación de navegador); sin probar teclado, lector de pantalla, clic sobre un edificio ni dibujo de una medición; el WMS PNOA del IGN falla de forma intermitente.
 - Árbol de trabajo: había cambios ajenos sin commit en `src/catalogo-data.ts` y `src/catalogo.test.ts` (orden de búsqueda del catálogo); no se tocaron ni se incluyen en esta unidad.
+- Revisión independiente local (cavecrew-reviewer) de `15dc5cc`: Explorador transitorio frente a la especificación (decisión del mantenedor: se mantiene y se enmienda la especificación); ficha del Explorador contradictoria (corregida: usa la composición publicada); Gemelo ignoraba en silencio `capa` y `app` ajenos (ahora avisa); mensaje engañoso al fallar la vista 3D (corregido).
+- Decisión del mantenedor: se elimina el menú Capas del Gemelo urbano (LOD1 siempre activo); el Explorador lo conserva solo mientras mantenga PNOA. Especificación y ADR 0012 enmendados; `npm run check` (412 tests) en verde.
 - Siguiente tarea: unidad 3 (Vista aérea 3D): `vista-aerea-3d.html`, cobertura con `maxBounds`, buscador limitado, fondo neutro, consulta renombrada, estado de error del servicio y ficha.
 
 ### Sesión 106

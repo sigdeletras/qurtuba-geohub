@@ -115,18 +115,22 @@ export function renderViewControl(vistaActiva: Vista): string {
     </div>
   `;
 }
-export function renderMenuButtons(): string {
+export function renderMenuButtons(conCapas = true): string {
+  const capas = conCapas
+    ? `
+    <div class="tool-group" data-menu="capas">
+      <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-capas" aria-label="Capas" title="Capas">
+        ${LAYERS_ICON}<span class="tool-group-label">Capas</span>
+      </button>
+    </div>`
+    : "";
   return `
     <div class="tool-group" data-menu="mediciones">
       <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-mediciones" aria-label="Mediciones" title="Mediciones">
         ${MEASURE_ICON}<span class="tool-group-label">Mediciones</span>
       </button>
     </div>
-    <div class="tool-group" data-menu="capas">
-      <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-capas" aria-label="Capas" title="Capas">
-        ${LAYERS_ICON}<span class="tool-group-label">Capas</span>
-      </button>
-    </div>
+    ${capas}
   `;
 }
 

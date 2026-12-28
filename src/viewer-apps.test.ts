@@ -15,6 +15,7 @@ import {
   resolverAplicacionDeFicha,
   resolverEstadoAplicacion,
   rutaGemeloDesdeEnlaceLegado,
+  tieneMenuCapas,
   tieneModulo,
   validarAplicaciones,
   vistasDeComposicion,
@@ -219,6 +220,25 @@ describe("estado inicial por aplicación", () => {
     expect(invalida.mensaje).not.toBeNull();
   });
 
+  it("el Gemelo urbano avisa de las capas y aplicaciones que no reconoce", () => {
+    const gemelo = aplicacion("gemelo-urbano");
+    const capa = resolverEstadoAplicacion(gemelo, "?capa=pnoa-3d");
+    expect(capa.mensaje).toContain("capa solicitada");
+    expect(capa.capaActiva).toEqual({ "pnoa-3d": false, "lod1-noroeste": true });
+    expect(resolverEstadoAplicacion(gemelo, "?app=explorador").mensaje).toContain(
+      "aplicación solicitada",
+    );
+    // Los alias antiguos y los valores válidos no generan aviso.
+    for (const search of [
+      "?capa=lod1",
+      "?app=mediciones",
+      "?app=edificios-noroeste",
+      "?view=2d",
+    ]) {
+      expect(resolverEstadoAplicacion(gemelo, search).mensaje).toBeNull();
+    }
+  });
+
   it("el Explorador abre en 2D con PNOA disponible y sin LOD1", () => {
     const estado = resolverEstadoAplicacion(EXPLORADOR_TRANSITORIO, "");
     expect(estado.vista).toBe("2d");
@@ -303,8 +323,10 @@ describe("diseño de cada aplicación", () => {
   it("el Gemelo urbano ofrece LOD1 y mediciones 2D, pero no PNOA ni su consulta", () => {
     const root = maquetar(aplicacion("gemelo-urbano"));
 
-    expect(root.querySelector('[data-layer="lod1-noroeste"]')).not.toBeNull();
-    expect(root.querySelector('[data-layer="pnoa-3d"]')).toBeNull();
+    // LOD1 es la razón de ser del Gemelo urbano: no hay menú Capas ni interruptor.
+    expect(root.querySelector("[data-layer]")).toBeNull();
+    expect(root.querySelector('[aria-controls="menu-capas"]')).toBeNull();
+    expect(root.querySelector("#menu-capas")).toBeNull();
     expect(root.querySelector("#layer-pnoa-3d-hint")).toBeNull();
     expect(root.querySelector("#measurement-tools-2d")).not.toBeNull();
     expect(root.querySelector("#pnoa-coordinate-tools-3d")).toBeNull();
@@ -312,7 +334,6 @@ describe("diseño de cada aplicación", () => {
     expect(root.querySelector("#lod1-selection")).not.toBeNull();
     expect(root.querySelector("#lod1-stats-panel")).not.toBeNull();
     expect(root.querySelector(".view-switch")).not.toBeNull();
-    expect(root.querySelector('[aria-controls="menu-capas"]')).not.toBeNull();
     expect(root.querySelector(".viewer-app-sheet-link")?.getAttribute("href")).toBe(
       "./ficha.html?app=gemelo-urbano",
     );
@@ -326,6 +347,7 @@ describe("diseño de cada aplicación", () => {
 
     expect(root.querySelector('[data-layer="lod1-noroeste"]')).toBeNull();
     expect(root.querySelector('[data-layer="pnoa-3d"]')).not.toBeNull();
+    expect(root.querySelector('[aria-controls="menu-capas"]')).not.toBeNull();
     expect(root.querySelector("#pnoa-coordinate-tools-3d")).not.toBeNull();
     expect(root.querySelector("#lod1-selection")).toBeNull();
     expect(root.querySelector("#lod1-stats-panel")).toBeNull();
@@ -333,6 +355,13 @@ describe("diseño de cada aplicación", () => {
     expect(root.querySelector(".viewer-app-sheet-link")?.getAttribute("href")).toBe(
       "./ficha.html?app=explorador",
     );
+  });
+
+  it("el menú Capas solo existe donde hay una capa opcional (PNOA)", () => {
+    expect(tieneMenuCapas(aplicacion("gemelo-urbano"))).toBe(false);
+    expect(tieneMenuCapas(aplicacion("explorador"))).toBe(false);
+    expect(tieneMenuCapas(EXPLORADOR_TRANSITORIO)).toBe(true);
+    expect(tieneMenuCapas(COMPOSICION_COMPLETA)).toBe(true);
   });
 
   it("la composición completa mantiene el visor previo con todo activable", () => {

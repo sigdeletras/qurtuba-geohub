@@ -1,5 +1,6 @@
 import {
   ETIQUETA_MODULO,
+  composicionPublicada,
   getAplicacionesDisponibles,
   resolverAplicacionDeFicha,
   urlFichaAplicacion,
@@ -22,6 +23,7 @@ function renderCabecera(): string {
 }
 
 function renderHerramientas(aplicacion: Aplicacion): string {
+  aplicacion = composicionPublicada(aplicacion);
   const vistas = aplicacion.vistas.map(
     (vista) => `<li>Vista ${vista.toUpperCase()}</li>`,
   );

@@ -35,6 +35,13 @@ describe("renderFicha", () => {
       "./visor.html",
     );
     expect(root.querySelectorAll(".site-header a")[1]?.getAttribute("href")).toBe("./");
+    // La ficha refleja lo que sirve visor.html hoy: el Explorador conserva 3D y PNOA.
+    const vistas = root.querySelector(
+      '[aria-labelledby="sheet-vistas-title"]',
+    )?.textContent;
+    expect(vistas).toContain("Vista 2D");
+    expect(vistas).toContain("Vista 3D");
+    expect(vistas).toContain("Teselas 3D PNOA");
     expect(root.textContent).not.toContain("Capacidad del visor");
     expect(document.title).toBe("Explorador · Qurtuba GeoHub");
   });

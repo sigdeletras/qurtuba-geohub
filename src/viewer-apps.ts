@@ -134,7 +134,7 @@ const FICHA_GEMELO: FichaAplicacion = {
     "Cambia la temática entre Uso prioritario, Inmuebles residenciales y Construcción para recolorear los edificios y su leyenda.",
     "Pulsa Resumen para ver estadísticas de la zona visible, que se actualizan al desplazar o acercar el mapa; despliega «Ver datos en tabla» para la alternativa tabular.",
     "Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.",
-    "Usa el buscador, el mapa base, Catálogo y Mediciones (en 2D) como en el Explorador; el menú Capas permite ocultar los edificios.",
+    "Usa el buscador, el mapa base, Catálogo y Mediciones (en 2D) como en el Explorador. Para ver el territorio sin edificios, usa el Explorador.",
   ],
   alcance: [
     ...EDIFICIOS_NOROESTE.contenidoFicha.alcance.filter(
@@ -207,6 +207,14 @@ export function getAplicacion(id: string | null | undefined): Aplicacion | undef
   return APLICACIONES.find((aplicacion) => aplicacion.id === id);
 }
 
+/**
+ * El menú Capas solo existe donde hay una capa opcional que activar. Con LOD1 como
+ * razón de ser de la aplicación (Gemelo urbano) no se ofrece apagarlo.
+ */
+export function tieneMenuCapas(app: { modulos: readonly ModuloId[] }): boolean {
+  return app.modulos.includes("pnoa-3d");
+}
+
 export function getAplicacionesDisponibles(): Aplicacion[] {
   return APLICACIONES.filter((aplicacion) => aplicacion.estado === "disponible");
 }
@@ -223,6 +231,11 @@ export function resolverAplicacionDeFicha(id: string | null): Aplicacion | undef
     return undefined;
   }
   return getAplicacion(ALIAS_FICHA[id] ?? id);
+}
+
+/** Composición que sirve hoy la página de la aplicación (el Explorador es transitorio). */
+export function composicionPublicada(app: Aplicacion): Aplicacion {
+  return app.id === "explorador" ? EXPLORADOR_TRANSITORIO : app;
 }
 
 export function urlFichaAplicacion(id: AplicacionId): string {
@@ -408,8 +421,21 @@ export function resolverEstadoAplicacion(
   const conLod1 = tieneModulo(app, "lod1");
   const conPnoa = tieneModulo(app, "pnoa-3d");
   const params = new URLSearchParams(search);
+  let avisoLod1: string | null = null;
   if (conLod1) {
-    if (params.get("app") === "mediciones" && !params.has("cap")) {
+    const capa = params.get("capa");
+    const appParam = params.get("app");
+    if (capa !== null && capa !== "lod1") {
+      avisoLod1 =
+        "La capa solicitada no está disponible en el Gemelo urbano; se muestran los edificios LOD1.";
+    } else if (
+      appParam !== null &&
+      appParam !== "mediciones" &&
+      appParam !== "edificios-noroeste"
+    ) {
+      avisoLod1 = "La aplicación solicitada no existe; se abre el Gemelo urbano.";
+    }
+    if (appParam === "mediciones" && !params.has("cap")) {
       params.set("cap", "mediciones");
     }
     params.delete("app");
@@ -421,7 +447,7 @@ export function resolverEstadoAplicacion(
   const solicitada = normalizarVista(new URLSearchParams(search).get("view"));
   const porDefecto = vistaInicialDeComposicion(app);
   let vista: Vista = solicitada ?? porDefecto;
-  let mensaje = base.mensaje;
+  let mensaje = base.mensaje ?? avisoLod1;
   if (!permitidas.includes(vista)) {
     vista = porDefecto;
     mensaje ??= `La vista solicitada no está disponible en esta aplicación; se muestra la vista ${vista.toUpperCase()}.`;

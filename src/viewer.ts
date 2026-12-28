@@ -27,6 +27,7 @@ import {
   COMPOSICION_COMPLETA,
   construirUrlAplicacion,
   resolverEstadoAplicacion,
+  tieneMenuCapas,
   tieneModulo,
   type ComposicionVisor,
 } from "./viewer-apps";
@@ -190,7 +191,7 @@ function renderMenuPanels(
   return `
     <div class="viewer-menu-panels">
       ${renderMenuPanel(vistaActiva, app)}
-      ${renderCapasPanel(vistaActiva, capaActiva, app)}
+      ${tieneMenuCapas(app) ? renderCapasPanel(vistaActiva, capaActiva, app) : ""}
     </div>
   `;
 }
@@ -214,7 +215,7 @@ function renderToolDock(estado: EstadoVisor, app: ComposicionVisor): string {
       ${tieneModulo(app, "selector-vista") ? renderViewControl(estado.vista) : ""}
       ${renderBasemapToggle()}
       ${renderCatalogoToggles()}
-      ${renderMenuButtons()}
+      ${renderMenuButtons(tieneMenuCapas(app))}
       ${lod1Activo ? renderLod1ToolbarControls() : ""}
       ${renderFichaLink(app)}
     </div>
@@ -1014,8 +1015,9 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       sincronizarControlesCapas(root, { vista: activeView, capaActiva });
       sincronizarAtribucion(activeView);
       actualizarCapasOverlay();
-      const mensajeError =
-        "No se pudo cargar el LOD1. La capa sigue desactivada; el resto del visor continúa disponible.";
+      const mensajeError = tieneMenuCapas(app)
+        ? "No se pudo cargar el LOD1. La capa sigue desactivada; el resto del visor continúa disponible."
+        : "No se pudieron cargar los edificios LOD1. Recarga la página para reintentarlo; el resto del visor sigue disponible.";
       status.textContent = mensajePrevio
         ? `${mensajePrevio} ${mensajeError}`
         : mensajeError;
@@ -1210,7 +1212,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       console.error("No se pudo iniciar la vista 3D del visor.", error);
       if (token === viewToken && activeView === "3d") {
         status.textContent =
-          "No se pudo iniciar la vista 3D. La vista 2D sigue disponible.";
+          "No se pudo iniciar la vista 3D. Puedes cambiar a la vista 2D.";
       }
     }
   };

@@ -13,6 +13,9 @@ function currentAttr(section: SiteSection, current?: SiteSection): string {
   return current === section ? ' aria-current="page"' : "";
 }
 
+// Los nombres de las aplicaciones se escriben aquí y no se importan de
+// viewer-apps.ts: scripts/cuaderno.mjs carga este módulo directamente con Node
+// y los imports sin extensión de viewer-apps.ts fallarían. Un test los contrasta.
 export function renderSiteHeader({
   homeHref,
   projectHref,
@@ -24,7 +27,9 @@ export function renderSiteHeader({
       <a class="wordmark" href="${homeHref}">Qurtuba GeoHub</a>
       <nav class="site-nav" aria-label="Navegación principal">
         <a href="${projectHref}">Proyecto</a>
-        <a href="${base}visor.html">Explorar</a>
+        <a href="${base}visor.html">Explorador</a>
+        <a href="${base}gemelo.html">Gemelo urbano</a>
+        <a href="${base}vista-aerea-3d.html">Vista aérea 3D</a>
         <a href="${base}catalogo.html"${currentAttr("catalogo", current)}>Catálogo</a>
         <a href="${base}cuaderno/"${currentAttr("cuaderno", current)}>Cuaderno</a>
         <a href="${base}origen.html"${currentAttr("origen", current)}>Origen</a>

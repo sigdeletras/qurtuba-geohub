@@ -399,9 +399,10 @@ main {
 .app-card {
   display: grid;
   grid-template-areas:
-    "meta title actions"
-    "meta copy actions";
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.7fr) auto;
+    "meta actions"
+    "title actions"
+    "copy actions";
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.35rem 2rem;
   align-items: start;
   padding: 1.25rem 0;
@@ -420,9 +421,9 @@ main {
 .app-card__head {
   display: flex;
   grid-area: meta;
-  flex-direction: column;
-  gap: 0.4rem;
-  align-items: flex-start;
+  flex-flow: row wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
 }
 
 .app-card .card-status {
@@ -2288,6 +2289,20 @@ main {
   text-underline-offset: 0.2em;
 }
 
+@media (max-width: 1100px) {
+  .site-header:has(.site-nav) {
+    min-height: 0;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding-block: 0.5rem;
+  }
+
+  .site-nav {
+    order: 3;
+    width: 100%;
+  }
+}
+
 .site-nav a:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
@@ -3237,6 +3252,35 @@ main {
   color: var(--signal);
 }
 
+.pending-status {
+  margin-left: 0.4rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.status-legend dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.status-legend dd {
+  margin: 0;
+}
+
 .prose .origin-reference {
   margin-top: 1.25rem;
 }
@@ -3467,41 +3511,6 @@ main {
   border-radius: var(--radius-card);
   background: var(--paper);
   box-shadow: var(--elevation-card);
-}
-
-.capability-card:first-child {
-  position: relative;
-  grid-column: 1 / -1;
-  min-height: 220px;
-  padding-right: clamp(7rem, 16vw, 13rem);
-  border-color: var(--green-200);
-  background: var(--green-50);
-}
-
-.capability-card:first-child::after {
-  position: absolute;
-  top: 50%;
-  right: clamp(1.5rem, 3vw, 2rem);
-  color: var(--green-300);
-  content: "2D / 3D";
-  font-family: var(--font-mono);
-  font-size: clamp(2rem, 4vw, 3.4rem);
-  font-weight: 500;
-  letter-spacing: -0.05em;
-  line-height: 1;
-  transform: translateY(-50%);
-  white-space: nowrap;
-}
-
-.capability-card:first-child h3 {
-  font-size: clamp(1.7rem, 3vw, 2.3rem);
-  letter-spacing: -0.045em;
-  line-height: 1.05;
-}
-
-.capability-card:first-child p {
-  max-width: 46ch;
-  font-size: 1rem;
 }
 
 .capability-card .card-status {
@@ -3808,12 +3817,6 @@ main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .capability-card:first-child {
-    grid-column: 1 / -1;
-    min-height: 0;
-    padding-right: clamp(6rem, 18vw, 10rem);
-  }
-
   .capacity-notes {
     grid-template-columns: 1fr;
   }
@@ -3910,16 +3913,6 @@ main {
 
   .scope-card:nth-child(5) {
     grid-column: auto;
-  }
-
-  .capability-card:first-child {
-    grid-column: auto;
-    min-height: 0;
-    padding-right: clamp(1.5rem, 3vw, 2rem);
-  }
-
-  .capability-card:first-child::after {
-    display: none;
   }
 
   .app-card {

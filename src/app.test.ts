@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { renderApp } from "./app";
+import { ESTADO_ELEMENTOS, SIGNIFICADO_ESTADOS, renderApp } from "./app";
+import { getAplicacionesDisponibles } from "./viewer-apps";
 
 function render(): HTMLElement {
   const root = document.createElement("div");
@@ -17,7 +18,7 @@ describe("renderApp", () => {
 
     expect(root.querySelector("header .wordmark")?.textContent).toBe("Qurtuba GeoHub");
     expect(root.querySelector("main h1")?.textContent).toBe(
-      "Comprender Córdoba a través de sus datos.",
+      "Comprender Córdoba a través de sus (geo)datos.",
     );
     expect(root.querySelector(".hero-copy")?.textContent).toContain(
       "plataforma abierta para explorar, analizar y experimentar",
@@ -35,12 +36,7 @@ describe("renderApp", () => {
     expect(root.querySelector(".secondary-link")?.getAttribute("href")).toBe(
       "#plataforma",
     );
-    expect(root.querySelector(".hero-status")?.textContent).toContain(
-      "Tres aplicaciones disponibles",
-    );
-    expect(root.querySelector(".hero-status")?.textContent).toContain(
-      "Catálogo en preparación",
-    );
+    expect(root.querySelector(".hero-status")).toBeNull();
     const contours = root.querySelector(".hero-contours");
     expect(contours?.getAttribute("aria-hidden")).toBe("true");
     expect(contours?.querySelector(".hero-contours__ink")).not.toBeNull();
@@ -97,11 +93,11 @@ describe("renderApp", () => {
     expect(
       cards.map((card) => card.querySelector(".scope-status")?.textContent),
     ).toEqual([
-      "En preparación",
-      "Disponible",
-      "Propuesto",
-      "En preparación",
-      "Disponible",
+      ESTADO_ELEMENTOS.datos,
+      ESTADO_ELEMENTOS.explorar,
+      ESTADO_ELEMENTOS.analizar,
+      ESTADO_ELEMENTOS.laboratorio,
+      ESTADO_ELEMENTOS.cuaderno,
     ]);
     expect(cards[3]?.classList.contains("scope-card-lab")).toBe(true);
     expect(cards[1]?.querySelector(".card-link")?.getAttribute("href")).toBe(
@@ -146,7 +142,7 @@ describe("renderApp", () => {
 
     expect(root.textContent).not.toContain("Aplicaciones del visor");
     expect(root.textContent).not.toContain("visor único");
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(getAplicacionesDisponibles().length);
     expect(cards[0]?.querySelector(".card-number")?.textContent).toBe("Aplicación");
     expect(cards[0]?.querySelector("h4")?.textContent).toBe("Explorador");
     expect(cards[0]?.querySelector(".card-status")?.textContent).toBe("Disponible");
@@ -170,6 +166,12 @@ describe("renderApp", () => {
     expect(cards[2]?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
       "./ficha.html?app=vista-aerea-3d",
     );
+    getAplicacionesDisponibles().forEach((aplicacion, indice) => {
+      expect(cards[indice]?.querySelector("h4")?.textContent).toBe(aplicacion.nombre);
+      expect(cards[indice]?.querySelector("a")?.getAttribute("href")).toBe(
+        `./${aplicacion.entrada}`,
+      );
+    });
     expect(root.querySelector("#capacidades-visor-title")?.textContent).toBe(
       "Cada aplicación, para una tarea.",
     );
@@ -183,12 +185,11 @@ describe("renderApp", () => {
     const root = render();
     const capabilities = Array.from(root.querySelectorAll(".capability-card"));
 
-    expect(capabilities).toHaveLength(3);
+    expect(capabilities).toHaveLength(2);
     expect(
       capabilities.map((card) => card.querySelector(".card-status")?.textContent),
-    ).toEqual(["Disponible", "En evolución", "Disponible"]);
+    ).toEqual([ESTADO_ELEMENTOS.buscador, ESTADO_ELEMENTOS.cuaderno]);
     expect(capabilities.map((card) => card.querySelector("h3")?.textContent)).toEqual([
-      "Explorador, Gemelo urbano y Vista aérea 3D",
       "Buscador y geolocalizador",
       "Cuaderno editorial",
     ]);
@@ -198,11 +199,125 @@ describe("renderApp", () => {
     expect(areasNote).toContain("ámbito municipal");
 
     const pendingNote = text(root.querySelector(".pending-note"));
-    expect(pendingNote).toContain("Catálogo y observatorio");
+    expect(pendingNote).toContain("Observatorio de datos abiertos");
+    expect(pendingNote).not.toContain("Catálogo y observatorio");
     expect(pendingNote).toContain("Información IoT y otras capas temáticas");
     expect(pendingNote).not.toContain("Edificios LOD1");
     expect(pendingNote).toContain("Indicadores y análisis territorial");
-    expect(pendingNote).toContain("Funcionalidades de IA en producción");
+    expect(pendingNote).not.toContain("IA en producción");
+  });
+
+  it("uses a single status vocabulary with one legend", () => {
+    const root = render();
+    const permitidos = Object.keys(SIGNIFICADO_ESTADOS);
+    const etiquetas = [
+      ...root.querySelectorAll(".scope-status, .card-status, .pending-status"),
+      ...root.querySelectorAll(".status-legend dt"),
+    ].map((element) => text(element));
+
+    expect(etiquetas.length).toBeGreaterThan(0);
+    for (const etiqueta of etiquetas) {
+      expect(permitidos).toContain(etiqueta);
+    }
+    const legends = root.querySelectorAll(".status-legend");
+    expect(legends).toHaveLength(1);
+    expect(legends[0]?.closest("#plataforma")).not.toBeNull();
+    expect(
+      Array.from(legends[0]?.querySelectorAll("dt") ?? []).map((dt) => text(dt)),
+    ).toEqual(permitidos);
+    for (const antigua of ["Propuesto", "En evolución", "En preparación"]) {
+      expect(text(root)).not.toContain(antigua);
+    }
+    expect(text(root)).not.toContain("Catálogo en preparación");
+    expect(text(root.querySelector(".scope-card"))).not.toContain("En preparación");
+  });
+
+  it("renders every status from the single source", () => {
+    const root = render();
+    const ambitos = Array.from(root.querySelectorAll(".scope-card"));
+    const claves = [
+      "datos",
+      "explorar",
+      "analizar",
+      "laboratorio",
+      "cuaderno",
+    ] as const;
+    claves.forEach((clave, indice) => {
+      expect(text(ambitos[indice]?.querySelector(".scope-status"))).toBe(
+        ESTADO_ELEMENTOS[clave],
+      );
+    });
+
+    const pendientes = Array.from(root.querySelectorAll(".pending-note li"));
+    const clavesPendientes = ["observatorio", "iot", "analizar"] as const;
+    expect(pendientes).toHaveLength(clavesPendientes.length);
+    clavesPendientes.forEach((clave, indice) => {
+      expect(text(pendientes[indice]?.querySelector(".pending-status"))).toBe(
+        ESTADO_ELEMENTOS[clave],
+      );
+    });
+    expect(text(ambitos[2]?.querySelector(".scope-status"))).toBe(
+      text(pendientes[2]?.querySelector(".pending-status")),
+    );
+
+    expect(ESTADO_ELEMENTOS.explorar).toBe("Disponible");
+    expect(ESTADO_ELEMENTOS.cuaderno).toBe("Disponible");
+  });
+
+  it("links the laboratory card to the AI chapter", () => {
+    const root = render();
+    const laboratorio = root.querySelector(".scope-card-lab .card-link");
+
+    expect(laboratorio?.getAttribute("href")).toBe("#laboratorio");
+    expect(text(laboratorio)).toContain("IA en Qurtuba");
+  });
+
+  it("no longer refers to a single viewer", () => {
+    const content = text(render()).toLowerCase();
+
+    expect(content).not.toContain("el visor");
+    expect(content).not.toContain("visor único");
+    expect(content).not.toContain("probar en el visor");
+  });
+
+  it("corrects the project and capabilities wording", () => {
+    const root = render();
+
+    expect(text(root.querySelector("#proyecto"))).toContain(
+      "Un gemelo digital urbano requiere",
+    );
+    expect(text(root.querySelector("#proyecto"))).toContain(
+      "Qurtuba GeoHub reúne información geoespacial sobre la ciudad de Córdoba (España) para facilitar su consulta, comparación y reutilización.",
+    );
+    expect(text(root.querySelector("#proyecto"))).toContain(
+      "El proyecto conecta datos abiertos publicados por entidades públicas, representación cartográfica",
+    );
+    expect(text(root.querySelector("#capacidades .section-intro"))).toContain(
+      "Aquí encuentras las capacidades que ya puedes usar",
+    );
+  });
+
+  it("keeps the hero copy and actions literal", () => {
+    const root = render();
+
+    expect(text(root.querySelector(".hero-copy"))).toBe(
+      "Una plataforma abierta para explorar, analizar y experimentar con información geoespacial de Córdoba. Un laboratorio de datos territoriales y desarrollo progresivo del gemelo digital urbano.",
+    );
+    const acciones = Array.from(root.querySelectorAll(".hero-actions a"));
+    expect(acciones.map((link) => [text(link), link.getAttribute("href")])).toEqual([
+      ["Explorar Córdoba", "./visor.html"],
+      ["Cómo se organiza", "#plataforma"],
+    ]);
+  });
+
+  it("describes the demonstration areas by application", () => {
+    const nota = text(render().querySelector(".areas-note"));
+
+    expect(nota).toContain("Santa Cruz");
+    expect(nota).toContain("Las Quemadas");
+    expect(nota).toContain("Vista aérea 3D");
+    expect(nota).toContain("sigue pendiente");
+    expect(nota).not.toContain("barrios concretos");
   });
 
   it("keeps the professional origin in a secondary page without landing prominence", () => {

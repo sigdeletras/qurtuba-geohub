@@ -3,14 +3,32 @@ import { initChapterIndex } from "./chapter-index";
 import { renderSiteFooter } from "./footer";
 import { renderSiteHeader } from "./site-chrome";
 
+export const SIGNIFICADO_ESTADOS = {
+  Disponible: "publicado y utilizable ahora.",
+  "En desarrollo": "en construcción; una parte puede estar ya publicada.",
+  Planificado: "previsto, todavía no disponible.",
+} as const;
+
+type Estado = keyof typeof SIGNIFICADO_ESTADOS;
+
+export const ESTADO_ELEMENTOS = {
+  explorar: "Disponible",
+  cuaderno: "Disponible",
+  datos: "En desarrollo",
+  laboratorio: "En desarrollo",
+  buscador: "En desarrollo",
+  analizar: "Planificado",
+  observatorio: "Planificado",
+  iot: "Planificado",
+} as const satisfies Record<string, Estado>;
+
 const AMBITOS = [
   {
     id: "datos",
     numero: "01",
     titulo: "Datos",
     descripcion:
-      "Catálogo y observatorio de información territorial: fuentes, procedencia, licencias, calidad y reutilización.",
-    estado: "En preparación",
+      "Catálogo de datos abiertos, ya disponible, con la fuente, la procedencia y la licencia de cada conjunto; y observatorio, con estadísticas y calidad de los datos, todavía pendiente.",
   },
   {
     id: "explorar",
@@ -18,7 +36,6 @@ const AMBITOS = [
     titulo: "Explorar",
     descripcion:
       "Tres aplicaciones para explorar Córdoba: el Explorador, para consultar datos abiertos y medir en planta; el Gemelo urbano, para analizar sus edificios en 2D y 3D; y la Vista aérea 3D, para mirar la ciudad tal como se ve desde el aire.",
-    estado: "Disponible",
     enlace: "./visor.html",
     enlaceTexto: "Abrir el Explorador",
   },
@@ -28,7 +45,6 @@ const AMBITOS = [
     titulo: "Analizar",
     descripcion:
       "Indicadores, estadísticas y análisis espacial para construir conocimiento territorial con método explicable.",
-    estado: "Propuesto",
   },
   {
     id: "laboratorio",
@@ -36,9 +52,8 @@ const AMBITOS = [
     titulo: "Laboratorio",
     descripcion:
       "Prototipos, datos dinámicos, IoT, 3D y experimentación con tecnologías geoespaciales.",
-    estado: "En preparación",
     enlace: "#laboratorio",
-    enlaceTexto: "Ver laboratorio",
+    enlaceTexto: "Ver IA en Qurtuba",
   },
   {
     id: "cuaderno",
@@ -46,7 +61,6 @@ const AMBITOS = [
     titulo: "Cuaderno",
     descripcion:
       "Memoria editorial de metodologías, decisiones técnicas, formación y transferencia de conocimiento.",
-    estado: "Disponible",
     enlace: "./cuaderno/",
     enlaceTexto: "Abrir Cuaderno",
   },
@@ -74,6 +88,39 @@ const PRINCIPIOS = [
       "Documentar métodos, parámetros y limitaciones. La visualización no sustituye la validación del dato.",
   },
 ] as const;
+
+function estadoTarjeta(estado: Estado): string {
+  const disponible = estado === "Disponible";
+  return `<span class="card-status${disponible ? " card-status-available" : ""}">${estado}</span>`;
+}
+
+function renderLeyenda(): string {
+  const entradas = (Object.keys(SIGNIFICADO_ESTADOS) as Estado[])
+    .map(
+      (estado) => `
+        <div>
+          <dt>${estado}</dt>
+          <dd>${SIGNIFICADO_ESTADOS[estado]}</dd>
+        </div>
+      `,
+    )
+    .join("");
+  return `<dl class="status-legend">${entradas}</dl>`;
+}
+
+function renderPendientes(): string {
+  const pendientes = [
+    ["observatorio", "Observatorio de datos abiertos."],
+    ["iot", "Información IoT y otras capas temáticas."],
+    ["analizar", "Indicadores y análisis territorial."],
+  ] as const;
+  return pendientes
+    .map(
+      ([clave, texto]) =>
+        `<li>${texto} <span class="pending-status">${ESTADO_ELEMENTOS[clave]}</span></li>`,
+    )
+    .join("");
+}
 
 function renderCapacidadesVisor(): string {
   const aplicaciones = getAplicacionesDisponibles();
@@ -121,7 +168,8 @@ function renderCapacidadesVisor(): string {
 
 function renderAmbitos(): string {
   return AMBITOS.map((ambito) => {
-    const disponible = ambito.estado === "Disponible";
+    const estado = ESTADO_ELEMENTOS[ambito.id];
+    const disponible = estado === "Disponible";
     const enlace =
       "enlace" in ambito
         ? `<a class="card-link" href="${ambito.enlace}">${ambito.enlaceTexto}</a>`
@@ -131,7 +179,7 @@ function renderAmbitos(): string {
       <article class="scope-card${ambito.id === "laboratorio" ? " scope-card-lab" : ""}">
         <div class="scope-card-top">
           <span class="card-number">${ambito.numero}</span>
-          <span class="scope-status${disponible ? " scope-status-available" : ""}">${ambito.estado}</span>
+          <span class="scope-status${disponible ? " scope-status-available" : ""}">${estado}</span>
         </div>
         <h3>${ambito.titulo}</h3>
         <p>${ambito.descripcion}</p>
@@ -165,7 +213,7 @@ export function renderApp(root: HTMLElement): void {
           <div class="hero-contours__ink"></div>
         </div>
         <p class="eyebrow">Córdoba · datos abiertos · información geoespacial</p>
-        <h1 id="hero-title">Comprender Córdoba a través de sus datos.</h1>
+        <h1 id="hero-title">Comprender Córdoba a través de sus (geo)datos.</h1>
         <p class="hero-copy">
           Una plataforma abierta para explorar, analizar y experimentar con
           información geoespacial de Córdoba. Un laboratorio de datos
@@ -180,10 +228,6 @@ export function renderApp(root: HTMLElement): void {
           <a class="primary-link" href="./visor.html">Explorar Córdoba</a>
           <a class="secondary-link" href="#plataforma">Cómo se organiza</a>
         </div>
-        <p class="hero-status">
-          <span class="status-indicator" aria-hidden="true"></span>
-          Tres aplicaciones disponibles · Cuaderno abierto · Catálogo en preparación
-        </p>
       </section>
 
       <nav class="chapter-index" aria-label="Capítulos de la portada">
@@ -210,14 +254,15 @@ export function renderApp(root: HTMLElement): void {
           </div>
           <div class="prose">
             <p>
-              Qurtuba GeoHub reúne información geoespacial sobre Córdoba para
-              facilitar su consulta, comparación y reutilización. El proyecto
-              conecta datos abiertos, representación cartográfica, análisis
+              Qurtuba GeoHub reúne información geoespacial sobre la ciudad de
+              Córdoba (España) para facilitar su consulta, comparación y
+              reutilización. El proyecto conecta datos abiertos publicados por
+              entidades públicas, representación cartográfica, análisis
               territorial y experimentación tecnológica.
             </p>
             <p>
-              Requiere datos de calidad, metadatos de procedencia,
-              interoperabilidad, dimensión temporal y herramientas para
+              Un gemelo digital urbano requiere datos de calidad, metadatos de
+              procedencia, interoperabilidad, dimensión temporal y herramientas para
               consultar y analizar la ciudad. La plataforma aporta valor antes
               de alcanzar ese horizonte y declara con claridad qué capacidades
               existen en cada momento.
@@ -243,6 +288,7 @@ export function renderApp(root: HTMLElement): void {
             la vez. Los estados indican la situación real de cada ámbito.
           </p>
         </div>
+        ${renderLeyenda()}
         <div class="scope-grid">${renderAmbitos()}</div>
       </section>
 
@@ -320,37 +366,23 @@ export function renderApp(root: HTMLElement): void {
         <div class="chapter-grid chapter-grid--intro">
           <h2 id="capacidades-title">Lo que ya puedes hacer.</h2>
           <p class="section-intro">
-            Las capacidades disponibles o en evolución, las aplicaciones
-            publicadas y un estado explícito de lo que todavía falta.
+            Aquí encuentras las capacidades que ya puedes usar, las
+            aplicaciones publicadas y lo que todavía falta.
           </p>
         </div>
         <div class="capability-grid">
           <article class="capability-card">
-            <span class="card-status card-status-available">Disponible</span>
-            <h3>Explorador, Gemelo urbano y Vista aérea 3D</h3>
-            <p>
-              Consulta datos abiertos con ortofotografía PNOA y analiza los
-              edificios LOD1 de tres ámbitos en 2D y 3D, o recorre en 3D la
-              malla fotográfica del IGN en la zona cubierta. El ámbito actual
-              es municipal; la delimitación de áreas demostrativas sigue
-              pendiente.
-            </p>
-            <a class="card-link" href="./visor.html">Abrir el Explorador</a>
-            <a class="card-link card-link-secondary" href="./gemelo.html">Abrir el Gemelo urbano</a>
-            <a class="card-link card-link-secondary" href="./vista-aerea-3d.html">Abrir la Vista aérea 3D</a>
-          </article>
-          <article class="capability-card">
-            <span class="card-status">En evolución</span>
+            ${estadoTarjeta(ESTADO_ELEMENTOS.buscador)}
             <h3>Buscador y geolocalizador</h3>
             <p>
               Localiza direcciones, entidades geográficas y referencias
               catastrales mediante CartoCiudad, con resultados representados
               en el mapa y acceso a la ficha del Catastro cuando procede.
             </p>
-            <a class="card-link" href="./visor.html">Probar en el visor</a>
+            <a class="card-link" href="./visor.html">Probar en el Explorador</a>
           </article>
           <article class="capability-card">
-            <span class="card-status card-status-available">Disponible</span>
+            ${estadoTarjeta(ESTADO_ELEMENTOS.cuaderno)}
             <h3>Cuaderno editorial</h3>
             <p>
               Publica metodologías, experiencias, decisiones técnicas,
@@ -370,18 +402,17 @@ export function renderApp(root: HTMLElement): void {
             <aside class="areas-note" aria-labelledby="areas-title">
               <h4 id="areas-title">Áreas demostrativas</h4>
               <p>
-                La delimitación de las primeras áreas demostrativas sigue
-                pendiente. El visor trabaja por ahora con el ámbito municipal y
-                no atribuye cobertura temática a barrios concretos.
+                El Explorador trabaja con el ámbito municipal. El Gemelo urbano
+                cubre los tres ámbitos LOD1 vigentes: Distrito Noroeste, Santa
+                Cruz y Pol. Ind. Las Quemadas. La Vista aérea 3D se limita a la
+                zona cubierta por la malla PNOA del IGN. La delimitación de las
+                áreas demostrativas sigue pendiente.
               </p>
             </aside>
             <aside class="pending-note" aria-labelledby="pendiente-title">
-              <h4 id="pendiente-title">Todavía en preparación</h4>
+              <h4 id="pendiente-title">Todavía pendiente</h4>
               <ul>
-                <li>Catálogo y observatorio de datos abiertos.</li>
-                <li>Información IoT y otras capas temáticas.</li>
-                <li>Indicadores y análisis territorial.</li>
-                <li>Funcionalidades de IA en producción.</li>
+                ${renderPendientes()}
               </ul>
             </aside>
           </div>

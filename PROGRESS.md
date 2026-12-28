@@ -2,6 +2,7 @@
 
 ## Estado verificable actual
 
+- ESPAND en el catálogo (Issue #218, L1, `docs/specs/alta-catalogo-espand.md`): `accepted`. Integrada en `master` mediante la PR #222 (merge `cb9afa8`, 2026-12-28). Dataset `espand-cordoba` con 2.269 parcelas y 2.363 establecimientos (7 decimales; razones sociales tal cual, por decisión del mantenedor). Riesgo abierto: esas razones sociales incluyen personas físicas y la base legal de la republicación no está verificada.
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Feature implementada e integrada: `ia-en-qurtuba` (Issue #113, PR #114, merge `398ed571`), con el apartado 03 «IA en Qurtuba» reorganizado en tres líneas y Desarrollo agéntico como bloque principal. La página «Cómo se construye Qurtuba» queda dedicada al desarrollo agéntico. CI de la PR en verde (`npm run check` y `npm run build`); pendiente revisión manual responsive y de accesibilidad.
 - Modelo 3D: feature L2 `lod1-buildingpart` registrada y especificada en `docs/specs/lod1-buildingpart.md` (Issue #118, PR #119, rama `docs/lod1-buildingpart`), pendiente de aprobación humana y validación independiente. No se ha generado geometría ni modificado el insumo; `lod1-catastral` queda como publicación en la zona piloto y depende de la nueva feature.
@@ -58,6 +59,15 @@
 - Estado: `separacion-tres-aplicaciones` sigue en `in_progress` hasta integrar la PR y completar lo pendiente.
 - Pendiente: comprobación a 320 y 768 px, teclado y lector de pantalla, clic en un edificio y dibujo de una medición, orden del catálogo con LOD1 en 3D (riesgo del escenario 4), `./init.sh` final, validación independiente L2 (`feature-validator`) en una sesión distinta, y cierre de `visor-unico-capacidades` (sigue `passing` sin validación independiente). Tras la integración de la PR, registrar la implantación en este archivo.
 - Riesgos abiertos: la cobertura PNOA procede de un servicio externo y puede cambiar (revisar `COBERTURA_PNOA_CORDOBA`); el menú «Consulta» contiene una única herramienta también llamada «Consulta».
+
+### Sesión 109
+
+- Fecha: 2026-12-28
+- Proveedor de IA: Anthropic (Claude Code).
+- Proveedor de IA: Anthropic (Claude Code), Claude Sonnet 5.6 (`claude-sonnet-5-6`), sin delegación.
+- Rama: `fix/catalogo-busqueda-relevancia`, desde `master`.
+- Implementado: `filtrarDatasets` antepone los conjuntos que coinciden en el título o en el nombre de un recurso; no cambian los resultados ni los contadores.
+- Evidencia: `npm run check` (397 tests Vitest y 9 tests Node) y `npm run build` en verde. `./init.sh` no ejecutado; sin prueba en navegador.
 
 ### Sesión 107
 

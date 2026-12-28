@@ -2,7 +2,7 @@
 
 ## Estado verificable actual
 
-- ESPAND en el catálogo (Issue #218, L1, `docs/specs/alta-catalogo-espand.md`, rama `docs/alta-catalogo-espand-spec`): `passing`, sin PR. Dataset `espand-cordoba` publicado con 2.269 parcelas y 2.363 establecimientos (7 decimales; razones sociales tal cual, por decisión del mantenedor). `./init.sh` en verde. Siguiente: revisión del mantenedor de ficha y visor (375 y 1280 px, tiempos de carga) y PR.
+- ESPAND en el catálogo (Issue #218, L1, `docs/specs/alta-catalogo-espand.md`, rama `docs/alta-catalogo-espand-spec`): `passing`, PR #222 pendiente de revisión. Dataset `espand-cordoba` publicado con 2.269 parcelas y 2.363 establecimientos (7 decimales; razones sociales tal cual, por decisión del mantenedor). `./init.sh` en verde. Siguiente: revisión del mantenedor de ficha y visor (375 y 1280 px, tiempos de carga) antes de integrar.
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
 - Feature implementada e integrada: `ia-en-qurtuba` (Issue #113, PR #114, merge `398ed571`), con el apartado 03 «IA en Qurtuba» reorganizado en tres líneas y Desarrollo agéntico como bloque principal. La página «Cómo se construye Qurtuba» queda dedicada al desarrollo agéntico. CI de la PR en verde (`npm run check` y `npm run build`); pendiente revisión manual responsive y de accesibilidad.
 - Modelo 3D: feature L2 `lod1-buildingpart` registrada y especificada en `docs/specs/lod1-buildingpart.md` (Issue #118, PR #119, rama `docs/lod1-buildingpart`), pendiente de aprobación humana y validación independiente. No se ha generado geometría ni modificado el insumo; `lod1-catastral` queda como publicación en la zona piloto y depende de la nueva feature.

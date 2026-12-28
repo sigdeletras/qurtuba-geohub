@@ -23,7 +23,19 @@ import {
   type CapaCatalogo,
   type EstiloCapa,
   type GestorCapasCatalogo,
+  esCapaPuntosMasiva,
+  tieneGeometria,
 } from "./viewer-catalog-layers";
+import {
+  FORMAS_PUNTO,
+  TAMANO_ETIQUETA,
+  TAMANO_PUNTO,
+  TRAMAS,
+  ZOOM_MINIMO_ETIQUETA,
+  ZOOM_MINIMO_FORMA,
+  type FormaPunto,
+  type Trama,
+} from "./viewer-catalog-symbols";
 import type { Recurso } from "./catalogo-data";
 import { renderPanelHead } from "./panel-close";
 import type { ControladorTabla } from "./viewer-catalog-table";
@@ -167,12 +179,26 @@ function renderSimbolos(
   const relleno = colorConOpacidad(estilo.relleno, opacidad.relleno);
   const contorno = colorConOpacidad(estilo.contorno, opacidad.contorno);
   return leyendaRecurso(dataset, recurso, estilo)
-    .map(
-      (entrada) =>
-        `<span class="catalog-swatch catalog-swatch--${entrada.tipo}" style="--swatch-fill:${escapar(relleno)};--swatch-line:${escapar(contorno)}" aria-hidden="true"></span>`,
-    )
+    .map((entrada) => {
+      const variante = entrada.forma
+        ? ` catalog-swatch--forma-${entrada.forma}`
+        : entrada.trama
+          ? ` catalog-swatch--trama catalog-swatch--trama-${entrada.trama}`
+          : "";
+      const dibujo = entrada.forma ? dibujoForma(entrada.forma) : "";
+      return `<span class="catalog-swatch catalog-swatch--${entrada.tipo}${variante}" style="--swatch-fill:${escapar(relleno)};--swatch-line:${escapar(contorno)}" aria-hidden="true">${dibujo}</span>`;
+    })
     .join("");
 }
+
+const TRAZOS_FORMA: Record<FormaPunto, string> = {
+  circulo: '<circle cx="8" cy="8" r="6"/>',
+  cuadrado: '<rect x="2.5" y="2.5" width="11" height="11"/>',
+  triangulo: '<path d="M8 1.5 15 13.5H1Z"/>',
+  rombo: '<path d="M8 1 15 8 8 15 1 8Z"/>',
+};
+const dibujoForma = (forma: FormaPunto): string =>
+  `<svg viewBox="0 0 16 16" focusable="false">${TRAZOS_FORMA[forma]}</svg>`;
 
 /** Leyenda de la capa: sus símbolos seguidos del nombre de la capa. */
 function renderLeyenda(dataset: Dataset, recurso: Recurso, estilo: EstiloCapa): string {
@@ -189,6 +215,7 @@ function renderControlesColor(
   estilo: EstiloCapa,
   ref: string,
   nombre: string,
+  campos: string[],
 ): string {
   const opacidad = opacidadesEstilo(recurso, estilo);
   const controles = controlesEstilo(recurso)
@@ -202,14 +229,96 @@ function renderControlesColor(
           </div>`;
     })
     .join("");
-  return `<div class="catalog-style" role="group" aria-label="Colores de ${nombre}">
+  return `<div class="catalog-style" role="group" aria-label="Simbología de ${nombre}">
             <p class="catalog-legend-title">Color</p>
             ${controles}
-            <button type="button" data-catalog-action="restablecer" data-ref="${ref}">Restablecer colores</button>
+            ${renderControlesSimbolo(recurso, estilo, ref, nombre, campos)}
+            <button type="button" data-catalog-action="restablecer" data-ref="${ref}">Restablecer simbología</button>
           </div>`;
 }
 
-export function renderCapas(catalogo: Catalogo, capas: CapaCatalogo[]): string {
+type CampoSimbolo =
+  "forma" | "puntoTamano" | "trama" | "etiquetaCampo" | "etiquetaTamano";
+
+function renderControlesSimbolo(
+  recurso: Recurso,
+  estilo: EstiloCapa,
+  ref: string,
+  nombre: string,
+  campos: string[],
+): string {
+  const atributos = (campo: CampoSimbolo, etiqueta: string): string =>
+    `data-catalog-simbolo="${campo}" data-ref="${ref}" aria-label="${etiqueta} de ${nombre}"`;
+  const lista = (
+    campo: CampoSimbolo,
+    etiqueta: string,
+    opciones: readonly { id: string; nombre: string }[],
+    actual: string,
+  ): string =>
+    `<label class="catalog-color catalog-symbol"><span>${etiqueta}</span><select ${atributos(campo, etiqueta)}>${opciones
+      .map(
+        (opcion) =>
+          `<option value="${escapar(opcion.id)}"${opcion.id === actual ? " selected" : ""}>${escapar(opcion.nombre)}</option>`,
+      )
+      .join("")}</select></label>`;
+  const barra = (
+    campo: CampoSimbolo,
+    etiqueta: string,
+    rango: { min: number; max: number },
+    valor: number,
+    deshabilitado = false,
+  ): string =>
+    `<label class="catalog-color catalog-transparency"><span>${etiqueta}</span><input type="range" min="${rango.min}" max="${rango.max}" step="1" value="${valor}" ${atributos(campo, etiqueta)}${deshabilitado ? " disabled" : ""} /><output data-simbolo-valor="${campo}">${valor} px</output></label>`;
+  const bloques: string[] = [];
+  if (tieneGeometria(recurso, "punto")) {
+    bloques.push(
+      lista("forma", "Forma del punto", FORMAS_PUNTO, estilo.forma ?? "circulo") +
+        barra(
+          "puntoTamano",
+          "Tamaño del punto",
+          TAMANO_PUNTO,
+          estilo.puntoTamano ?? TAMANO_PUNTO.defecto,
+        ),
+    );
+  }
+  if (tieneGeometria(recurso, "poligono")) {
+    bloques.push(lista("trama", "Trama", TRAMAS, estilo.trama ?? "solido"));
+  }
+  if (campos.length > 0) {
+    bloques.push(
+      lista(
+        "etiquetaCampo",
+        "Etiqueta",
+        [
+          { id: "", nombre: "Sin etiqueta" },
+          ...campos.map((campo) => ({ id: campo, nombre: campo })),
+        ],
+        estilo.etiquetaCampo ?? "",
+      ) +
+        barra(
+          "etiquetaTamano",
+          "Tamaño de etiqueta",
+          TAMANO_ETIQUETA,
+          estilo.etiquetaTamano ?? TAMANO_ETIQUETA.defecto,
+          !estilo.etiquetaCampo,
+        ),
+    );
+  }
+  if (esCapaPuntosMasiva(recurso)) {
+    bloques.push(
+      `<p class="catalog-symbol-note">Capa muy grande: las formas se ven desde el zoom ${ZOOM_MINIMO_FORMA} y las etiquetas desde el ${ZOOM_MINIMO_ETIQUETA}.</p>`,
+    );
+  }
+  return bloques
+    .map((bloque) => `<div class="catalog-color-block">${bloque}</div>`)
+    .join("");
+}
+
+export function renderCapas(
+  catalogo: Catalogo,
+  capas: CapaCatalogo[],
+  camposDe: (ref: string) => string[] = () => [],
+): string {
   if (capas.length === 0) {
     return `<p class="catalog-empty">Aún no hay capas cargadas. Ábrelas desde «Catálogo».</p>`;
   }
@@ -244,7 +353,7 @@ export function renderCapas(catalogo: Catalogo, capas: CapaCatalogo[]): string {
             <div><dt>Actualizado</dt><dd>${formatearFecha(dataset.actualizado)}</dd></div>
             <div><dt>Contenido</dt><dd>${entidades} entidades · ${formatearBytes(recurso.bytes)}</dd></div>
           </dl>
-          ${renderControlesColor(recurso, capa.estilo, ref, nombre)}
+          ${renderControlesColor(recurso, capa.estilo, ref, nombre, camposDe(capa.ref))}
           <p class="catalog-legend-title">Leyenda</p>
           <ul class="catalog-legend">${renderLeyenda(dataset, recurso, capa.estilo)}</ul>
           <div class="catalog-layer-links">
@@ -379,7 +488,7 @@ export function setupPanelesCatalogo(
     cancelarArrastre();
     const capas = gestor.capas();
     const abiertasInfo = new Set(abiertos);
-    listaCapas.innerHTML = renderCapas(catalogo, capas);
+    listaCapas.innerHTML = renderCapas(catalogo, capas, gestor.campos);
     for (const ref of abiertasInfo) {
       const boton = listaCapas.querySelector<HTMLButtonElement>(
         `[data-catalog-action="info"][data-ref="${CSS.escape(ref)}"]`,
@@ -443,7 +552,24 @@ export function setupPanelesCatalogo(
         if (hex) hex.textContent = capa.estilo[campo];
       }
       const opacidad = opacidadesEstilo(encontrado.recurso, capa.estilo);
+      for (const campo of ["puntoTamano", "etiquetaTamano"] as const) {
+        const rango = campo === "puntoTamano" ? TAMANO_PUNTO : TAMANO_ETIQUETA;
+        const salida = fila.querySelector<HTMLElement>(
+          `[data-simbolo-valor="${campo}"]`,
+        );
+        if (salida) {
+          salida.textContent = `${capa.estilo[campo] ?? rango.defecto} px`;
+        }
+      }
+      const barraEtiqueta = fila.querySelector<HTMLInputElement>(
+        '[data-catalog-simbolo="etiquetaTamano"]',
+      );
+      if (barraEtiqueta) barraEtiqueta.disabled = !capa.estilo.etiquetaCampo;
       for (const campo of ["relleno", "contorno"] as const) {
+        const barra = fila.querySelector<HTMLInputElement>(
+          `[data-catalog-transparencia="${campo}"]`,
+        );
+        if (barra) barra.value = String(porcentajeTransparencia(opacidad[campo]));
         const salida = fila.querySelector<HTMLElement>(
           `[data-transparencia-valor="${campo}"]`,
         );
@@ -632,6 +758,13 @@ export function setupPanelesCatalogo(
         transparencia === "relleno"
           ? { opacidadRelleno: opacidad }
           : { opacidadContorno: opacidad };
+    }
+    const simbolo = campo.dataset.catalogSimbolo;
+    if (simbolo === "forma") cambios = { forma: campo.value as FormaPunto };
+    else if (simbolo === "trama") cambios = { trama: campo.value as Trama };
+    else if (simbolo === "etiquetaCampo") cambios = { etiquetaCampo: campo.value };
+    else if (simbolo === "puntoTamano" || simbolo === "etiquetaTamano") {
+      cambios = { [simbolo]: Number(campo.value) };
     }
     if (!cambios) return;
     editandoColor = true;

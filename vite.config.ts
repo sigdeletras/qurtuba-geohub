@@ -9,6 +9,7 @@ export default defineConfig({
         home: resolve(process.cwd(), "index.html"),
         viewer: resolve(process.cwd(), "visor.html"),
         gemelo: resolve(process.cwd(), "gemelo.html"),
+        "vista-aerea-3d": resolve(process.cwd(), "vista-aerea-3d.html"),
         ficha: resolve(process.cwd(), "ficha.html"),
         catalog: resolve(process.cwd(), "catalogo.html"),
         origin: resolve(process.cwd(), "origen.html"),

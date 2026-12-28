@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { crearEstadoVisor } from "./viewer-capabilities";
 import { renderViewerLayout } from "./viewer";
 import {
   APLICACIONES,
   COBERTURA_PNOA_CORDOBA,
-  COMPOSICION_COMPLETA,
-  EXPLORADOR_TRANSITORIO,
   ajustarAlBbox,
   bboxValido,
   construirUrlAplicacion,
@@ -15,7 +12,8 @@ import {
   resolverAplicacionDeFicha,
   resolverEstadoAplicacion,
   rutaGemeloDesdeEnlaceLegado,
-  tieneMenuCapas,
+  configVistaDeCobertura,
+  rutaVistaAereaDesdeEnlaceLegado,
   tieneModulo,
   validarAplicaciones,
   vistasDeComposicion,
@@ -169,12 +167,18 @@ function aplicacion(id: string): Aplicacion {
 }
 
 describe("publicación y fichas", () => {
-  it("solo publica el Explorador y el Gemelo urbano", () => {
+  it("publica las tres aplicaciones", () => {
     expect(getAplicacionesDisponibles().map((app) => app.id)).toEqual([
       "explorador",
       "gemelo-urbano",
+      "vista-aerea-3d",
     ]);
-    expect(aplicacion("vista-aerea-3d").estado).toBe("en-preparacion");
+  });
+
+  it("cada aplicación publicada tiene ficha", () => {
+    for (const app of getAplicacionesDisponibles()) {
+      expect(app.ficha, app.id).toBeDefined();
+    }
   });
 
   it("resuelve los identificadores antiguos de ficha", () => {
@@ -185,15 +189,9 @@ describe("publicación y fichas", () => {
     expect(resolverAplicacionDeFicha(null)).toBeUndefined();
   });
 
-  it("el Explorador transitorio conserva 3D y PNOA y solo se aparta del definitivo en eso", () => {
-    const definitivo = aplicacion("explorador");
-    expect(EXPLORADOR_TRANSITORIO.vistas).toEqual(["2d", "3d"]);
-    expect(tieneModulo(EXPLORADOR_TRANSITORIO, "pnoa-3d")).toBe(true);
-    expect(tieneModulo(EXPLORADOR_TRANSITORIO, "lod1")).toBe(false);
-    for (const modulo of definitivo.modulos) {
-      expect(tieneModulo(EXPLORADOR_TRANSITORIO, modulo)).toBe(true);
-    }
-    expect(vistasDeComposicion(definitivo)).toEqual(["2d"]);
+  it("las vistas de cada composición salen de sus módulos", () => {
+    expect(vistasDeComposicion(aplicacion("explorador"))).toEqual(["2d"]);
+    expect(vistasDeComposicion(aplicacion("gemelo-urbano"))).toEqual(["2d", "3d"]);
     expect(vistasDeComposicion(aplicacion("vista-aerea-3d"))).toEqual(["3d"]);
   });
 });
@@ -239,24 +237,28 @@ describe("estado inicial por aplicación", () => {
     }
   });
 
-  it("el Explorador abre en 2D con PNOA disponible y sin LOD1", () => {
-    const estado = resolverEstadoAplicacion(EXPLORADOR_TRANSITORIO, "");
-    expect(estado.vista).toBe("2d");
+  it("la Vista aérea 3D abre siempre en 3D con la malla PNOA y sin menús de medición", () => {
+    const aerea = aplicacion("vista-aerea-3d");
+    const estado = resolverEstadoAplicacion(aerea, "");
+    expect(estado.vista).toBe("3d");
     expect(estado.capaActiva).toEqual({ "pnoa-3d": true, "lod1-noroeste": false });
-    expect(estado.capaInicial).toBeUndefined();
-    const en3d = resolverEstadoAplicacion(
-      EXPLORADOR_TRANSITORIO,
-      "?view=3d&cap=mediciones",
+    expect(estado.menuInicial).toBeUndefined();
+    expect(estado.mensaje).toBeNull();
+    const en2d = resolverEstadoAplicacion(aerea, "?view=2d&cap=mediciones");
+    expect(en2d.vista).toBe("3d");
+    expect(en2d.menuInicial).toBeUndefined();
+    expect(en2d.mensaje).toContain("no está disponible");
+    expect(resolverEstadoAplicacion(aerea, "?capa=lod1").mensaje).toContain(
+      "capa solicitada",
     );
-    expect(en3d.vista).toBe("3d");
-    expect(en3d.menuInicial).toBe("mediciones");
+    expect(resolverEstadoAplicacion(aerea, "?capa=pnoa-3d").mensaje).toBeNull();
   });
 
-  it("el Explorador definitivo no admite la vista 3D", () => {
+  it("el Explorador no admite la vista 3D ni abre capas 3D", () => {
     const estado = resolverEstadoAplicacion(aplicacion("explorador"), "?view=3d");
     expect(estado.vista).toBe("2d");
     expect(estado.mensaje).toContain("no está disponible");
-    expect(estado.capaActiva["pnoa-3d"]).toBe(false);
+    expect(estado.capaActiva).toEqual({ "pnoa-3d": false, "lod1-noroeste": false });
   });
 });
 
@@ -271,13 +273,16 @@ describe("URL canónica por aplicación", () => {
     expect(
       construirUrlAplicacion(gemelo, { vista: "2d", menuInicial: "mediciones" }),
     ).toBe("./gemelo.html?view=2d&cap=mediciones");
-    expect(construirUrlAplicacion(EXPLORADOR_TRANSITORIO)).toBe("./visor.html");
-    expect(construirUrlAplicacion(EXPLORADOR_TRANSITORIO, { vista: "3d" })).toBe(
-      "./visor.html?view=3d",
+    const exp = aplicacion("explorador");
+    expect(construirUrlAplicacion(exp)).toBe("./visor.html");
+    expect(construirUrlAplicacion(exp, { menuInicial: "mediciones" })).toBe(
+      "./visor.html?cap=mediciones",
     );
-    expect(
-      construirUrlAplicacion(EXPLORADOR_TRANSITORIO, { menuInicial: "mediciones" }),
-    ).toBe("./visor.html?cap=mediciones");
+    const aerea = aplicacion("vista-aerea-3d");
+    expect(construirUrlAplicacion(aerea)).toBe("./vista-aerea-3d.html");
+    expect(construirUrlAplicacion(aerea, { menuInicial: "mediciones" })).toBe(
+      "./vista-aerea-3d.html",
+    );
   });
 });
 
@@ -312,10 +317,43 @@ describe("enlaces antiguos de visor.html con LOD1", () => {
   });
 });
 
+describe("enlaces antiguos de visor.html con la malla PNOA", () => {
+  it("redirigen a la Vista aérea 3D", () => {
+    expect(rutaVistaAereaDesdeEnlaceLegado("?capa=pnoa-3d")).toBe(
+      "./vista-aerea-3d.html",
+    );
+    expect(rutaVistaAereaDesdeEnlaceLegado("?view=3d")).toBe("./vista-aerea-3d.html");
+    expect(rutaVistaAereaDesdeEnlaceLegado("?view=3d&cap=mediciones")).toBe(
+      "./vista-aerea-3d.html",
+    );
+  });
+
+  it("no tocan el Explorador en 2D ni otros enlaces", () => {
+    expect(rutaVistaAereaDesdeEnlaceLegado("")).toBeNull();
+    expect(rutaVistaAereaDesdeEnlaceLegado("?view=2d&cap=mediciones")).toBeNull();
+    expect(rutaVistaAereaDesdeEnlaceLegado("?catalogo=a%2Fb")).toBeNull();
+  });
+});
+
+describe("cámara de la Vista aérea 3D", () => {
+  it("se centra en la cobertura y fija zooms mínimo y máximo", () => {
+    const aerea = aplicacion("vista-aerea-3d");
+    const config = configVistaDeCobertura(aerea, "3d");
+    const [oeste, sur, este, norte] = COBERTURA_PNOA_CORDOBA.bbox;
+    expect(config?.centro).toEqual([(oeste + este) / 2, (sur + norte) / 2]);
+    expect(
+      puntoEnBbox(config?.centro as [number, number], COBERTURA_PNOA_CORDOBA.bbox),
+    ).toBe(true);
+    expect(config?.pitch).toBe(55);
+    expect(config?.zoomMin).toBeLessThan(config?.zoomMax as number);
+    expect(configVistaDeCobertura(aplicacion("explorador"), "2d")).toBeUndefined();
+  });
+});
+
 describe("diseño de cada aplicación", () => {
-  function maquetar(app: Parameters<typeof renderViewerLayout>[2], search = "") {
+  function maquetar(app: Aplicacion, search = "") {
     const root = document.createElement("div");
-    const estado = resolverEstadoAplicacion(app ?? COMPOSICION_COMPLETA, search);
+    const estado = resolverEstadoAplicacion(app, search);
     renderViewerLayout(root, estado, app);
     return root;
   }
@@ -342,36 +380,42 @@ describe("diseño de cada aplicación", () => {
     ).toBe("Ficha: Gemelo urbano");
   });
 
-  it("el Explorador no ofrece LOD1 y conserva PNOA y su consulta", () => {
-    const root = maquetar(EXPLORADOR_TRANSITORIO);
+  it("el Explorador es 2D: sin LOD1, PNOA, selector de vista ni menú Capas", () => {
+    const root = maquetar(aplicacion("explorador"));
 
-    expect(root.querySelector('[data-layer="lod1-noroeste"]')).toBeNull();
-    expect(root.querySelector('[data-layer="pnoa-3d"]')).not.toBeNull();
-    expect(root.querySelector('[aria-controls="menu-capas"]')).not.toBeNull();
-    expect(root.querySelector("#pnoa-coordinate-tools-3d")).not.toBeNull();
+    expect(root.querySelector("[data-layer]")).toBeNull();
+    expect(root.querySelector("#menu-capas")).toBeNull();
+    expect(root.querySelector(".view-switch")).toBeNull();
+    expect(root.querySelector("#pnoa-coordinate-tools-3d")).toBeNull();
+    expect(root.querySelector("#viewer-service-error")).toBeNull();
     expect(root.querySelector("#lod1-selection")).toBeNull();
     expect(root.querySelector("#lod1-stats-panel")).toBeNull();
-    expect(root.querySelector("#lod1-panel-toggle")).toBeNull();
+    expect(root.querySelector("#basemap-toggle")).not.toBeNull();
+    expect(root.querySelector("#catalog-toggle")).not.toBeNull();
+    expect(root.querySelector("#measurement-tools-2d")).not.toBeNull();
     expect(root.querySelector(".viewer-app-sheet-link")?.getAttribute("href")).toBe(
       "./ficha.html?app=explorador",
     );
   });
 
-  it("el menú Capas solo existe donde hay una capa opcional (PNOA)", () => {
-    expect(tieneMenuCapas(aplicacion("gemelo-urbano"))).toBe(false);
-    expect(tieneMenuCapas(aplicacion("explorador"))).toBe(false);
-    expect(tieneMenuCapas(EXPLORADOR_TRANSITORIO)).toBe(true);
-    expect(tieneMenuCapas(COMPOSICION_COMPLETA)).toBe(true);
-  });
+  it("la Vista aérea 3D solo ofrece buscador y consulta sobre la malla", () => {
+    const root = maquetar(aplicacion("vista-aerea-3d"));
 
-  it("la composición completa mantiene el visor previo con todo activable", () => {
-    const root = document.createElement("div");
-    renderViewerLayout(root, crearEstadoVisor());
-
-    expect(root.querySelector('[data-layer="lod1-noroeste"]')).not.toBeNull();
-    expect(root.querySelector('[data-layer="pnoa-3d"]')).not.toBeNull();
-    expect(root.querySelector(".viewer-app-sheet-link")?.getAttribute("href")).toBe(
-      "./ficha.html",
-    );
+    expect(root.querySelector("#viewer-search-toggle")).not.toBeNull();
+    expect(root.querySelector("#pnoa-coordinate-tools-3d")).not.toBeNull();
+    expect(root.querySelector("#viewer-service-error")).not.toBeNull();
+    for (const ausente of [
+      "#basemap-toggle",
+      "#catalog-toggle",
+      "#catalog-layers-toggle",
+      "#measurement-tools-2d",
+      "#menu-mediciones",
+      "#menu-capas",
+      ".view-switch",
+      "#lod1-selection",
+    ]) {
+      expect(root.querySelector(ausente), ausente).toBeNull();
+    }
+    expect(root.textContent).not.toContain("Mediciones");
   });
 });

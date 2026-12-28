@@ -19,6 +19,7 @@ export function createPnoa3DLayer(
   onCoordinate: (coordinate: unknown) => void = () => undefined,
   onNoIntersection: () => void = () => undefined,
   isQueryActive: () => boolean = () => true,
+  onTileEvent: (cargada: boolean) => void = () => undefined,
 ): Tile3DLayer<unknown> {
   return new Tile3DLayer({
     id: "pnoa-3d-tiles",
@@ -58,12 +59,14 @@ export function createPnoa3DLayer(
       }
     },
     onTileLoad: () => {
+      onTileEvent(true);
       if (isActive() && puedeActualizarEstadoPnoa(status)) {
         status.textContent = "Teselas 3D PNOA cargadas.";
       }
     },
     onTileError: (_tile, _url, message) => {
       console.error("No se pudo cargar una tesela PNOA 3D.", message);
+      onTileEvent(false);
       if (isActive() && puedeActualizarEstadoPnoa(status)) {
         status.textContent =
           "No se pudo cargar una tesela 3D; puedes seguir navegando en el mapa.";

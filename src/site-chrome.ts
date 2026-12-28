@@ -47,7 +47,7 @@ export function renderSiteFooter(homeHref: string, base = "./"): string {
             </p>
             <p class="footer-status">
               <span class="status-indicator" aria-hidden="true"></span>
-              Datos abiertos · Visor 2D/3D · En desarrollo
+              Datos abiertos · Explorador, Gemelo urbano y Vista aérea 3D · En desarrollo
             </p>
           </div>
           <nav class="footer-nav" aria-label="Enlaces del proyecto">
@@ -55,6 +55,7 @@ export function renderSiteFooter(homeHref: string, base = "./"): string {
               <h2>Plataforma</h2>
               <a href="${base}visor.html">Explorador</a>
               <a href="${base}gemelo.html">Gemelo urbano</a>
+              <a href="${base}vista-aerea-3d.html">Vista aérea 3D</a>
               <a href="${base}catalogo.html">Catálogo de datos</a>
               <a href="${base}cuaderno/">Cuaderno</a>
               <a href="${base}#capacidades">Capacidades</a>

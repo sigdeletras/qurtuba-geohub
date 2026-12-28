@@ -1,17 +1,22 @@
-import { EXPLORADOR_TRANSITORIO, rutaGemeloDesdeEnlaceLegado } from "./viewer-apps";
+import {
+  getAplicacion,
+  rutaGemeloDesdeEnlaceLegado,
+  rutaVistaAereaDesdeEnlaceLegado,
+} from "./viewer-apps";
 
 const root = document.querySelector<HTMLElement>("#app");
+const explorador = getAplicacion("explorador");
 
-if (!root) {
-  throw new Error("No se encontró el elemento raíz del visor.");
+if (!root || !explorador) {
+  throw new Error("No se pudo iniciar el Explorador.");
 }
 
-// Los enlaces antiguos que abrían los edificios LOD1 en visor.html pasan al Gemelo urbano.
-const destinoGemelo = rutaGemeloDesdeEnlaceLegado(window.location.search);
-if (destinoGemelo) {
-  window.location.replace(destinoGemelo);
+// Los enlaces antiguos de visor.html que abrían LOD1 o la malla PNOA pasan a su aplicación.
+const destino =
+  rutaGemeloDesdeEnlaceLegado(window.location.search) ??
+  rutaVistaAereaDesdeEnlaceLegado(window.location.search);
+if (destino) {
+  window.location.replace(destino);
 } else {
-  void import("./viewer").then(({ renderViewer }) =>
-    renderViewer(root, EXPLORADOR_TRANSITORIO),
-  );
+  void import("./viewer").then(({ renderViewer }) => renderViewer(root, explorador));
 }

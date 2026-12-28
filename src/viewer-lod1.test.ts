@@ -36,6 +36,7 @@ import {
 } from "./viewer-lod1-legend";
 import { cadastralParcelUrl } from "./catastro";
 import { LOD1_AMBITO_NOROESTE, type Lod1Ambito } from "./lod1-ambitos";
+import { GEMELO } from "./viewer-test-support";
 
 const NOROESTE_TEST: Lod1Ambito = LOD1_AMBITO_NOROESTE;
 
@@ -608,6 +609,7 @@ describe("renderViewerLayout del piloto LOD1 en 2D", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "2d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
 
     expect(root.querySelector("#menu-edificios")).toBeNull();
@@ -678,6 +680,7 @@ describe("createLod1SelectionPanel", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
     const onCenter = vi.fn();
     const panel = createLod1SelectionPanel(root, { onClear: vi.fn(), onCenter });
@@ -742,6 +745,7 @@ describe("createLod1SelectionPanel", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
     const onClear = vi.fn();
     const panel = createLod1SelectionPanel(root, { onClear });
@@ -864,6 +868,7 @@ describe("createLod1SelectionPanel", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
     const panel = createLod1SelectionPanel(root, { onClear: vi.fn() });
     panel.setEnabled(true);
@@ -899,6 +904,7 @@ describe("createLod1SelectionPanel", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
     const panel = createLod1SelectionPanel(root, { onClear: vi.fn() });
     panel.setEnabled(true);
@@ -964,6 +970,7 @@ describe("createLod1SelectionPanel", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
     const panel = createLod1SelectionPanel(root, { onClear: vi.fn() });
     panel.setEnabled(true);
@@ -1027,6 +1034,7 @@ describe("createLod1SelectionPanel", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
 
     const swatches = root.querySelectorAll(".lod1-legend-swatch");
@@ -1041,6 +1049,7 @@ describe("createLod1SelectionPanel", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
     const onClear = vi.fn();
     const onThemeChange = vi.fn();

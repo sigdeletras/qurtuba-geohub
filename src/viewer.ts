@@ -12,11 +12,8 @@ import "./style.css";
 import { bindPanelClose, renderPanelHead } from "./panel-close";
 import {
   MEDICIONES,
-  PNOA_UNAVAILABLE_MESSAGE,
-  activarCapaExclusiva,
   configEfectiva,
   crearEstadoVisor,
-  getCapa,
   getHerramientasDeCapacidad,
   getHerramientasDeMenu,
   type CapaId,
@@ -24,10 +21,9 @@ import {
   type Vista,
 } from "./viewer-capabilities";
 import {
-  COMPOSICION_COMPLETA,
+  configVistaDeCobertura,
   construirUrlAplicacion,
   resolverEstadoAplicacion,
-  tieneMenuCapas,
   tieneModulo,
   type ComposicionVisor,
 } from "./viewer-apps";
@@ -111,95 +107,50 @@ export { colapsarControlAtribucion, setupToolMenus, setupToolbarLayout };
 export { calcularCamaraVista, type EncuadreMapa };
 
 function renderMenuPanel(vistaActiva: Vista, app: ComposicionVisor): string {
-  const conPnoa = tieneModulo(app, "pnoa-3d");
   const herramientas = getHerramientasDeCapacidad(MEDICIONES).filter(
     (herramienta) =>
-      herramienta.tipo === "operacion" &&
-      herramienta.menu === "mediciones" &&
-      (herramienta.id !== "pnoa-coordinate" || conPnoa),
+      herramienta.tipo === "operacion" && herramienta.menu === "mediciones",
   );
-  const gruposVista = (["2d", "3d"] as Vista[])
-    .map((vista) => {
-      const items = herramientas.filter((herramienta) =>
-        herramienta.vistas.includes(vista),
-      );
-      if (items.length === 0) {
-        return "";
-      }
-      const domId =
-        vista === "2d" ? "measurement-tools-2d" : "pnoa-coordinate-tools-3d";
-      const ariaLabel = vista === "2d" ? "Medición 2D" : "Consulta PNOA 3D";
-      const oculto = vistaActiva === vista ? "" : " hidden";
-      const hint =
-        vista === "3d"
-          ? `<p class="tool-hint" id="pnoa-coordinate-unavailable" role="note" hidden></p>`
-          : "";
-      return `<div class="tool-group-items" id="${domId}" role="group" aria-label="${ariaLabel}"${oculto}>${items
-        .map(renderToolButton)
-        .join("")}${hint}</div>`;
-    })
-    .join("");
+  const paneles: string[] = [];
 
-  return `
+  if (tieneModulo(app, "mediciones-2d")) {
+    const items = herramientas.filter(
+      (herramienta) =>
+        herramienta.id !== "pnoa-coordinate" && herramienta.vistas.includes("2d"),
+    );
+    if (items.length > 0) {
+      const oculto = vistaActiva === "2d" ? "" : " hidden";
+      paneles.push(`
     <div class="tool-group-panel" id="menu-mediciones" role="group" aria-label="Herramientas de Mediciones" hidden>
       ${renderPanelHead("Mediciones", "menu-mediciones", "el menú de mediciones")}
-      ${gruposVista}
-    </div>
-  `;
-}
+      <div class="tool-group-items" id="measurement-tools-2d" role="group" aria-label="Medición 2D"${oculto}>${items.map(renderToolButton).join("")}</div>
+    </div>`);
+    }
+  }
 
-function renderLayerState(activa: boolean): string {
-  return activa ? "Activa" : "Inactiva";
-}
+  if (tieneModulo(app, "consulta-pnoa")) {
+    const items = herramientas.filter(
+      (herramienta) => herramienta.id === "pnoa-coordinate",
+    );
+    if (items.length > 0) {
+      paneles.push(`
+    <div class="tool-group-panel" id="menu-consulta" role="group" aria-label="Herramientas de Consulta" hidden>
+      ${renderPanelHead("Consulta", "menu-consulta", "el menú de consulta")}
+      <div class="tool-group-items" id="pnoa-coordinate-tools-3d" role="group" aria-label="Consulta PNOA 3D">${items
+        .map(renderToolButton)
+        .join(
+          "",
+        )}<p class="tool-hint" id="pnoa-coordinate-unavailable" role="note" hidden></p></div>
+    </div>`);
+    }
+  }
 
-function renderCapasPanel(
-  vistaActiva: Vista,
-  capaActiva: Record<CapaId, boolean>,
-  app: ComposicionVisor,
-): string {
-  const pnoa = getCapa("pnoa-3d");
-  const lod1 = getCapa("lod1-noroeste");
-  const botonPnoa = tieneModulo(app, "pnoa-3d")
-    ? `
-        <button type="button" class="layer-toggle" data-layer="pnoa-3d" aria-pressed="${capaActiva["pnoa-3d"]}" aria-describedby="layer-pnoa-3d-hint"${vistaActiva === "3d" ? "" : " disabled"}>
-          <span class="layer-toggle-name">${pnoa?.nombre ?? "Teselas 3D PNOA"}</span>
-          <span class="layer-toggle-state" data-layer-state>${renderLayerState(capaActiva["pnoa-3d"])}</span>
-        </button>
-        <p class="layer-hint" id="layer-pnoa-3d-hint"${vistaActiva === "3d" ? " hidden" : ""}>Disponible solo en 3D</p>`
-    : "";
-  const botonLod1 = tieneModulo(app, "lod1")
-    ? `
-        <button type="button" class="layer-toggle" data-layer="lod1-noroeste" aria-pressed="${capaActiva["lod1-noroeste"]}">
-          <span class="layer-toggle-name">${lod1?.nombre ?? "Edificios LOD1"}</span>
-          <span class="layer-toggle-state" data-layer-state>${renderLayerState(capaActiva["lod1-noroeste"])}</span>
-        </button>`
-    : "";
-  return `
-    <div class="tool-group-panel" id="menu-capas" role="group" aria-label="Capas del visor" hidden>
-      ${renderPanelHead("Capas", "menu-capas", "el menú de capas")}
-      <div class="layer-controls">${botonPnoa}${botonLod1}
-      </div>
-    </div>
-  `;
-}
-
-function renderMenuPanels(
-  vistaActiva: Vista,
-  capaActiva: Record<CapaId, boolean>,
-  app: ComposicionVisor,
-): string {
-  return `
-    <div class="viewer-menu-panels">
-      ${renderMenuPanel(vistaActiva, app)}
-      ${tieneMenuCapas(app) ? renderCapasPanel(vistaActiva, capaActiva, app) : ""}
-    </div>
-  `;
+  return paneles.join("");
 }
 
 function renderFichaLink(app: ComposicionVisor): string {
-  const completa = app.id === COMPOSICION_COMPLETA.id;
-  const href = completa ? "./ficha.html" : `./ficha.html?app=${app.id}`;
-  const nombre = completa ? "visor único" : (app.nombre ?? app.id);
+  const href = `./ficha.html?app=${app.id}`;
+  const nombre = app.nombre ?? app.id;
   return `
       <a class="viewer-app-sheet-link" href="${href}" aria-label="Ficha: ${nombre}">
         ${SHEET_ICON}<span class="viewer-app-sheet-label">Ficha</span>
@@ -211,11 +162,14 @@ function renderToolDock(estado: EstadoVisor, app: ComposicionVisor): string {
     tieneModulo(app, "lod1") && Boolean(estado.capaActiva["lod1-noroeste"]);
   const toolbar = `
     <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
-      ${renderSearchToggle()}
+      ${tieneModulo(app, "buscador") ? renderSearchToggle() : ""}
       ${tieneModulo(app, "selector-vista") ? renderViewControl(estado.vista) : ""}
-      ${renderBasemapToggle()}
-      ${renderCatalogoToggles()}
-      ${renderMenuButtons(tieneMenuCapas(app))}
+      ${tieneModulo(app, "mapas-base") ? renderBasemapToggle() : ""}
+      ${tieneModulo(app, "catalogo") ? renderCatalogoToggles() : ""}
+      ${renderMenuButtons({
+        mediciones: tieneModulo(app, "mediciones-2d"),
+        consulta: tieneModulo(app, "consulta-pnoa"),
+      })}
       ${lod1Activo ? renderLod1ToolbarControls() : ""}
       ${renderFichaLink(app)}
     </div>
@@ -225,11 +179,11 @@ function renderToolDock(estado: EstadoVisor, app: ComposicionVisor): string {
     <div class="viewer-tool-dock">
       ${toolbar}
       <div class="viewer-tool-stack">
-        ${renderSearchPanel()}
-        ${renderBasemapPanel()}
-        ${renderCatalogoPaneles()}
-        ${renderMenuPanels(estado.vista, estado.capaActiva, app)}
-        ${renderSelectedResult()}
+        ${tieneModulo(app, "buscador") ? renderSearchPanel() : ""}
+        ${tieneModulo(app, "mapas-base") ? renderBasemapPanel() : ""}
+        ${tieneModulo(app, "catalogo") ? renderCatalogoPaneles() : ""}
+        <div class="viewer-menu-panels">${renderMenuPanel(estado.vista, app)}</div>
+        ${tieneModulo(app, "buscador") ? renderSelectedResult() : ""}
         ${renderContextPanels(lod1Activo, app)}
       </div>
     </div>
@@ -238,9 +192,10 @@ function renderToolDock(estado: EstadoVisor, app: ComposicionVisor): string {
 
 function renderContextPanels(lod1Activo: boolean, app: ComposicionVisor): string {
   const hasMeasurement2d =
+    tieneModulo(app, "mediciones-2d") &&
     getHerramientasDeMenu(MEDICIONES, "mediciones", "2d").length > 0;
   const hasPnoa3d =
-    tieneModulo(app, "pnoa-3d") &&
+    tieneModulo(app, "consulta-pnoa") &&
     getHerramientasDeMenu(MEDICIONES, "mediciones", "3d").length > 0;
   const paneles: string[] = [];
 
@@ -264,12 +219,12 @@ function renderContextPanels(lod1Activo: boolean, app: ComposicionVisor): string
   if (hasPnoa3d) {
     paneles.push(`
       <div class="tool-context" id="pnoa-coordinate-context" hidden>
-        ${renderPanelHead("Consulta PNOA 3D", "pnoa-coordinate-context", "la consulta PNOA 3D")}
+        ${renderPanelHead("Consulta", "pnoa-coordinate-context", "la consulta")}
         <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de consulta PNOA 3D">
           <button type="button" data-pnoa-action="copy" disabled>Copiar</button>
           <button type="button" data-pnoa-action="clear">Limpiar</button>
         </div>
-        <p class="tool-result" id="pnoa-coordinate-result" role="status" aria-live="polite">Haz clic en el terreno 3D para consultar una intersección.</p>
+        <p class="tool-result" id="pnoa-coordinate-result" role="status" aria-live="polite">Haz clic en la malla 3D para consultar una intersección.</p>
       </div>
     `);
   }
@@ -281,33 +236,6 @@ function renderContextPanels(lod1Activo: boolean, app: ComposicionVisor): string
   return paneles.length > 0
     ? `<div class="viewer-tool-context">${paneles.join("")}</div>`
     : "";
-}
-
-export function sincronizarControlesCapas(
-  root: HTMLElement,
-  estado: { vista: Vista; capaActiva: Record<CapaId, boolean> },
-): void {
-  for (const button of root.querySelectorAll<HTMLButtonElement>("[data-layer]")) {
-    const id = button.dataset.layer as CapaId;
-    const capa = getCapa(id);
-    if (!capa) {
-      continue;
-    }
-    const disponible = capa.vistas.includes(estado.vista);
-    const activa = Boolean(estado.capaActiva[id]);
-    button.setAttribute("aria-pressed", String(activa));
-    button.disabled = !disponible;
-    const stateLabel = button.querySelector<HTMLElement>("[data-layer-state]");
-    if (stateLabel) {
-      stateLabel.textContent = renderLayerState(activa);
-    }
-    if (id === "pnoa-3d") {
-      const hint = root.querySelector<HTMLElement>("#layer-pnoa-3d-hint");
-      if (hint) {
-        hint.hidden = disponible;
-      }
-    }
-  }
 }
 
 export function construirAtribucionCustom(estado: {
@@ -342,10 +270,18 @@ export function construirAtribucionCustom(estado: {
   return partes.length > 0 ? partes.join(" · ") : undefined;
 }
 
+function renderErrorServicio(app: ComposicionVisor): string {
+  return `
+        <div class="viewer-service-error" id="viewer-service-error" role="alert" hidden>
+          <p>No se pudo cargar la malla 3D del IGN. El resto de la aplicación sigue disponible.</p>
+          <p><a href="./ficha.html?app=${app.id}">Consulta la ficha</a> para ver la zona cubierta, la fuente y las limitaciones.</p>
+        </div>`;
+}
+
 export function renderViewerLayout(
   root: HTMLElement,
   estado: EstadoVisor = crearEstadoVisor(),
-  app: ComposicionVisor = COMPOSICION_COMPLETA,
+  app: ComposicionVisor,
 ): HTMLDivElement {
   const lod1Activo =
     tieneModulo(app, "lod1") && Boolean(estado.capaActiva["lod1-noroeste"]);
@@ -366,6 +302,7 @@ export function renderViewerLayout(
           </p>
         </div>
         ${aviso}
+        ${tieneModulo(app, "pnoa-3d") ? renderErrorServicio(app) : ""}
         ${renderLod1StatsPanel(lod1Activo)}
       </section>
     </main>
@@ -376,13 +313,15 @@ export function renderViewerLayout(
     throw new Error("No se encontró el contenedor del mapa.");
   }
 
-  sincronizarControlesCapas(root, estado);
-
   return mapContainer;
 }
 
 export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   const conPnoa = tieneModulo(app, "pnoa-3d");
+  const conMapasBase = tieneModulo(app, "mapas-base");
+  const conCatalogo = tieneModulo(app, "catalogo");
+  const conMediciones = tieneModulo(app, "mediciones-2d");
+  const cobertura = app.cobertura?.bbox;
   const estadoInicial = resolverEstadoAplicacion(app, window.location.search);
   const urlNormalizada = construirUrlAplicacion(app, {
     vista: estadoInicial.vista,
@@ -432,10 +371,10 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
 
   const toolbarLayout = setupToolbarLayout(root);
 
-  const config = configEfectiva(
-    esAperturaPiloto ? "lod1-noroeste" : null,
-    estadoInicial.vista,
-  );
+  const configDe = (vista: Vista): ReturnType<typeof configEfectiva> =>
+    configVistaDeCobertura(app, vista) ??
+    configEfectiva(esAperturaPiloto ? "lod1-noroeste" : null, vista);
+  const config = configDe(estadoInicial.vista);
   const initialBasemap = DEFAULT_BASEMAP_ID;
 
   mapContainer.addEventListener("pointerdown", () => {
@@ -449,19 +388,38 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     pitch: config.pitch ?? 0,
     bearing: config.bearing ?? 0,
     attributionControl: false,
-    style: {
-      version: 8,
-      sources: {
-        [BASEMAP_SOURCE_ID]: getBasemapSource(initialBasemap),
-      },
-      layers: [
-        {
-          id: BASEMAP_LAYER_ID,
-          type: "raster",
-          source: BASEMAP_SOURCE_ID,
+    maxBounds: cobertura
+      ? [
+          [cobertura[0], cobertura[1]],
+          [cobertura[2], cobertura[3]],
+        ]
+      : undefined,
+    style: conMapasBase
+      ? {
+          version: 8,
+          sources: {
+            [BASEMAP_SOURCE_ID]: getBasemapSource(initialBasemap),
+          },
+          layers: [
+            {
+              id: BASEMAP_LAYER_ID,
+              type: "raster",
+              source: BASEMAP_SOURCE_ID,
+            },
+          ],
+        }
+      : {
+          // Sin mapas base: fondo neutro; la cobertura la delimita `maxBounds`.
+          version: 8,
+          sources: {},
+          layers: [
+            {
+              id: "fondo-neutro",
+              type: "background",
+              paint: { "background-color": "#e4e8e5" },
+            },
+          ],
         },
-      ],
-    },
   });
 
   if (config.zoomMin !== undefined) {
@@ -514,28 +472,33 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     sincronizarAtribucion(activeView, true);
   };
 
-  const basemapUi: BasemapSelector = setupBasemapSelector(root, {
-    initial: initialBasemap,
-    onOpen: () => {
-      toolMenus.close();
-      searchController?.close();
-      lod1StatsUi?.close();
-      catalogPanels?.close();
-    },
-    onSelect: (id: BasemapId) => {
-      if (estiloListo) {
-        pendingBasemap = null;
-        applyBasemap(map, id);
-        sincronizarAtribucion(activeView, true);
-      } else {
-        pendingBasemap = id;
-      }
-      status.textContent = `Mapa base: ${getBasemap(id).name}.`;
-    },
-  });
+  const basemapUi: BasemapSelector | undefined = conMapasBase
+    ? setupBasemapSelector(root, {
+        initial: initialBasemap,
+        onOpen: () => {
+          toolMenus.close();
+          searchController?.close();
+          lod1StatsUi?.close();
+          catalogPanels?.close();
+        },
+        onSelect: (id: BasemapId) => {
+          if (estiloListo) {
+            pendingBasemap = null;
+            applyBasemap(map, id);
+            sincronizarAtribucion(activeView, true);
+          } else {
+            pendingBasemap = id;
+          }
+          status.textContent = `Mapa base: ${getBasemap(id).name}.`;
+        },
+      })
+    : undefined;
 
   let measurementTools: ReturnType<typeof createMeasurementTools> | undefined;
-  if (getHerramientasDeMenu(MEDICIONES, "mediciones", "2d").length > 0) {
+  if (
+    conMediciones &&
+    getHerramientasDeMenu(MEDICIONES, "mediciones", "2d").length > 0
+  ) {
     measurementTools = createMeasurementTools(map, root);
   }
   if (estadoInicial.vista === "3d") {
@@ -577,6 +540,64 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     return overlay;
   }
 
+  const errorServicio = root.querySelector<HTMLElement>("#viewer-service-error");
+  let teselasCargadas = 0;
+  let erroresTesela = 0;
+
+  /** Estado de error visible si la malla del IGN no responde (spec, escenario 7). */
+  function mostrarErrorServicio(visible: boolean): void {
+    if (!errorServicio || errorServicio.hidden === !visible) {
+      return;
+    }
+    errorServicio.hidden = !visible;
+    if (visible) {
+      status.textContent =
+        "No se pudo cargar la malla 3D del IGN. Consulta la ficha de la aplicación.";
+    }
+  }
+
+  function registrarEventoTesela(cargada: boolean): void {
+    if (cargada) {
+      teselasCargadas += 1;
+      mostrarErrorServicio(false);
+    } else {
+      erroresTesela += 1;
+      if (teselasCargadas === 0 && erroresTesela >= 3) {
+        mostrarErrorServicio(true);
+      }
+    }
+  }
+
+  /** Comprobación del `tileset.json` al abrir: el fallo del servicio no depende de los eventos de deck.gl. */
+  function comprobarServicioPnoa(): void {
+    if (!conPnoa || typeof fetch !== "function") {
+      return;
+    }
+    void fetch(PNOA_TILESET_URL, { method: "GET", cache: "force-cache" }).then(
+      (respuesta) => {
+        if (!respuesta.ok) {
+          mostrarErrorServicio(true);
+        }
+      },
+      () => mostrarErrorServicio(true),
+    );
+  }
+
+  if (conPnoa) {
+    // deck.gl no captura el fallo de red del `tileset.json`: se traduce al estado de error.
+    window.addEventListener("unhandledrejection", (evento) => {
+      const motivo: unknown = evento.reason;
+      if (
+        teselasCargadas === 0 &&
+        motivo instanceof TypeError &&
+        /failed to fetch|networkerror|load failed/i.test(motivo.message)
+      ) {
+        evento.preventDefault();
+        mostrarErrorServicio(true);
+      }
+    });
+  }
+
   function crearPnoaLayer(): Tile3DLayer<unknown> | undefined {
     if (!pnoaModule) {
       return undefined;
@@ -590,6 +611,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         activeView === "3d" &&
         capaActiva["pnoa-3d"] &&
         (pnoaCoordinateTools?.isQueryActive() ?? false),
+      registrarEventoTesela,
     );
   }
 
@@ -732,6 +754,10 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
 
   searchController = setupViewerSearch(root, map, {
     initialView: estadoInicial.vista,
+    cobertura,
+    onFueraDeCobertura: (mensaje) => {
+      status.textContent = mensaje;
+    },
     onOpen: () => {
       toolMenus.close();
       basemapUi?.close();
@@ -1012,49 +1038,14 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       lod1Layer = undefined;
       lod1SelectedId = null;
       desmontarUiLod1();
-      sincronizarControlesCapas(root, { vista: activeView, capaActiva });
       sincronizarAtribucion(activeView);
       actualizarCapasOverlay();
-      const mensajeError = tieneMenuCapas(app)
-        ? "No se pudo cargar el LOD1. La capa sigue desactivada; el resto del visor continúa disponible."
-        : "No se pudieron cargar los edificios LOD1. Recarga la página para reintentarlo; el resto del visor sigue disponible.";
+      const mensajeError =
+        "No se pudieron cargar los edificios LOD1. Recarga la página para reintentarlo; el resto del visor sigue disponible.";
       status.textContent = mensajePrevio
         ? `${mensajePrevio} ${mensajeError}`
         : mensajeError;
     }
-  }
-
-  function activarLod1(): void {
-    if (capaActiva["lod1-noroeste"]) {
-      return;
-    }
-    const pnoaActiva = capaActiva["pnoa-3d"];
-    activarCapaExclusiva(capaActiva, "lod1-noroeste", true);
-    if (pnoaActiva) {
-      pnoaCoordinateTools?.setAvailable(false, PNOA_UNAVAILABLE_MESSAGE);
-    }
-    actualizarCapasOverlay();
-    const token = ++lod1Token;
-    montarUiLod1();
-    sincronizarControlesCapas(root, { vista: activeView, capaActiva });
-    sincronizarAtribucion(activeView);
-    status.textContent = pnoaActiva
-      ? "Capa «Teselas 3D PNOA» desactivada. Cargando LOD1…"
-      : "Cargando LOD1…";
-    void cargarYMostrarLod1(token);
-  }
-
-  function desactivarLod1(): void {
-    lod1Token += 1;
-    capaActiva["lod1-noroeste"] = false;
-    lod1Layer = undefined;
-    lod1SelectedId = null;
-    lod1StatsUi?.close();
-    desmontarUiLod1();
-    sincronizarControlesCapas(root, { vista: activeView, capaActiva });
-    sincronizarAtribucion(activeView);
-    actualizarCapasOverlay();
-    status.textContent = "Capa de edificios LOD1 desactivada.";
   }
 
   async function asegurarPnoa3D(): Promise<void> {
@@ -1070,7 +1061,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       });
     }
     pnoaCoordinateTools.setEnabled(true);
-    pnoaCoordinateTools.setAvailable(capaActiva["pnoa-3d"], PNOA_UNAVAILABLE_MESSAGE);
+    pnoaCoordinateTools.setAvailable(capaActiva["pnoa-3d"], "");
     if (capaActiva["pnoa-3d"]) {
       asegurarOverlay(() => pnoaModule!.createPnoa3DOverlay());
     }
@@ -1107,7 +1098,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         menuMediciones.hidden = view === "3d";
       }
     }
-    sincronizarControlesCapas(root, { vista: view, capaActiva });
   }
 
   const aplicarConfiguracion = (
@@ -1115,7 +1105,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     immediate: boolean,
     preserveCamera: boolean,
   ): void => {
-    const viewConfig = configEfectiva(esAperturaPiloto ? "lod1-noroeste" : null, view);
+    const viewConfig = configDe(view);
     const center = preserveCamera ? map.getCenter() : null;
     const encuadreActual = center
       ? {
@@ -1156,7 +1146,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       basemapUi?.close();
     }
     sincronizarAtribucion(view);
-    sincronizarControlesCapas(root, { vista: view, capaActiva });
     searchController?.setView(view);
     actualizarGruposVista(view);
     for (const button of modeButtons) {
@@ -1188,9 +1177,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       ? "Cargando teselas 3D PNOA…"
       : capaActiva["lod1-noroeste"]
         ? "Vista 3D con edificios LOD1."
-        : conPnoa
-          ? "Vista 3D sin teselas PNOA. Activa la capa «Teselas 3D PNOA» en el menú Capas."
-          : "Vista 3D.";
+        : "Vista 3D.";
     try {
       await (conPnoa ? asegurarPnoa3D() : asegurarOverlay3dSinPnoa());
       if (token !== viewToken || activeView !== "3d") {
@@ -1218,6 +1205,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   };
 
   function finalizarEstadoInicial(): void {
+    comprobarServicioPnoa();
     if (estadoInicial.menuInicial === "mediciones") {
       const toggle = root.querySelector<HTMLButtonElement>(
         '.tool-group-toggle[aria-controls="menu-mediciones"]',
@@ -1265,68 +1253,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     flushPendingBasemap();
     inicializarVista();
   }
-
-  root.addEventListener("click", (event) => {
-    const target = event.target;
-    if (!(target instanceof Element)) {
-      return;
-    }
-    const button = target.closest<HTMLButtonElement>("[data-layer]");
-    if (!button || !root.contains(button)) {
-      return;
-    }
-    const layerId = button.dataset.layer as CapaId;
-    if (layerId === "pnoa-3d") {
-      if (activeView !== "3d") {
-        return;
-      }
-      const next = !capaActiva["pnoa-3d"];
-      const lod1Activa = capaActiva["lod1-noroeste"];
-      if (next && lod1Activa) {
-        desactivarLod1();
-      }
-      activarCapaExclusiva(capaActiva, "pnoa-3d", next);
-      sincronizarControlesCapas(root, { vista: activeView, capaActiva });
-      sincronizarAtribucion(activeView);
-      if (next) {
-        status.textContent = lod1Activa
-          ? "Capa de edificios LOD1 desactivada. Capa «Teselas 3D PNOA» activada. Cargando teselas 3D…"
-          : "Capa «Teselas 3D PNOA» activada. Cargando teselas 3D…";
-        void asegurarPnoa3D().then(
-          () => {
-            if (activeView === "3d" && capaActiva["pnoa-3d"]) {
-              status.textContent = "Teselas 3D PNOA activas.";
-            }
-          },
-          (error: unknown) => {
-            console.error("No se pudo activar la capa PNOA 3D.", error);
-            if (!capaActiva["pnoa-3d"]) {
-              return;
-            }
-            capaActiva["pnoa-3d"] = false;
-            pnoaCoordinateTools?.setAvailable(false, PNOA_UNAVAILABLE_MESSAGE);
-            sincronizarControlesCapas(root, { vista: activeView, capaActiva });
-            sincronizarAtribucion(activeView);
-            actualizarCapasOverlay();
-            status.textContent =
-              "No se pudo activar la capa «Teselas 3D PNOA». La capa sigue desactivada.";
-          },
-        );
-      } else {
-        pnoaCoordinateTools?.setAvailable(false, PNOA_UNAVAILABLE_MESSAGE);
-        actualizarCapasOverlay();
-        status.textContent = "Capa «Teselas 3D PNOA» desactivada.";
-      }
-      return;
-    }
-    if (layerId === "lod1-noroeste") {
-      if (capaActiva["lod1-noroeste"]) {
-        desactivarLod1();
-      } else {
-        activarLod1();
-      }
-    }
-  });
 
   for (const button of modeButtons) {
     button.addEventListener("click", () => {
@@ -1393,133 +1319,134 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     window.history.replaceState(null, "", url);
   };
 
-  void cargarCatalogo()
-    .then((catalogo: Catalogo) => {
-      const gestor = crearGestorCapasCatalogo(map, catalogo, {
-        onChange: (capas) => {
-          sincronizarUrlCatalogo(serializarReferencias(capas));
-          atribucionesDeCatalogo = atribucionesCatalogo(catalogo, capas);
-          sincronizarAtribucion(activeView, true);
-          catalogPanels?.refrescar();
-          catalogPopup?.sincronizar(capas);
-          tablaAtributos?.sincronizar(capas);
-        },
-        onMensaje: (mensaje) => {
-          status.textContent = mensaje;
-        },
-      });
-      catalogPopup = crearPopupCatalogo(map, catalogo, {
-        obtenerCapas: () => gestor.capas(),
-        idsCapasMapa: () => gestor.idsCapasMapa(),
-        onMensaje: (mensaje) => {
-          status.textContent = mensaje;
-        },
-      });
-      const resalte = crearResalte(map);
-      const mapArea = root.querySelector<HTMLElement>(".viewer-map-area");
-      if (mapArea) {
-        tablaAtributos = crearTablaAtributos({
-          contenedor: mapArea,
-          obtenerDatos: (ref) => gestor.datos(ref),
-          nombreCapa: (ref) => buscarRecurso(catalogo, ref)?.recurso.nombre ?? ref,
-          limitesVista: () => {
-            const [[oeste, sur], [este, norte]] = map.getBounds().toArray() as [
-              [number, number],
-              [number, number],
-            ];
-            return [oeste, sur, este, norte];
-          },
-          alMoverMapa: (callback) => {
-            map.on("moveend", callback);
-            return () => {
-              map.off("moveend", callback);
-            };
-          },
-          irAEntidad: (ref, fila, alturaPanel) => {
-            if (!fila.geometria || !fila.limites) return;
-            resalte.mostrar(fila.geometria);
-            const [oeste, sur, este, norte] = fila.limites;
-            // Arriba se deja sitio al popup, que se abre hacia arriba sobre la entidad.
-            const bottom = alturaPanel + 40;
-            const top = Math.max(
-              60,
-              Math.min(170, map.getContainer().clientHeight - bottom - 120),
-            );
-            const padding = { top, left: 60, right: 60, bottom };
-            if (oeste === este && sur === norte) {
-              map.easeTo({ center: [oeste, sur], zoom: 17, padding, duration: 600 });
-            } else {
-              map.fitBounds(
-                [
-                  [oeste, sur],
-                  [este, norte],
-                ],
-                { padding, maxZoom: 18, duration: 600 },
-              );
-            }
-            const punto = puntoRepresentativo(fila.geometria, fila.limites);
-            if (punto) catalogPopup?.mostrarEntidad(ref, fila.propiedades, punto);
-          },
-          limpiarResalte: () => {
-            resalte.limpiar();
-            catalogPopup?.cerrar();
+  if (conCatalogo)
+    void cargarCatalogo()
+      .then((catalogo: Catalogo) => {
+        const gestor = crearGestorCapasCatalogo(map, catalogo, {
+          onChange: (capas) => {
+            sincronizarUrlCatalogo(serializarReferencias(capas));
+            atribucionesDeCatalogo = atribucionesCatalogo(catalogo, capas);
+            sincronizarAtribucion(activeView, true);
+            catalogPanels?.refrescar();
+            catalogPopup?.sincronizar(capas);
+            tablaAtributos?.sincronizar(capas);
           },
           onMensaje: (mensaje) => {
             status.textContent = mensaje;
           },
-          onCambio: () => catalogPanels?.refrescar(),
-          devolverFoco: (ref) => catalogPanels?.enfocarTabla(ref),
         });
-      }
-      // Registrado aparte del clic de LOD1; solo abre si ninguna otra herramienta
-      // consume el clic (mediciones, consulta PNOA 3D, selección de edificio LOD1).
-      map.on("click", (event) => {
-        if (
-          (measurementTools?.isActive() ?? false) ||
-          (pnoaCoordinateTools?.isQueryActive() ?? false)
-        ) {
-          catalogPopup?.cerrar();
-          return;
-        }
-        if (capaActiva["lod1-noroeste"] && overlay && lod1Layer) {
-          try {
-            const picked = overlay.pickObject({
-              x: event.point.x,
-              y: event.point.y,
-              radius: 0,
-              layerIds: ["lod1-noroeste"],
-            });
-            if (picked?.object) {
+        catalogPopup = crearPopupCatalogo(map, catalogo, {
+          obtenerCapas: () => gestor.capas(),
+          idsCapasMapa: () => gestor.idsCapasMapa(),
+          onMensaje: (mensaje) => {
+            status.textContent = mensaje;
+          },
+        });
+        const resalte = crearResalte(map);
+        const mapArea = root.querySelector<HTMLElement>(".viewer-map-area");
+        if (mapArea) {
+          tablaAtributos = crearTablaAtributos({
+            contenedor: mapArea,
+            obtenerDatos: (ref) => gestor.datos(ref),
+            nombreCapa: (ref) => buscarRecurso(catalogo, ref)?.recurso.nombre ?? ref,
+            limitesVista: () => {
+              const [[oeste, sur], [este, norte]] = map.getBounds().toArray() as [
+                [number, number],
+                [number, number],
+              ];
+              return [oeste, sur, este, norte];
+            },
+            alMoverMapa: (callback) => {
+              map.on("moveend", callback);
+              return () => {
+                map.off("moveend", callback);
+              };
+            },
+            irAEntidad: (ref, fila, alturaPanel) => {
+              if (!fila.geometria || !fila.limites) return;
+              resalte.mostrar(fila.geometria);
+              const [oeste, sur, este, norte] = fila.limites;
+              // Arriba se deja sitio al popup, que se abre hacia arriba sobre la entidad.
+              const bottom = alturaPanel + 40;
+              const top = Math.max(
+                60,
+                Math.min(170, map.getContainer().clientHeight - bottom - 120),
+              );
+              const padding = { top, left: 60, right: 60, bottom };
+              if (oeste === este && sur === norte) {
+                map.easeTo({ center: [oeste, sur], zoom: 17, padding, duration: 600 });
+              } else {
+                map.fitBounds(
+                  [
+                    [oeste, sur],
+                    [este, norte],
+                  ],
+                  { padding, maxZoom: 18, duration: 600 },
+                );
+              }
+              const punto = puntoRepresentativo(fila.geometria, fila.limites);
+              if (punto) catalogPopup?.mostrarEntidad(ref, fila.propiedades, punto);
+            },
+            limpiarResalte: () => {
+              resalte.limpiar();
               catalogPopup?.cerrar();
-              return;
-            }
-          } catch (error) {
-            console.warn("No se pudo comprobar LOD1 antes del popup.", error);
-          }
+            },
+            onMensaje: (mensaje) => {
+              status.textContent = mensaje;
+            },
+            onCambio: () => catalogPanels?.refrescar(),
+            devolverFoco: (ref) => catalogPanels?.enfocarTabla(ref),
+          });
         }
-        catalogPopup?.alClic(event);
+        // Registrado aparte del clic de LOD1; solo abre si ninguna otra herramienta
+        // consume el clic (mediciones, consulta PNOA 3D, selección de edificio LOD1).
+        map.on("click", (event) => {
+          if (
+            (measurementTools?.isActive() ?? false) ||
+            (pnoaCoordinateTools?.isQueryActive() ?? false)
+          ) {
+            catalogPopup?.cerrar();
+            return;
+          }
+          if (capaActiva["lod1-noroeste"] && overlay && lod1Layer) {
+            try {
+              const picked = overlay.pickObject({
+                x: event.point.x,
+                y: event.point.y,
+                radius: 0,
+                layerIds: ["lod1-noroeste"],
+              });
+              if (picked?.object) {
+                catalogPopup?.cerrar();
+                return;
+              }
+            } catch (error) {
+              console.warn("No se pudo comprobar LOD1 antes del popup.", error);
+            }
+          }
+          catalogPopup?.alClic(event);
+        });
+        catalogPanels = setupPanelesCatalogo(root, catalogo, gestor, {
+          tabla: tablaAtributos ?? undefined,
+          onMensaje: (mensaje) => {
+            status.textContent = mensaje;
+          },
+          onOpen: () => {
+            toolMenus.close();
+            searchController?.close();
+            basemapUi?.close();
+            lod1StatsUi?.close();
+          },
+        });
+        const refs = parsearReferencias(window.location.search);
+        if (refs.length > 0) {
+          void gestor.cargarVarias(refs);
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("No se pudo cargar el catálogo en el visor.", error);
+        status.textContent = "No se pudo cargar el catálogo de datos.";
       });
-      catalogPanels = setupPanelesCatalogo(root, catalogo, gestor, {
-        tabla: tablaAtributos ?? undefined,
-        onMensaje: (mensaje) => {
-          status.textContent = mensaje;
-        },
-        onOpen: () => {
-          toolMenus.close();
-          searchController?.close();
-          basemapUi?.close();
-          lod1StatsUi?.close();
-        },
-      });
-      const refs = parsearReferencias(window.location.search);
-      if (refs.length > 0) {
-        void gestor.cargarVarias(refs);
-      }
-    })
-    .catch((error: unknown) => {
-      console.error("No se pudo cargar el catálogo en el visor.", error);
-      status.textContent = "No se pudo cargar el catálogo de datos.";
-    });
 
   map.on("style.load", prepararMapa);
   map.on("load", prepararMapa);

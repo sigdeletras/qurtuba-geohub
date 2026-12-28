@@ -1653,7 +1653,7 @@
       "alta-catalogo-cdau",
       "visor-capas-catalogo-gestion"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Conversión EPSG:25830 a EPSG:4326 reproducible, con filtro municipal, recuentos, validez y atributos iguales a los shapefiles.",
       "Fallo sin escribir salida ni alterar el resto del índice.",
@@ -1663,7 +1663,8 @@
     ],
     "evidence": [
       "2026-12-28: implementado en la rama docs/alta-catalogo-espand-spec (publish-espand, lista curada, tests, prefijo espand- conservado), sin publicar datos. Bloqueos: (1) refcat 8271601UG4987S se divide en 2 partes (0,017 m2) al redondear a 6 decimales y la spec exige fallar; (2) el directorio contiene razones sociales que identifican a personas físicas. Gates: ruff, mypy, pytest (328), npm run check y npm run build en verde.",
-      "2026-12-28: decisiones del mantenedor: 7 decimales en ESPAND y razones sociales publicadas tal cual. Publicado: parcelas 2.269 (1.946.324 B, sha256 fe3007f1dc88d33a5f4212f71d1b49004aa21999d36bd173f198e6a63254aab3) y establecimientos 2.363 (987.241 B, sha256 7fc025cf895536b6d330a9b3a1c5ea344cb7cc5d338e137d51084a9bafb3017f); dos ejecuciones idénticas, sin reparaciones. Comprobación independiente: atributos columna a columna sin diferencias, sin geometrías inválidas, desviación máxima 0,007 m, resto del índice sin cambios. ./init.sh completo en verde. Sin verificar: ficha y visor en navegador, tiempos de carga, 375 y 1280 px."
+      "2026-12-28: decisiones del mantenedor: 7 decimales en ESPAND y razones sociales publicadas tal cual. Publicado: parcelas 2.269 (1.946.324 B, sha256 fe3007f1dc88d33a5f4212f71d1b49004aa21999d36bd173f198e6a63254aab3) y establecimientos 2.363 (987.241 B, sha256 7fc025cf895536b6d330a9b3a1c5ea344cb7cc5d338e137d51084a9bafb3017f); dos ejecuciones idénticas, sin reparaciones. Comprobación independiente: atributos columna a columna sin diferencias, sin geometrías inválidas, desviación máxima 0,007 m, resto del índice sin cambios. ./init.sh completo en verde. Sin verificar: ficha y visor en navegador, tiempos de carga, 375 y 1280 px.",
+      "2026-12-28: PR #222 integrada en master (merge cb9afa8) e Issue #218 cerrado. El mantenedor indica pasar la unidad a accepted (L1, sin feature-validator); estado accepted."
     ],
     "notes": "Nivel L1 y especificación aprobados por el mantenedor el 2026-12-28 (docs/specs/alta-catalogo-espand.md); Issue #218: https://github.com/sigdeletras/qurtuba-geohub/issues/218. Fecha de los datos: 2026-12-18. Decisión del mantenedor del 2026-12-28: solo parcelas_catastrales y directorio_establecimientos."
   }

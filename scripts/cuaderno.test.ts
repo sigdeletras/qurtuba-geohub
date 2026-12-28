@@ -79,6 +79,9 @@ describe("buildCuaderno", () => {
         expect(html).toContain('class="site-header"');
         expect(html).toContain('class="site-footer"');
         expect(html).toContain('href="/qurtuba-geohub/cuaderno/" aria-current="page"');
+        expect(html).toContain('href="/qurtuba-geohub/gemelo.html"');
+        expect(html).toContain('href="/qurtuba-geohub/vista-aerea-3d.html"');
+        expect(html).not.toContain('href="/qurtuba-geohub/gemelo.html" aria-current');
         expect(html).not.toContain("cuaderno-header");
         expect(html).not.toContain("cuaderno-footer");
       }

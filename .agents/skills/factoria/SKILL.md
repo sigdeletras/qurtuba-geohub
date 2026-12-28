@@ -16,7 +16,7 @@ Tú orquestas: compruebas, delegas, ejecutas los gates y publicas. No preguntes 
 Sin Issue indicado, termina. Comprueba los requisitos previos del documento:
 
 ```bash
-gh api "repos/{owner}/{repo}/rules/branches/master" --jq '.[].type'
+gh api "repos/{owner}/{repo}/rules/branches/master" --jq '.[]|[.type, (.parameters.required_status_checks // [] | map(.context) | join(","))]|@tsv'
 # debe incluir pull_request, required_status_checks (con quality), non_fast_forward y deletion
 gh repo view --json owner --jq .owner.login          # autor exigido del Issue
 gh issue view <n> --json number,title,body,author,labels,state

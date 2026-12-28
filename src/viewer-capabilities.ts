@@ -763,10 +763,7 @@ export function urlVisorCapacidad(capacidadId: string): string {
     return construirUrlVisor({ vista: "2d", menuInicial: "mediciones" });
   }
   if (capacidadId === "edificios-noroeste") {
-    return construirUrlVisor({
-      vista: "3d",
-      capaInicial: "lod1-noroeste",
-    });
+    return "./gemelo.html";
   }
   return "./visor.html";
 }

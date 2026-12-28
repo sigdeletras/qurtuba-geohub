@@ -53,7 +53,8 @@ export function renderSiteFooter(homeHref: string, base = "./"): string {
           <nav class="footer-nav" aria-label="Enlaces del proyecto">
             <div class="footer-col">
               <h2>Plataforma</h2>
-              <a href="${base}visor.html">Visor 2D/3D</a>
+              <a href="${base}visor.html">Explorador</a>
+              <a href="${base}gemelo.html">Gemelo urbano</a>
               <a href="${base}catalogo.html">Catálogo de datos</a>
               <a href="${base}cuaderno/">Cuaderno</a>
               <a href="${base}#capacidades">Capacidades</a>

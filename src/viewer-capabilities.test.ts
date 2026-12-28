@@ -405,9 +405,7 @@ describe("URLs del visor", () => {
 
   it("ofrece enlaces canónicos de visor y ficha por capacidad", () => {
     expect(urlVisorCapacidad("mediciones")).toBe("./visor.html?cap=mediciones");
-    expect(urlVisorCapacidad("edificios-noroeste")).toBe(
-      "./visor.html?capa=lod1&view=3d",
-    );
+    expect(urlVisorCapacidad("edificios-noroeste")).toBe("./gemelo.html");
     expect(urlVisorCapacidad("desconocida")).toBe("./visor.html");
     expect(urlFichaCapacidad("mediciones")).toBe("./ficha.html?app=mediciones");
     expect(urlFichaCapacidad("edificios-noroeste")).toBe(

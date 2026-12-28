@@ -44,6 +44,21 @@
 
 ## Registro de sesiones
 
+### Sesión 107
+
+- Fecha: 2026-12-28
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high, implementación directa del coordinador; sin delegación.
+- Objetivo: unidad 2 de `separacion-tres-aplicaciones` (Issue #214, L2, ADR 0012): Gemelo urbano y Explorador.
+- Rama: `feat/gemelo-explorador`, desde `master` tras integrar la PR #215 (merge `f5011cb`).
+- Implementado: `renderViewer` y `renderViewerLayout` parametrizados por composición (`ComposicionVisor`); `gemelo.html` y `gemelo-main.ts`; `visor.html` como Explorador (transitorio, con 3D y PNOA) y redirección de los enlaces antiguos con LOD1; estado, URL canónica y ficha por aplicación en `viewer-apps.ts`; `ficha.ts` por aplicación con alias de los identificadores antiguos; portada y pie con las dos aplicaciones; `gemelo.html` en el build y en `format:check`.
+- Evidencia: `./init.sh` en verde antes de tocar código; `npm run check` (410 tests) y `npm run build` en verde; comprobación en navegador a 1280 y 375 px (detalle en `feature_list.json`). Los tests previos del visor, buscador y LOD1 pasan sin modificar; solo se adaptaron los de portada, fichas y URL de capacidades.
+- Cambios de verificación: se añade `gemelo.html` a `format:check` (ampliación, no relajación).
+- Estado: `separacion-tres-aplicaciones` sigue en `in_progress`; falta la unidad 3 (Vista aérea 3D), que retira de `visor.html` las teselas PNOA y el selector 2D/3D.
+- Riesgos abiertos: `COMPOSICION_COMPLETA` y `EXPLORADOR_TRANSITORIO` son transitorios y se retiran en la unidad 3; orden de dibujado del catálogo con LOD1 en 3D sin probar a fondo (las capas del catálogo no se activaron en la comprobación de navegador); sin probar teclado, lector de pantalla, clic sobre un edificio ni dibujo de una medición; el WMS PNOA del IGN falla de forma intermitente.
+- Árbol de trabajo: había cambios ajenos sin commit en `src/catalogo-data.ts` y `src/catalogo.test.ts` (orden de búsqueda del catálogo); no se tocaron ni se incluyen en esta unidad.
+- Siguiente tarea: unidad 3 (Vista aérea 3D): `vista-aerea-3d.html`, cobertura con `maxBounds`, buscador limitado, fondo neutro, consulta renombrada, estado de error del servicio y ficha.
+
 ### Sesión 106
 
 - Fecha: 2026-12-28

@@ -8,6 +8,7 @@ export default defineConfig({
       input: {
         home: resolve(process.cwd(), "index.html"),
         viewer: resolve(process.cwd(), "visor.html"),
+        gemelo: resolve(process.cwd(), "gemelo.html"),
         ficha: resolve(process.cwd(), "ficha.html"),
         catalog: resolve(process.cwd(), "catalogo.html"),
         origin: resolve(process.cwd(), "origen.html"),

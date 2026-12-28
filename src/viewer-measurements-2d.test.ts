@@ -6,6 +6,8 @@ import {
   formatArea,
   formatDistance,
   isValidSimplePolygon,
+  describeCoordinate,
+  formatUtm30,
   projectToUtm30,
 } from "./viewer-measurements-2d";
 
@@ -14,6 +16,20 @@ describe("2D measurement calculations in ETRS89 / UTM zone 30N", () => {
     const projected = projectToUtm30([-4.778759449264251, 37.88664412399723]);
     expect(projected.x).toBeCloseTo(343583.3524, 2);
     expect(projected.y).toBeCloseTo(4194729.3765, 2);
+  });
+
+  it("formats a coordinate in WGS84 and EPSG:25830 with metres to two decimals", () => {
+    const punto: [number, number] = [-4.778759449264251, 37.88664412399723];
+    expect(formatUtm30(punto)).toBe("343583,35, 4194729,38");
+    expect(describeCoordinate(punto)).toEqual([
+      "WGS84 (EPSG:4326): -4,778759, 37,886644",
+      "ETRS89 / UTM 30N (EPSG:25830): 343583,35, 4194729,38",
+    ]);
+  });
+
+  it("omits EPSG:25830 outside the UTM 30N working zone", () => {
+    expect(formatUtm30([-7, 37.9])).toBeNull();
+    expect(describeCoordinate([-7, 37.9])[1]).toContain("Fuera de la zona UTM 30N");
   });
 
   it("calculates the distance between two points in metres", () => {

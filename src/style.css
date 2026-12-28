@@ -1288,6 +1288,7 @@ main {
 }
 
 .tool-result-main {
+  white-space: pre-line;
   color: var(--color-ink);
   font-size: 1rem;
   font-weight: 700;

@@ -454,7 +454,7 @@ export function createMeasurementTools(
           "distance",
         ),
       );
-      result.textContent = `Distancia: ${formatDistance(distance)} · Vértices: ${formatVertices(currentCoordinates)}.`;
+      result.textContent = `Distancia: ${formatDistance(distance)}\nVértices: ${formatVertices(currentCoordinates)}.`;
     } else if (mode === "line" && currentCoordinates.length >= 2) {
       const length = calculateLineLength(currentCoordinates);
       completedFeatures.push(
@@ -463,7 +463,7 @@ export function createMeasurementTools(
           "line",
         ),
       );
-      result.textContent = `Longitud: ${formatDistance(length)} · Vértices: ${formatVertices(currentCoordinates)}.`;
+      result.textContent = `Longitud: ${formatDistance(length)}\nVértices: ${formatVertices(currentCoordinates)}.`;
     } else if (mode === "polygon" && currentCoordinates.length >= 3) {
       if (!isValidSimplePolygon(currentCoordinates)) {
         result.textContent =
@@ -485,7 +485,7 @@ export function createMeasurementTools(
         `Superficie: ${formatArea(area)}`,
         `Perímetro: ${formatDistance(perimeter)}`,
         `Vértices: ${formatVertices(currentCoordinates)}.`,
-      ].join(" · ");
+      ].join("\n");
     } else {
       result.textContent = "La geometría no tiene suficientes vértices.";
       return;
@@ -511,7 +511,7 @@ export function createMeasurementTools(
     if (mode === "coordinate") {
       lastCoordinate = coordinate;
       copyButton.disabled = false;
-      result.textContent = `Longitud: ${formatNumber(coordinate[0], 6)} · Latitud: ${formatNumber(coordinate[1], 6)} (WGS84).`;
+      result.textContent = `Longitud: ${formatNumber(coordinate[0], 6)}\nLatitud: ${formatNumber(coordinate[1], 6)} (WGS84).`;
       completedFeatures.push(
         makeFeature({ type: "Point", coordinates: coordinate }, "coordinate"),
       );

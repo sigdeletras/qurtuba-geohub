@@ -125,10 +125,9 @@ function distanciaSegmento(p: Punto, a: Punto, b: Punto): number {
   return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
 }
 
-/** Distancia con signo a los anillos: positiva dentro (regla par-impar). */
-function distanciaAnillos(p: Punto, anillos: Punto[][]): number {
+/** Regla par-impar sobre todos los anillos. */
+function dentroDe(p: Punto, anillos: Punto[][]): boolean {
   let dentro = false;
-  let minima = Infinity;
   for (const anillo of anillos) {
     for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i, i += 1) {
       const a = anillo[i] as Punto;
@@ -139,10 +138,30 @@ function distanciaAnillos(p: Punto, anillos: Punto[][]): number {
       ) {
         dentro = !dentro;
       }
-      minima = Math.min(minima, distanciaSegmento(p, a, b));
     }
   }
-  return dentro ? minima : -minima;
+  return dentro;
+}
+
+/** Distancia al borde; deja de medir en cuanto no puede superar `umbral`. */
+function distanciaBorde(p: Punto, anillos: Punto[][], umbral = -1): number {
+  let minima = Infinity;
+  for (const anillo of anillos) {
+    for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i, i += 1) {
+      minima = Math.min(
+        minima,
+        distanciaSegmento(p, anillo[i] as Punto, anillo[j] as Punto),
+      );
+      if (minima <= umbral) return minima;
+    }
+  }
+  return minima;
+}
+
+/** Distancia con signo a los anillos: positiva dentro. */
+function distanciaAnillos(p: Punto, anillos: Punto[][]): number {
+  const distancia = distanciaBorde(p, anillos);
+  return dentroDe(p, anillos) ? distancia : -distancia;
 }
 
 export type EstiloPunto = {
@@ -239,7 +258,11 @@ function puntoInteriorPoligono(coordenadas: GeoJSON.Position[][]): Punto | null 
   let mejor: Punto = [(minX + maxX) / 2, (minY + maxY) / 2];
   let distancia = distanciaAnillos(mejor, anillos);
   const probar = (p: Punto): void => {
-    const d = distanciaAnillos(p, anillos);
+    // Fuera del polígono no hay mejora posible si ya se tiene un punto interior.
+    const dentro = dentroDe(p, anillos);
+    if (!dentro && distancia > 0) return;
+    const borde = distanciaBorde(p, anillos, dentro ? distancia : -1);
+    const d = dentro ? borde : -borde;
     if (d > distancia) {
       mejor = p;
       distancia = d;
@@ -285,8 +308,22 @@ function puntoInteriorPoligono(coordenadas: GeoJSON.Position[][]): Punto | null 
   return [mejor[0] / factor, mejor[1]];
 }
 
+/** Los puntos no dependen del campo: se calculan una vez por geometría. */
+const puntosCalculados = new WeakMap<GeoJSON.Geometry, [number, number] | null>();
+
 /** Punto interior de la parte de mayor superficie de un (multi)polígono. */
 export function puntoInterior(
+  geometria: GeoJSON.Polygon | GeoJSON.MultiPolygon,
+): [number, number] | null {
+  let punto = puntosCalculados.get(geometria);
+  if (punto === undefined) {
+    punto = calcularPuntoInterior(geometria);
+    puntosCalculados.set(geometria, punto);
+  }
+  return punto;
+}
+
+function calcularPuntoInterior(
   geometria: GeoJSON.Polygon | GeoJSON.MultiPolygon,
 ): [number, number] | null {
   if (geometria.type === "Polygon") return puntoInteriorPoligono(geometria.coordinates);
@@ -306,7 +343,9 @@ export type TipoEtiqueta = "punto" | "area" | "linea";
 
 function textoEtiqueta(valor: unknown): string {
   if (valor === null || valor === undefined || !String(valor).trim()) return "";
-  const texto = textoAtributo(valor, true).replace(/\s+/g, " ").trim();
+  // Los GeoJSON traen la envoltura HTML de KML como objeto, no como cadena.
+  const crudo = typeof valor === "object" ? JSON.stringify(valor) : valor;
+  const texto = textoAtributo(crudo, true).replace(/\s+/g, " ").trim();
   return texto.length > MAX_CARACTERES_ETIQUETA
     ? `${texto.slice(0, MAX_CARACTERES_ETIQUETA)}…`
     : texto;

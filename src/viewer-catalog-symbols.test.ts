@@ -78,6 +78,23 @@ describe("punto de etiqueta", () => {
     expect(mayor[0]).toBeGreaterThan(20);
   });
 
+  it("reduce a texto la envoltura HTML guardada como objeto", () => {
+    const geometry: GeoJSON.Point = { type: "Point", coordinates: [1, 1] };
+    const entidad = (value: string): GeoJSON.Feature => ({
+      type: "Feature",
+      properties: { description: { "@type": "html", value } },
+      geometry,
+    });
+    const { features } = datosEtiquetas(
+      {
+        type: "FeatureCollection",
+        features: [entidad("<b>Centro</b>"), entidad('<img src="x.png">')],
+      },
+      "description",
+    );
+    expect(features.map((f) => f.properties!._etiqueta)).toEqual(["Centro"]);
+  });
+
   it("conserva líneas y puntos, reduce polígonos y omite vacíos", () => {
     const entidad = (nombre: unknown, geometry: GeoJSON.Geometry): GeoJSON.Feature => ({
       type: "Feature",

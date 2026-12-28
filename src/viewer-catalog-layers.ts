@@ -361,6 +361,7 @@ export type MapaCatalogo = Pick<
   | "updateImage"
   | "removeImage"
   | "hasImage"
+  | "triggerRepaint"
   | "setLayerZoomRange"
   | "fitBounds"
   | "getPitch"
@@ -417,7 +418,8 @@ const idCapa = (ref: string, sufijo: (typeof sufijos)[number]): string =>
   `catalogo:${ref}:${sufijo}`;
 const idFuenteEtiquetas = (ref: string): string => `catalogo:${ref}:etiquetas`;
 const idTrama = (ref: string): string => `catalogo-trama:${ref}`;
-const idIcono = (ref: string): string => `catalogo-icono:${ref}`;
+/** El tamaño forma parte del id: cambiarlo bajo el mismo id corrompe el atlas. */
+const idIcono = (ref: string, lado: number): string => `catalogo-icono:${ref}:${lado}`;
 
 const FILTRO_PUNTOS = [
   "in",
@@ -468,6 +470,8 @@ export function crearGestorCapasCatalogo(
   const cacheCampos = new Map<string, string[]>();
   /** Lado de cada imagen registrada: `updateImage` exige el mismo tamaño. */
   const imagenes = new Map<string, number>();
+  /** Imagen de icono en uso por cada capa de puntos. */
+  const iconos = new Map<string, string>();
   /** Campo con el que se generó la fuente de etiquetas de cada capa. */
   const etiquetadas = new Map<string, string>();
   /** Tamaño y separación aplicados: evita recolocar etiquetas al cambiar solo colores. */
@@ -584,6 +588,8 @@ export function crearGestorCapasCatalogo(
     if (map.hasImage(id)) {
       if (imagenes.get(id) === imagen.width) {
         map.updateImage(id, imagen);
+        // `updateImage` no repinta por sí solo.
+        map.triggerRepaint();
         return;
       }
       map.removeImage(id);
@@ -595,6 +601,12 @@ export function crearGestorCapasCatalogo(
   const eliminarImagen = (id: string): void => {
     if (!imagenes.delete(id)) return;
     if (map.hasImage(id)) map.removeImage(id);
+  };
+
+  const eliminarIcono = (ref: string): void => {
+    const id = iconos.get(ref);
+    if (id) eliminarImagen(id);
+    iconos.delete(ref);
   };
 
   const eliminarCapa = (ref: string, sufijo: (typeof sufijos)[number]): void => {
@@ -631,7 +643,7 @@ export function crearGestorCapasCatalogo(
     const masiva = esCapaPuntosMasiva(recurso);
     if (forma === "circulo") {
       eliminarCapa(ref, "icono");
-      eliminarImagen(idIcono(ref));
+      eliminarIcono(ref);
       if (map.getLayer(idCapa(ref, "circle"))) {
         if (masiva) map.setLayerZoomRange(idCapa(ref, "circle"), 0, 24);
         return false;
@@ -639,17 +651,24 @@ export function crearGestorCapasCatalogo(
       anadirCirculo(ref, estilo, opacidad);
       return true;
     }
-    registrarImagen(
-      idIcono(ref),
-      imagenPunto({
-        forma,
-        radio: estilo.puntoTamano ?? TAMANO_PUNTO.defecto,
-        relleno: estilo.relleno,
-        contorno: estilo.contorno,
-        opacidadRelleno: opacidad.relleno,
-        opacidadContorno: opacidad.contorno,
-      }),
-    );
+    const imagen = imagenPunto({
+      forma,
+      radio: estilo.puntoTamano ?? TAMANO_PUNTO.defecto,
+      relleno: estilo.relleno,
+      contorno: estilo.contorno,
+      opacidadRelleno: opacidad.relleno,
+      opacidadContorno: opacidad.contorno,
+    });
+    const icono = idIcono(ref, imagen.width);
+    const anterior = iconos.get(ref);
+    registrarImagen(icono, imagen);
+    iconos.set(ref, icono);
+    if (anterior && anterior !== icono) {
+      if (map.getLayer(idCapa(ref, "icono"))) {
+        map.setLayoutProperty(idCapa(ref, "icono"), "icon-image", icono);
+      }
+      eliminarImagen(anterior);
+    }
     // En capas masivas el círculo se conserva a zoom bajo.
     if (masiva) {
       map.setLayerZoomRange(idCapa(ref, "circle"), 0, ZOOM_MINIMO_FORMA);
@@ -663,7 +682,7 @@ export function crearGestorCapasCatalogo(
       source: idFuente(ref),
       filter: FILTRO_PUNTOS,
       layout: {
-        "icon-image": idIcono(ref),
+        "icon-image": icono,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
       },
@@ -683,7 +702,10 @@ export function crearGestorCapasCatalogo(
     }
     const tamano = estilo.etiquetaTamano ?? TAMANO_ETIQUETA.defecto;
     // Separación bajo el punto, en «em», para no tapar el símbolo.
-    const bajo = ((estilo.puntoTamano ?? TAMANO_PUNTO.defecto) + 3) / tamano;
+    const radio = estilo.puntoTamano ?? TAMANO_PUNTO.defecto;
+    // Triángulo y rombo sobresalen más que el círculo del mismo radio.
+    const alcance = (estilo.forma ?? "circulo") === "circulo" ? radio : radio * 1.3;
+    const bajo = (alcance + 3) / tamano;
     const desplazamiento = [
       "match",
       ["get", "_tipo"],
@@ -780,7 +802,7 @@ export function crearGestorCapasCatalogo(
     }
     if (map.getSource(idFuente(ref))) map.removeSource(idFuente(ref));
     eliminarImagen(idTrama(ref));
-    eliminarImagen(idIcono(ref));
+    eliminarIcono(ref);
   };
 
   const encuadrarRecursos = (recursos: Recurso[]): void => {

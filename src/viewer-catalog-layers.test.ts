@@ -182,6 +182,7 @@ function mapaFalso(estiloListo = true) {
     removeImage: vi.fn((id: string) => void imagenes.delete(id)),
     hasImage: (id: string) => imagenes.has(id),
     setLayerZoomRange: vi.fn(),
+    triggerRepaint: vi.fn(),
   };
   return { mapa, capas, fuentes, orden, imagenes };
 }
@@ -419,8 +420,16 @@ describe("gestor de capas del catálogo", () => {
     expect(refDeIdCapa(`catalogo:${TAXI}:icono`)).toBe(TAXI);
     gestor.cambiarEstilo(TAXI, { relleno: "#ff0000" });
     expect(mapa.updateImage).toHaveBeenCalled();
+    expect(mapa.triggerRepaint).toHaveBeenCalled();
     gestor.cambiarEstilo(TAXI, { puntoTamano: 12 });
+    // Otro tamaño: imagen con id nuevo y la anterior retirada.
     expect(mapa.addImage).toHaveBeenCalledTimes(2);
+    expect(imagenes.size).toBe(1);
+    expect(mapa.setLayoutProperty).toHaveBeenCalledWith(
+      `catalogo:${TAXI}:icono`,
+      "icon-image",
+      [...imagenes][0],
+    );
     gestor.restablecerEstilo(TAXI);
     expect(capas.has(`catalogo:${TAXI}:circle`)).toBe(true);
     expect(imagenes.size).toBe(0);

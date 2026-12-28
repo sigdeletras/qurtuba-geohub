@@ -2,16 +2,20 @@ import { describe, expect, it } from "vitest";
 import { renderFicha } from "./ficha";
 import { LOD1_DATUM_NOTE } from "./viewer-capabilities";
 
+function render(id: string | null): HTMLElement {
+  const root = document.createElement("div");
+  renderFicha(root, id);
+  return root;
+}
+
 describe("renderFicha", () => {
-  it("renders the Mediciones sheet with its usage, scope and provenance", () => {
-    const root = document.createElement("div");
+  it("renders the Explorador sheet with its usage, scope and provenance", () => {
+    const root = render("explorador");
 
-    renderFicha(root, "mediciones");
-
-    expect(root.querySelector("h1")?.textContent).toBe("Mediciones");
-    expect(root.querySelector(".eyebrow")?.textContent).toBe("Capacidad del visor");
-    expect(root.querySelector(".sheet-summary")?.textContent).toContain(
-      "Consulta coordenadas",
+    expect(root.querySelector("h1")?.textContent).toBe("Explorador");
+    expect(root.querySelector(".eyebrow")?.textContent).toBe("Aplicación");
+    expect(root.querySelector(".sheet-task")?.textContent).toContain(
+      "datos abiertos de Córdoba",
     );
     expect(root.querySelector('[aria-labelledby="sheet-como-se-usa"]')).not.toBeNull();
     expect(root.querySelector('[aria-labelledby="sheet-alcance"]')).not.toBeNull();
@@ -24,67 +28,78 @@ describe("renderFicha", () => {
     expect(root.querySelector("#sheet-vistas-title")?.textContent).toBe(
       "Vistas y herramientas",
     );
+    expect(
+      root.querySelector('[aria-labelledby="sheet-vistas-title"]')?.textContent,
+    ).toContain("Catálogo de datos abiertos");
     expect(root.querySelector(".primary-link")?.getAttribute("href")).toBe(
-      "./visor.html?cap=mediciones",
+      "./visor.html",
     );
     expect(root.querySelectorAll(".site-header a")[1]?.getAttribute("href")).toBe("./");
-    expect(document.title).toBe("Mediciones · Qurtuba GeoHub");
+    // La ficha refleja lo que sirve visor.html hoy: el Explorador conserva 3D y PNOA.
+    const vistas = root.querySelector(
+      '[aria-labelledby="sheet-vistas-title"]',
+    )?.textContent;
+    expect(vistas).toContain("Vista 2D");
+    expect(vistas).toContain("Vista 3D");
+    expect(vistas).toContain("Teselas 3D PNOA");
+    expect(root.textContent).not.toContain("Capacidad del visor");
+    expect(document.title).toBe("Explorador · Qurtuba GeoHub");
   });
 
-  it("renders the Edificios 3D sheet with canonical link and datum note", () => {
-    const root = document.createElement("div");
+  it("renders the Gemelo urbano sheet with its link and the datum note", () => {
+    const root = render("gemelo-urbano");
 
-    renderFicha(root, "edificios-noroeste");
-
-    expect(root.querySelector("h1")?.textContent).toBe("Edificios 3D");
-    expect(root.querySelector(".eyebrow")?.textContent).toBe("Capacidad del visor");
+    expect(root.querySelector("h1")?.textContent).toBe("Gemelo urbano");
+    expect(root.querySelector(".eyebrow")?.textContent).toBe("Aplicación");
     expect(root.querySelector(".primary-link")?.getAttribute("href")).toBe(
-      "./visor.html?capa=lod1&view=3d",
+      "./gemelo.html",
     );
     expect(
       root.querySelector('[aria-labelledby="sheet-limitaciones"]')?.textContent,
     ).toContain(LOD1_DATUM_NOTE);
-    expect(root.textContent).not.toContain("Aplicación");
-    expect(document.title).toBe("Edificios 3D · Qurtuba GeoHub");
+    expect(
+      root.querySelector('[aria-labelledby="sheet-vistas-title"]')?.textContent,
+    ).toContain("Edificios LOD1");
+    expect(
+      root.querySelector('[aria-labelledby="sheet-alcance"]')?.textContent,
+    ).not.toContain("excluyentes");
+    expect(document.title).toBe("Gemelo urbano · Qurtuba GeoHub");
   });
 
-  it("renders the general viewer sheet when no capability is requested", () => {
-    const root = document.createElement("div");
-
-    renderFicha(root, null);
-
-    expect(root.querySelector("h1")?.textContent).toBe("Visor único");
-    expect(root.querySelector(".eyebrow")?.textContent).toBe("Visor único");
-    expect(root.querySelector(".primary-link")?.getAttribute("href")).toBe(
-      "./visor.html",
+  it("keeps the previous capability ids resolving to their application", () => {
+    expect(render("mediciones").querySelector("h1")?.textContent).toBe("Explorador");
+    expect(render("edificios-noroeste").querySelector("h1")?.textContent).toBe(
+      "Gemelo urbano",
     );
-    expect(
-      root.querySelector('[aria-labelledby="sheet-capacidades-title"]')?.textContent,
-    ).toContain("Mediciones");
-    expect(
-      root.querySelector('[aria-labelledby="sheet-capacidades-title"]')?.textContent,
-    ).toContain("Edificios 3D");
-    expect(
-      root.querySelectorAll('a[href="./visor.html?cap=mediciones"]').length,
-    ).toBeGreaterThan(0);
-    expect(
-      root.querySelectorAll('a[href="./visor.html?capa=lod1&view=3d"]').length,
-    ).toBeGreaterThan(0);
-    expect(
-      root.querySelector('[aria-labelledby="sheet-limitaciones"]')?.textContent,
-    ).toContain(LOD1_DATUM_NOTE);
-    expect(document.title).toBe("Visor único · Qurtuba GeoHub");
   });
 
-  it("shows a recoverable state when the capability does not exist", () => {
-    const root = document.createElement("div");
+  it("lists the published applications when no sheet is requested", () => {
+    const root = render(null);
 
-    renderFicha(root, "desconocida");
-
-    expect(root.querySelector("h1")?.textContent).toBe("Capacidad no encontrada");
-    expect(root.querySelector(".primary-link")?.getAttribute("href")).toBe(
-      "./visor.html",
+    expect(root.querySelector("h1")?.textContent).toBe(
+      "Aplicaciones de Qurtuba GeoHub",
     );
-    expect(document.title).toBe("Capacidad no encontrada · Qurtuba GeoHub");
+    const lista = root.querySelector('[aria-labelledby="sheet-aplicaciones-title"]');
+    expect(lista?.textContent).toContain("Explorador");
+    expect(lista?.textContent).toContain("Gemelo urbano");
+    expect(lista?.textContent).not.toContain("Vista aérea 3D");
+    expect(lista?.querySelectorAll('a[href="./visor.html"]').length).toBe(1);
+    expect(lista?.querySelectorAll('a[href="./gemelo.html"]').length).toBe(1);
+    expect(
+      lista?.querySelectorAll('a[href="./ficha.html?app=explorador"]').length,
+    ).toBe(1);
+    expect(document.title).toBe("Aplicaciones · Qurtuba GeoHub");
+  });
+
+  it("shows a recoverable state when the application does not exist or is not published", () => {
+    for (const id of ["desconocida", "vista-aerea-3d"]) {
+      const root = render(id);
+
+      expect(root.querySelector("h1")?.textContent).toBe("Aplicación no encontrada");
+      expect(root.querySelector(".primary-link")?.getAttribute("href")).toBe(
+        "./visor.html",
+      );
+      expect(document.title).toBe("Aplicación no encontrada · Qurtuba GeoHub");
+    }
   });
 });

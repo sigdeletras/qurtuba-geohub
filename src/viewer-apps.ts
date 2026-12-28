@@ -1,4 +1,11 @@
-import type { Vista } from "./viewer-capabilities";
+import {
+  EDIFICIOS_NOROESTE,
+  resolverEstadoVisor,
+  type EstadoVisor,
+  type MenuHerramientas,
+  type Vista,
+} from "./viewer-capabilities";
+import { CATALOGO_PARAM } from "./viewer-catalog-layers";
 
 /**
  * Registro declarativo de las aplicaciones públicas (ADR 0012).
@@ -45,8 +52,11 @@ export const COBERTURA_PNOA_CORDOBA: CoberturaPnoa = {
   fuente: "https://servicios3d.idee.es/pnoa-ma/json/tileset.json",
 };
 
+export type EstadoAplicacion = "disponible" | "en-preparacion";
+
 export type Aplicacion = {
   id: AplicacionId;
+  estado: EstadoAplicacion;
   nombre: string;
   /** Tarea que resuelve para el visitante, en una frase. */
   lema: string;
@@ -58,11 +68,99 @@ export type Aplicacion = {
   modulos: ModuloId[];
   /** Zona a la que se limita la cámara y la búsqueda; sin valor, todo el municipio. */
   cobertura?: CoberturaPnoa;
+  /** Contenido de su ficha informativa (`ficha.html?app=<id>`). */
+  ficha?: FichaAplicacion;
+};
+
+export type FichaAplicacion = {
+  resumen: string;
+  quePermite: string;
+  comoSeUsa: string[];
+  alcance: string[];
+  datos: string[];
+  limitaciones: string[];
+};
+
+/** Lo mínimo que necesita el visor para componerse; toda `Aplicacion` lo cumple. */
+export type ComposicionVisor = {
+  id: string;
+  nombre?: string;
+  entrada: string;
+  modulos: readonly ModuloId[];
+};
+
+const FICHA_EXPLORADOR: FichaAplicacion = {
+  resumen:
+    "Mapa de Córdoba para consultar el catálogo de datos abiertos, superponer capas, medir en planta y, de momento, ver el municipio en 3D con las teselas PNOA.",
+  quePermite:
+    "Localizar direcciones, lugares y referencias catastrales; elegir el mapa base; superponer capas del catálogo de datos abiertos con su tabla de atributos y su estilo; medir coordenadas, distancias, longitudes y superficies en 2D; y, en vista 3D, activar las teselas 3D PNOA y consultar la coordenada de intersección.",
+  comoSeUsa: [
+    "Usa el buscador o los controles del mapa para navegar y localizar el territorio.",
+    "Elige el mapa base entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG.",
+    "Abre Catálogo para buscar y filtrar datos abiertos, añadirlos como capas y consultar su tabla; Cargadas muestra las capas activas, su orden y su estilo.",
+    "Abre Mediciones para consultar coordenadas y medir distancias, longitudes y superficies en 2D.",
+    "Cambia a 3D desde el selector de vista y activa en Capas las teselas 3D PNOA para consultar coordenadas sobre ellas.",
+    "Consulta la ficha del Explorador desde la barra del visor.",
+  ],
+  alcance: [
+    "Ámbito municipal de Córdoba; no se limita la navegación a un barrio o área demostrativa.",
+    "Las capas del catálogo se dibujan en 2D y en 3D; en 3D quedan bajo las teselas PNOA donde estas cubren.",
+    "Las mediciones 2D usan una proyección local ETRS89 / UTM 30N (EPSG:25830) adaptada al entorno urbano de Córdoba.",
+    "Las teselas 3D PNOA no cubren todo el municipio: son una unión de bloques municipales del IGN y la zona cubierta es limitada.",
+  ],
+  datos: [
+    "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE (mapa base por defecto).",
+    "OpenStreetMap Standard Tile Layer, datos © OpenStreetMap contributors, ODbL 1.0.",
+    "Mapa Base del IGN/CNIG (WMTS IGNBaseTodo), con licencia CC BY 4.0.",
+    "Teselas 3D PNOA publicadas por IDEE.",
+    "Capas del catálogo de datos abiertos, cada una con su procedencia y licencia en su ficha y en la atribución del mapa.",
+    "CartoCiudad y Sede Electrónica del Catastro para el buscador y los enlaces catastrales.",
+  ],
+  limitaciones: [
+    "El valor Z devuelto por PNOA 3D se muestra como valor bruto del servicio; no se etiqueta como altitud ni se usa para mediciones verticales.",
+    "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen.",
+    "La vista 3D y las teselas PNOA pasarán a una aplicación propia (Vista aérea 3D), todavía no publicada; el Explorador será solo 2D.",
+    "Los resultados de medición, la selección del mapa base y el estado de las capas no se guardan al recargar la página.",
+  ],
+};
+
+const FICHA_GEMELO: FichaAplicacion = {
+  resumen:
+    "Aplicación para analizar los edificios de Córdoba: volúmenes LOD1 de Catastro con temáticas, resumen estadístico de la zona visible y ficha del edificio, junto con el catálogo de datos abiertos y las mediciones en planta como contexto. Es la semilla del gemelo urbano y hoy cubre tres ámbitos.",
+  quePermite: `${EDIFICIOS_NOROESTE.contenidoFicha.quePermite} Además permite superponer capas del catálogo de datos abiertos y medir en planta en 2D.`,
+  comoSeUsa: [
+    "La aplicación se abre con la capa de edificios LOD1 activa en 3D; cambia a 2D para ver las huellas en vista cenital.",
+    "Haz clic en un edificio para leer sus atributos en el panel Edificios, con enlaces a la referencia catastral y a la imagen de fachada.",
+    "Cambia la temática entre Uso prioritario, Inmuebles residenciales y Construcción para recolorear los edificios y su leyenda.",
+    "Pulsa Resumen para ver estadísticas de la zona visible, que se actualizan al desplazar o acercar el mapa; despliega «Ver datos en tabla» para la alternativa tabular.",
+    "Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.",
+    "Usa el buscador, el mapa base, Catálogo y Mediciones (en 2D) como en el Explorador. Para ver el territorio sin edificios, usa el Explorador.",
+  ],
+  alcance: [
+    ...EDIFICIOS_NOROESTE.contenidoFicha.alcance.filter(
+      (item) => !item.includes("excluyentes"),
+    ),
+    "No incluye las teselas 3D PNOA, que se publicarán en una aplicación propia; el LOD1 se muestra sobre el mapa base, sin co-registro con ellas.",
+    "Las capas del catálogo se superponen a los edificios como contexto.",
+  ],
+  datos: [
+    ...EDIFICIOS_NOROESTE.contenidoFicha.datos.filter(
+      (item) => !item.includes("Teselas 3D PNOA"),
+    ),
+    "Capas del catálogo de datos abiertos, cada una con su procedencia y licencia.",
+  ],
+  limitaciones: [
+    ...EDIFICIOS_NOROESTE.contenidoFicha.limitaciones.filter(
+      (item) => !item.includes("mediciones métricas combinadas"),
+    ),
+    "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen, y no están disponibles en la vista 3D.",
+  ],
 };
 
 export const APLICACIONES: readonly Aplicacion[] = [
   {
     id: "explorador",
+    estado: "disponible",
     nombre: "Explorador",
     lema: "Consulta los datos abiertos de Córdoba y mide en planta.",
     subtitulo: "Catálogo de datos abiertos y mediciones 2D",
@@ -70,9 +168,11 @@ export const APLICACIONES: readonly Aplicacion[] = [
     vistas: ["2d"],
     vistaInicial: "2d",
     modulos: ["buscador", "mapas-base", "mediciones-2d", "catalogo"],
+    ficha: FICHA_EXPLORADOR,
   },
   {
     id: "gemelo-urbano",
+    estado: "disponible",
     nombre: "Gemelo urbano",
     lema: "Analiza los edificios de Córdoba con temáticas y estadísticas.",
     subtitulo: "Edificios LOD1 de Catastro, catálogo de datos abiertos y mediciones 2D",
@@ -87,9 +187,11 @@ export const APLICACIONES: readonly Aplicacion[] = [
       "catalogo",
       "lod1",
     ],
+    ficha: FICHA_GEMELO,
   },
   {
     id: "vista-aerea-3d",
+    estado: "en-preparacion",
     nombre: "Vista aérea 3D",
     lema: "Mira la ciudad tal como se ve desde el aire.",
     subtitulo: "Modelo fotográfico en 3D del IGN (PNOA) · zona de cobertura limitada",
@@ -105,7 +207,56 @@ export function getAplicacion(id: string | null | undefined): Aplicacion | undef
   return APLICACIONES.find((aplicacion) => aplicacion.id === id);
 }
 
-export function tieneModulo(aplicacion: Aplicacion, modulo: ModuloId): boolean {
+/**
+ * El menú Capas solo existe donde hay una capa opcional que activar. Con LOD1 como
+ * razón de ser de la aplicación (Gemelo urbano) no se ofrece apagarlo.
+ */
+export function tieneMenuCapas(app: { modulos: readonly ModuloId[] }): boolean {
+  return app.modulos.includes("pnoa-3d");
+}
+
+export function getAplicacionesDisponibles(): Aplicacion[] {
+  return APLICACIONES.filter((aplicacion) => aplicacion.estado === "disponible");
+}
+
+/** Identificadores antiguos de ficha (`ficha.html?app=`) y la aplicación que los recoge. */
+const ALIAS_FICHA: Record<string, AplicacionId> = {
+  mediciones: "explorador",
+  "edificios-noroeste": "gemelo-urbano",
+};
+
+/** Aplicación a la que corresponde un identificador de ficha, antiguo o actual. */
+export function resolverAplicacionDeFicha(id: string | null): Aplicacion | undefined {
+  if (id === null) {
+    return undefined;
+  }
+  return getAplicacion(ALIAS_FICHA[id] ?? id);
+}
+
+/** Composición que sirve hoy la página de la aplicación (el Explorador es transitorio). */
+export function composicionPublicada(app: Aplicacion): Aplicacion {
+  return app.id === "explorador" ? EXPLORADOR_TRANSITORIO : app;
+}
+
+export function urlFichaAplicacion(id: AplicacionId): string {
+  return `./ficha.html?app=${id}`;
+}
+
+export const ETIQUETA_MODULO: Record<ModuloId, string> = {
+  buscador: "Buscador de direcciones, lugares y referencias catastrales",
+  "selector-vista": "Selector de vista 2D y 3D",
+  "mapas-base": "Mapas base (PNOA, OpenStreetMap y Mapa Base del IGN/CNIG)",
+  "mediciones-2d": "Mediciones 2D: coordenadas, distancia, longitud y área",
+  catalogo: "Catálogo de datos abiertos con capas, tabla de atributos y estilo",
+  lod1: "Edificios LOD1 con temáticas, ficha del edificio y resumen de la zona visible",
+  "pnoa-3d": "Teselas 3D PNOA",
+  "consulta-pnoa": "Consulta de coordenadas sobre las teselas 3D PNOA",
+};
+
+export function tieneModulo(
+  aplicacion: { modulos: readonly ModuloId[] },
+  modulo: ModuloId,
+): boolean {
   return aplicacion.modulos.includes(modulo);
 }
 
@@ -198,4 +349,171 @@ export function validarAplicaciones(
     }
   }
   return problemas;
+}
+
+const TODOS_LOS_MODULOS: ModuloId[] = [
+  "buscador",
+  "selector-vista",
+  "mapas-base",
+  "mediciones-2d",
+  "catalogo",
+  "lod1",
+  "pnoa-3d",
+  "consulta-pnoa",
+];
+
+/**
+ * Composición del visor previa a la separación (todos los módulos). Es el valor
+ * por defecto de `renderViewerLayout` y mantiene las pruebas existentes sin
+ * cambios; no es una aplicación publicada. Se retira en la unidad 3.
+ */
+export const COMPOSICION_COMPLETA: ComposicionVisor = {
+  id: "visor-completo",
+  entrada: "visor.html",
+  modulos: TODOS_LOS_MODULOS,
+};
+
+const EXPLORADOR = getAplicacion("explorador") as Aplicacion;
+
+/**
+ * Explorador mientras la malla PNOA 3D siga en `visor.html`: conserva el
+ * selector 2D/3D, las teselas PNOA y su consulta para no perder funciones entre
+ * entregas. La unidad 3 mueve esos módulos a la Vista aérea 3D y deja el
+ * Explorador como la entrada de `APLICACIONES` (solo 2D). Distinta de la
+ * definitiva en `vistas` y `modulos`; no se valida con `validarAplicaciones`.
+ */
+export const EXPLORADOR_TRANSITORIO: Aplicacion = {
+  ...EXPLORADOR,
+  vistas: ["2d", "3d"],
+  modulos: [...EXPLORADOR.modulos, "selector-vista", "pnoa-3d", "consulta-pnoa"],
+};
+
+function normalizarVista(value: string | null): Vista | null {
+  return value === "2d" || value === "3d" ? value : null;
+}
+
+/** Vistas que puede mostrar una composición, según sus módulos. */
+export function vistasDeComposicion(app: ComposicionVisor): Vista[] {
+  if (tieneModulo(app, "selector-vista")) {
+    return ["2d", "3d"];
+  }
+  return tieneModulo(app, "pnoa-3d") ? ["3d"] : ["2d"];
+}
+
+/** Vista con la que se abre la composición si la URL no pide otra. */
+export function vistaInicialDeComposicion(app: ComposicionVisor): Vista {
+  const vistas = vistasDeComposicion(app);
+  if (tieneModulo(app, "lod1") && vistas.includes("3d")) {
+    return "3d";
+  }
+  return vistas.includes("2d") ? "2d" : "3d";
+}
+
+/**
+ * Estado inicial de una aplicación a partir de la URL. Parte de
+ * `resolverEstadoVisor` y ajusta capas, vista y menús a los módulos que la
+ * componen: el Gemelo urbano siempre abre con LOD1 activo y sin PNOA 3D.
+ */
+export function resolverEstadoAplicacion(
+  app: ComposicionVisor,
+  search: string,
+): EstadoVisor {
+  const conLod1 = tieneModulo(app, "lod1");
+  const conPnoa = tieneModulo(app, "pnoa-3d");
+  const params = new URLSearchParams(search);
+  let avisoLod1: string | null = null;
+  if (conLod1) {
+    const capa = params.get("capa");
+    const appParam = params.get("app");
+    if (capa !== null && capa !== "lod1") {
+      avisoLod1 =
+        "La capa solicitada no está disponible en el Gemelo urbano; se muestran los edificios LOD1.";
+    } else if (
+      appParam !== null &&
+      appParam !== "mediciones" &&
+      appParam !== "edificios-noroeste"
+    ) {
+      avisoLod1 = "La aplicación solicitada no existe; se abre el Gemelo urbano.";
+    }
+    if (appParam === "mediciones" && !params.has("cap")) {
+      params.set("cap", "mediciones");
+    }
+    params.delete("app");
+    params.set("capa", "lod1");
+  }
+  const base = resolverEstadoVisor(params.toString());
+
+  const permitidas = vistasDeComposicion(app);
+  const solicitada = normalizarVista(new URLSearchParams(search).get("view"));
+  const porDefecto = vistaInicialDeComposicion(app);
+  let vista: Vista = solicitada ?? porDefecto;
+  let mensaje = base.mensaje ?? avisoLod1;
+  if (!permitidas.includes(vista)) {
+    vista = porDefecto;
+    mensaje ??= `La vista solicitada no está disponible en esta aplicación; se muestra la vista ${vista.toUpperCase()}.`;
+  }
+
+  return {
+    vista,
+    capaActiva: { "pnoa-3d": conPnoa && !conLod1, "lod1-noroeste": conLod1 },
+    capaInicial: conLod1 ? "lod1-noroeste" : undefined,
+    menuInicial: tieneModulo(app, "mediciones-2d") ? base.menuInicial : undefined,
+    mensaje,
+  };
+}
+
+export type ParametrosUrlAplicacion = {
+  vista?: Vista;
+  menuInicial?: MenuHerramientas | null;
+};
+
+/** URL canónica de una aplicación: omite la vista por defecto y lo que no aplica. */
+export function construirUrlAplicacion(
+  app: ComposicionVisor,
+  estado: ParametrosUrlAplicacion = {},
+): string {
+  const params = new URLSearchParams();
+  const vista = estado.vista ?? vistaInicialDeComposicion(app);
+  if (vista !== vistaInicialDeComposicion(app)) {
+    params.set("view", vista);
+  }
+  if (estado.menuInicial === "mediciones" && tieneModulo(app, "mediciones-2d")) {
+    params.set("cap", "mediciones");
+  }
+  const query = params.toString();
+  return query ? `./${app.entrada}?${query}` : `./${app.entrada}`;
+}
+
+/**
+ * Enlaces antiguos de `visor.html` que abrían el LOD1 (`?capa=lod1`,
+ * `?cap=edificios-noroeste`, `?app=edificios-noroeste`). Devuelve la ruta
+ * equivalente del Gemelo urbano, conservando vista, menú de mediciones y capas
+ * del catálogo; `null` si el enlace no pedía el LOD1.
+ */
+export function rutaGemeloDesdeEnlaceLegado(search: string): string | null {
+  const params = new URLSearchParams(search);
+  const app = params.get("app");
+  const cap = params.get("cap");
+  const capa = params.get("capa");
+  const pideLod1 =
+    capa === "lod1" ||
+    cap === "edificios-noroeste" ||
+    (app === "edificios-noroeste" && cap === null && capa === null);
+  if (!pideLod1) {
+    return null;
+  }
+  const destino = new URLSearchParams();
+  const view = params.get("view");
+  if (view !== null) {
+    destino.set("view", view);
+  }
+  if (cap === "mediciones" || (app === "mediciones" && cap === null)) {
+    destino.set("cap", "mediciones");
+  }
+  const catalogo = params.get(CATALOGO_PARAM);
+  if (catalogo !== null) {
+    destino.set(CATALOGO_PARAM, catalogo);
+  }
+  const query = destino.toString();
+  return query ? `./gemelo.html?${query}` : "./gemelo.html";
 }

@@ -1735,5 +1735,24 @@
       "Sin verificar: escenario 13 (abrir cada enlace con la consola abierta) y revisión visual con capturas; ficha.html se midió solo antes del ajuste :has(.site-nav) de la regla de 1100 px. Validación independiente pendiente."
     ],
     "notes": "Nivel L1. Issue #235 (modo autónomo, alcance aprobado con la etiqueta status: approved-for-implementation). Sin capturas, cifras, prerender, reordenación de capítulos ni cambios en las aplicaciones, el catálogo o sus datos."
+  },
+  {
+    "id": "area-influencia-red",
+    "area": "datos",
+    "title": "Área de influencia, unidad 1: red a pie y cálculo de distancias",
+    "user_visible_behavior": "Sin interfaz: una red transitable derivada de los tramos del CDAU y un cálculo de distancias por calles, verificados, como base para saber qué elementos de las capas cargadas están a una distancia andando.",
+    "depends_on": [
+      "alta-catalogo-cdau"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Generación determinista con procedencia, licencia y recuentos.",
+      "Pruebas sintéticas de topología y de cálculo.",
+      "12 recorridos de referencia independientes y muestra de cruces sin vértice común.",
+      "Gates de Python, npm run check, npm run build y ./init.sh.",
+      "Validación independiente L2 con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L2. Especificación docs/specs/area-influencia-red.md aprobada por el mantenedor el 2026-12-28. Issue #225: https://github.com/sigdeletras/qurtuba-geohub/issues/225."
   }
 ]

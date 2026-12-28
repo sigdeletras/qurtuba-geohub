@@ -380,6 +380,37 @@ describe("diseño de cada aplicación", () => {
     ).toBe("Ficha: Gemelo urbano");
   });
 
+  it("el Gemelo urbano mantiene Mediciones en 3D con aviso y vuelta a 2D", () => {
+    const gemelo = aplicacion("gemelo-urbano");
+    const en3d = maquetar(gemelo, "?view=3d");
+    expect(en3d.querySelector('[aria-controls="menu-mediciones"]')).not.toBeNull();
+    expect(en3d.querySelector<HTMLElement>("#measurement-unavailable")?.hidden).toBe(
+      false,
+    );
+    expect(en3d.querySelector<HTMLElement>("#measurement-tools-2d")?.hidden).toBe(true);
+    expect(en3d.querySelector("[data-measure-switch-2d]")).not.toBeNull();
+
+    const en2d = maquetar(gemelo, "?view=2d");
+    expect(en2d.querySelector<HTMLElement>("#measurement-unavailable")?.hidden).toBe(
+      true,
+    );
+    expect(en2d.querySelector<HTMLElement>("#measurement-tools-2d")?.hidden).toBe(
+      false,
+    );
+
+    expect(
+      maquetar(aplicacion("explorador")).querySelector("#measurement-unavailable"),
+    ).toBeNull();
+  });
+
+  it("el resultado de la medición va antes que las acciones", () => {
+    const root = maquetar(aplicacion("explorador"));
+    const contexto = root.querySelector("#measurement-context");
+    const hijos = Array.from(contexto?.children ?? []);
+    expect(hijos[0]?.id).toBe("measurement-result");
+    expect(hijos[1]?.classList.contains("tool-actions")).toBe(true);
+  });
+
   it("el Explorador es 2D: sin LOD1, PNOA, selector de vista ni menú Capas", () => {
     const root = maquetar(aplicacion("explorador"));
 

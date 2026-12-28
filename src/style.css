@@ -871,6 +871,59 @@ main {
   gap: 0.15rem;
 }
 
+.tool-group-items#measurement-tools-2d {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.tool-group-items#measurement-tools-2d[hidden] {
+  display: none;
+}
+
+#measurement-tools-2d .tool-button {
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.35rem 0.2rem;
+  font-size: 0.74rem;
+}
+
+.tool-unavailable {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.tool-unavailable[hidden] {
+  display: none;
+}
+
+.tool-unavailable p {
+  margin: 0;
+}
+
+.tool-unavailable-action {
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgb(var(--ink-rgb) / 14%);
+  border-radius: var(--radius-control);
+  background: var(--paper-96);
+  color: var(--color-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.tool-unavailable-action:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .tool-hint {
   flex-basis: 100%;
   margin: 0.15rem 0 0.1rem;
@@ -1232,6 +1285,18 @@ main {
 .tool-copy button:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+.tool-result-main {
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* «Copiar coord.» solo estorba cuando no hay coordenada que copiar. */
+.tool-copy:has(button:disabled) {
+  display: none;
 }
 
 .tool-result {

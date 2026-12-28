@@ -124,6 +124,14 @@ function renderMenuPanel(vistaActiva: Vista, app: ComposicionVisor): string {
     <div class="tool-group-panel" id="menu-mediciones" role="group" aria-label="Herramientas de Mediciones" hidden>
       ${renderPanelHead("Mediciones", "menu-mediciones", "el menú de mediciones")}
       <div class="tool-group-items" id="measurement-tools-2d" role="group" aria-label="Medición 2D"${oculto}>${items.map(renderToolButton).join("")}</div>
+      ${
+        tieneModulo(app, "selector-vista")
+          ? `<div class="tool-unavailable" id="measurement-unavailable" role="note"${vistaActiva === "2d" ? " hidden" : ""}>
+        <p>Las mediciones se hacen en planta, solo en vista 2D.</p>
+        <button type="button" class="tool-unavailable-action" data-measure-switch-2d>Cambiar a vista 2D</button>
+      </div>`
+          : ""
+      }
     </div>`);
     }
   }
@@ -202,6 +210,7 @@ function renderContextPanels(lod1Activo: boolean, app: ComposicionVisor): string
   if (hasMeasurement2d) {
     paneles.push(`
       <div class="tool-context" id="measurement-context" hidden>
+        <p class="tool-result tool-result-main" id="measurement-result" role="status" aria-live="polite">Selecciona una herramienta para empezar.</p>
         <div class="tool-actions" role="group" aria-label="Acciones de medición 2D">
           <button type="button" data-measure-action="finish" disabled>Terminar</button>
           <button type="button" data-measure-action="undo" disabled>Deshacer</button>
@@ -211,7 +220,6 @@ function renderContextPanels(lod1Activo: boolean, app: ComposicionVisor): string
         <div class="tool-copy">
           <button type="button" data-measure-action="copy" disabled>Copiar coord.</button>
         </div>
-        <p class="tool-result" id="measurement-result" role="status" aria-live="polite">Selecciona una herramienta para empezar.</p>
       </div>
     `);
   }
@@ -1089,14 +1097,10 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     if (pnoaGroup) {
       pnoaGroup.hidden = view !== "3d";
     }
-    if (!conPnoa) {
-      // Sin consulta PNOA, el menú Mediciones solo tiene herramientas en 2D.
-      const menuMediciones = root.querySelector<HTMLElement>(
-        '.tool-group[data-menu="mediciones"]',
-      );
-      if (menuMediciones) {
-        menuMediciones.hidden = view === "3d";
-      }
+    // El menú Mediciones sigue visible en 3D: avisa de que solo mide en 2D.
+    const noDisponible = root.querySelector<HTMLElement>("#measurement-unavailable");
+    if (noDisponible) {
+      noDisponible.hidden = view === "2d";
     }
   }
 
@@ -1253,6 +1257,12 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     flushPendingBasemap();
     inicializarVista();
   }
+
+  root
+    .querySelector<HTMLButtonElement>("[data-measure-switch-2d]")
+    ?.addEventListener("click", () => {
+      root.querySelector<HTMLButtonElement>('.view-button[data-view="2d"]')?.click();
+    });
 
   for (const button of modeButtons) {
     button.addEventListener("click", () => {

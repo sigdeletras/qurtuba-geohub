@@ -598,6 +598,9 @@ main {
   min-height: 0;
   flex: 0 1 auto;
   flex-direction: column;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -605,6 +608,26 @@ main {
 
 .viewer-tool-stack > * {
   flex: none;
+}
+
+/* Los contenedores ocupan el ancho de la barra: no deben capturar el puntero
+   en las zonas vacías, solo sus controles y paneles. */
+.viewer-tools,
+.viewer-tool-dock {
+  pointer-events: none;
+}
+
+/* La columna mide lo que sus paneles, de modo que su barra de scroll queda pegada
+   a ellos y puede usarse con el ratón. */
+.viewer-toolbar,
+.viewer-tool-stack,
+.viewer-tool-stack > *,
+.viewer-menu-panels > * {
+  pointer-events: auto;
+}
+
+.viewer-menu-panels {
+  pointer-events: none;
 }
 
 .viewer-notice {
@@ -680,6 +703,18 @@ main {
 
 .basemap-panel[hidden] {
   display: none;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block: -0.3rem 0;
+}
+
+.panel-head .basemap-panel-title {
+  margin: 0;
 }
 
 .basemap-panel-title {
@@ -1065,14 +1100,79 @@ main {
   font-weight: 650;
 }
 
+.lod1-ambito {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+}
+
+.lod1-ambito-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: -0.3rem -0.2rem;
+}
+
 .lod1-ambito-label {
-  grid-column: 1 / -1;
   font-size: 0.82rem;
   font-weight: 650;
 }
 
+.lod1-panel-close,
+.panel-close {
+  display: inline-flex;
+  width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.lod1-panel-close:hover,
+.panel-close:hover {
+  background: var(--mist);
+  color: var(--color-ink);
+}
+
+.lod1-panel-close:focus-visible,
+.panel-close:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.lod1-ambito-controls {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.lod1-center-button {
+  display: inline-flex;
+  width: 44px;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgb(var(--ink-rgb) / 14%);
+  border-radius: var(--radius-control);
+  background: var(--paper-96);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.lod1-center-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .lod1-ambito-select {
-  grid-column: 1 / -1;
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   min-height: 44px;
   padding-inline: 0.5rem;
@@ -1115,18 +1215,35 @@ main {
 
 .lod1-selection {
   max-height: min(72vh, 560px);
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: hidden;
   overflow-y: auto;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Un arrastre que empieza en el panel no debe iniciar una selección de texto
+   que capture el puntero y bloquee el mapa; los atributos siguen copiables. */
+.lod1-selection .lod1-ficha {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.viewer-map {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .lod1-legend {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.3rem;
 }
 
 .lod1-theme {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.25rem;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.15fr) minmax(0, 1.15fr);
+  gap: 0.2rem;
   padding: 0.2rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -1135,15 +1252,18 @@ main {
 
 .lod1-theme-button {
   min-height: 44px;
-  padding-inline: 0.45rem;
+  padding-inline: 0.25rem;
   border: 0;
   border-radius: calc(var(--radius-control) - 2px);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 650;
+  line-height: 1.2;
+  overflow-wrap: normal;
+  text-align: center;
 }
 
 .lod1-theme-button[aria-pressed="true"] {
@@ -1157,13 +1277,40 @@ main {
   outline-offset: 1px;
 }
 
+.lod1-legend-summary {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--signal-ink);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.lod1-legend-summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.lod1-legend[open] > .lod1-legend-summary {
+  margin-bottom: 0.3rem;
+}
+
+.lod1-legend-summary-close,
+.lod1-legend[open] .lod1-legend-summary-open {
+  display: none;
+}
+
+.lod1-legend[open] .lod1-legend-summary-close {
+  display: inline;
+}
+
 .lod1-legend-title {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 0.72rem;
+  margin: 0 0 0.3rem;
+  color: var(--color-ink);
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .lod1-legend-list {
@@ -1234,13 +1381,20 @@ main {
   outline-offset: 2px;
 }
 
-.lod1-address {
+.lod1-ficha {
   display: grid;
-  gap: 0.4rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
 }
 
-.lod1-address:empty {
+.lod1-ficha:empty {
   display: none;
+}
+
+.lod1-ficha-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
 }
 
 .lod1-address-heading {
@@ -1250,12 +1404,6 @@ main {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-
-.lod1-address-note {
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 600;
 }
 
 .lod1-address-notice {
@@ -4867,6 +5015,8 @@ main {
 
 /* Popup de atributos al clic */
 .catalog-popup-container .maplibregl-popup-content {
+  -webkit-user-select: text;
+  user-select: text;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);

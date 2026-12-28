@@ -334,7 +334,7 @@ describe("createLod1Layer", () => {
     expect(DWELLING_ZERO_COLOR).not.toEqual(DWELLING_NO_DATA_COLOR);
 
     const legend = lod1Legend("dwellings", scale);
-    expect(legend.title).toContain("7 clases por cuantiles");
+    expect(legend.title).toBe("Nº de inmuebles residenciales");
     expect(legend.items).toHaveLength(8);
     expect(legend.items.map((item) => item.label)).toEqual([
       "0 inmuebles residenciales",
@@ -432,7 +432,7 @@ describe("createLod1Layer", () => {
     });
 
     const legend = lod1Legend("construction", null, scale);
-    expect(legend.title).toBe("Fecha de construcción (7 clases por cuantiles)");
+    expect(legend.title).toBe("Fecha de construcción");
     expect(legend.items.map((item) => item.label)).toEqual([
       "2001",
       "2002",
@@ -516,16 +516,16 @@ describe("selection formatting", () => {
     expect(labels).toEqual([
       "Referencia catastral",
       "Ámbito",
-      "Fecha de construcción",
       "Uso prioritario",
+      "Fecha de construcción",
       "Inmuebles",
       "Inmuebles residenciales",
       "Plantas sobre rasante",
       "Altura",
       "Superficie de huella",
       "Superficie construida",
-      "Partes agregadas",
       "Imagen de fachada",
+      "Partes agregadas",
     ]);
     for (const old of [
       "Fecha de edición",
@@ -687,7 +687,11 @@ describe("createLod1SelectionPanel", () => {
     );
     const warning = root.querySelector<HTMLElement>("#lod1-frame-warning");
 
-    expect(centerButton?.textContent).toBe("Centrar en el ámbito");
+    expect(centerButton?.getAttribute("aria-label")).toBe("Centrar en el ámbito");
+    expect(centerButton?.textContent?.trim()).toBe("");
+    expect(
+      centerButton?.closest(".lod1-ambito-controls")?.querySelector("select"),
+    ).not.toBeNull();
     expect(root.querySelector("label[for=lod1-ambito-select]")?.textContent).toBe(
       "Ámbito",
     );
@@ -754,18 +758,15 @@ describe("createLod1SelectionPanel", () => {
 
     const container = root.querySelector<HTMLElement>("#lod1-selection");
     const fields = root.querySelector<HTMLElement>("#lod1-selection-fields");
-    const clearButton = root.querySelector<HTMLButtonElement>(
-      '[data-lod1-action="clear"]',
-    );
+    expect(root.querySelector('[data-lod1-action="clear"]')).toBeNull();
     expect(container?.hidden).toBe(false);
     expect(toggle?.getAttribute("aria-expanded")).toBe("true");
     expect(panel.isOpen()).toBe(true);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(12);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(13);
     expect(fields?.textContent).toContain("Referencia catastral");
     expect(fields?.textContent).toContain("1234567AB1234A");
     expect(fields?.textContent).toContain("1969");
     expect(fields?.textContent).toContain("Residencial");
-    expect(clearButton?.textContent).toBe("Limpiar selección");
     const referenceLink =
       fields?.querySelector<HTMLAnchorElement>(".lod1-attribute-link");
     expect(referenceLink?.textContent).toBe("1234567AB1234A");
@@ -783,17 +784,42 @@ describe("createLod1SelectionPanel", () => {
     expect(facadeLink?.getAttribute("rel")).toBe("noopener noreferrer");
     expect(root.querySelector("#lod1-catastro-link")).toBeNull();
 
-    clearButton?.click();
+    // Escape deselecciona (y avisa una sola vez); sin selección no hace nada.
+    container?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(fields?.querySelectorAll("dt")).toHaveLength(0);
     expect(fields?.querySelectorAll("a")).toHaveLength(0);
+    container?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(onClear).toHaveBeenCalledTimes(1);
 
+    // El botón «Cerrar» del panel pliega todo el panel y deselecciona.
+    const closeButton = root.querySelector<HTMLButtonElement>(
+      '[data-lod1-action="close"]',
+    );
+    expect(closeButton?.getAttribute("aria-label")).toBe(
+      "Cerrar el panel de edificios",
+    );
+    panel.show(selection);
+    closeButton?.click();
+    expect(container?.hidden).toBe(true);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(panel.isOpen()).toBe(false);
+    expect(onClear).toHaveBeenCalledTimes(2);
+    expect(document.activeElement === toggle || !toggle?.isConnected).toBe(true);
+    panel.setOpen(true);
+
+    // Cerrar el panel con su botón también deselecciona.
     panel.show(selection);
     toggle?.click();
     expect(container?.hidden).toBe(true);
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
     expect(panel.isOpen()).toBe(false);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(12);
+    expect(onClear).toHaveBeenCalledTimes(3);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(0);
 
     panel.show(selection);
     expect(container?.hidden).toBe(false);
@@ -846,7 +872,7 @@ describe("createLod1SelectionPanel", () => {
       "#lod1-selection-announcement",
     );
     expect(orientation?.hidden).toBe(false);
-    expect(orientation?.textContent).toContain("Haz clic en un edificio");
+    expect(orientation?.textContent).toContain("Selecciona un edificio");
     expect(announcement?.getAttribute("role")).toBe("status");
     expect(announcement?.getAttribute("aria-live")).toBe("polite");
     expect(announcement?.classList.contains("visually-hidden")).toBe(true);
@@ -1047,8 +1073,17 @@ describe("createLod1SelectionPanel", () => {
       '[data-lod1-theme="construction"]',
     );
     expect(constructionButton?.textContent).toBe("Construcción");
+    expect(useButton?.textContent).toBe("Uso");
+    expect(useButton?.getAttribute("aria-label")).toBe("Uso prioritario");
+    expect(dwellingsButton?.textContent).toBe("Residenciales");
+    expect(dwellingsButton?.getAttribute("aria-label")).toBe("Inmuebles residenciales");
     expect(root.querySelector('[data-lod1-theme="edition"]')).toBeNull();
-    expect(title?.textContent).toContain("cuantiles");
+    const legend = root.querySelector<HTMLDetailsElement>("details.lod1-legend");
+    expect(legend).not.toBeNull();
+    expect(legend?.open).toBe(false);
+    expect(legend?.querySelector("summary")?.textContent).toContain("Ver leyenda");
+    expect(legend?.querySelector("#lod1-legend-title")).not.toBeNull();
+    expect(title?.textContent).toBe("Nº de inmuebles residenciales");
     expect(list?.querySelectorAll("li")).toHaveLength(8);
     expect(list?.textContent).toContain("0 inmuebles residenciales");
     expect(list?.textContent).toContain("21–319");

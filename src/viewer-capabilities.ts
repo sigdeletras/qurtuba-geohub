@@ -287,7 +287,7 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
   tarea:
     "Explorar los volúmenes LOD1 del Distrito Noroeste, Santa Cruz y el Pol. Ind. Las Quemadas y consultar sus atributos.",
   resumen:
-    "Piloto de gemelo digital: 2.198 edificios de tres ámbitos (Distrito Noroeste, núcleo de Santa Cruz y Pol. Ind. Las Quemadas) como capa independiente sobre el mapa base seleccionado (PNOA por defecto), extruidos en 3D y en vista cenital en 2D, con temáticas por uso prioritario, inmuebles residenciales y fecha de construcción, resumen estadístico de la zona visible, ficha catastral y enlaces al Catastro y a la imagen de fachada.",
+    "Piloto de gemelo digital: 2.198 edificios de tres ámbitos (Distrito Noroeste, núcleo de Santa Cruz y Pol. Ind. Las Quemadas) como capa independiente sobre el mapa base seleccionado (PNOA por defecto), extruidos en 3D y en vista cenital en 2D, con temáticas por uso prioritario, inmuebles residenciales y fecha de construcción, resumen estadístico de la zona visible, ficha del edificio y enlaces al Catastro y a la imagen de fachada.",
   estado: "disponible",
   herramientas: ["vista-2d", "vista-3d", "seleccionar-edificio"],
   capa: "lod1-noroeste",
@@ -319,7 +319,7 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
       "Pulsa Edificios o Resumen para plegar o desplegar cada panel de forma independiente y ver el que prefieras o ambos.",
       "Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona si el encuadre actual no contiene edificios.",
       "Abre la referencia catastral o la imagen de fachada para consultar el edificio en el Catastro.",
-      "Haz clic fuera de los edificios o pulsa Limpiar selección para deseleccionar.",
+      "Haz clic fuera de los edificios, pulsa Escape o cierra el panel para deseleccionar.",
       "Cambia a 2D para ver la capa de edificios en vista cenital, sin extrusión, o vuelve a 3D para recuperar los volúmenes; la temática y la selección se conservan.",
     ],
     alcance: [
@@ -340,7 +340,7 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
     ],
     limitaciones: [
       LOD1_DATUM_NOTE,
-      "La reutilización de Catastro y MDT02 está aceptada por el mantenedor, pero falta registrar la evidencia (URL, fecha y atribución literal) antes de presentar la capa como publicación; se ofrece para validación.",
+      "La reutilización de Catastro y MDT02 está aceptada por el mantenedor y su evidencia consta en los manifiestos del LOD1. La capa transforma los datos del Catastro: no sustituye a sus productos ni tiene fehaciencia sobre las circunstancias físicas, jurídicas o económicas de los inmuebles; las cotas derivan del MDT02 (obra derivada, CC-BY 4.0 scne.es). Se ofrece para validación.",
       "La volumetría es aproximada: no modela cubiertas, cuerpos interiores ni patios detallados.",
       "La extrusión relativa no incorpora la pendiente del terreno y no sustituye a un levantamiento.",
       "No se permiten mediciones métricas combinadas entre LOD1 y PNOA 3D.",

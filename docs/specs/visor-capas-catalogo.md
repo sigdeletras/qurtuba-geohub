@@ -45,7 +45,9 @@ para combinarlas, ordenarlas, consultarlas y descargarlas sin salir del mapa.
 ### Scenario 1: Buscar y cargar
 Given el visor abierto en 2D
 When abro «Catálogo», busco «taxi» y pulso «Cargar capa» en «Paradas de Taxi»
-Then la capa aparece en el mapa, el mapa se encuadra a su extensión y el recurso figura en «Capas cargadas» y marcado como cargado en el catálogo.
+Then la capa aparece en el mapa, el recurso figura en «Capas cargadas» y marcado como cargado en el catálogo.
+
+> Nota de vigencia (2026-12-27, #209): cargar una capa desde el panel ya no encuadra el mapa; se conservan el encuadre y la vista 2D/3D. Si la capa queda fuera del encuadre actual no se muestra ningún aviso: el botón «Centrar» de «Capas cargadas» lleva a su extensión (conservando inclinación y giro). La carga por URL (`?cat=`) sí encuadra la unión de las capas.
 
 ### Scenario 2: Filtros
 Given el panel «Catálogo» abierto

@@ -968,6 +968,19 @@ def build_pilot(
         },
         "vertical_datum_status": "unverified",
         "license_status": license_status,
+        **(
+            {
+                "license": {
+                    "status": license_status,
+                    "accepted_at": "2026-12-27",
+                    "checked_at": LICENSE_CHECKED_AT,
+                    "sources": LICENSE_EVIDENCE,
+                    "pending": LICENSE_PENDING,
+                }
+            }
+            if license_status != "pending"
+            else {}
+        ),
         "attribution": _attribution(license_status),
         "extrusion": {
             "method": "relative_from_map_plane",
@@ -1039,6 +1052,71 @@ def build_pilot(
     )
 
 
+LICENSE_CHECKED_AT = "2026-12-27"
+
+LICENSE_EVIDENCE: dict[str, Any] = {
+    "catastro": {
+        "document": (
+            "Licencia de acceso y uso de los servicios y conjuntos de datos "
+            "INSPIRE de la Dirección General del Catastro (Parcela Catastral, "
+            "Direcciones, Edificios)"
+        ),
+        "version": "1.0 (julio 2016)",
+        "url": "https://www.catastro.hacienda.gob.es/webinspire/documentos/Licencia.pdf",
+        "license": "Licencia de cesión de derechos propia del Catastro (no es CC BY).",
+        "attribution": (
+            "El documento no fija una fórmula de atribución; se cita a la "
+            "Dirección General del Catastro como origen de los datos."
+        ),
+        "conditions": [
+            "«Se autoriza el uso público, incluido el comercial, de la información "
+            "catastral que haya sido sometida a cualquier proceso previo de "
+            "transformación».",
+            "«no se autoriza la difusión, distribución o comercialización de la "
+            "información original suministrada».",
+            "«La transformación de la información catastral no podrá suponer "
+            "alteración del contenido de la información catastral ni "
+            "desnaturalización de su sentido».",
+            "Los nuevos productos no suplantarán a los del Catastro: se entiende "
+            "que suplantan si se identifican como «cartografía catastral», "
+            "«información catastral» o términos equivalentes que puedan inducir "
+            "a confusión.",
+            "La información distribuida a terceros «carecerá de fehaciencia» "
+            "respecto de las circunstancias físicas, jurídicas o económicas de "
+            "los inmuebles; la DG del Catastro no es responsable de los "
+            "productos generados.",
+        ],
+    },
+    "mdt02": {
+        "product": "MDT02-cob2 2015-2021",
+        "policy_url": "https://centrodedescargas.cnig.es/CentroDescargas/politica-datos",
+        "license_url": (
+            "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf"
+        ),
+        "product_table_url": "https://www.scne.es/productos.html",
+        "legal_basis": "Orden FOM/2807/2015",
+        "license": (
+            "CC-BY 4.0 (uso libre y gratuito con mención del origen y propiedad)."
+        ),
+        "attribution_derived_work": (
+            "Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es"
+        ),
+        "metadata_rule": (
+            "Al generar un nuevo conjunto de datos por modificación, la expresión "
+            "de reconocimiento debe incluirse también en los metadatos (resumen, "
+            "linaje y restricciones de acceso o equivalentes)."
+        ),
+    },
+}
+
+LICENSE_PENDING = [
+    "Confirmar por el mantenedor que el GeoJSON publicado (huella y atributos del "
+    "Catastro transformados en volúmenes agregados) cumple la condición de "
+    "transformación del Catastro; no es asesoramiento jurídico.",
+    "PNOA queda fuera de esta evidencia.",
+]
+
+
 def _attribution(license_status: str) -> str:
     if license_status == "pending":
         return (
@@ -1047,9 +1125,10 @@ def _attribution(license_status: str) -> str:
             "Condiciones de reutilización del derivado pendientes de registro."
         )
     return (
-        "Building y BuildingPart de la Dirección General del Catastro; cotas "
-        "derivadas de MDT02 (IGN/CNIG). Fórmula de atribución literal pendiente de "
-        "registro."
+        f"{LICENSE_EVIDENCE['mdt02']['attribution_derived_work']}. Elaborado a "
+        "partir de datos INSPIRE (Edificios) de la Dirección General del Catastro, "
+        "transformados; no sustituye a los productos del Catastro ni tiene "
+        "fehaciencia."
     )
 
 
@@ -1071,9 +1150,9 @@ def _license_limitation(license_status: str) -> str:
         )
     return (
         "Reutilización de Catastro y MDT02 aceptada por el mantenedor (2026-12-27); "
-        "falta registrar la URL de las condiciones oficiales, la fecha de "
-        "comprobación y la fórmula de atribución literal antes de publicar. "
-        "PNOA queda fuera de esta aceptación."
+        "condiciones oficiales y atribución registradas en `license` (comprobadas el "
+        f"{LICENSE_CHECKED_AT}). Queda pendiente la confirmación de la condición de "
+        "transformación del Catastro. PNOA queda fuera de esta aceptación."
     )
 
 

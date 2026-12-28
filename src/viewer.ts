@@ -9,6 +9,7 @@ import type { Tile3DLayer } from "@deck.gl/geo-layers";
 import type { Layer } from "@deck.gl/core";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./style.css";
+import { bindPanelClose, renderPanelHead } from "./panel-close";
 import {
   MEDICIONES,
   PNOA_UNAVAILABLE_MESSAGE,
@@ -156,7 +157,12 @@ function renderLod1StatsPanel(activo: boolean): string {
 
 function renderLod1Legend(): string {
   return `
-    <div class="lod1-legend" role="group" aria-label="Leyenda: Uso prioritario">
+    <details class="lod1-legend" id="lod1-legend">
+      <summary class="lod1-legend-summary">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="3" y="5" width="3" height="3" rx="0.6"/><rect x="3" y="11" width="3" height="3" rx="0.6"/><rect x="3" y="17" width="3" height="3" rx="0.6"/></svg>
+        <span class="lod1-legend-summary-open">Ver leyenda</span>
+        <span class="lod1-legend-summary-close">Ocultar leyenda</span>
+      </summary>
       <p class="lod1-legend-title" id="lod1-legend-title">Uso prioritario</p>
       <ul class="lod1-legend-list" id="lod1-legend-list">
         ${LOD1_USE_LEGEND.map(
@@ -166,7 +172,7 @@ function renderLod1Legend(): string {
             )}"></span>${label}</li>`,
         ).join("")}
       </ul>
-    </div>
+    </details>
   `;
 }
 
@@ -309,6 +315,7 @@ function renderMenuPanel(vistaActiva: Vista): string {
 
   return `
     <div class="tool-group-panel" id="menu-mediciones" role="group" aria-label="Herramientas de Mediciones" hidden>
+      ${renderPanelHead("Mediciones", "menu-mediciones", "el menú de mediciones")}
       ${gruposVista}
     </div>
   `;
@@ -326,6 +333,7 @@ function renderCapasPanel(
   const lod1 = getCapa("lod1-noroeste");
   return `
     <div class="tool-group-panel" id="menu-capas" role="group" aria-label="Capas del visor" hidden>
+      ${renderPanelHead("Capas", "menu-capas", "el menú de capas")}
       <div class="layer-controls">
         <button type="button" class="layer-toggle" data-layer="pnoa-3d" aria-pressed="${capaActiva["pnoa-3d"]}" aria-describedby="layer-pnoa-3d-hint"${vistaActiva === "3d" ? "" : " disabled"}>
           <span class="layer-toggle-name">${pnoa?.nombre ?? "Teselas 3D PNOA"}</span>
@@ -387,26 +395,33 @@ function renderToolDock(estado: EstadoVisor): string {
 function renderLod1SelectionPanel(): string {
   return `
     <section class="tool-context lod1-selection" id="lod1-selection" aria-labelledby="lod1-selection-heading" hidden>
-      <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de la capa LOD1">
-        <label class="lod1-ambito-label" for="lod1-ambito-select">Ámbito</label>
-        <select id="lod1-ambito-select" class="lod1-ambito-select"></select>
-        <button type="button" data-lod1-action="center">Centrar en el ámbito</button>
-        <button type="button" data-lod1-action="clear" disabled>Limpiar selección</button>
+      <div class="lod1-ambito">
+        <div class="lod1-ambito-head">
+          <label class="lod1-ambito-label" for="lod1-ambito-select">Ámbito</label>
+          <button type="button" class="lod1-panel-close" data-lod1-action="close" aria-label="Cerrar el panel de edificios" title="Cerrar el panel de edificios">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="lod1-ambito-controls">
+          <select id="lod1-ambito-select" class="lod1-ambito-select"></select>
+          <button type="button" class="lod1-center-button" data-lod1-action="center" aria-label="Centrar en el ámbito" title="Centrar en el ámbito">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          </button>
+        </div>
       </div>
+      <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>No hay edificios LOD1 en el encuadre actual. Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.</p>
+      <p class="lod1-address-notice" id="lod1-ambitos-notice" role="status" aria-live="polite" hidden></p>
       <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
+      <div class="lod1-ficha" id="lod1-selection-fields"></div>
+      <p class="tool-result" id="lod1-selection-status">Selecciona un edificio en el mapa para ver su ficha.</p>
+      <p class="lod1-address-notice" id="lod1-address-notice" role="status" aria-live="polite" hidden></p>
+      <p class="visually-hidden" id="lod1-selection-announcement" role="status" aria-live="polite"></p>
       <div class="lod1-theme" role="group" aria-label="Temática de la capa LOD1">
-        <button type="button" class="lod1-theme-button" data-lod1-theme="use" aria-pressed="true">Uso prioritario</button>
-        <button type="button" class="lod1-theme-button" data-lod1-theme="dwellings" aria-pressed="false">Inmuebles residenciales</button>
+        <button type="button" class="lod1-theme-button" data-lod1-theme="use" aria-pressed="true" aria-label="Uso prioritario" title="Uso prioritario">Uso</button>
+        <button type="button" class="lod1-theme-button" data-lod1-theme="dwellings" aria-pressed="false" aria-label="Inmuebles residenciales" title="Inmuebles residenciales">Residenciales</button>
         <button type="button" class="lod1-theme-button" data-lod1-theme="construction" aria-pressed="false">Construcción</button>
       </div>
       ${renderLod1Legend()}
-      <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>No hay edificios LOD1 en el encuadre actual. Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.</p>
-      <p class="lod1-address-notice" id="lod1-ambitos-notice" role="status" aria-live="polite" hidden></p>
-      <div class="lod1-address" id="lod1-selection-address"></div>
-      <dl class="lod1-attributes" id="lod1-selection-fields"></dl>
-      <p class="tool-result" id="lod1-selection-status">Haz clic en un edificio para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.</p>
-      <p class="lod1-address-notice" id="lod1-address-notice" role="status" aria-live="polite" hidden></p>
-      <p class="visually-hidden" id="lod1-selection-announcement" role="status" aria-live="polite"></p>
     </section>
   `;
 }
@@ -437,6 +452,7 @@ function renderContextPanels(lod1Activo: boolean): string {
   if (hasPnoa3d) {
     paneles.push(`
       <div class="tool-context" id="pnoa-coordinate-context" hidden>
+        ${renderPanelHead("Consulta PNOA 3D", "pnoa-coordinate-context", "la consulta PNOA 3D")}
         <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de consulta PNOA 3D">
           <button type="button" data-pnoa-action="copy" disabled>Copiar</button>
           <button type="button" data-pnoa-action="clear">Limpiar</button>
@@ -671,7 +687,9 @@ export function construirAtribucionCustom(estado: {
   }
   const fuentesLod1 = lod1Activa ? (estado.lod1Fuentes ?? []) : [];
   if (lod1Activa) {
-    partes.push("LOD1: Catastro (Building y BuildingPart) y MDT02 · IGN/CNIG.");
+    partes.push(
+      "LOD1: Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es · datos INSPIRE de la Dirección General del Catastro, transformados.",
+    );
     if (fuentesLod1.length > 0) {
       partes.push(fuentesLod1.join(" · "));
     }
@@ -761,6 +779,7 @@ export function renderViewer(root: HTMLElement): void {
   let atribucionesDeCatalogo: string[] = [];
   let lod1Fuentes: string[] = [];
 
+  bindPanelClose(root);
   const toolMenus = setupToolMenus(root, {
     onOpen: () => {
       searchController?.close();
@@ -777,6 +796,10 @@ export function renderViewer(root: HTMLElement): void {
     estadoInicial.vista,
   );
   const initialBasemap = DEFAULT_BASEMAP_ID;
+
+  mapContainer.addEventListener("pointerdown", () => {
+    window.getSelection()?.removeAllRanges();
+  });
 
   const map = new MapLibreMap({
     container: mapContainer,

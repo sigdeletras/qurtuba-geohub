@@ -176,7 +176,7 @@ function renderFichaGeneralVisor(): string {
               "El valor Z devuelto por PNOA 3D se muestra como valor bruto del servicio; no se etiqueta como altitud ni se usa para mediciones verticales.",
               "No se permiten mediciones métricas combinadas entre LOD1 y PNOA 3D.",
               "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen.",
-              "La reutilización de Catastro y MDT02 está aceptada por el mantenedor, pero falta registrar la evidencia (URL, fecha y atribución literal) antes de presentar la capa como publicación; la capa LOD1 se ofrece para validación.",
+              "La reutilización de Catastro y MDT02 está aceptada por el mantenedor y su evidencia consta en los manifiestos del LOD1. La capa transforma los datos del Catastro: no sustituye a sus productos ni tiene fehaciencia sobre las circunstancias físicas, jurídicas o económicas de los inmuebles; las cotas derivan del MDT02 (obra derivada, CC-BY 4.0 scne.es). Se ofrece para validación.",
               "Los resultados de medición, la selección del mapa base y el estado de las capas no se guardan al recargar la página.",
             ])}
           </section>

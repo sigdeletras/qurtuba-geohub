@@ -1167,6 +1167,8 @@ main {
 
 .lod1-selection {
   max-height: min(72vh, 560px);
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-user-select: none;
   user-select: none;
@@ -1226,13 +1228,26 @@ main {
   outline-offset: 1px;
 }
 
-.lod1-legend-title {
-  margin: 0;
+.lod1-legend-summary {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 0.25rem;
   color: var(--color-muted);
+  cursor: pointer;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.lod1-legend-summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.lod1-legend[open] > .lod1-legend-summary {
+  margin-bottom: 0.3rem;
 }
 
 .lod1-legend-list {

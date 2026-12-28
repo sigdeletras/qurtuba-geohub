@@ -856,7 +856,7 @@ describe("createLod1SelectionPanel", () => {
       "#lod1-selection-announcement",
     );
     expect(orientation?.hidden).toBe(false);
-    expect(orientation?.textContent).toContain("Haz clic en un edificio");
+    expect(orientation?.textContent).toContain("Selecciona un edificio");
     expect(announcement?.getAttribute("role")).toBe("status");
     expect(announcement?.getAttribute("aria-live")).toBe("polite");
     expect(announcement?.classList.contains("visually-hidden")).toBe(true);
@@ -1062,6 +1062,10 @@ describe("createLod1SelectionPanel", () => {
     expect(dwellingsButton?.textContent).toBe("Residenciales");
     expect(dwellingsButton?.getAttribute("aria-label")).toBe("Inmuebles residenciales");
     expect(root.querySelector('[data-lod1-theme="edition"]')).toBeNull();
+    const legend = root.querySelector<HTMLDetailsElement>("details.lod1-legend");
+    expect(legend).not.toBeNull();
+    expect(legend?.open).toBe(false);
+    expect(legend?.querySelector("summary")?.textContent).toContain("Leyenda:");
     expect(title?.textContent).toBe("Nº de inmuebles residenciales");
     expect(list?.querySelectorAll("li")).toHaveLength(8);
     expect(list?.textContent).toContain("0 inmuebles residenciales");

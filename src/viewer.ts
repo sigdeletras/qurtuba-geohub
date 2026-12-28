@@ -156,8 +156,8 @@ function renderLod1StatsPanel(activo: boolean): string {
 
 function renderLod1Legend(): string {
   return `
-    <div class="lod1-legend" role="group" aria-label="Leyenda: Uso prioritario">
-      <p class="lod1-legend-title" id="lod1-legend-title">Uso prioritario</p>
+    <details class="lod1-legend" id="lod1-legend">
+      <summary class="lod1-legend-summary">Leyenda: <span class="lod1-legend-title" id="lod1-legend-title">Uso prioritario</span></summary>
       <ul class="lod1-legend-list" id="lod1-legend-list">
         ${LOD1_USE_LEGEND.map(
           ({ use, label }) =>
@@ -166,7 +166,7 @@ function renderLod1Legend(): string {
             )}"></span>${label}</li>`,
         ).join("")}
       </ul>
-    </div>
+    </details>
   `;
 }
 
@@ -400,7 +400,7 @@ function renderLod1SelectionPanel(): string {
       <p class="lod1-address-notice" id="lod1-ambitos-notice" role="status" aria-live="polite" hidden></p>
       <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
       <div class="lod1-ficha" id="lod1-selection-fields"></div>
-      <p class="tool-result" id="lod1-selection-status">Haz clic en un edificio para consultar sus atributos; haz clic fuera, pulsa Escape o cierra el panel para deseleccionar.</p>
+      <p class="tool-result" id="lod1-selection-status">Selecciona un edificio en el mapa para ver su ficha.</p>
       <p class="lod1-address-notice" id="lod1-address-notice" role="status" aria-live="polite" hidden></p>
       <p class="visually-hidden" id="lod1-selection-announcement" role="status" aria-live="polite"></p>
       <div class="lod1-theme" role="group" aria-label="Temática de la capa LOD1">

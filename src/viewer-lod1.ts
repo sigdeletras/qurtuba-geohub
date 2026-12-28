@@ -179,8 +179,7 @@ export type Lod1SelectionPanel = {
   ) => void;
 };
 
-const DEFAULT_MESSAGE =
-  "Haz clic en un edificio para consultar sus atributos; haz clic fuera, pulsa Escape o cierra el panel para deseleccionar.";
+const DEFAULT_MESSAGE = "Selecciona un edificio en el mapa para ver su ficha.";
 
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const areaFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
@@ -1319,13 +1318,22 @@ export function createLod1SelectionPanel(
   const themeButtons = Array.from(
     root.querySelectorAll<HTMLButtonElement>("[data-lod1-theme]"),
   );
-  const legendContainer = root.querySelector<HTMLElement>(".lod1-legend");
+  const legendContainer = root.querySelector<HTMLDetailsElement>(".lod1-legend");
   const legendTitle = root.querySelector<HTMLElement>("#lod1-legend-title");
   const legendList = root.querySelector<HTMLElement>("#lod1-legend-list");
   const addressNotice = root.querySelector<HTMLElement>("#lod1-address-notice");
 
   if (!panel || !fields || !message) {
     throw new Error("No se encontró el panel LOD1 del visor.");
+  }
+
+  // En pantallas pequeñas la leyenda empieza plegada para dejar espacio al mapa.
+  if (
+    legendContainer &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(min-width: 741px)").matches
+  ) {
+    legendContainer.open = true;
   }
 
   let enabled = false;
@@ -1377,9 +1385,6 @@ export function createLod1SelectionPanel(
   const setLegend = (legend: Lod1Legend): void => {
     if (legendTitle) {
       legendTitle.textContent = legend.title;
-    }
-    if (legendContainer) {
-      legendContainer.setAttribute("aria-label", `Leyenda: ${legend.title}`);
     }
     if (!legendList) {
       return;

@@ -330,6 +330,49 @@ describe("gestor de capas del catálogo", () => {
     await gestor.cargarVarias([ECO, "x/y", TAXI]);
     expect(gestor.capas().map((c) => c.ref)).toEqual([ECO, TAXI]);
   });
+  it("restaura capas ocultas sin encuadrar cuando el enlace fija la cámara", async () => {
+    const { gestor, mapa } = crear();
+    await gestor.cargarVarias([ECO, TAXI], { encuadrar: false, ocultas: [TAXI] });
+
+    expect(mapa.fitBounds).not.toHaveBeenCalled();
+    expect(gestor.capas().map((c) => [c.ref, c.visible])).toEqual([
+      [ECO, true],
+      [TAXI, false],
+    ]);
+    expect(mapa.setLayoutProperty).toHaveBeenCalledWith(
+      `catalogo:${TAXI}:circle`,
+      "visibility",
+      "none",
+    );
+  });
+
+  it("no deshace lo que el usuario añade o reordena mientras cargan las del enlace", async () => {
+    let soltar: () => void = () => {};
+    const espera = new Promise<void>((resolver) => {
+      soltar = resolver;
+    });
+    const gestor = crearGestorCapasCatalogo(
+      mapaFalso().mapa as unknown as MapaCatalogo,
+      catalogo,
+      {
+        onChange: () => {},
+        onMensaje: () => {},
+        obtenerGeoJson: async (url) => {
+          if (url.includes("distritos")) await espera;
+          return { type: "FeatureCollection", features: [] };
+        },
+      },
+    );
+    const carga = gestor.cargarVarias([DISTRITOS, ECO, TAXI]);
+    await vi.waitFor(() => expect(gestor.capas()).toHaveLength(2));
+    gestor.mover(TAXI, "arriba");
+
+    soltar();
+    await carga;
+
+    expect(gestor.capas().map((c) => c.ref)).toEqual([DISTRITOS, TAXI, ECO]);
+  });
+
   it("distingue las propiedades de estilo KML de los atributos", () => {
     for (const clave of ["styleUrl", "fill", "stroke-width", "marker-color"]) {
       expect(esPropiedadEstilo(clave)).toBe(true);

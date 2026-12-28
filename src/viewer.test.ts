@@ -1,16 +1,62 @@
-import { describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { configEfectiva, crearEstadoVisor } from "./viewer-capabilities";
 import { createMeasurementTools } from "./viewer-measurements-2d";
-import { EXPLORADOR, VISTA_AEREA } from "./viewer-test-support";
+import { EXPLORADOR, GEMELO, VISTA_AEREA } from "./viewer-test-support";
 import {
   calcularCamaraVista,
   colapsarControlAtribucion,
   construirAtribucionCustom,
+  renderViewer,
   renderViewerLayout,
   setupToolMenus,
   setupToolbarLayout,
 } from "./viewer";
+
+// Solo para las pruebas que montan el visor completo: un mapa sin WebGL.
+const mapas = vi.hoisted(() => ({ creados: [] as unknown[] }));
+vi.mock("maplibre-gl", () => {
+  class Control {}
+  class Map {
+    constructor(public opciones: Record<string, unknown>) {
+      mapas.creados.push(this);
+    }
+    on = vi.fn();
+    once = vi.fn();
+    off = vi.fn();
+    addControl = vi.fn();
+    removeControl = vi.fn();
+    hasControl = vi.fn(() => true);
+    isStyleLoaded = vi.fn(() => false);
+    setMinZoom = vi.fn();
+    setMaxZoom = vi.fn();
+    jumpTo = vi.fn();
+    easeTo = vi.fn();
+    getCenter = () => ({ lng: -4.78, lat: 37.88 });
+    getZoom = () => 15;
+    getBearing = () => 0;
+    getPitch = () => 0;
+    doubleClickZoom = { enable: vi.fn(), disable: vi.fn() };
+    getCanvas = () => ({ style: {} });
+    addSource = vi.fn();
+    addLayer = vi.fn();
+    moveLayer = vi.fn();
+    setLayoutProperty = vi.fn();
+    setPaintProperty = vi.fn();
+    fitBounds = vi.fn();
+    getSource = () => undefined;
+    getLayer = () => undefined;
+  }
+  return {
+    Map,
+    AttributionControl: Control,
+    NavigationControl: Control,
+    ScaleControl: Control,
+    Popup: Control,
+    Marker: Control,
+  };
+});
 
 function createFakeMap(): MapLibreMap {
   return {
@@ -473,5 +519,175 @@ describe("setupToolMenus", () => {
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
 
     root.remove();
+  });
+});
+
+type MapaFalso = {
+  opciones: Record<string, unknown>;
+  jumpTo: ReturnType<typeof vi.fn>;
+  easeTo: ReturnType<typeof vi.fn>;
+  isStyleLoaded: ReturnType<typeof vi.fn>;
+  on: ReturnType<typeof vi.fn>;
+};
+
+/** Monta el visor completo sin red sobre la URL indicada. */
+function abrirVisor(app: typeof GEMELO, url: string) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => new Promise(() => {})),
+  );
+  window.history.replaceState(null, "", url);
+  const root = document.createElement("div");
+  document.body.appendChild(root);
+  renderViewer(root, app);
+  const mapa = mapas.creados.at(-1) as MapaFalso;
+  const estiloCargado = (): void => {
+    const [, preparar] = mapa.on.mock.calls.find(
+      ([evento]) => evento === "style.load",
+    )!;
+    (preparar as () => void)();
+  };
+  return { root, mapa, estiloCargado };
+}
+
+describe("enlace de la vista en el visor", () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.unstubAllGlobals();
+  });
+
+  it("el cambio 2D/3D conserva las capas del catálogo y el resto de parámetros", () => {
+    const { root } = abrirVisor(GEMELO, "/gemelo.html?catalogo=a%2Fb&base=osm");
+
+    root.querySelector<HTMLButtonElement>('.view-button[data-view="2d"]')?.click();
+
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get("view")).toBe("2d");
+    expect(params.get("catalogo")).toBe("a/b");
+    expect(params.get("base")).toBe("osm");
+  });
+
+  it("abre con la cámara y el mapa base del enlace sin que la vista 3D los pise", () => {
+    const { mapa, estiloCargado } = abrirVisor(
+      GEMELO,
+      "/gemelo.html?cam=-4.8,37.89,17,30,40&base=osm",
+    );
+    estiloCargado();
+
+    expect(mapa.opciones).toMatchObject({
+      center: [-4.8, 37.89],
+      zoom: 17,
+      bearing: 30,
+      pitch: 40,
+    });
+    expect(JSON.stringify(mapa.opciones.style)).toContain("openstreetmap");
+    expect(mapa.jumpTo).not.toHaveBeenCalled();
+    expect(mapa.easeTo).not.toHaveBeenCalled();
+  });
+
+  it("genera el enlace desde el estado real al pulsar Compartir", () => {
+    const { root } = abrirVisor(
+      GEMELO,
+      "/gemelo.html?base=osm&tema=construction&ambito=santa-cruz&catalogo=a%2Fb&ocultas=a%2Fb",
+    );
+
+    root.querySelector<HTMLButtonElement>("#share-toggle")?.click();
+
+    expect(root.querySelector<HTMLInputElement>("#share-url")?.value).toContain(
+      "/gemelo.html?cam=-4.780000,37.880000,15.00,0.0,0.0&base=osm&catalogo=a/b&ocultas=a/b&tema=construction&ambito=santa-cruz",
+    );
+  });
+
+  it("avisa de un enlace dañado y abre con los valores por defecto", () => {
+    const { root, mapa } = abrirVisor(EXPLORADOR, "/visor.html?cam=abc&base=x");
+
+    expect(root.querySelector("#viewer-notice")?.textContent).toContain(
+      "La posición del enlace no es válida",
+    );
+    expect(root.querySelector("#viewer-notice")?.textContent).toContain("mapa base");
+    expect(mapa.opciones.zoom).toEqual(configEfectiva(null, "2d").zoom);
+  });
+});
+
+describe("enlace mientras cargan las capas", () => {
+  const DISTRITOS = "movilidad-cartografia/distritos";
+  const TAXI = "movilidad-cartografia/paradas-de-taxi";
+  const vacio = { type: "FeatureCollection", features: [] };
+
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.unstubAllGlobals();
+  });
+
+  /** Abre el Explorador; la capa de taxis queda pendiente hasta llamar a `fallar`. */
+  async function abrirConCapaPendiente(consulta: string) {
+    const indice: unknown = JSON.parse(
+      readFileSync("public/data/catalogo/index.json", "utf8"),
+    );
+    let fallar: () => void = () => {};
+    const respuesta = (datos: unknown) => ({
+      ok: true,
+      json: () => Promise.resolve(datos),
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url.includes("index.json")) return Promise.resolve(respuesta(indice));
+        if (url.includes("taxi")) {
+          return new Promise((_, rechazar) => {
+            fallar = () => rechazar(new Error("sin red"));
+          });
+        }
+        return Promise.resolve(respuesta(vacio));
+      }),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    window.history.replaceState(null, "", `/visor.html?${consulta}`);
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewer(root, EXPLORADOR);
+    await vi.waitFor(() =>
+      expect(root.querySelector(".catalog-layer-check")).not.toBeNull(),
+    );
+    const enlace = (): URLSearchParams => {
+      root.querySelector<HTMLButtonElement>("#share-toggle")?.click();
+      const url = root.querySelector<HTMLInputElement>("#share-url")!.value;
+      root.querySelector<HTMLButtonElement>("#share-toggle")?.click();
+      return new URL(url).searchParams;
+    };
+    return { root, enlace, fallar: () => fallar() };
+  }
+
+  it("refleja la capa ocultada y conserva la pendiente con su visibilidad", async () => {
+    const { root, enlace, fallar } = await abrirConCapaPendiente(
+      `catalogo=${DISTRITOS},${TAXI}&ocultas=${TAXI}`,
+    );
+
+    root.querySelector<HTMLInputElement>(".catalog-layer-check")?.click();
+
+    expect(enlace().get("catalogo")).toBe(`${DISTRITOS},${TAXI}`);
+    expect(enlace().get("ocultas")).toBe(`${DISTRITOS},${TAXI}`);
+
+    fallar();
+    await vi.waitFor(() => {
+      const barra = new URLSearchParams(window.location.search);
+      expect(barra.get("catalogo")).toBe(DISTRITOS);
+      expect(barra.get("ocultas")).toBe(DISTRITOS);
+    });
+    expect(enlace().get("catalogo")).toBe(DISTRITOS);
+  });
+
+  it("si falla una capa oculta, `ocultas` no queda huérfana", async () => {
+    const { fallar } = await abrirConCapaPendiente(
+      `catalogo=${DISTRITOS},${TAXI}&ocultas=${TAXI}`,
+    );
+
+    fallar();
+
+    await vi.waitFor(() => {
+      const barra = new URLSearchParams(window.location.search);
+      expect(barra.get("catalogo")).toBe(DISTRITOS);
+      expect(barra.has("ocultas")).toBe(false);
+    });
   });
 });

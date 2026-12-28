@@ -250,6 +250,23 @@ export function colocarCapa(
   return copia;
 }
 
+/**
+ * Inserta una capa de un enlace respetando su orden: delante de la primera capa
+ * ya presente que vaya después en `orden`. Las demás no se mueven, así que se
+ * conserva lo que el usuario haya reordenado o añadido mientras cargaban.
+ */
+export function insertarSegunOrden<T extends { ref: string }>(
+  capas: readonly T[],
+  capa: T,
+  orden: readonly string[],
+): T[] {
+  const posicion = orden.indexOf(capa.ref);
+  const siguiente = capas.findIndex((otra) => orden.indexOf(otra.ref) > posicion);
+  const copia = [...capas];
+  copia.splice(siguiente < 0 ? copia.length : siguiente, 0, capa);
+  return copia;
+}
+
 /** `arriba` acerca la capa al principio de la lista (se dibuja encima). */
 export function moverCapa(
   capas: CapaCatalogo[],
@@ -382,8 +399,14 @@ export type GestorCapasCatalogo = {
   /** GeoJSON en caché de una capa cargada. */
   datos: (ref: string) => GeoJSON.GeoJSON | undefined;
   estaCargando: (ref: string) => boolean;
-  cargar: (ref: string, opciones?: { encuadrar?: boolean }) => Promise<boolean>;
-  cargarVarias: (refs: string[]) => Promise<void>;
+  cargar: (
+    ref: string,
+    opciones?: { encuadrar?: boolean; visible?: boolean; orden?: readonly string[] },
+  ) => Promise<boolean>;
+  cargarVarias: (
+    refs: string[],
+    opciones?: { encuadrar?: boolean; ocultas?: readonly string[] },
+  ) => Promise<void>;
   quitar: (ref: string) => void;
   alternar: (ref: string) => void;
   mover: (ref: string, direccion: "arriba" | "abajo") => void;
@@ -805,6 +828,15 @@ export function crearGestorCapasCatalogo(
     eliminarIcono(ref);
   };
 
+  const fijarVisibilidad = (ref: string, visible: boolean): void => {
+    for (const sufijo of sufijos) {
+      const id = idCapa(ref, sufijo);
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+      }
+    }
+  };
+
   const encuadrarRecursos = (recursos: Recurso[]): void => {
     const limites = limitesUnion(recursos);
     // fitBounds reinicia la inclinación y el giro: se conservan los actuales para no
@@ -844,7 +876,16 @@ export function crearGestorCapasCatalogo(
         await conEstiloListo(() =>
           anadirAlMapa(ref, recurso, datos, estiloPorDefecto(dataset, recurso)),
         );
-        cambiar(agregarCapa(capas, ref, estiloPorDefecto(dataset, recurso)));
+        let nuevas = agregarCapa(capas, ref, estiloPorDefecto(dataset, recurso));
+        if (opciones.orden) {
+          const [nueva, ...resto] = nuevas as [CapaCatalogo, ...CapaCatalogo[]];
+          nuevas = insertarSegunOrden(resto, nueva, opciones.orden);
+        }
+        if (opciones.visible === false) {
+          fijarVisibilidad(ref, false);
+          nuevas = alternarCapa(nuevas, ref);
+        }
+        cambiar(nuevas);
         ordenarEnMapa();
         if (opciones.encuadrar !== false) encuadrarRecursos([recurso]);
         hooks.onMensaje(`Capa cargada: ${recurso.nombre}.`);
@@ -862,21 +903,21 @@ export function crearGestorCapasCatalogo(
       }
     },
 
-    async cargarVarias(refs) {
+    async cargarVarias(refs, opciones = {}) {
       const resultados = await Promise.all(
-        refs.map((ref) => gestor.cargar(ref, { encuadrar: false })),
+        refs.map((ref) =>
+          gestor.cargar(ref, {
+            encuadrar: false,
+            visible: !opciones.ocultas?.includes(ref),
+            orden: refs,
+          }),
+        ),
       );
       const cargadas = refs
         .filter((_, i) => resultados[i])
         .map((ref) => buscarRecurso(catalogo, ref)?.recurso)
         .filter((recurso): recurso is Recurso => Boolean(recurso));
-      encuadrarRecursos(cargadas);
-      // Las cargas terminan en orden arbitrario: se restaura el orden de la URL.
-      const orden = new Map(refs.map((ref, i) => [ref, i]));
-      cambiar(
-        [...capas].sort((a, b) => (orden.get(a.ref) ?? 0) - (orden.get(b.ref) ?? 0)),
-      );
-      ordenarEnMapa();
+      if (opciones.encuadrar !== false) encuadrarRecursos(cargadas);
     },
 
     quitar(ref) {
@@ -890,12 +931,7 @@ export function crearGestorCapasCatalogo(
       const nuevas = alternarCapa(capas, ref);
       const capa = nuevas.find((item) => item.ref === ref);
       if (!capa) return;
-      for (const sufijo of sufijos) {
-        const id = idCapa(ref, sufijo);
-        if (map.getLayer(id)) {
-          map.setLayoutProperty(id, "visibility", capa.visible ? "visible" : "none");
-        }
-      }
+      fijarVisibilidad(ref, capa.visible);
       cambiar(nuevas);
       hooks.onMensaje(capa.visible ? "Capa visible." : "Capa oculta.");
     },

@@ -388,7 +388,12 @@ function renderLod1SelectionPanel(): string {
   return `
     <section class="tool-context lod1-selection" id="lod1-selection" aria-labelledby="lod1-selection-heading" hidden>
       <div class="lod1-ambito">
-        <label class="lod1-ambito-label" for="lod1-ambito-select">Ámbito</label>
+        <div class="lod1-ambito-head">
+          <label class="lod1-ambito-label" for="lod1-ambito-select">Ámbito</label>
+          <button type="button" class="lod1-panel-close" data-lod1-action="close" aria-label="Cerrar el panel de edificios" title="Cerrar el panel de edificios">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
         <div class="lod1-ambito-controls">
           <select id="lod1-ambito-select" class="lod1-ambito-select"></select>
           <button type="button" class="lod1-center-button" data-lod1-action="center" aria-label="Centrar en el ámbito" title="Centrar en el ámbito">

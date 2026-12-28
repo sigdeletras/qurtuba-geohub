@@ -796,13 +796,29 @@ describe("createLod1SelectionPanel", () => {
     );
     expect(onClear).toHaveBeenCalledTimes(1);
 
+    // El botón «Cerrar» del panel pliega todo el panel y deselecciona.
+    const closeButton = root.querySelector<HTMLButtonElement>(
+      '[data-lod1-action="close"]',
+    );
+    expect(closeButton?.getAttribute("aria-label")).toBe(
+      "Cerrar el panel de edificios",
+    );
+    panel.show(selection);
+    closeButton?.click();
+    expect(container?.hidden).toBe(true);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(panel.isOpen()).toBe(false);
+    expect(onClear).toHaveBeenCalledTimes(2);
+    expect(document.activeElement === toggle || !toggle?.isConnected).toBe(true);
+    panel.setOpen(true);
+
     // Cerrar el panel con su botón también deselecciona.
     panel.show(selection);
     toggle?.click();
     expect(container?.hidden).toBe(true);
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
     expect(panel.isOpen()).toBe(false);
-    expect(onClear).toHaveBeenCalledTimes(2);
+    expect(onClear).toHaveBeenCalledTimes(3);
     expect(fields?.querySelectorAll("dt")).toHaveLength(0);
 
     panel.show(selection);

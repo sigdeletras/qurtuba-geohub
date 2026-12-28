@@ -1312,6 +1312,9 @@ export function createLod1SelectionPanel(
   const centerButton = root.querySelector<HTMLButtonElement>(
     '[data-lod1-action="center"]',
   );
+  const closeButton = root.querySelector<HTMLButtonElement>(
+    '[data-lod1-action="close"]',
+  );
   const ambitoSelect = root.querySelector<HTMLSelectElement>("#lod1-ambito-select");
   const ambitosNotice = root.querySelector<HTMLElement>("#lod1-ambitos-notice");
   const panelToggle = root.querySelector<HTMLButtonElement>("#lod1-panel-toggle");
@@ -1480,6 +1483,15 @@ export function createLod1SelectionPanel(
       deselect();
     }
     syncVisibility();
+  });
+  closeButton?.addEventListener("click", () => {
+    if (!enabled) {
+      return;
+    }
+    openState = false;
+    deselect();
+    syncVisibility();
+    panelToggle?.focus();
   });
 
   clear();

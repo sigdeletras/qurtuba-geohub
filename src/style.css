@@ -1094,9 +1094,40 @@ main {
   gap: 0.25rem;
 }
 
+.lod1-ambito-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: -0.3rem -0.2rem;
+}
+
 .lod1-ambito-label {
   font-size: 0.82rem;
   font-weight: 650;
+}
+
+.lod1-panel-close {
+  display: inline-flex;
+  width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.lod1-panel-close:hover {
+  background: var(--mist);
+  color: var(--color-ink);
+}
+
+.lod1-panel-close:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .lod1-ambito-controls {

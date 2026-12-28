@@ -30,6 +30,12 @@ Concepto transversal y horizonte evolutivo de Qurtuba GeoHub, no una sección ni
 **Laboratorio de ideas**
 Sección pública de la plataforma donde se exponen experimentos interactivos acompañados de su explicación escrita (ficha).
 
+**Aplicación (de la plataforma)**
+Producto público con página de entrada, ficha y alcance propios, compuesto con módulos del núcleo compartido del visor. Decidido en el ADR 0012 y aún en implantación: Explorador (`visor.html`, 2D, catálogo y mediciones en planta), Gemelo urbano (`gemelo.html`, edificios LOD1 con catálogo, en 2D y 3D) y Vista aérea 3D (`vista-aerea-3d.html`, malla fotográfica PNOA limitada a su cobertura). Mientras no se integren las unidades 2 y 3 de `separacion-tres-aplicaciones`, el visor sigue siendo único y «capacidad del visor» describe su comportamiento actual.
+
+**Módulo del visor**
+Pieza del núcleo compartido que una aplicación incluye o no: buscador, selector 2D/3D, mapas base, mediciones 2D, catálogo, LOD1, malla PNOA 3D y consulta PNOA. El registro `src/viewer-apps.ts` declara qué módulos compone cada aplicación y valida las reglas de composición.
+
 **Capacidad del visor**
 Caso de uso o función que el visitante activa en el visor único compartido sin recargar la página. Declara sus vistas, herramientas o capas asociadas, ámbito, contenido de ficha y configuración de cámara, y no duplica el visor. Ejemplos: Mediciones y Edificios 3D (LOD1 del piloto Noroeste). Los antiguos identificadores de aplicación se conservan como alias de URL y ficha.
 

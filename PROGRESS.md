@@ -44,6 +44,20 @@
 
 ## Registro de sesiones
 
+### Sesión 106
+
+- Fecha: 2026-12-28
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high, implementación directa del coordinador; sin delegación.
+- Objetivo: unidad 1 de `separacion-tres-aplicaciones` (Issue #214, L2, ADR 0012): extraer el núcleo del visor y crear el registro de aplicaciones, sin cambio visible.
+- Rama: `feat/separacion-nucleo`, desde `docs/separacion-tres-apps` (PR de especificación #215, aún sin integrar).
+- Implementado: `viewer-chrome.ts`, `viewer-lod1-chrome.ts` y `viewer-camera.ts` extraídos de `viewer.ts` y reexportados; `viewer-apps.ts` con Explorador, Gemelo urbano y Vista aérea 3D, cobertura PNOA de Córdoba (envolvente `[-4,867; 37,8289; -4,7149; 37,943]` del bloque `AND_2025_14021_COR`, verificada el 2026-12-28) y validación de composición.
+- Evidencia: `./init.sh` en verde antes de tocar código; `npm run check` (396 tests Vitest, de ellos 10 nuevos; los 386 previos sin modificar) y `npm run build` en verde tras los cambios.
+- Entorno: `npm ci` falló una vez porque un servidor de Vite del mantenedor mantenía abierto un binario de rolldown; se cerraron por indicación expresa los procesos 17112 y 2748 y se reinstaló.
+- Estado: `separacion-tres-aplicaciones` en `in_progress`; unidades 2 y 3 sin empezar. `viewer.ts` aún contiene `renderViewer` (~1.120 líneas) que se reparte entre aplicaciones en las unidades siguientes.
+- Riesgos abiertos: sin verificar en navegador (la extracción mueve plantillas y comportamiento sin cambios, cubierta por los tests); orden de dibujado del catálogo con LOD1 en 3D sin probar; la PR #215 de especificación debe integrarse antes de esta.
+- Siguiente tarea: unidad 2 (Gemelo urbano y Explorador): crear `gemelo.html`, dejar `visor.html` como Explorador 2D, redirecciones y fichas.
+
 ### Sesión 105
 
 - Fecha: 2026-12-28

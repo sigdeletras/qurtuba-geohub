@@ -44,6 +44,14 @@
 
 ## Registro de sesiones
 
+### Sesión 108
+
+- Fecha: 2026-12-28
+- Proveedor de IA: Anthropic (Claude Code), Claude Sonnet 5.6 (`claude-sonnet-5-6`), sin delegación.
+- Rama: `fix/catalogo-busqueda-relevancia`, desde `master`.
+- Implementado: `filtrarDatasets` antepone los conjuntos que coinciden en el título o en el nombre de un recurso; no cambian los resultados ni los contadores.
+- Evidencia: `npm run check` (397 tests Vitest y 9 tests Node) y `npm run build` en verde. `./init.sh` no ejecutado; sin prueba en navegador.
+
 ### Sesión 107
 
 - Fecha: 2026-12-28

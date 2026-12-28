@@ -106,6 +106,15 @@ function textoBuscable(dataset: Dataset, catalogo: Catalogo): string {
   );
 }
 
+/** Palabras buscadas que aparecen en el título o en el nombre de algún recurso. */
+function coincidenciasEnNombre(dataset: Dataset, palabras: string[]): number {
+  const nombres = normalizar(
+    [dataset.titulo, ...dataset.recursos.map((recurso) => recurso.nombre)].join(" "),
+  );
+  return palabras.filter((palabra) => nombres.includes(palabra)).length;
+}
+
+/** Con texto, los conjuntos que coinciden por nombre van antes que el resto. */
 export function filtrarDatasets(
   catalogo: Catalogo,
   filtros: Partial<Filtros>,
@@ -113,7 +122,7 @@ export function filtrarDatasets(
   const palabras = normalizar(filtros.texto ?? "")
     .split(/\s+/)
     .filter(Boolean);
-  return catalogo.datasets.filter((dataset) => {
+  const filtrados = catalogo.datasets.filter((dataset) => {
     if (filtros.tema && !dataset.temas.includes(filtros.tema)) return false;
     if (filtros.ambito && !dataset.ambito.includes(filtros.ambito)) return false;
     if (filtros.productor && dataset.productor !== filtros.productor) return false;
@@ -129,6 +138,10 @@ export function filtrarDatasets(
     }
     return true;
   });
+  // La ordenación es estable: a igualdad se conserva el orden del catálogo.
+  return filtrados.sort(
+    (a, b) => coincidenciasEnNombre(b, palabras) - coincidenciasEnNombre(a, palabras),
+  );
 }
 
 export function contarPorTema(catalogo: Catalogo): Map<string, number> {

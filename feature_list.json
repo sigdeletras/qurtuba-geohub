@@ -1618,5 +1618,28 @@
       "2026-12-28: validaciones acotadas con feature-validator (agentes nuevos, solo lectura) sobre el contenido de la PR #212: evidencia de licencia e interacción `accept`; ficha, temática, leyenda y columna de paneles `accept`; panel compacto, catálogo y × en paneles `accept` (sin bloqueantes; menores de documentación corregidos). Sin validación independiente: la leyenda «Ver leyenda» y los commits documentales finales. npm run check en verde (386 tests Vitest y 9 Node) y CI quality en verde."
     ],
     "notes": "Nivel L2. Fase 1 de la ampliación, integrada en master (PRs #210 y #212, 2026-12-28); el estado sigue en `passing` hasta que el mantenedor lo acepte. La capa completa del municipio (fase 2) queda fuera y requiere ADR. Pendiente del mantenedor: confirmar la condición de transformación de la licencia del Catastro y revisar en navegador a 375 px y con teclado. Rediseño móvil del panel y del resumen: Issue #211. Deuda: sin aviso cuando una capa del catálogo queda fuera del encuadre, doble scroll con Catálogo y Edificios abiertos, reintento de ámbitos fallidos, anuncio accesible del aviso y definición de «ámbito» en CONTEXT.md."
+  },
+  {
+    "id": "separacion-tres-aplicaciones",
+    "area": "gemelo-digital",
+    "title": "Separar el visor en tres aplicaciones: Explorador, Gemelo urbano y Vista aérea 3D",
+    "user_visible_behavior": "El visitante elige entre tres aplicaciones con entrada y ficha propias: el Explorador (2D, catálogo y mediciones en planta), el Gemelo urbano (edificios LOD1 con temáticas y Resumen, catálogo y mediciones 2D, en 2D y 3D) y la Vista aérea 3D (modelo fotográfico PNOA limitado a su cobertura, con buscador y consulta de coordenada). Las URLs antiguas redirigen a la aplicación equivalente.",
+    "depends_on": [
+      "visor-unico-capacidades",
+      "lod1-ambitos-fase1",
+      "visor-capas-catalogo",
+      "visor-mediciones-3d-pnoa"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Núcleo compartido extraído sin cambio de comportamiento: los tests existentes pasan sin relajarse.",
+      "Explorador 2D sin recursos 3D; Gemelo urbano con LOD1, catálogo y mediciones 2D sin PNOA 3D ni exclusión; Vista aérea 3D con cobertura, buscador limitado, fondo neutro y consulta con Z bruta.",
+      "Redirecciones de las URLs antiguas y fichas por aplicación.",
+      "Responsive a 320, 375, 768 y 1280 px, teclado y consola sin errores en las tres aplicaciones.",
+      "npm run check, npm run build, ./init.sh y gates Python en verde; validación independiente L2 en sesión distinta."
+    ],
+    "evidence": [
+      "Especificación paraguas L2 docs/specs/separacion-tres-aplicaciones.md y ADR 0012: alcance aprobado por el mantenedor el 2026-12-28. Issue #214: https://github.com/sigdeletras/qurtuba-geohub/issues/214"
+    ]
   }
 ]

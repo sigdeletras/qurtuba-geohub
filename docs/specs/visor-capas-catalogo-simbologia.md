@@ -130,7 +130,7 @@ Then los controles son nativos (`select`, `input type=range`) con etiqueta visib
 - `src/style.css`: modificar controles y muestras.
 - `docs/specs/visor-capas-catalogo-gestion.md`, `feature_list.json`, `PROGRESS.md`: actualizar.
 
-`src/viewer.ts` no debería cambiar. La rama `feat/vista-aerea-3d` (Issue #214) lo reescribe en parte y modifica `src/style.css`: rebasar sobre `master` cuando se integre.
+`src/viewer.ts` no cambia. La rama se rebasó sobre `master` tras integrarse la separación en aplicaciones (Issue #214).
 
 ## Visual Design Impact
 
@@ -188,7 +188,7 @@ Then los controles son nativos (`select`, `input type=range`) con etiqueta visib
 
 - Fluidez de iconos y etiquetas con decenas de miles de entidades; si no es aceptable, valorar un zoom mínimo para etiquetas y consultar.
 - Aspecto de las tramas entre niveles de zoom (MapLibre las escala ligeramente).
-- Con PNOA 3D, las capas del catálogo quedan tapadas en la zona cubierta, etiquetas incluidas; no se cambia aquí.
+- En 3D, los edificios LOD1 tapan la simbología igual que el resto de geometrías del catálogo; no se cambia aquí.
 
 ## Model Recommendation (implementación)
 

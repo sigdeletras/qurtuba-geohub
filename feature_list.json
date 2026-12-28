@@ -1677,7 +1677,7 @@
     "depends_on": [
       "visor-capas-catalogo-gestion"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Etiquetas por campo con tamaño: a lo largo de las líneas y una por polígono en su zona interior central.",
       "Puntos con círculo, cuadrado, triángulo y rombo y tamaño ajustable; polígonos con tramas; leyenda y restablecer coherentes.",
@@ -1686,7 +1686,8 @@
       "npm run check, npm run build, ./init.sh y revisión del mantenedor en la PR (L1)."
     ],
     "evidence": [
-      "2026-12-28: implementado en la rama feat/capas-simbologia por el coordinador (claude-sonnet-5-6), sin delegar. ./init.sh en verde antes y después; npm run check (427 tests) y npm run build en verde. Verificado en Chrome de escritorio, incluidos portalpk y tramo. Detalle y pendientes en PROGRESS.md."
+      "2026-12-28: implementado en la rama feat/capas-simbologia por el coordinador (claude-sonnet-5-6), sin delegar. ./init.sh en verde antes y después; npm run check (427 tests) y npm run build en verde. Verificado en Chrome de escritorio, incluidos portalpk y tramo. Detalle y pendientes en PROGRESS.md.",
+      "2026-12-28: rebasada sobre master (tras #214). Revisión de código y validación independiente con agentes en sesiones separadas; el validador dio «revise» y, corregidos sus hallazgos, «accept» (7d813d0). El último aviso de consola en portalpk se corrigió después y se comprobó en navegador (0 mensajes). npm run check (435 tests), npm run build y ./init.sh en verde. El mantenedor delegó el ciclo completo; el estado accepted queda condicionado a que integre la PR."
     ],
     "notes": "Nivel L1. Alcance y especificación aprobados por el mantenedor el 2026-12-28 (pidió implementarla). Issue #228: https://github.com/sigdeletras/qurtuba-geohub/issues/228. Sin dependencias nuevas, sin persistencia y sin simbología por atributo."
   }

@@ -470,8 +470,11 @@ export function crearGestorCapasCatalogo(
   const cacheCampos = new Map<string, string[]>();
   /** Lado de cada imagen registrada: `updateImage` exige el mismo tamaño. */
   const imagenes = new Map<string, number>();
-  /** Imagen de icono en uso por cada capa de puntos. */
-  const iconos = new Map<string, string>();
+  /**
+   * Imágenes de icono de cada capa, la última en uso al final. Las de otros
+   * tamaños se conservan: las teselas aún pueden pedirlas mientras se redibujan.
+   */
+  const iconos = new Map<string, string[]>();
   /** Campo con el que se generó la fuente de etiquetas de cada capa. */
   const etiquetadas = new Map<string, string>();
   /** Tamaño y separación aplicados: evita recolocar etiquetas al cambiar solo colores. */
@@ -604,8 +607,7 @@ export function crearGestorCapasCatalogo(
   };
 
   const eliminarIcono = (ref: string): void => {
-    const id = iconos.get(ref);
-    if (id) eliminarImagen(id);
+    for (const id of iconos.get(ref) ?? []) eliminarImagen(id);
     iconos.delete(ref);
   };
 
@@ -660,14 +662,12 @@ export function crearGestorCapasCatalogo(
       opacidadContorno: opacidad.contorno,
     });
     const icono = idIcono(ref, imagen.width);
-    const anterior = iconos.get(ref);
+    const usadas = iconos.get(ref) ?? [];
+    const anterior = usadas.at(-1);
     registrarImagen(icono, imagen);
-    iconos.set(ref, icono);
-    if (anterior && anterior !== icono) {
-      if (map.getLayer(idCapa(ref, "icono"))) {
-        map.setLayoutProperty(idCapa(ref, "icono"), "icon-image", icono);
-      }
-      eliminarImagen(anterior);
+    iconos.set(ref, [...usadas.filter((id) => id !== icono), icono]);
+    if (anterior !== icono && map.getLayer(idCapa(ref, "icono"))) {
+      map.setLayoutProperty(idCapa(ref, "icono"), "icon-image", icono);
     }
     // En capas masivas el círculo se conserva a zoom bajo.
     if (masiva) {

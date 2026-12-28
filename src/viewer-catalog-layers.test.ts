@@ -422,13 +422,13 @@ describe("gestor de capas del catálogo", () => {
     expect(mapa.updateImage).toHaveBeenCalled();
     expect(mapa.triggerRepaint).toHaveBeenCalled();
     gestor.cambiarEstilo(TAXI, { puntoTamano: 12 });
-    // Otro tamaño: imagen con id nuevo y la anterior retirada.
+    // Otro tamaño: imagen con id nuevo; la anterior se conserva hasta retirar.
     expect(mapa.addImage).toHaveBeenCalledTimes(2);
-    expect(imagenes.size).toBe(1);
+    expect(mapa.removeImage).not.toHaveBeenCalled();
     expect(mapa.setLayoutProperty).toHaveBeenCalledWith(
       `catalogo:${TAXI}:icono`,
       "icon-image",
-      [...imagenes][0],
+      [...imagenes].at(-1),
     );
     gestor.restablecerEstilo(TAXI);
     expect(capas.has(`catalogo:${TAXI}:circle`)).toBe(true);

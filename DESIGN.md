@@ -32,13 +32,13 @@ Paletas, contrastes y reglas de uso en el brief. Durante la implementación, los
 
 La portada presenta la iniciativa, no un producto comercial ni un portafolio. Su jerarquía es:
 
-1. Cabecera y navegación con acceso al visor, a Cuaderno y a Origen.
+1. Cabecera y navegación con acceso a las tres aplicaciones (Explorador, Gemelo urbano y Vista aérea 3D), al catálogo, a Cuaderno y a Origen.
 2. Hero con el propósito territorial y un único CTA principal al visor.
 3. Índice de capítulos persistente que permite saltar a cualquier bloque sin volver al hero y señala el capítulo en lectura.
 4. **01 Proyecto**: enfoque de datos abiertos, conocimiento territorial y gemelo digital como horizonte transversal, con una cita destacada.
 5. **02 Modelo**: ámbitos Datos, Explorar, Analizar, Laboratorio y Cuaderno, cada uno con su estado real.
 6. **03 Laboratorio**: línea transversal de IA aplicada a SIG y desarrollo, presentada como experimentación y transferencia, en burdeos y texto claro.
-7. **04 Capacidades**: capacidades disponibles o en preparación, capacidades del visor único y estado explícito de lo que falta.
+7. **04 Capacidades**: capacidades disponibles o en desarrollo, aplicaciones publicadas y estado explícito de lo que falta.
 8. **05 Cuaderno**: método y aprendizaje, con acceso a las publicaciones realmente disponibles.
 9. **06 Principios**: apertura, interoperabilidad, trazabilidad y reutilización en un cierre oscuro.
 10. Pie editorial con misión, estado, repositorio, fuentes, licencias y referencias.
@@ -55,18 +55,18 @@ Reglas de la portada:
 - El índice de capítulos es una franja sticky de seis columnas en escritorio que pasa a desplazamiento horizontal en móvil. Usa `aria-current="location"` para señalar la lectura y no repite el motivo de líneas.
 - La franja del índice ocupa todo el ancho del viewport y adopta el tono del capítulo que queda debajo: papel en los capítulos claros, burdeos en Laboratorio y verde profundo en el cierre oscuro, invirtiendo texto, numeración, separadores y foco. Cuaderno y Origen reutilizan el mismo comportamiento para no dejar una banda clara sobre superficies de contraste.
 - El burdeos se limita al capítulo de Laboratorio y a la línea de experimentación; no identifica al impulsor.
-- Los estados de cada ámbito y capacidad deben coincidir con la implementación y con `feature_list.json`.
+- Los estados de cada ámbito y capacidad deben coincidir con la implementación y con `feature_list.json`. Solo hay tres: **Disponible**, **En desarrollo** y **Planificado**, definidos una vez en `src/app.ts` y explicados en una leyenda en el capítulo Modelo.
 
 Capturas de la implementación (2026-12-12): [escritorio, página completa](docs/design/screens/portada-editorial-escritorio.png) y [móvil, página completa](docs/design/screens/portada-editorial-movil.png). No son maquetas: muestran la portada real construida a 1440 y 375 px.
 
 ## Cuaderno y Origen
 
-Cuaderno y Origen comparten el cromo editorial de la portada: la misma cabecera con Proyecto, Explorar, Cuaderno y Origen, el indicador de estado y el pie con misión, tres columnas de enlaces, atribución y vuelta al inicio. La cabecera y el pie se generan desde `src/site-chrome.ts` para que las páginas de la aplicación y las páginas estáticas de Cuaderno utilicen una única fuente.
+Cuaderno y Origen comparten el cromo editorial de la portada: la misma cabecera con Proyecto, Explorador, Gemelo urbano, Vista aérea 3D, Catálogo, Cuaderno y Origen, el indicador de estado y el pie con misión, tres columnas de enlaces, atribución y vuelta al inicio. La cabecera y el pie se generan desde `src/site-chrome.ts` para que las páginas de la aplicación y las páginas estáticas de Cuaderno utilicen una única fuente.
 
 - **Cuaderno**: hero editorial, índice local sticky (Artículos, Etiquetas y Criterio), listado de artículos en franja de niebla, nube de etiquetas y cierre oscuro de criterio editorial. La ficha de artículo usa hero de papel, banda de lectura en niebla, prosa y ficha lateral sticky con fecha, autoría y acciones de compartir, además de navegación anterior y siguiente.
 - **Origen**: hero editorial, índice local de dos apartados (Trayectoria y Criterio), capítulo de trayectoria en niebla con la prosa profesional y cierre oscuro con acciones.
 - Se reutilizan los tokens, las tipografías, las bandas de capítulo y el pie existentes. No se introduce una identidad paralela ni nuevas dependencias.
-- Los objetivos táctiles de la navegación compartida mantienen al menos 44 px de alto y la navegación se reorganiza en una fila propia en móvil.
+- Los objetivos táctiles de la navegación compartida mantienen al menos 44 px de alto y la navegación se reorganiza en una fila propia hasta 1100 px de ancho.
 
 ## Superficies principales (según el MVP)
 

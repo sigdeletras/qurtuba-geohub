@@ -1643,5 +1643,25 @@
       "2026-12-28: unidad 1 (núcleo y registro, sin cambio visible) en la rama feat/separacion-nucleo, implementada por el coordinador con sonnet (claude-sonnet-5-5, effort high), sin delegar. Se extraen de src/viewer.ts los módulos viewer-chrome.ts (iconos, buscador, botonera y menús), viewer-lod1-chrome.ts (Resumen, leyenda y panel de edificios) y viewer-camera.ts (cámara por vista), reexportados desde viewer.ts, y se añade el registro viewer-apps.ts con las tres aplicaciones, la cobertura PNOA de Córdoba (bloque AND_2025_14021_COR, verificada el 2026-12-28) y su validación. viewer.ts pasa de 1.865 a 1.476 líneas; renderViewer sigue en viewer.ts y se divide en las unidades 2 y 3. npm run check en verde (396 tests Vitest: 386 existentes sin modificar y 10 nuevos) y npm run build en verde. Verificado en navegador (unidad 1, 2026-12-28).",
       "2026-12-28: unidad 2 (Gemelo urbano y Explorador) en la rama feat/gemelo-explorador, implementada por el coordinador con sonnet (claude-sonnet-5-5, effort high), sin delegar. renderViewer recibe la composición de la aplicación: gemelo.html abre con LOD1 activo en 3D, sin teselas PNOA ni su consulta ni exclusión de capas, y el menú Mediciones solo existe en 2D; visor.html pasa a ser el Explorador (sin LOD1; conserva 3D y PNOA de forma transitoria hasta la unidad 3). Los enlaces antiguos con LOD1 de visor.html redirigen a gemelo.html conservando vista, mediciones y catálogo. Fichas, portada y pie por aplicación (ficha.html?app=explorador|gemelo-urbano; mediciones y edificios-noroeste siguen resolviendo). npm run check en verde (410 tests Vitest: los existentes sin relajar salvo 8 adaptados al nuevo contrato de portada, fichas y URL de capacidades, más los nuevos de registro, URLs, redirección y diseño; el recuento incluye un test ajeno de ordenación del catálogo presente en el árbol de trabajo) y npm run build en verde. Comprobación en navegador (Chrome sin interfaz, 1280 y 375 px): Gemelo urbano en 3D con LOD1, Mediciones oculto en 3D y operativo en 2D, LOD1 desactivable y reactivable, sin PNOA; Explorador en 2D y 3D con PNOA, sin LOD1; redirección de visor.html?capa=lod1&view=2d&cap=mediciones a gemelo.html?view=2d&cap=mediciones. El WMS PNOA del IGN devolvió a ratos una excepción OGC (application/vnd.ogc.se_xml) en vez de imagen, con errores de decodificación en consola en ambas aplicaciones: externo e intermitente, no atribuible a este cambio. Revisión local posterior: se elimina el menú Capas del Gemelo urbano, se corrige la ficha del Explorador y se añaden avisos por capa/app desconocida; spec y ADR 0012 enmendados (Explorador transitorio hasta la unidad 3); 412 tests en verde."
     ]
+  },
+  {
+    "id": "alta-catalogo-espand",
+    "area": "datos",
+    "title": "Alta de parcelas y establecimientos de ESPAND en el catálogo y el visor",
+    "user_visible_behavior": "Las parcelas catastrales y el directorio de establecimientos de Espacios Productivos de Andalucía (ESPAND) del municipio de Córdoba aparecen en el catálogo con licencia, atribución, fuente y limitaciones, y se pueden cargar en el visor.",
+    "depends_on": [
+      "alta-catalogo-cdau",
+      "visor-capas-catalogo-gestion"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Conversión EPSG:25830 a EPSG:4326 reproducible, con filtro municipal, recuentos, validez y atributos iguales a los shapefiles.",
+      "Fallo sin escribir salida ni alterar el resto del índice.",
+      "Ficha y visor con las 2 capas, con rendimiento medido.",
+      "Gates de Python, npm run check, npm run build y ./init.sh.",
+      "Revisión del mantenedor en la PR (L1)."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1 y especificación aprobados por el mantenedor el 2026-12-28 (docs/specs/alta-catalogo-espand.md); Issue #218: https://github.com/sigdeletras/qurtuba-geohub/issues/218. Fecha de los datos: 2026-12-18. Decisión del mantenedor del 2026-12-28: solo parcelas_catastrales y directorio_establecimientos."
   }
 ]

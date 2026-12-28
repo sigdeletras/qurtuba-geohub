@@ -25,6 +25,7 @@ import {
   type GestorCapasCatalogo,
 } from "./viewer-catalog-layers";
 import type { Recurso } from "./catalogo-data";
+import { renderPanelHead } from "./panel-close";
 import type { ControladorTabla } from "./viewer-catalog-table";
 
 const ICONO_CATALOGO =
@@ -42,6 +43,7 @@ export function renderCatalogoToggles(): string {
 export function renderCatalogoPaneles(): string {
   return `
     <section class="catalog-panel" id="catalog-panel" role="group" aria-label="Catálogo de datos" hidden>
+      ${renderPanelHead("Catálogo de datos", "catalog-panel", "el catálogo de datos")}
       <form class="catalog-form" id="catalog-form" role="search">
         <label class="visually-hidden" for="catalog-q">Buscar conjuntos de datos</label>
         <input id="catalog-q" name="q" type="search" placeholder="Buscar conjuntos de datos" autocomplete="off" />
@@ -55,7 +57,7 @@ export function renderCatalogoPaneles(): string {
       <div class="catalog-results" id="catalog-results"></div>
     </section>
     <section class="catalog-panel" id="catalog-layers-panel" role="group" aria-label="Capas cargadas del catálogo" hidden>
-      <p class="basemap-panel-title">Capas cargadas</p>
+      ${renderPanelHead("Capas cargadas", "catalog-layers-panel", "el panel de capas cargadas")}
       <div id="catalog-layers-list"></div>
     </section>
   `;

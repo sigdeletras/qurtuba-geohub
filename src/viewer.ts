@@ -9,6 +9,7 @@ import type { Tile3DLayer } from "@deck.gl/geo-layers";
 import type { Layer } from "@deck.gl/core";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./style.css";
+import { bindPanelClose, renderPanelHead } from "./panel-close";
 import {
   MEDICIONES,
   PNOA_UNAVAILABLE_MESSAGE,
@@ -309,6 +310,7 @@ function renderMenuPanel(vistaActiva: Vista): string {
 
   return `
     <div class="tool-group-panel" id="menu-mediciones" role="group" aria-label="Herramientas de Mediciones" hidden>
+      ${renderPanelHead("Mediciones", "menu-mediciones", "el menú de mediciones")}
       ${gruposVista}
     </div>
   `;
@@ -326,6 +328,7 @@ function renderCapasPanel(
   const lod1 = getCapa("lod1-noroeste");
   return `
     <div class="tool-group-panel" id="menu-capas" role="group" aria-label="Capas del visor" hidden>
+      ${renderPanelHead("Capas", "menu-capas", "el menú de capas")}
       <div class="layer-controls">
         <button type="button" class="layer-toggle" data-layer="pnoa-3d" aria-pressed="${capaActiva["pnoa-3d"]}" aria-describedby="layer-pnoa-3d-hint"${vistaActiva === "3d" ? "" : " disabled"}>
           <span class="layer-toggle-name">${pnoa?.nombre ?? "Teselas 3D PNOA"}</span>
@@ -444,6 +447,7 @@ function renderContextPanels(lod1Activo: boolean): string {
   if (hasPnoa3d) {
     paneles.push(`
       <div class="tool-context" id="pnoa-coordinate-context" hidden>
+        ${renderPanelHead("Consulta PNOA 3D", "pnoa-coordinate-context", "la consulta PNOA 3D")}
         <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de consulta PNOA 3D">
           <button type="button" data-pnoa-action="copy" disabled>Copiar</button>
           <button type="button" data-pnoa-action="clear">Limpiar</button>
@@ -770,6 +774,7 @@ export function renderViewer(root: HTMLElement): void {
   let atribucionesDeCatalogo: string[] = [];
   let lod1Fuentes: string[] = [];
 
+  bindPanelClose(root);
   const toolMenus = setupToolMenus(root, {
     onOpen: () => {
       searchController?.close();

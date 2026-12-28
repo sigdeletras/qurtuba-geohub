@@ -1,4 +1,5 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
+import { renderPanelHead } from "./panel-close";
 import { IGN_BASE_WMTS_URL, OSM_TILES_URL, PNOA_WMS_URL } from "./viewer-sources";
 
 export const BASEMAP_IDS = ["pnoa", "osm", "ign-base"] as const;
@@ -132,7 +133,7 @@ export function renderBasemapToggle(): string {
 export function renderBasemapPanel(selected: BasemapId = DEFAULT_BASEMAP_ID): string {
   return `
     <section class="basemap-panel" id="basemap-panel" role="group" aria-label="Mapa base" hidden>
-      <p class="basemap-panel-title">Elige el mapa base</p>
+      ${renderPanelHead("Elige el mapa base", "basemap-panel", "el selector de mapa base")}
       <div class="basemap-options">
         ${BASEMAPS.map(
           (basemap) => `

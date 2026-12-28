@@ -705,6 +705,18 @@ main {
   display: none;
 }
 
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block: -0.3rem 0;
+}
+
+.panel-head .basemap-panel-title {
+  margin: 0;
+}
+
 .basemap-panel-title {
   margin: 0 0 0.4rem;
   color: var(--color-muted);
@@ -1106,7 +1118,8 @@ main {
   font-weight: 650;
 }
 
-.lod1-panel-close {
+.lod1-panel-close,
+.panel-close {
   display: inline-flex;
   width: 44px;
   min-height: 44px;
@@ -1120,12 +1133,14 @@ main {
   cursor: pointer;
 }
 
-.lod1-panel-close:hover {
+.lod1-panel-close:hover,
+.panel-close:hover {
   background: var(--mist);
   color: var(--color-ink);
 }
 
-.lod1-panel-close:focus-visible {
+.lod1-panel-close:focus-visible,
+.panel-close:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }

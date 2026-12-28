@@ -1712,5 +1712,24 @@
       "2026-12-28: validación independiente (agente en contexto separado): revise por la sincronización de capas durante la carga; corregido en 55f5a56; revalidación accept. Residual menor: con cargas pendientes la barra de direcciones no refleja aún la visibilidad. El estado accepted se hace efectivo al integrar la PR."
     ],
     "notes": "Nivel L1. Especificación docs/specs/compartir-vista.md; el mantenedor autorizó el 2026-12-28 el ciclo completo, incluida la implementación antes de aceptar separacion-tres-aplicaciones. Issue #227. Sin acortador (ADR 0001)."
+  },
+  {
+    "id": "area-influencia-red",
+    "area": "datos",
+    "title": "Área de influencia, unidad 1: red a pie y cálculo de distancias",
+    "user_visible_behavior": "Sin interfaz: una red transitable derivada de los tramos del CDAU y un cálculo de distancias por calles, verificados, como base para saber qué elementos de las capas cargadas están a una distancia andando.",
+    "depends_on": [
+      "alta-catalogo-cdau"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Generación determinista con procedencia, licencia y recuentos.",
+      "Pruebas sintéticas de topología y de cálculo.",
+      "12 recorridos de referencia independientes y muestra de cruces sin vértice común.",
+      "Gates de Python, npm run check, npm run build y ./init.sh.",
+      "Validación independiente L2 con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L2. Especificación docs/specs/area-influencia-red.md aprobada por el mantenedor el 2026-12-28. Issue #225: https://github.com/sigdeletras/qurtuba-geohub/issues/225."
   }
 ]

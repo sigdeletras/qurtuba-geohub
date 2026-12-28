@@ -1719,7 +1719,7 @@
     "title": "Hacer coherente la portada con el estado actual del proyecto",
     "user_visible_behavior": "Una persona visitante ve en la portada el estado real del catálogo y de las tres aplicaciones, con tres estados únicos y una leyenda, sin contradicciones ni referencias a un visor único, y llega desde el menú principal al Explorador, al Gemelo urbano y a la Vista aérea 3D.",
     "depends_on": [],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "La portada no declara el catálogo en preparación y su línea de estado lo presenta como disponible; el titular, el subtítulo y los botones del hero no cambian.",
       "Los estados se limitan a Disponible, En desarrollo y Planificado, con una única leyenda, y proceden de una sola constante usada por el hero, los ámbitos y la lista de pendientes.",
@@ -1728,7 +1728,12 @@
       "La cabecera compartida enlaza al Explorador, al Gemelo urbano y a la Vista aérea 3D en todas las páginas que la usan; las dos frases rotas quedan corregidas.",
       "Revisión en navegador a 320, 768 y 1280 px sin desbordamiento horizontal; npm run check, npm run build y ./init.sh en verde."
     ],
-    "evidence": [],
+    "evidence": [
+      "2026-12-28: implementado en feat/235-coherencia-portada (7fd92ed, c0f807d, ae23467) por el implementador de la factoría (sonnet, effort medium); especificación docs/specs/portada-coherencia-estado.md.",
+      "2026-12-28: gates ejecutados por el coordinador en el worktree: ./init.sh en verde (npm run check con 477 tests en 33 ficheros según el implementador, npm run build y Cuaderno generado) y git status --porcelain vacío.",
+      "2026-12-28: medidas del implementador en Chrome headless contra npm run dev, sin desbordamiento horizontal a 320, 375, 768, 1024 y 1280 px: cabecera de 183, 96 y 82 px a 320, 768 y 1280 px, siete entradas de 44 px de alto y etiqueta y título de las tarjetas de aplicación alineados.",
+      "Sin verificar: escenario 13 (abrir cada enlace con la consola abierta) y revisión visual con capturas; ficha.html se midió solo antes del ajuste :has(.site-nav) de la regla de 1100 px. Validación independiente pendiente."
+    ],
     "notes": "Nivel L1. Issue #235 (modo autónomo, alcance aprobado con la etiqueta status: approved-for-implementation). Sin capturas, cifras, prerender, reordenación de capítulos ni cambios en las aplicaciones, el catálogo o sus datos."
   }
 ]

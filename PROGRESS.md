@@ -2,6 +2,7 @@
 
 ## Estado verificable actual
 
+- Coherencia de la portada con el estado actual (Issue #235, L1, `docs/specs/portada-coherencia-estado.md`, rama `feat/235-coherencia-portada`, modo autónomo): estado `passing`, pendiente de integración. Estados con tres etiquetas (Disponible, En desarrollo, Planificado) definidas en una sola constante de `src/app.ts`, leyenda única en «Modelo», línea de estado del hero generada, nota de áreas demostrativas actualizada, sin la tarjeta combinada ni el singular «el visor», y cabecera compartida con el Explorador, el Gemelo urbano y la Vista aérea 3D. Validación independiente `accept`; `accepted` solo al integrar la PR. Decisión pendiente de confirmar por el mantenedor: los estados que el Issue no nombra uno a uno (Laboratorio y Buscador en desarrollo; Analizar, Observatorio e IoT planificados).
 - Área de influencia (L2, `docs/specs/area-influencia-red.md`, rama `feat/area-influencia-red`): unidad 1 `area-influencia-red` en `not_started`; especificación aprobada por el mantenedor el 2026-12-28; Issue #225. Siguiente paso: implementar la unidad 1 en una sesión nueva.
 - Modo autónomo («factoría») para Issues L0/L1 (Issue #231, `docs/development/autonomous-mode.md`, skills `factoria` y `factoria-cierre`): integrado en `master` mediante la PR #232 (merge `07288a5`, 2026-12-28). Ruleset `proteger-master` activo (PR obligatoria, check `quality`, sin force push ni borrado; sin aprobaciones exigidas) y etiqueta `status: approved-for-implementation` creada. Las skills no se han ejecutado aún: siguiente tarea, piloto con una L1 pequeña. Riesgo abierto: el agente usa la cuenta administradora, así que puede técnicamente mergear o desactivar el ruleset.
 - Simbología de capas del catálogo (Issue #228, L1, `docs/specs/visor-capas-catalogo-simbologia.md`, rama `feat/capas-simbologia`): `accepted` al integrar su PR. Etiquetas por atributo con tamaño (siguen el trazado en líneas; una por polígono, en punto interior), formas y tamaño de punto, seis tramas de polígono y «Restablecer simbología»; sin dependencias nuevas. En capas de puntos de más de 30.000 entidades, formas desde zoom 13 y etiquetas desde 14 (límite de 32.768 símbolos por tesela de MapLibre). Revisión de código y validación independientes (agentes en sesiones separadas): veredicto `accept` tras corregir repintado de iconos, errores WebGL al cambiar tamaño, coste del punto interior y JSON crudo en etiquetas. Medido en escritorio (Intel UHD 630): primera etiqueta de usos del suelo ≈ 0,6 s (se han visto hasta 1,8 s), zonas verdes ≈ 0,3 s, cambios de campo posteriores < 15 ms. Pendiente: a 320 px el panel «Capas cargadas» desborda (no lo causan los controles nuevos); sin probar en móvil real, gama media ni lector de pantalla; umbrales de zoom 13/14 sin comprobación visual; la tabla de atributos sigue mostrando como JSON los valores HTML guardados como objeto (anterior a este cambio).
@@ -49,6 +50,17 @@
 - Verificación de código (2026-12-15, rama `fix/metadatos-procedencia-recursion`): `pytest` (198 tests, 70 de `test_provenance.py`), `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` completo en verde; ejecución real de `qurtuba-provenance` con 0 escritos y 4 sin cambios.
 
 ## Registro de sesiones
+
+### Sesión 110
+
+- Fecha: 2026-12-28
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), coordinador de la factoría. Especificación: subagente `opus`, effort `high`. Implementación: subagente `sonnet`, effort `medium`. Validación independiente: subagente nuevo `opus`, effort `high`.
+- Objetivo: Issue #235 (L1), coherencia de la portada con el estado actual del proyecto, ejecutado con `/factoria` tras la aprobación del alcance por el mantenedor.
+- Resultado: especificación, implementación, gates (`./init.sh` en verde ejecutado por el coordinador, 477 tests en 33 ficheros) y validación `accept`, sin vueltas de corrección. Rama actualizada con `master` (merge; conflicto en `feature_list.json` resuelto conservando ambas entradas). Pendiente de integración y de revisión del mantenedor.
+- Decisiones tomadas sin consultar: estados de Laboratorio, Buscador, Analizar, Observatorio e IoT (PA-1 de la especificación); regla de 1100 px de la cabecera limitada a `.site-header:has(.site-nav)` para no alterar `ficha.html`.
+- Limitación: las anchuras y los enlaces se comprobaron en Chrome headless de escritorio por el implementador y el validador, no en móvil real ni con lector de pantalla; de la Vista aérea 3D solo se vio el arranque («Cargando teselas»).
+- Seguimiento sugerido (sin Issue): separación visual entre la introducción y la primera tarjeta de «Cada aplicación, para una tarea»; el `README.md` sigue hablando de «Visor único 2D/3D» y de catálogo e IA «en preparación».
 
 ### Sesión 109
 

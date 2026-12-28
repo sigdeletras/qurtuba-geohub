@@ -1670,6 +1670,28 @@
     "notes": "Nivel L1 y especificación aprobados por el mantenedor el 2026-12-28 (docs/specs/alta-catalogo-espand.md); Issue #218: https://github.com/sigdeletras/qurtuba-geohub/issues/218. Fecha de los datos: 2026-12-18. Decisión del mantenedor del 2026-12-28: solo parcelas_catastrales y directorio_establecimientos."
   },
   {
+    "id": "visor-capas-catalogo-simbologia",
+    "area": "catalogo",
+    "title": "Etiquetas, formas de punto y tramas en las capas del catálogo",
+    "user_visible_behavior": "La persona visitante etiqueta una capa cargada por un atributo y elige el tamaño del texto (siguiendo el trazado en líneas y centrado en polígonos), cambia la forma y el tamaño de los puntos y rellena polígonos con tramas.",
+    "depends_on": [
+      "visor-capas-catalogo-gestion"
+    ],
+    "status": "accepted",
+    "verification": [
+      "Etiquetas por campo con tamaño: a lo largo de las líneas y una por polígono en su zona interior central.",
+      "Puntos con círculo, cuadrado, triángulo y rombo y tamaño ajustable; polígonos con tramas; leyenda y restablecer coherentes.",
+      "Popup, tabla de atributos, resalte, orden, visibilidad y borrado sin regresión.",
+      "Rendimiento medido con cdau/portalpk y cdau/tramo; responsive a 320, 375, 768 y 1280 px y teclado.",
+      "npm run check, npm run build, ./init.sh y revisión del mantenedor en la PR (L1)."
+    ],
+    "evidence": [
+      "2026-12-28: implementado en la rama feat/capas-simbologia por el coordinador (claude-sonnet-5-6), sin delegar. ./init.sh en verde antes y después; npm run check (427 tests) y npm run build en verde. Verificado en Chrome de escritorio, incluidos portalpk y tramo. Detalle y pendientes en PROGRESS.md.",
+      "2026-12-28: rebasada sobre master (tras #214). Revisión de código y validación independiente con agentes en sesiones separadas; el validador dio «revise» y, corregidos sus hallazgos, «accept» (7d813d0). El último aviso de consola en portalpk se corrigió después y se comprobó en navegador (0 mensajes). npm run check (435 tests), npm run build y ./init.sh en verde. El mantenedor delegó el ciclo completo; el estado accepted queda condicionado a que integre la PR."
+    ],
+    "notes": "Nivel L1. Alcance y especificación aprobados por el mantenedor el 2026-12-28 (pidió implementarla). Issue #228: https://github.com/sigdeletras/qurtuba-geohub/issues/228. Sin dependencias nuevas, sin persistencia y sin simbología por atributo."
+  },
+  {
     "id": "compartir-vista",
     "area": "gemelo-digital",
     "title": "Compartir la vista del visor mediante enlace permanente",
@@ -1685,10 +1707,10 @@
       "npm run check, npm run build y ./init.sh en verde; revisión en navegador a 1280, 375 y 320 px y con teclado."
     ],
     "evidence": [
-        "2026-12-28: implementado en feat/compartir-vista (f5d51da, 6e0327f); npm run check (31 ficheros, 450 tests; 453 tras 55f5a56), npm run build y ./init.sh en verde.",
-        "2026-12-28: navegador (Playwright temporal fuera del repo, Edge headless): escenarios 1 a 6 a 1280 y 375 px, panel a 320 px y teclado, antes de retirar edificios=0. Sin probar: Firefox, Safari, móviles reales, hoja nativa de compartir y lector de pantalla.",
-        "2026-12-28: validación independiente (agente en contexto separado): revise por la sincronización de capas durante la carga; corregido en 55f5a56; revalidación accept. Residual menor: con cargas pendientes la barra de direcciones no refleja aún la visibilidad. El estado accepted se hace efectivo al integrar la PR."
-      ],
+      "2026-12-28: implementado en feat/compartir-vista (f5d51da, 6e0327f); npm run check (31 ficheros, 450 tests; 453 tras 55f5a56), npm run build y ./init.sh en verde.",
+      "2026-12-28: navegador (Playwright temporal fuera del repo, Edge headless): escenarios 1 a 6 a 1280 y 375 px, panel a 320 px y teclado, antes de retirar edificios=0. Sin probar: Firefox, Safari, móviles reales, hoja nativa de compartir y lector de pantalla.",
+      "2026-12-28: validación independiente (agente en contexto separado): revise por la sincronización de capas durante la carga; corregido en 55f5a56; revalidación accept. Residual menor: con cargas pendientes la barra de direcciones no refleja aún la visibilidad. El estado accepted se hace efectivo al integrar la PR."
+    ],
     "notes": "Nivel L1. Especificación docs/specs/compartir-vista.md; el mantenedor autorizó el 2026-12-28 el ciclo completo, incluida la implementación antes de aceptar separacion-tres-aplicaciones. Issue #227. Sin acortador (ADR 0001)."
   }
 ]

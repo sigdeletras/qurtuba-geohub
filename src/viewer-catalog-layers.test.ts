@@ -147,6 +147,7 @@ function mapaFalso(estiloListo = true) {
   const capas = new Set<string>();
   const fuentes = new Set<string>();
   const orden: string[] = [];
+  const imagenes = new Set<string>();
   const mapa = {
     once: vi.fn((_: string, fn: () => void) => {
       estiloListo = true;
@@ -176,8 +177,14 @@ function mapaFalso(estiloListo = true) {
     fitBounds: vi.fn(),
     getPitch: vi.fn(() => 55),
     getBearing: vi.fn(() => 20),
+    addImage: vi.fn((id: string) => void imagenes.add(id)),
+    updateImage: vi.fn(),
+    removeImage: vi.fn((id: string) => void imagenes.delete(id)),
+    hasImage: (id: string) => imagenes.has(id),
+    setLayerZoomRange: vi.fn(),
+    triggerRepaint: vi.fn(),
   };
-  return { mapa, capas, fuentes, orden };
+  return { mapa, capas, fuentes, orden, imagenes };
 }
 
 describe("gestor de capas del catálogo", () => {
@@ -406,5 +413,143 @@ describe("gestor de capas del catálogo", () => {
     );
     gestor.restablecerEstilo(TAXI);
     expect(gestor.capas()[0]?.estilo.opacidadRelleno).toBeUndefined();
+  });
+
+  const conEntidad = (geometry: GeoJSON.Geometry) =>
+    vi.fn(
+      async () =>
+        ({
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              properties: { nombre: "Uno", vacio: "", fill: "#fff" },
+              geometry,
+            },
+          ],
+        }) as GeoJSON.GeoJSON,
+    );
+  const PUNTO: GeoJSON.Point = { type: "Point", coordinates: [-4.78, 37.88] };
+
+  it("valida forma, trama, tamaños y campo de etiqueta", () => {
+    const capas = [capa(TAXI)];
+    const nuevas = cambiarEstilo(capas, TAXI, {
+      forma: "rombo",
+      trama: "puntos",
+      puntoTamano: 99,
+      etiquetaTamano: 2,
+      etiquetaCampo: "nombre",
+    });
+    expect(nuevas[0]?.estilo).toMatchObject({
+      forma: "rombo",
+      trama: "puntos",
+      puntoTamano: 16,
+      etiquetaTamano: 10,
+      etiquetaCampo: "nombre",
+    });
+    expect(
+      cambiarEstilo(nuevas, TAXI, { etiquetaCampo: "" })[0]?.estilo.etiquetaCampo,
+    ).toBeNull();
+    expect(cambiarEstilo(capas, TAXI, { forma: "estrella" as never })).toBe(capas);
+  });
+
+  it("sustituye el círculo por un icono, sin duplicar, y lo restablece", async () => {
+    const { gestor, capas, imagenes, mapa } = crear(conEntidad(PUNTO));
+    await gestor.cargar(TAXI);
+    gestor.cambiarEstilo(TAXI, { forma: "triangulo" });
+    expect(capas.has(`catalogo:${TAXI}:icono`)).toBe(true);
+    expect(capas.has(`catalogo:${TAXI}:circle`)).toBe(false);
+    expect(gestor.idsCapasMapa()).toEqual([`catalogo:${TAXI}:icono`]);
+    expect(refDeIdCapa(`catalogo:${TAXI}:icono`)).toBe(TAXI);
+    gestor.cambiarEstilo(TAXI, { relleno: "#ff0000" });
+    expect(mapa.updateImage).toHaveBeenCalled();
+    expect(mapa.triggerRepaint).toHaveBeenCalled();
+    gestor.cambiarEstilo(TAXI, { puntoTamano: 12 });
+    // Otro tamaño: imagen con id nuevo; la anterior se conserva hasta retirar.
+    expect(mapa.addImage).toHaveBeenCalledTimes(2);
+    expect(mapa.removeImage).not.toHaveBeenCalled();
+    expect(mapa.setLayoutProperty).toHaveBeenCalledWith(
+      `catalogo:${TAXI}:icono`,
+      "icon-image",
+      [...imagenes].at(-1),
+    );
+    gestor.restablecerEstilo(TAXI);
+    expect(capas.has(`catalogo:${TAXI}:circle`)).toBe(true);
+    expect(imagenes.size).toBe(0);
+  });
+
+  it("crea etiquetas encima, fuera de la consulta, y las elimina al quitar", async () => {
+    const { gestor, capas, fuentes, orden } = crear(conEntidad(PUNTO));
+    await gestor.cargar(TAXI);
+    await gestor.cargar(DISTRITOS);
+    expect(gestor.campos(TAXI)).toEqual(["nombre"]);
+    gestor.cambiarEstilo(TAXI, { etiquetaCampo: "nombre" });
+    expect(orden.at(-1)).toContain(`${TAXI}:etiqueta`);
+    expect(gestor.idsCapasMapa().some((id) => id.includes("etiqueta"))).toBe(false);
+    gestor.quitar(TAXI);
+    expect([...capas, ...fuentes].some((id) => id.includes(TAXI))).toBe(false);
+  });
+
+  it("mantiene ocultas las etiquetas creadas en una capa oculta", async () => {
+    const { gestor, mapa } = crear(conEntidad(PUNTO));
+    await gestor.cargar(TAXI);
+    gestor.alternar(TAXI);
+    gestor.cambiarEstilo(TAXI, { etiquetaCampo: "nombre" });
+    expect(mapa.setLayoutProperty).toHaveBeenCalledWith(
+      `catalogo:${TAXI}:etiqueta`,
+      "visibility",
+      "none",
+    );
+  });
+
+  it("aplica y retira la trama de polígonos", async () => {
+    const { gestor, mapa, imagenes } = crear();
+    await gestor.cargar(DISTRITOS);
+    gestor.cambiarEstilo(DISTRITOS, { trama: "cruzada" });
+    expect(mapa.setPaintProperty).toHaveBeenCalledWith(
+      `catalogo:${DISTRITOS}:fill`,
+      "fill-pattern",
+      `catalogo-trama:${DISTRITOS}`,
+    );
+    expect(mapa.setPaintProperty).toHaveBeenCalledWith(
+      `catalogo:${DISTRITOS}:fill`,
+      "fill-opacity",
+      1,
+    );
+    gestor.cambiarEstilo(DISTRITOS, { trama: "solido" });
+    expect(mapa.setPaintProperty).toHaveBeenLastCalledWith(
+      `catalogo:${DISTRITOS}:fill`,
+      "fill-pattern",
+      undefined,
+    );
+    expect(imagenes.size).toBe(0);
+  });
+
+  it("en capas de puntos masivas limita formas y etiquetas por zoom", async () => {
+    const PORTALES = "cdau/cdau-callejero/portalpk";
+    const ref = catalogo.datasets
+      .flatMap((d) => d.recursos.map((r) => `${d.id}/${r.id}`))
+      .find((r) => PORTALES.endsWith(r))!;
+    const { gestor, mapa, capas } = crear(conEntidad(PUNTO));
+    await gestor.cargar(ref);
+    gestor.cambiarEstilo(ref, { forma: "cuadrado", etiquetaCampo: "nombre" });
+    expect(capas.has(`catalogo:${ref}:circle`)).toBe(true);
+    for (const [sufijo, min, max] of [
+      ["circle", 0, 13],
+      ["icono", 13, 24],
+      ["etiqueta", 14, 24],
+    ] as const) {
+      expect(mapa.setLayerZoomRange).toHaveBeenCalledWith(
+        `catalogo:${ref}:${sufijo}`,
+        min,
+        max,
+      );
+    }
+    gestor.restablecerEstilo(ref);
+    expect(mapa.setLayerZoomRange).toHaveBeenLastCalledWith(
+      `catalogo:${ref}:circle`,
+      0,
+      24,
+    );
   });
 });

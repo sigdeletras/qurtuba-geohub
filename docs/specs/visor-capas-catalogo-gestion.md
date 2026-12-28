@@ -20,7 +20,7 @@ Evolucionar el panel «Capas cargadas» de #165 en tres piezas:
 
 ## Non-Goals
 
-- Sin grosor de línea, paletas ni simbología por atributo; solo dos colores por capa. Tampoco se usa el estilo KML de los datos (`fill`, `stroke`…): se probó y se descartó el 2026-12-18.
+- Sin grosor de línea, paletas ni simbología por atributo; solo dos colores por capa. Tampoco se usa el estilo KML de los datos (`fill`, `stroke`…): se probó y se descartó el 2026-12-18. Ampliado después (etiquetas, formas y tramas) por `visor-capas-catalogo-simbologia.md`.
 - Sin exportar, editar ni filtrar por columna en la tabla (solo buscador genérico y orden); sin consultas espaciales.
 - Sin presentar URL como imágenes o enlaces en el popup: se muestran como texto.
 - Sin persistir colores ni orden entre sesiones ni en la URL (`?catalogo=` no cambia).

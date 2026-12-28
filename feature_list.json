@@ -1668,5 +1668,26 @@
       "2026-12-28: PR #222 integrada en master (merge cb9afa8) e Issue #218 cerrado. El mantenedor indica pasar la unidad a accepted (L1, sin feature-validator); estado accepted."
     ],
     "notes": "Nivel L1 y especificación aprobados por el mantenedor el 2026-12-28 (docs/specs/alta-catalogo-espand.md); Issue #218: https://github.com/sigdeletras/qurtuba-geohub/issues/218. Fecha de los datos: 2026-12-18. Decisión del mantenedor del 2026-12-28: solo parcelas_catastrales y directorio_establecimientos."
+  },
+  {
+    "id": "visor-capas-catalogo-simbologia",
+    "area": "catalogo",
+    "title": "Etiquetas, formas de punto y tramas en las capas del catálogo",
+    "user_visible_behavior": "La persona visitante etiqueta una capa cargada por un atributo y elige el tamaño del texto (siguiendo el trazado en líneas y centrado en polígonos), cambia la forma y el tamaño de los puntos y rellena polígonos con tramas.",
+    "depends_on": [
+      "visor-capas-catalogo-gestion"
+    ],
+    "status": "passing",
+    "verification": [
+      "Etiquetas por campo con tamaño: a lo largo de las líneas y una por polígono en su zona interior central.",
+      "Puntos con círculo, cuadrado, triángulo y rombo y tamaño ajustable; polígonos con tramas; leyenda y restablecer coherentes.",
+      "Popup, tabla de atributos, resalte, orden, visibilidad y borrado sin regresión.",
+      "Rendimiento medido con cdau/portalpk y cdau/tramo; responsive a 320, 375, 768 y 1280 px y teclado.",
+      "npm run check, npm run build, ./init.sh y revisión del mantenedor en la PR (L1)."
+    ],
+    "evidence": [
+      "2026-12-28: implementado en la rama feat/capas-simbologia por el coordinador (claude-sonnet-5-6), sin delegar. ./init.sh en verde antes y después; npm run check (427 tests) y npm run build en verde. Verificado en Chrome de escritorio, incluidos portalpk y tramo. Detalle y pendientes en PROGRESS.md."
+    ],
+    "notes": "Nivel L1. Alcance y especificación aprobados por el mantenedor el 2026-12-28 (pidió implementarla). Issue #228: https://github.com/sigdeletras/qurtuba-geohub/issues/228. Sin dependencias nuevas, sin persistencia y sin simbología por atributo."
   }
 ]

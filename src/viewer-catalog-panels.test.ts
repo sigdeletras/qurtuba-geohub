@@ -45,6 +45,7 @@ function montar() {
       paneles.refrescar();
     }),
     restablecerEstilo: vi.fn(),
+    campos: () => ["nombre", "<b>"],
     encuadrar: vi.fn(),
   } as unknown as GestorCapasCatalogo;
   const onOpen = vi.fn();
@@ -325,6 +326,34 @@ describe("panel Catálogo del visor", () => {
       root.querySelector(
         ".catalog-legend .catalog-swatch--punto, .catalog-legend .catalog-swatch--poligono",
       ),
+    ).not.toBeNull();
+  });
+
+  it("ofrece controles según la geometría y los aplica sin repintar", async () => {
+    const { root, gestor } = montar();
+    await gestor.cargar(TAXI);
+    const control = <T extends HTMLElement>(campo: string): T =>
+      root.querySelector<T>(`[data-catalog-simbolo="${campo}"]`)!;
+    const etiqueta = control<HTMLSelectElement>("etiquetaCampo");
+    expect([...etiqueta.options].map((o) => o.textContent)).toEqual([
+      "Sin etiqueta",
+      "nombre",
+      "<b>",
+    ]);
+    expect(control("trama")).toBeNull();
+    expect(control<HTMLInputElement>("etiquetaTamano").disabled).toBe(true);
+    etiqueta.value = "nombre";
+    etiqueta.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(gestor.cambiarEstilo).toHaveBeenLastCalledWith(TAXI, {
+      etiquetaCampo: "nombre",
+    });
+    expect(control("etiquetaCampo")).toBe(etiqueta);
+    expect(control<HTMLInputElement>("etiquetaTamano").disabled).toBe(false);
+    const forma = control<HTMLSelectElement>("forma");
+    forma.value = "rombo";
+    forma.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(
+      root.querySelector("[data-layer-symbols] .catalog-swatch--forma-rombo svg"),
     ).not.toBeNull();
   });
 });

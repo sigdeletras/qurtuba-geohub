@@ -2,6 +2,7 @@
 
 ## Estado verificable actual
 
+- Modo autónomo («factoría») para Issues L0/L1 (Issue #231, `docs/development/autonomous-mode.md`, skills `factoria` y `factoria-cierre`): integrado en `master` mediante la PR #232 (merge `07288a5`, 2026-12-28). Ruleset `proteger-master` activo (PR obligatoria, check `quality`, sin force push ni borrado; sin aprobaciones exigidas) y etiqueta `status: approved-for-implementation` creada. Las skills no se han ejecutado aún: siguiente tarea, piloto con una L1 pequeña. Riesgo abierto: el agente usa la cuenta administradora, así que puede técnicamente mergear o desactivar el ruleset.
 - Simbología de capas del catálogo (Issue #228, L1, `docs/specs/visor-capas-catalogo-simbologia.md`, rama `feat/capas-simbologia`): `accepted` al integrar su PR. Etiquetas por atributo con tamaño (siguen el trazado en líneas; una por polígono, en punto interior), formas y tamaño de punto, seis tramas de polígono y «Restablecer simbología»; sin dependencias nuevas. En capas de puntos de más de 30.000 entidades, formas desde zoom 13 y etiquetas desde 14 (límite de 32.768 símbolos por tesela de MapLibre). Revisión de código y validación independientes (agentes en sesiones separadas): veredicto `accept` tras corregir repintado de iconos, errores WebGL al cambiar tamaño, coste del punto interior y JSON crudo en etiquetas. Medido en escritorio (Intel UHD 630): primera etiqueta de usos del suelo ≈ 0,6 s (se han visto hasta 1,8 s), zonas verdes ≈ 0,3 s, cambios de campo posteriores < 15 ms. Pendiente: a 320 px el panel «Capas cargadas» desborda (no lo causan los controles nuevos); sin probar en móvil real, gama media ni lector de pantalla; umbrales de zoom 13/14 sin comprobación visual; la tabla de atributos sigue mostrando como JSON los valores HTML guardados como objeto (anterior a este cambio).
 - ESPAND en el catálogo (Issue #218, L1, `docs/specs/alta-catalogo-espand.md`): `accepted`. Integrada en `master` mediante la PR #222 (merge `cb9afa8`, 2026-12-28). Dataset `espand-cordoba` con 2.269 parcelas y 2.363 establecimientos (7 decimales; razones sociales tal cual, por decisión del mantenedor). Riesgo abierto: esas razones sociales incluyen personas físicas y la base legal de la republicación no está verificada.
 - Raíz del repositorio: raíz de `qurtuba-geohub`.
@@ -47,6 +48,16 @@
 - Verificación de código (2026-12-15, rama `fix/metadatos-procedencia-recursion`): `pytest` (198 tests, 70 de `test_provenance.py`), `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` completo en verde; ejecución real de `qurtuba-provenance` con 0 escritos y 4 sin cambios.
 
 ## Registro de sesiones
+
+### Sesión 109
+
+- Fecha: 2026-12-28
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.6 (`claude-sonnet-5-6`), coordinador; revisión del borrador por un subagente sin contexto.
+- Objetivo: modo autónomo para Issues L0/L1 (Issue #231), propuesto como L2 por cambiar permisos y aprobaciones de agentes.
+- Resultado: PR #232 integrada (merge `07288a5`); 14 hallazgos de la revisión corregidos antes del merge.
+- Configuración del repositorio, por petición del mantenedor: ruleset `proteger-master` y etiqueta `status: approved-for-implementation`.
+- Limitación: las correcciones no se volvieron a revisar de forma independiente antes del merge y las skills siguen sin probar.
 
 ### Sesión 108
 

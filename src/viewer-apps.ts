@@ -119,7 +119,7 @@ const FICHA_EXPLORADOR: FichaAplicacion = {
   ],
   limitaciones: [
     "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen.",
-    "Los resultados de medición, los colores personalizados de las capas, las selecciones y las búsquedas no se guardan ni viajan en el enlace compartido.",
+    "Los resultados de medición, la simbología personalizada de las capas (colores, transparencia, forma y tamaño de punto, tramas y etiquetas), las selecciones y las búsquedas no se guardan ni viajan en el enlace compartido.",
     "Lo que se ve al abrir un enlace puede variar según el tamaño de la pantalla y si los datos publicados han cambiado.",
   ],
 };
@@ -184,7 +184,7 @@ const FICHA_GEMELO: FichaAplicacion = {
       (item) => !item.includes("mediciones métricas combinadas"),
     ),
     "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen, y no están disponibles en la vista 3D.",
-    "El enlace compartido no incluye el edificio seleccionado, los colores personalizados, las mediciones ni las búsquedas, y lo que se ve puede variar según la pantalla y los datos publicados.",
+    "El enlace compartido no incluye el edificio seleccionado, la simbología personalizada de las capas, las mediciones ni las búsquedas, y lo que se ve puede variar según la pantalla y los datos publicados.",
   ],
 };
 

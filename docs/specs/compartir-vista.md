@@ -17,7 +17,7 @@ Todo el estado viaja en la URL, sin servidor ni servicios externos (ADR 0001).
 ## Non-Goals
 
 - Acortar la URL, sea con servicio externo o propio.
-- Colores de capa, edificio seleccionado, popups, mediciones dibujadas, filtros del catálogo, tabla abierta y resultado de búsqueda (no se comparte texto buscado: puede ser una dirección personal).
+- Simbología de capa (colores, transparencia, forma y tamaño de punto, tramas y etiquetas), edificio seleccionado, popups, mediciones dibujadas, filtros del catálogo, tabla abierta y resultado de búsqueda (no se comparte texto buscado: puede ser una dirección personal).
 - Actualizar la barra de direcciones al mover el mapa.
 - Imagen de previsualización, código QR, vistas guardadas o alias cortos.
 
@@ -198,5 +198,5 @@ Accesibilidad y responsive: botón con nombre accesible y objetivo ≥44×44, pa
 
 ## Decisiones pendientes del mantenedor
 
-1. **Colores de capa:** fuera en esta entrega. Si los has personalizado, el enlace abre con los colores por defecto.
+1. **Simbología de capa:** fuera en esta entrega. Si la has personalizado, el enlace abre con la simbología por defecto.
 2. **Dependencia:** `separacion-tres-aplicaciones` sigue `in_progress`; implementar antes de su aceptación requiere autorización expresa.

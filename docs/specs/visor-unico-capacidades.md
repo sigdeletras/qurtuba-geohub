@@ -16,6 +16,8 @@
 - PR de implementación: [#152 — Unificar aplicaciones en visor único con capas independientes](https://github.com/sigdeletras/qurtuba-geohub/pull/152) (integrada en `master` mediante merge `0b4391a`; validación independiente L2 pendiente)
 - Correcciones posteriores: Issue [#154](https://github.com/sigdeletras/qurtuba-geohub/issues/154), rama `fix/visor-unico-ajustes` y PR [#155](https://github.com/sigdeletras/qurtuba-geohub/pull/155) (panel Edificios, cámara al alternar 2D/3D, atribución contraída y exclusividad de capas PNOA 3D/LOD1)
 
+> **Nota de vigencia (2026-12-28):** el ADR 0012 y `docs/specs/separacion-tres-aplicaciones.md` (Issue #214) sustituyen el modelo de visor único con capacidades y capas excluyentes por tres aplicaciones con entrada propia (Explorador, Gemelo urbano y Vista aérea 3D) compuestas con un núcleo compartido. Esta especificación sigue describiendo el comportamiento actual de `visor.html` hasta que se integren las unidades 2 y 3. Su validación independiente L2 sigue pendiente.
+
 > **Nota de vigencia (2026-12-27):** la feature `lod1-ficha-simplificada` (`docs/specs/lod1-ficha-simplificada.md`) retira del panel «Edificios» la nota fija del pie con el aviso del datum vertical y la trasladada a una ayuda contextual en el campo «Altura» de la ficha, con el mismo texto (`LOD1_DATUM_NOTE`); la ficha de la capacidad conserva el aviso sin cambios.
 
 Decisión del mantenedor (2026-12-15): las teselas 3D PNOA y la capa LOD1 serán **dos capas con controles propios** en el visor único. Se descarta por ahora la investigación de co-registro vertical; `vertical_datum_status` permanece `unverified`.

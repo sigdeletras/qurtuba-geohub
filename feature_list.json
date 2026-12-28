@@ -1630,7 +1630,7 @@
       "visor-capas-catalogo",
       "visor-mediciones-3d-pnoa"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Núcleo compartido extraído sin cambio de comportamiento: los tests existentes pasan sin relajarse.",
       "Explorador 2D sin recursos 3D; Gemelo urbano con LOD1, catálogo y mediciones 2D sin PNOA 3D ni exclusión; Vista aérea 3D con cobertura, buscador limitado, fondo neutro y consulta con Z bruta.",
@@ -1639,7 +1639,8 @@
       "npm run check, npm run build, ./init.sh y gates Python en verde; validación independiente L2 en sesión distinta."
     ],
     "evidence": [
-      "Especificación paraguas L2 docs/specs/separacion-tres-aplicaciones.md y ADR 0012: alcance aprobado por el mantenedor el 2026-12-28. Issue #214: https://github.com/sigdeletras/qurtuba-geohub/issues/214"
+      "Especificación paraguas L2 docs/specs/separacion-tres-aplicaciones.md y ADR 0012: alcance aprobado por el mantenedor el 2026-12-28. Issue #214: https://github.com/sigdeletras/qurtuba-geohub/issues/214",
+      "2026-12-28: unidad 1 (núcleo y registro, sin cambio visible) en la rama feat/separacion-nucleo, implementada por el coordinador con sonnet (claude-sonnet-5-5, effort high), sin delegar. Se extraen de src/viewer.ts los módulos viewer-chrome.ts (iconos, buscador, botonera y menús), viewer-lod1-chrome.ts (Resumen, leyenda y panel de edificios) y viewer-camera.ts (cámara por vista), reexportados desde viewer.ts, y se añade el registro viewer-apps.ts con las tres aplicaciones, la cobertura PNOA de Córdoba (bloque AND_2025_14021_COR, verificada el 2026-12-28) y su validación. viewer.ts pasa de 1.865 a 1.476 líneas; renderViewer sigue en viewer.ts y se divide en las unidades 2 y 3. npm run check en verde (396 tests Vitest: 386 existentes sin modificar y 10 nuevos) y npm run build en verde. Pendiente de verificar en navegador."
     ]
   }
 ]

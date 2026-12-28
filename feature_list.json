@@ -1712,5 +1712,23 @@
       "2026-12-28: validación independiente (agente en contexto separado): revise por la sincronización de capas durante la carga; corregido en 55f5a56; revalidación accept. Residual menor: con cargas pendientes la barra de direcciones no refleja aún la visibilidad. El estado accepted se hace efectivo al integrar la PR."
     ],
     "notes": "Nivel L1. Especificación docs/specs/compartir-vista.md; el mantenedor autorizó el 2026-12-28 el ciclo completo, incluida la implementación antes de aceptar separacion-tres-aplicaciones. Issue #227. Sin acortador (ADR 0001)."
+  },
+  {
+    "id": "portada-coherencia-estado",
+    "area": "publicacion",
+    "title": "Hacer coherente la portada con el estado actual del proyecto",
+    "user_visible_behavior": "Una persona visitante ve en la portada el estado real del catálogo y de las tres aplicaciones, con tres estados únicos y una leyenda, sin contradicciones ni referencias a un visor único, y llega desde el menú principal al Explorador, al Gemelo urbano y a la Vista aérea 3D.",
+    "depends_on": [],
+    "status": "not_started",
+    "verification": [
+      "La portada no declara el catálogo en preparación y su línea de estado lo presenta como disponible; el titular, el subtítulo y los botones del hero no cambian.",
+      "Los estados se limitan a Disponible, En desarrollo y Planificado, con una única leyenda, y proceden de una sola constante usada por el hero, los ámbitos y la lista de pendientes.",
+      "Se resuelven las contradicciones de estado (Analizar, IA en producción, enlace del Laboratorio) y la nota de áreas demostrativas refleja los tres ámbitos LOD1 y la cobertura PNOA.",
+      "Desaparece el singular el visor y la tarjeta combinada de las tres aplicaciones; el bloque Cada aplicación, para una tarea es la presentación principal.",
+      "La cabecera compartida enlaza al Explorador, al Gemelo urbano y a la Vista aérea 3D en todas las páginas que la usan; las dos frases rotas quedan corregidas.",
+      "Revisión en navegador a 320, 768 y 1280 px sin desbordamiento horizontal; npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1. Issue #235 (modo autónomo, alcance aprobado con la etiqueta status: approved-for-implementation). Sin capturas, cifras, prerender, reordenación de capítulos ni cambios en las aplicaciones, el catálogo o sus datos."
   }
 ]

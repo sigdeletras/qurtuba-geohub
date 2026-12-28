@@ -687,7 +687,11 @@ describe("createLod1SelectionPanel", () => {
     );
     const warning = root.querySelector<HTMLElement>("#lod1-frame-warning");
 
-    expect(centerButton?.textContent).toBe("Centrar en el ámbito");
+    expect(centerButton?.getAttribute("aria-label")).toBe("Centrar en el ámbito");
+    expect(centerButton?.textContent?.trim()).toBe("");
+    expect(
+      centerButton?.closest(".lod1-ambito-controls")?.querySelector("select"),
+    ).not.toBeNull();
     expect(root.querySelector("label[for=lod1-ambito-select]")?.textContent).toBe(
       "Ámbito",
     );
@@ -754,9 +758,7 @@ describe("createLod1SelectionPanel", () => {
 
     const container = root.querySelector<HTMLElement>("#lod1-selection");
     const fields = root.querySelector<HTMLElement>("#lod1-selection-fields");
-    const clearButton = root.querySelector<HTMLButtonElement>(
-      '[data-lod1-action="clear"]',
-    );
+    expect(root.querySelector('[data-lod1-action="clear"]')).toBeNull();
     expect(container?.hidden).toBe(false);
     expect(toggle?.getAttribute("aria-expanded")).toBe("true");
     expect(panel.isOpen()).toBe(true);
@@ -765,7 +767,6 @@ describe("createLod1SelectionPanel", () => {
     expect(fields?.textContent).toContain("1234567AB1234A");
     expect(fields?.textContent).toContain("1969");
     expect(fields?.textContent).toContain("Residencial");
-    expect(clearButton?.textContent).toBe("Limpiar selección");
     const referenceLink =
       fields?.querySelector<HTMLAnchorElement>(".lod1-attribute-link");
     expect(referenceLink?.textContent).toBe("1234567AB1234A");
@@ -783,17 +784,26 @@ describe("createLod1SelectionPanel", () => {
     expect(facadeLink?.getAttribute("rel")).toBe("noopener noreferrer");
     expect(root.querySelector("#lod1-catastro-link")).toBeNull();
 
-    clearButton?.click();
+    // Escape deselecciona (y avisa una sola vez); sin selección no hace nada.
+    container?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(fields?.querySelectorAll("dt")).toHaveLength(0);
     expect(fields?.querySelectorAll("a")).toHaveLength(0);
+    container?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(onClear).toHaveBeenCalledTimes(1);
 
+    // Cerrar el panel con su botón también deselecciona.
     panel.show(selection);
     toggle?.click();
     expect(container?.hidden).toBe(true);
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
     expect(panel.isOpen()).toBe(false);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(13);
+    expect(onClear).toHaveBeenCalledTimes(2);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(0);
 
     panel.show(selection);
     expect(container?.hidden).toBe(false);

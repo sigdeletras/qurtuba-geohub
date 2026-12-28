@@ -387,17 +387,20 @@ function renderToolDock(estado: EstadoVisor): string {
 function renderLod1SelectionPanel(): string {
   return `
     <section class="tool-context lod1-selection" id="lod1-selection" aria-labelledby="lod1-selection-heading" hidden>
-      <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de la capa LOD1">
+      <div class="lod1-ambito">
         <label class="lod1-ambito-label" for="lod1-ambito-select">Ámbito</label>
-        <select id="lod1-ambito-select" class="lod1-ambito-select"></select>
-        <button type="button" data-lod1-action="center">Centrar en el ámbito</button>
-        <button type="button" data-lod1-action="clear" disabled>Limpiar selección</button>
+        <div class="lod1-ambito-controls">
+          <select id="lod1-ambito-select" class="lod1-ambito-select"></select>
+          <button type="button" class="lod1-center-button" data-lod1-action="center" aria-label="Centrar en el ámbito" title="Centrar en el ámbito">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          </button>
+        </div>
       </div>
       <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>No hay edificios LOD1 en el encuadre actual. Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.</p>
       <p class="lod1-address-notice" id="lod1-ambitos-notice" role="status" aria-live="polite" hidden></p>
       <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
       <div class="lod1-ficha" id="lod1-selection-fields"></div>
-      <p class="tool-result" id="lod1-selection-status">Haz clic en un edificio para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.</p>
+      <p class="tool-result" id="lod1-selection-status">Haz clic en un edificio para consultar sus atributos; haz clic fuera, pulsa Escape o cierra el panel para deseleccionar.</p>
       <p class="lod1-address-notice" id="lod1-address-notice" role="status" aria-live="polite" hidden></p>
       <p class="visually-hidden" id="lod1-selection-announcement" role="status" aria-live="polite"></p>
       <div class="lod1-theme" role="group" aria-label="Temática de la capa LOD1">

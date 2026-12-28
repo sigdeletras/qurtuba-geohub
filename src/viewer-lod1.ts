@@ -180,7 +180,7 @@ export type Lod1SelectionPanel = {
 };
 
 const DEFAULT_MESSAGE =
-  "Haz clic en un edificio para consultar sus atributos; haz clic fuera o pulsa Limpiar selección para deseleccionar.";
+  "Haz clic en un edificio para consultar sus atributos; haz clic fuera, pulsa Escape o cierra el panel para deseleccionar.";
 
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const areaFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
@@ -1310,9 +1310,6 @@ export function createLod1SelectionPanel(
   const fields = root.querySelector<HTMLElement>("#lod1-selection-fields");
   const message = root.querySelector<HTMLElement>("#lod1-selection-status");
   const announcement = root.querySelector<HTMLElement>("#lod1-selection-announcement");
-  const clearButton = root.querySelector<HTMLButtonElement>(
-    '[data-lod1-action="clear"]',
-  );
   const centerButton = root.querySelector<HTMLButtonElement>(
     '[data-lod1-action="center"]',
   );
@@ -1327,7 +1324,7 @@ export function createLod1SelectionPanel(
   const legendList = root.querySelector<HTMLElement>("#lod1-legend-list");
   const addressNotice = root.querySelector<HTMLElement>("#lod1-address-notice");
 
-  if (!panel || !fields || !message || !clearButton) {
+  if (!panel || !fields || !message) {
     throw new Error("No se encontró el panel LOD1 del visor.");
   }
 
@@ -1343,7 +1340,6 @@ export function createLod1SelectionPanel(
   const clear = (nextMessage: string = DEFAULT_MESSAGE): void => {
     fields.replaceChildren();
     shownBuildingId = null;
-    clearButton.disabled = true;
     message.textContent = nextMessage;
     message.hidden = false;
     if (announcement) {
@@ -1442,9 +1438,30 @@ export function createLod1SelectionPanel(
     });
   }
 
-  clearButton.addEventListener("click", () => {
+  /** Deselecciona (si hay selección) y avisa al visor para repintar la capa. */
+  const deselect = (): boolean => {
+    if (shownBuildingId === null) {
+      return false;
+    }
     clear();
     options.onClear();
+    return true;
+  };
+  panel.addEventListener("keydown", (event: KeyboardEvent) => {
+    // Escape dentro de una ayuda solo cierra la burbuja.
+    if (
+      event.key !== "Escape" ||
+      (event.target instanceof Element && event.target.closest(".lod1-help-term"))
+    ) {
+      return;
+    }
+    if (deselect()) {
+      event.preventDefault();
+      const active = document.activeElement;
+      if (!active || active === document.body || !panel.contains(active)) {
+        panelToggle?.focus();
+      }
+    }
   });
   centerButton?.addEventListener("click", () => {
     options.onCenter?.(ambitoSelect?.value || null);
@@ -1454,6 +1471,9 @@ export function createLod1SelectionPanel(
       return;
     }
     openState = !openState;
+    if (!openState) {
+      deselect();
+    }
     syncVisibility();
   });
 
@@ -1478,7 +1498,6 @@ export function createLod1SelectionPanel(
         return;
       }
       renderSelection(selection);
-      clearButton.disabled = false;
       message.hidden = true;
       if (announcement) {
         announcement.textContent = `Edificio ${selection.buildingId} seleccionado.`;

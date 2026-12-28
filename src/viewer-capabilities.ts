@@ -319,7 +319,7 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
       "Pulsa Edificios o Resumen para plegar o desplegar cada panel de forma independiente y ver el que prefieras o ambos.",
       "Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona si el encuadre actual no contiene edificios.",
       "Abre la referencia catastral o la imagen de fachada para consultar el edificio en el Catastro.",
-      "Haz clic fuera de los edificios o pulsa Limpiar selección para deseleccionar.",
+      "Haz clic fuera de los edificios, pulsa Escape o cierra el panel para deseleccionar.",
       "Cambia a 2D para ver la capa de edificios en vista cenital, sin extrusión, o vuelve a 3D para recuperar los volúmenes; la temática y la selección se conservan.",
     ],
     alcance: [

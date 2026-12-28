@@ -38,11 +38,11 @@ Cuando encuentro una vista del territorio que me interesa, quiero copiar un enla
 | `base` | `osm`, `ign-base` | `pnoa` | Explorador, Gemelo |
 | `catalogo` | `dataset/recurso,…` en orden (ya existe) | sin capas | Explorador, Gemelo |
 | `ocultas` | subconjunto de `catalogo` | ninguna oculta | Explorador, Gemelo |
-| `edificios` | `0` (capa LOD1 oculta) | visible | Gemelo |
 | `tema` | `dwellings`, `construction` | `use` | Gemelo |
 | `ambito` | id de ámbito LOD1 | sin selección distinta del primero | Gemelo |
 | `cap` | `mediciones` (ya existe) | menú cerrado | Explorador, Gemelo |
 
+- Se retiró el parámetro `edificios` previsto inicialmente: no hay control en la UI que oculte la capa LOD1.
 - `cam`: longitud y latitud con 6 decimales, zoom con 2, giro e inclinación con 1. En 2D la inclinación es 0.
 - Cada parámetro se valida por separado. Un valor no válido se ignora, se aplica el valor por defecto y se anuncia en la región de estado. `cam` exige cinco números finitos, lon y lat dentro de rango; zoom e inclinación se ajustan a los límites de la vista, y el centro a la cobertura en la Vista aérea 3D.
 - Los enlaces actuales sin parámetros nuevos se comportan como hoy.
@@ -173,7 +173,7 @@ Accesibilidad y responsive: botón con nombre accesible y objetivo ≥44×44, pa
 - [x] Crear `viewer-share.ts` con tests de ida y vuelta y de valores no válidos.
 - [x] Corregir la pérdida de `catalogo` al cambiar 2D/3D, con test que falle antes.
 - [x] Aplicar `cam` sin que lo pisen `setView` ni `cargarVarias`.
-- [x] Restaurar `base`, `ocultas`, `edificios`, `tema`, `ambito`.
+- [x] Restaurar `base`, `ocultas`, `tema`, `ambito`.
 - [x] Añadir el panel y sus estados.
 - [x] Actualizar fichas y notas de documentación.
 

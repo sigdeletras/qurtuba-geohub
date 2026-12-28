@@ -775,12 +775,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   }
 
   function actualizarCapaLod1(): void {
-    if (
-      !capaActiva["lod1-noroeste"] ||
-      !enlace.edificiosVisibles ||
-      !lod1Collection ||
-      !lod1Api
-    ) {
+    if (!capaActiva["lod1-noroeste"] || !lod1Collection || !lod1Api) {
       lod1Layer = undefined;
       actualizarCapasOverlay();
       return;
@@ -1447,7 +1442,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
           vistaPorDefecto: vistaInicialDeComposicion(app),
           base: basemapUi?.getSelected(),
           capas: capasPendientes ?? gestorCatalogo?.capas() ?? [],
-          edificiosVisibles: enlace.edificiosVisibles,
           tema: lod1ColorMode,
           ambito: lod1AmbitoPendiente ?? lod1Ui?.getAmbito(),
           menu: menuAlCompartir,

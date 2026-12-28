@@ -27,12 +27,11 @@ describe("enlace de la vista", () => {
       camara: { ...CAMARA, bearing: 12, pitch: 0 },
       base: "osm",
       ocultas: ["a/uno"],
-      edificiosVisibles: true,
       avisos: [],
     });
   });
 
-  it("el Gemelo reproduce temática, ámbito, edificios, vista y menú", () => {
+  it("el Gemelo reproduce temática, ámbito, vista y menú", () => {
     const estado: EstadoCompartido = {
       camara: CAMARA,
       vista: "3d",
@@ -40,22 +39,20 @@ describe("enlace de la vista", () => {
       base: "pnoa",
       tema: "construction",
       ambito: "santa-cruz",
-      edificiosVisibles: false,
       menu: "mediciones",
     };
     const ruta = serializarVista(GEMELO, estado);
     const params = new URLSearchParams(buscar(ruta));
-    expect([...params.keys()]).toEqual(["cam", "edificios", "tema", "ambito", "cap"]);
+    expect([...params.keys()]).toEqual(["cam", "tema", "ambito", "cap"]);
     const leida = leerVista(buscar(ruta), GEMELO, en3d);
     expect(leida).toMatchObject({
       camara: CAMARA,
       tema: "construction",
       ambito: "santa-cruz",
-      edificiosVisibles: false,
     });
     expect(
       serializarVista(GEMELO, { ...estado, vista: "2d", tema: "use", ambito: null }),
-    ).toContain("view=2d&cam=-4.779400,37.888200,16.25,-18.0,0.0&edificios=0");
+    ).toContain("view=2d&cam=-4.779400,37.888200,16.25,-18.0,0.0");
   });
 
   it("la Vista aérea 3D solo lleva la cámara", () => {
@@ -84,7 +81,6 @@ describe("enlace de la vista", () => {
   it("un enlace sin parámetros nuevos no cambia nada ni avisa", () => {
     expect(leerVista("?catalogo=a%2Fb&cap=mediciones", EXPLORADOR, en2d)).toEqual({
       ocultas: [],
-      edificiosVisibles: true,
       avisos: [],
     });
   });
@@ -121,7 +117,7 @@ describe("enlace de la vista", () => {
 
   it("valida cada parámetro por separado", () => {
     const leida = leerVista(
-      "?cam=abc&base=x&catalogo=a%2Fb,mal&ocultas=c%2Fd&tema=x&ambito=%3Cb%3E&edificios=2",
+      "?cam=abc&base=x&catalogo=a%2Fb,mal&ocultas=c%2Fd&tema=x&ambito=%3Cb%3E",
       GEMELO,
       en3d,
     );
@@ -129,7 +125,6 @@ describe("enlace de la vista", () => {
     expect(leida.tema).toBeUndefined();
     expect(leida.ambito).toBeUndefined();
     expect(leida.ocultas).toEqual([]);
-    expect(leida.edificiosVisibles).toBe(true);
-    expect(leida.avisos).toHaveLength(7);
+    expect(leida.avisos).toHaveLength(6);
   });
 });

@@ -25,7 +25,6 @@ export type EstadoCompartido = {
   base?: BasemapId;
   /** Capas del catálogo en su orden. */
   capas?: readonly { ref: string; visible: boolean }[];
-  edificiosVisibles?: boolean;
   tema?: Lod1ColorMode;
   /** Ámbito LOD1 elegido; `null` si es el primero. */
   ambito?: string | null;
@@ -37,7 +36,6 @@ export type VistaEnlazada = {
   base?: BasemapId;
   /** Referencias de `catalogo` que deben cargarse ocultas. */
   ocultas: string[];
-  edificiosVisibles: boolean;
   tema?: Lod1ColorMode;
   ambito?: string;
   /** Valores no válidos o ajustados, para anunciarlos. */
@@ -113,7 +111,6 @@ export function leerVista(
   const params = new URLSearchParams(search);
   const resultado: VistaEnlazada = {
     ocultas: [],
-    edificiosVisibles: true,
     avisos: [],
   };
   const { avisos } = resultado;
@@ -151,13 +148,6 @@ export function leerVista(
   }
 
   if (tieneModulo(app, "lod1")) {
-    const edificios = params.get("edificios");
-    if (edificios === "0") {
-      resultado.edificiosVisibles = false;
-      avisos.push("El enlace abre el mapa con los edificios ocultos.");
-    } else if (edificios !== null && edificios !== "1") {
-      avisos.push("El valor de edificios del enlace no es válido; se muestran.");
-    }
     const tema = params.get("tema");
     if (tema === "use" || tema === "dwellings" || tema === "construction") {
       resultado.tema = tema;
@@ -213,9 +203,6 @@ export function serializarVista(
     }
   }
   if (tieneModulo(app, "lod1")) {
-    if (estado.edificiosVisibles === false) {
-      params.set("edificios", "0");
-    }
     if (estado.tema && estado.tema !== "use") {
       params.set("tema", estado.tema);
     }

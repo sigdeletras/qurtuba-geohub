@@ -18,7 +18,7 @@ describe("renderApp", () => {
 
     expect(root.querySelector("header .wordmark")?.textContent).toBe("Qurtuba GeoHub");
     expect(root.querySelector("main h1")?.textContent).toBe(
-      "Comprender Córdoba a través de sus datos.",
+      "Comprender Córdoba a través de sus (geo)datos.",
     );
     expect(root.querySelector(".hero-copy")?.textContent).toContain(
       "plataforma abierta para explorar, analizar y experimentar",
@@ -36,9 +36,7 @@ describe("renderApp", () => {
     expect(root.querySelector(".secondary-link")?.getAttribute("href")).toBe(
       "#plataforma",
     );
-    expect(text(root.querySelector(".hero-status"))).toBe(
-      "Disponible: aplicaciones, catálogo y Cuaderno",
-    );
+    expect(root.querySelector(".hero-status")).toBeNull();
     const contours = root.querySelector(".hero-contours");
     expect(contours?.getAttribute("aria-hidden")).toBe("true");
     expect(contours?.querySelector(".hero-contours__ink")).not.toBeNull();
@@ -262,12 +260,8 @@ describe("renderApp", () => {
       text(pendientes[2]?.querySelector(".pending-status")),
     );
 
-    const hero = text(root.querySelector(".hero-status"));
     expect(ESTADO_ELEMENTOS.explorar).toBe("Disponible");
-    expect(ESTADO_ELEMENTOS.catalogo).toBe("Disponible");
     expect(ESTADO_ELEMENTOS.cuaderno).toBe("Disponible");
-    expect(hero.startsWith("Disponible:")).toBe(true);
-    expect(hero).not.toContain("Observatorio");
   });
 
   it("links the laboratory card to the AI chapter", () => {
@@ -291,6 +285,12 @@ describe("renderApp", () => {
 
     expect(text(root.querySelector("#proyecto"))).toContain(
       "Un gemelo digital urbano requiere",
+    );
+    expect(text(root.querySelector("#proyecto"))).toContain(
+      "Qurtuba GeoHub reúne información geoespacial sobre la ciudad de Córdoba (España) para facilitar su consulta, comparación y reutilización.",
+    );
+    expect(text(root.querySelector("#proyecto"))).toContain(
+      "El proyecto conecta datos abiertos publicados por entidades públicas, representación cartográfica",
     );
     expect(text(root.querySelector("#capacidades .section-intro"))).toContain(
       "Aquí encuentras las capacidades que ya puedes usar",

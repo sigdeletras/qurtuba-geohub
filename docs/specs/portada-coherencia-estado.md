@@ -15,7 +15,7 @@ La portada declara el estado real del catálogo, de las tres aplicaciones y de l
 
 ## Non-Goals
 
-- Cambiar el `h1`, el párrafo `hero-copy` o los dos botones del hero.
+- Cambiar el párrafo `hero-copy` o los dos botones del hero. El `h1` quedó fuera de alcance en el Issue, pero el mantenedor lo cambió el 2026-12-28, tras la validación independiente, a «Comprender Córdoba a través de sus (geo)datos.»; es el único cambio en el hero, además de su línea de estado.
 - Capturas, imágenes, galería, cifras o contadores (a mano o generados).
 - Prerenderizado, `og:*`, `canonical` o contenido sin JavaScript. `index.html` no cambia.
 - Reordenar capítulos, mover «Capacidades», quitar el índice de capítulos o reducir «IA en Qurtuba» y «Principios».
@@ -24,6 +24,16 @@ La portada declara el estado real del catálogo, de las tres aplicaciones y de l
 - Menú desplegable u otro patrón nuevo de navegación; enlace nuevo en la tarjeta «Datos».
 - Auditoría de contraste o accesibilidad, más allá de no empeorar lo existente.
 - Dependencias, ADR, workflows, hooks o reglas de verificación.
+
+## Enmiendas del mantenedor posteriores a la validación (2026-12-28)
+
+El mantenedor pidió tres cambios después de la validación independiente (veredicto `accept` sobre el alcance anterior). Prevalecen sobre el texto original de esta especificación y del Issue #235:
+
+1. Titular del hero: «Comprender Córdoba a través de sus (geo)datos.»
+2. Se elimina la línea de estado del hero («Disponible: aplicaciones, catálogo y Cuaderno»). La clave `catalogo` deja de existir en `ESTADO_ELEMENTOS` porque nada la consume. La disponibilidad del catálogo se declara en la tarjeta del ámbito «Datos». Sustituye a la condición 1 del Issue («la línea de estado del hero menciona el catálogo como disponible»).
+3. Primera frase del párrafo de «El proyecto»: «Qurtuba GeoHub reúne información geoespacial sobre la ciudad de Córdoba (España) para facilitar su consulta, comparación y reutilización.» La segunda frase pasa a «El proyecto conecta datos abiertos publicados por entidades públicas, representación cartográfica, análisis territorial y experimentación tecnológica.» El resto del párrafo no cambia.
+
+Estas enmiendas no han pasado por la validación independiente.
 
 ## Job Story
 
@@ -67,7 +77,6 @@ type Estado = keyof typeof SIGNIFICADO_ESTADOS;
 
 export const ESTADO_ELEMENTOS = {
   explorar: "Disponible",
-  catalogo: "Disponible",
   cuaderno: "Disponible",
   datos: "En desarrollo",
   laboratorio: "En desarrollo",
@@ -80,7 +89,6 @@ export const ESTADO_ELEMENTOS = {
 
 | Consumidor | Claves |
 |---|---|
-| Hero | `explorar` (como «aplicaciones»), `catalogo`, `cuaderno` |
 | Ámbitos | `datos`, `explorar`, `analizar`, `laboratorio`, `cuaderno` (el `id` del ámbito es la clave) |
 | Tarjetas de «Capacidades actuales» | `buscador`, `cuaderno` |
 | Lista de pendientes | `observatorio`, `iot`, `analizar` |
@@ -92,7 +100,8 @@ export const ESTADO_ELEMENTOS = {
 
 | Pieza | Texto |
 |---|---|
-| Línea de estado del hero | `Disponible: aplicaciones, catálogo y Cuaderno` |
+| Línea de estado del hero | Eliminada (enmienda del mantenedor) |
+| «El proyecto», primer párrafo, primera frase | `Qurtuba GeoHub reúne información geoespacial sobre la ciudad de Córdoba (España) para facilitar su consulta, comparación y reutilización.` (enmienda del mantenedor; la segunda frase añade «publicados por entidades públicas» tras «datos abiertos»; el resto del párrafo no cambia) |
 | Ámbito Datos | `Catálogo de datos abiertos, ya disponible, con la fuente, la procedencia y la licencia de cada conjunto; y observatorio, con estadísticas y calidad de los datos, todavía pendiente.` |
 | Enlace del ámbito Laboratorio (`#laboratorio`) | `Ver IA en Qurtuba` |
 | «El proyecto», segundo párrafo | `Un gemelo digital urbano requiere datos de calidad, metadatos de procedencia, […]` (el resto no cambia) |
@@ -102,7 +111,7 @@ export const ESTADO_ELEMENTOS = {
 | Título de la lista de pendientes | `Todavía pendiente` |
 | Lista de pendientes | `Observatorio de datos abiertos.` · `Información IoT y otras capas temáticas.` · `Indicadores y análisis territorial.` Cada elemento muestra su estado en un `<span class="pending-status">` |
 
-- La línea del hero se genera: une con `Intl.ListFormat("es")` los elementos cuyo estado es `Disponible`. Desaparece el «Tres» actual porque el Issue pide que la línea no lleve cifras escritas a mano.
+- El hero ya no tiene línea de estado (enmienda del mantenedor); `.hero-status` sigue existiendo para Origen y «Cómo se construye».
 - «Un flujo editorial en evolución» (tarjeta del capítulo Cuaderno) es prosa, no una etiqueta de estado, y no cambia. Tampoco cambian el pie ni «Iniciativa abierta en desarrollo».
 - La tarjeta del ámbito Explorar y la introducción de «Cada aplicación, para una tarea» no cambian.
 
@@ -139,16 +148,16 @@ En todos: sin desbordamiento horizontal, las siete entradas visibles y con al me
 
 Los números son los de las condiciones del Issue. «app» es `src/app.test.ts`; «chrome» es `src/site-chrome.test.ts` (nuevo).
 
-1. **Catálogo disponible** (Vitest, app). Given la portada renderizada, when se lee `.hero-status`, then su texto es `Disponible: aplicaciones, catálogo y Cuaderno`; el texto de la portada no contiene «Catálogo en preparación» y la tarjeta Datos no contiene «En preparación».
+1. **Catálogo disponible** (Vitest, app). Given la portada renderizada, when se busca `.hero-status`, then no existe (enmienda del mantenedor); el texto de la portada no contiene «Catálogo en preparación» y la tarjeta Datos no contiene «En preparación».
 2. **Vocabulario único** (Vitest, app). Given la portada, when se leen `.scope-status`, `.card-status`, `.pending-status` y los `dt` de la leyenda, then todos pertenecen a {Disponible, En desarrollo, Planificado}; el texto no contiene «Propuesto», «En evolución» ni «En preparación» (distinguiendo mayúsculas); hay exactamente una `.status-legend`, dentro de `#plataforma`, con los tres estados.
-3. **Una sola fuente** (Vitest, app). Given `ESTADO_ELEMENTOS`, when se compara con lo renderizado, then cada ámbito, tarjeta y pendiente muestra el valor de su clave, el hero nombra solo elementos `Disponible`, y Analizar tiene el mismo estado en su ámbito y en la lista de pendientes.
+3. **Una sola fuente** (Vitest, app). Given `ESTADO_ELEMENTOS`, when se compara con lo renderizado, then cada ámbito, tarjeta y pendiente muestra el valor de su clave, y Analizar tiene el mismo estado en su ámbito y en la lista de pendientes.
 4. **Pendientes** (Vitest, app). Given `.pending-note`, when se lee, then contiene «Observatorio de datos abiertos» y no contiene «IA en producción» ni «Catálogo y observatorio».
 5. **Laboratorio** (Vitest, app). Given la tarjeta Laboratorio, when se lee su enlace, then el `href` es `#laboratorio` y el texto contiene «IA en Qurtuba».
 6. **Sin «el visor»** (Vitest, app). Given el texto de la portada en minúsculas, when se busca, then no aparecen «el visor», «visor único» ni «probar en el visor».
 7. **Sin tarjeta combinada** (Vitest, app). Given `#capacidades`, when se leen los títulos de `.capability-card`, then son «Buscador y geolocalizador» y «Cuaderno editorial»; hay una `.app-card` por cada elemento de `getAplicacionesDisponibles()`, con su nombre y su entrada.
 8. **Cabecera** (Vitest, chrome, y `scripts/cuaderno.test.ts`). Given `renderSiteHeader` con base `./` y `/qurtuba-geohub/`, when se leen los enlaces, then los siete textos y destinos coinciden, en orden, con la tabla; los tres nombres y entradas de aplicación coinciden con `viewer-apps.ts`; `aria-current` aparece solo en la sección indicada. Los tests actuales de `aria-current` (catálogo, origen, Cuaderno) siguen en verde y el del Cuaderno comprueba además `gemelo.html` y `vista-aerea-3d.html` con `basePath`.
 9. **Frases corregidas** (Vitest, app). Given la portada, when se leen `#proyecto` y la introducción de `#capacidades`, then contienen «Un gemelo digital urbano requiere» y «Aquí encuentras las capacidades que ya puedes usar».
-10. **Hero intacto** (Vitest, app). Given el hero, when se lee, then son literales el `h1`, el texto completo normalizado de `.hero-copy` y los dos botones: «Explorar Córdoba» → `./visor.html` y «Cómo se organiza» → `#plataforma`.
+10. **Hero intacto** (Vitest, app). Given el hero, when se lee, then son literales el `h1` («Comprender Córdoba a través de sus (geo)datos.», titular fijado por el mantenedor el 2026-12-28), el texto completo normalizado de `.hero-copy` y los dos botones: «Explorar Córdoba» → `./visor.html` y «Cómo se organiza» → `#plataforma`.
 11. **Áreas demostrativas** (Vitest, app). Given `.areas-note`, when se lee, then contiene «Santa Cruz», «Las Quemadas», «Vista aérea 3D» y «sigue pendiente», y no contiene «barrios concretos».
 12. **Anchos** (manual). Given la portada en `http://localhost:5173/` (`npm run dev`), when el mantenedor la abre a 320, 768 y 1280 px con las herramientas del navegador, then la cabecera se comporta como en su tabla, `document.documentElement.scrollWidth` no supera `clientWidth`, y etiqueta y título de cada tarjeta de aplicación comparten borde izquierdo.
 13. **Enlaces** (manual). Given la portada con la consola abierta, when se pulsa cada enlace de la cabecera y «Abrir …» de cada tarjeta, then se abren el Explorador, el Gemelo urbano, la Vista aérea 3D y el catálogo sin errores de consola propios (un fallo de un servicio externo no cuenta). El Cuaderno solo existe tras compilar: `SITE_URL=http://localhost:4173/ npm run build`, `npm run preview` y abrir `http://localhost:4173/cuaderno/` y un artículo. Después hay que repetir `npm run build` sin `SITE_URL`.
@@ -189,7 +198,7 @@ Cambio de contenido y CSS sobre el patrón actual (plantillas de texto y tests j
 ## Visual Design Impact
 
 - UI: sí. Fuente: `DESIGN.md`. No hace falta un artefacto de diseño nuevo.
-- Afecta al hero (línea de estado), Modelo (leyenda), Capacidades (tarjetas y notas) y la cabecera de todas las páginas que la comparten.
+- Afecta al hero (titular y eliminación de la línea de estado), «El proyecto» (primer párrafo), Modelo (leyenda), Capacidades (tarjetas y notas) y la cabecera de todas las páginas que la comparten.
 - El estado se transmite siempre con texto, no solo con color. El foco visible y los 44 px táctiles se conservan.
 
 ## Durable Documentation Impact
@@ -202,7 +211,7 @@ Cambio de contenido y CSS sobre el patrón actual (plantillas de texto y tests j
 ## Implementation Tasks
 
 - [ ] Ejecutar `./init.sh` para confirmar la base.
-- [ ] Añadir las constantes y hacer que hero, ámbitos, tarjetas, pendientes y leyenda las consuman.
+- [ ] Añadir las constantes y hacer que ámbitos, tarjetas, pendientes y leyenda las consuman.
 - [ ] Aplicar los textos finales y retirar la tarjeta combinada.
 - [ ] Actualizar la cabecera compartida.
 - [ ] Ajustar el CSS y comprobar 320, 768 y 1280 px, más `ficha.html`.
@@ -252,7 +261,7 @@ No se ha encontrado ninguna parada segura; PA-1 lo sería si la derivación no s
 
 - [ ] Los 13 escenarios se cumplen y tienen evidencia.
 - [ ] No quedan etiquetas de estado escritas a mano fuera de la constante, salvo la de `.app-card`, que depende del registro.
-- [ ] Hero intacto salvo la línea de estado; seis capítulos en el mismo orden.
+- [ ] Hero intacto salvo el titular y la ausencia de la línea de estado (enmiendas del mantenedor); seis capítulos en el mismo orden.
 - [ ] Sin cifras de edificios, recursos o conjuntos, ni menciones a funciones excluidas.
 - [ ] `ficha.html`, Origen, Cuaderno y «Cómo se construye» solo cambian por la cabecera compartida.
 - [ ] `README.md`, `DESIGN.md`, `feature_list.json` y `PROGRESS.md` actualizados.

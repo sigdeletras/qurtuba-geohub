@@ -13,7 +13,6 @@ type Estado = keyof typeof SIGNIFICADO_ESTADOS;
 
 export const ESTADO_ELEMENTOS = {
   explorar: "Disponible",
-  catalogo: "Disponible",
   cuaderno: "Disponible",
   datos: "En desarrollo",
   laboratorio: "En desarrollo",
@@ -93,18 +92,6 @@ const PRINCIPIOS = [
 function estadoTarjeta(estado: Estado): string {
   const disponible = estado === "Disponible";
   return `<span class="card-status${disponible ? " card-status-available" : ""}">${estado}</span>`;
-}
-
-function renderEstadoHero(): string {
-  const disponibles = [
-    ["explorar", "aplicaciones"],
-    ["catalogo", "catálogo"],
-    ["cuaderno", "Cuaderno"],
-  ] as const;
-  const nombres = disponibles
-    .filter(([clave]) => ESTADO_ELEMENTOS[clave] === "Disponible")
-    .map(([, nombre]) => nombre);
-  return `Disponible: ${new Intl.ListFormat("es", { style: "long", type: "conjunction" }).format(nombres)}`;
 }
 
 function renderLeyenda(): string {
@@ -226,7 +213,7 @@ export function renderApp(root: HTMLElement): void {
           <div class="hero-contours__ink"></div>
         </div>
         <p class="eyebrow">Córdoba · datos abiertos · información geoespacial</p>
-        <h1 id="hero-title">Comprender Córdoba a través de sus datos.</h1>
+        <h1 id="hero-title">Comprender Córdoba a través de sus (geo)datos.</h1>
         <p class="hero-copy">
           Una plataforma abierta para explorar, analizar y experimentar con
           información geoespacial de Córdoba. Un laboratorio de datos
@@ -241,10 +228,6 @@ export function renderApp(root: HTMLElement): void {
           <a class="primary-link" href="./visor.html">Explorar Córdoba</a>
           <a class="secondary-link" href="#plataforma">Cómo se organiza</a>
         </div>
-        <p class="hero-status">
-          <span class="status-indicator" aria-hidden="true"></span>
-          ${renderEstadoHero()}
-        </p>
       </section>
 
       <nav class="chapter-index" aria-label="Capítulos de la portada">
@@ -271,9 +254,10 @@ export function renderApp(root: HTMLElement): void {
           </div>
           <div class="prose">
             <p>
-              Qurtuba GeoHub reúne información geoespacial sobre Córdoba para
-              facilitar su consulta, comparación y reutilización. El proyecto
-              conecta datos abiertos, representación cartográfica, análisis
+              Qurtuba GeoHub reúne información geoespacial sobre la ciudad de
+              Córdoba (España) para facilitar su consulta, comparación y
+              reutilización. El proyecto conecta datos abiertos publicados por
+              entidades públicas, representación cartográfica, análisis
               territorial y experimentación tecnológica.
             </p>
             <p>

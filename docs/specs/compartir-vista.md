@@ -5,7 +5,7 @@
 - `id`: compartir-vista
 - `area`: gemelo-digital
 - `depends_on`: separacion-tres-aplicaciones
-- `status`: not_started (nivel L1, pendiente de aprobación humana del alcance)
+- `status`: accepted al integrar la PR (nivel L1; alcance y ciclo completo autorizados por el mantenedor el 2026-12-28, Issue #227)
 - `source`: `feature_list.json`
 
 ## Goal

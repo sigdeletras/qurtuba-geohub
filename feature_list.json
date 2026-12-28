@@ -1668,5 +1668,27 @@
       "2026-12-28: PR #222 integrada en master (merge cb9afa8) e Issue #218 cerrado. El mantenedor indica pasar la unidad a accepted (L1, sin feature-validator); estado accepted."
     ],
     "notes": "Nivel L1 y especificación aprobados por el mantenedor el 2026-12-28 (docs/specs/alta-catalogo-espand.md); Issue #218: https://github.com/sigdeletras/qurtuba-geohub/issues/218. Fecha de los datos: 2026-12-18. Decisión del mantenedor del 2026-12-28: solo parcelas_catastrales y directorio_establecimientos."
+  },
+  {
+    "id": "compartir-vista",
+    "area": "gemelo-digital",
+    "title": "Compartir la vista del visor mediante enlace permanente",
+    "user_visible_behavior": "En el Explorador, el Gemelo urbano y la Vista aérea 3D, el visitante copia un enlace que reproduce coordenadas, zoom, giro, inclinación, mapa base, capas y temática de la vista actual.",
+    "depends_on": [
+      "separacion-tres-aplicaciones"
+    ],
+    "status": "accepted",
+    "verification": [
+      "El enlace abierto en otra pestaña reproduce cámara, mapa base, capas (orden y visibilidad), temática y ámbito según docs/specs/compartir-vista.md.",
+      "Los parámetros no válidos caen al valor por defecto con aviso accesible y los enlaces anteriores siguen funcionando.",
+      "El cambio 2D/3D conserva las capas del catálogo en la URL.",
+      "npm run check, npm run build y ./init.sh en verde; revisión en navegador a 1280, 375 y 320 px y con teclado."
+    ],
+    "evidence": [
+        "2026-12-28: implementado en feat/compartir-vista (f5d51da, 6e0327f); npm run check (31 ficheros, 450 tests; 453 tras 55f5a56), npm run build y ./init.sh en verde.",
+        "2026-12-28: navegador (Playwright temporal fuera del repo, Edge headless): escenarios 1 a 6 a 1280 y 375 px, panel a 320 px y teclado, antes de retirar edificios=0. Sin probar: Firefox, Safari, móviles reales, hoja nativa de compartir y lector de pantalla.",
+        "2026-12-28: validación independiente (agente en contexto separado): revise por la sincronización de capas durante la carga; corregido en 55f5a56; revalidación accept. Residual menor: con cargas pendientes la barra de direcciones no refleja aún la visibilidad. El estado accepted se hace efectivo al integrar la PR."
+      ],
+    "notes": "Nivel L1. Especificación docs/specs/compartir-vista.md; el mantenedor autorizó el 2026-12-28 el ciclo completo, incluida la implementación antes de aceptar separacion-tres-aplicaciones. Issue #227. Sin acortador (ADR 0001)."
   }
 ]

@@ -174,6 +174,8 @@ function mapaFalso(estiloListo = true) {
     setLayoutProperty: vi.fn(),
     setPaintProperty: vi.fn(),
     fitBounds: vi.fn(),
+    getPitch: vi.fn(() => 55),
+    getBearing: vi.fn(() => 20),
   };
   return { mapa, capas, fuentes, orden };
 }
@@ -207,6 +209,11 @@ describe("gestor de capas del catálogo", () => {
     // la primera de la lista se dibuja encima (al final del orden de MapLibre)
     expect(orden[orden.length - 1]).toContain(DISTRITOS);
     expect(mapa.fitBounds).toHaveBeenCalledTimes(2);
+    // El encuadre conserva la inclinación y el giro actuales (vista 3D).
+    expect(mapa.fitBounds).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ pitch: 55, bearing: 20 }),
+    );
   });
 
   it("expone los datos en caché solo de capas cargadas y mantiene el resalte arriba", async () => {

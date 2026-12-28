@@ -293,6 +293,8 @@ export type MapaCatalogo = Pick<
   | "setLayoutProperty"
   | "setPaintProperty"
   | "fitBounds"
+  | "getPitch"
+  | "getBearing"
   | "once"
 >;
 
@@ -482,7 +484,16 @@ export function crearGestorCapasCatalogo(
 
   const encuadrarRecursos = (recursos: Recurso[]): void => {
     const limites = limitesUnion(recursos);
-    if (limites) map.fitBounds(limites, { padding: 60, maxZoom: 17, duration: 0 });
+    // fitBounds reinicia la inclinación y el giro: se conservan los actuales para no
+    // perder la vista 3D al centrar en una capa.
+    if (limites)
+      map.fitBounds(limites, {
+        padding: 60,
+        maxZoom: 17,
+        duration: 0,
+        pitch: map.getPitch(),
+        bearing: map.getBearing(),
+      });
   };
 
   const gestor: GestorCapasCatalogo = {

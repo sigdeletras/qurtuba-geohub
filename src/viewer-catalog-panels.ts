@@ -688,7 +688,8 @@ export function setupPanelesCatalogo(
     const ref = boton?.dataset.catalogLoad;
     if (!boton || !ref) return;
     const eraVacia = gestor.capas().length === 0;
-    void gestor.cargar(ref).then((cargada) => {
+    // Cargar una capa no mueve la cámara: se conserva el encuadre y la vista (2D/3D).
+    void gestor.cargar(ref, { encuadrar: false }).then((cargada) => {
       if (cargada && eraVacia) abrir(1);
     });
     pintarResultados();

@@ -95,7 +95,7 @@ describe("panel Catálogo del visor", () => {
     root.querySelector<HTMLButtonElement>(`[data-catalog-load="${TAXI}"]`)!.click();
     await Promise.resolve();
     await Promise.resolve();
-    expect(gestor.cargar).toHaveBeenCalledWith(TAXI);
+    expect(gestor.cargar).toHaveBeenCalledWith(TAXI, { encuadrar: false });
     expect(root.querySelector<HTMLElement>("#catalog-layers-panel")!.hidden).toBe(
       false,
     );

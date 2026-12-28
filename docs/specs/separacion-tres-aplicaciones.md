@@ -55,9 +55,11 @@ Dada la portada, cuando se revisa la sección de acceso, entonces aparecen Explo
 
 Dado `visor.html`, cuando carga, entonces el mapa es 2D sin selector 2D/3D; hay buscador, mapas base, Mediciones 2D y catálogo; no se carga deck.gl, LOD1 ni PNOA 3D; no se solicita ningún recurso 3D.
 
+*Transitorio hasta la unidad 3:* mientras la Vista aérea 3D no exista, `visor.html` conserva el selector 2D/3D, la malla PNOA y su consulta (y, con ellos, el menú Capas), para no retirar una capacidad sin alternativa. Este escenario se cumple por completo al cerrar la unidad 3. Sí se cumple ya que el Explorador no incluye LOD1.
+
 ### 3. Gemelo urbano
 
-Dado `gemelo.html`, cuando carga, entonces hay buscador, selector 2D/3D, mapas base, Mediciones 2D, catálogo, y la capa LOD1 con sus temáticas, panel Edificios, Resumen, leyenda y enlaces al Catastro. No existen PNOA 3D, su consulta ni su atribución, ni lógica de exclusión. El panel Edificios mantiene el aviso de datum vertical sin verificar y de ausencia de mediciones combinadas. El LOD1 se carga bajo demanda y conserva su selección y temática al alternar 2D/3D.
+Dado `gemelo.html`, cuando carga, entonces hay buscador, selector 2D/3D, mapas base, Mediciones 2D, catálogo, y la capa LOD1 con sus temáticas, panel Edificios, Resumen, leyenda y enlaces al Catastro. No existen PNOA 3D, su consulta ni su atribución, ni lógica de exclusión. LOD1 está siempre activo: el Gemelo urbano no tiene menú Capas (no hay capas opcionales); si LOD1 no puede cargarse, el aviso invita a recargar la página. Los parámetros `capa` distintos de `lod1` y `app` desconocidos se ignoran con aviso accesible. El panel Edificios mantiene el aviso de datum vertical sin verificar y de ausencia de mediciones combinadas. El LOD1 se carga bajo demanda y conserva su selección y temática al alternar 2D/3D.
 
 ### 4. Catálogo en el Gemelo urbano
 
@@ -148,7 +150,7 @@ Resolución en cliente (sin servidor): `visor.html` interpreta los parámetros a
 ## Plan de implementación
 
 1. **Unidad 1 — Núcleo y registro (sin cambio visible).** Extraer el núcleo de `viewer.ts` y crear el registro de aplicaciones; el visor actual se mantiene funcionando como composición completa. Todos los tests existentes siguen verdes.
-2. **Unidad 2 — Gemelo urbano y Explorador.** Crear `gemelo.html`; dejar `visor.html` como Explorador 2D; separar LOD1 del Explorador; resolver el orden del catálogo con LOD1; redirecciones; portada y fichas de ambas.
+2. **Unidad 2 — Gemelo urbano y Explorador.** Crear `gemelo.html`; dejar `visor.html` como Explorador sin LOD1 (todavía con selector 2D/3D y PNOA, que retira la unidad 3); separar LOD1 del Explorador; resolver el orden del catálogo con LOD1; redirecciones; portada y fichas de ambas.
 3. **Unidad 3 — Vista aérea 3D.** Crear `vista-aerea-3d.html` con cobertura, buscador limitado, fondo neutro, consulta renombrada, error de servicio y ficha; retirar PNOA 3D y su exclusión del resto.
 
 Cada unidad se entrega en su propia rama y PR, con validación independiente al final de la última (`feature-validator`, sesión distinta).
@@ -175,6 +177,7 @@ Cada unidad se entrega en su propia rama y PR, con validación independiente al 
 - Gemelo urbano: con catálogo, Mediciones 2D y sin PNOA 3D (volúmenes sobre mapa base).
 - Explorador solo 2D; se mantiene la separación aunque sea un subconjunto del Gemelo urbano.
 - Vista aérea 3D: solo 3D, sin mapas base, con buscador limitado a la cobertura.
+- Unidad 2 (revisión, 2026-12-28): el Explorador es transitorio y conserva 3D y PNOA hasta la unidad 3; el Gemelo urbano no tiene menú Capas (LOD1 siempre activo); el Explorador solo lo conserva mientras mantenga PNOA.
 
 ## Recomendación de modelo para la implementación
 

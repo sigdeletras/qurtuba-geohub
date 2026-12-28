@@ -40,6 +40,8 @@ El mantenedor quiere separar el visor en aplicaciones con un propósito claro, t
    | Malla PNOA 3D y consulta | no | no | sí |
    | Mediciones sobre fachada | no | no | futuro, propias |
 
+   El menú Capas solo existe donde hay una capa opcional: no aparece en el Gemelo urbano (LOD1 siempre activo) ni en la Vista aérea 3D (una sola malla). El Explorador lo conserva únicamente mientras mantenga PNOA, hasta la unidad 3.
+
 3. **Criterio de producto.** El Explorador es la entrada ligera a los datos abiertos y no crece hacia el 3D. El Gemelo urbano es la aplicación integradora, donde se suma lo nuevo (edificios, 3D y, más adelante, datos operativos). La Vista aérea 3D es una visualización especializada. Que el Explorador sea un subconjunto funcional del Gemelo urbano es deliberado: son entradas distintas para públicos y mensajes distintos.
 
 4. **Mediciones separadas por garantía.** «Mediciones 2D» es un módulo cartográfico en planta con CRS verificado. Las herramientas sobre la malla PNOA pertenecen a la Vista aérea 3D, con su propio menú y nombre, y declaran su garantía (CRS, datum, precisión). La Z devuelta por PNOA se sigue presentando como valor bruto sin datum. Cada herramienta de fachada futura será un cambio L2.

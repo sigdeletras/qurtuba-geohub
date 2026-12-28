@@ -140,36 +140,36 @@ describe("renderApp", () => {
     expect(root.querySelector(".ai-line")).toBeNull();
   });
 
-  it("presents the viewer capabilities with canonical links and sheets", () => {
+  it("presents the published applications with canonical links and sheets", () => {
     const root = render();
     const cards = root.querySelectorAll(".app-card");
 
     expect(root.textContent).not.toContain("Aplicaciones del visor");
+    expect(root.textContent).not.toContain("visor único");
     expect(cards).toHaveLength(2);
-    expect(cards[0]?.querySelector(".card-number")?.textContent).toBe(
-      "Capacidad del visor",
-    );
-    expect(cards[0]?.querySelector("h4")?.textContent).toBe("Mediciones");
+    expect(cards[0]?.querySelector(".card-number")?.textContent).toBe("Aplicación");
+    expect(cards[0]?.querySelector("h4")?.textContent).toBe("Explorador");
     expect(cards[0]?.querySelector(".card-status")?.textContent).toBe("Disponible");
     expect(cards[0]?.querySelectorAll("a")[0]?.getAttribute("href")).toBe(
-      "./visor.html?cap=mediciones",
+      "./visor.html",
     );
     expect(cards[0]?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
-      "./ficha.html?app=mediciones",
+      "./ficha.html?app=explorador",
     );
-    expect(cards[1]?.querySelector("h4")?.textContent).toBe("Edificios 3D");
+    expect(cards[1]?.querySelector("h4")?.textContent).toBe("Gemelo urbano");
     expect(cards[1]?.querySelectorAll("a")[0]?.getAttribute("href")).toBe(
-      "./visor.html?capa=lod1&view=3d",
+      "./gemelo.html",
     );
     expect(cards[1]?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
-      "./ficha.html?app=edificios-noroeste",
+      "./ficha.html?app=gemelo-urbano",
     );
+    expect(root.textContent).not.toContain("Vista aérea 3D");
     expect(root.querySelector("#capacidades-visor-title")?.textContent).toBe(
-      "Un único visor, activa lo que necesitas.",
+      "Cada aplicación, para una tarea.",
     );
     const intro = root.querySelector(".apps-intro");
     expect(intro?.querySelector('a[href="./visor.html"]')).not.toBeNull();
-    expect(text(intro)).toContain("sin recargar la página");
+    expect(intro?.querySelector('a[href="./gemelo.html"]')).not.toBeNull();
   });
 
   it("separates available capabilities from pending work and undelimited areas", () => {
@@ -181,7 +181,7 @@ describe("renderApp", () => {
       capabilities.map((card) => card.querySelector(".card-status")?.textContent),
     ).toEqual(["Disponible", "En evolución", "Disponible"]);
     expect(capabilities.map((card) => card.querySelector("h3")?.textContent)).toEqual([
-      "Visor único 2D y 3D",
+      "Explorador y Gemelo urbano",
       "Buscador y geolocalizador",
       "Cuaderno editorial",
     ]);
@@ -248,6 +248,7 @@ describe("renderApp", () => {
     ).toEqual([
       "#inicio",
       "./visor.html",
+      "./gemelo.html",
       "./catalogo.html",
       "./cuaderno/",
       "./#capacidades",

@@ -30,6 +30,13 @@ Cuando analizo el suelo industrial de Córdoba, quiero ver qué parcelas de los 
 4. Atribución: «Fuente: Espacios Productivos de Andalucía (ESPAND). Instituto de Estadística y Cartografía de Andalucía (IECA)».
 5. `actualizado`: `2026-12-18`, fecha de los datos confirmada por el mantenedor (coincide con la última actualización de la página de producto). La lista curada la declara; no se deriva de los ficheros.
 
+## Decisiones del mantenedor durante la implementación (2026-12-28)
+
+Sustituyen lo que las contradiga más abajo.
+
+1. **7 decimales** en las dos capas, en lugar de 6: con 6, la parcela `8271601UG4987S` se dividía en 2 partes (resto de 0,017 m²). Con 7 no hay geometrías inválidas ni reparaciones.
+2. **Razones sociales y direcciones se publican tal cual**, también las que identifican a personas físicas, como las publica la fuente con CC BY 4.0. Decisión tomada tras avisar de que no se ha verificado la base legal de la republicación; la revisión solo cubrió los nombres sin forma jurídica reconocible.
+
 ## Non-Goals
 
 - Sin `espacios_productivos` (su geometría ya está en `dera-tejido-economico-productivo`) ni `ciudades_industriales`.
@@ -135,11 +142,11 @@ Ninguno: se reutilizan ficha, tema, popup y tabla existentes. La tabla del catá
 ## Implementation Plan y Tasks
 
 1. [x] Crear Issue (#218).
-2. [ ] Revisar `razon_soci` sin forma jurídica reconocible (ver Riesgos) antes de generar salida versionada.
-3. [ ] Lista curada y tests con datos sintéticos (filtro, codificación, reparación, fallos).
-4. [ ] `espand.py` y subcomando.
-5. [ ] Prefijo `espand-` en la conservación del índice, con test.
-6. [ ] Publicar, comprobar contra el origen y registrar evidencias.
+2. [x] Revisar `razon_soci` sin forma jurídica reconocible (ver Riesgos) antes de generar salida versionada.
+3. [x] Lista curada y tests con datos sintéticos (filtro, codificación, reparación, fallos).
+4. [x] `espand.py` y subcomando.
+5. [x] Prefijo `espand-` en la conservación del índice, con test.
+6. [x] Publicar, comprobar contra el origen y registrar evidencias.
 7. [ ] Comprobar catálogo y visor; actualizar documentación.
 
 ## Verification Plan

@@ -43,6 +43,14 @@ La ficha inicial puede ser breve. Los resultados del análisis posterior se aña
 
 ---
 
+## Espacios Productivos de Andalucía (ESPAND)
+
+- **Estado:** Integrado (parcial): parcelas catastrales y directorio de establecimientos del municipio de Córdoba (Issue #218, `docs/specs/alta-catalogo-espand.md`).
+- **Productor:** Instituto de Estadística y Cartografía de Andalucía. **Licencia:** CC BY 4.0.
+- **Ficha:** <https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/espacios-productivos-de-andalucia-espand>
+- **Fuera:** `espacios_productivos` (geometría ya publicada con DERA) y `ciudades_industriales`.
+- **Pendiente:** definición de `rango`, `dl_peak_sp` y `dl_peak_s0`.
+
 ## OPEN RTA — Registro de Turismo de Andalucía
 
 **Estado:** Candidato  

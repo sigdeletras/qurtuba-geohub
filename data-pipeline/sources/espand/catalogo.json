@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "fuente": {
+    "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+    "ambito": ["Municipio de Córdoba"],
+    "fuente_url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/espacios-productivos-de-andalucia-espand",
+    "actualizado": "2026-12-18",
+    "licencia": {
+      "id": "CC-BY-4.0",
+      "nombre": "Creative Commons Reconocimiento 4.0",
+      "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/ieagen/avisoLegal/index.htm",
+      "estado": "verified",
+      "verificada_por": "mantenedor",
+      "fecha_verificacion": "2026-12-28"
+    },
+    "atribucion": "Fuente: Espacios Productivos de Andalucía (ESPAND). Instituto de Estadística y Cartografía de Andalucía (IECA)"
+  },
+  "dataset": {
+    "id": "espand-cordoba",
+    "titulo": "Espacios Productivos de Andalucía (ESPAND): parcelas y establecimientos",
+    "descripcion": "Parcelas catastrales y establecimientos de empresas de los espacios productivos del municipio de Córdoba, según Espacios Productivos de Andalucía (ESPAND).",
+    "temas": ["economia-actividad"],
+    "color": "#b5651d"
+  },
+  "capas": [
+    {
+      "id": "parcelas-catastrales",
+      "nombre": "Parcelas catastrales en espacios productivos",
+      "descripcion": "Parcelas de Catastro situadas en los espacios productivos, con su uso y las superficies por uso. En algunas parcelas la suma de usos no coincide con sup_total. La fuente consultada no define los campos rango, dl_peak_sp y dl_peak_s0.",
+      "origen": "parcelas_catastrales/parcelas_catastrales.shp",
+      "clave": "gid",
+      "identificador": "refcat",
+      "filtro": { "columna": "cod_ep", "prefijo": "EP14021" },
+      "entidades_origen": 116906,
+      "entidades_municipio": 2269,
+      "sha256_shp": "9ff4a34a6510337e66a3fc4fc1dd8f576a83f50db78b38544405692efc660c01",
+      "sha256_dbf": "72070a6c2f534a0b8e73ab200ff6a9d13e6ca09322b14044a21e5a5a08232a84"
+    },
+    {
+      "id": "directorio-establecimientos",
+      "nombre": "Establecimientos en espacios productivos",
+      "descripcion": "Establecimientos de empresas en los espacios productivos, con razón social, actividad, estrato de empleo y dirección. La fuente lo rotula «excepto autónomos». Las posiciones son aproximadas (geocodificación de la dirección postal, a veces al portal cercano o a la vía) y varios establecimientos comparten el mismo punto.",
+      "origen": "directorio_establecimientos/directorio_establecimientos.shp",
+      "clave": "gid",
+      "filtro": { "columna": "codmun", "valor": "14021" },
+      "entidades_origen": 48411,
+      "entidades_municipio": 2363,
+      "sha256_shp": "bd13db3ee62300c3aa8e52677147294a9f145de049b7ae32b6ca7179d028f3bf",
+      "sha256_dbf": "24c8782dd17a5abea807402c0ae575e4000a9d3fb95b4739d87e698cc7c52684"
+    }
+  ]
+}

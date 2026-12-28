@@ -4146,6 +4146,81 @@
           ]
         }
       ]
+    },
+    {
+      "id": "espand-cordoba",
+      "titulo": "Espacios Productivos de Andalucía (ESPAND): parcelas y establecimientos",
+      "descripcion": "Parcelas catastrales y establecimientos de empresas de los espacios productivos del municipio de Córdoba, según Espacios Productivos de Andalucía (ESPAND).",
+      "temas": [
+        "economia-actividad"
+      ],
+      "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2026-12-18",
+      "licencia": {
+        "id": "CC-BY-4.0",
+        "nombre": "Creative Commons Atribución 4.0",
+        "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/ieagen/avisoLegal/index.htm"
+      },
+      "atribucion": "Fuente: Espacios Productivos de Andalucía (ESPAND). Instituto de Estadística y Cartografía de Andalucía (IECA)",
+      "fuente_url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/espacios-productivos-de-andalucia-espand",
+      "formato": "GeoJSON",
+      "color": "#b5651d",
+      "recursos": [
+        {
+          "id": "parcelas-catastrales",
+          "nombre": "Parcelas catastrales en espacios productivos",
+          "descripcion": "Parcelas de Catastro situadas en los espacios productivos, con su uso y las superficies por uso. En algunas parcelas la suma de usos no coincide con sup_total. La fuente consultada no define los campos rango, dl_peak_sp y dl_peak_s0.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/espand/espand-cordoba/parcelas-catastrales.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/espacios-productivos-de-andalucia-espand",
+          "bytes": 1946324,
+          "sha256": "fe3007f1dc88d33a5f4212f71d1b49004aa21999d36bd173f198e6a63254aab3",
+          "entidades": 2269,
+          "geometria": [
+            "MultiPolygon",
+            "Polygon"
+          ],
+          "bbox": [
+            -4.939751,
+            37.840638,
+            -4.582055,
+            37.935894
+          ],
+          "transformaciones": [
+            "Selección del municipio de Córdoba (cod_ep empieza por EP14021): 2269 de 116906 entidades.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 7 decimales y polígonos con orientación RFC 7946.",
+            "Atributos del origen conservados sin cambios; valores nulos como null. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+          ]
+        },
+        {
+          "id": "directorio-establecimientos",
+          "nombre": "Establecimientos en espacios productivos",
+          "descripcion": "Establecimientos de empresas en los espacios productivos, con razón social, actividad, estrato de empleo y dirección. La fuente lo rotula «excepto autónomos». Las posiciones son aproximadas (geocodificación de la dirección postal, a veces al portal cercano o a la vía) y varios establecimientos comparten el mismo punto.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/espand/espand-cordoba/directorio-establecimientos.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/espacios-productivos-de-andalucia-espand",
+          "bytes": 987241,
+          "sha256": "7fc025cf895536b6d330a9b3a1c5ea344cb7cc5d338e137d51084a9bafb3017f",
+          "entidades": 2363,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.91238,
+            37.84431,
+            -4.597572,
+            37.932113
+          ],
+          "transformaciones": [
+            "Selección del municipio de Córdoba (codmun = 14021): 2363 de 48411 entidades.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 7 decimales y polígonos con orientación RFC 7946.",
+            "Atributos del origen conservados sin cambios; valores nulos como null. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+          ]
+        }
+      ]
     }
   ]
 }

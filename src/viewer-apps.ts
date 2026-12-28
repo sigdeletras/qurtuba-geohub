@@ -102,6 +102,7 @@ const FICHA_EXPLORADOR: FichaAplicacion = {
     "Elige el mapa base entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG.",
     "Abre Catálogo para buscar y filtrar datos abiertos, añadirlos como capas y consultar su tabla; Cargadas muestra las capas activas, su orden y su estilo.",
     "Abre Mediciones para consultar coordenadas y medir distancias, longitudes y superficies en 2D.",
+    "Pulsa Compartir para copiar un enlace a la vista actual (encuadre, mapa base, capas, su orden y cuáles están ocultas) y guardarlo o enviarlo.",
     "Consulta la ficha del Explorador desde la barra del visor.",
   ],
   alcance: [
@@ -118,7 +119,8 @@ const FICHA_EXPLORADOR: FichaAplicacion = {
   ],
   limitaciones: [
     "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen.",
-    "Los resultados de medición, la selección del mapa base y el estado de las capas no se guardan al recargar la página.",
+    "Los resultados de medición, los colores personalizados de las capas, las selecciones y las búsquedas no se guardan ni viajan en el enlace compartido.",
+    "Lo que se ve al abrir un enlace puede variar según el tamaño de la pantalla y si los datos publicados han cambiado.",
   ],
 };
 
@@ -131,6 +133,7 @@ const FICHA_VISTA_AEREA: FichaAplicacion = {
     "Gira, inclina y acerca el mapa con el ratón, el teclado o los gestos táctiles; la cámara no sale de la zona cubierta.",
     "Usa el buscador para ir a una dirección. Si el resultado queda fuera de la zona cubierta, la aplicación lo indica y te lleva al punto de la cobertura más cercano.",
     "Abre Consulta y haz clic sobre la malla para obtener la coordenada de intersección; puedes copiarla.",
+    "Pulsa Compartir para copiar un enlace a la posición actual de la cámara. Lo que se ve al abrirlo puede variar según la pantalla y la edición de la malla.",
     "Si la malla no carga, esta ficha recoge la cobertura, la fuente y las limitaciones como alternativa textual.",
   ],
   alcance: [
@@ -161,6 +164,7 @@ const FICHA_GEMELO: FichaAplicacion = {
     "Pulsa Resumen para ver estadísticas de la zona visible, que se actualizan al desplazar o acercar el mapa; despliega «Ver datos en tabla» para la alternativa tabular.",
     "Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.",
     "Usa el buscador, el mapa base, Catálogo y Mediciones (en 2D) como en el Explorador. Para ver el territorio sin edificios, usa el Explorador.",
+    "Pulsa Compartir para copiar un enlace a la vista actual: encuadre, giro e inclinación, mapa base, capas del catálogo, temática y ámbito.",
   ],
   alcance: [
     ...EDIFICIOS_NOROESTE.contenidoFicha.alcance.filter(
@@ -180,6 +184,7 @@ const FICHA_GEMELO: FichaAplicacion = {
       (item) => !item.includes("mediciones métricas combinadas"),
     ),
     "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen, y no están disponibles en la vista 3D.",
+    "El enlace compartido no incluye el edificio seleccionado, los colores personalizados, las mediciones ni las búsquedas, y lo que se ve puede variar según la pantalla y los datos publicados.",
   ],
 };
 
@@ -503,6 +508,26 @@ export function construirUrlAplicacion(
   }
   if (estado.menuInicial === "mediciones" && tieneModulo(app, "mediciones-2d")) {
     params.set("cap", "mediciones");
+  }
+  const query = params.toString();
+  return query ? `./${app.entrada}?${query}` : `./${app.entrada}`;
+}
+
+/**
+ * URL canónica a partir de la actual: rehace solo `view` y `cap` (y retira los
+ * alias antiguos `app` y `capa`); conserva el resto de parámetros del enlace.
+ */
+export function normalizarUrlAplicacion(
+  app: ComposicionVisor,
+  estado: ParametrosUrlAplicacion,
+  search: string,
+): string {
+  const canonica = construirUrlAplicacion(app, estado);
+  const params = new URLSearchParams(canonica.split("?")[1]);
+  for (const [clave, valor] of new URLSearchParams(search)) {
+    if (!["view", "cap", "app", "capa"].includes(clave)) {
+      params.append(clave, valor);
+    }
   }
   const query = params.toString();
   return query ? `./${app.entrada}?${query}` : `./${app.entrada}`;

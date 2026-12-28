@@ -323,6 +323,22 @@ describe("gestor de capas del catálogo", () => {
     await gestor.cargarVarias([ECO, "x/y", TAXI]);
     expect(gestor.capas().map((c) => c.ref)).toEqual([ECO, TAXI]);
   });
+  it("restaura capas ocultas sin encuadrar cuando el enlace fija la cámara", async () => {
+    const { gestor, mapa } = crear();
+    await gestor.cargarVarias([ECO, TAXI], { encuadrar: false, ocultas: [TAXI] });
+
+    expect(mapa.fitBounds).not.toHaveBeenCalled();
+    expect(gestor.capas().map((c) => [c.ref, c.visible])).toEqual([
+      [ECO, true],
+      [TAXI, false],
+    ]);
+    expect(mapa.setLayoutProperty).toHaveBeenCalledWith(
+      `catalogo:${TAXI}:circle`,
+      "visibility",
+      "none",
+    );
+  });
+
   it("distingue las propiedades de estilo KML de los atributos", () => {
     for (const clave of ["styleUrl", "fill", "stroke-width", "marker-color"]) {
       expect(esPropiedadEstilo(clave)).toBe(true);

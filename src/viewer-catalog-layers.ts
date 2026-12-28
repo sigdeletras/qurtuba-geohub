@@ -311,8 +311,14 @@ export type GestorCapasCatalogo = {
   /** GeoJSON en caché de una capa cargada. */
   datos: (ref: string) => GeoJSON.GeoJSON | undefined;
   estaCargando: (ref: string) => boolean;
-  cargar: (ref: string, opciones?: { encuadrar?: boolean }) => Promise<boolean>;
-  cargarVarias: (refs: string[]) => Promise<void>;
+  cargar: (
+    ref: string,
+    opciones?: { encuadrar?: boolean; visible?: boolean },
+  ) => Promise<boolean>;
+  cargarVarias: (
+    refs: string[],
+    opciones?: { encuadrar?: boolean; ocultas?: readonly string[] },
+  ) => Promise<void>;
   quitar: (ref: string) => void;
   alternar: (ref: string) => void;
   mover: (ref: string, direccion: "arriba" | "abajo") => void;
@@ -482,6 +488,15 @@ export function crearGestorCapasCatalogo(
     if (map.getSource(idFuente(ref))) map.removeSource(idFuente(ref));
   };
 
+  const fijarVisibilidad = (ref: string, visible: boolean): void => {
+    for (const sufijo of sufijos) {
+      const id = idCapa(ref, sufijo);
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+      }
+    }
+  };
+
   const encuadrarRecursos = (recursos: Recurso[]): void => {
     const limites = limitesUnion(recursos);
     // fitBounds reinicia la inclinación y el giro: se conservan los actuales para no
@@ -521,7 +536,13 @@ export function crearGestorCapasCatalogo(
         await conEstiloListo(() =>
           anadirAlMapa(ref, recurso, datos, estiloPorDefecto(dataset, recurso)),
         );
-        cambiar(agregarCapa(capas, ref, estiloPorDefecto(dataset, recurso)));
+        const nuevas = agregarCapa(capas, ref, estiloPorDefecto(dataset, recurso));
+        if (opciones.visible === false) {
+          fijarVisibilidad(ref, false);
+          cambiar(alternarCapa(nuevas, ref));
+        } else {
+          cambiar(nuevas);
+        }
         ordenarEnMapa();
         if (opciones.encuadrar !== false) encuadrarRecursos([recurso]);
         hooks.onMensaje(`Capa cargada: ${recurso.nombre}.`);
@@ -539,15 +560,20 @@ export function crearGestorCapasCatalogo(
       }
     },
 
-    async cargarVarias(refs) {
+    async cargarVarias(refs, opciones = {}) {
       const resultados = await Promise.all(
-        refs.map((ref) => gestor.cargar(ref, { encuadrar: false })),
+        refs.map((ref) =>
+          gestor.cargar(ref, {
+            encuadrar: false,
+            visible: !opciones.ocultas?.includes(ref),
+          }),
+        ),
       );
       const cargadas = refs
         .filter((_, i) => resultados[i])
         .map((ref) => buscarRecurso(catalogo, ref)?.recurso)
         .filter((recurso): recurso is Recurso => Boolean(recurso));
-      encuadrarRecursos(cargadas);
+      if (opciones.encuadrar !== false) encuadrarRecursos(cargadas);
       // Las cargas terminan en orden arbitrario: se restaura el orden de la URL.
       const orden = new Map(refs.map((ref, i) => [ref, i]));
       cambiar(
@@ -567,12 +593,7 @@ export function crearGestorCapasCatalogo(
       const nuevas = alternarCapa(capas, ref);
       const capa = nuevas.find((item) => item.ref === ref);
       if (!capa) return;
-      for (const sufijo of sufijos) {
-        const id = idCapa(ref, sufijo);
-        if (map.getLayer(id)) {
-          map.setLayoutProperty(id, "visibility", capa.visible ? "visible" : "none");
-        }
-      }
+      fijarVisibilidad(ref, capa.visible);
       cambiar(nuevas);
       hooks.onMensaje(capa.visible ? "Capa visible." : "Capa oculta.");
     },

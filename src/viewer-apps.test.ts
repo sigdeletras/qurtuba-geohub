@@ -6,6 +6,7 @@ import {
   ajustarAlBbox,
   bboxValido,
   construirUrlAplicacion,
+  normalizarUrlAplicacion,
   getAplicacion,
   getAplicacionesDisponibles,
   puntoEnBbox,
@@ -448,5 +449,17 @@ describe("diseño de cada aplicación", () => {
       expect(root.querySelector(ausente), ausente).toBeNull();
     }
     expect(root.textContent).not.toContain("Mediciones");
+  });
+});
+
+describe("normalización de la URL", () => {
+  it("rehace solo view y cap y conserva el resto", () => {
+    expect(
+      normalizarUrlAplicacion(
+        getAplicacion("gemelo-urbano")!,
+        { vista: "2d", menuInicial: "mediciones" },
+        "?app=mediciones&capa=lod1&view=3d&cam=1,2,3,4,5&tema=dwellings",
+      ),
+    ).toBe("./gemelo.html?view=2d&cap=mediciones&cam=1%2C2%2C3%2C4%2C5&tema=dwellings");
   });
 });

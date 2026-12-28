@@ -22,9 +22,10 @@ import {
 } from "./viewer-capabilities";
 import {
   configVistaDeCobertura,
-  construirUrlAplicacion,
+  normalizarUrlAplicacion,
   resolverEstadoAplicacion,
   tieneModulo,
+  vistaInicialDeComposicion,
   type ComposicionVisor,
 } from "./viewer-apps";
 import { PNOA_TILESET_URL } from "./viewer-sources";
@@ -35,6 +36,8 @@ import {
   crearGestorCapasCatalogo,
   parsearReferencias,
   serializarReferencias,
+  type CapaCatalogo,
+  type GestorCapasCatalogo,
 } from "./viewer-catalog-layers";
 import {
   renderCatalogoPaneles,
@@ -103,6 +106,12 @@ import {
   renderLod1ToolbarControls,
 } from "./viewer-lod1-chrome";
 import { calcularCamaraVista, type EncuadreMapa } from "./viewer-camera";
+import { leerVista, serializarVista, type Camara } from "./viewer-share";
+import {
+  renderSharePanel,
+  renderShareToggle,
+  setupSharePanel,
+} from "./viewer-share-panel";
 
 export { colapsarControlAtribucion, setupToolMenus, setupToolbarLayout };
 export { calcularCamaraVista, type EncuadreMapa };
@@ -180,6 +189,7 @@ function renderToolDock(estado: EstadoVisor, app: ComposicionVisor): string {
         consulta: tieneModulo(app, "consulta-pnoa"),
       })}
       ${lod1Activo ? renderLod1ToolbarControls() : ""}
+      ${renderShareToggle()}
       ${renderFichaLink(app)}
     </div>
   `;
@@ -191,6 +201,7 @@ function renderToolDock(estado: EstadoVisor, app: ComposicionVisor): string {
         ${tieneModulo(app, "buscador") ? renderSearchPanel() : ""}
         ${tieneModulo(app, "mapas-base") ? renderBasemapPanel() : ""}
         ${tieneModulo(app, "catalogo") ? renderCatalogoPaneles() : ""}
+        ${renderSharePanel()}
         <div class="viewer-menu-panels">${renderMenuPanel(estado.vista, app)}</div>
         ${tieneModulo(app, "buscador") ? renderSelectedResult() : ""}
         ${renderContextPanels(lod1Activo, app)}
@@ -332,20 +343,36 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   const conMediciones = tieneModulo(app, "mediciones-2d");
   const cobertura = app.cobertura?.bbox;
   const estadoInicial = resolverEstadoAplicacion(app, window.location.search);
-  const urlNormalizada = construirUrlAplicacion(app, {
-    vista: estadoInicial.vista,
-    menuInicial: estadoInicial.menuInicial,
-  });
-  const referenciaCapaCatalogo = new URLSearchParams(window.location.search).get(
-    CATALOGO_PARAM,
+  const searchInicial = window.location.search;
+  const urlNormalizada = normalizarUrlAplicacion(
+    app,
+    { vista: estadoInicial.vista, menuInicial: estadoInicial.menuInicial },
+    searchInicial,
   );
-  const urlConCatalogo = referenciaCapaCatalogo
-    ? `${urlNormalizada}${urlNormalizada.includes("?") ? "&" : "?"}catalogo=${encodeURIComponent(referenciaCapaCatalogo)}`
-    : urlNormalizada;
-  const urlActual = `./${app.entrada}${window.location.search}`;
-  if (urlActual !== urlConCatalogo) {
-    window.history.replaceState(null, "", urlConCatalogo);
+  if (`./${app.entrada}${searchInicial}` !== urlNormalizada) {
+    window.history.replaceState(null, "", urlNormalizada);
   }
+
+  // Configuración de cámara de cada vista, sin lo que pida el enlace.
+  const configDe = (vista: Vista): ReturnType<typeof configEfectiva> =>
+    configVistaDeCobertura(app, vista) ??
+    configEfectiva(
+      estadoInicial.capaInicial === "lod1-noroeste" ? "lod1-noroeste" : null,
+      vista,
+    );
+  const config = configDe(estadoInicial.vista);
+  const enlace = leerVista(searchInicial, app, {
+    vista: estadoInicial.vista,
+    zoomMin: config.zoomMin,
+    zoomMax: config.zoomMax,
+  });
+  const camaraEnlace = enlace.camara;
+  /** Añade avisos del enlace al mensaje de apertura, visible y anunciado. */
+  const sumarAvisos = (avisos: readonly string[]): void => {
+    estadoInicial.mensaje =
+      [estadoInicial.mensaje, ...avisos].filter(Boolean).join(" ") || null;
+  };
+  sumarAvisos(enlace.avisos);
 
   const mapContainer = renderViewerLayout(root, estadoInicial, app);
   const status = (() => {
@@ -355,10 +382,20 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     }
     return element;
   })();
+  /** Refleja en el aviso visible lo acumulado después de pintar el visor. */
+  const mostrarAviso = (): void => {
+    let aviso = root.querySelector<HTMLElement>("#viewer-notice");
+    if (!aviso) {
+      aviso = document.createElement("p");
+      aviso.className = "viewer-notice";
+      aviso.id = "viewer-notice";
+      root.querySelector(".viewer-map-area")?.append(aviso);
+    }
+    aviso.textContent = estadoInicial.mensaje;
+  };
   const modeButtons = root.querySelectorAll<HTMLButtonElement>(".view-button");
   const capaActiva: Record<CapaId, boolean> = { ...estadoInicial.capaActiva };
   let activeView: Vista = estadoInicial.vista;
-  const esAperturaPiloto = estadoInicial.capaInicial === "lod1-noroeste";
   let searchController: ViewerSearchController | null = null;
   let lod1StatsUi: Lod1StatsPanel | undefined;
   let lod1Ui: Lod1SelectionPanel | undefined;
@@ -375,16 +412,13 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       basemapUi?.close();
       lod1StatsUi?.close();
       catalogPanels?.close();
+      sharePanel?.close();
     },
   });
 
   const toolbarLayout = setupToolbarLayout(root);
 
-  const configDe = (vista: Vista): ReturnType<typeof configEfectiva> =>
-    configVistaDeCobertura(app, vista) ??
-    configEfectiva(esAperturaPiloto ? "lod1-noroeste" : null, vista);
-  const config = configDe(estadoInicial.vista);
-  const initialBasemap = DEFAULT_BASEMAP_ID;
+  const initialBasemap = enlace.base ?? DEFAULT_BASEMAP_ID;
 
   mapContainer.addEventListener("pointerdown", () => {
     window.getSelection()?.removeAllRanges();
@@ -392,10 +426,10 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
 
   const map = new MapLibreMap({
     container: mapContainer,
-    center: config.centro,
-    zoom: config.zoom,
-    pitch: config.pitch ?? 0,
-    bearing: config.bearing ?? 0,
+    center: camaraEnlace ? [camaraEnlace.lon, camaraEnlace.lat] : config.centro,
+    zoom: camaraEnlace?.zoom ?? config.zoom,
+    pitch: camaraEnlace?.pitch ?? config.pitch ?? 0,
+    bearing: camaraEnlace?.bearing ?? config.bearing ?? 0,
     attributionControl: false,
     maxBounds: cobertura
       ? [
@@ -489,6 +523,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
           searchController?.close();
           lod1StatsUi?.close();
           catalogPanels?.close();
+          sharePanel?.close();
         },
         onSelect: (id: BasemapId) => {
           if (estiloListo) {
@@ -528,7 +563,8 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   };
   let lod1Layer: Layer | undefined;
   let lod1SelectedId: string | null = null;
-  let lod1ColorMode: Lod1ColorMode = "use";
+  let lod1ColorMode: Lod1ColorMode = enlace.tema ?? "use";
+  let lod1AmbitoPendiente = enlace.ambito;
   let lod1DwellingScale: Lod1DwellingScale | null = null;
   let lod1ConstructionScale: Lod1ConstructionScale | null = null;
   let lod1StatsPoints: Lod1StatsPoint[] | null = null;
@@ -739,7 +775,12 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   }
 
   function actualizarCapaLod1(): void {
-    if (!capaActiva["lod1-noroeste"] || !lod1Collection || !lod1Api) {
+    if (
+      !capaActiva["lod1-noroeste"] ||
+      !enlace.edificiosVisibles ||
+      !lod1Collection ||
+      !lod1Api
+    ) {
       lod1Layer = undefined;
       actualizarCapasOverlay();
       return;
@@ -772,6 +813,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       basemapUi?.close();
       lod1StatsUi?.close();
       catalogPanels?.close();
+      sharePanel?.close();
     },
     onResultChange: (result) => {
       searchResult = result;
@@ -905,6 +947,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     }
     searchController?.close();
     basemapUi?.close();
+    sharePanel?.close();
     if (lod1Collection && lod1StatsPoints) {
       actualizarResumenLod1();
       return;
@@ -1027,6 +1070,11 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       montarUiLod1();
       asegurarOverlay(() => api.createLod1Overlay());
       crearControlesLod1();
+      let avisoAmbito: string | null = null;
+      if (lod1AmbitoPendiente && !lod1Ui?.setAmbito(lod1AmbitoPendiente)) {
+        avisoAmbito = "El ámbito del enlace no está disponible.";
+      }
+      lod1AmbitoPendiente = undefined;
       actualizarCapaLod1();
       actualizarResumenLod1();
       actualizarAvisoEncuadreLod1();
@@ -1034,9 +1082,9 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         activeView === "3d"
           ? `LOD1 cargado: ${collection.features.length} edificios de ${lod1Ambitos.loaded.length} ámbitos. Haz clic en un volumen para consultar la ficha del edificio.`
           : `LOD1 cargado: ${collection.features.length} edificios de ${lod1Ambitos.loaded.length} ámbitos en vista cenital. Haz clic en un edificio para consultar su ficha.`;
-      status.textContent = mensajePrevio
-        ? `${mensajePrevio} ${estadoCargado}`
-        : estadoCargado;
+      status.textContent = [mensajePrevio, avisoAmbito, estadoCargado]
+        .filter(Boolean)
+        .join(" ");
       iniciarEnriquecimientoLod1();
     } catch (error) {
       console.error("No se pudo cargar el LOD1.", error);
@@ -1141,6 +1189,8 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       immediate?: boolean;
       preserveMenus?: boolean;
       preserveCamera?: boolean;
+      /** La cámara ya es la del enlace: solo se fijan los límites de zoom. */
+      camaraDelEnlace?: boolean;
     } = {},
   ): Promise<void> => {
     activeView = view;
@@ -1149,6 +1199,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     if (!options.preserveMenus) {
       toolMenus.close();
       basemapUi?.close();
+      sharePanel?.close();
     }
     sincronizarAtribucion(view);
     searchController?.setView(view);
@@ -1156,11 +1207,17 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     for (const button of modeButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.view === view));
     }
-    aplicarConfiguracion(
-      view,
-      Boolean(options.immediate),
-      Boolean(options.preserveCamera),
-    );
+    if (options.camaraDelEnlace) {
+      const limites = calcularCamaraVista(view, configDe(view), null);
+      map.setMinZoom(limites.zoomMin);
+      map.setMaxZoom(limites.zoomMax);
+    } else {
+      aplicarConfiguracion(
+        view,
+        Boolean(options.immediate),
+        Boolean(options.preserveCamera),
+      );
+    }
     measurementTools?.setEnabled(!is3d);
 
     if (!is3d) {
@@ -1241,6 +1298,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       void setView(estadoInicial.vista, {
         immediate: true,
         preserveMenus: true,
+        camaraDelEnlace: Boolean(camaraEnlace),
       }).then(() => {
         finalizarEstadoInicial();
       });
@@ -1269,10 +1327,11 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     button.addEventListener("click", () => {
       const view = button.dataset.view;
       if (view === "2d" || view === "3d") {
-        const url = construirUrlAplicacion(app, {
-          vista: view,
-          menuInicial: estadoInicial.menuInicial,
-        });
+        const url = normalizarUrlAplicacion(
+          app,
+          { vista: view, menuInicial: estadoInicial.menuInicial },
+          window.location.search,
+        );
         window.history.replaceState(null, "", url);
         void setView(view, { preserveCamera: true });
       }
@@ -1320,22 +1379,89 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     }
   });
 
-  const sincronizarUrlCatalogo = (refs: string): void => {
+  const sincronizarUrlCatalogo = (capas: CapaCatalogo[]): void => {
+    const refs = serializarReferencias(capas);
     const url = new URL(window.location.href);
     if (refs) {
       url.searchParams.set(CATALOGO_PARAM, refs);
     } else {
       url.searchParams.delete(CATALOGO_PARAM);
     }
+    // Mientras cargan las capas del enlace, la lista está incompleta: no se toca `ocultas`.
+    if (!capasPendientes) {
+      const ocultas = capas.filter((capa) => !capa.visible).map((capa) => capa.ref);
+      if (ocultas.length > 0) {
+        url.searchParams.set("ocultas", ocultas.join(","));
+      } else {
+        url.searchParams.delete("ocultas");
+      }
+    }
     window.history.replaceState(null, "", url);
   };
+
+  let gestorCatalogo: GestorCapasCatalogo | null = null;
+  // Hasta que terminan de cargar las capas del enlace, el enlace nuevo las conserva.
+  const refsEnlace = conCatalogo ? parsearReferencias(searchInicial) : [];
+  let capasPendientes: { ref: string; visible: boolean }[] | null = refsEnlace.length
+    ? refsEnlace.map((ref) => ({ ref, visible: !enlace.ocultas.includes(ref) }))
+    : null;
+
+  /** Cámara real; con márgenes activos (tabla abierta) toma el centro de la pantalla. */
+  const camaraActual = (): Camara => {
+    const padding = map.getPadding?.();
+    let centro = map.getCenter();
+    if (padding && Object.values(padding).some((margen) => margen > 0)) {
+      const contenedor = map.getContainer();
+      centro = map.unproject([contenedor.clientWidth / 2, contenedor.clientHeight / 2]);
+    }
+    return {
+      lon: centro.lng,
+      lat: centro.lat,
+      zoom: map.getZoom(),
+      bearing: map.getBearing(),
+      pitch: map.getPitch(),
+    };
+  };
+
+  // El menú se consulta antes de abrir el panel, que lo cierra.
+  let menuAlCompartir: "mediciones" | null = null;
+  const sharePanel = setupSharePanel(root, {
+    onOpen: () => {
+      menuAlCompartir =
+        root
+          .querySelector('.tool-group-toggle[aria-controls="menu-mediciones"]')
+          ?.getAttribute("aria-expanded") === "true"
+          ? "mediciones"
+          : null;
+      toolMenus.close();
+      searchController?.close();
+      basemapUi?.close();
+      lod1StatsUi?.close();
+      catalogPanels?.close();
+    },
+    crearEnlace: () =>
+      new URL(
+        serializarVista(app, {
+          camara: camaraActual(),
+          vista: activeView,
+          vistaPorDefecto: vistaInicialDeComposicion(app),
+          base: basemapUi?.getSelected(),
+          capas: capasPendientes ?? gestorCatalogo?.capas() ?? [],
+          edificiosVisibles: enlace.edificiosVisibles,
+          tema: lod1ColorMode,
+          ambito: lod1AmbitoPendiente ?? lod1Ui?.getAmbito(),
+          menu: menuAlCompartir,
+        }),
+        window.location.href,
+      ).href,
+  });
 
   if (conCatalogo)
     void cargarCatalogo()
       .then((catalogo: Catalogo) => {
         const gestor = crearGestorCapasCatalogo(map, catalogo, {
           onChange: (capas) => {
-            sincronizarUrlCatalogo(serializarReferencias(capas));
+            sincronizarUrlCatalogo(capas);
             atribucionesDeCatalogo = atribucionesCatalogo(catalogo, capas);
             sincronizarAtribucion(activeView, true);
             catalogPanels?.refrescar();
@@ -1346,6 +1472,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
             status.textContent = mensaje;
           },
         });
+        gestorCatalogo = gestor;
         catalogPopup = crearPopupCatalogo(map, catalogo, {
           obtenerCapas: () => gestor.capas(),
           idsCapasMapa: () => gestor.idsCapasMapa(),
@@ -1447,11 +1574,25 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
             searchController?.close();
             basemapUi?.close();
             lod1StatsUi?.close();
+            sharePanel?.close();
           },
         });
-        const refs = parsearReferencias(window.location.search);
-        if (refs.length > 0) {
-          void gestor.cargarVarias(refs);
+        if (refsEnlace.length > 0) {
+          void gestor
+            .cargarVarias(refsEnlace, {
+              // Con `cam`, el encuadre lo fija el enlace.
+              encuadrar: !camaraEnlace,
+              ocultas: enlace.ocultas,
+            })
+            .then(() => {
+              capasPendientes = null;
+              if (refsEnlace.some((ref) => !buscarRecurso(catalogo, ref))) {
+                const aviso = "El enlace incluye capas que no existen en el catálogo.";
+                sumarAvisos([aviso]);
+                status.textContent = aviso;
+                mostrarAviso();
+              }
+            });
         }
       })
       .catch((error: unknown) => {

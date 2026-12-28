@@ -172,6 +172,10 @@ export type Lod1SelectionPanel = {
   clear: (message?: string) => void;
   setLegend: (legend: Lod1Legend) => void;
   setTheme: (mode: Lod1ColorMode) => void;
+  /** Elige un ámbito del selector; devuelve `false` si no está cargado. */
+  setAmbito: (id: string) => boolean;
+  /** Ámbito elegido; `null` si es el primero (el de por defecto). */
+  getAmbito: () => string | null;
   /** Rellena el selector de ámbito y el aviso de ámbitos no disponibles. */
   setAmbitos: (
     loaded: readonly Lod1Ambito[],
@@ -1540,5 +1544,16 @@ export function createLod1SelectionPanel(
     setLegend,
     setTheme,
     setAmbitos,
+    setAmbito: (id: string): boolean => {
+      const existe = Array.from(ambitoSelect?.options ?? []).some(
+        (option) => option.value === id,
+      );
+      if (ambitoSelect && existe) {
+        ambitoSelect.value = id;
+      }
+      return existe;
+    },
+    getAmbito: (): string | null =>
+      ambitoSelect && ambitoSelect.selectedIndex > 0 ? ambitoSelect.value : null,
   };
 }

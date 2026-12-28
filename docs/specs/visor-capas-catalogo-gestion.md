@@ -24,6 +24,7 @@ Evolucionar el panel «Capas cargadas» de #165 en tres piezas:
 - Sin exportar, editar ni filtrar por columna en la tabla (solo buscador genérico y orden); sin consultas espaciales.
 - Sin presentar URL como imágenes o enlaces en el popup: se muestran como texto.
 - Sin persistir colores ni orden entre sesiones ni en la URL (`?catalogo=` no cambia).
+  - Actualización: `docs/specs/compartir-vista.md` (#227) define el enlace compartido, que lleva el orden en `catalogo` y las capas ocultas en `ocultas`. Los colores siguen sin persistirse.
 - Sin edición, filtrado ni consulta espacial de entidades; solo lectura de atributos.
 - Sin identificar entidades de PNOA 3D ni LOD1 (mantienen su mecanismo propio).
 - Sin nuevas dependencias, servidor, base de datos ni cambios en los GeoJSON del catálogo.

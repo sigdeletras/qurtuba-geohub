@@ -1090,6 +1090,7 @@ main {
 
 .lod1-ambito {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
 }
 
@@ -1124,7 +1125,8 @@ main {
 }
 
 .lod1-ambito-select {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   min-height: 44px;
   padding-inline: 0.5rem;
@@ -1188,6 +1190,7 @@ main {
 
 .lod1-legend {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.3rem;
 }
 
@@ -1320,6 +1323,7 @@ main {
 
 .lod1-ficha {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.7rem;
 }
 
@@ -1329,6 +1333,7 @@ main {
 
 .lod1-ficha-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
 }
 

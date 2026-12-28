@@ -158,7 +158,12 @@ function renderLod1StatsPanel(activo: boolean): string {
 function renderLod1Legend(): string {
   return `
     <details class="lod1-legend" id="lod1-legend">
-      <summary class="lod1-legend-summary">Leyenda: <span class="lod1-legend-title" id="lod1-legend-title">Uso prioritario</span></summary>
+      <summary class="lod1-legend-summary">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="3" y="5" width="3" height="3" rx="0.6"/><rect x="3" y="11" width="3" height="3" rx="0.6"/><rect x="3" y="17" width="3" height="3" rx="0.6"/></svg>
+        <span class="lod1-legend-summary-open">Ver leyenda</span>
+        <span class="lod1-legend-summary-close">Ocultar leyenda</span>
+      </summary>
+      <p class="lod1-legend-title" id="lod1-legend-title">Uso prioritario</p>
       <ul class="lod1-legend-list" id="lod1-legend-list">
         ${LOD1_USE_LEGEND.map(
           ({ use, label }) =>

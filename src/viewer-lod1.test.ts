@@ -1081,7 +1081,8 @@ describe("createLod1SelectionPanel", () => {
     const legend = root.querySelector<HTMLDetailsElement>("details.lod1-legend");
     expect(legend).not.toBeNull();
     expect(legend?.open).toBe(false);
-    expect(legend?.querySelector("summary")?.textContent).toContain("Leyenda:");
+    expect(legend?.querySelector("summary")?.textContent).toContain("Ver leyenda");
+    expect(legend?.querySelector("#lod1-legend-title")).not.toBeNull();
     expect(title?.textContent).toBe("Nº de inmuebles residenciales");
     expect(list?.querySelectorAll("li")).toHaveLength(8);
     expect(list?.textContent).toContain("0 inmuebles residenciales");

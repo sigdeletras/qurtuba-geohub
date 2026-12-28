@@ -85,6 +85,7 @@ import {
 import type { PnoaCoordinateTools } from "./viewer-3d";
 import { setupViewerSearch, type ViewerSearchController } from "./viewer-search";
 import {
+  ACTION_ICONS,
   SHEET_ICON,
   colapsarControlAtribucion,
   renderMenuButtons,
@@ -212,13 +213,13 @@ function renderContextPanels(lod1Activo: boolean, app: ComposicionVisor): string
       <div class="tool-context" id="measurement-context" hidden>
         <p class="tool-result tool-result-main" id="measurement-result" role="status" aria-live="polite">Selecciona una herramienta para empezar.</p>
         <div class="tool-actions" role="group" aria-label="Acciones de medición 2D">
-          <button type="button" data-measure-action="finish" disabled>Terminar</button>
-          <button type="button" data-measure-action="undo" disabled>Deshacer</button>
-          <button type="button" data-measure-action="cancel">Cancelar</button>
-          <button type="button" data-measure-action="clear">Limpiar</button>
+          <button type="button" data-measure-action="finish" disabled>${ACTION_ICONS.finish}<span>Terminar</span></button>
+          <button type="button" data-measure-action="undo" disabled>${ACTION_ICONS.undo}<span>Deshacer</span></button>
+          <button type="button" data-measure-action="cancel">${ACTION_ICONS.cancel}<span>Cancelar</span></button>
+          <button type="button" data-measure-action="clear">${ACTION_ICONS.clear}<span>Limpiar</span></button>
         </div>
         <div class="tool-copy">
-          <button type="button" data-measure-action="copy" disabled>Copiar coord.</button>
+          <button type="button" data-measure-action="copy" disabled>${ACTION_ICONS.copy}<span>Copiar coord.</span></button>
         </div>
       </div>
     `);
@@ -229,8 +230,8 @@ function renderContextPanels(lod1Activo: boolean, app: ComposicionVisor): string
       <div class="tool-context" id="pnoa-coordinate-context" hidden>
         ${renderPanelHead("Consulta", "pnoa-coordinate-context", "la consulta")}
         <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de consulta PNOA 3D">
-          <button type="button" data-pnoa-action="copy" disabled>Copiar</button>
-          <button type="button" data-pnoa-action="clear">Limpiar</button>
+          <button type="button" data-pnoa-action="copy" disabled>${ACTION_ICONS.copy}<span>Copiar</span></button>
+          <button type="button" data-pnoa-action="clear">${ACTION_ICONS.clear}<span>Limpiar</span></button>
         </div>
         <p class="tool-result" id="pnoa-coordinate-result" role="status" aria-live="polite">Haz clic en la malla 3D para consultar una intersección.</p>
       </div>

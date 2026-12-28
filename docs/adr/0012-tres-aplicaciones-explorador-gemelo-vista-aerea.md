@@ -40,7 +40,7 @@ El mantenedor quiere separar el visor en aplicaciones con un propósito claro, t
    | Malla PNOA 3D y consulta | no | no | sí |
    | Mediciones sobre fachada | no | no | futuro, propias |
 
-   El menú Capas solo existe donde hay una capa opcional: no aparece en el Gemelo urbano (LOD1 siempre activo) ni en la Vista aérea 3D (una sola malla). El Explorador lo conserva únicamente mientras mantenga PNOA, hasta la unidad 3.
+   El menú Capas solo existe donde hay una capa opcional: no aparece en el Gemelo urbano (LOD1 siempre activo) ni en la Vista aérea 3D (una sola malla). Con la unidad 3 ninguna aplicación publicada lo tiene.
 
 3. **Criterio de producto.** El Explorador es la entrada ligera a los datos abiertos y no crece hacia el 3D. El Gemelo urbano es la aplicación integradora, donde se suma lo nuevo (edificios, 3D y, más adelante, datos operativos). La Vista aérea 3D es una visualización especializada. Que el Explorador sea un subconjunto funcional del Gemelo urbano es deliberado: son entradas distintas para públicos y mensajes distintos.
 

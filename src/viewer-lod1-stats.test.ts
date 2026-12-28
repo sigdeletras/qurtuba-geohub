@@ -23,6 +23,7 @@ import {
   summarizeLod1Visible,
   type Lod1StatsSummary,
 } from "./viewer-lod1-stats";
+import { GEMELO } from "./viewer-test-support";
 
 function featureAt(
   lon: number,
@@ -288,6 +289,7 @@ describe("histograma de fecha de construcción por décadas", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
     const panel = createLod1StatsPanel(root);
     const collection = decadeCollection();
@@ -324,6 +326,7 @@ describe("panel de resumen LOD1", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
 
     const toggle = root.querySelector<HTMLButtonElement>("#lod1-stats-toggle");
@@ -338,7 +341,7 @@ describe("panel de resumen LOD1", () => {
     expect(panel?.textContent).toContain("no es una estadística oficial");
 
     const otras = document.createElement("div");
-    renderViewerLayout(otras, crearEstadoVisor({ vista: "2d" }));
+    renderViewerLayout(otras, crearEstadoVisor({ vista: "2d" }), GEMELO);
     expect(otras.querySelector("#lod1-stats-toggle")).toBeNull();
     expect(otras.querySelector("#lod1-stats-panel")).toBeNull();
   });
@@ -348,6 +351,7 @@ describe("panel de resumen LOD1", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
     const selectionPanel = createLod1SelectionPanel(root, { onClear: vi.fn() });
     const statsPanel = createLod1StatsPanel(root);
@@ -396,6 +400,7 @@ describe("panel de resumen LOD1", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
     const panel = createLod1StatsPanel(root);
     const toggle = root.querySelector<HTMLButtonElement>("#lod1-stats-toggle");
@@ -414,6 +419,7 @@ describe("panel de resumen LOD1", () => {
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
     );
     const onOpen = vi.fn();
     const panel = createLod1StatsPanel(root, { onOpen });

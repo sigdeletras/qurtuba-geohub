@@ -25,6 +25,7 @@ import {
   type Lod1EnrichmentResult,
   type Lod1EnrichmentState,
 } from "./viewer-lod1";
+import { GEMELO } from "./viewer-test-support";
 
 const FIXTURES = resolve(process.cwd(), "data-pipeline/tests/fixtures/lod1-enrichment");
 const readFixture = (name: string): string =>
@@ -121,6 +122,7 @@ function mountPanel() {
   renderViewerLayout(
     root,
     crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+    GEMELO,
   );
   const panel = createLod1SelectionPanel(root, { onClear: vi.fn() });
   panel.setEnabled(true);

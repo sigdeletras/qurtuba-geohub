@@ -17,7 +17,7 @@ const AMBITOS = [
     numero: "02",
     titulo: "Explorar",
     descripcion:
-      "Dos aplicaciones para explorar Córdoba: el Explorador, para consultar datos abiertos y medir en planta, y el Gemelo urbano, para analizar sus edificios en 2D y 3D.",
+      "Tres aplicaciones para explorar Córdoba: el Explorador, para consultar datos abiertos y medir en planta; el Gemelo urbano, para analizar sus edificios en 2D y 3D; y la Vista aérea 3D, para mirar la ciudad tal como se ve desde el aire.",
     estado: "Disponible",
     enlace: "./visor.html",
     enlaceTexto: "Abrir el Explorador",
@@ -110,7 +110,9 @@ function renderCapacidadesVisor(): string {
         Consulta los datos abiertos de Córdoba en el
         <a class="text-link" href="./visor.html">Explorador</a> y analiza sus
         edificios (Noroeste, Santa Cruz y Las Quemadas) en el
-        <a class="text-link" href="./gemelo.html">Gemelo urbano</a>.
+        <a class="text-link" href="./gemelo.html">Gemelo urbano</a>, o mira la
+        ciudad desde el aire en la
+        <a class="text-link" href="./vista-aerea-3d.html">Vista aérea 3D</a>.
       </p>
       <div class="app-list">${tarjetas}</div>
     </section>
@@ -180,7 +182,7 @@ export function renderApp(root: HTMLElement): void {
         </div>
         <p class="hero-status">
           <span class="status-indicator" aria-hidden="true"></span>
-          Visor 2D/3D disponible · Cuaderno abierto · Catálogo en preparación
+          Tres aplicaciones disponibles · Cuaderno abierto · Catálogo en preparación
         </p>
       </section>
 
@@ -325,14 +327,17 @@ export function renderApp(root: HTMLElement): void {
         <div class="capability-grid">
           <article class="capability-card">
             <span class="card-status card-status-available">Disponible</span>
-            <h3>Explorador y Gemelo urbano</h3>
+            <h3>Explorador, Gemelo urbano y Vista aérea 3D</h3>
             <p>
               Consulta datos abiertos con ortofotografía PNOA y analiza los
-              edificios LOD1 de tres ámbitos en 2D y 3D. El ámbito actual es
-              municipal; la delimitación de áreas demostrativas sigue pendiente.
+              edificios LOD1 de tres ámbitos en 2D y 3D, o recorre en 3D la
+              malla fotográfica del IGN en la zona cubierta. El ámbito actual
+              es municipal; la delimitación de áreas demostrativas sigue
+              pendiente.
             </p>
             <a class="card-link" href="./visor.html">Abrir el Explorador</a>
             <a class="card-link card-link-secondary" href="./gemelo.html">Abrir el Gemelo urbano</a>
+            <a class="card-link card-link-secondary" href="./vista-aerea-3d.html">Abrir la Vista aérea 3D</a>
           </article>
           <article class="capability-card">
             <span class="card-status">En evolución</span>

@@ -237,6 +237,50 @@ function formatVertices(coordinates: MeasurementCoordinate[]): string {
     .join("; ");
 }
 
+/** Metros con dos decimales y sin separador de millares (X e Y de UTM). */
+function formatMetres(value: number): string {
+  return new Intl.NumberFormat("es-ES", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    useGrouping: false,
+  }).format(value);
+}
+
+/** «X, Y» en ETRS89 / UTM 30N (EPSG:25830); `null` fuera de la zona de trabajo. */
+export function formatUtm30(coordinate: MeasurementCoordinate): string | null {
+  try {
+    const { x, y } = projectToUtm30(coordinate);
+    return `${formatMetres(x)}, ${formatMetres(y)}`;
+  } catch {
+    return null;
+  }
+}
+
+function formatVerticesUtm30(coordinates: MeasurementCoordinate[]): string | null {
+  const vertices = coordinates.map(formatUtm30);
+  return vertices.every((vertex) => vertex !== null) ? vertices.join("; ") : null;
+}
+
+/** Línea «Vértices» en WGS84 y, si procede, en EPSG:25830. */
+function describeVertices(coordinates: MeasurementCoordinate[]): string {
+  const utm = formatVerticesUtm30(coordinates);
+  return [
+    `Vértices (WGS84): ${formatVertices(coordinates)}.`,
+    ...(utm ? [`Vértices (EPSG:25830): ${utm}.`] : []),
+  ].join("\n");
+}
+
+/** Texto de una coordenada en WGS84 y EPSG:25830, para el resultado y el portapapeles. */
+export function describeCoordinate(coordinate: MeasurementCoordinate): string[] {
+  const utm = formatUtm30(coordinate);
+  return [
+    `WGS84 (EPSG:4326): ${formatNumber(coordinate[0], 6)}, ${formatNumber(coordinate[1], 6)}`,
+    utm
+      ? `ETRS89 / UTM 30N (EPSG:25830): ${utm}`
+      : "Fuera de la zona UTM 30N: sin coordenadas EPSG:25830.",
+  ];
+}
+
 type MeasurementGeometry =
   | { type: "Point"; coordinates: MeasurementCoordinate }
   | { type: "LineString"; coordinates: MeasurementCoordinate[] }
@@ -454,7 +498,7 @@ export function createMeasurementTools(
           "distance",
         ),
       );
-      result.textContent = `Distancia: ${formatDistance(distance)} · Vértices: ${formatVertices(currentCoordinates)}.`;
+      result.textContent = `Distancia: ${formatDistance(distance)}\n${describeVertices(currentCoordinates)}`;
     } else if (mode === "line" && currentCoordinates.length >= 2) {
       const length = calculateLineLength(currentCoordinates);
       completedFeatures.push(
@@ -463,7 +507,7 @@ export function createMeasurementTools(
           "line",
         ),
       );
-      result.textContent = `Longitud: ${formatDistance(length)} · Vértices: ${formatVertices(currentCoordinates)}.`;
+      result.textContent = `Longitud: ${formatDistance(length)}\n${describeVertices(currentCoordinates)}`;
     } else if (mode === "polygon" && currentCoordinates.length >= 3) {
       if (!isValidSimplePolygon(currentCoordinates)) {
         result.textContent =
@@ -484,8 +528,8 @@ export function createMeasurementTools(
       result.textContent = [
         `Superficie: ${formatArea(area)}`,
         `Perímetro: ${formatDistance(perimeter)}`,
-        `Vértices: ${formatVertices(currentCoordinates)}.`,
-      ].join(" · ");
+        describeVertices(currentCoordinates),
+      ].join("\n");
     } else {
       result.textContent = "La geometría no tiene suficientes vértices.";
       return;
@@ -511,7 +555,7 @@ export function createMeasurementTools(
     if (mode === "coordinate") {
       lastCoordinate = coordinate;
       copyButton.disabled = false;
-      result.textContent = `Longitud: ${formatNumber(coordinate[0], 6)} · Latitud: ${formatNumber(coordinate[1], 6)} (WGS84).`;
+      result.textContent = describeCoordinate(coordinate).join("\n");
       completedFeatures.push(
         makeFeature({ type: "Point", coordinates: coordinate }, "coordinate"),
       );
@@ -589,7 +633,7 @@ export function createMeasurementTools(
     if (!lastCoordinate) {
       return;
     }
-    const text = `${lastCoordinate[0]}, ${lastCoordinate[1]}`;
+    const text = describeCoordinate(lastCoordinate).join("\n");
     if (!navigator.clipboard?.writeText) {
       result.textContent = "El portapapeles no está disponible en este contexto.";
       return;

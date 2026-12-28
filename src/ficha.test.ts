@@ -35,13 +35,13 @@ describe("renderFicha", () => {
       "./visor.html",
     );
     expect(root.querySelectorAll(".site-header a")[1]?.getAttribute("href")).toBe("./");
-    // La ficha refleja lo que sirve visor.html hoy: el Explorador conserva 3D y PNOA.
+    // El Explorador es solo 2D: la ficha no promete 3D ni teselas PNOA.
     const vistas = root.querySelector(
       '[aria-labelledby="sheet-vistas-title"]',
     )?.textContent;
     expect(vistas).toContain("Vista 2D");
-    expect(vistas).toContain("Vista 3D");
-    expect(vistas).toContain("Teselas 3D PNOA");
+    expect(vistas).not.toContain("Vista 3D");
+    expect(vistas).not.toContain("Teselas 3D PNOA");
     expect(root.textContent).not.toContain("Capacidad del visor");
     expect(document.title).toBe("Explorador · Qurtuba GeoHub");
   });
@@ -82,7 +82,8 @@ describe("renderFicha", () => {
     const lista = root.querySelector('[aria-labelledby="sheet-aplicaciones-title"]');
     expect(lista?.textContent).toContain("Explorador");
     expect(lista?.textContent).toContain("Gemelo urbano");
-    expect(lista?.textContent).not.toContain("Vista aérea 3D");
+    expect(lista?.textContent).toContain("Vista aérea 3D");
+    expect(lista?.querySelectorAll('a[href="./vista-aerea-3d.html"]').length).toBe(1);
     expect(lista?.querySelectorAll('a[href="./visor.html"]').length).toBe(1);
     expect(lista?.querySelectorAll('a[href="./gemelo.html"]').length).toBe(1);
     expect(
@@ -91,8 +92,27 @@ describe("renderFicha", () => {
     expect(document.title).toBe("Aplicaciones · Qurtuba GeoHub");
   });
 
-  it("shows a recoverable state when the application does not exist or is not published", () => {
-    for (const id of ["desconocida", "vista-aerea-3d"]) {
+  it("renders the Vista aérea 3D sheet with coverage, source and Z caveat", () => {
+    const root = render("vista-aerea-3d");
+
+    expect(root.querySelector("h1")?.textContent).toBe("Vista aérea 3D");
+    expect(root.querySelector(".primary-link")?.getAttribute("href")).toBe(
+      "./vista-aerea-3d.html",
+    );
+    expect(
+      root.querySelector('[aria-labelledby="sheet-alcance"]')?.textContent,
+    ).toContain("AND_2025_14021_COR");
+    expect(
+      root.querySelector('[aria-labelledby="sheet-datos"]')?.textContent,
+    ).toContain("servicios3d.idee.es");
+    expect(
+      root.querySelector('[aria-labelledby="sheet-limitaciones"]')?.textContent,
+    ).toContain("Z devuelta por PNOA 3D");
+    expect(document.title).toBe("Vista aérea 3D · Qurtuba GeoHub");
+  });
+
+  it("shows a recoverable state when the application does not exist", () => {
+    for (const id of ["desconocida"]) {
       const root = render(id);
 
       expect(root.querySelector("h1")?.textContent).toBe("Aplicación no encontrada");

@@ -13,6 +13,8 @@ import {
   resultPopupRows,
   setupViewerSearch,
 } from "./viewer-search";
+import { crearEstadoVisor } from "./viewer-capabilities";
+import { EXPLORADOR, VISTA_AEREA } from "./viewer-test-support";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -191,7 +193,7 @@ describe("Catastro actions", () => {
   it("renders a copy button and hides the Catastro link without a reference", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }), EXPLORADOR);
 
     const copy = root.querySelector<HTMLButtonElement>(
       "#viewer-search-selected-copy-action",
@@ -210,7 +212,7 @@ describe("Catastro actions", () => {
   it("sets the parcel URL when a result with a reference is selected", async () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }), EXPLORADOR);
 
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
@@ -311,11 +313,125 @@ describe("Catastro actions", () => {
   });
 });
 
+describe("búsqueda limitada a una cobertura", () => {
+  async function buscar(cobertura: [number, number, number, number]) {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "3d" }), VISTA_AEREA);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/candidates")) {
+          return new Response(
+            JSON.stringify([
+              {
+                id: "01.14.MUN_140210037585",
+                type: "portal",
+                address: "CALLE PLATA 2, Córdoba",
+                muni: "Córdoba",
+                muniCode: "14021",
+              },
+            ]),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: {
+                  id: "01.14.MUN_140210037585",
+                  type: "portal",
+                  muniCode: "14021",
+                },
+                geometry: { type: "Point", coordinates: [-4.7503, 37.8879] },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/geo+json" } },
+        );
+      }),
+    );
+    const easeTo = vi.fn();
+    const map = {
+      on: vi.fn(),
+      isStyleLoaded: () => true,
+      getCanvas: () => ({ style: {} }),
+      getSource: vi.fn(() => undefined),
+      getLayer: vi.fn(() => undefined),
+      addSource: vi.fn(),
+      addLayer: vi.fn(),
+      easeTo,
+      fitBounds: vi.fn(),
+      getZoom: () => 16,
+    } as unknown as MapLibreMap;
+    const onResultChange = vi.fn();
+    const onFuera = vi.fn();
+    const controller = setupViewerSearch(root, map, {
+      cobertura,
+      onResultChange,
+      onFueraDeCobertura: onFuera,
+    });
+    const input = root.querySelector<HTMLInputElement>("#viewer-search-input");
+    if (!input) throw new Error("Falta el campo de búsqueda.");
+    input.value = "calle plata 2";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 340));
+    root.querySelector<HTMLButtonElement>("#viewer-search-option-0")?.click();
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    return { root, controller, easeTo, onResultChange, onFuera };
+  }
+
+  it("anuncia un resultado fuera de la cobertura, va al punto más cercano y no lo marca", async () => {
+    const { root, controller, easeTo, onResultChange, onFuera } = await buscar([
+      -4.8, 37.9, -4.79, 37.91,
+    ]);
+
+    expect(onFuera).toHaveBeenCalledTimes(1);
+    expect(onFuera.mock.calls[0]?.[0]).toContain("fuera de la zona 3D disponible");
+    expect(easeTo).toHaveBeenCalledWith(
+      expect.objectContaining({ center: [-4.79, 37.9] }),
+    );
+    expect(onResultChange).not.toHaveBeenCalledWith(
+      expect.objectContaining({ label: "CALLE PLATA 2, Córdoba" }),
+    );
+    expect(root.querySelector<HTMLElement>("#viewer-search-selected")?.hidden).toBe(
+      true,
+    );
+    expect(root.querySelector("#viewer-search-status")?.textContent).toContain(
+      "fuera de la zona 3D disponible",
+    );
+
+    controller.close();
+    root.remove();
+  });
+
+  it("localiza con normalidad un resultado dentro de la cobertura", async () => {
+    const { root, controller, onResultChange, onFuera } = await buscar([
+      -4.867, 37.8289, -4.7149, 37.943,
+    ]);
+
+    expect(onFuera).not.toHaveBeenCalled();
+    expect(onResultChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ label: "CALLE PLATA 2, Córdoba" }),
+    );
+    expect(root.querySelector<HTMLElement>("#viewer-search-selected")?.hidden).toBe(
+      false,
+    );
+
+    controller.close();
+    root.remove();
+  });
+});
+
 describe("search panel", () => {
   it("registers click and hover handlers only on the result layers", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }), EXPLORADOR);
     const on = vi.fn();
     const map = {
       on,
@@ -344,7 +460,7 @@ describe("search panel", () => {
   it("opens from the toolbar, focuses the field and closes with Escape", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }), EXPLORADOR);
     const controller = setupViewerSearch(root, createFakeMap());
 
     const toggle = root.querySelector<HTMLButtonElement>("#viewer-search-toggle");
@@ -373,7 +489,7 @@ describe("search panel", () => {
   it("opens help on demand and keeps the panel open when closing it", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }), EXPLORADOR);
     const controller = setupViewerSearch(root, createFakeMap());
 
     const toggle = root.querySelector<HTMLButtonElement>("#viewer-search-toggle");

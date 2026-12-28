@@ -55,7 +55,7 @@ Dada la portada, cuando se revisa la sección de acceso, entonces aparecen Explo
 
 Dado `visor.html`, cuando carga, entonces el mapa es 2D sin selector 2D/3D; hay buscador, mapas base, Mediciones 2D y catálogo; no se carga deck.gl, LOD1 ni PNOA 3D; no se solicita ningún recurso 3D.
 
-*Transitorio hasta la unidad 3:* mientras la Vista aérea 3D no exista, `visor.html` conserva el selector 2D/3D, la malla PNOA y su consulta (y, con ellos, el menú Capas), para no retirar una capacidad sin alternativa. Este escenario se cumple por completo al cerrar la unidad 3. Sí se cumple ya que el Explorador no incluye LOD1.
+*Historial:* durante la unidad 2 `visor.html` conservó de forma transitoria el selector 2D/3D, la malla PNOA y el menú Capas; la unidad 3 los retira y el escenario se cumple por completo.
 
 ### 3. Gemelo urbano
 
@@ -67,7 +67,7 @@ Dada una capa del catálogo activa en el Gemelo urbano, cuando se alterna 2D/3D 
 
 ### 5. Vista aérea 3D
 
-Dado `vista-aerea-3d.html`, cuando carga, entonces el mapa es 3D con la malla PNOA, fondo neutro y sin selector de mapas base; la cámara queda limitada a la cobertura de Córdoba (`maxBounds`) con zoom mínimo y máximo definidos; hay buscador y la consulta de coordenada sobre la malla, con la Z presentada como «Z devuelta por PNOA 3D» sin unidad ni datum. No hay catálogo, LOD1 ni Mediciones 2D. El menú de consulta no se llama «Mediciones».
+Dado `vista-aerea-3d.html`, cuando carga, entonces el mapa es 3D con la malla PNOA, fondo neutro y sin selector de mapas base ni menú Capas; la cámara queda limitada a la cobertura de Córdoba (`maxBounds`) con zoom mínimo y máximo definidos; hay buscador y la consulta de coordenada sobre la malla, con la Z presentada como «Z devuelta por PNOA 3D» sin unidad ni datum. No hay catálogo, LOD1 ni Mediciones 2D. El menú de consulta se llama «Consulta», no «Mediciones».
 
 ### 6. Búsqueda en la Vista aérea 3D
 
@@ -79,7 +79,7 @@ Dado un fallo o indisponibilidad del tileset, cuando se abre la Vista aérea 3D,
 
 ### 8. Compatibilidad de URLs
 
-Dadas `visor.html?capa=lod1`, `?app=edificios-noroeste`, `?app=mediciones` y `ficha.html?app=…`, cuando se abren, entonces redirigen al estado equivalente: Gemelo urbano con LOD1 y cámara correspondiente, y Explorador con Mediciones abierta. Una URL no reconocida cae a la aplicación por defecto con mensaje accesible.
+Dadas `visor.html?capa=lod1`, `?app=edificios-noroeste`, `?app=mediciones`, `?capa=pnoa-3d`, `?view=3d` y `ficha.html?app=…`, cuando se abren, entonces redirigen al estado equivalente: Gemelo urbano con LOD1 y cámara correspondiente, Explorador con Mediciones abierta, y Vista aérea 3D para los enlaces que pedían la malla PNOA o la vista 3D. Una URL no reconocida cae a la aplicación por defecto con mensaje accesible.
 
 ### 9. Núcleo compartido sin regresiones
 
@@ -177,10 +177,12 @@ Cada unidad se entrega en su propia rama y PR, con validación independiente al 
 - Gemelo urbano: con catálogo, Mediciones 2D y sin PNOA 3D (volúmenes sobre mapa base).
 - Explorador solo 2D; se mantiene la separación aunque sea un subconjunto del Gemelo urbano.
 - Vista aérea 3D: solo 3D, sin mapas base, con buscador limitado a la cobertura.
-- Unidad 2 (revisión, 2026-12-28): el Explorador es transitorio y conserva 3D y PNOA hasta la unidad 3; el Gemelo urbano no tiene menú Capas (LOD1 siempre activo); el Explorador solo lo conserva mientras mantenga PNOA.
+- Unidad 2 (revisión, 2026-12-28): el Explorador fue transitorio y conservó 3D y PNOA hasta la unidad 3 (ya retirados); el Gemelo urbano no tiene menú Capas (LOD1 siempre activo); el Explorador solo lo conserva mientras mantenga PNOA.
 
 ## Recomendación de modelo para la implementación
 
 - Unidad 1 (extracción del núcleo): `sonnet` (`claude-sonnet-5-5`), effort `high`. Escalar a un modelo más potente o a mayor effort si la extracción rompe tests de forma no trivial o aparecen decisiones de diseño sin resolver.
 - Unidades 2 y 3: `sonnet`, effort `medium`, con el contrato del núcleo ya fijado. Escalar si el orden de dibujado del catálogo con LOD1 exige rediseñar el overlay.
 - Validación independiente: sesión distinta con `feature-validator`.
+- Unidad 3 (2026-12-28): la Vista aérea 3D abre siempre en 3D con la malla, sin menú Capas ni selector de vista; su menú se llama «Consulta». La cámara se limita con `maxBounds` a la cobertura (zoom 12–19) y la búsqueda fuera de ella se anuncia y lleva al punto más cercano sin marcador. El fallo del servicio PNOA se detecta con una petición al `tileset.json`, tres errores de tesela sin ninguna cargada o un rechazo de red no capturado, y muestra un estado de error con enlace a la ficha.
+- Mediciones 2D (2026-12-28, cambio pequeño autorizado por el mantenedor en la PR de la unidad 3): el resultado de coordenada y los vértices de distancia, longitud y área se muestran también en ETRS89 / UTM 30N (EPSG:25830), en metros con dos decimales, con la misma proyección `projectToUtm30` que ya usan las medidas; «Copiar coord.» copia ambas. Fuera de la zona UTM 30N se omiten las coordenadas EPSG:25830 con aviso. Se verifica contra un punto de referencia (343583,35 / 4194729,38). No cambia cálculos, CRS ni datum.

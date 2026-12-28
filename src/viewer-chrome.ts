@@ -25,6 +25,14 @@ export const VIEW_ICONS: Record<Vista, string> = {
   "3d": `<svg ${SVG_ATTRS}><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>`,
 };
 
+export const ACTION_ICONS = {
+  finish: `<svg ${SVG_ATTRS}><path d="m5 12 5 5 9-10"/></svg>`,
+  undo: `<svg ${SVG_ATTRS}><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>`,
+  cancel: `<svg ${SVG_ATTRS}><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>`,
+  clear: `<svg ${SVG_ATTRS}><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>`,
+  copy: `<svg ${SVG_ATTRS}><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>`,
+} as const;
+
 export const MEASURE_ICON = `<svg ${SVG_ATTRS}><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>`;
 
 export const LAYERS_ICON = `<svg ${SVG_ATTRS}><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>`;
@@ -115,23 +123,29 @@ export function renderViewControl(vistaActiva: Vista): string {
     </div>
   `;
 }
-export function renderMenuButtons(conCapas = true): string {
-  const capas = conCapas
+export function renderMenuButtons(
+  menus: { mediciones: boolean; consulta: boolean } = {
+    mediciones: true,
+    consulta: false,
+  },
+): string {
+  const mediciones = menus.mediciones
     ? `
-    <div class="tool-group" data-menu="capas">
-      <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-capas" aria-label="Capas" title="Capas">
-        ${LAYERS_ICON}<span class="tool-group-label">Capas</span>
-      </button>
-    </div>`
-    : "";
-  return `
     <div class="tool-group" data-menu="mediciones">
       <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-mediciones" aria-label="Mediciones" title="Mediciones">
         ${MEASURE_ICON}<span class="tool-group-label">Mediciones</span>
       </button>
-    </div>
-    ${capas}
-  `;
+    </div>`
+    : "";
+  const consulta = menus.consulta
+    ? `
+    <div class="tool-group" data-menu="consulta">
+      <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-consulta" aria-label="Consulta" title="Consulta">
+        ${MEASURE_ICON}<span class="tool-group-label">Consulta</span>
+      </button>
+    </div>`
+    : "";
+  return `${mediciones}${consulta}`;
 }
 
 /**

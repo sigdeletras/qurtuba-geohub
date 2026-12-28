@@ -36,7 +36,7 @@ describe("renderApp", () => {
       "#plataforma",
     );
     expect(root.querySelector(".hero-status")?.textContent).toContain(
-      "Visor 2D/3D disponible",
+      "Tres aplicaciones disponibles",
     );
     expect(root.querySelector(".hero-status")?.textContent).toContain(
       "Catálogo en preparación",
@@ -146,7 +146,7 @@ describe("renderApp", () => {
 
     expect(root.textContent).not.toContain("Aplicaciones del visor");
     expect(root.textContent).not.toContain("visor único");
-    expect(cards).toHaveLength(2);
+    expect(cards).toHaveLength(3);
     expect(cards[0]?.querySelector(".card-number")?.textContent).toBe("Aplicación");
     expect(cards[0]?.querySelector("h4")?.textContent).toBe("Explorador");
     expect(cards[0]?.querySelector(".card-status")?.textContent).toBe("Disponible");
@@ -163,13 +163,20 @@ describe("renderApp", () => {
     expect(cards[1]?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
       "./ficha.html?app=gemelo-urbano",
     );
-    expect(root.textContent).not.toContain("Vista aérea 3D");
+    expect(cards[2]?.querySelector("h4")?.textContent).toBe("Vista aérea 3D");
+    expect(cards[2]?.querySelectorAll("a")[0]?.getAttribute("href")).toBe(
+      "./vista-aerea-3d.html",
+    );
+    expect(cards[2]?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
+      "./ficha.html?app=vista-aerea-3d",
+    );
     expect(root.querySelector("#capacidades-visor-title")?.textContent).toBe(
       "Cada aplicación, para una tarea.",
     );
     const intro = root.querySelector(".apps-intro");
     expect(intro?.querySelector('a[href="./visor.html"]')).not.toBeNull();
     expect(intro?.querySelector('a[href="./gemelo.html"]')).not.toBeNull();
+    expect(intro?.querySelector('a[href="./vista-aerea-3d.html"]')).not.toBeNull();
   });
 
   it("separates available capabilities from pending work and undelimited areas", () => {
@@ -181,7 +188,7 @@ describe("renderApp", () => {
       capabilities.map((card) => card.querySelector(".card-status")?.textContent),
     ).toEqual(["Disponible", "En evolución", "Disponible"]);
     expect(capabilities.map((card) => card.querySelector("h3")?.textContent)).toEqual([
-      "Explorador y Gemelo urbano",
+      "Explorador, Gemelo urbano y Vista aérea 3D",
       "Buscador y geolocalizador",
       "Cuaderno editorial",
     ]);
@@ -249,6 +256,7 @@ describe("renderApp", () => {
       "#inicio",
       "./visor.html",
       "./gemelo.html",
+      "./vista-aerea-3d.html",
       "./catalogo.html",
       "./cuaderno/",
       "./#capacidades",

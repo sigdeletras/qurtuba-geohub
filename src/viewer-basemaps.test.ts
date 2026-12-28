@@ -14,6 +14,7 @@ import {
   type BasemapSelector,
 } from "./viewer-basemaps";
 import { renderViewerLayout, setupToolMenus } from "./viewer";
+import { EXPLORADOR } from "./viewer-test-support";
 
 function createFakeMap() {
   const layers: Array<{ id: string }> = [
@@ -163,7 +164,7 @@ describe("setupBasemapSelector", () => {
   it("abre el panel, cambia de mapa base, actualiza aria-pressed y cierra", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }));
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }), EXPLORADOR);
     const onOpen = vi.fn();
     const onSelect = vi.fn();
     const selector = setupBasemapSelector(root, { onOpen, onSelect });
@@ -206,7 +207,7 @@ describe("setupBasemapSelector", () => {
   it("cierra con Escape devolviendo el foco y con clic exterior", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }), EXPLORADOR);
     setupBasemapSelector(root);
 
     const toggle = root.querySelector<HTMLButtonElement>("#basemap-toggle");
@@ -233,7 +234,7 @@ describe("setupBasemapSelector", () => {
   it("se coordina con los menús de herramientas sin abrir dos paneles transitorios", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
-    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }));
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }), EXPLORADOR);
     const coordination: { basemap?: BasemapSelector } = {};
     const toolMenus = setupToolMenus(root, {
       onOpen: () => coordination.basemap?.close(),

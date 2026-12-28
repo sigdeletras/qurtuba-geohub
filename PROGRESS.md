@@ -48,6 +48,22 @@
 ### Sesión 108
 
 - Fecha: 2026-12-28
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high, implementación directa del coordinador; sin delegación.
+- Objetivo: unidad 3 de `separacion-tres-aplicaciones` (Issue #214, L2, ADR 0012): Vista aérea 3D y retirada de PNOA 3D del Explorador.
+- Rama: `feat/vista-aerea-3d`, desde `master` tras integrar la PR #221 (unidad 2).
+- Implementado: `vista-aerea-3d.html` y `vista-aerea-main.ts`; el visor gatea buscador, mapas base, catálogo y mediciones por módulo; fondo neutro y `maxBounds` con la cobertura PNOA de Córdoba (zoom 12–19); buscador limitado a la cobertura (anuncio en la región de estado y punto más cercano, sin marcador); menú «Consulta» con la «Z devuelta por PNOA 3D»; estado de error del servicio con enlace a la ficha (petición al `tileset.json`, errores de tesela y rechazo de red de deck.gl); fichas del Explorador (solo 2D) y de la Vista aérea 3D; portada y pie con las tres aplicaciones; redirección de `visor.html?capa=pnoa-3d` y `?view=3d` a la Vista aérea 3D. Se retiran `COMPOSICION_COMPLETA`, `EXPLORADOR_TRANSITORIO`, el menú Capas y la exclusión PNOA/LOD1 del shell.
+- Evidencia: `./init.sh` en verde antes de tocar código; `npm run check` (415 tests) y `npm run build` en verde; comprobación en navegador a 1280 y 375 px (Vista aérea 3D: malla cargada, 0 errores de consola, sin desbordamiento; Explorador solo 2D; redirección de `?view=3d`; estado de error con el servicio del IGN bloqueado).
+- Cambios de verificación: los tests que cubrían el menú Capas (visibilidad de PNOA en 2D, exclusión, sincronización de controles) se eliminan porque la función se retira por decisión del mantenedor; el resto de tests del visor, buscador, LOD1 y catálogo pasan con la misma aserción y solo cambian en que declaran la aplicación con la que se compone el visor. `vista-aerea-3d.html` se añade a `format:check`.
+- Ajustes pedidos por el mantenedor tras la revisión local: Mediciones con el resultado primero y un dato por línea, iconos en las acciones, menú Mediciones visible en el Gemelo en 3D con aviso, y coordenadas y vértices también en ETRS89 / UTM 30N (EPSG:25830) con la proyección existente, comprobadas contra un punto de referencia (cambio pequeño autorizado dentro de esta PR; no altera cálculos).
+- Estado: `separacion-tres-aplicaciones` sigue en `in_progress` hasta integrar la PR y completar lo pendiente.
+- Pendiente: comprobación a 320 y 768 px, teclado y lector de pantalla, clic en un edificio y dibujo de una medición, orden del catálogo con LOD1 en 3D (riesgo del escenario 4), `./init.sh` final, validación independiente L2 (`feature-validator`) en una sesión distinta, y cierre de `visor-unico-capacidades` (sigue `passing` sin validación independiente). Tras la integración de la PR, registrar la implantación en este archivo.
+- Riesgos abiertos: la cobertura PNOA procede de un servicio externo y puede cambiar (revisar `COBERTURA_PNOA_CORDOBA`); el menú «Consulta» contiene una única herramienta también llamada «Consulta».
+
+### Sesión 109
+
+- Fecha: 2026-12-28
+- Proveedor de IA: Anthropic (Claude Code).
 - Proveedor de IA: Anthropic (Claude Code), Claude Sonnet 5.6 (`claude-sonnet-5-6`), sin delegación.
 - Rama: `fix/catalogo-busqueda-relevancia`, desde `master`.
 - Implementado: `filtrarDatasets` antepone los conjuntos que coinciden en el título o en el nombre de un recurso; no cambian los resultados ni los contadores.

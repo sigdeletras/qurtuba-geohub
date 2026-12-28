@@ -1,6 +1,7 @@
 import {
   EDIFICIOS_NOROESTE,
   resolverEstadoVisor,
+  type ConfiguracionVista,
   type EstadoVisor,
   type MenuHerramientas,
   type Vista,
@@ -87,40 +88,65 @@ export type ComposicionVisor = {
   nombre?: string;
   entrada: string;
   modulos: readonly ModuloId[];
+  /** Zona a la que se limita la cámara y la búsqueda; sin valor, todo el municipio. */
+  cobertura?: CoberturaPnoa;
 };
 
 const FICHA_EXPLORADOR: FichaAplicacion = {
   resumen:
-    "Mapa de Córdoba para consultar el catálogo de datos abiertos, superponer capas, medir en planta y, de momento, ver el municipio en 3D con las teselas PNOA.",
+    "Mapa 2D de Córdoba para consultar el catálogo de datos abiertos, superponer capas y medir en planta.",
   quePermite:
-    "Localizar direcciones, lugares y referencias catastrales; elegir el mapa base; superponer capas del catálogo de datos abiertos con su tabla de atributos y su estilo; medir coordenadas, distancias, longitudes y superficies en 2D; y, en vista 3D, activar las teselas 3D PNOA y consultar la coordenada de intersección.",
+    "Localizar direcciones, lugares y referencias catastrales; elegir el mapa base; superponer capas del catálogo de datos abiertos con su tabla de atributos y su estilo; y medir coordenadas, distancias, longitudes y superficies en 2D.",
   comoSeUsa: [
     "Usa el buscador o los controles del mapa para navegar y localizar el territorio.",
     "Elige el mapa base entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG.",
     "Abre Catálogo para buscar y filtrar datos abiertos, añadirlos como capas y consultar su tabla; Cargadas muestra las capas activas, su orden y su estilo.",
     "Abre Mediciones para consultar coordenadas y medir distancias, longitudes y superficies en 2D.",
-    "Cambia a 3D desde el selector de vista y activa en Capas las teselas 3D PNOA para consultar coordenadas sobre ellas.",
     "Consulta la ficha del Explorador desde la barra del visor.",
   ],
   alcance: [
     "Ámbito municipal de Córdoba; no se limita la navegación a un barrio o área demostrativa.",
-    "Las capas del catálogo se dibujan en 2D y en 3D; en 3D quedan bajo las teselas PNOA donde estas cubren.",
+    "Solo vista 2D: los edificios en 3D están en el Gemelo urbano y la malla fotográfica en la Vista aérea 3D.",
     "Las mediciones 2D usan una proyección local ETRS89 / UTM 30N (EPSG:25830) adaptada al entorno urbano de Córdoba.",
-    "Las teselas 3D PNOA no cubren todo el municipio: son una unión de bloques municipales del IGN y la zona cubierta es limitada.",
   ],
   datos: [
     "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE (mapa base por defecto).",
     "OpenStreetMap Standard Tile Layer, datos © OpenStreetMap contributors, ODbL 1.0.",
     "Mapa Base del IGN/CNIG (WMTS IGNBaseTodo), con licencia CC BY 4.0.",
-    "Teselas 3D PNOA publicadas por IDEE.",
     "Capas del catálogo de datos abiertos, cada una con su procedencia y licencia en su ficha y en la atribución del mapa.",
     "CartoCiudad y Sede Electrónica del Catastro para el buscador y los enlaces catastrales.",
   ],
   limitaciones: [
-    "El valor Z devuelto por PNOA 3D se muestra como valor bruto del servicio; no se etiqueta como altitud ni se usa para mediciones verticales.",
     "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen.",
-    "La vista 3D y las teselas PNOA pasarán a una aplicación propia (Vista aérea 3D), todavía no publicada; el Explorador será solo 2D.",
     "Los resultados de medición, la selección del mapa base y el estado de las capas no se guardan al recargar la página.",
+  ],
+};
+
+const FICHA_VISTA_AEREA: FichaAplicacion = {
+  resumen:
+    "Vista fotográfica en 3D de la zona de Córdoba cubierta por la malla PNOA del IGN, para mirar la ciudad tal como se ve desde el aire.",
+  quePermite:
+    "Navegar en 3D por la malla fotográfica, localizar direcciones y referencias catastrales dentro de la zona cubierta y consultar la coordenada de intersección con la malla.",
+  comoSeUsa: [
+    "Gira, inclina y acerca el mapa con el ratón, el teclado o los gestos táctiles; la cámara no sale de la zona cubierta.",
+    "Usa el buscador para ir a una dirección. Si el resultado queda fuera de la zona cubierta, la aplicación lo indica y te lleva al punto de la cobertura más cercano.",
+    "Abre Consulta y haz clic sobre la malla para obtener la coordenada de intersección; puedes copiarla.",
+    "Si la malla no carga, esta ficha recoge la cobertura, la fuente y las limitaciones como alternativa textual.",
+  ],
+  alcance: [
+    `Zona cubierta: bloque municipal ${COBERTURA_PNOA_CORDOBA.bloque} del IGN; rectángulo aproximado [${COBERTURA_PNOA_CORDOBA.bbox.join(", ")}] (EPSG:4326: oeste, sur, este, norte), verificado el ${COBERTURA_PNOA_CORDOBA.verificado}.`,
+    "Solo vista 3D, sobre un fondo neutro: no hay mapas base, catálogo, edificios LOD1 ni mediciones en planta.",
+    "La cobertura procede de un servicio externo y puede cambiar cuando el IGN publique una nueva edición.",
+  ],
+  datos: [
+    `Teselas 3D PNOA publicadas por IDEE (${COBERTURA_PNOA_CORDOBA.fuente}).`,
+    "CartoCiudad y Sede Electrónica del Catastro para el buscador y los enlaces catastrales.",
+  ],
+  limitaciones: [
+    "El valor Z devuelto por la consulta es la «Z devuelta por PNOA 3D»: un valor bruto del servicio, sin unidad ni datum vertical verificados. No es una altitud ni sirve para mediciones verticales.",
+    "La consulta no es una medición: no ofrece distancias, áreas ni alturas.",
+    "El servicio del IGN puede no estar disponible; en ese caso la aplicación lo indica y el resto de la interfaz sigue operativa.",
+    "Las mediciones sobre fachada podrán llegar más adelante, con herramientas propias que declararán su garantía.",
   ],
 };
 
@@ -191,7 +217,7 @@ export const APLICACIONES: readonly Aplicacion[] = [
   },
   {
     id: "vista-aerea-3d",
-    estado: "en-preparacion",
+    estado: "disponible",
     nombre: "Vista aérea 3D",
     lema: "Mira la ciudad tal como se ve desde el aire.",
     subtitulo: "Modelo fotográfico en 3D del IGN (PNOA) · zona de cobertura limitada",
@@ -200,19 +226,12 @@ export const APLICACIONES: readonly Aplicacion[] = [
     vistaInicial: "3d",
     modulos: ["buscador", "pnoa-3d", "consulta-pnoa"],
     cobertura: COBERTURA_PNOA_CORDOBA,
+    ficha: FICHA_VISTA_AEREA,
   },
 ];
 
 export function getAplicacion(id: string | null | undefined): Aplicacion | undefined {
   return APLICACIONES.find((aplicacion) => aplicacion.id === id);
-}
-
-/**
- * El menú Capas solo existe donde hay una capa opcional que activar. Con LOD1 como
- * razón de ser de la aplicación (Gemelo urbano) no se ofrece apagarlo.
- */
-export function tieneMenuCapas(app: { modulos: readonly ModuloId[] }): boolean {
-  return app.modulos.includes("pnoa-3d");
 }
 
 export function getAplicacionesDisponibles(): Aplicacion[] {
@@ -231,11 +250,6 @@ export function resolverAplicacionDeFicha(id: string | null): Aplicacion | undef
     return undefined;
   }
   return getAplicacion(ALIAS_FICHA[id] ?? id);
-}
-
-/** Composición que sirve hoy la página de la aplicación (el Explorador es transitorio). */
-export function composicionPublicada(app: Aplicacion): Aplicacion {
-  return app.id === "explorador" ? EXPLORADOR_TRANSITORIO : app;
 }
 
 export function urlFichaAplicacion(id: AplicacionId): string {
@@ -351,43 +365,6 @@ export function validarAplicaciones(
   return problemas;
 }
 
-const TODOS_LOS_MODULOS: ModuloId[] = [
-  "buscador",
-  "selector-vista",
-  "mapas-base",
-  "mediciones-2d",
-  "catalogo",
-  "lod1",
-  "pnoa-3d",
-  "consulta-pnoa",
-];
-
-/**
- * Composición del visor previa a la separación (todos los módulos). Es el valor
- * por defecto de `renderViewerLayout` y mantiene las pruebas existentes sin
- * cambios; no es una aplicación publicada. Se retira en la unidad 3.
- */
-export const COMPOSICION_COMPLETA: ComposicionVisor = {
-  id: "visor-completo",
-  entrada: "visor.html",
-  modulos: TODOS_LOS_MODULOS,
-};
-
-const EXPLORADOR = getAplicacion("explorador") as Aplicacion;
-
-/**
- * Explorador mientras la malla PNOA 3D siga en `visor.html`: conserva el
- * selector 2D/3D, las teselas PNOA y su consulta para no perder funciones entre
- * entregas. La unidad 3 mueve esos módulos a la Vista aérea 3D y deja el
- * Explorador como la entrada de `APLICACIONES` (solo 2D). Distinta de la
- * definitiva en `vistas` y `modulos`; no se valida con `validarAplicaciones`.
- */
-export const EXPLORADOR_TRANSITORIO: Aplicacion = {
-  ...EXPLORADOR,
-  vistas: ["2d", "3d"],
-  modulos: [...EXPLORADOR.modulos, "selector-vista", "pnoa-3d", "consulta-pnoa"],
-};
-
 function normalizarVista(value: string | null): Vista | null {
   return value === "2d" || value === "3d" ? value : null;
 }
@@ -420,6 +397,9 @@ export function resolverEstadoAplicacion(
 ): EstadoVisor {
   const conLod1 = tieneModulo(app, "lod1");
   const conPnoa = tieneModulo(app, "pnoa-3d");
+  if (conPnoa) {
+    return resolverEstadoPnoa(app, search);
+  }
   const params = new URLSearchParams(search);
   let avisoLod1: string | null = null;
   if (conLod1) {
@@ -459,6 +439,50 @@ export function resolverEstadoAplicacion(
     capaInicial: conLod1 ? "lod1-noroeste" : undefined,
     menuInicial: tieneModulo(app, "mediciones-2d") ? base.menuInicial : undefined,
     mensaje,
+  };
+}
+
+/** Estado inicial de la aplicación de la malla PNOA: siempre 3D, sin capas ni menús de medición. */
+function resolverEstadoPnoa(app: ComposicionVisor, search: string): EstadoVisor {
+  const params = new URLSearchParams(search);
+  const capa = params.get("capa");
+  const solicitada = normalizarVista(params.get("view"));
+  const vista = vistaInicialDeComposicion(app);
+  let mensaje: string | null = null;
+  if (capa !== null && capa !== "pnoa-3d") {
+    mensaje =
+      "La capa solicitada no está disponible en la Vista aérea 3D; se muestra la malla PNOA.";
+  } else if (solicitada !== null && solicitada !== vista) {
+    mensaje = `La vista solicitada no está disponible en esta aplicación; se muestra la vista ${vista.toUpperCase()}.`;
+  }
+  return {
+    vista,
+    capaActiva: { "pnoa-3d": true, "lod1-noroeste": false },
+    capaInicial: undefined,
+    menuInicial: undefined,
+    mensaje,
+  };
+}
+
+/**
+ * Cámara de una aplicación limitada a una cobertura: centrada en ella y con
+ * los zooms mínimo y máximo que mantienen la vista dentro de la malla.
+ */
+export function configVistaDeCobertura(
+  app: ComposicionVisor,
+  vista: Vista,
+): (ConfiguracionVista & { centro: [number, number]; zoom: number }) | undefined {
+  if (!app.cobertura) {
+    return undefined;
+  }
+  const [oeste, sur, este, norte] = app.cobertura.bbox;
+  return {
+    centro: [(oeste + este) / 2, (sur + norte) / 2],
+    zoom: vista === "3d" ? 14 : 12.5,
+    pitch: vista === "3d" ? 55 : 0,
+    bearing: vista === "3d" ? -18 : 0,
+    zoomMin: 12,
+    zoomMax: 19,
   };
 }
 
@@ -516,4 +540,16 @@ export function rutaGemeloDesdeEnlaceLegado(search: string): string | null {
   }
   const query = destino.toString();
   return query ? `./gemelo.html?${query}` : "./gemelo.html";
+}
+
+/**
+ * Enlaces antiguos de `visor.html` que abrían las teselas PNOA (`?capa=pnoa-3d`
+ * o `?view=3d`, que las activaba por defecto). Devuelve la ruta de la Vista
+ * aérea 3D; `null` si el enlace no pedía la malla. Se evalúa después de
+ * `rutaGemeloDesdeEnlaceLegado`.
+ */
+export function rutaVistaAereaDesdeEnlaceLegado(search: string): string | null {
+  const params = new URLSearchParams(search);
+  const pideMalla = params.get("capa") === "pnoa-3d" || params.get("view") === "3d";
+  return pideMalla ? "./vista-aerea-3d.html" : null;
 }

@@ -5,6 +5,7 @@ import {
   type Map as MapLibreMap,
 } from "maplibre-gl";
 import { CATASTRO_SEARCH_URL, cadastralParcelUrl } from "./catastro";
+import { ajustarAlBbox, puntoEnBbox, type Bbox } from "./viewer-apps";
 import {
   cartoTypeLabel,
   isCadastralReference,
@@ -82,6 +83,10 @@ export type ViewerSearchOptions = {
   initialView?: "2d" | "3d";
   /** Notifica la selección vigente, o `null` al limpiarla, para el resaltado 3D. */
   onResultChange?: (result: GeoSearchResult | null) => void;
+  /** Zona [oeste, sur, este, norte] fuera de la cual no se localizan resultados. */
+  cobertura?: Bbox;
+  /** Aviso cuando un resultado queda fuera de la cobertura. */
+  onFueraDeCobertura?: (mensaje: string) => void;
 };
 
 export function candidateSourceForQuery(query: string): "text" | "cadastral" {
@@ -220,6 +225,20 @@ function ensureMapLayers(map: MapLibreMap): void {
       },
     });
   }
+}
+
+function puntoDeResultado(result: GeoSearchResult): [number, number] | null {
+  if (result.queryCoordinate) {
+    return [result.queryCoordinate.longitude, result.queryCoordinate.latitude];
+  }
+  if (result.coordinate) {
+    return [result.coordinate.longitude, result.coordinate.latitude];
+  }
+  if (result.geometry) {
+    const center = geometryBounds(result.geometry)?.getCenter();
+    return center ? [center.lng, center.lat] : null;
+  }
+  return null;
 }
 
 function updateMap(map: MapLibreMap, result: GeoSearchResult | null): void {
@@ -546,6 +565,25 @@ export function setupViewerSearch(
     popup = null;
   };
 
+  /**
+   * En una aplicación con cobertura, un resultado fuera de ella no se marca:
+   * se anuncia y la cámara va al punto de la cobertura más próximo.
+   */
+  const fueraDeCobertura = (result: GeoSearchResult): boolean => {
+    const cobertura = options.cobertura;
+    const punto = puntoDeResultado(result);
+    if (!cobertura || !punto || puntoEnBbox(punto, cobertura)) {
+      return false;
+    }
+    const mensaje = `«${result.label}» queda fuera de la zona 3D disponible. Se muestra el punto más cercano de la cobertura.`;
+    clearSelection();
+    map.easeTo({ center: ajustarAlBbox(punto, cobertura), duration: 650 });
+    status.textContent = mensaje;
+    options.onFueraDeCobertura?.(mensaje);
+    closePanel();
+    return true;
+  };
+
   const setSelected = (result: GeoSearchResult | null): void => {
     selected = result;
     options.onResultChange?.(result);
@@ -656,6 +694,7 @@ export function setupViewerSearch(
         controller.signal,
         source === "cadastral" ? query : undefined,
       );
+      if (fueraDeCobertura(result)) return;
       resultTitle.textContent = result.label;
       resultDetail.textContent = result.meta || result.detail;
       resultCard.hidden = false;
@@ -704,6 +743,7 @@ export function setupViewerSearch(
     status.textContent = "Localizando la dirección más próxima…";
     try {
       const result = await reverseGeocode(coordinate, controller.signal);
+      if (fueraDeCobertura(result)) return;
       resultTitle.textContent = result.label;
       resultDetail.textContent = `${
         result.meta || result.detail

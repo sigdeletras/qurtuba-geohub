@@ -64,6 +64,10 @@ Los cambios que puedan comprometer la corrección de CRS, datum horizontal o ver
 
 Ningún nivel elimina los tests, los gates de pre-commit/CI, la revisión humana, el trabajo en rama ni la protección de `master`. No se realizan commits directos, aprobaciones ni merges por parte de agentes. La clasificación es independiente del estado de la feature y no sustituye a `feature_list.json`, que sigue siendo la fuente de verdad del backlog y de su estado.
 
+## Modo autónomo
+
+El mantenedor puede pedir expresamente que un Issue L0 o L1 aprobado se lleve hasta una Pull Request sin supervisión. Sus requisitos, paradas, límites y las excepciones a la aprobación previa y a la validación están en [docs/development/autonomous-mode.md](docs/development/autonomous-mode.md). Fuera de esa orden expresa no se aplica. L2 queda excluido y el merge sigue siendo humano.
+
 ## Reglas de trabajo
 
 - Trabaja en una sola unidad de cambio por sesión (feature o tarea L0).

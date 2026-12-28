@@ -76,7 +76,7 @@ Para funcionalidades nuevas o evoluciones con alcance claro, impacto acotado y s
 1. Issue y triage.
 2. Análisis focalizado de requisitos, dependencias y ADR relacionados.
 3. Una especificación breve y versionada para una unidad implementable.
-4. Revisión y aprobación humana del alcance.
+4. Revisión y aprobación humana del alcance (en el [modo autónomo](autonomous-mode.md), mediante el Issue aprobado).
 5. Implementación en rama y pruebas asociadas.
 6. CI y comprobaciones manuales proporcionales (incluida revisión responsive/accesibilidad cuando afecte a interfaz).
 7. PR y revisión humana.

@@ -94,6 +94,8 @@ El mantenedor revisa el alcance y los artefactos que correspondan al nivel:
 
 Un Issue abierto, una especificación generada o una etiqueta no constituyen por sí solos autorización. La etiqueta `status: approved-for-implementation` solo la asigna el mantenedor. No dispara actualmente agentes ni workflows.
 
+En el [modo autónomo](autonomous-mode.md), solo para L0 y L1 y por orden expresa del mantenedor, el Issue etiquetado aprueba el alcance y la especificación se revisa en la PR.
+
 ### 5. Implementación
 
 El agente de programación debe:
@@ -115,7 +117,7 @@ Todos los niveles requieren pruebas pertinentes, CI, revisión humana y comproba
 - **L1:** tests de la feature, CI y comprobaciones manuales proporcionales; incluir responsive y accesibilidad si afecta a interfaz. La validación independiente se decide por riesgo o necesidad concreta.
 - **L2:** además de los controles anteriores, ejecutar `feature-validator` en una sesión distinta de la implementación. Contrastar la especificación, el diff, los tests y evidencias empíricas. En cambios geoespaciales, verificar método, CRS, datum, unidades, precisión, topología, procedencia, licencias y referencias independientes según proceda.
 
-Un resultado `accept` no integra la PR. El mantenedor confirma el resultado y persiste `accepted` en `feature_list.json` con evidencia. `revise` requiere corregir los hallazgos; `block` requiere resolver el impedimento. Para L0/L1 sin validator independiente, el mantenedor determina la aceptación mediante la revisión y las evidencias disponibles.
+Un resultado `accept` no integra la PR. El mantenedor confirma el resultado y persiste `accepted` en `feature_list.json` con evidencia (en el [modo autónomo](autonomous-mode.md), la PR lo propone y el merge lo confirma). `revise` requiere corregir los hallazgos; `block` requiere resolver el impedimento. Para L0/L1 sin validator independiente, el mantenedor determina la aceptación mediante la revisión y las evidencias disponibles.
 
 El diagnóstico y la corrección de checks fallidos, conflictos con `master` o fallos del hook local se detallan en [Flujo de revisión y corrección de Pull Requests](review-and-fix-flow.md).
 

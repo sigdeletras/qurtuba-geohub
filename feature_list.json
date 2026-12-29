@@ -1775,7 +1775,12 @@
       "Carga en visor (incluidas geometrías mixtas y entidades sin geometría) y HTML de atributos no interpretado.",
       "./init.sh en verde y pruebas actualizadas; validación con feature-validator."
     ],
-    "evidence": [],
+    "evidence": [
+      "2026-12-29: qurtuba-validate-registry, qurtuba-collect (35 capturados, 1 referencia externa) y qurtuba-provenance (10 documentos) sin errores.",
+      "index.json: 9 conjuntos y 35 recursos municipales (resolución B1); dera-*, cdau-*, espand-* y los 6 recursos anteriores sin cambios; SHA-256 coincidentes con el manifiesto y en clon limpio.",
+      "29 recursos nuevos con todos los vértices dentro del término DERA; revisión de atributos con script (correos, teléfonos, DNI, matrículas, tratamientos) y lectura manual, sin exclusiones adicionales.",
+      "npm run check (498 tests Vitest), npm run build, gates Python (329 pytest) y ./init.sh en verde; Edge headless: 29 capas sin errores de consola y ficha a 375 y 1280 px sin desbordamiento."
+    ],
     "notes": "Nivel L1. Issue #246: https://github.com/sigdeletras/qurtuba-geohub/issues/246. Modo autónomo."
   }
 ]

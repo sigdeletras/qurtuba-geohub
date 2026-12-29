@@ -1,4 +1,4 @@
-import { LICENCIA_URL, REPOSITORIO_URL, VISION_URL } from "./site-links.ts";
+import { LICENCIA_URL, REPOSITORIO_URL } from "./site-links.ts";
 
 type SiteSection = "catalogo" | "cuaderno" | "origen";
 
@@ -69,8 +69,6 @@ export function renderSiteFooter(homeHref: string, base = "./"): string {
               <h2>Proyecto</h2>
               <a href="${base}origen.html">Origen</a>
               <a href="${base}como-se-construye.html">Cómo se construye Qurtuba</a>
-              <a href="${VISION_URL}">Visión</a>
-              <a href="${REPOSITORIO_URL}">Repositorio</a>
             </div>
             <div class="footer-col">
               <h2>Recursos</h2>

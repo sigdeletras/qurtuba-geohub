@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ESTADO_ELEMENTOS, SIGNIFICADO_ESTADOS, renderApp } from "./app";
+import { ESTADO_ELEMENTOS, renderApp } from "./app";
 import { getAplicacionesDisponibles } from "./viewer-apps";
 
 function render(): HTMLElement {
@@ -7,6 +7,12 @@ function render(): HTMLElement {
   renderApp(root);
   return root;
 }
+
+const ESTADOS_PERMITIDOS = ["Disponible", "En desarrollo", "Planificado"];
+
+// Longitud del texto normalizado de #principios antes de sustituir las cuatro
+// tarjetas por el gráfico (spec portada-simplificar, #253): 675 caracteres.
+const LONGITUD_PRINCIPIOS_ANTES = 675;
 
 function text(element: Element | null | undefined): string {
   return element?.textContent?.replace(/\s+/g, " ").trim() ?? "";
@@ -78,8 +84,9 @@ describe("renderApp", () => {
     expect(root.querySelector(".chapter-strata")).toBeNull();
   });
 
-  it("explains the five platform scopes with their real state", () => {
+  it("explains the five platform scopes without status badges", () => {
     const root = render();
+    const platform = root.querySelector("#plataforma");
     const cards = Array.from(root.querySelectorAll(".scope-card"));
 
     expect(cards).toHaveLength(5);
@@ -90,24 +97,27 @@ describe("renderApp", () => {
       "Laboratorio",
       "Cuaderno",
     ]);
-    expect(
-      cards.map((card) => card.querySelector(".scope-status")?.textContent),
-    ).toEqual([
-      ESTADO_ELEMENTOS.datos,
-      ESTADO_ELEMENTOS.explorar,
-      ESTADO_ELEMENTOS.analizar,
-      ESTADO_ELEMENTOS.laboratorio,
-      ESTADO_ELEMENTOS.cuaderno,
+    expect(cards.map((card) => text(card.querySelector(".card-number")))).toEqual([
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
     ]);
+    expect(platform?.querySelectorAll(".status-legend")).toHaveLength(0);
+    expect(platform?.querySelectorAll(".scope-status")).toHaveLength(0);
+    expect(platform?.querySelectorAll(".card-status")).toHaveLength(0);
+    expect(platform?.querySelectorAll(".scope-card-top")).toHaveLength(0);
+    expect(text(platform)).not.toContain("Los estados indican");
+    expect(text(platform?.querySelector(".section-intro"))).toBe(
+      "Estos ámbitos organizan la plataforma sin exigir que todas las capacidades estén disponibles a la vez.",
+    );
     expect(cards[3]?.classList.contains("scope-card-lab")).toBe(true);
     expect(cards[1]?.querySelector(".card-link")?.getAttribute("href")).toBe(
       "./visor.html",
     );
     expect(cards[4]?.querySelector(".card-link")?.getAttribute("href")).toBe(
       "./cuaderno/",
-    );
-    expect(root.querySelector(".section-intro")?.textContent).toContain(
-      "Los estados indican la situación real",
     );
   });
 
@@ -186,45 +196,52 @@ describe("renderApp", () => {
     expect(intro?.querySelector('a[href="./vista-aerea-3d.html"]')).not.toBeNull();
   });
 
-  it("separates available capabilities from pending work and undelimited areas", () => {
+  it("lists two capabilities with their status and drops the project status block", () => {
     const root = render();
     const capabilities = Array.from(root.querySelectorAll(".capability-card"));
 
-    expect(capabilities).toHaveLength(3);
-    expect(
-      capabilities.map((card) => card.querySelector(".card-status")?.textContent),
-    ).toEqual([
-      ESTADO_ELEMENTOS.buscador,
-      ESTADO_ELEMENTOS.cuaderno,
-      ESTADO_ELEMENTOS.catalogo,
-    ]);
+    expect(capabilities).toHaveLength(2);
     expect(capabilities.map((card) => card.querySelector("h3")?.textContent)).toEqual([
-      "Buscador y geolocalizador",
       "Sección editorial",
       "Catálogo de datos",
     ]);
+    expect(
+      capabilities.map((card) => card.querySelector(".card-status")?.textContent),
+    ).toEqual([ESTADO_ELEMENTOS.cuaderno, ESTADO_ELEMENTOS.catalogo]);
+    expect(text(root.querySelector("main"))).not.toContain("Buscador y geolocalizador");
 
-    const areasNote = text(root.querySelector(".areas-note"));
-    expect(areasNote).toContain("sigue pendiente");
-    expect(areasNote).toContain("ámbito municipal");
-
-    const pendingNote = text(root.querySelector(".pending-note"));
-    expect(pendingNote).toContain("Observatorio de datos abiertos");
-    expect(pendingNote).not.toContain("Catálogo y observatorio");
-    expect(pendingNote).toContain("Información IoT y otras capas temáticas");
-    expect(pendingNote).not.toContain("Edificios LOD1");
-    expect(pendingNote).toContain("Indicadores y análisis territorial");
-    expect(pendingNote).not.toContain("IA en producción");
+    for (const selector of [
+      "#estado-title",
+      "#areas-title",
+      "#pendiente-title",
+      ".capacity-notes",
+      ".areas-note",
+      ".pending-note",
+    ]) {
+      expect(root.querySelector(selector), selector).toBeNull();
+    }
+    const main = text(root.querySelector("main"));
+    for (const ausente of [
+      "Estado del proyecto",
+      "Todavía pendiente",
+      "Áreas demostrativas",
+      "lo que todavía falta",
+    ]) {
+      expect(main).not.toContain(ausente);
+    }
+    expect(text(root.querySelector("#capacidades .section-intro"))).toBe(
+      "Aquí encuentras las capacidades que ya puedes usar y las aplicaciones publicadas.",
+    );
   });
 
-  it("presents the data catalogue as the third capability", () => {
+  it("presents the data catalogue as the second capability", () => {
     const root = render();
-    const card = root.querySelectorAll("#capacidades .capability-card")[2] ?? null;
+    const card = root.querySelectorAll("#capacidades .capability-card")[1] ?? null;
 
     expect(text(root.querySelector("#capacidades h2"))).toBe("Lo que ya puedes hacer.");
     expect(text(card?.querySelector("h3"))).toBe("Catálogo de datos");
     expect(text(card?.querySelector("p"))).toBe(
-      "Listado de datos abiertos de Córdoba con la procedencia y la licencia de cada conjunto, que puedes filtrar por temática, abrir en el Explorador o descargar en GeoJSON.",
+      "Listado de datos abiertos de Córdoba con la procedencia y la licencia de cada conjunto, que puedes filtrar por temática, abrir en el Explorador o descargar en GeoJSON (un formato abierto de datos geográficos).",
     );
     const links = card?.querySelectorAll("a") ?? [];
     expect(links).toHaveLength(1);
@@ -236,7 +253,7 @@ describe("renderApp", () => {
   it("takes the catalogue card status from ESTADO_ELEMENTOS", () => {
     const status = () =>
       render()
-        .querySelectorAll("#capacidades .capability-card")[2]
+        .querySelectorAll("#capacidades .capability-card")[1]
         ?.querySelector(".card-status") ?? null;
 
     expect(ESTADO_ELEMENTOS.catalogo).toBe("Disponible");
@@ -254,60 +271,39 @@ describe("renderApp", () => {
     }
   });
 
-  it("uses a single status vocabulary with one legend", () => {
+  it("uses a closed status vocabulary without any legend", () => {
     const root = render();
-    const permitidos = Object.keys(SIGNIFICADO_ESTADOS);
-    const etiquetas = [
-      ...root.querySelectorAll(".scope-status, .card-status, .pending-status"),
-      ...root.querySelectorAll(".status-legend dt"),
-    ].map((element) => text(element));
+    const etiquetas = [...root.querySelectorAll("#capacidades .card-status")].map(
+      (element) => text(element),
+    );
 
     expect(etiquetas.length).toBeGreaterThan(0);
     for (const etiqueta of etiquetas) {
-      expect(permitidos).toContain(etiqueta);
+      expect(ESTADOS_PERMITIDOS).toContain(etiqueta);
     }
-    const legends = root.querySelectorAll(".status-legend");
-    expect(legends).toHaveLength(1);
-    expect(legends[0]?.closest("#plataforma")).not.toBeNull();
-    expect(
-      Array.from(legends[0]?.querySelectorAll("dt") ?? []).map((dt) => text(dt)),
-    ).toEqual(permitidos);
+    expect(root.querySelectorAll(".status-legend")).toHaveLength(0);
     for (const antigua of ["Propuesto", "En evolución", "En preparación"]) {
       expect(text(root)).not.toContain(antigua);
     }
     expect(text(root)).not.toContain("Catálogo en preparación");
-    expect(text(root.querySelector(".scope-card"))).not.toContain("En preparación");
   });
 
   it("renders every status from the single source", () => {
     const root = render();
-    const ambitos = Array.from(root.querySelectorAll(".scope-card"));
-    const claves = [
-      "datos",
-      "explorar",
-      "analizar",
-      "laboratorio",
-      "cuaderno",
-    ] as const;
+    const capacidades = Array.from(root.querySelectorAll(".capability-card"));
+    const claves = ["cuaderno", "catalogo"] as const;
+
+    expect(capacidades).toHaveLength(claves.length);
     claves.forEach((clave, indice) => {
-      expect(text(ambitos[indice]?.querySelector(".scope-status"))).toBe(
+      expect(text(capacidades[indice]?.querySelector(".card-status"))).toBe(
         ESTADO_ELEMENTOS[clave],
       );
     });
-
-    const pendientes = Array.from(root.querySelectorAll(".pending-note li"));
-    const clavesPendientes = ["observatorio", "iot", "analizar"] as const;
-    expect(pendientes).toHaveLength(clavesPendientes.length);
-    clavesPendientes.forEach((clave, indice) => {
-      expect(text(pendientes[indice]?.querySelector(".pending-status"))).toBe(
-        ESTADO_ELEMENTOS[clave],
-      );
-    });
-    expect(text(ambitos[2]?.querySelector(".scope-status"))).toBe(
-      text(pendientes[2]?.querySelector(".pending-status")),
-    );
-
-    expect(ESTADO_ELEMENTOS.explorar).toBe("Disponible");
+    const aplicaciones = Array.from(root.querySelectorAll(".app-card"));
+    expect(aplicaciones.length).toBeGreaterThan(0);
+    for (const tarjeta of [...capacidades, ...aplicaciones]) {
+      expect(ESTADOS_PERMITIDOS).toContain(text(tarjeta.querySelector(".card-status")));
+    }
     expect(ESTADO_ELEMENTOS.cuaderno).toBe("Disponible");
   });
 
@@ -374,13 +370,16 @@ describe("renderApp", () => {
   });
 
   it("describes the demonstration areas by application", () => {
-    const nota = text(render().querySelector(".areas-note"));
+    const root = render();
+    const intro = text(root.querySelector(".apps-intro"));
+    const cards = Array.from(root.querySelectorAll(".app-card"));
+    const aerea = cards.find(
+      (card) => card.querySelector("h4")?.textContent === "Vista aérea 3D",
+    );
 
-    expect(nota).toContain("Santa Cruz");
-    expect(nota).toContain("Las Quemadas");
-    expect(nota).toContain("Vista aérea 3D");
-    expect(nota).toContain("sigue pendiente");
-    expect(nota).not.toContain("barrios concretos");
+    expect(intro).toContain("Noroeste, Santa Cruz y Las Quemadas");
+    expect(text(aerea)).toContain("zona de cobertura limitada");
+    expect(text(root.querySelector("main"))).not.toContain("barrios concretos");
   });
 
   it("keeps the professional origin in a secondary page without landing prominence", () => {
@@ -422,20 +421,90 @@ describe("renderApp", () => {
     expect(mentions.length).toBeLessThanOrEqual(4);
   });
 
-  it("states the principles and the attribution in the footer", () => {
+  it("replaces the principle cards with an accessible graphic", () => {
     const root = render();
-    const principles = root.querySelectorAll(".principle-card");
+    const chapter = root.querySelector("#principios");
+    const graphics = chapter?.querySelectorAll('svg[role="img"]') ?? [];
+
+    expect(chapter?.getAttribute("data-chapter")).toBe("06");
+    expect(chapter?.classList.contains("chapter--dark")).toBe(true);
+    expect(text(chapter?.querySelector(".eyebrow"))).toBe("Cómo se trabaja");
+    expect(text(chapter?.querySelector("h2"))).toBe(
+      "Apertura, interoperabilidad y trazabilidad.",
+    );
+    expect(text(chapter?.querySelector(".chapter-deck"))).toBe(
+      "Cuatro criterios para publicar, documentar y validar la información.",
+    );
+    expect(graphics).toHaveLength(1);
+    const svg = graphics[0] as SVGElement;
+    const titulo = svg.querySelector("title");
+    const descripcion = svg.querySelector("desc");
+    expect(svg.getAttribute("aria-labelledby")).toBe(titulo?.id);
+    expect(svg.getAttribute("aria-describedby")).toBe(descripcion?.id);
+    expect(text(titulo)).not.toBe("");
+    for (const criterio of [
+      "apertura",
+      "interoperabilidad",
+      "trazabilidad",
+      "calidad",
+    ]) {
+      expect(text(descripcion)).toContain(criterio);
+    }
+    expect(
+      Array.from(svg.querySelectorAll("text")).map((etiqueta) => text(etiqueta)),
+    ).toEqual(["Dato", "Apertura", "Interoperabilidad", "Trazabilidad", "Calidad"]);
+    expect(
+      svg.querySelectorAll("a, [tabindex], animate, animateTransform"),
+    ).toHaveLength(0);
+    expect(
+      chapter?.querySelectorAll(".principle-card, .principle-grid, h3"),
+    ).toHaveLength(0);
+  });
+
+  it("halves the text of the principles chapter", () => {
+    const longitud = text(render().querySelector("#principios")).length;
+
+    expect(longitud).toBeLessThanOrEqual(Math.floor(LONGITUD_PRINCIPIOS_ANTES / 2));
+  });
+
+  it("explains the technical terms the first time they appear", () => {
+    const main = text(render().querySelector("main"));
+    const explicaciones: [string, string][] = [
+      [
+        "metadatos de procedencia",
+        "metadatos de procedencia (su origen, fecha y licencia)",
+      ],
+      [
+        "interoperabilidad",
+        "interoperabilidad (que distintos sistemas puedan compartirlos)",
+      ],
+      ["medir en planta", "medir en planta (distancias y superficies sobre el mapa)"],
+      ["GeoJSON", "descargar en GeoJSON (un formato abierto de datos geográficos)"],
+    ];
+
+    for (const [termino, frase] of explicaciones) {
+      expect(main).toContain(frase);
+      expect(main.toLowerCase().indexOf(termino.toLowerCase())).toBe(
+        main.indexOf(frase) + frase.toLowerCase().indexOf(termino.toLowerCase()),
+      );
+    }
+    expect(main).not.toMatch(/\bCRS\b/);
+    expect(main).not.toContain("CartoCiudad");
+  });
+
+  it("has no glossary", () => {
+    const root = render();
+
+    expect(root.querySelector("#glosario")).toBeNull();
+    expect(root.querySelector('[href^="#glosario"]')).toBeNull();
+    expect(root.querySelector(".term-link")).toBeNull();
+    expect(text(root).toLowerCase()).not.toContain("glosario");
+  });
+
+  it("states the attribution in the footer", () => {
+    const root = render();
     const footer = root.querySelector(".site-footer");
 
-    expect(principles).toHaveLength(4);
-    expect(
-      Array.from(principles).map((card) => card.querySelector("h3")?.textContent),
-    ).toEqual([
-      "Apertura y reutilización",
-      "Interoperabilidad",
-      "Trazabilidad",
-      "Calidad y reproducibilidad",
-    ]);
     expect(text(footer)).toContain(
       "impulsada desde la experiencia profesional y comunitaria",
     );
@@ -455,8 +524,6 @@ describe("renderApp", () => {
       "./#capacidades",
       "./origen.html",
       "./como-se-construye.html",
-      "https://github.com/sigdeletras/qurtuba-geohub/blob/master/docs/project-vision.md",
-      "https://github.com/sigdeletras/qurtuba-geohub",
       "https://github.com/sigdeletras/qurtuba-geohub/blob/master/LICENSE",
       "https://github.com/sigdeletras/qurtuba-geohub/issues",
       "https://github.com/sigdeletras/qurtuba-geohub#readme",

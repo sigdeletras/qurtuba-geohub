@@ -3231,70 +3231,6 @@ main {
   color: var(--ink);
 }
 
-.areas-note,
-.pending-note {
-  padding: 0 0 0 1.25rem;
-  border: 0;
-  border-left: 2px solid var(--green-300);
-  border-radius: 0;
-  background: transparent;
-}
-
-.pending-note {
-  border-left-color: var(--green-200);
-}
-
-.areas-note h4,
-.pending-note h4 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  letter-spacing: -0.02em;
-}
-
-.pending-note ul {
-  display: grid;
-  gap: 0.65rem;
-  margin: 1rem 0 0;
-  padding-left: 1.1rem;
-  color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.6;
-}
-
-.pending-note li::marker {
-  color: var(--signal);
-}
-
-.pending-status {
-  margin-left: 0.4rem;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.status-legend {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 0.75rem 1.5rem;
-  margin: 0 0 1.5rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.status-legend dt {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.status-legend dd {
-  margin: 0;
-}
-
 .prose .origin-reference {
   margin-top: 1.25rem;
 }
@@ -3337,15 +3273,6 @@ main {
   color: var(--domain);
 }
 
-.scope-card-top {
-  display: flex;
-  width: 100%;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .scope-card h3 {
   margin: 1rem 0 0.55rem;
   font-family: var(--font-display);
@@ -3362,25 +3289,6 @@ main {
 
 .scope-card .card-link {
   margin-top: auto;
-}
-
-.scope-status {
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-chip);
-  background: var(--mist);
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.scope-status-available {
-  border-color: var(--green-200);
-  background: var(--signal-soft);
-  color: var(--signal-ink);
 }
 
 .scope-card-lab {
@@ -3517,7 +3425,7 @@ main {
 
 .capability-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -3562,26 +3470,6 @@ main {
   align-items: center;
 }
 
-.capacity-notes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.5rem, 4vw, 3rem);
-  margin-top: 0;
-}
-
-.areas-note p,
-.pending-note p {
-  margin: 0.75rem 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
-.pending-note ul {
-  margin-top: 0.75rem;
-  font-size: 0.9rem;
-}
-
 .principle-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3606,6 +3494,32 @@ main {
   color: var(--green-200);
   font-size: 0.92rem;
   line-height: 1.65;
+}
+
+.principles-graphic {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  color: var(--green-200);
+}
+
+.principles-graphic__shape {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.principles-graphic__core {
+  stroke-width: 3;
+}
+
+.principles-graphic__label {
+  fill: currentColor;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  text-anchor: middle;
 }
 
 .text-link:focus-visible,
@@ -3806,18 +3720,6 @@ main {
   .subchapter-head {
     grid-template-columns: 1fr;
     gap: 0.35rem;
-  }
-
-  .capability-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .capability-card:nth-child(3) {
-    grid-column: 1 / -1;
-  }
-
-  .capacity-notes {
-    grid-template-columns: 1fr;
   }
 
   .principle-grid {

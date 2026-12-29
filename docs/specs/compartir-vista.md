@@ -47,6 +47,7 @@ Cuando encuentro una vista del territorio que me interesa, quiero copiar un enla
 - Cada parámetro se valida por separado. Un valor no válido se ignora, se aplica el valor por defecto y se anuncia en la región de estado. `cam` exige cinco números finitos, lon y lat dentro de rango; zoom e inclinación se ajustan a los límites de la vista, y el centro a la cobertura en la Vista aérea 3D.
 - Los enlaces actuales sin parámetros nuevos se comportan como hoy.
 - Las referencias `movilidad-cartografia/*`, del conjunto retirado en [#250](https://github.com/sigdeletras/qurtuba-geohub/issues/250), se resuelven al leer `catalogo` y `ocultas` a su conjunto actual (`catalogo-conjuntos-tematicos`). No se escriben en ningún enlace.
+- Del mismo modo, `dera-sistema-urbano/t07-06-zonaverde` se resuelve a `dera-zonas-verdes/t07-06-zonaverde` (`catalogo-zonas-verdes-contenedores`, [#255](https://github.com/sigdeletras/qurtuba-geohub/issues/255)).
 
 ## Alcance de «reproducible»
 

@@ -1861,7 +1861,7 @@
     "depends_on": [
       "catalogo-conjuntos-tematicos"
     ],
-    "status": "in_progress",
+    "status": "passing",
     "verification": [
       "dera-zonas-verdes en medio-ambiente-zonas-verdes con el GeoJSON idéntico byte a byte; dera-sistema-urbano ya no lo contiene.",
       "El enlace antiguo dera-sistema-urbano/t07-06-zonaverde carga la capa sin avisos.",
@@ -1869,7 +1869,10 @@
       "Recuentos por tema correctos y publicación repetible con los scripts del repositorio.",
       "./init.sh en verde; validación con feature-validator."
     ],
-    "evidence": [],
+    "evidence": [
+      "2026-12-29: gates del coordinador en el worktree: ./init.sh con exit 0 y árbol limpio.",
+      "2026-12-29 (implementador): 28 conjuntos y 178 recursos; zonas verdes renombrado al 100 %; contenedores idéntico al CKAN (sha256 b2ac4512…), 5 puntos fuera del término y 11 sin geometría; enlace antiguo y ficha comprobados en Edge headless."
+    ],
     "notes": "Nivel L1. Issue #255: https://github.com/sigdeletras/qurtuba-geohub/issues/255. Modo autónomo."
   }
 ]

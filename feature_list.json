@@ -1829,5 +1829,22 @@
       "npm run check (498 tests Vitest), npm run build, gates Python (329 pytest) y ./init.sh en verde; Edge headless: 29 capas sin errores de consola y ficha a 375 y 1280 px sin desbordamiento."
     ],
     "notes": "Nivel L1. Issue #246: https://github.com/sigdeletras/qurtuba-geohub/issues/246. Modo autónomo."
+  },
+  {
+    "id": "portada-simplificar",
+    "area": "publicacion",
+    "title": "Simplificar la portada: estados, buscador, pendientes, términos, capítulo 06 y pie",
+    "user_visible_behavior": "Una persona visitante ve una portada más corta: sin leyenda ni distintivos de estado en el capítulo 02, sin la tarjeta del buscador ni el subcapítulo «Estado del proyecto», con descripciones breves de los términos técnicos, un gráfico en lugar del texto del capítulo 06 y un pie sin enlaces a GitHub en la columna «Proyecto».",
+    "depends_on": [],
+    "status": "not_started",
+    "verification": [
+      "La portada no contiene la leyenda de estados ni distintivos de estado en las tarjetas del capítulo 02; los de «Capacidades» se conservan.",
+      "No existen la tarjeta «Buscador y geolocalizador», el subcapítulo «Estado del proyecto» ni código, constantes o CSS sin uso de esas partes.",
+      "No hay glosario ni enlaces a él; los términos técnicos llevan una descripción corta entre paréntesis y «CRS» pasa a «sistema de coordenadas».",
+      "El capítulo 06 muestra un SVG con role img, título y descripción, y su texto total se reduce al menos a la mitad.",
+      "El pie no enlaza a github.com desde la columna «Proyecto» en ninguna página que lo use; «Cuaderno» sigue ≤4 veces en main; sin desbordamiento horizontal a 320, 768 y 1280 px; npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1. Issue #253: https://github.com/sigdeletras/qurtuba-geohub/issues/253."
   }
 ]

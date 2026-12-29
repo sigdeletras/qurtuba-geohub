@@ -1,6 +1,7 @@
 import type { Map as MapLibreMap, GeoJSONSource } from "maplibre-gl";
 import {
   buscarRecurso,
+  resolverReferencia,
   type Catalogo,
   type Dataset,
   type Recurso,
@@ -206,7 +207,7 @@ export function parsearReferencias(search: string): string[] {
   const vistas = new Set<string>();
   for (const parte of valor.split(",")) {
     const ref = parte.trim();
-    if (/^[^/\s]+\/[^/\s]+$/.test(ref)) vistas.add(ref);
+    if (/^[^/\s]+\/[^/\s]+$/.test(ref)) vistas.add(resolverReferencia(ref));
   }
   return [...vistas];
 }

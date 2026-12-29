@@ -20,6 +20,102 @@ export function recursosPublicables(dataset) {
 }
 
 /**
+ * Reparto por temas de los conjuntos del registro que no se publican tal cual:
+ * conjunto del registro → conjuntos publicados con sus recursos, en orden. Si el
+ * destino es otro conjunto del registro, los recursos se añaden tras los suyos.
+ * `src/catalogo-data.ts` declara las equivalencias para los enlaces antiguos.
+ */
+export const REPARTO = {
+  "movilidad-cartografia": {
+    "movilidad-aparcamiento": [
+      "zonas-carga-descarga-geojson",
+      "paradas-de-taxi",
+      "bicicletas",
+      "bus",
+      "motos",
+      "parking",
+      "puntos-de-recarga",
+      "zonas-pmr",
+      "zona-azul",
+    ],
+    "patrimonio-cultura": [
+      "banos-arabes",
+      "casas-y-palacios",
+      "esculturas",
+      "iglesias-fernandinas",
+      "monumentos",
+      "puertas-y-murallas",
+      "museos",
+      "teatros",
+      "patios-2023",
+      "fuentes-y-jardines",
+    ],
+    "equipamientos-municipales": [
+      "colegios",
+      "oficinas-de-atencion",
+      "dependencias-municipales",
+      "cpa-mayores",
+      "centros-servicios-sociales",
+      "ayuntamiento",
+    ],
+    "distritos-municipales": ["distritos"],
+    ecoparques: ["ecoparques-puntos"],
+  },
+};
+
+/**
+ * Conjuntos que se publican a partir de los del registro, cada uno con su conjunto
+ * de origen y sus recursos publicables. Falla si un recurso de un conjunto
+ * repartido queda sin asignar, se asigna dos veces o no existe.
+ *
+ * @param {{id: string, resources: any[]}[]} conjuntos conjuntos del registro
+ * @param {Record<string, Record<string, string[]>>} [reparto]
+ * @returns {{id: string, origen: any, recursos: any[]}[]}
+ */
+export function repartirConjuntos(conjuntos, reparto = REPARTO) {
+  const registro = new Set(conjuntos.map((c) => c.id));
+  const porDestino = new Map();
+  const anadidos = new Map();
+  for (const [origenId, destinos] of Object.entries(reparto)) {
+    const origen = conjuntos.find((c) => c.id === origenId);
+    const libres = new Map(
+      (origen ? recursosPublicables(origen) : []).map((r) => [r.id, r]),
+    );
+    const asignados = new Set();
+    for (const [destino, ids] of Object.entries(destinos)) {
+      const recursos = ids.map((id) => {
+        const ref = `${origenId}/${id}`;
+        if (asignados.has(id)) throw new Error(`Recurso asignado dos veces: ${ref}`);
+        const recurso = libres.get(id);
+        if (!recurso) throw new Error(`Recurso asignado que no existe: ${ref}`);
+        asignados.add(id);
+        return recurso;
+      });
+      if (registro.has(destino)) {
+        anadidos.set(destino, [...(anadidos.get(destino) ?? []), ...recursos]);
+      } else {
+        porDestino.set(origenId, [
+          ...(porDestino.get(origenId) ?? []),
+          { id: destino, origen, recursos },
+        ]);
+      }
+    }
+    const suelto = [...libres.keys()].find((id) => !asignados.has(id));
+    if (suelto) {
+      throw new Error(`Recurso sin conjunto asignado: ${origenId}/${suelto}`);
+    }
+  }
+  return conjuntos.flatMap((conjunto) => {
+    if (Object.hasOwn(reparto, conjunto.id)) return porDestino.get(conjunto.id) ?? [];
+    const recursos = [
+      ...recursosPublicables(conjunto),
+      ...(anadidos.get(conjunto.id) ?? []),
+    ];
+    return recursos.length ? [{ id: conjunto.id, origen: conjunto, recursos }] : [];
+  });
+}
+
+/**
  * @param {string} nombre nombre del recurso en el CKAN
  * @param {string} [curado] nombre fijado a mano, que se usa tal cual
  */

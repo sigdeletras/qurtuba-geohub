@@ -1851,5 +1851,28 @@
       "Sin verificar: foco con el tabulador, lector de pantalla, pie en páginas distintas de la portada, móvil real, Firefox y Safari. Decididos sin consultar: PA-1 a PA-6 de la especificación (sin sustituto para Áreas demostrativas, descripciones de ámbito sin tocar, cuatro paréntesis, gráfico con criterios alrededor del dato)."
     ],
     "notes": "Nivel L1. Issue #253: https://github.com/sigdeletras/qurtuba-geohub/issues/253."
+  },
+  {
+    "id": "catalogo-conjuntos-tematicos",
+    "area": "catalogo",
+    "title": "Repartir «Recursos cartográficos» en conjuntos temáticos",
+    "user_visible_behavior": "El conjunto «Recursos cartográficos» desaparece del catálogo y sus 27 recursos se reparten en conjuntos temáticos con un solo tema cada uno; los enlaces antiguos al visor siguen abriendo su capa.",
+    "depends_on": [
+      "catalogo-geojson-municipal"
+    ],
+    "status": "accepted",
+    "verification": [
+      "index.json sin movilidad-cartografia, con 12 conjuntos y 35 recursos municipales repartidos según el Issue #250, un tema por conjunto y sha256 sin cambios.",
+      "?catalogo= y enlaces permanentes con referencias antiguas cargan la capa para los 27 recursos; los enlaces nuevos usan la referencia nueva.",
+      "Recuentos por tema y fichas nuevas (visualizar y descargar) correctos.",
+      "node scripts/catalogo-datos.mjs reproduce el mismo reparto.",
+      "./init.sh en verde; validación con feature-validator."
+    ],
+    "evidence": [
+      "Validación independiente (feature-validator, 2026-12-29): accept; PR #252, checks quality en verde. Aceptación propuesta, efectiva al integrar. Comprobaciones manuales pendientes: reparto (Teatros, Museos, Fuentes y jardines), enlace antiguo al visor, decisiones sobre la fecha y fuente de ecoparques-puntos y el filtro «Distritos», móvil real, lector de pantalla, Firefox y Safari.",
+      "2026-12-29: gates del coordinador en el worktree, con master integrado: ./init.sh con exit 0 y árbol limpio.",
+      "2026-12-29 (implementador): índice con 26 conjuntos y 177 recursos (12 y 35 municipales), 27 GeoJSON renombrados al 100 % con sha256 sin cambios, ejecución del script repetible; 30 enlaces antiguos correctos en Edge headless."
+    ],
+    "notes": "Nivel L1. Issue #250: https://github.com/sigdeletras/qurtuba-geohub/issues/250. Modo autónomo."
   }
 ]

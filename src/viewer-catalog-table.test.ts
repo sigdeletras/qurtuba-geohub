@@ -516,7 +516,7 @@ describe("panel inferior de la tabla de atributos", () => {
 
 describe("tabla con los recursos municipales y entidades sin geometría", () => {
   it.each([
-    "movilidad-cartografia/bicicletas",
+    "movilidad-aparcamiento/bicicletas",
     "red-municipal-de-bibliotecas/bibliotecas-visualizacion",
     "transporte-taxi/paradas-de-taxi-visualizacion",
   ])("%s se muestra como texto, sin elementos de los datos", (ref) => {

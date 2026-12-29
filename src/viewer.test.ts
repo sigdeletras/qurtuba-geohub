@@ -610,8 +610,8 @@ describe("enlace de la vista en el visor", () => {
 });
 
 describe("enlace mientras cargan las capas", () => {
-  const DISTRITOS = "movilidad-cartografia/distritos";
-  const TAXI = "movilidad-cartografia/paradas-de-taxi";
+  const DISTRITOS = "distritos-municipales/distritos";
+  const TAXI = "movilidad-aparcamiento/paradas-de-taxi";
   const vacio = { type: "FeatureCollection", features: [] };
 
   afterEach(() => {
@@ -675,6 +675,26 @@ describe("enlace mientras cargan las capas", () => {
       expect(barra.get("ocultas")).toBe(DISTRITOS);
     });
     expect(enlace().get("catalogo")).toBe(DISTRITOS);
+  });
+
+  it("un enlace antiguo se comparte y queda en la barra con referencias nuevas", async () => {
+    const antigua = "movilidad-cartografia";
+    const { root, enlace, fallar } = await abrirConCapaPendiente(
+      `catalogo=${antigua}/distritos,${antigua}/paradas-de-taxi&ocultas=${antigua}/distritos`,
+    );
+
+    expect(enlace().get("catalogo")).toBe(`${DISTRITOS},${TAXI}`);
+    expect(enlace().get("ocultas")).toBe(DISTRITOS);
+    expect(root.querySelector("#viewer-notice")?.textContent ?? "").not.toContain(
+      "capas",
+    );
+
+    fallar();
+    await vi.waitFor(() => {
+      const barra = new URLSearchParams(window.location.search);
+      expect(barra.get("catalogo")).toBe(DISTRITOS);
+      expect(barra.get("ocultas")).toBe(DISTRITOS);
+    });
   });
 
   it("si falla una capa oculta, `ocultas` no queda huérfana", async () => {

@@ -1852,5 +1852,24 @@
       "2026-12-29 (implementador): índice con 26 conjuntos y 177 recursos (12 y 35 municipales), 27 GeoJSON renombrados al 100 % con sha256 sin cambios, ejecución del script repetible; 30 enlaces antiguos correctos en Edge headless."
     ],
     "notes": "Nivel L1. Issue #250: https://github.com/sigdeletras/qurtuba-geohub/issues/250. Modo autónomo."
+  },
+  {
+    "id": "catalogo-zonas-verdes-contenedores",
+    "area": "catalogo",
+    "title": "Zonas verdes DERA en Medio ambiente y alta de contenedores y papeleras",
+    "user_visible_behavior": "Las zonas verdes DERA aparecen en «Medio ambiente y zonas verdes» y el catálogo publica los contenedores y papeleras municipales, con la limitación de sus coordenadas visible en la ficha.",
+    "depends_on": [
+      "catalogo-conjuntos-tematicos"
+    ],
+    "status": "in_progress",
+    "verification": [
+      "dera-zonas-verdes en medio-ambiente-zonas-verdes con el GeoJSON idéntico byte a byte; dera-sistema-urbano ya no lo contiene.",
+      "El enlace antiguo dera-sistema-urbano/t07-06-zonaverde carga la capa sin avisos.",
+      "contenedores-papeleras con ficha, descarga, visualización, licencia, atribución y limitación visible; GeoJSON igual al del CKAN.",
+      "Recuentos por tema correctos y publicación repetible con los scripts del repositorio.",
+      "./init.sh en verde; validación con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1. Issue #255: https://github.com/sigdeletras/qurtuba-geohub/issues/255. Modo autónomo."
   }
 ]

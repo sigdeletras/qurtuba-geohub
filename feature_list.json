@@ -1757,5 +1757,25 @@
     ],
     "evidence": [],
     "notes": "Nivel L2. Especificación docs/specs/area-influencia-red.md aprobada por el mantenedor el 2026-12-28. Issue #225: https://github.com/sigdeletras/qurtuba-geohub/issues/225."
+  },
+  {
+    "id": "catalogo-geojson-municipal",
+    "area": "datos",
+    "title": "Completar en el catálogo los GeoJSON del portal municipal",
+    "user_visible_behavior": "El catálogo y el visor ofrecen 30 recursos GeoJSON municipales más, con ficha, descarga, visualización, licencia CC BY 3.0 y atribución; la parte municipal pasa de 4 a 10 conjuntos y de 6 a 36 recursos.",
+    "depends_on": [
+      "recolector-dataset",
+      "licencia-ckan-municipal"
+    ],
+    "status": "in_progress",
+    "verification": [
+      "qurtuba-validate-registry, qurtuba-collect y qurtuba-provenance sin errores.",
+      "index.json con 10 conjuntos y 36 recursos municipales; dera-*, cdau-* y espand-* sin cambios.",
+      "Coordenadas en longitud/latitud dentro del término; revisión de datos personales en atributos.",
+      "Carga en visor (incluidas geometrías mixtas y entidades sin geometría) y HTML de atributos no interpretado.",
+      "./init.sh en verde y pruebas actualizadas; validación con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1. Issue #246: https://github.com/sigdeletras/qurtuba-geohub/issues/246. Modo autónomo."
   }
 ]

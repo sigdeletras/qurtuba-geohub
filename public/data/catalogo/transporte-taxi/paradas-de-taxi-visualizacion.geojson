@@ -1,0 +1,763 @@
+{
+    "features": [
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7832873,
+                    37.8954422
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0c-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/16c75f01blrnda4bjsaetpj8fk/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9mORu2foLutkUGRLBESvyFxrHY3eI83160PBvZNhYM0E4vurNA85-YaF5FWlXkCzYzWy-O6EunFd5AgciZdozH13RMqOVHDTgA7k7QemsNFz0V_tNK9bh1fnlmj57C_x-39EbM0Epa4pE5zQIWJ751CsBH8AxfoSOe3dUJ6lU4te0_RdGGzLIGxN2wuHyWYRw?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Calle las Acacias, 1 Córdoba. Lugaes cercanos: Clínica Maser y Gabinete Médico. Capacidad: 10 coches. - Parada Acacias. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Acacias, 1 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7823272,
+                    37.8772431
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0g-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/bqpek7adkf61ubsbpkatbhehkk/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9nqWsz636GrwKZpH4lG1Gcx1skAiReK4YmPwNHXp-SyOcVa23U2kDKHwckX1NKE8is-SM3L1oeu_kx9OHdiBLEK4WLcRamQ37aeNfb0SmbYEjbhZzKuD9dyMzXRc51fuH0bttWeHtiXUgKI4Q14_FjRkH2i0ydg28iVRc8ehKgW0-unlJ19_5npboQW9A2SjA?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Plaza Campo Santo de los Mártires, 4 Córdoba. Lugaes cercanos: Torre de los Leones. Capacidad: 4 coches. - Parada Alcázar. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Plaza Campo Santo de los Mártires, 4 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7812562,
+                    37.8912128
+                ],
+                "type": "Point",
+				"color": "red"
+				
+            },
+            "properties": {
+                "description": "Parada de taxis Avenida de América, 1 Córdoba. Lugaes cercanos: Centro de Salud Córdoba Centro. Capacidad: 6 coches. - Parada Ambulatorio Avenida América. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida América, 1 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7800651,
+                    37.8678986
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Jerez, S/N Córdoba. Lugaes cercanos: Centro de Salud Sector Sur Santa Victoria. Capacidad: 4 coches. - Parada Ambulatorio Sector Sur. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Jerez, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.778226,
+                    37.8699959
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-00-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/fubo0gigde3ggbbfopiak7r5cg/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9k1s9y65Y0MA9ovkCR8xZqle0GxIXcWUnGgYuIutF6vesHPPVNviz8Xrqq5zqT8wYKwTemcHbtqwXyzobpIbF_LpCWQTZkt5ldQiDaoN6LlXFG5sblCt-2vAZZ6eIDr85Tcg6QKASNgPruiwFSspSGUWeSmv9lVhvZIgEQ-OGj1oaA2461QIq_dg2xPRppPlA?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Plaza de Andalucía, 5 Córdoba. Capacidad: 10 coches. - Parada Andalucía. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Plaza Andalucía, 5 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7664393,
+                    37.877198
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-08-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/c6kvfglu3cabkiti62fc4oig4s/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9mdQ-BKESJlwvsnyveZAWWa1NLXQ0FiipgKcydob8nBWsA-W_amK-97oTmbeN82DmuwLl949cTnwScNKmPimtJpKiL1wEaSgVbEGbBlLwkUdYL4l9gfyptKEkp-MLAL87JxqeBAjxNUedRKZ2_0Fog5rpa9PZJNzmyhFyq9ScHVUSQRUwq8C5lqxC9LbhjbYA?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Avenida del Compositor Rafael Castro, Cordoba. Lugaes cercanos: Centro Comerical Arcángel. Capacidad: 4 coches. - Parada Arcángel Centro Comercial. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida Compositor Rafael Castro, Cordoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.8161887,
+                    37.8811605
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0c-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/4ohrokkpds24svsteg6dqne6ns/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9kmyty6eWaHeI6LcT87Io15-jTR7JhSa4TkSOdlT7PO8M6hk1XBA_KsKRBSqKi3pXsiJtYHwu5bvAufqH25aS9dVuWKHMRjjwXrpo3ZDTKFm6_Sx7pdtQv1IFAGcuu4u5iKpKLC9lL32EEDpHBRynoKeXWtfeGVAC_Hlr3lTbSwJVklmxYJdTWP8cLk1TXf7Q?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Avenida de la Paz, 2, Cordoba. Lugaes cercanos: Centro Comerical Azahara. Capacidad: 4 coches. - Parada Azahara.. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida de la Paz, 2 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7895684,
+                    37.9092441
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0s-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/uvdkqpniaqebs1f3rfg9gu1ot0/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9mY4mJscSyNN0DciG2zNKEDrPbfHtPaJTzBDpd0UwAqk4vUkkRjIOfUliWDUP6_sB-shiNw8rmoV0m13f1M6BzcKXzucQ6uxOeE802cDeo23hcMMsl-PChH5f0qaO0FbGtrG91qi17bGdNDIhLgKq4xUsR2ibCs4SxeUAV4MRTy-AnXoBLhjtuf6SKYM3WvTQ?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Calle Palacio de Galiana, 2, Cordoba. Capacidad: 5 coches. - Parada Calasancio.. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Palacio de la Galiana, 2 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7772088,
+                    37.884472
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-10-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/6aeu6h40fsgprh4dnss8m06olc/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9ktFa0YL5dJISbSsaU2hiZp_IfcPZdV_JfQMtBUVZbfPrV7HlbIyyXbVwppR094mSrDcTbnEvuEkBels5MK-ROsl_ConBFn9eanY6Uc0AyZtEhQr3BrGlKKCWpxDPyJ4v2hRiJtGxqLWzWUQH91ytsyWINUlv1DEMxhmvue-zAajZ3NKgOPD35rA1V3P4an5g?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Calle Claudio Marcelo, 9, Cordoba. Capacidad: 4 coches. - Parada Capitulares.. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Claudio Marcelo, 9 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7905961,
+                    37.8955969
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0g-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/i71vutguc64giktt49rnpgeigg/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9myNUTi2V1Ks4-mTvc3qCLdAIXjsMkJBnTloC3c_EthB-0B1XwsjXOAjVIYt3ygf0vIewzOawvnuZ80sR3-Ku2DI8IKEmgNe151qTsqyUEPml3x-CDvSvR4B7J04Vq0589aGVldR6LiMadFhUsDdEeyekuOvEyGU4Dj3yz6KYmG54hHNTk95VHOPgzOHVIquA?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Calle Poeta Emilio Prados, Cordoba. Lugaes cercanos: Centro Comerical Sierra. Capacidad: 8 coches. - Parada Carrefour Sierra. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Poeta Emilio Prados, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.75505,
+                    37.8951622
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0s-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/i7e3kmluqsd6fi4jbdt3n63af8/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9lR0F8m8Ax81wmx1jA4F1Qvpo7sP__d7StMqR7h0WwPgaKNsQiTZsTYZ02bL2ZkEyq0kCP_y-r1rgNmhOUoOz_YGkqqMWlDd5tGSv6KkMIW3S9IqFWHpJRG5tAfqFGISnG4cbeTbM6vHuf9su29t3yFUirfj_fueFzMsHZNyYfR-Z5g9VKZ5MMv74be_PNTVA?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Calle Escritor Carrillo Lasso, Cordoba. Capacidad: 6 coches. - Parada Carrillo Lasso. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Escritor Carrillo Lasso, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.798138,
+                    37.8874046
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Isla de Lanzarote, S/N, Cordoba. Lugaes cercanos: Centro Sanitario Carlos Castilla del Pino y Centro Médico Carlos Castilla. Capacidad: 11 coches. - Parada Castilla del Pino. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Isla de Lanzarote, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7911179,
+                    37.8827376
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-00-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/hrlmh9bi4vjhhuqo22fve1a6r4/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9lzTzVQDJecN9XH7Vv2qE5_1K15yYjW8Pci6ayEqSsqs3DITEmqx11xzprAQjF7BlH-keLmNA4Jfe8Z87MXxS51TmmUKV6TQzPnt1ifgP67dIX0LtKBqn1m_uXzfvtQ9o64ZYQQy86OppxhHY8QxvrWQCOWypG_S0g3fHCG8XORl26_wG339bjaTlpinb0p3w?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Calle Alcalde Sanz Noguer, 17 al 29, Cordoba. Capacidad: 17 coches. - Parada Ciudad Jardín. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Alcalde Sanz Noguer, 17 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7997321,
+                    37.8909192
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0k-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/l7nes41tdrkivm5mhfs8gk29mc/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9krs0C2iJJJ4lSFJo7aMznxeLuqeSiqZvdCiwwYMYwGsgj0UohI5-MFtz2XFk0fgreRqyEsDwnGHP5C4wPa5gxzOOydXiLKU9vSwzJYqMkRsW9BLq4UlF5Yv1BjsIwiDnT8aJ0Ch-soXSFhwdJ6OsZPMKCYsHFwBcTRTNoxcW-qDvVj7quFbBFfcEi481CHZg?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Calle Isla Formentera, 18, Cordoba. Lugaes cercanos: Ciudad de la Justicia. Capacidad: 10 coches. - Parada Ciudad de la Justicia. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Isla Formentera, 18 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7845023,
+                    37.881504
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0k-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/6n10cl9r58d9b6hfthkd7m6s48/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9nZWCGiWaiumA9V9t8vJ-RwoD5ovhcVsFR8vbgMeHsA_r9zAUVxIuPb0TJ6qYseEgjr9SwSGdiaJfZtf0mYtNi51A8fvzyN9EMP-Icm4CJz9gqDFHu1akNA9Wcs0jJ7fZwzDilL4rnqot82Qm1-met1iqDLwf_Ak_QGsnJOLRvfBaWj0TqIFWdwR1avrv1ZLQ?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Paseo de la Victoria, 61, Cordoba. Capacidad: 14 coches. - Parada Cruz Roja. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Paseo de la Victoria, 61 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7901635,
+                    37.8889015
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0c-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/n5p1u8bcj8qslqhd5oq45p2ta4/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9kiwn8jhmqMnZnzMKU4EYR_yzHsXLkjXEgM7tqxIzUo_JaIWvE6wrVmgsQNzxPGf35pDN_a6ugYl1ugqf9MUohKXKkyPuD3xOyAhDuyEVtSPI5Vj1LAWuE5aQ29MP5ZYEDc8zJeE9zzdtUWYjWVpfPtRudLtovktLCAC0YhblFFz3xtR4e0WwwB6vAYwvBFdg?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Avenida Vía Augusta, S/N, Cordoba. Lugaes cercanos: Estación de Autobuses. Capacidad: 10 coches. - Parada Estación de Autobuses. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida Vía Augusta, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7903619,
+                    37.8886559
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-14-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/vntlkuittjh1h2qtsmvf8cf9n0/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9mbdbZFAdmVkafgP1Ejia1iDNQX0nG2ii_K9HCsisAivdJyi5LVlk0DepeJVrndA22oy7ymnrwfboWNTF-C97vJV2uFVbKBEwpgaf9AkC5QNb07eBfJyimWMct7bVe7cQzlu48g44S7a2YaVUCUiefdOSxg3NNhc-jxogHgcxBeaCyrbLmOn7XNSteoRn6PVQ?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Avenida Vía Augusta, S/N, Cordoba. Lugaes cercanos: Estación de Autobuses. Capacidad: 40 coches. - Parada Estación de Adif. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida Vía Augusta, S/N, Cordoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7569467,
+                    37.8981855
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Arcos de la Frontera, 1 al 3, Cordoba. Capacidad: 5 coches. - Parada Fátima. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Arcos de la Frontera, 1 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.8066908,
+                    37.8921839
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0g-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/e4n3og9u0e16852cn2gpmm8tjg/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9nb_Tg2ZcMlt0Od6AOlTlCUnej1462etQdH9O2_UBbRnYbCv4i0SyM8h_2I7mK6QTt8PKd1gcCvlVU9oYn7T9yIHxkxxxp230UCdBvNDycQ-rvHeiL9s4Khck1uF9rUu_ua1t_SsaOQ7He_OGoI6lIat5m89lztP-LKWJ2PHgf93Z_FDdI2X5DtN0KaQQsXDw?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Avenida del Mediterráneo, (calle Ramón Toledano Cuenca) Cordoba. Lugaes cercanos: Comisaría. Capacidad: 4 coches. - Parada Figueroa. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida del Mediterráneo, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7652453,
+                    37.8815954
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0g-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/1h5pu529qv5dpqg5lfdf5tvk1o/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9nBWVp73arMgNhGVN9F9k_czGu_v5nq8PStIlfIvm_p3XJeHwAwIZTRHk6hvlEe9YG6Fg1Q7oCoV-18pbrOnF-gKC6D66pdkNtuL9UjTFn-Rz3f6pBmlx9I49qw3CLiDqc0tjIllW0Kt9UKZqQ-EeQWyc_Llqip64Gc2peAk_LL5qFxAvYdeK3aALXAKHmEbg?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Avenida Nuestra Sra. de la Fuensanta, 7 al 9 Córdoba. Capacidad: 14 coches. - Parada Fuensanta. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida Nuestra Sra. de la Fuensanta, 7 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7826514,
+                    37.8879405
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-08-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/lkofgej882dsp77h78ifobbed4/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9nnz6F6UabRq_lnZki8dYG1NpX14StkoRxXjt5IK_MuudCf7WNGj_F2aDmydZq7CUDlBtAwt0LQzAJWoWlOHMDzDDzaO5og3vzq0wI6xw7-IdzFWzF8VyUXGyBvHW9QzYvqMRpb4A-k-6-KdCSbH01PZFp2_Mg3UZiFL_7MUNNSPx5HbRFcWEjzixeU7FD9ag?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Avenida del Gran Capitán, 15 al 25 Cordoba. Lugaes cercanos: El Corte Inglés. Capacidad: 20 coches. - Parada Gran Capitán. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida del Gran Capitán, 15 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7831167,
+                    37.8611739
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Libertador Hidalgo y Costilla, (C/ Libertador Juan Rafael Mora - Jardines 4) Córdoba. Capacidad: 5 coches. - Parada Guadalquivir. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Calle Libertador Hidalgo y Costilla, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.8084615,
+                    37.8954051
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0g-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/k1o7k7f6dr50a0mac3ir6dt0l8/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9k4Rbmpv7PY9uig7T_NIoq-bmAAIi8H67mCPsHba9ewNxyW9zA548HJT1KotLi9sD25YjjBGVwTk-Z2HbUpC-9SATVByW4rdqRaLhrdWx-X6apmLFpUG0yG4Qgl6eeQg5Sn9NuhHg4s1m6PNl5oWSw8rfpN7LnrPRvmstCuqKGkuXe9ZFXlEX91hMKSDRJq_Q?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxi Carretera de Trassierra, Córdoba. Lugaes cercanos: Hipercor Ronda de Córdoba. Capacidad: 7 coches. - Parada Hipercor. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Carretera de Trassierra, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.793682,
+                    37.868847
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Avenida Menéndez Pidal, Córdoba. Lugaes cercanos: Hospital Provincial. Capacidad: 13 coches. - Parada Hospital Provincial. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida Menéndez Pidal, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.8018512,
+                    37.8720301
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Avenida del Aeropuerto, Córdoba. Lugaes cercanos: Hospital Quirón. Capacidad: 5 coches. - Parada Hospital Quirón. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida del Aeropuerto, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7567938,
+                    37.8914863
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Avenida de Libia, Córdoba. Capacidad: 5 coches. - Parada Libia. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida de Libia, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7803099,
+                    37.8788027
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0k-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/j6rov6s21phjh6idobbv0mcs28/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9kcSzPV5JpjyGlULAp-GNKroijuYnJrSeCacCqSuj6h2V9QjW5weN6p8qQSKDXE0Mev9VSsHwiLWrgnbTp6AE91kB5zeqoq6A9_Lg_0fF_MDGn4L-XO6__d9Vg5Pt1QOOFVhlAqfvDoDMD3AYe34slZuOw6mQXChPKoQnzO4AOa1t56lgOOrQrv2-lzI2OaYA?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Calle torrijos, 10 Córdoba. Lugaes cercanos: Mezquita Catedral de Córdoba. Capacidad: 5 coches. - Parada Mezquita. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Torrijos, 10 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.787813,
+                    37.879215
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Avenida Aeropuerto (Ministerios) Córdoba. Capacidad: 4 coches. - Parada Ministerios. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida Aeropuerto (Ministerios) Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.8109387,
+                    37.884482
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Nuestra Señora de Begoña, frente al número 1 Córdoba. Capacidad: 4 coches. - Parada Miralbaida. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Nuestra Sra. de Begoña, 1 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7722683,
+                    37.8922585
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Avenida de la Ollerías, 46 Córdoba. Capacidad: 3 coches. - Parada Ollerias. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Ollerías, 46 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7908645,
+                    37.8850622
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Avenida de Medina Azahara, 27-29 Córdoba. Capacidad: 7 coches. - Parada Omayas. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida Medina Azahara, 27 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7792874,
+                    37.8887991
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Puerta Osario, 2 Córdoba. Capacidad: 11 coches. - Parada Osario. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Puerta Osario, 2 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7501668,
+                    37.8896756
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0g-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/rvlpb8md3l8potpbv0rauu10vc/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9kc9acDvSrnmucaHmLRoOo8xlKeCmiA65aBnrEnCBa5zc_mSZrMOTPyq8SA_dwL0_JQjPZJmPLjDa5cY9KE9G-pBTagA0lNQMkFWK6k2bhFY0XpHVmkFyC99a1X_RgAWs2E72nDqU-XP7u3TfkbVQXFoG_8iC-M9gvzNvj1KGnKvQEnV75kcMywRMVGnEBw3A?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Avenida del Zafiro, 2 Córdoba. Lugares cercanos: Pidetaxi. Capacidad: 4 coches. - Parada Pidetaxi. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida del Zafiro, 2 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7843903,
+                    37.8846976
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-04-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/d5tcsio0f6v1knpre4tid16mng/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9m5AI0rbN-b7kX90VPCPwnW27MZdApnt9y0rhWpV_qXDzFPtriLDgnEtZM4JEZspuSp0KxA6jEX2PYnIfUvVYQwM4LiR-_cPWNWJ35i893iiErIPrB-eSPb2BO6RpI52woSQTmQnC2yojZ3fZMy-NNiYghkatVVJ-Ak_XlUXJ-Q09LisxXqQZQWb5qbUxXKCg?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Paseo de la Victoria, 19 Córdoba. Lugares cercanos: Mercado y Hoteles.  Capacidad: 4 coches. - Parada Puerta de Gallegos.. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Paseo de la Victoria, 19 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7646901,
+                    37.8908799
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Puerta Plasencia, 10 Córdoba. Capacidad: 3 coches. - Parada Puerta de Plasencia.. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Puerta Plasencia, 10 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7244521,
+                    37.9030318
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Esteban de Cabera, S/N (Polígono Industrial Quemadas) Córdoba. Capacidad: 3 coches. - Parada Quemadas.. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Poligono Quemadas, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.796869,
+                    37.8680202
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0o-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/v4fh3pmmrdai7mihko9pt7si9c/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9nhtwZCUDqm2VoSgq5meR7qwfp_-D2ZKUMThqYrwGt-4oiTS5VT_qEfS7McMgzJ3V4pde5UFB6nJTkirf0TUr25H27AUm4Tw4UYfmHRRroJu6qIgutVLFqZSsybMdsmjarb0A4kJaaOgUqBDB9O6oAc1NO2EFRcyAdnkCChUbeEGee3CLHql9HDgAeCwTbywQ?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Avenida Menéndez Pidal, S/N Cordoba. Lugaes cercanos: Hospital Reina Sofía. Capacidad: 10 coches. - Parada Reina Sofía Hospital. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida Menéndez Pidal, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.762087,
+                    37.8907191
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-10-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/reo36cj0mtorcvd5k9a54i5gv0/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9lxsYU5xKnvNiq7zxiwYOUeJR3ZAR7gjknE8kb_IjboJfAPrf6Vv9hcv5Btr3ztusypbS3HnadR3KYxQoAh1dBmn4oThFc7TP2lVTkdcDVddWzJlygCvcQH8CuLR_LjySqUv4Zp5mETpPNgW_b4SK5WItohW5k6weT0OGxyTW03YMstgPZgbkkvQiKqtN54CQ?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Avenida de Jesús Rescatado, 8 Cordoba. Capacidad: 6 coches. - Parada Rescatado. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida Jesús Rescatado, 8 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.773905,
+                    37.880417
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Paseo de la Ribera, 9 Cordoba. Capacidad: 5 coches. - Parada Ribera. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Paseo de la Ribera, 9 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7649306,
+                    37.892816
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0s-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/57end4bffdk19udbptrf7usv4c/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9mRnA_5owYAuXnnbMcpQHdlwzXvBYW9Ia-aqW-h0wQgZgIXptWuAX5Oa44aPYOtk34AD5LvtlT3Qf87zB4cLtmuJFxtdEGcOVzMTS2xYfbHgEBIbLEZYP3XPVX_kZLZivr0c3TLy6Mch-8OrKBGKLSugG8QzNolR186LYu4XTPQ1ri-7GllWn6AdE4altOUAg?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Calle Sagunto, 17 Cordoba. Capacidad: 4 coches. - Parada Sagunto. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Sagunto, 17 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7691183,
+                    37.8882211
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-08-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/44n2rqsds03n1mnvd154s0l5cs/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9leAriYxe5e9-iYLvpJ9rikCqSKK68xo8avS_IJqxPnW96IQ28pYXbmv9jGxuB13Frd9Kn0vA6qdpAyCxR_ZBoPHwr4PpKHdZvDpvjA3yy6_Cy30uHN_SgKE47I0InTlda9tbYyVE7v-PlXs9QkFWQPl04bnVd-xUXaLrklOnJMbYvjFarbzGpSGcKm6SGcfg?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Plaza de San Lorenzo, Cordoba. Lugares cercanos: Parroquia de San Lorenzo Mártir. Capacidad: 2 coches. - Parada San Lorenzo. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Plaza de San Lorenzo, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.794355,
+                    37.9089805
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-08-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/qa2i153mbqab32mmn3tbm6ec68/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9mFp7eu6L5vSIbg7Uw1yqtCzObkPwCN3jSvZD4Ppzj55JTOT8h7OB4gFB3jUWNel8Fs2gD05gzU7_ByUADMqKAzwjkXBWeDXs6U8vzbTc7P9LZwT8P6ndYPkNzQ2c3EAZavw1sNPPDW0GF_2NBn-KUXbbFSuXMPnaqDel3saX4Sowe607Cwy1mxcF4pRiHz7g?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Calle Arabista Castejón y Martinez Arizala, 2 Córdoba. Lugares cercanos: Hospital San Juan de Diosr. Capacidad: 14 coches. - Parada San Rafael. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Arabista Castejón y Martinez Arizala, 2 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7561148,
+                    37.8866267
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Glorieta Santa. Emilia de Rodat, 9 Córdoba. Capacidad: 5 coches. - Parada Santa. Emilia de Rodat. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Glorieta Sta. Emilia de Rodat, 9 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7897002,
+                    37.9021052
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Poeta Emilio Prados, 38 Córdoba. Lugares cercanos: Parroquia. Capacidad: 3 coches. - Parada Tablero. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Poeta Emilio Prados, 38 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7790282,
+                    37.8847695
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-08-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/rspk42n93o7qr15ill7671kfrc/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9krh8eiS8krdjJ886IMPMyu4cDtlTx9TKy_jinfzzYjI7l88LN88OPoPW9-5Njf4GCslmVCvzOaJb3PMXsCCXg95BPS6p8h4sM9K7v4-I9wGj1V5poRT9VS-3H0Wkb-KsLrL0tb4Euo7btb73yCCONAxAzl7jd7AJLr1NHgvGKytqZIxJBtk_beoxcs5avqaA?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Calle Diego de León, 2 Córdoba. Lugares cercanos: Instituto Luis de Góngora. Capacidad: 14 coches. - Parada Tendillas. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Diego de León, 2 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7916205,
+                    37.8567592
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Ingeniero Torroja y Miret, S/N Córdoba. Lugares cercanos: Polígono Industrial Torrecilla. Capacidad: 3 coches. - Parada Torrecilla. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Ingeniero Torroja y Miret, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.9067741,
+                    37.9300512
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Carretera de Trassierra, 58 Córdoba. Capacidad: 3 coches. - Parada Trassierra. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Carretera Trassierra, 58 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7773581,
+                    37.8664587
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Úbeda, 12 Córdoba. Capacidad: 8 coches. - Parada Úbeda. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Úbeda, 12 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7969083,
+                    37.8676163
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Avenida Menéndez Pidal, S/N Cordoba. Lugaes cercanos: Urgencias Hospital Reina Sofía. Capacidad: 4 coches. - Parada Urgencias Reina Sofía Hospital. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida Menéndez Pidal, S/N Cordoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.777229,
+                    37.897306
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Don Lope de los Ríos, 2 Cordoba. Capacidad: 11 coches. - Parada Valdeolleros. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Don Lope de los Ríos, 2 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7835615,
+                    37.8926987
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0o-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/rhop82ia2klfbk1q1ba8083qo8/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9n7UoexML-3QQGt1CJovU865-kpoRRS1ueBOGvbUUR7xxLRi5pObTycChihrtGUwnKI5o2KYRYAtLJy-mgah8ICq5R8LPPPXpgC6fJlS7VWOMADaiz4oYgFmWBE6XA3SDqNU70CmHup6EVZw_0JwLt3kTfSYX1X1CLEJJnI2IVS-AJ0EGE6KoPbCqg10QypqQ?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis Avenida del Gran Capitán, 45 Cordoba. Lugaes cercanos: Hotel Córdoba Center. Capacidad: 10 coches. - Parada Vial Norte.. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Avenida Gran Capitán, 45 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7868811,
+                    37.8801724
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Virgen del Perpetuo Socorro, S/N Cordoba. Lugaes cercanos: Junta de Andalucía. Capacidad: 4 coches. - Parada Virgen Perpetuo Socorro.. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Virgen del Perpetuo Socorro, Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7919976,
+                    37.8771954
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-08-a8-mymaps.googleusercontent.com/untrusted/hostedimage/l6g5ndp3jkqtbhkj1l07plc9fc/1p6b6jl7l5nokg7hutp9hvvln0/1665477900000/whC_eUqz091_1rK_BDd_eANmlZ29QXkw/*/6AKgB-9lM4XRFbHfhGTC5jtHTxz5OaIy_nArIetcWuutbIWjlDqOerjgYn4Y9yEBP_sTROR5J_mUfi0RlxXwDUusBF_BqFfhMX8ZMMVMdyLR9OIo8ey8fYyYzaHBScn2PrV6oAMcWZrSQvq7UQ92r4xpbb5KN1u8C-0M8j-K41F1OHhTrNzv14j89x8sFlRtrUrUiAw?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Parada de taxis plaza de Vista Alegre, 13 Cordoba. Lugaes cercanos: Palacio Municipal de Deportes. Capacidad: 5 coches. - Parada Vista Alegre.. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Plaza Vista Alegre, 13 Córdoba"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7972382,
+                    37.880051
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Parada de taxis Calle Manuel Fuentes \"Bocanegra\", 3 Córdoba. Capacidad: 10 coches. - Parada Zoco.. https://todotaxi.org/wp-content/uploads/2022/08/Paradas-de-taxi-en-Cordoba.pdf",
+                "name": "Parada de taxi Manuel Fuentes \"Bocanegra\", 3 Córdoba"
+            },
+            "type": "Feature"
+        }
+    ],
+    "type": "FeatureCollection"
+}

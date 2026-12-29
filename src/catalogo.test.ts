@@ -15,6 +15,7 @@ import {
   urlVisorRecurso,
   type Catalogo,
 } from "./catalogo-data";
+import { CORDOBA_BBOX } from "./geosearch";
 import { actualizarListado, renderFichaDataset, renderListado } from "./catalogo";
 
 const raiz = process.cwd();
@@ -33,16 +34,34 @@ const dera = catalogo.datasets.filter((d) => d.id.startsWith("dera-"));
 const espand = catalogo.datasets.filter((d) => d.id.startsWith("espand-"));
 
 describe("datos del catálogo", () => {
-  it("incluye 4 datasets municipales, 12 de DERA, 1 de CDAU y 1 de ESPAND, con 14 temáticas y 148 recursos", () => {
-    expect(municipales).toHaveLength(4);
+  it("incluye 9 datasets municipales, 12 de DERA, 1 de CDAU y 1 de ESPAND, con 14 temáticas y 177 recursos", () => {
+    expect(municipales).toHaveLength(9);
     expect(dera).toHaveLength(12);
     expect(cdau).toHaveLength(1);
     expect(catalogo.temas).toHaveLength(14);
-    expect(municipales.flatMap((d) => d.recursos)).toHaveLength(6);
+    expect(municipales.flatMap((d) => d.recursos)).toHaveLength(35);
     expect(dera.flatMap((d) => d.recursos)).toHaveLength(137);
     expect(cdau.flatMap((d) => d.recursos)).toHaveLength(3);
     expect(espand).toHaveLength(1);
     expect(espand.flatMap((d) => d.recursos)).toHaveLength(2);
+  });
+
+  it("los recursos municipales tienen descripción y quedan en el entorno de Córdoba", () => {
+    const [oeste, sur, este, norte] = CORDOBA_BBOX;
+    for (const recurso of municipales.flatMap((d) => d.recursos)) {
+      expect(recurso.descripcion, recurso.id).not.toBe("");
+      const [xmin, ymin, xmax, ymax] = recurso.bbox;
+      expect(xmin, recurso.id).toBeGreaterThanOrEqual(oeste);
+      expect(ymin, recurso.id).toBeGreaterThanOrEqual(sur);
+      expect(xmax, recurso.id).toBeLessThanOrEqual(este);
+      expect(ymax, recurso.id).toBeLessThanOrEqual(norte);
+    }
+  });
+
+  it("no publica los recursos excluidos", () => {
+    const ids = municipales.map((d) => d.id);
+    expect(ids).not.toContain("centros-deportivos-municipales");
+    expect(ids).not.toContain("contenedores-papeleras");
   });
 
   it("el dataset CDAU tiene licencia CC BY 4.0, atribución literal y transformaciones", () => {
@@ -166,17 +185,21 @@ describe("datos del catálogo", () => {
 describe("filtros", () => {
   it("cuenta datasets por temática", () => {
     const cuentas = contarPorTema(catalogo);
-    expect([...cuentas.values()]).toEqual([2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 2, 1, 1]);
+    expect([...cuentas.values()]).toEqual([4, 1, 1, 2, 1, 1, 2, 2, 4, 1, 2, 2, 1, 1]);
   });
 
   it("suma los recursos por temática y en total", () => {
     const porTema = contarRecursosPorTema(catalogo);
-    expect(porTema.get("movilidad-transporte")).toBe(25);
+    expect(porTema.get("movilidad-transporte")).toBe(51);
+    expect(porTema.get("patrimonio-espacios-protegidos")).toBe(41);
     expect(porTema.get("medio-fisico-territorio")).toBe(14);
-    expect(porTema.get("equipamientos-servicios")).toBe(34);
+    expect(porTema.get("equipamientos-servicios")).toBe(63);
     const suma = [...porTema.values()].reduce((a, b) => a + b, 0);
-    expect(suma).toBe(contarRecursos(catalogo.datasets));
-    expect(contarRecursos(catalogo.datasets)).toBe(148);
+    // Un conjunto con varios temas suma sus recursos en cada uno de ellos.
+    expect(suma).toBe(
+      catalogo.datasets.reduce((n, d) => n + d.recursos.length * d.temas.length, 0),
+    );
+    expect(contarRecursos(catalogo.datasets)).toBe(177);
     expect(contarRecursos([])).toBe(0);
   });
 
@@ -202,6 +225,7 @@ describe("filtros", () => {
     ).toEqual(["fuentes-de-agua-para-beber"]);
     expect(filtrarDatasets(catalogo, { texto: "taxi" }).map((d) => d.id)).toEqual([
       "movilidad-cartografia",
+      "transporte-taxi",
     ]);
     expect(filtrarDatasets(catalogo, { texto: "inexistente" })).toEqual([]);
   });
@@ -222,7 +246,7 @@ describe("filtros", () => {
         tema: "residuos-economia-circular",
         licencia: "CC-BY-3.0",
       }),
-    ).toHaveLength(1);
+    ).toHaveLength(2);
     expect(
       filtrarDatasets(catalogo, { tema: "residuos-economia-circular", texto: "taxi" }),
     ).toHaveLength(0);
@@ -237,7 +261,7 @@ describe("filtros", () => {
     ).toEqual(["movilidad-cartografia"]);
     expect(filtrarDatasets(catalogo, { desde: "2026-01-01" })).toHaveLength(14);
     expect(filtrarDatasets(catalogo, { hasta: "2024-02-28" }).map((d) => d.id)).toEqual(
-      ["fuentes-de-agua-para-beber"],
+      ["fuentes-de-agua-para-beber", "camaras-de-trafico", "transporte-taxi"],
     );
   });
 
@@ -257,13 +281,13 @@ describe("interfaz del catálogo", () => {
     const root = document.createElement("div");
     renderListado(root, catalogo, filtros);
     expect(root.querySelector("#cat-count")?.textContent).toBe(
-      "18 conjuntos de datos · 148 recursos en total",
+      "23 conjuntos de datos · 177 recursos en total",
     );
     expect(root.querySelectorAll(".cat-theme")).toHaveLength(14);
     expect(root.querySelector(".cat-theme__count")?.textContent).toBe(
-      "2 conjuntos de datos · 25 recursos",
+      "4 conjuntos de datos · 51 recursos",
     );
-    expect(root.querySelectorAll(".cat-card")).toHaveLength(18);
+    expect(root.querySelectorAll(".cat-card")).toHaveLength(23);
     for (const icono of root.querySelectorAll(".cat-theme .cat-icon")) {
       expect(icono.innerHTML).not.toBe("");
     }
@@ -289,7 +313,7 @@ describe("interfaz del catálogo", () => {
     const root = document.createElement("div");
     const dataset = catalogo.datasets[0]!;
     renderFichaDataset(root, catalogo, dataset, "./catalogo.html");
-    expect(root.querySelectorAll(".cat-resource")).toHaveLength(3);
+    expect(root.querySelectorAll(".cat-resource")).toHaveLength(27);
     const visor = root.querySelector<HTMLAnchorElement>(".cat-resource .primary-link");
     expect(visor?.getAttribute("href")).toBe(
       urlVisorRecurso(dataset.id, dataset.recursos[0]!.id),

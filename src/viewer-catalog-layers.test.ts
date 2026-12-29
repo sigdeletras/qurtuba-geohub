@@ -553,3 +553,35 @@ describe("gestor de capas del catálogo", () => {
     );
   });
 });
+
+describe("recursos municipales con geometrías mixtas", () => {
+  const dataset = catalogo.datasets.find((d) => d.id === "movilidad-cartografia")!;
+
+  it.each(["bus", "zona-azul"])(
+    "%s dibuja líneas y puntos y muestra ambos símbolos en la leyenda",
+    async (id) => {
+      const recurso = dataset.recursos.find((r) => r.id === id)!;
+      expect(leyendaRecurso(dataset, recurso).map((e) => e.tipo)).toEqual([
+        "linea",
+        "punto",
+      ]);
+      const falso = mapaFalso();
+      const gestor = crearGestorCapasCatalogo(
+        falso.mapa as unknown as MapaCatalogo,
+        catalogo,
+        {
+          onChange: () => {},
+          onMensaje: () => {},
+          obtenerGeoJson: async () =>
+            JSON.parse(
+              readFileSync(resolve(process.cwd(), "public", recurso.archivo), "utf8"),
+            ) as GeoJSON.GeoJSON,
+        },
+      );
+      const ref = `${dataset.id}/${id}`;
+      expect(await gestor.cargar(ref)).toBe(true);
+      expect(falso.capas).toContain(`catalogo:${ref}:line`);
+      expect(falso.capas).toContain(`catalogo:${ref}:circle`);
+    },
+  );
+});

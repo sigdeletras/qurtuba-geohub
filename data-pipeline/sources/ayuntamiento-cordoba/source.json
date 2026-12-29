@@ -94,6 +94,438 @@
                 "redistribute": true,
                 "transform": true
               }
+            },
+            {
+              "id": "bicicletas",
+              "resource_id": "86a2162d-8a3e-457e-834e-66052ba77c1b",
+              "name": "Bicicletas",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/86a2162d-8a3e-457e-834e-66052ba77c1b/download/parking_bicicletas.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "bus",
+              "resource_id": "57c06859-4a5d-4c05-911f-ff31dcc494ee",
+              "name": "Bus",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/57c06859-4a5d-4c05-911f-ff31dcc494ee/download/bus.json",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "motos",
+              "resource_id": "038abeba-5e09-4c54-ac5c-f71dbde1e487",
+              "name": "Motos",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/038abeba-5e09-4c54-ac5c-f71dbde1e487/download/motos.json",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "parking",
+              "resource_id": "95e26f42-7848-489e-b4fe-469dbb8644b0",
+              "name": "Parking",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/95e26f42-7848-489e-b4fe-469dbb8644b0/download/parking.json",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "puntos-de-recarga",
+              "resource_id": "20da85d7-d6cb-4a76-b87a-17f3eab38ad6",
+              "name": "Puntos de recarga",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/20da85d7-d6cb-4a76-b87a-17f3eab38ad6/download/puntosrecarga.json",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "zonas-pmr",
+              "resource_id": "b99f8760-8716-4bcc-93f8-4df6e5db3211",
+              "name": "Zonas reservadas para P.M.R.",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/b99f8760-8716-4bcc-93f8-4df6e5db3211/download/reservados_pmr.json",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "zona-azul",
+              "resource_id": "aa93cac8-d013-4772-9c42-9678c4deaf4f",
+              "name": "Zona Azul",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/aa93cac8-d013-4772-9c42-9678c4deaf4f/download/zona_azul.json",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "banos-arabes",
+              "resource_id": "285717b8-f3c2-469d-89b4-dce636747a57",
+              "name": "Baños Árabes",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/285717b8-f3c2-469d-89b4-dce636747a57/download/banosarabes.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "casas-y-palacios",
+              "resource_id": "0a9a7240-ca16-49a5-8e8d-c62585826e63",
+              "name": "Casas y Palacios",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/0a9a7240-ca16-49a5-8e8d-c62585826e63/download/casasypalacios.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "esculturas",
+              "resource_id": "65403dc3-33d5-4c2c-b8d8-794bed604f0c",
+              "name": "Esculturas y conjuntos monumentales",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/65403dc3-33d5-4c2c-b8d8-794bed604f0c/download/esculturas.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "iglesias-fernandinas",
+              "resource_id": "94205139-e169-49cc-a3bc-ef1f0355b81b",
+              "name": "Iglesias Fernandinas",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/94205139-e169-49cc-a3bc-ef1f0355b81b/download/iglesias_fernandinas.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "monumentos",
+              "resource_id": "1a15fabf-0e36-4195-8148-6ef742f1f27b",
+              "name": "Monumentos",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/1a15fabf-0e36-4195-8148-6ef742f1f27b/download/monumentos.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "museos",
+              "resource_id": "834ea5bd-dfc6-427f-8b51-982397753052",
+              "name": "Museos",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/834ea5bd-dfc6-427f-8b51-982397753052/download/museos.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "oficinas-de-atencion",
+              "resource_id": "2602d260-64c8-4c28-b658-6a625f3a6819",
+              "name": "Oficinas de Atención al Público",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/2602d260-64c8-4c28-b658-6a625f3a6819/download/oficinasx.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "dependencias-municipales",
+              "resource_id": "ffc13016-56d0-4c69-8192-85e1c0cb1715",
+              "name": "Dependencias Municipales",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/ffc13016-56d0-4c69-8192-85e1c0cb1715/download/edificios_municipales.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "puertas-y-murallas",
+              "resource_id": "d003f447-138b-4f78-abe2-a66dfcaa8f05",
+              "name": "Puertas y Murallas",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/d003f447-138b-4f78-abe2-a66dfcaa8f05/download/puertasymurallas.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "teatros",
+              "resource_id": "3e6847d2-090c-4de1-87b1-ee2a6d6f10fd",
+              "name": "Teatros",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/3e6847d2-090c-4de1-87b1-ee2a6d6f10fd/download/teatros.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "cpa-mayores",
+              "resource_id": "40d57164-4253-4bf7-81f8-e95c46168139",
+              "name": "C.P.A.P.Mayores",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/40d57164-4253-4bf7-81f8-e95c46168139/download/cpapm.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "ecoparques-puntos",
+              "resource_id": "8ab969b2-faeb-4dee-a4ba-a3172a5770e3",
+              "name": "Ecoparques",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/8ab969b2-faeb-4dee-a4ba-a3172a5770e3/download/ecoparques.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "patios-2023",
+              "resource_id": "bd583e7f-7a1a-41e8-a896-a424d3225ac0",
+              "name": "Patios (2023)",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/bd583e7f-7a1a-41e8-a896-a424d3225ac0/download/patios.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "fuentes-y-jardines",
+              "resource_id": "720c0b4b-11e3-4afc-b1b3-7620359ba9ee",
+              "name": "Fuentes y Jardines",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/720c0b4b-11e3-4afc-b1b3-7620359ba9ee/download/fuentesyjardines.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "colegios",
+              "resource_id": "97688449-975f-4555-b202-5a66506f2065",
+              "name": "Colegios",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/97688449-975f-4555-b202-5a66506f2065/download/colegios.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "centros-servicios-sociales",
+              "resource_id": "667f3c4d-3310-4b2e-8b4a-de2df3474ff5",
+              "name": "Centros de Servicios Sociales",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/667f3c4d-3310-4b2e-8b4a-de2df3474ff5/download/centros_servicios_sociales.geojson.json",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            },
+            {
+              "id": "ayuntamiento",
+              "resource_id": "07d9e9a5-bc0f-4415-b76a-4b2862452fb5",
+              "name": "Ayuntamiento de Córdoba",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/07d9e9a5-bc0f-4415-b76a-4b2862452fb5/download/ayuntamiento.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
             }
           ]
         },
@@ -174,6 +606,170 @@
                 "download": true,
                 "redistribute": true,
                 "transform": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "red-municipal-de-bibliotecas",
+          "package_id": "7d85cd78-c665-4eb6-a8b6-8b6f3285ce17",
+          "package_name": "red-municipal-de-bibliotecas",
+          "title": "Red Municipal de Bibliotecas",
+          "source_url": "https://datosabiertos.cordoba.es/ckan/dataset/red-municipal-de-bibliotecas",
+          "resources": [
+            {
+              "id": "bibliotecas-visualizacion",
+              "resource_id": "429fd04d-8d02-4bf9-96cc-cd4452785f95",
+              "name": "AYUNCORDOBA_BIBLIOTECAS_localización (VISUALIZACIÓN)",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/7d85cd78-c665-4eb6-a8b6-8b6f3285ce17/resource/429fd04d-8d02-4bf9-96cc-cd4452785f95/download/red-municipal-de-bibliotecas-.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "ecopuntos",
+          "package_id": "b7ac0306-38fc-47a8-a19d-3017a2a59934",
+          "package_name": "ecopuntos",
+          "title": "Ecopuntos",
+          "source_url": "https://datosabiertos.cordoba.es/ckan/dataset/ecopuntos",
+          "resources": [
+            {
+              "id": "ecopuntos-visualizacion",
+              "resource_id": "52442fcf-c136-4329-aa68-1efe98b8ecc1",
+              "name": "Localización ecopuntos (VISUALIZACIÓN)",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/b7ac0306-38fc-47a8-a19d-3017a2a59934/resource/52442fcf-c136-4329-aa68-1efe98b8ecc1/download/ecopuntos.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "zonas-esparcimiento-canino-zec",
+          "package_id": "e9d9cbad-6b7b-4d4d-a2dc-27209497a694",
+          "package_name": "zonas-esparcimiento-canino-zec",
+          "title": "Zonas Esparcimiento Canino (ZEC)",
+          "source_url": "https://datosabiertos.cordoba.es/ckan/dataset/zonas-esparcimiento-canino-zec",
+          "resources": [
+            {
+              "id": "zec-visualizacion",
+              "resource_id": "0a3772ae-e79d-4886-bfa3-4befd350bbac",
+              "name": "Localización ZEC (VISUALIZACIÓN)",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/e9d9cbad-6b7b-4d4d-a2dc-27209497a694/resource/0a3772ae-e79d-4886-bfa3-4befd350bbac/download/zec_actual.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "camaras-de-trafico",
+          "package_id": "df5e08ae-0622-4f92-9ecd-0b2f92d588e5",
+          "package_name": "camaras-de-trafico",
+          "title": "Cámaras de tráfico",
+          "source_url": "https://datosabiertos.cordoba.es/ckan/dataset/camaras-de-trafico",
+          "resources": [
+            {
+              "id": "camaras-de-trafico-visualizacion",
+              "resource_id": "2aaabf00-13f1-4f9a-aa22-0e5f8a440007",
+              "name": "camarastrafico.json",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/df5e08ae-0622-4f92-9ecd-0b2f92d588e5/resource/2aaabf00-13f1-4f9a-aa22-0e5f8a440007/download/camarastrafico.json",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "transporte-taxi",
+          "package_id": "82c52fc2-747e-4cb3-bc38-bbb68b94d1a4",
+          "package_name": "transporte-taxi",
+          "title": "Paradas de taxi",
+          "source_url": "https://datosabiertos.cordoba.es/ckan/dataset/transporte-taxi",
+          "resources": [
+            {
+              "id": "paradas-de-taxi-visualizacion",
+              "resource_id": "9f70b035-0cb4-470a-946d-1d52640558a9",
+              "name": "Localización paradas de taxi (VISUALIZACIÓN)",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/82c52fc2-747e-4cb3-bc38-bbb68b94d1a4/resource/9f70b035-0cb4-470a-946d-1d52640558a9/download/paradastaxicordoba.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "centros-deportivos-municipales",
+          "package_id": "8c732141-6689-4fb5-b61e-76f9ca10ea64",
+          "package_name": "centros-deportivos-municipales",
+          "title": "Centros Deportivos Municipales",
+          "source_url": "https://datosabiertos.cordoba.es/ckan/dataset/centros-deportivos-municipales",
+          "resources": [
+            {
+              "id": "centros-deportivos-visualizacion",
+              "resource_id": "eabfb7bd-a91f-4e42-880b-c4196f365943",
+              "name": "Localización Centros Deportivos Municipales (VISUALIZACIÓN)",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/8c732141-6689-4fb5-b61e-76f9ca10ea64/resource/eabfb7bd-a91f-4e42-880b-c4196f365943/download/centros-deportivos.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "external_reference",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms",
+                "exclusion": "personal_data",
+                "exclusion_reason": "Los atributos contienen direcciones de correo electrónico que no son institucionales."
+              },
+              "permissions": {
+                "download": false,
+                "redistribute": false,
+                "transform": false
               }
             }
           ]

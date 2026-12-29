@@ -1,0 +1,21 @@
+{
+"type": "FeatureCollection",
+"name": "ZEC_actual",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Fray Albino" }, "geometry": { "type": "Point", "coordinates": [ -4.780505287578718, 37.871212172176847 ] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Miraflores" }, "geometry": { "type": "Point", "coordinates": [ -4.77167386929903, 37.877401633197778 ] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Parque Cruz Conde" }, "geometry": { "type": "Point", "coordinates": [ -4.786413618420585, 37.87268151647347 ] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Arroyo del Moro" }, "geometry": { "type": "Point", "coordinates": [ -4.800312313127708, 37.887943848409115 ] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Vial Córdoba" }, "geometry": { "type": "Point", "coordinates": [ -4.782348522646085, 37.891967532568536 ] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Parque del Flamenco" }, "geometry": { "type": "Point", "coordinates": [ -4.8038582,37.8980088 ] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Parque de la Asomadilla" }, "geometry": { "type": "Point", "coordinates": [-4.7809514,37.9052743 ] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Parque de Levante" }, "geometry": { "type": "Point", "coordinates": [ -4.7532379,37.902192 ] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Parque del Doctor Alfonso Carpintero" }, "geometry": { "type": "Point", "coordinates": [ -4.7672695,37.898447 ] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Villarrubia" }, "geometry": { "type": "Point", "coordinates": [ -4.9176084 ,37.8484707] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Fidiana" }, "geometry": { "type": "Point", "coordinates": [ -4.7551976,37.8918413 ] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Alcolea" }, "geometry": { "type": "Point", "coordinates": [ -4.6697752,37.9367717 ] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Jardines Elena Fortún" }, "geometry": { "type": "Point", "coordinates": [ -4.8007602,37.877149 ] } },
+{ "type": "Feature", "properties": { "id": null, "Nombre ZEC": "Paraíso Arenal" }, "geometry": { "type": "Point", "coordinates": [ -4.7562201,37.9309978 ] } }
+]
+}

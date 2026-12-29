@@ -144,3 +144,31 @@ describe("popup de atributos del catálogo", () => {
     expect(grupo?.entidades[0]?.atributos).toHaveLength(60);
   });
 });
+
+describe("popup con el HTML de los recursos municipales", () => {
+  it.each([
+    "movilidad-cartografia/bicicletas",
+    "movilidad-cartografia/bus",
+    "movilidad-cartografia/zonas-pmr",
+    "red-municipal-de-bibliotecas/bibliotecas-visualizacion",
+    "transporte-taxi/paradas-de-taxi-visualizacion",
+  ])("%s se muestra como texto, sin elementos de los datos", (ref) => {
+    const datos = JSON.parse(
+      readFileSync(
+        resolve(process.cwd(), `public/data/catalogo/${ref}.geojson`),
+        "utf8",
+      ),
+    ) as { features: { properties: Record<string, unknown> }[] };
+    expect(JSON.stringify(datos)).toMatch(/<(br|img)/i);
+    const cont = document.createElement("div");
+    for (const { properties } of datos.features) {
+      const grupos = agruparAtributos(
+        [entidad(ref, properties)],
+        [capa(ref)],
+        catalogo,
+      );
+      cont.innerHTML = renderPopupAtributos(grupos);
+      expect(cont.querySelector("img, a, script, br")).toBeNull();
+    }
+  });
+});

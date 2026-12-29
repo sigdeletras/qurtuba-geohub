@@ -1,0 +1,501 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "num.0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.79954481124878,
+          37.8984099538819
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVDA. DE LA ARRUZAFILLA CON AVDA. CAÑITO BAZAN"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.75931167602539,
+          37.9049370558221
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVDA. AGRUPACION CORDOBA FRENTE A AUCORSA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.77359175682068,
+          37.8960055317941
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVDA. AL-NASSIR CON AVDA. DE LOS PICONEROS"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.78729248046875,
+          37.8886139819754
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVDA. AMERICA CON AVDA. MOZARABES"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.78729248046875,
+          37.8886139819754
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVDA. AMERICA CON LLANOS DEL PRETORIO"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.76359248161316,
+          37.8868866399979
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVDA. BARCELONA CON AVDA. DE LIBIA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.78594064712524,
+          37.8796720090148
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVDA. CONDE DE VALLELLANO CON AVDA. AEROPUERTO"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.78322625160217,
+          37.8920008094039
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVDA. DE LA LIBERTAD CON AVDA. GRAN CAPITAN"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.76961135864258,
+          37.8934232304649
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVDA. DE LAS OLLERIAS CON RONDA DEL MARRUBIAL"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.7919487953186,
+          37.8777242762127
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVDA. DEL AEROPUERTO CON AVDA. GRAN VIA PARQUE"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.10",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.79801058769226,
+          37.8741504759985
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVDA. DEL AEROPUERTO CON C/ESCRITOR CONDE DE ZAMORA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.11",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.78652000427246,
+          37.8754377415517
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVDA. DEL CONDE DE VALLELLANO"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.12",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.78606939315796,
+          37.8847866794905
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "AVENIDA REPUBLICA ARGENTINA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.13",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.76715445518494,
+          37.880789815013
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "C/ CAMPO MADRE DE DIOS"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.14",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.78575825691223,
+          37.8976818625264
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "C/ DEL ESCULTOR FERNANDEZ MARQUEZ CON AVD"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.15",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.79539275169373,
+          37.8851338545127
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "C/PERIODISTA QUESADA CHACON CON AVDA. GRAN VIA PARQUE"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.16",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.80130434036255,
+          37.8813233073497
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "C/PERIODISTA QUESADA CHACON CON C/ESCRITOR CONDE DE ZAMORA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.17",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.77500796318054,
+          37.8679763700154
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "CARRETERA DE CASTRO"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.18",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.79925513267517,
+          37.8934401638834
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "CARRETERA DE TRASSIERRA CON AVDA. ARROYO DEL MORO"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.19",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.80878233909607,
+          37.8821531766368
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "CARRETERA PALMA DEL RIO CON BDA. MIRALBAIDA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.20",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.76594209671021,
+          37.8974786729558
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "GTA. DE CHINALES"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.21",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.74656581878662,
+          37.8955737434527
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "GTA. LOUVIERE"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.22",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.76513743400574,
+          37.8748618623743
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "GTA. MERCACORDOBA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.23",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.78466391563416,
+          37.8864802007024
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "PASEO DE LA VICTORIA CON AVDA. DE CERVANTES"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.24",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.779052734375,
+          37.8700852792103
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "PLAZA ANDALUCIA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.25",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.77932095527649,
+          37.8892998271098
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "PLAZA DE COLON CON AVDA. RONDA DE LOS TEJARES"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.26",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.77963209152222,
+          37.8845072447472
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "PLAZA DE LAS TENDILLAS"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.27",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.7753981,
+          37.8751005
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "PLAZA DE SANTA TERESA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.28",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.78882670402527,
+          37.8581001126168
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "PUENTE DE ANDALUCIA"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.29",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.7841489315033,
+          37.8728631879516
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "PUENTE SAN RAFAEL"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.30",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.72753286361694,
+          37.9063507616802
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "RABANALES XXI"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "num.31",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.77566242218018,
+          37.8795026429897
+        ]
+      },
+      "geometry_name": "geom",
+      "properties": {
+        "name": "RONDA DE ISASA"
+      }
+    }
+  ],
+  "totalFeatures": 32,
+  "numberMatched": 32,
+  "numberReturned": 32,
+  "timeStamp": "2024-02-06T10:52:08.711Z",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::4326"
+    }
+  },
+  "bbox": [
+    -4.7954,
+    37.8777,
+    -4.7607,
+    37.8991
+  ]
+}

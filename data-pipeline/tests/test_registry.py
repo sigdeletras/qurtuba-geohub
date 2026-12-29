@@ -656,3 +656,31 @@ def test_municipal_source_is_valid() -> None:
     loaded = load_registry(path)
 
     assert loaded["schema_version"] == "1.0"
+
+
+def test_municipal_source_resources_and_exclusion() -> None:
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "sources"
+        / "ayuntamiento-cordoba"
+        / "source.json"
+    )
+    source = load_registry(path)["sources"][0]  # type: ignore[index]
+    datasets = source["datasets"]
+    resources = [r for d in datasets for r in d["resources"]]
+    local = [r for r in resources if r["integration_mode"] == "local_copy"]
+    excluded = [r for r in resources if r["integration_mode"] != "local_copy"]
+
+    assert len(datasets) == 10
+    assert len(local) == 35
+    assert [r["id"] for r in excluded] == ["centros-deportivos-visualizacion"]
+    assert excluded[0]["license"]["exclusion"] == "personal_data"
+    assert excluded[0]["license"]["exclusion_reason"]
+    assert not any(excluded[0]["permissions"].values())
+    for resource in local:
+        assert resource["resource_id"]
+        assert resource["license"] == {"status": "verified_by_general_terms"}
+        assert resource["attribution"] == (
+            "Información obtenida del Portal del Ayuntamiento de Córdoba"
+        )
+        assert all(resource["permissions"].values())

@@ -26,13 +26,52 @@ export function renderComoSeConstruye(root: HTMLElement): void {
 
       <nav class="chapter-index chapter-index--build" aria-label="Apartados de la página">
         <ol>
-          <li><a href="#ciclo"><span class="chapter-index__number">01</span>Ciclo</a></li>
-          <li><a href="#entorno"><span class="chapter-index__number">02</span>Entorno</a></li>
-          <li><a href="#supervision"><span class="chapter-index__number">03</span>Supervisión</a></li>
+          <li><a href="#lineas-ia"><span class="chapter-index__number">01</span>Líneas de IA</a></li>
+          <li><a href="#ciclo"><span class="chapter-index__number">02</span>Ciclo</a></li>
+          <li><a href="#entorno"><span class="chapter-index__number">03</span>Entorno</a></li>
+          <li><a href="#supervision"><span class="chapter-index__number">04</span>Supervisión</a></li>
         </ol>
       </nav>
 
-      <section class="chapter chapter--mist build-cycle" data-chapter="01" id="ciclo" aria-labelledby="cycle-title">
+      <section class="chapter chapter--lab lab" data-chapter="01" id="lineas-ia" aria-labelledby="ai-lines-title">
+        <header class="chapter-head"><p class="eyebrow">Línea transversal · Laboratorio y Cuaderno</p></header>
+        <div class="chapter-grid chapter-grid--intro">
+          <h2 id="ai-lines-title">Tres líneas de trabajo con IA.</h2>
+          <p class="section-intro">La inteligencia artificial forma parte de cómo construimos Qurtuba y abre nuevas posibilidades de experimentación en el ámbito geoespacial.</p>
+        </div>
+        <div class="lab-primary">
+          <div class="lab-primary__content">
+            <p class="eyebrow">Línea principal · Método actual</p>
+            <h3>Desarrollo agéntico</h3>
+            <p>Qurtuba GeoHub se está construyendo con el apoyo activo de la inteligencia artificial mediante un enfoque de desarrollo agéntico.</p>
+            <p>Los agentes participan en distintas fases de ingeniería de software: análisis, especificación, planificación, programación, documentación y validación.</p>
+            <p>La dirección técnica, las decisiones y la supervisión del proceso corresponden a una persona. La revisión y la validación final siguen siendo humanas.</p>
+          </div>
+          <aside class="lab-note" aria-labelledby="lab-note-title">
+            <h3 id="lab-note-title">Criterio y supervisión humana.</h3>
+            <p>La IA amplía la capacidad de trabajo, pero no sustituye el conocimiento geográfico, el criterio técnico ni la responsabilidad sobre el resultado.</p>
+          </aside>
+        </div>
+        <div class="lab-secondary-grid">
+          <article class="lab-secondary-card">
+            <p class="eyebrow">Experimentación y transferencia</p>
+            <h3>IA aplicada a SIG y análisis geográfico</h3>
+            <p>Investigación y experimentación con datos ráster y vectoriales, análisis territorial, automatización de procesos SIG y herramientas geoespaciales. Una línea de aprendizaje y transferencia profesional, no una capacidad que se dé por integrada en Qurtuba.</p>
+          </article>
+          <article class="lab-secondary-card">
+            <p class="eyebrow">Línea exploratoria</p>
+            <h3>IA integrada en la plataforma</h3>
+            <p>Investigación sobre posibles aplicaciones para consultar, interpretar y explotar información geoespacial. Su desarrollo dependerá de casos de uso justificados y de evaluar utilidad, coste, privacidad y mantenimiento. No hay funcionalidades de IA comprometidas ni asistentes conversacionales en producción.</p>
+          </article>
+          <aside class="lab-note" aria-labelledby="notebook-note-title">
+            <h3 id="notebook-note-title">Criterio editorial del Cuaderno.</h3>
+            <p>No publica automáticamente actividad de redes sociales, no reproduce artículos completos sin revisar derechos y edición y no se convierte en un diario de commits. Cada texto debe aportar conocimiento reutilizable.</p>
+            <p>Una pieza de demostración publicada y un flujo editorial en evolución. El Cuaderno crecerá con metodologías, casos y aprendizajes del proyecto.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="chapter chapter--mist build-cycle" data-chapter="02" id="ciclo" aria-labelledby="cycle-title">
         <header class="chapter-head"><p class="eyebrow">De la necesidad a la mejora</p></header>
         <div class="chapter-grid chapter-grid--intro">
           <h2 id="cycle-title">Un ciclo de trabajo definido y verificable.</h2>
@@ -109,7 +148,7 @@ export function renderComoSeConstruye(root: HTMLElement): void {
         </div>
       </section>
 
-      <section class="chapter chapter--paper build-environment" data-chapter="02" id="entorno" aria-labelledby="environment-title">
+      <section class="chapter chapter--paper build-environment" data-chapter="03" id="entorno" aria-labelledby="environment-title">
         <header class="chapter-head"><p class="eyebrow">El entorno de trabajo</p></header>
         <div class="chapter-grid chapter-grid--intro">
           <h2 id="environment-title">Un contexto compartido, no una instrucción aislada.</h2>
@@ -124,7 +163,7 @@ export function renderComoSeConstruye(root: HTMLElement): void {
         <p class="build-note">Este conjunto suele denominarse <strong>harness</strong>: el entorno de instrucciones, contexto, herramientas y controles que encuadra el trabajo de los agentes. No depende de un proveedor o modelo concreto.</p>
       </section>
 
-      <section class="chapter chapter--dark build-supervision" data-chapter="03" id="supervision" aria-labelledby="supervision-title">
+      <section class="chapter chapter--dark build-supervision" data-chapter="04" id="supervision" aria-labelledby="supervision-title">
         <header class="chapter-head"><p class="eyebrow">Responsabilidad y control</p></header>
         <div class="chapter-grid chapter-grid--principles">
           <h2 id="supervision-title">La IA participa. La responsabilidad no se delega.</h2>

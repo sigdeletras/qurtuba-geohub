@@ -17,7 +17,7 @@ La portada declara el estado real del catálogo, de las tres aplicaciones y de l
 
 - Cambiar el párrafo `hero-copy` o los dos botones del hero. El `h1` quedó fuera de alcance en el Issue, pero el mantenedor lo cambió el 2026-12-28, tras la validación independiente, a «Comprender Córdoba a través de sus (geo)datos.»; es el único cambio en el hero, además de su línea de estado.
 - Capturas, imágenes, galería, cifras o contadores (a mano o generados).
-- Prerenderizado, `og:*`, `canonical` o contenido sin JavaScript. `index.html` no cambia.
+- Prerenderizado, `og:*`, `canonical` o contenido sin JavaScript. `index.html` no cambia, salvo el `<title>`, que el mantenedor pasó a «Qurtuba GeoHub — Comprender Córdoba a través de sus (geo)datos» (#239).
 - Reordenar capítulos, mover «Capacidades», quitar el índice de capítulos o reducir «IA en Qurtuba» y «Principios».
 - Cambios en Cuaderno, Origen o «Cómo se construye» más allá de la cabecera compartida; cambios en `ficha.html` (tiene cabecera propia).
 - Cambios en las aplicaciones, `src/viewer-apps.ts`, el catálogo o sus datos. No se mencionan funciones no integradas en la portada, según el Issue.

@@ -51,6 +51,15 @@
 
 ## Registro de sesiones
 
+### Sesión 111
+
+- Fecha: 2026-12-29
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), coordinador de la factoría. Implementación: subagente `sonnet`, effort `medium`. Sin especificación ni validación independiente (L0).
+- Objetivo: Issue #240 (L0), arreglos rápidos de la portada: contraste, separación y coherencia documental. Pendiente de integración.
+- Resultado: contraste corregido con tokens existentes (eyebrow de IA 1,79 → 7,40:1; «Ver IA en Qurtuba» 4,49 → 9,32:1; nota de IA 4,36 → 8,08:1, calculados con la fórmula WCAG); margen de `.apps-intro` restituido (lo anulaba `.section-intro`); `README.md` sin «Visor único» ni «en preparación» (test `src/readme.test.ts`); dos specs actualizadas. `./init.sh` en verde ejecutado por el coordinador.
+- Limitación: contraste y separación no medidos en navegador; los ratios son calculados y la separación se razona sobre la cascada CSS.
+
 ### Sesión 110
 
 - Fecha: 2026-12-28

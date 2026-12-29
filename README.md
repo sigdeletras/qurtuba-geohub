@@ -16,21 +16,21 @@ Un gemelo digital urbano no es únicamente una representación tridimensional. R
 
 La comunicación del proyecto se organiza en cinco ámbitos. La taxonomía es conceptual y no implica que todos dispongan ya de una sección funcional completa.
 
-| Ámbito          | Estado actual  | Contenido previsto                                                                                     |
-| --------------- | -------------- | ------------------------------------------------------------------------------------------------------ |
-| **Datos**       | En desarrollo  | Catálogo y observatorio de información territorial, procedencia, licencias, caracterización y calidad. |
-| **Explorar**    | Disponible     | Visor único 2D/3D, capacidades y capas independientes, búsqueda, localización y consulta del territorio. |
-| **Analizar**    | Planificado    | Indicadores, estadísticas, análisis espacial y conocimiento territorial con método explicable.         |
-| **Laboratorio** | En desarrollo  | Prototipos, datos dinámicos, IoT, 3D y experimentación con IA geoespacial.                                 |
-| **Cuaderno**    | Disponible     | Metodologías, experiencias, decisiones técnicas, formación y transferencia de conocimiento.            |
+| Ámbito          | Estado actual | Contenido previsto                                                                                      |
+| --------------- | ------------- | ------------------------------------------------------------------------------------------------------- |
+| **Datos**       | En desarrollo | Catálogo y observatorio de información territorial, procedencia, licencias, caracterización y calidad.  |
+| **Explorar**    | Disponible    | Tres aplicaciones (Explorador, Gemelo urbano y Vista aérea 3D) para consultar el territorio en 2D y 3D. |
+| **Analizar**    | Planificado   | Indicadores, estadísticas, análisis espacial y conocimiento territorial con método explicable.          |
+| **Laboratorio** | En desarrollo | Prototipos, datos dinámicos, IoT, 3D y experimentación con IA geoespacial.                              |
+| **Cuaderno**    | Disponible    | Metodologías, experiencias, decisiones técnicas, formación y transferencia de conocimiento.             |
 
-El **gemelo digital urbano** es un concepto transversal y un objetivo evolutivo. No es una sexta sección ni debe confundirse con disponer de un visor 3D.
+El **gemelo digital urbano** es un concepto transversal y un objetivo evolutivo. No es una sexta sección ni debe confundirse con disponer de una aplicación 3D.
 
 ## Estado actual
 
 Córdoba se explora con tres aplicaciones. El **Explorador** (`visor.html`) ofrece ortofotografía PNOA y mapas base alternativos, el catálogo de datos abiertos con sus capas y tablas y la capacidad **Mediciones** (coordenadas y medidas de distancias, longitudes, perímetros y superficies en 2D). El **Gemelo urbano** (`gemelo.html`) muestra los edificios LOD1 de tres ámbitos (Distrito Noroeste, Santa Cruz y Pol. Ind. Las Quemadas) en 2D y 3D, con temáticas, ficha catastral y panel Resumen, junto con el catálogo y las mediciones 2D; el datum vertical del LOD1 permanece sin verificar. La **Vista aérea 3D** (`vista-aerea-3d.html`) recorre en 3D la malla fotográfica PNOA del IGN limitada a la zona cubierta de Córdoba, sobre fondo neutro, con buscador limitado a esa zona y consulta de la coordenada de intersección (Z devuelta por PNOA 3D, sin datum). El buscador y geolocalizador basado en CartoCiudad está en evolución.
 
-El **Cuaderno** ya publica su estructura editorial y una pieza de demostración. El catálogo de datos, el observatorio, la extensión municipal de los edificios LOD1, la información IoT, los indicadores y las funcionalidades de IA en producción siguen en preparación o forman parte de líneas propuestas. La delimitación de las primeras áreas demostrativas está pendiente; el visor trabaja por ahora con el ámbito municipal y el piloto LOD1 del Noroeste.
+El **Cuaderno** ya publica su estructura editorial y una pieza de demostración. El catálogo de datos abiertos está disponible en el Explorador y en el Gemelo urbano, y la IA forma parte del método de construcción y de una línea de experimentación en desarrollo. El observatorio, la información IoT y los indicadores están planificados, y la extensión municipal de los edificios LOD1 y las funcionalidades de IA integradas en producción siguen siendo líneas propuestas. La delimitación de las primeras áreas demostrativas está pendiente; el Explorador trabaja por ahora con el ámbito municipal y el Gemelo urbano con los tres ámbitos LOD1.
 
 El avance se organiza mediante funcionalidades verificables. Consulta [PROGRESS.md](PROGRESS.md) para conocer el estado registrado y [feature_list.json](feature_list.json) para consultar el backlog.
 
@@ -47,6 +47,7 @@ El proyecto distingue tres líneas de trabajo de IA:
 La landing presenta esta jerarquía en el apartado «IA en Qurtuba».
 
 Consulta la [especificación de la página «Cómo se construye Qurtuba»](docs/specs/como-se-construye-qurtuba.md) y la documentación de [desarrollo asistido por IA](docs/ai-development.md) para conocer el método y sus controles.
+
 ## Alcance inicial
 
 El MVP plantea una zona piloto de Córdoba en la que integrar:

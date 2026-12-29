@@ -388,8 +388,8 @@ main {
   border-top: 0;
 }
 
-.apps-intro {
-  margin: 0 0 1.25rem;
+.apps .apps-intro {
+  margin: 0 0 1.5rem;
 }
 
 .app-list {
@@ -3378,6 +3378,10 @@ main {
   color: var(--domain-ink);
 }
 
+.scope-card-lab .card-link {
+  color: var(--domain-ink);
+}
+
 .lab-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(270px, 0.55fr);
@@ -3410,6 +3414,10 @@ main {
   color: var(--domain-line);
   font-size: 0.98rem;
   line-height: 1.7;
+}
+
+.lab-primary__content .eyebrow {
+  color: var(--green-200);
 }
 
 .lab-primary__content .text-link {
@@ -3468,7 +3476,7 @@ main {
 
 .lab-note p {
   margin: 0.75rem 0 1.25rem;
-  color: var(--domain-line);
+  color: var(--paper);
   font-size: 0.94rem;
   line-height: 1.65;
 }

@@ -114,7 +114,7 @@ La portada no incluye un bloque biográfico ni una ficha del impulsor. El origen
 
 Texto de hero orientativo:
 
-> **Comprender Córdoba a través de sus datos.**
+> **Comprender Córdoba a través de sus (geo)datos.**
 >
 > Una plataforma abierta para explorar, analizar y experimentar con información geoespacial de Córdoba. Un laboratorio de datos territoriales y desarrollo progresivo del gemelo digital urbano.
 

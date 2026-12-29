@@ -1838,7 +1838,7 @@
     "depends_on": [
       "catalogo-geojson-municipal"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "index.json sin movilidad-cartografia, con 12 conjuntos y 35 recursos municipales repartidos según el Issue #250, un tema por conjunto y sha256 sin cambios.",
       "?catalogo= y enlaces permanentes con referencias antiguas cargan la capa para los 27 recursos; los enlaces nuevos usan la referencia nueva.",
@@ -1847,6 +1847,7 @@
       "./init.sh en verde; validación con feature-validator."
     ],
     "evidence": [
+      "Validación independiente (feature-validator, 2026-12-29): accept; PR #252, checks quality en verde. Aceptación propuesta, efectiva al integrar. Comprobaciones manuales pendientes: reparto (Teatros, Museos, Fuentes y jardines), enlace antiguo al visor, decisiones sobre la fecha y fuente de ecoparques-puntos y el filtro «Distritos», móvil real, lector de pantalla, Firefox y Safari.",
       "2026-12-29: gates del coordinador en el worktree, con master integrado: ./init.sh con exit 0 y árbol limpio.",
       "2026-12-29 (implementador): índice con 26 conjuntos y 177 recursos (12 y 35 municipales), 27 GeoJSON renombrados al 100 % con sha256 sin cambios, ejecución del script repetible; 30 enlaces antiguos correctos en Edge headless."
     ],

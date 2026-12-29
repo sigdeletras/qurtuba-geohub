@@ -1838,14 +1838,19 @@
     "depends_on": [
       "portada-hero-accesos-ia-resumen"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Cada término del glosario (8 como máximo) se define una sola vez, desde una constante única.",
       "La portada enlaza al glosario y cada término técnico de la lista lleva, en su primera aparición, explicación o enlace al glosario.",
       "Las definiciones no introducen afirmaciones sobre capacidades no disponibles.",
       "El glosario usa una lista de definiciones semántica (dl) y es accesible por teclado y lector de pantalla; npm run check, npm run build y ./init.sh en verde."
     ],
-    "evidence": [],
+    "evidence": [
+      "2026-12-29: implementado en feat/243-jerga-glosario (72d7479) por el implementador de la factoría (sonnet, effort medium); especificación docs/specs/portada-jerga-glosario.md (opus, effort high).",
+      "2026-12-29: gates ejecutados por el coordinador en el worktree: ./init.sh en verde (npm run check con 514 tests en 35 ficheros según el implementador, npm run build y Cuaderno generado) y git status --porcelain vacío.",
+      "2026-12-29: medidas del implementador en Chrome headless contra npm run dev, sin desbordamiento horizontal a 320, 768 y 1280 px (glosario apilado a 320 y 768 px y en dos columnas a 1280 px); los enlaces #glosario-* dejan el término a 76 px del borde, por debajo del índice fijo (58 px).",
+      "Sin verificar: teclado, lector de pantalla, móvil real, Firefox y Safari. Decididos sin consultar: PA-1 a PA-5 de la especificación (seis términos en el glosario, LiDAR fuera, hero sin cambios, glosario al final de Capacidades, enlace directo desde Proyecto)."
+    ],
     "notes": "Nivel L1. Issue #243: https://github.com/sigdeletras/qurtuba-geohub/issues/243."
   }
 ]

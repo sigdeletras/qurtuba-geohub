@@ -330,3 +330,130 @@ La existencia de una especificación OpenAPI permite plantear un proceso de cons
 8. Mantener la procedencia y la identificación de la fuente en cualquier dataset derivado.
 
 La posible incorporación de estos recursos al catálogo, la definición de sus productos geográficos y su publicación siguen pendientes de evaluación. Su registro aquí no supone aprobación ni autoriza todavía su captura o integración en el pipeline.
+
+
+---
+
+## Sistema de Información Urbana (SIU)
+
+**Estado:** Candidato  
+**Organismo productor:** Ministerio de Vivienda y Agenda Urbana (MIVAU)  
+**Temática:** Urbanismo, planeamiento y clases de suelo  
+**Ámbito de interés:** Municipio de Córdoba  
+**Tipo de recurso:** Visor, descargas geográficas y servicios WMS/WFS  
+**Identificador interno propuesto:** `siu-mivau`
+
+### Descripción y acceso
+
+El Sistema de Información Urbana ofrece información urbanística homogénea y comparable a escala estatal. Entre sus contenidos de interés figuran las clases de suelo, recintos y sectores y áreas de desarrollo urbanístico, junto con información alfanumérica asociada.
+
+- [Portal del Sistema de Información Urbana](https://www.mivau.gob.es/urbanismo-y-suelo/sistema-de-informacion-urbana).
+- [Conjunto SIU en datos.gob.es](https://datos.gob.es/es/catalogo/e05233601-siu-datos-graficos).
+
+La documentación pública identifica servicios WMS y WFS, distribuciones gráficas SHP e información alfanumérica descargable. Las direcciones y disponibilidad vigentes deberán comprobarse antes de automatizar su consumo.
+
+### Interés potencial para Qurtuba GeoHub
+
+- Incorporar una referencia estatal de clases de suelo y ámbitos de desarrollo urbanístico para Córdoba.
+- Contrastar la información SIU con las capas municipales y autonómicas, identificando diferencias de escala, fecha y criterio de clasificación.
+- Analizar la distribución territorial de las clases de suelo y los ámbitos de desarrollo.
+- Relacionar estos ámbitos con edificios LOD1, huellas edificadas, población y otras variables urbanas, sin interpretar la coincidencia espacial como equivalencia normativa.
+- Aportar contexto supramunicipal y comparabilidad con otros municipios.
+
+### Análisis pendiente
+
+1. Comprobar versión, fecha de referencia y cobertura efectiva de Córdoba.
+2. Inspeccionar el modelo de datos y las definiciones de clases de suelo, recintos, sectores y grados de desarrollo.
+3. Verificar servicios WMS/WFS, capas, sistemas de referencia, límites de consulta y formatos.
+4. Evaluar escala, precisión geométrica y criterios de delimitación; no asumir el detalle del planeamiento municipal vigente.
+5. Contrastar entidades y atributos con el planeamiento y la cartografía oficial municipal y autonómica.
+6. Comprobar licencia, atribución y condiciones de reutilización de cada distribución.
+
+No se plantea sustituir con SIU la documentación urbanística municipal ni emplearlo como fuente normativa sin validación específica.
+
+---
+
+## Infraestructura de Datos Espaciales de la Confederación Hidrográfica del Guadalquivir (IDECHG)
+
+**Estado:** Candidato  
+**Organismo productor:** Confederación Hidrográfica del Guadalquivir (CHG)  
+**Temática:** Hidrografía, recursos hídricos, medio ambiente e infraestructuras hidráulicas  
+**Ámbito de interés:** Demarcación hidrográfica del Guadalquivir; especial atención a Córdoba  
+**Tipo de recurso:** IDE, catálogo de metadatos y servicios OGC WMS/WFS/CSW  
+**Identificador interno propuesto:** `ide-chg`
+
+### Descripción y acceso
+
+La IDECHG es el nodo de información geoespacial de las demarcaciones hidrográficas del Guadalquivir, Ceuta y Melilla. Permite descubrir, visualizar, consultar y descargar información geográfica y acceder a metadatos y visores temáticos.
+
+- [Geoportal IDECHG](https://idechg.chguadalquivir.es/geochg/).
+- [Descripción de los servicios geoespaciales](https://idechg.chguadalquivir.es/geochg/services).
+- [Catálogo CSW](https://idechg.chguadalquivir.es/geonetwork/srv/spa/csw).
+- [Servicio WMS público](https://idechg.chguadalquivir.es/geoserver/ggiscloud_root/wms?).
+- [Servicio WFS público](https://idechg.chguadalquivir.es/geoserver/ggiscloud_root/wfs?).
+
+El portal declara servicios basados en estándares OGC. Entre sus contenidos temáticos se encuentran masas de agua, zonas protegidas, redes de control, sequía y escasez, superficies inundadas e infraestructuras. La disponibilidad de cada capa y sus condiciones concretas deberán revisarse en el catálogo.
+
+### Interés potencial para Qurtuba GeoHub
+
+- Representar la red hidrográfica, masas de agua y elementos asociados al Guadalquivir y sus afluentes.
+- Incorporar información sobre zonas inundables, zonas protegidas y riesgos relacionados con el agua, cuando existan capas adecuadas y vigentes.
+- Contextualizar la relación entre estructura urbana, cauces, dominio público hidráulico y espacios fluviales.
+- Analizar la proximidad de edificios, equipamientos y espacios públicos a elementos hidrológicos, atendiendo a la escala y naturaleza de cada capa.
+- Relacionar información hidrológica con zonas verdes, infraestructura verde, drenaje urbano y planificación territorial.
+
+### Análisis pendiente
+
+1. Explorar el catálogo de metadatos y seleccionar capas con cobertura útil para Córdoba y su entorno.
+2. Inspeccionar capacidades WMS/WFS/CSW, nombres de capa, atributos, sistemas de referencia, formatos y límites.
+3. Diferenciar cartografía de referencia, delimitaciones administrativas, información de planificación hidrológica y capas de seguimiento.
+4. Comprobar escala, precisión, fecha y ámbito normativo; no equiparar automáticamente una capa temática de inundabilidad con una delimitación normativa aplicable.
+5. Revisar condiciones de reutilización, atribución y posibles restricciones por recurso.
+6. Valorar consumo como servicio externo o captura local para análisis reproducibles.
+7. Documentar fecha de consulta y versión de los datos utilizados en análisis derivados.
+
+La integración se evaluará por capas concretas, no mediante la incorporación indiscriminada de todo el geoportal. La disponibilidad pública no implica autorización automática para copiar o redistribuir los datos.
+
+---
+
+## Mapa de Infraestructuras Energéticas de Andalucía (MIEA)
+
+**Estado:** Candidato  
+**Organismo productor:** Agencia Andaluza de la Energía  
+**Temática:** Energía e infraestructuras  
+**Ámbito de interés:** Andalucía; especial atención a Córdoba y su entorno  
+**Tipo de recurso:** Visor cartográfico y servicios OGC WMS/WFS  
+**Identificador interno propuesto:** `miea-infraestructuras-energeticas`
+
+### Descripción y acceso
+
+El MIEA ofrece información geográfica sobre el sistema energético andaluz: redes de transporte y distribución de electricidad, gas y petróleo, instalaciones de generación eléctrica —incluidas las renovables— y conexiones energéticas internacionales.
+
+- [Página del MIEA en la Agencia Andaluza de la Energía](https://www.agenciaandaluzadelaenergia.es/es/informacion-energetica/cartografia-energetica-de-andalucia/mapa-de-infraestructuras-energeticas-de-andalucia-miea).
+- [Nodo de la Agencia Andaluza de la Energía en IDEAndalucía](https://www.ideandalucia.es/portal/node/186).
+- [Servicio WMS](https://www.agenciaandaluzadelaenergia.es/mapwms/wms?).
+- [Servicio WFS](https://www.agenciaandaluzadelaenergia.es/mapwms/wfs?).
+
+La Agencia publica servicios interoperables de visualización y descarga. La información se nutre de fuentes sectoriales y de una base propia de instalaciones. También se publican informes con periodicidad semestral; la fecha concreta de referencia debe identificarse para cada distribución.
+
+### Interés potencial para Qurtuba GeoHub
+
+- Cartografiar redes e instalaciones energéticas que atraviesan o se localizan en Córdoba.
+- Identificar subestaciones, líneas eléctricas, gasoductos, oleoductos e instalaciones de generación.
+- Analizar la implantación territorial de instalaciones renovables en el entorno rural y periurbano.
+- Contextualizar las infraestructuras energéticas como sistemas que sostienen el funcionamiento urbano.
+- Explorar relaciones con usos del suelo, áreas productivas, infraestructuras de transporte y ámbitos de crecimiento urbano.
+- Ofrecer una lectura territorial de la transición energética, diferenciando tipo de instalación, potencia —si está disponible— y mera presencia cartográfica.
+
+### Análisis pendiente
+
+1. Consultar capacidades WMS/WFS e inventariar capas, atributos y geometrías.
+2. Verificar cobertura y nivel de detalle de los elementos en el término municipal.
+3. Identificar fecha de referencia y periodicidad efectiva; distinguir actualización del visor y actualización de los datos de origen.
+4. Comprobar sistemas de referencia, precisión geométrica y atributos técnicos.
+5. Revisar condiciones de uso, atribución y redistribución aplicables a capas y descargas.
+6. Valorar captura local de capas vectoriales frente al consumo WMS según el uso previsto.
+7. No inferir capacidad, estado operativo, titularidad o disponibilidad de suministro cuando esos atributos no estén publicados.
+8. Documentar limitaciones de escala, actualidad y exhaustividad antes de elaborar indicadores.
+
+La integración se planteará por capas concretas, mediante referencia externa o copia/derivado local cuando las condiciones lo permitan. El registro del MIEA no implica disponer de un inventario energético completo ni permite inferir capacidad o servicio efectivo.

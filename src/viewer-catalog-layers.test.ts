@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { Catalogo } from "./catalogo-data";
+import { buscarRecurso, type Catalogo } from "./catalogo-data";
 import {
   agregarCapa,
   alternarCapa,
@@ -31,8 +31,8 @@ const catalogo = JSON.parse(
   readFileSync(resolve(process.cwd(), "public/data/catalogo/index.json"), "utf8"),
 ) as Catalogo;
 
-const TAXI = "movilidad-cartografia/paradas-de-taxi";
-const DISTRITOS = "movilidad-cartografia/distritos";
+const TAXI = "movilidad-aparcamiento/paradas-de-taxi";
+const DISTRITOS = "distritos-municipales/distritos";
 const ECO = "ecoparques/ecoparques-visualizacion";
 const ESTILO = { relleno: "#112233", contorno: "#445566" };
 const capa = (ref: string, visible = true): CapaCatalogo => ({
@@ -94,14 +94,16 @@ describe("estado de capas", () => {
   });
 
   it("deriva estilo por defecto y controles según la geometría", () => {
-    const dataset = catalogo.datasets.find((d) => d.id === "movilidad-cartografia")!;
-    const taxi = dataset.recursos.find((r) => r.id === "paradas-de-taxi")!;
-    const distritos = dataset.recursos.find((r) => r.id === "distritos")!;
+    const { dataset, recurso: taxi } = buscarRecurso(catalogo, TAXI)!;
+    const limites = buscarRecurso(catalogo, DISTRITOS)!;
+    const distritos = limites.recurso;
     expect(estiloPorDefecto(dataset, taxi)).toEqual({
       relleno: dataset.color,
       contorno: "#ffffff",
     });
-    expect(estiloPorDefecto(dataset, distritos).contorno).toBe(dataset.color);
+    expect(estiloPorDefecto(limites.dataset, distritos).contorno).toBe(
+      limites.dataset.color,
+    );
     expect(controlesEstilo(distritos).map((c) => c.etiqueta)).toEqual([
       "Relleno",
       "Contorno",
@@ -127,13 +129,28 @@ describe("estado de capas", () => {
     );
   });
 
+  it("resuelve las referencias antiguas sin duplicar y deja las desconocidas", () => {
+    expect(
+      parsearReferencias(
+        "?catalogo=movilidad-cartografia/ecoparques-puntos,ecoparques/ecoparques-puntos",
+      ),
+    ).toEqual(["ecoparques/ecoparques-puntos"]);
+    for (const id of ["no-existe", "constructor"]) {
+      const ref = `movilidad-cartografia/${id}`;
+      expect(parsearReferencias(`?catalogo=${ref}`)).toEqual([ref]);
+      expect(buscarRecurso(catalogo, ref)).toBeNull();
+    }
+  });
+
   it("calcula atribuciones solo de capas visibles, leyenda y límites", () => {
     const capas = [capa(TAXI), capa(ECO, false)];
     expect(atribucionesCatalogo(catalogo, capas)).toHaveLength(1);
-    const dataset = catalogo.datasets.find((d) => d.id === "movilidad-cartografia")!;
-    const distritos = dataset.recursos.find((r) => r.id === "distritos")!;
-    expect(leyendaRecurso(dataset, distritos).map((e) => e.tipo)).toEqual(["poligono"]);
-    const taxi = dataset.recursos.find((r) => r.id === "paradas-de-taxi")!;
+    const limites = buscarRecurso(catalogo, DISTRITOS)!;
+    const distritos = limites.recurso;
+    expect(leyendaRecurso(limites.dataset, distritos).map((e) => e.tipo)).toEqual([
+      "poligono",
+    ]);
+    const { dataset, recurso: taxi } = buscarRecurso(catalogo, TAXI)!;
     expect(leyendaRecurso(dataset, taxi)[0]?.etiqueta).toBe("Paradas de Taxi");
     expect(limitesUnion([taxi, distritos])?.[0]).toEqual([
       distritos.bbox[0],
@@ -381,9 +398,8 @@ describe("gestor de capas del catálogo", () => {
   });
 
   it("gestiona la transparencia por color y la aplica en MapLibre", async () => {
-    const dataset = catalogo.datasets.find((d) => d.id === "movilidad-cartografia")!;
-    const distritos = dataset.recursos.find((r) => r.id === "distritos")!;
-    const taxi = dataset.recursos.find((r) => r.id === "paradas-de-taxi")!;
+    const distritos = buscarRecurso(catalogo, DISTRITOS)!.recurso;
+    const taxi = buscarRecurso(catalogo, TAXI)!.recurso;
     const base = { relleno: "#112233", contorno: "#445566" };
     expect(opacidadesEstilo(distritos, base)).toEqual({ relleno: 0.28, contorno: 1 });
     expect(opacidadesEstilo(taxi, base)).toEqual({ relleno: 1, contorno: 1 });
@@ -555,7 +571,7 @@ describe("gestor de capas del catálogo", () => {
 });
 
 describe("recursos municipales con geometrías mixtas", () => {
-  const dataset = catalogo.datasets.find((d) => d.id === "movilidad-cartografia")!;
+  const dataset = catalogo.datasets.find((d) => d.id === "movilidad-aparcamiento")!;
 
   it.each(["bus", "zona-azul"])(
     "%s dibuja líneas y puntos y muestra ambos símbolos en la leyenda",
@@ -584,4 +600,57 @@ describe("recursos municipales con geometrías mixtas", () => {
       expect(falso.capas).toContain(`catalogo:${ref}:circle`);
     },
   );
+});
+
+describe("enlaces antiguos a movilidad-cartografia", () => {
+  const antiguos = [
+    "zonas-carga-descarga-geojson",
+    "distritos",
+    "paradas-de-taxi",
+    "bicicletas",
+    "bus",
+    "motos",
+    "parking",
+    "puntos-de-recarga",
+    "zonas-pmr",
+    "zona-azul",
+    "banos-arabes",
+    "casas-y-palacios",
+    "esculturas",
+    "iglesias-fernandinas",
+    "monumentos",
+    "museos",
+    "oficinas-de-atencion",
+    "dependencias-municipales",
+    "puertas-y-murallas",
+    "teatros",
+    "cpa-mayores",
+    "ecoparques-puntos",
+    "patios-2023",
+    "fuentes-y-jardines",
+    "colegios",
+    "centros-servicios-sociales",
+    "ayuntamiento",
+  ];
+
+  it.each(antiguos)("carga la capa de %s", async (id) => {
+    const [ref] = parsearReferencias(`?catalogo=movilidad-cartografia/${id}`);
+    const { recurso } = buscarRecurso(catalogo, ref!)!;
+    expect(recurso.id).toBe(id);
+    const falso = mapaFalso();
+    const gestor = crearGestorCapasCatalogo(
+      falso.mapa as unknown as MapaCatalogo,
+      catalogo,
+      {
+        onChange: () => {},
+        onMensaje: () => {},
+        obtenerGeoJson: async () =>
+          JSON.parse(
+            readFileSync(resolve(process.cwd(), "public", recurso.archivo), "utf8"),
+          ) as GeoJSON.GeoJSON,
+      },
+    );
+    expect(await gestor.cargar(ref!)).toBe(true);
+    expect(gestor.capas().map((c) => c.ref)).toEqual([ref]);
+  });
 });

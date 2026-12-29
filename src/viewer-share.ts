@@ -2,6 +2,7 @@
  * Enlace permanente de una vista del visor (spec `compartir-vista`): todo el
  * estado viaja en la URL. Lógica pura: leer y escribir `URLSearchParams`.
  */
+import { resolverReferencia } from "./catalogo-data";
 import { ajustarAlBbox, tieneModulo, type ComposicionVisor } from "./viewer-apps";
 import { DEFAULT_BASEMAP_ID, isBasemapId, type BasemapId } from "./viewer-basemaps";
 import type { MenuHerramientas, Vista } from "./viewer-capabilities";
@@ -133,16 +134,19 @@ export function leerVista(
     const refs = parsearReferencias(search);
     const pedidas = (params.get(CATALOGO_PARAM) ?? "")
       .split(",")
-      .filter((parte) => parte.trim() !== "");
-    if (pedidas.some((parte) => !refs.includes(parte.trim()))) {
+      .map((parte) => parte.trim())
+      .filter((parte) => parte !== "")
+      .map(resolverReferencia);
+    if (pedidas.some((ref) => !refs.includes(ref))) {
       avisos.push("El enlace incluye capas no válidas, que se han ignorado.");
     }
     const ocultas = (params.get("ocultas") ?? "")
       .split(",")
       .map((parte) => parte.trim())
-      .filter((parte) => parte !== "");
-    resultado.ocultas = ocultas.filter((ref) => refs.includes(ref));
-    if (resultado.ocultas.length !== ocultas.length) {
+      .filter((parte) => parte !== "")
+      .map(resolverReferencia);
+    resultado.ocultas = [...new Set(ocultas.filter((ref) => refs.includes(ref)))];
+    if (ocultas.some((ref) => !refs.includes(ref))) {
       avisos.push("El enlace oculta capas que no incluye; se han ignorado.");
     }
   }

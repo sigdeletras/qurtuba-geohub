@@ -1767,7 +1767,7 @@
       "recolector-dataset",
       "licencia-ckan-municipal"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "qurtuba-validate-registry, qurtuba-collect y qurtuba-provenance sin errores.",
       "index.json con 9 conjuntos y 35 recursos municipales; dera-*, cdau-* y espand-* sin cambios.",
@@ -1776,6 +1776,7 @@
       "./init.sh en verde y pruebas actualizadas; validación con feature-validator."
     ],
     "evidence": [
+      "Validación independiente (feature-validator, 2026-12-29): accept; PR #248. Aceptación propuesta, efectiva al integrar. Pendiente de comprobación manual: móvil real, accesibilidad, Firefox/Safari, decisión sobre paradas de taxi (ADR 0009, punto 6) y casos de datos personales.",
       "Gates del coordinador (2026-12-29): ./init.sh en el worktree con exit 0 tras la implementación y árbol limpio.",
       "2026-12-29: qurtuba-validate-registry, qurtuba-collect (35 capturados, 1 referencia externa) y qurtuba-provenance (10 documentos) sin errores.",
       "index.json: 9 conjuntos y 35 recursos municipales (resolución B1); dera-*, cdau-*, espand-* y los 6 recursos anteriores sin cambios; SHA-256 coincidentes con el manifiesto y en clon limpio.",

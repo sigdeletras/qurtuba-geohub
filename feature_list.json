@@ -1762,20 +1762,21 @@
     "id": "catalogo-geojson-municipal",
     "area": "datos",
     "title": "Completar en el catálogo los GeoJSON del portal municipal",
-    "user_visible_behavior": "El catálogo y el visor ofrecen 30 recursos GeoJSON municipales más, con ficha, descarga, visualización, licencia CC BY 3.0 y atribución; la parte municipal pasa de 4 a 10 conjuntos y de 6 a 36 recursos.",
+    "user_visible_behavior": "El catálogo y el visor ofrecen 29 recursos GeoJSON municipales más, con ficha, descarga, visualización, licencia CC BY 3.0 y atribución; la parte municipal pasa de 4 a 9 conjuntos y de 6 a 35 recursos.",
     "depends_on": [
       "recolector-dataset",
       "licencia-ckan-municipal"
     ],
-    "status": "in_progress",
+    "status": "passing",
     "verification": [
       "qurtuba-validate-registry, qurtuba-collect y qurtuba-provenance sin errores.",
-      "index.json con 10 conjuntos y 36 recursos municipales; dera-*, cdau-* y espand-* sin cambios.",
+      "index.json con 9 conjuntos y 35 recursos municipales; dera-*, cdau-* y espand-* sin cambios.",
       "Coordenadas en longitud/latitud dentro del término; revisión de datos personales en atributos.",
       "Carga en visor (incluidas geometrías mixtas y entidades sin geometría) y HTML de atributos no interpretado.",
       "./init.sh en verde y pruebas actualizadas; validación con feature-validator."
     ],
     "evidence": [
+        "Gates del coordinador (2026-12-29): ./init.sh en el worktree con exit 0 tras la implementación y árbol limpio.",
       "2026-12-29: qurtuba-validate-registry, qurtuba-collect (35 capturados, 1 referencia externa) y qurtuba-provenance (10 documentos) sin errores.",
       "index.json: 9 conjuntos y 35 recursos municipales (resolución B1); dera-*, cdau-*, espand-* y los 6 recursos anteriores sin cambios; SHA-256 coincidentes con el manifiesto y en clon limpio.",
       "29 recursos nuevos con todos los vértices dentro del término DERA; revisión de atributos con script (correos, teléfonos, DNI, matrículas, tratamientos) y lectura manual, sin exclusiones adicionales.",

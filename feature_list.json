@@ -1838,7 +1838,7 @@
     "depends_on": [
       "portada-hero-accesos-ia-resumen"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Cada término del glosario (8 como máximo) se define una sola vez, desde una constante única.",
       "La portada enlaza al glosario y cada término técnico de la lista lleva, en su primera aparición, explicación o enlace al glosario.",
@@ -1849,6 +1849,8 @@
       "2026-12-29: implementado en feat/243-jerga-glosario (72d7479) por el implementador de la factoría (sonnet, effort medium); especificación docs/specs/portada-jerga-glosario.md (opus, effort high).",
       "2026-12-29: gates ejecutados por el coordinador en el worktree: ./init.sh en verde (npm run check con 514 tests en 35 ficheros según el implementador, npm run build y Cuaderno generado) y git status --porcelain vacío.",
       "2026-12-29: medidas del implementador en Chrome headless contra npm run dev, sin desbordamiento horizontal a 320, 768 y 1280 px (glosario apilado a 320 y 768 px y en dos columnas a 1280 px); los enlaces #glosario-* dejan el término a 76 px del borde, por debajo del índice fijo (58 px).",
+      "2026-12-29: validación independiente (subagente opus, effort high, sin el contexto de implementación): accept, sin hallazgos critical, high ni medium. npm run check (514 tests en 35 ficheros), npm run build y checks de Python en verde; Chrome headless sobre vite preview sin desbordamiento horizontal a 320, 768, 900 y 1280 px; los siete enlaces del glosario se alcanzan con Tab y llevan al destino a 76 px, por debajo del índice fijo; contraste de IoT 9,32:1; sin errores de consola. Hallazgo bajo sin resolver: IoT pasa a verde al pasar el ratón sobre la tarjeta burdeos (contraste aún suficiente).",
+      "2026-12-29: checks quality de la PR #251 en verde. Pendiente del mantenedor: revisión de las definiciones y prueba con lector de pantalla. El estado accepted se hace efectivo al integrar la PR.",
       "Sin verificar: teclado, lector de pantalla, móvil real, Firefox y Safari. Decididos sin consultar: PA-1 a PA-5 de la especificación (seis términos en el glosario, LiDAR fuera, hero sin cambios, glosario al final de Capacidades, enlace directo desde Proyecto)."
     ],
     "notes": "Nivel L1. Issue #243: https://github.com/sigdeletras/qurtuba-geohub/issues/243."

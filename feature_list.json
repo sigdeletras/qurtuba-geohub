@@ -1797,7 +1797,7 @@
       "2026-12-29: implementado en feat/242-hero-accesos-ia (fae8e0d) por el implementador de la factoría (sonnet, effort medium); especificación docs/specs/portada-hero-accesos-ia-resumen.md (opus, effort high).",
       "2026-12-29: gates ejecutados por el coordinador en el worktree: ./init.sh en verde (npm run check con 485 tests según el implementador, npm run build y Cuaderno generado) y git status --porcelain vacío.",
       "2026-12-29: medidas del implementador en Chrome headless contra npm run dev, sin desbordamiento horizontal en la portada y en Cómo se construye a 320, 768 y 1280 px (hero en tres filas, una y una).",
-      "Sin verificar: móvil real, Firefox, Safari y lector de pantalla. Decididos sin consultar: PA-1 a PA-6 de la especificación (Explorador sustituye a Explorar Córdoba, tarjeta Sección editorial, apartado lineas-ia primero, sin Vista aérea 3D en el hero). No probados: teclado y foco."
+      "Sin verificar: móvil real, Firefox, Safari y lector de pantalla. Decididos sin consultar: PA-1 a PA-6 de la especificación (Explorador sustituye a Explorar Córdoba, tarjeta Sección editorial, apartado lineas-ia primero, sin Vista aérea 3D en el hero). Teclado y foco comprobados por el validador solo en el hero, en Chrome headless de escritorio."
     ],
     "notes": "Nivel L1. Issue #242: https://github.com/sigdeletras/qurtuba-geohub/issues/242."
   }

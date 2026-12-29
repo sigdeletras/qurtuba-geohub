@@ -51,6 +51,16 @@
 
 ## Registro de sesiones
 
+### Sesión 113
+
+- Fecha: 2026-12-29
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), coordinador de la factoría. Especificación: subagente `opus`, effort `high`. Implementación: subagente `sonnet`, effort `medium`. Validación independiente: subagente `opus`, effort `high`.
+- Objetivo: Issue #242 (L1), accesos rápidos en el hero y resumen de IA y Cuaderno en la portada. Pendiente de integración.
+- Resultado: hero con tres accesos (Explorador, Gemelo urbano, Cuaderno) más «Cómo se organiza»; capítulos 03 y 05 reducidos a un párrafo y un enlace; detalle de IA en el nuevo apartado `#lineas-ia` de «Cómo se construye»; «Cuaderno» aparece 4 veces en `<main>`. `./init.sh` en verde ejecutado por el coordinador (485 tests) y validación independiente `accept`, sin vueltas de corrección.
+- Decisiones tomadas sin consultar: PA-1 a PA-6 de la especificación (Explorador sustituye a «Explorar Córdoba», recuento de «Cuaderno» sobre `<main>`, `#lineas-ia` como primer apartado, tarjeta «Sección editorial», sin Vista aérea 3D en el hero); se revierte la decisión de #113 que prohibía las líneas de IA en «Cómo se construye».
+- Limitación: anchuras y teclado del hero medidos en Chrome headless de escritorio; no en móvil real, Firefox, Safari ni con lector de pantalla. Hallazgos bajos del validador sin resolver: el índice de «Cómo se construye» no llama a `initChapterIndex` (franja blanca sobre el burdeos), los tests del traslado usan fragmentos y no párrafos completos, y hay un hueco sobre el `h2` de los capítulos 03 y 05 a 1280 px.
+
 ### Sesión 112
 
 - Fecha: 2026-12-29

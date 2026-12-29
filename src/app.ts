@@ -63,7 +63,7 @@ const AMBITOS = [
     descripcion:
       "Memoria editorial de metodologías, decisiones técnicas, formación y transferencia de conocimiento.",
     enlace: "./cuaderno/",
-    enlaceTexto: "Abrir Cuaderno",
+    enlaceTexto: "Abrir la sección editorial",
   },
 ] as const;
 
@@ -226,7 +226,9 @@ export function renderApp(root: HTMLElement): void {
           >.
         </p>
         <div class="hero-actions">
-          <a class="primary-link" href="./visor.html">Explorar Córdoba</a>
+          <a class="primary-link" href="./visor.html">Explorador</a>
+          <a class="outline-link" href="./gemelo.html">Gemelo urbano</a>
+          <a class="outline-link" href="./cuaderno/">Cuaderno</a>
           <a class="secondary-link" href="#plataforma">Cómo se organiza</a>
         </div>
       </section>
@@ -284,7 +286,7 @@ export function renderApp(root: HTMLElement): void {
         <div class="chapter-grid chapter-grid--intro">
           <h2 id="plataforma-title">Cinco ámbitos, un mismo territorio.</h2>
           <p class="section-intro">
-            Datos, Explorar, Analizar, Laboratorio y Cuaderno organizan la
+            Estos ámbitos organizan la
             plataforma sin exigir que todas las capacidades estén disponibles a
             la vez. Los estados indican la situación real de cada ámbito.
           </p>
@@ -295,68 +297,19 @@ export function renderApp(root: HTMLElement): void {
 
       <section class="chapter chapter--lab lab" data-chapter="03" id="laboratorio" aria-labelledby="laboratorio-title">
         <header class="chapter-head">
-          <p class="eyebrow">Línea transversal · Laboratorio y Cuaderno</p>
+          <p class="eyebrow">Línea transversal · Laboratorio</p>
         </header>
         <div class="chapter-grid chapter-grid--intro">
           <h2 id="laboratorio-title">IA en Qurtuba</h2>
-          <p class="section-intro">
-            La inteligencia artificial forma parte de cómo construimos Qurtuba
-            y abre nuevas posibilidades de experimentación en el ámbito
-            geoespacial.
-          </p>
-        </div>
-        <div class="lab-primary">
-          <div class="lab-primary__content">
-            <p class="eyebrow">Línea principal · Método actual</p>
-            <h3>Desarrollo agéntico</h3>
-            <p>
-              Qurtuba GeoHub se está construyendo con el apoyo activo de la
-              inteligencia artificial mediante un enfoque de desarrollo
-              agéntico.
-            </p>
-            <p>
-              Los agentes participan en distintas fases de ingeniería de
-              software: análisis, especificación, planificación, programación,
-              documentación y validación.
-            </p>
-            <p>
-              La dirección técnica, las decisiones y la supervisión del proceso
-              corresponden a una persona. La revisión y la validación final
-              siguen siendo humanas.
+          <div class="chapter-summary">
+            <p class="section-intro">
+              La inteligencia artificial forma parte de cómo construimos Qurtuba,
+              con dirección y validación humanas, y abre nuevas posibilidades de
+              experimentación en el ámbito geoespacial. No hay funcionalidades de
+              IA comprometidas ni asistentes conversacionales en producción.
             </p>
             <a class="text-link" href="./como-se-construye.html">Cómo se construye Qurtuba →</a>
           </div>
-          <aside class="lab-note" aria-labelledby="lab-note-title">
-            <h3 id="lab-note-title">Criterio y supervisión humana.</h3>
-            <p>
-              La IA amplía la capacidad de trabajo, pero no sustituye el
-              conocimiento geográfico, el criterio técnico ni la responsabilidad
-              sobre el resultado.
-            </p>
-          </aside>
-        </div>
-        <div class="lab-secondary-grid">
-          <article class="lab-secondary-card">
-            <p class="eyebrow">Experimentación y transferencia</p>
-            <h3>IA aplicada a SIG y análisis geográfico</h3>
-            <p>
-              Investigación y experimentación con datos ráster y vectoriales,
-              análisis territorial, automatización de procesos SIG y herramientas
-              geoespaciales. Una línea de aprendizaje y transferencia profesional,
-              no una capacidad que se dé por integrada en Qurtuba.
-            </p>
-          </article>
-          <article class="lab-secondary-card">
-            <p class="eyebrow">Línea exploratoria</p>
-            <h3>IA integrada en la plataforma</h3>
-            <p>
-              Investigación sobre posibles aplicaciones para consultar,
-              interpretar y explotar información geoespacial. Su desarrollo
-              dependerá de casos de uso justificados y de evaluar utilidad,
-              coste, privacidad y mantenimiento. No hay funcionalidades de IA
-              comprometidas ni asistentes conversacionales en producción.
-            </p>
-          </article>
         </div>
       </section>
 
@@ -384,13 +337,13 @@ export function renderApp(root: HTMLElement): void {
           </article>
           <article class="capability-card">
             ${estadoTarjeta(ESTADO_ELEMENTOS.cuaderno)}
-            <h3>Cuaderno editorial</h3>
+            <h3>Sección editorial</h3>
             <p>
               Publica metodologías, experiencias, decisiones técnicas,
               formación y aplicaciones profesionales de la IA a los SIG. No es
               un blog corporativo ni un registro automático de actividad.
             </p>
-            <a class="card-link" href="./cuaderno/">Abrir Cuaderno</a>
+            <a class="card-link" href="./cuaderno/">Abrir la sección editorial</a>
           </article>
           <article class="capability-card">
             ${estadoTarjeta(ESTADO_ELEMENTOS.catalogo)}
@@ -434,34 +387,17 @@ export function renderApp(root: HTMLElement): void {
         <header class="chapter-head">
           <p class="eyebrow">Cuaderno</p>
         </header>
-        <div class="notebook-grid">
-          <div class="chapter-lead">
-            <h2 id="cuaderno-title">Memoria de método y aprendizaje.</h2>
-            <div class="prose">
-              <p>
-                Cuaderno es la sección editorial de Qurtuba GeoHub. Recoge
-                metodologías, experiencias profesionales, decisiones técnicas,
-                formación y aplicaciones de la IA a los SIG con contexto y
-                fuentes.
-              </p>
-              <p>
-                No publica automáticamente actividad de redes sociales, no
-                reproduce artículos completos sin revisar derechos y edición y no
-                se convierte en un diario de commits. Cada texto debe aportar
-                conocimiento reutilizable.
-              </p>
-            </div>
-          </div>
-          <aside class="notebook-card" aria-labelledby="notebook-card-title">
-            <p class="eyebrow">Acceso editorial</p>
-            <h3 id="notebook-card-title">Leer, entender, reutilizar.</h3>
-            <p>
-              Una pieza de demostración publicada y un flujo editorial en
-              evolución. El Cuaderno crecerá con metodologías, casos y
-              aprendizajes del proyecto.
+        <div class="chapter-grid chapter-grid--intro">
+          <h2 id="cuaderno-title">Memoria de método y aprendizaje.</h2>
+          <div class="chapter-summary">
+            <p class="section-intro">
+              Es la sección editorial de Qurtuba GeoHub. Recoge metodologías,
+              experiencias profesionales, decisiones técnicas, formación y
+              aplicaciones de la IA a los SIG con contexto y fuentes. Por ahora
+              contiene una pieza de demostración.
             </p>
-            <a class="primary-link" href="./cuaderno/">Abrir Cuaderno</a>
-          </aside>
+            <a class="primary-link" href="./cuaderno/">Abrir la sección editorial</a>
+          </div>
         </div>
       </section>
 

@@ -1781,6 +1781,29 @@
     "notes": "Nivel L1. Issue #241: https://github.com/sigdeletras/qurtuba-geohub/issues/241."
   },
   {
+    "id": "portada-hero-accesos-ia-resumen",
+    "area": "publicacion",
+    "title": "Añadir accesos rápidos al hero y resumir IA y Cuaderno en la portada",
+    "user_visible_behavior": "Una persona visitante ve en el hero tres accesos rápidos (Explorador, Gemelo urbano y Cuaderno) y, en la portada, un bloque breve de IA y menos menciones al Cuaderno, con el detalle en «Cómo se construye».",
+    "depends_on": [],
+    "status": "accepted",
+    "verification": [
+      "El hero contiene tres enlaces con href a visor.html, gemelo.html y cuaderno/; el h1 y el párrafo hero-copy no cambian.",
+      "No quedan cuatro llamadas a la acción equivalentes en el hero.",
+      "El bloque IA de la portada es un párrafo corto con enlace a «Cómo se construye», cuyo contenido está en esa página; «Cuaderno» aparece como máximo 4 veces en la portada.",
+      "Menú, índice de capítulos y leyenda de estados siguen funcionando; sin desbordamiento horizontal a 320, 768 y 1280 px; npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [
+      "2026-12-29: implementado en feat/242-hero-accesos-ia (fae8e0d) por el implementador de la factoría (sonnet, effort medium); especificación docs/specs/portada-hero-accesos-ia-resumen.md (opus, effort high).",
+      "2026-12-29: gates ejecutados por el coordinador en el worktree: ./init.sh en verde (npm run check con 485 tests según el implementador, npm run build y Cuaderno generado) y git status --porcelain vacío.",
+      "2026-12-29: medidas del implementador en Chrome headless contra npm run dev, sin desbordamiento horizontal en la portada y en Cómo se construye a 320, 768 y 1280 px (hero en tres filas, una y una).",
+      "2026-12-29: validación independiente (subagente opus, effort high, sin el contexto de implementación): accept, sin hallazgos critical, high ni medium. npm run check (485 tests en 34 ficheros), npm run build y checks de Python en verde; Chrome headless sobre vite preview sin desbordamiento horizontal a 320, 375, 768 y 1280 px en la portada y en Cómo se construye; tabulador recorre los cuatro enlaces del hero con foco visible. Hallazgos bajos sin resolver: índice de Cómo se construye sin initChapterIndex, tests del traslado con fragmentos y hueco sobre el h2 de los capítulos 03 y 05 a 1280 px.",
+      "2026-12-29: checks quality de la PR #249 en verde. Pendiente del mantenedor: revisión visual a 320, 768 y 1280 px. El estado accepted se hace efectivo al integrar la PR.",
+      "Sin verificar: móvil real, Firefox, Safari y lector de pantalla. Decididos sin consultar: PA-1 a PA-6 de la especificación (Explorador sustituye a Explorar Córdoba, tarjeta Sección editorial, apartado lineas-ia primero, sin Vista aérea 3D en el hero). Teclado y foco comprobados por el validador solo en el hero, en Chrome headless de escritorio."
+    ],
+    "notes": "Nivel L1. Issue #242: https://github.com/sigdeletras/qurtuba-geohub/issues/242."
+      },
+  {
     "id": "catalogo-geojson-municipal",
     "area": "datos",
     "title": "Completar en el catálogo los GeoJSON del portal municipal",

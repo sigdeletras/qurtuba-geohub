@@ -308,7 +308,43 @@ main {
   background: var(--signal-strong);
 }
 
+.outline-link {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  padding: 0.75rem 1.15rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: 0.95rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.outline-link:hover {
+  background: var(--signal-soft);
+}
+
+.chapter-summary {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.chapter-summary .section-intro {
+  margin: 0;
+}
+
+.chapter-summary .text-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
 .primary-link:focus-visible,
+.outline-link:focus-visible,
 .secondary-link:focus-visible,
 .wordmark:focus-visible,
 .card-link:focus-visible {
@@ -3195,27 +3231,6 @@ main {
   color: var(--ink);
 }
 
-.notebook-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
-  gap: clamp(2rem, 5vw, 4rem);
-  align-items: start;
-}
-
-.notebook-grid .chapter-lead h2 {
-  max-width: 14ch;
-  margin-bottom: 1.5rem;
-}
-
-.notebook-card {
-  padding: clamp(1.5rem, 3vw, 2rem);
-  border: 0;
-  border-top: 3px solid var(--signal);
-  border-radius: 0;
-  background: var(--paper);
-  box-shadow: var(--elevation-card);
-}
-
 .areas-note,
 .pending-note {
   padding: 0 0 0 1.25rem;
@@ -3229,7 +3244,6 @@ main {
   border-left-color: var(--green-200);
 }
 
-.notebook-card h3,
 .areas-note h4,
 .pending-note h4 {
   margin: 0;
@@ -3420,13 +3434,6 @@ main {
   color: var(--green-200);
 }
 
-.lab-primary__content .text-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  margin-top: 0.5rem;
-}
-
 .lab-secondary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3457,6 +3464,10 @@ main {
 
 .lab-secondary-card .eyebrow {
   color: var(--green-200);
+}
+
+.lab-secondary-grid > .lab-note {
+  grid-column: 1 / -1;
 }
 
 .lab-note {
@@ -3569,26 +3580,6 @@ main {
 .pending-note ul {
   margin-top: 0.75rem;
   font-size: 0.9rem;
-}
-
-.notebook-card h3 {
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
-  letter-spacing: -0.04em;
-  line-height: 1.08;
-}
-
-.notebook-card .eyebrow {
-  margin-bottom: 0.5rem;
-}
-
-.notebook-card p:not(.eyebrow) {
-  color: var(--muted);
-  font-size: 0.94rem;
-  line-height: 1.65;
-}
-
-.notebook-card .primary-link {
-  margin-top: 0.5rem;
 }
 
 .principle-grid {
@@ -3779,10 +3770,6 @@ main {
     margin-top: 0;
   }
 
-  .notebook-grid {
-    grid-template-columns: 1fr;
-  }
-
   .lab-grid,
   .lab-primary,
   .lab-secondary-grid {
@@ -3963,10 +3950,6 @@ main {
 }
 
 @media (max-width: 400px) {
-  .notebook-card {
-    padding: 1.15rem;
-  }
-
   .chapter::after {
     display: none;
   }

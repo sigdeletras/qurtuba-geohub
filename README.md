@@ -44,7 +44,7 @@ El proyecto distingue tres líneas de trabajo de IA:
 - **IA aplicada a SIG y análisis geográfico:** experimentación, aprendizaje y transferencia profesional.
 - **IA integrada en la plataforma:** investigación exploratoria, sin funcionalidades comprometidas ni capacidades en producción.
 
-La landing presenta esta jerarquía en el apartado «IA en Qurtuba».
+La landing resume la IA en el apartado «IA en Qurtuba» y enlaza a «Cómo se construye Qurtuba», que detalla esta jerarquía.
 
 Consulta la [especificación de la página «Cómo se construye Qurtuba»](docs/specs/como-se-construye-qurtuba.md) y la documentación de [desarrollo asistido por IA](docs/ai-development.md) para conocer el método y sus controles.
 

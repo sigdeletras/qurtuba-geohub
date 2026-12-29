@@ -1829,5 +1829,23 @@
       "npm run check (498 tests Vitest), npm run build, gates Python (329 pytest) y ./init.sh en verde; Edge headless: 29 capas sin errores de consola y ficha a 375 y 1280 px sin desbordamiento."
     ],
     "notes": "Nivel L1. Issue #246: https://github.com/sigdeletras/qurtuba-geohub/issues/246. Modo autónomo."
+  },
+  {
+    "id": "portada-jerga-glosario",
+    "area": "publicacion",
+    "title": "Reducir la jerga de la portada y añadir un glosario breve",
+    "user_visible_behavior": "Una persona visitante lee la portada sin tropezar con términos técnicos sin explicar (LOD1, PNOA, malla, gemelo digital, IoT, LiDAR) y dispone de un glosario breve enlazable desde la portada.",
+    "depends_on": [
+      "portada-hero-accesos-ia-resumen"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Cada término del glosario (8 como máximo) se define una sola vez, desde una constante única.",
+      "La portada enlaza al glosario y cada término técnico de la lista lleva, en su primera aparición, explicación o enlace al glosario.",
+      "Las definiciones no introducen afirmaciones sobre capacidades no disponibles.",
+      "El glosario usa una lista de definiciones semántica (dl) y es accesible por teclado y lector de pantalla; npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1. Issue #243: https://github.com/sigdeletras/qurtuba-geohub/issues/243."
   }
 ]

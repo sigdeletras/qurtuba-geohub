@@ -963,6 +963,50 @@
       ]
     },
     {
+      "id": "contenedores-papeleras",
+      "titulo": "Contenedores / papeleras",
+      "descripcion": "Localización de contenedores y papeleras de Córdoba.",
+      "temas": [
+        "residuos-economia-circular"
+      ],
+      "productor": "Ayuntamiento de Córdoba",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2024-01-17",
+      "licencia": {
+        "id": "CC-BY-3.0",
+        "nombre": "Creative Commons Atribución 3.0",
+        "url": "https://www.cordoba.es/aviso-legal"
+      },
+      "atribucion": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+      "fuente_url": "https://datosabiertos.cordoba.es/ckan/dataset/contenedores-papeleras",
+      "formato": "GeoJSON",
+      "color": "#7a6a00",
+      "recursos": [
+        {
+          "id": "contenedores-papeleras-visualizacion",
+          "nombre": "Contenedores / papeleras",
+          "descripcion": "Puntos de contenedores y papeleras. 5 puntos quedan fuera del término municipal y 11 entidades no tienen geometría.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/contenedores-papeleras/contenedores-papeleras-visualizacion.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/4afa9d65-c410-44b5-a1fd-0de2dfde73e1/resource/5fedc462-03ab-455f-87de-88e371def533/download/contenedores.geojson",
+          "bytes": 1369500,
+          "sha256": "b2ac4512dc353130724ac4f5a67edd05998927bb0027efe20f0bd73f3e1e567a",
+          "entidades": 5791,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.937649,
+            37.733167,
+            -4.591251,
+            38.021309
+          ]
+        }
+      ]
+    },
+    {
       "id": "zonas-esparcimiento-canino-zec",
       "titulo": "Zonas Esparcimiento Canino (ZEC)",
       "descripcion": "Localización de las zonas de esparcimiento canino de Córdoba.",
@@ -2022,7 +2066,7 @@
     {
       "id": "dera-sistema-urbano",
       "titulo": "DERA · Sistema urbano",
-      "descripcion": "Capas del sistema urbano de DERA: poblaciones, núcleos urbanos, entidades de población y zonas verdes, recortadas al término municipal de Córdoba.",
+      "descripcion": "Capas del sistema urbano de DERA: poblaciones, núcleos urbanos y entidades de población, recortadas al término municipal de Córdoba.",
       "temas": [
         "ciudad-limites"
       ],
@@ -2118,33 +2162,6 @@
           ]
         },
         {
-          "id": "t07-06-zonaverde",
-          "nombre": "Zonas verdes",
-          "descripcion": "Zonas verdes públicas de uso predominantemente recreativo, como parques, jardines, parques infantiles, parques caninos y plazas o zonas naturales suburbanas que se gestionan como parques urbanos. La información relativa a zonas verdes ha sido obtenida de OpenStreetMap, posteriormente ha pasado un proceso de depuración para agrupar la tipología descargada en Parques, Jardines, Plazas y Parques Caninos. Se ha complementado con datos procedentes de la Base Cartográfica de Andalucía (BCA).",
-          "formato": "GeoJSON",
-          "archivo": "data/catalogo/dera/dera-sistema-urbano/t07-06-zonaverde.geojson",
-          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
-          "bytes": 197666,
-          "sha256": "1be97d0181cd76087c02d69ff3d1c7845a07df3c4ca372c439c9ebe5bf978b63",
-          "entidades": 336,
-          "geometria": [
-            "MultiPolygon"
-          ],
-          "bbox": [
-            -4.928527,
-            37.831847,
-            -4.673469,
-            38.002663
-          ],
-          "transformaciones": [
-            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
-            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
-            "2 geometrías reparadas con make_valid tras el redondeo a 6 decimales (dera_fid 2189, 2194).",
-            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
-          ],
-          "nota_origen": "La información relativa a zonas verdes ha sido obtenida de OpenStreetMap, posteriormente ha pasado un proceso de depuración para agrupar la tipología descargada en Parques, Jardines, Plazas y Parques Caninos."
-        },
-        {
           "id": "t07-07-nucleosurbanos-pol",
           "nombre": "Núcleos urbanos",
           "descripcion": "Contiene las áreas de población correspondientes a los núcleos de población recogidos en el Nomenclátor o Padrón Continuo por Unidad Poblacional en el territorio de Andalucía, que publica el Instituto Nacional de Estadística (INE) anualmente. Según la definición del INE, el núcleo de población es \"el área del territorio identificada con un conjunto de al menos diez edificaciones, que están formando calles, plazas y otras vías urbanas. Por excepción, el número de edificaciones podrá ser inferior a 10, siempre que la población que habita las mismas supere los 50 habitantes\". Jerárquicamente, entre las Unidades Poblacionales del Nomenclátor, el Núcleo es una área de población de una entidad singular. Entre los núcleos de población, se diferencia entre las Cabeceras municipales (una sola Cabecera por municipio) y los núcleos secundarios. Un Núcleo INE se caracteriza por su nombre (topónimo proporcionado por el Nomenclátor) y su población. El conjunto de datos se actualiza una vez al año e incluye las modificaciones que anualmente estén recogidas en el Nomenclátor del INE (Datos 01/01/2023, publicado 23/01/2024). La capa \"Núcleo de población INE\" está relacionada con el Nomenclátor INE. Por lo tanto, la construcción de la capa necesita el Nomenclátor INE y la capa de agrupaciones de población (capa \"d_agrupacion\" interna a SIPob). Geométricamente, este conjunto de datos se obtiene por agrupación de los edificios o grupo de edificios que se encuentran en una tabla interna a SIPob que representan las agrupaciones de población, seleccionando aquellas que cumplen las condiciones siguientes: 1. Llevar un código INE (11 dígitos) identificado como Núcleo en el Nomenclátor (tipo de entidad = 4 en el Nomenclátor INE). 2. Estar marcado específicamente como relacionado con el Nomenclátor INE (agr_and_id=S). La frecuencia de actualización del conjunto de datos es anual, según la publicación del conjunto de datos fuente (Nomenclátor INE). La capa se genera mediante un flujo FME. Los datos representados son poligonales. Página web del proyecto Sistema de Información de Poblaciones de Andalucía (SIPob): https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/sistema-de-informacion-de-poblaciones-de-andalucia-sipob",
@@ -2193,6 +2210,57 @@
             "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
             "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
           ]
+        }
+      ]
+    },
+    {
+      "id": "dera-zonas-verdes",
+      "titulo": "DERA · Zonas verdes",
+      "descripcion": "Capas de zonas verdes de DERA: parques, jardines, plazas y parques caninos, recortadas al término municipal de Córdoba.",
+      "temas": [
+        "medio-ambiente-zonas-verdes"
+      ],
+      "productor": "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2026-06-18",
+      "licencia": {
+        "id": "CC-BY-4.0",
+        "nombre": "Creative Commons Atribución 4.0",
+        "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/aviso-legal"
+      },
+      "atribucion": "Fuente: Instituto de Estadística y Cartografía de Andalucía",
+      "fuente_url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera",
+      "formato": "GeoJSON",
+      "color": "#c2410c",
+      "recursos": [
+        {
+          "id": "t07-06-zonaverde",
+          "nombre": "Zonas verdes",
+          "descripcion": "Zonas verdes públicas de uso predominantemente recreativo, como parques, jardines, parques infantiles, parques caninos y plazas o zonas naturales suburbanas que se gestionan como parques urbanos. La información relativa a zonas verdes ha sido obtenida de OpenStreetMap, posteriormente ha pasado un proceso de depuración para agrupar la tipología descargada en Parques, Jardines, Plazas y Parques Caninos. Se ha complementado con datos procedentes de la Base Cartográfica de Andalucía (BCA).",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/dera/dera-zonas-verdes/t07-06-zonaverde.geojson",
+          "url_origen": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/datos-espaciales-de-referencia-de-andalucia-dera/descarga-de-informacion",
+          "bytes": 197666,
+          "sha256": "1be97d0181cd76087c02d69ff3d1c7845a07df3c4ca372c439c9ebe5bf978b63",
+          "entidades": 336,
+          "geometria": [
+            "MultiPolygon"
+          ],
+          "bbox": [
+            -4.928527,
+            37.831847,
+            -4.673469,
+            38.002663
+          ],
+          "transformaciones": [
+            "Recorte por intersección con el término municipal de Córdoba (T13_01_TerminoMunicipal, cod_mun 14021, de DERA); las entidades que cruzan el límite se recortan y se marcan con dera_recortada.",
+            "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 6 decimales y polígonos con orientación RFC 7946.",
+            "2 geometrías reparadas con make_valid tras el redondeo a 6 decimales (dera_fid 2189, 2194).",
+            "Versión del pipeline: qurtuba-geohub-data 0.1.0 (extracción del 2026-12-21)."
+          ],
+          "nota_origen": "La información relativa a zonas verdes ha sido obtenida de OpenStreetMap, posteriormente ha pasado un proceso de depuración para agrupar la tipología descargada en Parques, Jardines, Plazas y Parques Caninos."
         }
       ]
     },

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parsearReferencias } from "./viewer-catalog-layers";
 import { leerVista, serializarVista, type EstadoCompartido } from "./viewer-share";
 import { EXPLORADOR, GEMELO, VISTA_AEREA } from "./viewer-test-support";
 
@@ -138,6 +139,36 @@ describe("enlace de la vista", () => {
     expect(leida.ocultas).toEqual(["movilidad-aparcamiento/bus"]);
     expect(leida.avisos).toEqual([]);
   });
+
+  it.each([
+    ["Explorador", EXPLORADOR, en2d],
+    ["Gemelo", GEMELO, en3d],
+  ])(
+    "%s: un enlace permanente antiguo de zonas verdes se comparte con la referencia nueva",
+    (_, app, contexto) => {
+      const antigua = "dera-sistema-urbano/t07-06-zonaverde";
+      const nueva = "dera-zonas-verdes/t07-06-zonaverde";
+      const poblaciones = "dera-sistema-urbano/t07-01-poblaciones";
+      const search = `?cam=-4.779400,37.888200,16.25,0.0,0.0&catalogo=${antigua},${poblaciones}&ocultas=${antigua}`;
+      const leida = leerVista(search, app, contexto);
+      expect(leida.ocultas).toEqual([nueva]);
+      expect(leida.avisos).toEqual([]);
+
+      const capas = parsearReferencias(search).map((ref) => ({
+        ref,
+        visible: !leida.ocultas.includes(ref),
+      }));
+      const ruta = serializarVista(app, {
+        camara: leida.camara!,
+        ...contexto,
+        vistaPorDefecto: contexto.vista,
+        capas,
+      });
+      const params = new URLSearchParams(buscar(ruta));
+      expect(params.get("catalogo")).toBe(`${nueva},${poblaciones}`);
+      expect(params.get("ocultas")).toBe(nueva);
+    },
+  );
 
   it("une la referencia antigua y la nueva del mismo recurso sin avisar", () => {
     const refs = "movilidad-cartografia/bus,movilidad-aparcamiento/bus";

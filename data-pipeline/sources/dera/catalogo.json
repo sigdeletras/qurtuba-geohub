@@ -156,17 +156,25 @@
       "id": "dera-sistema-urbano",
       "paquete": "07_sistema_urbano",
       "titulo": "DERA · Sistema urbano",
-      "descripcion": "Capas del sistema urbano de DERA: poblaciones, núcleos urbanos, entidades de población y zonas verdes, recortadas al término municipal de Córdoba.",
+      "descripcion": "Capas del sistema urbano de DERA: poblaciones, núcleos urbanos y entidades de población, recortadas al término municipal de Córdoba.",
       "temas": ["ciudad-limites"],
       "color": "#c2410c",
       "capas": [
         { "id": "T07_01_Poblaciones", "nombre": "Poblaciones" },
         { "id": "T07_02_EntidadSingular", "nombre": "Entidades singulares de población" },
         { "id": "T07_05_Edificacion", "nombre": "Edificaciones aisladas" },
-        { "id": "T07_06_ZonaVerde", "nombre": "Zonas verdes" },
         { "id": "T07_07_NucleosUrbanos_pol", "nombre": "Núcleos urbanos" },
         { "id": "T07_07_NucleosUrbanos_pun", "nombre": "Núcleos urbanos (puntos)" }
       ]
+    },
+    {
+      "id": "dera-zonas-verdes",
+      "paquete": "07_sistema_urbano",
+      "titulo": "DERA · Zonas verdes",
+      "descripcion": "Capas de zonas verdes de DERA: parques, jardines, plazas y parques caninos, recortadas al término municipal de Córdoba.",
+      "temas": ["medio-ambiente-zonas-verdes"],
+      "color": "#c2410c",
+      "capas": [{ "id": "T07_06_ZonaVerde", "nombre": "Zonas verdes" }]
     },
     {
       "id": "dera-tejido-economico-productivo",

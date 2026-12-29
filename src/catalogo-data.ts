@@ -284,11 +284,16 @@ const RECURSOS_REPARTIDOS: Record<string, string[]> = {
   ecoparques: ["ecoparques-puntos"],
 };
 
-const EQUIVALENCIAS = new Map<string, string>(
-  Object.entries(RECURSOS_REPARTIDOS).flatMap(([datasetId, ids]) =>
-    ids.map((id) => [`movilidad-cartografia/${id}`, `${datasetId}/${id}`]),
+const EQUIVALENCIAS = new Map<string, string>([
+  ...Object.entries(RECURSOS_REPARTIDOS).flatMap(([datasetId, ids]) =>
+    ids.map((id): [string, string] => [
+      `movilidad-cartografia/${id}`,
+      `${datasetId}/${id}`,
+    ]),
   ),
-);
+  // Las zonas verdes DERA tienen conjunto propio desde #255.
+  ["dera-sistema-urbano/t07-06-zonaverde", "dera-zonas-verdes/t07-06-zonaverde"],
+]);
 
 /** Referencia vigente de un recurso; sin equivalencia, la recibida. */
 export function resolverReferencia(referencia: string): string {

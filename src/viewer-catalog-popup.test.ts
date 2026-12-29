@@ -16,8 +16,8 @@ import {
 const catalogo = JSON.parse(
   readFileSync(resolve(process.cwd(), "public/data/catalogo/index.json"), "utf8"),
 ) as Catalogo;
-const TAXI = "movilidad-cartografia/paradas-de-taxi";
-const DISTRITOS = "movilidad-cartografia/distritos";
+const TAXI = "movilidad-aparcamiento/paradas-de-taxi";
+const DISTRITOS = "distritos-municipales/distritos";
 const estilo = { relleno: "#000000", contorno: "#ffffff" };
 const capa = (ref: string, visible = true): CapaCatalogo => ({ ref, visible, estilo });
 const entidad = (ref: string, propiedades: Record<string, unknown>) => ({
@@ -147,9 +147,9 @@ describe("popup de atributos del catálogo", () => {
 
 describe("popup con el HTML de los recursos municipales", () => {
   it.each([
-    "movilidad-cartografia/bicicletas",
-    "movilidad-cartografia/bus",
-    "movilidad-cartografia/zonas-pmr",
+    "movilidad-aparcamiento/bicicletas",
+    "movilidad-aparcamiento/bus",
+    "movilidad-aparcamiento/zonas-pmr",
     "red-municipal-de-bibliotecas/bibliotecas-visualizacion",
     "transporte-taxi/paradas-de-taxi-visualizacion",
   ])("%s se muestra como texto, sin elementos de los datos", (ref) => {

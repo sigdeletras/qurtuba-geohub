@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   contarPorTema,
   contarRecursos,
@@ -16,7 +16,12 @@ import {
   type Catalogo,
 } from "./catalogo-data";
 import { CORDOBA_BBOX } from "./geosearch";
-import { actualizarListado, renderFichaDataset, renderListado } from "./catalogo";
+import {
+  actualizarListado,
+  iniciarCatalogo,
+  renderFichaDataset,
+  renderListado,
+} from "./catalogo";
 
 const raiz = process.cwd();
 const catalogo = JSON.parse(
@@ -34,8 +39,8 @@ const dera = catalogo.datasets.filter((d) => d.id.startsWith("dera-"));
 const espand = catalogo.datasets.filter((d) => d.id.startsWith("espand-"));
 
 describe("datos del catálogo", () => {
-  it("incluye 9 datasets municipales, 12 de DERA, 1 de CDAU y 1 de ESPAND, con 14 temáticas y 177 recursos", () => {
-    expect(municipales).toHaveLength(9);
+  it("incluye 12 datasets municipales, 12 de DERA, 1 de CDAU y 1 de ESPAND, con 14 temáticas y 177 recursos", () => {
+    expect(municipales).toHaveLength(12);
     expect(dera).toHaveLength(12);
     expect(cdau).toHaveLength(1);
     expect(catalogo.temas).toHaveLength(14);
@@ -185,20 +190,17 @@ describe("datos del catálogo", () => {
 describe("filtros", () => {
   it("cuenta datasets por temática", () => {
     const cuentas = contarPorTema(catalogo);
-    expect([...cuentas.values()]).toEqual([4, 1, 1, 2, 1, 1, 2, 2, 4, 1, 2, 2, 1, 1]);
+    expect([...cuentas.values()]).toEqual([4, 1, 1, 2, 1, 1, 3, 2, 4, 1, 2, 2, 1, 1]);
   });
 
   it("suma los recursos por temática y en total", () => {
     const porTema = contarRecursosPorTema(catalogo);
-    expect(porTema.get("movilidad-transporte")).toBe(51);
-    expect(porTema.get("patrimonio-espacios-protegidos")).toBe(41);
-    expect(porTema.get("medio-fisico-territorio")).toBe(14);
-    expect(porTema.get("equipamientos-servicios")).toBe(63);
-    const suma = [...porTema.values()].reduce((a, b) => a + b, 0);
-    // Un conjunto con varios temas suma sus recursos en cada uno de ellos.
-    expect(suma).toBe(
-      catalogo.datasets.reduce((n, d) => n + d.recursos.length * d.temas.length, 0),
-    );
+    expect([...porTema.values()]).toEqual([
+      33, 1, 1, 3, 2, 14, 12, 24, 42, 2, 14, 12, 14, 3,
+    ]);
+    // Ningún conjunto tiene más de un tema: la suma por temática es el total.
+    expect(catalogo.datasets.every((d) => d.temas.length === 1)).toBe(true);
+    expect([...porTema.values()].reduce((a, b) => a + b, 0)).toBe(177);
     expect(contarRecursos(catalogo.datasets)).toBe(177);
     expect(contarRecursos([])).toBe(0);
   });
@@ -224,7 +226,7 @@ describe("filtros", () => {
       filtrarDatasets(catalogo, { texto: "FUENTES para beber" }).map((d) => d.id),
     ).toEqual(["fuentes-de-agua-para-beber"]);
     expect(filtrarDatasets(catalogo, { texto: "taxi" }).map((d) => d.id)).toEqual([
-      "movilidad-cartografia",
+      "movilidad-aparcamiento",
       "transporte-taxi",
     ]);
     expect(filtrarDatasets(catalogo, { texto: "inexistente" })).toEqual([]);
@@ -258,7 +260,12 @@ describe("filtros", () => {
       filtrarDatasets(catalogo, { desde: "2025-01-01", hasta: "2025-12-31" }).map(
         (d) => d.id,
       ),
-    ).toEqual(["movilidad-cartografia"]);
+    ).toEqual([
+      "movilidad-aparcamiento",
+      "patrimonio-cultura",
+      "equipamientos-municipales",
+      "distritos-municipales",
+    ]);
     expect(filtrarDatasets(catalogo, { desde: "2026-01-01" })).toHaveLength(14);
     expect(filtrarDatasets(catalogo, { hasta: "2024-02-28" }).map((d) => d.id)).toEqual(
       ["fuentes-de-agua-para-beber", "camaras-de-trafico", "transporte-taxi"],
@@ -281,13 +288,13 @@ describe("interfaz del catálogo", () => {
     const root = document.createElement("div");
     renderListado(root, catalogo, filtros);
     expect(root.querySelector("#cat-count")?.textContent).toBe(
-      "23 conjuntos de datos · 177 recursos en total",
+      "26 conjuntos de datos · 177 recursos en total",
     );
     expect(root.querySelectorAll(".cat-theme")).toHaveLength(14);
     expect(root.querySelector(".cat-theme__count")?.textContent).toBe(
-      "4 conjuntos de datos · 51 recursos",
+      "4 conjuntos de datos · 33 recursos",
     );
-    expect(root.querySelectorAll(".cat-card")).toHaveLength(23);
+    expect(root.querySelectorAll(".cat-card")).toHaveLength(26);
     for (const icono of root.querySelectorAll(".cat-theme .cat-icon")) {
       expect(icono.innerHTML).not.toBe("");
     }
@@ -313,7 +320,7 @@ describe("interfaz del catálogo", () => {
     const root = document.createElement("div");
     const dataset = catalogo.datasets[0]!;
     renderFichaDataset(root, catalogo, dataset, "./catalogo.html");
-    expect(root.querySelectorAll(".cat-resource")).toHaveLength(27);
+    expect(root.querySelectorAll(".cat-resource")).toHaveLength(9);
     const visor = root.querySelector<HTMLAnchorElement>(".cat-resource .primary-link");
     expect(visor?.getAttribute("href")).toBe(
       urlVisorRecurso(dataset.id, dataset.recursos[0]!.id),
@@ -328,6 +335,52 @@ describe("interfaz del catálogo", () => {
     expect(root.textContent).toContain("Fuente original");
     expect(root.querySelector(".cat-transform")).toBeNull();
     expect(root.textContent).toContain("sin modificar");
+  });
+
+  it.each([
+    ["movilidad-aparcamiento", 9],
+    ["patrimonio-cultura", 10],
+    ["equipamientos-municipales", 6],
+    ["distritos-municipales", 1],
+    ["ecoparques", 2],
+  ])("la ficha de %s ofrece sus %i recursos con su procedencia", (id, total) => {
+    const root = document.createElement("div");
+    const dataset = catalogo.datasets.find((d) => d.id === id)!;
+    renderFichaDataset(root, catalogo, dataset, "./catalogo.html");
+    const tarjetas = [...root.querySelectorAll(".cat-resource")];
+    expect(tarjetas).toHaveLength(total);
+    tarjetas.forEach((tarjeta, i) => {
+      const recurso = dataset.recursos[i]!;
+      expect(tarjeta.querySelector(".primary-link")?.getAttribute("href")).toBe(
+        urlVisorRecurso(id, recurso.id),
+      );
+      expect(tarjeta.querySelector(".secondary-link")?.getAttribute("href")).toBe(
+        `./data/catalogo/${id}/${recurso.id}.geojson`,
+      );
+    });
+    for (const texto of [dataset.licencia.id, dataset.atribucion, "Fuente original"]) {
+      expect(root.textContent).toContain(texto);
+    }
+    expect(root.querySelector(".cat-table")).not.toBeNull();
+  });
+
+  it("la ficha del conjunto retirado avisa de que no existe", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, json: async () => catalogo })),
+    );
+    window.history.replaceState(
+      null,
+      "",
+      "/catalogo.html?dataset=movilidad-cartografia",
+    );
+    const root = document.createElement("div");
+    await iniciarCatalogo(root);
+    expect(root.querySelector("h1")?.textContent).toBe(
+      "Conjunto de datos no encontrado",
+    );
+    vi.unstubAllGlobals();
+    window.history.replaceState(null, "", "/");
   });
 
   it("la ficha de un dataset DERA muestra las transformaciones de cada recurso", () => {

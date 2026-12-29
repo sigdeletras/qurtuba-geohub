@@ -127,4 +127,22 @@ describe("enlace de la vista", () => {
     expect(leida.ocultas).toEqual([]);
     expect(leida.avisos).toHaveLength(6);
   });
+
+  it("resuelve las referencias antiguas al leer, sin avisos", () => {
+    const antigua = "movilidad-cartografia";
+    const leida = leerVista(
+      `?catalogo=${antigua}/distritos,${antigua}/bus,ecoparques/ecoparques-visualizacion&ocultas=${antigua}/bus`,
+      EXPLORADOR,
+      en2d,
+    );
+    expect(leida.ocultas).toEqual(["movilidad-aparcamiento/bus"]);
+    expect(leida.avisos).toEqual([]);
+  });
+
+  it("une la referencia antigua y la nueva del mismo recurso sin avisar", () => {
+    const refs = "movilidad-cartografia/bus,movilidad-aparcamiento/bus";
+    const leida = leerVista(`?catalogo=${refs}&ocultas=${refs}`, GEMELO, en3d);
+    expect(leida.ocultas).toEqual(["movilidad-aparcamiento/bus"]);
+    expect(leida.avisos).toEqual([]);
+  });
 });

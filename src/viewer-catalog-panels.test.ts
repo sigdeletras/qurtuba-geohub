@@ -14,7 +14,7 @@ import {
 const catalogo = JSON.parse(
   readFileSync(resolve(process.cwd(), "public/data/catalogo/index.json"), "utf8"),
 ) as Catalogo;
-const TAXI = "movilidad-cartografia/paradas-de-taxi";
+const TAXI = "movilidad-aparcamiento/paradas-de-taxi";
 const ESTILO = { relleno: "#112233", contorno: "#ffffff" };
 
 function montar() {
@@ -68,13 +68,13 @@ describe("panel Catálogo del visor", () => {
 
   it("busca y filtra con recuento anunciado", () => {
     const { root } = montar();
-    expect(root.querySelectorAll(".catalog-dataset")).toHaveLength(23);
+    expect(root.querySelectorAll(".catalog-dataset")).toHaveLength(26);
     const q = root.querySelector<HTMLInputElement>("#catalog-q")!;
     q.value = "taxi";
     q.dispatchEvent(new Event("input", { bubbles: true }));
     expect(root.querySelectorAll(".catalog-dataset")).toHaveLength(2);
     expect(root.querySelector("#catalog-results-count")?.textContent).toBe(
-      "2 conjuntos de datos · 28 recursos",
+      "2 conjuntos de datos · 10 recursos",
     );
     q.value = "zzz";
     q.dispatchEvent(new Event("input", { bubbles: true }));
@@ -127,7 +127,7 @@ describe("panel Catálogo del visor", () => {
       info.querySelector<HTMLAnchorElement>("a[download]")?.getAttribute("href"),
     ).toMatch(/\.geojson$/);
     expect(info.querySelector("a")?.getAttribute("href")).toContain(
-      "catalogo.html?dataset=movilidad-cartografia",
+      "catalogo.html?dataset=movilidad-aparcamiento",
     );
     root.querySelector<HTMLButtonElement>('[data-catalog-action="quitar"]')!.click();
     expect(gestor.quitar).toHaveBeenCalledWith(TAXI);
@@ -312,7 +312,7 @@ describe("panel Catálogo del visor", () => {
   it("muestra en la fila y en la leyenda el símbolo de la geometría de la capa", async () => {
     const { root, gestor } = montar();
     await gestor.cargar(TAXI);
-    await gestor.cargar("movilidad-cartografia/distritos");
+    await gestor.cargar("distritos-municipales/distritos");
     const tipos = (ref: string): string[] =>
       [
         ...root.querySelectorAll(
@@ -320,7 +320,7 @@ describe("panel Catálogo del visor", () => {
         ),
       ].map((el) => el.className.replace("catalog-swatch catalog-swatch--", ""));
     expect(tipos(TAXI)).toEqual(["punto"]);
-    expect(tipos("movilidad-cartografia/distritos")).toEqual(["poligono"]);
+    expect(tipos("distritos-municipales/distritos")).toEqual(["poligono"]);
     root.querySelector<HTMLButtonElement>('[data-catalog-action="info"]')!.click();
     expect(
       root.querySelector(

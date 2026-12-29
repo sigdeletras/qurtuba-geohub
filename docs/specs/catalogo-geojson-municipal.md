@@ -9,6 +9,8 @@
 - `source`: `feature_list.json`, Issue [#246](https://github.com/sigdeletras/qurtuba-geohub/issues/246) (modo autónomo; alcance aprobado con `status: approved-for-implementation`)
 - Nivel: **L1**. Se apoya en los ADR 0001, 0005 y 0009; no los modifica.
 
+> **Sustituido en parte por [#250](https://github.com/sigdeletras/qurtuba-geohub/issues/250).** La agrupación en `movilidad-cartografia` ya no está vigente: ver [`catalogo-conjuntos-tematicos.md`](catalogo-conjuntos-tematicos.md).
+
 > **Resolución B1 (manda sobre cualquier recuento posterior).** `5fedc462` tiene 5 puntos fuera del término. El criterio de coordenadas del Issue dice que un recurso así «se excluye y se indica en la PR». Se excluye: **no se registra, no se publica y no se añade el conjunto `contenedores-papeleras`**. Se publican 29 recursos; el índice queda con **9 conjuntos y 35 recursos** municipales (el registro, con 10 conjuntos y 36 recursos: 35 `local_copy` y 1 `external_reference`). Los recuentos 10/36 del Issue eran una previsión sin esta exclusión. Las aserciones de tests se recalculan sobre el índice resultante; el escenario 8 se cubre solo con un test de geometría nula con datos sintéticos.
 
 ## Goal

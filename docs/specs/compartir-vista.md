@@ -46,6 +46,7 @@ Cuando encuentro una vista del territorio que me interesa, quiero copiar un enla
 - `cam`: longitud y latitud con 6 decimales, zoom con 2, giro e inclinación con 1. En 2D la inclinación es 0.
 - Cada parámetro se valida por separado. Un valor no válido se ignora, se aplica el valor por defecto y se anuncia en la región de estado. `cam` exige cinco números finitos, lon y lat dentro de rango; zoom e inclinación se ajustan a los límites de la vista, y el centro a la cobertura en la Vista aérea 3D.
 - Los enlaces actuales sin parámetros nuevos se comportan como hoy.
+- Las referencias `movilidad-cartografia/*`, del conjunto retirado en [#250](https://github.com/sigdeletras/qurtuba-geohub/issues/250), se resuelven al leer `catalogo` y `ocultas` a su conjunto actual (`catalogo-conjuntos-tematicos`). No se escriben en ningún enlace.
 
 ## Alcance de «reproducible»
 

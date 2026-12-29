@@ -244,6 +244,57 @@ export function buscarRecurso(
   return dataset && recurso ? { dataset, recurso } : null;
 }
 
+/**
+ * Recursos del antiguo conjunto `movilidad-cartografia` y el conjunto que hoy los
+ * publica. Debe coincidir con `REPARTO` (`scripts/catalogo-municipal.mjs`).
+ */
+const RECURSOS_REPARTIDOS: Record<string, string[]> = {
+  "movilidad-aparcamiento": [
+    "zonas-carga-descarga-geojson",
+    "paradas-de-taxi",
+    "bicicletas",
+    "bus",
+    "motos",
+    "parking",
+    "puntos-de-recarga",
+    "zonas-pmr",
+    "zona-azul",
+  ],
+  "patrimonio-cultura": [
+    "banos-arabes",
+    "casas-y-palacios",
+    "esculturas",
+    "iglesias-fernandinas",
+    "monumentos",
+    "puertas-y-murallas",
+    "museos",
+    "teatros",
+    "patios-2023",
+    "fuentes-y-jardines",
+  ],
+  "equipamientos-municipales": [
+    "colegios",
+    "oficinas-de-atencion",
+    "dependencias-municipales",
+    "cpa-mayores",
+    "centros-servicios-sociales",
+    "ayuntamiento",
+  ],
+  "distritos-municipales": ["distritos"],
+  ecoparques: ["ecoparques-puntos"],
+};
+
+const EQUIVALENCIAS = new Map<string, string>(
+  Object.entries(RECURSOS_REPARTIDOS).flatMap(([datasetId, ids]) =>
+    ids.map((id) => [`movilidad-cartografia/${id}`, `${datasetId}/${id}`]),
+  ),
+);
+
+/** Referencia vigente de un recurso; sin equivalencia, la recibida. */
+export function resolverReferencia(referencia: string): string {
+  return EQUIVALENCIAS.get(referencia) ?? referencia;
+}
+
 export function urlVisorRecurso(datasetId: string, recursoId: string): string {
   return `./visor.html?catalogo=${encodeURIComponent(`${datasetId}/${recursoId}`)}`;
 }

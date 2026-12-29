@@ -185,13 +185,18 @@ describe("renderApp", () => {
     const root = render();
     const capabilities = Array.from(root.querySelectorAll(".capability-card"));
 
-    expect(capabilities).toHaveLength(2);
+    expect(capabilities).toHaveLength(3);
     expect(
       capabilities.map((card) => card.querySelector(".card-status")?.textContent),
-    ).toEqual([ESTADO_ELEMENTOS.buscador, ESTADO_ELEMENTOS.cuaderno]);
+    ).toEqual([
+      ESTADO_ELEMENTOS.buscador,
+      ESTADO_ELEMENTOS.cuaderno,
+      ESTADO_ELEMENTOS.catalogo,
+    ]);
     expect(capabilities.map((card) => card.querySelector("h3")?.textContent)).toEqual([
       "Buscador y geolocalizador",
       "Cuaderno editorial",
+      "Catálogo de datos",
     ]);
 
     const areasNote = text(root.querySelector(".areas-note"));
@@ -205,6 +210,43 @@ describe("renderApp", () => {
     expect(pendingNote).not.toContain("Edificios LOD1");
     expect(pendingNote).toContain("Indicadores y análisis territorial");
     expect(pendingNote).not.toContain("IA en producción");
+  });
+
+  it("presents the data catalogue as the third capability", () => {
+    const root = render();
+    const card = root.querySelectorAll("#capacidades .capability-card")[2] ?? null;
+
+    expect(text(root.querySelector("#capacidades h2"))).toBe("Lo que ya puedes hacer.");
+    expect(text(card?.querySelector("h3"))).toBe("Catálogo de datos");
+    expect(text(card?.querySelector("p"))).toBe(
+      "Listado de datos abiertos de Córdoba con la procedencia y la licencia de cada conjunto, que puedes filtrar por temática, abrir en el Explorador o descargar en GeoJSON.",
+    );
+    const links = card?.querySelectorAll("a") ?? [];
+    expect(links).toHaveLength(1);
+    expect(text(links[0])).toBe("Abrir el catálogo");
+    expect(links[0]?.getAttribute("href")).toBe("./catalogo.html");
+    expect(text(card)).not.toMatch(/\d/);
+  });
+
+  it("takes the catalogue card status from ESTADO_ELEMENTOS", () => {
+    const status = () =>
+      render()
+        .querySelectorAll("#capacidades .capability-card")[2]
+        ?.querySelector(".card-status") ?? null;
+
+    expect(ESTADO_ELEMENTOS.catalogo).toBe("Disponible");
+    expect(text(status())).toBe(ESTADO_ELEMENTOS.catalogo);
+    expect(status()?.classList.contains("card-status-available")).toBe(true);
+
+    const estados = ESTADO_ELEMENTOS as { catalogo: string };
+    const original = estados.catalogo;
+    try {
+      estados.catalogo = "Planificado";
+      expect(text(status())).toBe("Planificado");
+      expect(status()?.classList.contains("card-status-available")).toBe(false);
+    } finally {
+      estados.catalogo = original;
+    }
   });
 
   it("uses a single status vocabulary with one legend", () => {

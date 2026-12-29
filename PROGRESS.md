@@ -52,6 +52,16 @@
 
 ## Registro de sesiones
 
+### Sesión 112
+
+- Fecha: 2026-12-29
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), coordinador de la factoría. Especificación: subagente `opus`, effort `high`. Implementación: subagente `sonnet`, effort `medium`. Validación independiente: subagente `opus`, effort `high`.
+- Objetivo: Issue #241 (L1), tarjeta «Catálogo de datos» en «Lo que ya puedes hacer» de la portada. Pendiente de integración.
+- Resultado: tarjeta con estado tomado de `ESTADO_ELEMENTOS.catalogo` («Disponible»), enlace a `catalogo.html`, sin cifras; rejilla de tres columnas por encima de 900 px. `./init.sh` en verde ejecutado por el coordinador (480 tests en 34 ficheros) y validación independiente `accept`, sin vueltas de corrección.
+- Decisiones tomadas sin consultar: estado «Disponible» (PA-1), tarjeta la última (PA-2) y rejilla de tres columnas (PA-3).
+- Limitación: anchuras medidas en Chrome headless de escritorio; no en móvil real, Firefox, Safari ni con lector de pantalla. Previo y fuera de alcance: `catalogo-listado`, `catalogo-descarga` y `catalogo-metadatos` siguen `not_started` en `feature_list.json` aunque el catálogo funciona.
+
 ### Sesión 111
 
 - Fecha: 2026-12-29

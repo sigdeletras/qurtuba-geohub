@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ESTADO_ELEMENTOS, SIGNIFICADO_ESTADOS, renderApp } from "./app";
+import { ESTADO_ELEMENTOS, GLOSARIO, SIGNIFICADO_ESTADOS, renderApp } from "./app";
 import { getAplicacionesDisponibles } from "./viewer-apps";
 
 function render(): HTMLElement {
@@ -151,31 +151,31 @@ describe("renderApp", () => {
     expect(cards[0]?.querySelector(".card-number")?.textContent).toBe("Aplicación");
     expect(cards[0]?.querySelector("h4")?.textContent).toBe("Explorador");
     expect(cards[0]?.querySelector(".card-status")?.textContent).toBe("Disponible");
-    expect(cards[0]?.querySelectorAll("a")[0]?.getAttribute("href")).toBe(
-      "./visor.html",
-    );
-    expect(cards[0]?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
-      "./ficha.html?app=explorador",
-    );
+    expect(
+      cards[0]?.querySelectorAll(".app-card-actions a")[0]?.getAttribute("href"),
+    ).toBe("./visor.html");
+    expect(
+      cards[0]?.querySelectorAll(".app-card-actions a")[1]?.getAttribute("href"),
+    ).toBe("./ficha.html?app=explorador");
     expect(cards[1]?.querySelector("h4")?.textContent).toBe("Gemelo urbano");
-    expect(cards[1]?.querySelectorAll("a")[0]?.getAttribute("href")).toBe(
-      "./gemelo.html",
-    );
-    expect(cards[1]?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
-      "./ficha.html?app=gemelo-urbano",
-    );
+    expect(
+      cards[1]?.querySelectorAll(".app-card-actions a")[0]?.getAttribute("href"),
+    ).toBe("./gemelo.html");
+    expect(
+      cards[1]?.querySelectorAll(".app-card-actions a")[1]?.getAttribute("href"),
+    ).toBe("./ficha.html?app=gemelo-urbano");
     expect(cards[2]?.querySelector("h4")?.textContent).toBe("Vista aérea 3D");
-    expect(cards[2]?.querySelectorAll("a")[0]?.getAttribute("href")).toBe(
-      "./vista-aerea-3d.html",
-    );
-    expect(cards[2]?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
-      "./ficha.html?app=vista-aerea-3d",
-    );
+    expect(
+      cards[2]?.querySelectorAll(".app-card-actions a")[0]?.getAttribute("href"),
+    ).toBe("./vista-aerea-3d.html");
+    expect(
+      cards[2]?.querySelectorAll(".app-card-actions a")[1]?.getAttribute("href"),
+    ).toBe("./ficha.html?app=vista-aerea-3d");
     getAplicacionesDisponibles().forEach((aplicacion, indice) => {
       expect(cards[indice]?.querySelector("h4")?.textContent).toBe(aplicacion.nombre);
-      expect(cards[indice]?.querySelector("a")?.getAttribute("href")).toBe(
-        `./${aplicacion.entrada}`,
-      );
+      expect(
+        cards[indice]?.querySelector(".app-card-actions a")?.getAttribute("href"),
+      ).toBe(`./${aplicacion.entrada}`);
     });
     expect(root.querySelector("#capacidades-visor-title")?.textContent).toBe(
       "Cada aplicación, para una tarea.",
@@ -224,7 +224,7 @@ describe("renderApp", () => {
     expect(text(root.querySelector("#capacidades h2"))).toBe("Lo que ya puedes hacer.");
     expect(text(card?.querySelector("h3"))).toBe("Catálogo de datos");
     expect(text(card?.querySelector("p"))).toBe(
-      "Listado de datos abiertos de Córdoba con la procedencia y la licencia de cada conjunto, que puedes filtrar por temática, abrir en el Explorador o descargar en GeoJSON.",
+      "Listado de datos abiertos de Córdoba con la procedencia y la licencia de cada conjunto, que puedes filtrar por temática, abrir en el Explorador o descargar en GeoJSON (un formato abierto de datos geográficos).",
     );
     const links = card?.querySelectorAll("a") ?? [];
     expect(links).toHaveLength(1);
@@ -472,5 +472,157 @@ describe("renderApp", () => {
     for (const link of externalLinks) {
       expect(link.getAttribute("href")).toMatch(/^https:\/\//);
     }
+  });
+
+  describe("glosario", () => {
+    const FORMAS: Record<keyof typeof GLOSARIO, RegExp> = {
+      "gemelo-digital": /gemelo digital/i,
+      iot: /\bIoT\b/,
+      sig: /\bSIG\b/,
+      lod1: /\bLOD1\b/,
+      pnoa: /\bPNOA\b/,
+      malla: /\bmalla\b/i,
+    };
+    const claves = Object.keys(GLOSARIO) as (keyof typeof GLOSARIO)[];
+
+    /** Primera coincidencia en los nodos de texto de main, sin contar #glosario. */
+    function primeraAparicion(root: HTMLElement, forma: RegExp): Text | null {
+      const main = root.querySelector("main") as HTMLElement;
+      const glosario = main.querySelector("#glosario");
+      const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+      for (let nodo = walker.nextNode(); nodo; nodo = walker.nextNode()) {
+        if (glosario?.contains(nodo)) continue;
+        if (forma.test(nodo.textContent ?? "")) return nodo as Text;
+      }
+      return null;
+    }
+
+    it("defines between one and eight entries in a single constant", () => {
+      expect(claves.length).toBeGreaterThanOrEqual(1);
+      expect(claves.length).toBeLessThanOrEqual(8);
+    });
+
+    it("renders the glossary from the constant, once per definition", () => {
+      const root = render();
+      const glosario = root.querySelector("#glosario");
+      const dts = [...(glosario?.querySelectorAll("dt") ?? [])];
+      const dds = [...(glosario?.querySelectorAll("dd") ?? [])];
+
+      expect(dts.map((dt) => text(dt))).toEqual(claves.map((c) => GLOSARIO[c].termino));
+      expect(dds.map((dd) => text(dd))).toEqual(
+        claves.map((c) => GLOSARIO[c].definicion),
+      );
+      expect(new Set(dts.map((dt) => dt.id)).size).toBe(claves.length);
+      const pagina = text(root);
+      claves.forEach((clave) => {
+        expect(pagina.split(GLOSARIO[clave].definicion)).toHaveLength(2);
+      });
+    });
+
+    it("sits at the end of the capabilities chapter without becoming a chapter", () => {
+      const root = render();
+      const glosario = root.querySelector("#capacidades > #glosario");
+
+      expect(glosario?.tagName).toBe("SECTION");
+      expect(glosario?.nextElementSibling).toBeNull();
+      expect(text(glosario?.querySelector(".eyebrow"))).toBe("Términos técnicos");
+      expect(text(glosario?.querySelector("h3"))).toBe("Glosario breve.");
+      expect(root.querySelectorAll("[data-chapter]")).toHaveLength(6);
+      expect(root.querySelectorAll(".chapter-index li")).toHaveLength(6);
+    });
+
+    it("shows a changed definition after rendering again", () => {
+      const original = GLOSARIO.sig.definicion;
+      const mutable = GLOSARIO.sig as { definicion: string };
+      try {
+        mutable.definicion = "Definición temporal.";
+        expect(text(render().querySelector("#glosario-sig + dd"))).toBe(
+          "Definición temporal.",
+        );
+      } finally {
+        mutable.definicion = original;
+      }
+    });
+
+    it("links to the glossary from the project chapter", () => {
+      const root = render();
+      const enlaces = root.querySelectorAll('main a[href="#glosario"]');
+
+      expect(enlaces).toHaveLength(1);
+      expect(enlaces[0]?.closest("#proyecto")).not.toBeNull();
+      expect(text(enlaces[0])).toBe("glosario breve");
+      expect(root.querySelector("#glosario")).not.toBeNull();
+    });
+
+    it("links the first appearance of every term to its entry", () => {
+      const root = render();
+      claves.forEach((clave) => {
+        const nodo = primeraAparicion(root, FORMAS[clave]);
+        const enlace = nodo?.parentElement?.closest("a");
+        if (clave === "gemelo-digital") {
+          expect(enlace?.getAttribute("href")).toBe(
+            "https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos",
+          );
+          expect(
+            root.querySelector(`#proyecto .prose a[href="#glosario-${clave}"]`),
+          ).not.toBeNull();
+        } else {
+          expect(enlace?.getAttribute("href")).toBe(`#glosario-${clave}`);
+        }
+        expect(root.querySelectorAll(`main a[href="#glosario-${clave}"]`)).toHaveLength(
+          1,
+        );
+        expect(root.querySelector(`dt#glosario-${clave}`)).not.toBeNull();
+      });
+    });
+
+    it("explains the other terms in the text", () => {
+      const root = render();
+      const explicaciones: [RegExp, string][] = [
+        [
+          /metadatos de procedencia/,
+          "metadatos de procedencia (su origen, fecha y licencia)",
+        ],
+        [
+          /interoperabilidad/,
+          "interoperabilidad (que distintos sistemas puedan compartirlos)",
+        ],
+        [/medir en planta/, "medir en planta (distancias y superficies sobre el mapa)"],
+        [/CartoCiudad/, "CartoCiudad (el servicio público estatal de direcciones)"],
+        [/GeoJSON/, "GeoJSON (un formato abierto de datos geográficos)"],
+      ];
+      const main = text(root.querySelector("main"));
+      explicaciones.forEach(([forma, literal]) => {
+        const posicion = main.search(forma);
+        expect(posicion).toBeGreaterThanOrEqual(0);
+        expect(main.slice(posicion, posicion + literal.length)).toBe(literal);
+      });
+      expect(main).not.toMatch(/\bCRS\b/);
+      expect(main).toContain("sistema de coordenadas");
+    });
+
+    it("does not promise capabilities that are not published", () => {
+      expect(GLOSARIO.iot.definicion).toContain(
+        SIGNIFICADO_ESTADOS[ESTADO_ELEMENTOS.iot],
+      );
+      const definiciones = claves.map((c) => GLOSARIO[c].definicion).join(" ");
+      expect(definiciones).not.toMatch(/LiDAR|observatorio|tiempo real|simula/i);
+    });
+
+    it("is an accessible description list with descriptive term links", () => {
+      const root = render();
+      const glosario = root.querySelector("#glosario");
+      const titulo = glosario?.getAttribute("aria-labelledby") ?? "";
+
+      expect(root.querySelector(`h3#${titulo}`)).not.toBeNull();
+      expect(glosario?.querySelectorAll("dl")).toHaveLength(1);
+      glosario?.querySelectorAll("dl > div").forEach((entrada) => {
+        expect(entrada.querySelectorAll("dt")).toHaveLength(1);
+        expect(entrada.querySelectorAll("dd")).toHaveLength(1);
+      });
+      root.querySelectorAll(".term-link").forEach((enlace) => {
+        expect(enlace.getAttribute("aria-label")?.startsWith(text(enlace))).toBe(true);
+      });
+    });
   });
 });

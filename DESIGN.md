@@ -38,7 +38,7 @@ La portada presenta la iniciativa, no un producto comercial ni un portafolio. Su
 4. **01 Proyecto**: enfoque de datos abiertos, conocimiento territorial y gemelo digital como horizonte transversal, con una cita destacada.
 5. **02 Modelo**: ámbitos Datos, Explorar, Analizar, Laboratorio y Cuaderno, cada uno con su estado real.
 6. **03 Laboratorio**: resumen de «IA en Qurtuba» en un párrafo y un enlace a «Cómo se construye Qurtuba», en burdeos y texto claro. El detalle de las tres líneas de IA está en el apartado `#lineas-ia` de esa página.
-7. **04 Capacidades**: capacidades disponibles o en desarrollo, aplicaciones publicadas y estado explícito de lo que falta.
+7. **04 Capacidades**: capacidades disponibles o en desarrollo, aplicaciones publicadas, estado explícito de lo que falta y, al final, un glosario breve de términos técnicos (`#glosario`, subcapítulo, no capítulo).
 8. **05 Cuaderno**: método y aprendizaje en un párrafo y un enlace a la sección editorial. En el texto de la portada (`<main>`), «Cuaderno» aparece como máximo cuatro veces.
 9. **06 Principios**: apertura, interoperabilidad, trazabilidad y reutilización en un cierre oscuro.
 10. Pie editorial con misión, estado, repositorio, fuentes, licencias y referencias.
@@ -48,6 +48,7 @@ La portada no incluye un bloque biográfico. El origen profesional se enlaza des
 Reglas de la portada:
 
 - El gemelo digital no se presenta como capítulo propio ni como sinónimo de visor 3D.
+- El glosario tiene como máximo ocho entradas, definidas solo en `src/app.ts` (`GLOSARIO`); cada término se enlaza una vez, en su primera aparición, con subrayado de puntos (`.term-link`). Los términos cortos se explican en el propio texto.
 - La línea de IA aplicada a SIG se describe como experimentación y transferencia, nunca como funcionalidad desplegada.
 - La página `origen.html` es una ficha editorial sobria, con enlaces integrados en el texto; no incluye fotografía, firma, logotipo personal, currículum exhaustivo ni métricas efímeras.
 - La portada incorpora una trama de curvas de nivel como textura territorial, teñida con el verde de señal y un acento burdeos. Es decorativa, se marca `aria-hidden`, usa los tokens existentes y no se presenta como un mapa ni como datos reales.

@@ -3392,7 +3392,8 @@ main {
   color: var(--domain-ink);
 }
 
-.scope-card-lab .card-link {
+.scope-card-lab .card-link,
+.scope-card-lab .text-link {
   color: var(--domain-ink);
 }
 
@@ -3513,6 +3514,45 @@ main {
 
 .text-link:hover {
   color: var(--signal-strong);
+}
+
+.term-link {
+  text-decoration-style: dotted;
+}
+
+#glosario,
+.glossary-list dt {
+  scroll-margin-top: 76px;
+}
+
+.glossary-list {
+  margin: 0;
+}
+
+.glossary-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.35fr) minmax(0, 1fr);
+  gap: 0.5rem 1.5rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.glossary-list dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.glossary-list dd {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .glossary-list > div {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
 }
 
 .capability-grid {

@@ -23,6 +23,52 @@ export const ESTADO_ELEMENTOS = {
   iot: "Planificado",
 } as const satisfies Record<string, Estado>;
 
+export const GLOSARIO = {
+  "gemelo-digital": {
+    termino: "Gemelo digital urbano",
+    definicion:
+      "Representación digital de una ciudad que reúne su forma, sus datos y sus cambios en el tiempo para poder consultarla y analizarla. En Qurtuba es un objetivo a largo plazo, no algo terminado.",
+  },
+  iot: {
+    termino: "IoT",
+    definicion:
+      "Internet de las cosas: sensores y otros aparatos conectados que envían sus mediciones por internet. En Qurtuba está previsto, todavía no disponible.",
+  },
+  lod1: {
+    termino: "LOD1",
+    definicion:
+      "Nivel de detalle 1. Cada edificio se dibuja como un volumen simple, con la forma de su planta y una sola altura, sin tejados ni detalles de fachada.",
+  },
+  malla: {
+    termino: "Malla",
+    definicion:
+      "Superficie en 3D formada por muchos triángulos unidos, con fotografías aéreas encima. La que usa la Vista aérea 3D solo abarca una parte de Córdoba.",
+  },
+  pnoa: {
+    termino: "PNOA",
+    definicion:
+      "Plan Nacional de Ortofotografía Aérea, coordinado por el Instituto Geográfico Nacional (IGN). De él proceden la fotografía aérea que sirve de mapa de fondo en el Explorador y el modelo de la Vista aérea 3D.",
+  },
+  sig: {
+    termino: "SIG",
+    definicion:
+      "Sistemas de información geográfica: programas para guardar, consultar, analizar y mostrar en un mapa datos que tienen una ubicación.",
+  },
+} as const;
+
+type ClaveGlosario = keyof typeof GLOSARIO;
+
+function enlaceTermino(
+  clave: ClaveGlosario,
+  texto: string = GLOSARIO[clave].termino,
+): string {
+  return `<a class="text-link term-link" href="#glosario-${clave}" aria-label="${texto}: definición en el glosario">${texto}</a>`;
+}
+
+function enlazarPrimera(texto: string, forma: string, clave: ClaveGlosario): string {
+  return texto.replace(forma, enlaceTermino(clave, forma));
+}
+
 const AMBITOS = [
   {
     id: "datos",
@@ -36,7 +82,7 @@ const AMBITOS = [
     numero: "02",
     titulo: "Explorar",
     descripcion:
-      "Tres aplicaciones para explorar Córdoba: el Explorador, para consultar datos abiertos y medir en planta; el Gemelo urbano, para analizar sus edificios en 2D y 3D; y la Vista aérea 3D, para mirar la ciudad tal como se ve desde el aire.",
+      "Tres aplicaciones para explorar Córdoba: el Explorador, para consultar datos abiertos y medir en planta (distancias y superficies sobre el mapa); el Gemelo urbano, para analizar sus edificios en 2D y 3D; y la Vista aérea 3D, para mirar la ciudad tal como se ve desde el aire.",
     enlace: "./visor.html",
     enlaceTexto: "Abrir el Explorador",
   },
@@ -81,7 +127,7 @@ const PRINCIPIOS = [
   {
     titulo: "Trazabilidad",
     descripcion:
-      "Conservar origen, fecha, licencia, atribución, cobertura, CRS y transformaciones de la información publicada.",
+      "Conservar origen, fecha, licencia, atribución, cobertura, sistema de coordenadas y transformaciones de la información publicada.",
   },
   {
     titulo: "Calidad y reproducibilidad",
@@ -123,6 +169,32 @@ function renderPendientes(): string {
     .join("");
 }
 
+function renderGlosario(): string {
+  const entradas = (Object.keys(GLOSARIO) as ClaveGlosario[])
+    .map(
+      (clave) => `
+        <div>
+          <dt id="glosario-${clave}">${GLOSARIO[clave].termino}</dt>
+          <dd>${GLOSARIO[clave].definicion}</dd>
+        </div>
+      `,
+    )
+    .join("");
+  return `
+    <section class="subchapter glossary" id="glosario" aria-labelledby="glosario-title">
+      <div class="subchapter-head">
+        <p class="eyebrow">Términos técnicos</p>
+        <h3 id="glosario-title">Glosario breve.</h3>
+      </div>
+      <dl class="glossary-list">${entradas}</dl>
+    </section>
+  `;
+}
+
+function textoAplicacion(texto: string): string {
+  return enlazarPrimera(enlazarPrimera(texto, "LOD1", "lod1"), "PNOA", "pnoa");
+}
+
 function renderCapacidadesVisor(): string {
   const aplicaciones = getAplicacionesDisponibles();
   if (aplicaciones.length === 0) {
@@ -138,7 +210,7 @@ function renderCapacidadesVisor(): string {
             <span class="card-status card-status-available">Disponible</span>
           </div>
           <h4>${aplicacion.nombre}</h4>
-          <p>${aplicacion.lema} ${aplicacion.subtitulo}.</p>
+          <p>${textoAplicacion(`${aplicacion.lema} ${aplicacion.subtitulo}.`)}</p>
           <div class="app-card-actions">
             <a class="card-link" href="./${aplicacion.entrada}">Abrir ${aplicacion.nombre}</a>
             <a class="card-link card-link-secondary" href="${urlFichaAplicacion(aplicacion.id)}">Ficha</a>
@@ -171,6 +243,10 @@ function renderAmbitos(): string {
   return AMBITOS.map((ambito) => {
     const estado = ESTADO_ELEMENTOS[ambito.id];
     const disponible = estado === "Disponible";
+    const descripcion =
+      ambito.id === "laboratorio"
+        ? enlazarPrimera(ambito.descripcion, "IoT", "iot")
+        : ambito.descripcion;
     const enlace =
       "enlace" in ambito
         ? `<a class="card-link" href="${ambito.enlace}">${ambito.enlaceTexto}</a>`
@@ -183,7 +259,7 @@ function renderAmbitos(): string {
           <span class="scope-status${disponible ? " scope-status-available" : ""}">${estado}</span>
         </div>
         <h3>${ambito.titulo}</h3>
-        <p>${ambito.descripcion}</p>
+        <p>${descripcion}</p>
         ${enlace}
       </article>
     `;
@@ -264,11 +340,16 @@ export function renderApp(root: HTMLElement): void {
               territorial y experimentación tecnológica.
             </p>
             <p>
-              Un gemelo digital urbano requiere datos de calidad, metadatos de
-              procedencia, interoperabilidad, dimensión temporal y herramientas para
+              Un ${enlaceTermino("gemelo-digital", "gemelo digital urbano")} requiere datos de calidad, metadatos de
+              procedencia (su origen, fecha y licencia), interoperabilidad (que
+              distintos sistemas puedan compartirlos), dimensión temporal y herramientas para
               consultar y analizar la ciudad. La plataforma aporta valor antes
               de alcanzar ese horizonte y declara con claridad qué capacidades
               existen en cada momento.
+            </p>
+            <p>
+              Algunos términos técnicos de esta página enlazan a un
+              <a class="text-link" href="#glosario">glosario breve</a>.
             </p>
             <p class="origin-reference">
               Conoce el
@@ -330,7 +411,7 @@ export function renderApp(root: HTMLElement): void {
             <h3>Buscador y geolocalizador</h3>
             <p>
               Localiza direcciones, entidades geográficas y referencias
-              catastrales mediante CartoCiudad, con resultados representados
+              catastrales mediante CartoCiudad (el servicio público estatal de direcciones), con resultados representados
               en el mapa y acceso a la ficha del Catastro cuando procede.
             </p>
             <a class="card-link" href="./visor.html">Probar en el Explorador</a>
@@ -340,7 +421,7 @@ export function renderApp(root: HTMLElement): void {
             <h3>Sección editorial</h3>
             <p>
               Publica metodologías, experiencias, decisiones técnicas,
-              formación y aplicaciones profesionales de la IA a los SIG. No es
+              formación y aplicaciones profesionales de la IA a los ${enlaceTermino("sig")}. No es
               un blog corporativo ni un registro automático de actividad.
             </p>
             <a class="card-link" href="./cuaderno/">Abrir la sección editorial</a>
@@ -351,7 +432,7 @@ export function renderApp(root: HTMLElement): void {
             <p>
               Listado de datos abiertos de Córdoba con la procedencia y la
               licencia de cada conjunto, que puedes filtrar por temática, abrir
-              en el Explorador o descargar en GeoJSON.
+              en el Explorador o descargar en GeoJSON (un formato abierto de datos geográficos).
             </p>
             <a class="card-link" href="./catalogo.html">Abrir el catálogo</a>
           </article>
@@ -369,7 +450,7 @@ export function renderApp(root: HTMLElement): void {
                 El Explorador trabaja con el ámbito municipal. El Gemelo urbano
                 cubre los tres ámbitos LOD1 vigentes: Distrito Noroeste, Santa
                 Cruz y Pol. Ind. Las Quemadas. La Vista aérea 3D se limita a la
-                zona cubierta por la malla PNOA del IGN. La delimitación de las
+                zona cubierta por la ${enlaceTermino("malla", "malla")} PNOA del IGN. La delimitación de las
                 áreas demostrativas sigue pendiente.
               </p>
             </aside>
@@ -381,6 +462,7 @@ export function renderApp(root: HTMLElement): void {
             </aside>
           </div>
         </section>
+        ${renderGlosario()}
       </section>
 
       <section class="chapter chapter--mist notebook" data-chapter="05" id="cuaderno" aria-labelledby="cuaderno-title">

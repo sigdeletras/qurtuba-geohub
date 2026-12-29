@@ -1,0 +1,19 @@
+{
+"type": "FeatureCollection",
+"name": "Ecopuntos",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "id": null, "NOMBRE": "Ecopunto Plaza Conde de Gavia", "Nº": 3 }, "geometry": { "type": "Point", "coordinates": [ -4.769098291691041, 37.883461246368554 ] } },
+{ "type": "Feature", "properties": { "id": null, "NOMBRE": "Ecopunto Plaza del Socorro", "Nº": 1 }, "geometry": { "type": "Point", "coordinates": [ -4.773938618711967, 37.883109165605418 ] } },
+{ "type": "Feature", "properties": { "id": null, "NOMBRE": "Ecopunto Jardines de Orive", "Nº": 7 }, "geometry": { "type": "Point", "coordinates": [ -4.773983741459134, 37.884850614233642 ] } },
+{ "type": "Feature", "properties": { "id": null, "NOMBRE": "Ecopunto Puerta Sevilla", "Nº": 6 }, "geometry": { "type": "Point", "coordinates": [ -4.786145715622222, 37.875277741295385 ] } },
+{ "type": "Feature", "properties": { "id": null, "NOMBRE": "Ecopunto Santa María de Gracia", "Nº": 4 }, "geometry": { "type": "Point", "coordinates": [ -4.770169706599919, 37.887742063762154 ] } },
+{ "type": "Feature", "properties": { "id": null, "NOMBRE": "Ecopunto Moriscos", "Nº": 5 }, "geometry": { "type": "Point", "coordinates": [ -4.774701477994446, 37.890229290712959 ] } },
+{ "type": "Feature", "properties": { "id": null, "NOMBRE": "Ecopunto Almanzor", "Nº": 8 }, "geometry": { "type": "Point", "coordinates": [ -4.782832694451209, 37.880548929608103 ] } },
+{ "type": "Feature", "properties": { "id": null, "NOMBRE": "Ecopunto Juan Tocino", "Nº": 11 }, "geometry": { "type": "Point", "coordinates": [ -4.770277903125024, 37.891347225149225 ] } },
+{ "type": "Feature", "properties": { "id": null, "NOMBRE": "Ecopunto Capitulares", "Nº": 9 }, "geometry": { "type": "Point", "coordinates": [ -4.775806576301639, 37.884804839857075 ] } },
+{ "type": "Feature", "properties": { "id": null, "NOMBRE": "Ecopunto Orive", "Nº": 2 }, "geometry": { "type": "Point", "coordinates": [ -4.774192439275278, 37.88586037128519 ] } },
+{ "type": "Feature", "properties": { "id": null, "NOMBRE": "Ecopunto Plaza Vizconde Miranda", "Nº": 10 }, "geometry": { "type": "Point", "coordinates": [ -4.770364599295008, 37.883320645191773 ] } },
+{ "type": "Feature", "properties": { "id": null, "NOMBRE": "Ecopunto Noques", "Nº": 12 }, "geometry": { "type": "Point", "coordinates": [ -4.772510098802528, 37.880979635159768 ] } }
+]
+}

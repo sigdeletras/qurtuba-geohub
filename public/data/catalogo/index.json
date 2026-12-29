@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "descargado": "2026-12-17",
+  "descargado": "2026-12-29",
   "temas": [
     {
       "id": "movilidad-transporte",
@@ -104,10 +104,12 @@
   "datasets": [
     {
       "id": "movilidad-cartografia",
-      "titulo": "Movilidad y cartografía",
-      "descripcion": "Recursos cartográficos de la ciudad de Córdoba publicados por el Ayuntamiento. Incluye las zonas de carga y descarga, los distritos y las paradas de taxi.",
+      "titulo": "Recursos cartográficos",
+      "descripcion": "Recursos cartográficos de la ciudad de Córdoba publicados por el Ayuntamiento sobre movilidad (aparcamiento, paradas de taxi, autobús), patrimonio (monumentos, museos) y equipamientos (colegios, oficinas, centros municipales).",
       "temas": [
-        "movilidad-transporte"
+        "movilidad-transporte",
+        "patrimonio-espacios-protegidos",
+        "equipamientos-servicios"
       ],
       "productor": "Ayuntamiento de Córdoba",
       "ambito": [
@@ -183,6 +185,488 @@
             37.85224,
             -4.75011,
             37.91031
+          ]
+        },
+        {
+          "id": "bicicletas",
+          "nombre": "Bicicletas",
+          "descripcion": "Localización de los aparcamientos para bicicletas.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/bicicletas.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/86a2162d-8a3e-457e-834e-66052ba77c1b/download/parking_bicicletas.geojson",
+          "bytes": 357000,
+          "sha256": "65a2407738aa92cc4556c3a044163b07bed3c892b59f2c29725bc3d5e2fdaf93",
+          "entidades": 293,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.910299,
+            37.849818,
+            -4.672576,
+            37.932344
+          ]
+        },
+        {
+          "id": "bus",
+          "nombre": "Bus",
+          "descripcion": "Líneas y puntos de la cartografía municipal de autobús.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/bus.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/57c06859-4a5d-4c05-911f-ff31dcc494ee/download/bus.json",
+          "bytes": 37685,
+          "sha256": "63aee789ebefa104d57547b27f920d143f354292a4a9ee26b56dff44412f5c15",
+          "entidades": 118,
+          "geometria": [
+            "LineString",
+            "Point"
+          ],
+          "bbox": [
+            -4.806004,
+            37.86782,
+            -4.763609,
+            37.897555
+          ]
+        },
+        {
+          "id": "motos",
+          "nombre": "Motos",
+          "descripcion": "Localización de las plazas de aparcamiento para motos.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/motos.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/038abeba-5e09-4c54-ac5c-f71dbde1e487/download/motos.json",
+          "bytes": 44613,
+          "sha256": "4184190ad8a5bf99307fb76a4efd13748903e038a9da3491a5d56b1f200bf682",
+          "entidades": 79,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.80993,
+            37.866793,
+            -4.673074,
+            37.932403
+          ]
+        },
+        {
+          "id": "parking",
+          "nombre": "Parking",
+          "descripcion": "Localización de aparcamientos.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/parking.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/95e26f42-7848-489e-b4fe-469dbb8644b0/download/parking.json",
+          "bytes": 5152,
+          "sha256": "393fd462f7065dc85770a74784056229109ff9fe50db8d024cfa9d9882eb194e",
+          "entidades": 9,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.790672,
+            37.875374,
+            -4.780775,
+            37.891078
+          ]
+        },
+        {
+          "id": "puntos-de-recarga",
+          "nombre": "Puntos de recarga",
+          "descripcion": "Localización de puntos de recarga para vehículos eléctricos.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/puntos-de-recarga.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/20da85d7-d6cb-4a76-b87a-17f3eab38ad6/download/puntosrecarga.json",
+          "bytes": 12924,
+          "sha256": "19fd9eed669bcdb5cb8b28711e3c99ab8c3ce79de5f4ede1a93cf19f62ee0fd2",
+          "entidades": 22,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.809083,
+            37.847943,
+            -4.728976,
+            37.91551
+          ]
+        },
+        {
+          "id": "zonas-pmr",
+          "nombre": "Zonas reservadas para P.M.R.",
+          "descripcion": "Localización de las plazas reservadas para personas con movilidad reducida.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/zonas-pmr.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/b99f8760-8716-4bcc-93f8-4df6e5db3211/download/reservados_pmr.json",
+          "bytes": 111524,
+          "sha256": "056ae25565a9425c7175fcc23278b5285b1d9a10d38aeae6e1e06b4e51521fab",
+          "entidades": 185,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.915985,
+            37.733428,
+            -4.633693,
+            38.001061
+          ]
+        },
+        {
+          "id": "zona-azul",
+          "nombre": "Zona Azul",
+          "descripcion": "Líneas y puntos de la zona azul de estacionamiento.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/zona-azul.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/aa93cac8-d013-4772-9c42-9678c4deaf4f/download/zona_azul.json",
+          "bytes": 30950,
+          "sha256": "d047892f497f5b0c9d647231df2545ffcb9fcb9c1b0368acb54e59e226aec52f",
+          "entidades": 79,
+          "geometria": [
+            "LineString",
+            "Point"
+          ],
+          "bbox": [
+            -4.790844,
+            37.876564,
+            -4.759202,
+            37.8933
+          ]
+        },
+        {
+          "id": "banos-arabes",
+          "nombre": "Baños Árabes",
+          "descripcion": "Localización de baños árabes.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/banos-arabes.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/285717b8-f3c2-469d-89b4-dce636747a57/download/banosarabes.geojson",
+          "bytes": 503,
+          "sha256": "e2099c23de3fa4e964efc3d46e06b50e59eedbdf1452c6f1d6336fe0b8ccc12e",
+          "entidades": 2,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.782357,
+            37.87801,
+            -4.779749,
+            37.880464
+          ]
+        },
+        {
+          "id": "casas-y-palacios",
+          "nombre": "Casas y Palacios",
+          "descripcion": "Localización de casas y palacios de interés.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/casas-y-palacios.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/0a9a7240-ca16-49a5-8e8d-c62585826e63/download/casasypalacios.geojson",
+          "bytes": 7736,
+          "sha256": "fb7c84f808720c6b6dea4c7fc59169daf325e056666d4770dbf34ba12a708007",
+          "entidades": 26,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.783572,
+            37.878637,
+            -4.768104,
+            37.890233
+          ]
+        },
+        {
+          "id": "esculturas",
+          "nombre": "Esculturas y conjuntos monumentales",
+          "descripcion": "Localización de esculturas y conjuntos monumentales.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/esculturas.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/65403dc3-33d5-4c2c-b8d8-794bed604f0c/download/esculturas.geojson",
+          "bytes": 8130,
+          "sha256": "dae1035d4b38a335d1a0032fa05a04b5c1fdbf60761c4b21b9825c3a5c214932",
+          "entidades": 31,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.786147,
+            37.87534,
+            -4.770356,
+            37.896153
+          ]
+        },
+        {
+          "id": "iglesias-fernandinas",
+          "nombre": "Iglesias Fernandinas",
+          "descripcion": "Localización de las iglesias fernandinas.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/iglesias-fernandinas.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/94205139-e169-49cc-a3bc-ef1f0355b81b/download/iglesias_fernandinas.geojson",
+          "bytes": 2598,
+          "sha256": "a6a52806f7ae528590b4353723603aeff24daff85127feaace83ff04e10a0b64",
+          "entidades": 12,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.782316,
+            37.88193,
+            -4.769134,
+            37.890055
+          ]
+        },
+        {
+          "id": "monumentos",
+          "nombre": "Monumentos",
+          "descripcion": "Localización de monumentos.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/monumentos.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/1a15fabf-0e36-4195-8148-6ef742f1f27b/download/monumentos.geojson",
+          "bytes": 7197,
+          "sha256": "ca0d6a356f609ee5509aea367637a41a2f7aa2932f079afa013e6960dca6fc6f",
+          "entidades": 14,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.861615,
+            37.875819,
+            -4.776453,
+            37.919483
+          ]
+        },
+        {
+          "id": "museos",
+          "nombre": "Museos",
+          "descripcion": "Localización de museos y centros expositivos.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/museos.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/834ea5bd-dfc6-427f-8b51-982397753052/download/museos.geojson",
+          "bytes": 10007,
+          "sha256": "1dea3667bf2146334757345e64ccbda62539b0c2de7c8902d49c78c2b7b43943",
+          "entidades": 21,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.785927,
+            37.870545,
+            -4.768354,
+            37.890507
+          ]
+        },
+        {
+          "id": "oficinas-de-atencion",
+          "nombre": "Oficinas de Atención al Público",
+          "descripcion": "Localización de las oficinas de atención al público.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/oficinas-de-atencion.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/2602d260-64c8-4c28-b658-6a625f3a6819/download/oficinasx.geojson",
+          "bytes": 9439,
+          "sha256": "6bc197ee6502d7785eeaabc67a220458fbf6ac89785f665a618e7b8236406120",
+          "entidades": 18,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.909934,
+            37.849729,
+            -4.670196,
+            37.998853
+          ]
+        },
+        {
+          "id": "dependencias-municipales",
+          "nombre": "Dependencias Municipales",
+          "descripcion": "Localización de dependencias municipales.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/dependencias-municipales.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/ffc13016-56d0-4c69-8192-85e1c0cb1715/download/edificios_municipales.geojson",
+          "bytes": 5798,
+          "sha256": "6412c0dc30f468d04749387a083ca8749224d45a5ffb448b289875b480272d8d",
+          "entidades": 26,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.909934,
+            37.849729,
+            -4.670196,
+            37.999017
+          ]
+        },
+        {
+          "id": "puertas-y-murallas",
+          "nombre": "Puertas y Murallas",
+          "descripcion": "Localización de puertas y tramos de muralla.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/puertas-y-murallas.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/d003f447-138b-4f78-abe2-a66dfcaa8f05/download/puertasymurallas.geojson",
+          "bytes": 2299,
+          "sha256": "441c0d9a2b11891a8cb6eac9d7ef85ca13edc39bf0e08619a7007caeb5e8d874",
+          "entidades": 11,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.785633,
+            37.875352,
+            -4.768918,
+            37.892751
+          ]
+        },
+        {
+          "id": "teatros",
+          "nombre": "Teatros",
+          "descripcion": "Localización de teatros.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/teatros.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/3e6847d2-090c-4de1-87b1-ee2a6d6f10fd/download/teatros.geojson",
+          "bytes": 777,
+          "sha256": "f73df79dce802bffacdf9bdaa14cc4fda316f6acfa705df58f01bb62b652a1dd",
+          "entidades": 4,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.787835,
+            37.873302,
+            -4.767605,
+            37.889292
+          ]
+        },
+        {
+          "id": "cpa-mayores",
+          "nombre": "C.P.A. de mayores",
+          "descripcion": "Localización de los centros de participación activa de mayores.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/cpa-mayores.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/40d57164-4253-4bf7-81f8-e95c46168139/download/cpapm.geojson",
+          "bytes": 5058,
+          "sha256": "08538d39a94b951d9890bb5ba5e58ba39648b857bffaa2ae53172cc019dafa5c",
+          "entidades": 15,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.932806,
+            37.74358,
+            -4.633808,
+            37.93054
+          ]
+        },
+        {
+          "id": "ecoparques-puntos",
+          "nombre": "Ecoparques (puntos)",
+          "descripcion": "Localización de los ecoparques como puntos de la cartografía municipal.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/ecoparques-puntos.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/8ab969b2-faeb-4dee-a4ba-a3172a5770e3/download/ecoparques.geojson",
+          "bytes": 1297,
+          "sha256": "d6f285c83e6c4ff5673e080a1c8ec82e76ce413efb2e6ed05011e7ac797c924f",
+          "entidades": 5,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.789306,
+            37.856183,
+            -4.750826,
+            37.910668
+          ]
+        },
+        {
+          "id": "patios-2023",
+          "nombre": "Patios (2023)",
+          "descripcion": "Localización de los patios del año 2023.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/patios-2023.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/bd583e7f-7a1a-41e8-a896-a424d3225ac0/download/patios.geojson",
+          "bytes": 15311,
+          "sha256": "a97d13a75edd26505358b2a921160828a27fe91774544df9a99fc49e8d729b61",
+          "entidades": 62,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.785498,
+            37.874982,
+            -4.767539,
+            37.891469
+          ]
+        },
+        {
+          "id": "fuentes-y-jardines",
+          "nombre": "Fuentes y Jardines",
+          "descripcion": "Localización de fuentes y jardines.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/fuentes-y-jardines.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/720c0b4b-11e3-4afc-b1b3-7620359ba9ee/download/fuentesyjardines.geojson",
+          "bytes": 3714,
+          "sha256": "cc8102e24f2664418bb8c2c4030a62ab8547b2b9cbce2f0767288c3b43cbbd40",
+          "entidades": 24,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.798752,
+            37.859213,
+            -4.765411,
+            37.894433
+          ]
+        },
+        {
+          "id": "colegios",
+          "nombre": "Colegios",
+          "descripcion": "Localización de centros educativos.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/colegios.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/97688449-975f-4555-b202-5a66506f2065/download/colegios.geojson",
+          "bytes": 12192,
+          "sha256": "2ab00fd501997ead2aca33ce46b99ff2f87803b5c44439c70357e2b69132e21b",
+          "entidades": 70,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.931577,
+            37.733098,
+            -4.635274,
+            38.001948
+          ]
+        },
+        {
+          "id": "centros-servicios-sociales",
+          "nombre": "Centros de Servicios Sociales",
+          "descripcion": "Localización de los centros de servicios sociales.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/centros-servicios-sociales.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/667f3c4d-3310-4b2e-8b4a-de2df3474ff5/download/centros_servicios_sociales.geojson.json",
+          "bytes": 2121,
+          "sha256": "aafa38fcadad41ad5d68281a41f36841586f60fd4dabb8dfcaafdd9db40511b4",
+          "entidades": 7,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.9097,
+            37.8497,
+            -4.7547,
+            37.8965
+          ]
+        },
+        {
+          "id": "ayuntamiento",
+          "nombre": "Ayuntamiento de Córdoba",
+          "descripcion": "Localización de la sede del Ayuntamiento de Córdoba.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/movilidad-cartografia/ayuntamiento.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/26295d6b-02a8-4a77-93a0-8e8f45bd36fb/resource/07d9e9a5-bc0f-4415-b76a-4b2862452fb5/download/ayuntamiento.geojson",
+          "bytes": 233,
+          "sha256": "38b3a274a8438be4af4ab8692628eb5c888fcc6904287fabdaba8382fdcf1c44",
+          "entidades": 1,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.776357,
+            37.885078,
+            -4.776357,
+            37.885078
           ]
         }
       ]
@@ -316,6 +800,226 @@
             37.848103,
             -4.750049,
             37.902934
+          ]
+        }
+      ]
+    },
+    {
+      "id": "red-municipal-de-bibliotecas",
+      "titulo": "Red Municipal de Bibliotecas",
+      "descripcion": "Localización de las bibliotecas de la red municipal de Córdoba.",
+      "temas": [
+        "equipamientos-servicios"
+      ],
+      "productor": "Ayuntamiento de Córdoba",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2024-05-15",
+      "licencia": {
+        "id": "CC-BY-3.0",
+        "nombre": "Creative Commons Atribución 3.0",
+        "url": "https://www.cordoba.es/aviso-legal"
+      },
+      "atribucion": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+      "fuente_url": "https://datosabiertos.cordoba.es/ckan/dataset/red-municipal-de-bibliotecas",
+      "formato": "GeoJSON",
+      "color": "#7b4fa6",
+      "recursos": [
+        {
+          "id": "bibliotecas-visualizacion",
+          "nombre": "Red Municipal de Bibliotecas",
+          "descripcion": "Puntos de las bibliotecas municipales.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/red-municipal-de-bibliotecas/bibliotecas-visualizacion.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/7d85cd78-c665-4eb6-a8b6-8b6f3285ce17/resource/429fd04d-8d02-4bf9-96cc-cd4452785f95/download/red-municipal-de-bibliotecas-.geojson",
+          "bytes": 10386,
+          "sha256": "669057c9741f2b522b0c0d7ed4176612a7987f02afd287b0255921c6ba1e2794",
+          "entidades": 13,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.909945,
+            37.849827,
+            -4.674339,
+            37.931657
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ecopuntos",
+      "titulo": "Ecopuntos",
+      "descripcion": "Localización de los ecopuntos de Córdoba.",
+      "temas": [
+        "residuos-economia-circular"
+      ],
+      "productor": "Ayuntamiento de Córdoba",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2024-05-15",
+      "licencia": {
+        "id": "CC-BY-3.0",
+        "nombre": "Creative Commons Atribución 3.0",
+        "url": "https://www.cordoba.es/aviso-legal"
+      },
+      "atribucion": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+      "fuente_url": "https://datosabiertos.cordoba.es/ckan/dataset/ecopuntos",
+      "formato": "GeoJSON",
+      "color": "#8c5a2b",
+      "recursos": [
+        {
+          "id": "ecopuntos-visualizacion",
+          "nombre": "Ecopuntos",
+          "descripcion": "Puntos de los ecopuntos.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/ecopuntos/ecopuntos-visualizacion.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/b7ac0306-38fc-47a8-a19d-3017a2a59934/resource/52442fcf-c136-4329-aa68-1efe98b8ecc1/download/ecopuntos.geojson",
+          "bytes": 2454,
+          "sha256": "6b55fe439dc8aa5fd5c90905bdaf33c7495c485e62dc4aa6ea5396ba475bc587",
+          "entidades": 12,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.786146,
+            37.875278,
+            -4.769098,
+            37.891347
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zonas-esparcimiento-canino-zec",
+      "titulo": "Zonas Esparcimiento Canino (ZEC)",
+      "descripcion": "Localización de las zonas de esparcimiento canino de Córdoba.",
+      "temas": [
+        "equipamientos-servicios"
+      ],
+      "productor": "Ayuntamiento de Córdoba",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2024-05-14",
+      "licencia": {
+        "id": "CC-BY-3.0",
+        "nombre": "Creative Commons Atribución 3.0",
+        "url": "https://www.cordoba.es/aviso-legal"
+      },
+      "atribucion": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+      "fuente_url": "https://datosabiertos.cordoba.es/ckan/dataset/zonas-esparcimiento-canino-zec",
+      "formato": "GeoJSON",
+      "color": "#a8477a",
+      "recursos": [
+        {
+          "id": "zec-visualizacion",
+          "nombre": "Zonas Esparcimiento Canino (ZEC)",
+          "descripcion": "Puntos de las zonas de esparcimiento canino.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/zonas-esparcimiento-canino-zec/zec-visualizacion.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/e9d9cbad-6b7b-4d4d-a2dc-27209497a694/resource/0a3772ae-e79d-4886-bfa3-4befd350bbac/download/zec_actual.geojson",
+          "bytes": 2521,
+          "sha256": "0ff494fb160dfe09a52ed77e4b9e87e729bd0555f7c281ed4eb156d815814e64",
+          "entidades": 14,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.917608,
+            37.848471,
+            -4.669775,
+            37.936772
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camaras-de-trafico",
+      "titulo": "Cámaras de tráfico",
+      "descripcion": "Localización de las cámaras de tráfico de Córdoba.",
+      "temas": [
+        "movilidad-transporte"
+      ],
+      "productor": "Ayuntamiento de Córdoba",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2024-02-12",
+      "licencia": {
+        "id": "CC-BY-3.0",
+        "nombre": "Creative Commons Atribución 3.0",
+        "url": "https://www.cordoba.es/aviso-legal"
+      },
+      "atribucion": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+      "fuente_url": "https://datosabiertos.cordoba.es/ckan/dataset/camaras-de-trafico",
+      "formato": "GeoJSON",
+      "color": "#b23a2e",
+      "recursos": [
+        {
+          "id": "camaras-de-trafico-visualizacion",
+          "nombre": "Cámaras de tráfico",
+          "descripcion": "Puntos de las cámaras de tráfico.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/camaras-de-trafico/camaras-de-trafico-visualizacion.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/df5e08ae-0622-4f92-9ecd-0b2f92d588e5/resource/2aaabf00-13f1-4f9a-aa22-0e5f8a440007/download/camarastrafico.json",
+          "bytes": 10492,
+          "sha256": "1b8554c32c23077cb37ffc67540331f531e04de40b8c20bb1f6fc5326c5c92ce",
+          "entidades": 32,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.808782,
+            37.8581,
+            -4.727533,
+            37.906351
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transporte-taxi",
+      "titulo": "Paradas de taxi",
+      "descripcion": "Localización de las paradas de taxi de Córdoba.",
+      "temas": [
+        "movilidad-transporte"
+      ],
+      "productor": "Ayuntamiento de Córdoba",
+      "ambito": [
+        "Municipio de Córdoba"
+      ],
+      "actualizado": "2024-02-01",
+      "licencia": {
+        "id": "CC-BY-3.0",
+        "nombre": "Creative Commons Atribución 3.0",
+        "url": "https://www.cordoba.es/aviso-legal"
+      },
+      "atribucion": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+      "fuente_url": "https://datosabiertos.cordoba.es/ckan/dataset/transporte-taxi",
+      "formato": "GeoJSON",
+      "color": "#4b4fa8",
+      "recursos": [
+        {
+          "id": "paradas-de-taxi-visualizacion",
+          "nombre": "Paradas de taxi",
+          "descripcion": "Puntos de las paradas de taxi.",
+          "formato": "GeoJSON",
+          "archivo": "data/catalogo/transporte-taxi/paradas-de-taxi-visualizacion.geojson",
+          "url_origen": "https://datosabiertos.cordoba.es/ckan/dataset/82c52fc2-747e-4cb3-bc38-bbb68b94d1a4/resource/9f70b035-0cb4-470a-946d-1d52640558a9/download/paradastaxicordoba.geojson",
+          "bytes": 44924,
+          "sha256": "39ca066b3ffbddb914196fb9f55de43ebe12747dff7253744088ed8f46dc687d",
+          "entidades": 54,
+          "geometria": [
+            "Point"
+          ],
+          "bbox": [
+            -4.906774,
+            37.856759,
+            -4.724452,
+            37.930051
           ]
         }
       ]

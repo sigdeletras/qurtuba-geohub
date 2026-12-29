@@ -1802,5 +1802,32 @@
       "Sin verificar: móvil real, Firefox, Safari y lector de pantalla. Decididos sin consultar: PA-1 a PA-6 de la especificación (Explorador sustituye a Explorar Córdoba, tarjeta Sección editorial, apartado lineas-ia primero, sin Vista aérea 3D en el hero). Teclado y foco comprobados por el validador solo en el hero, en Chrome headless de escritorio."
     ],
     "notes": "Nivel L1. Issue #242: https://github.com/sigdeletras/qurtuba-geohub/issues/242."
+      },
+  {
+    "id": "catalogo-geojson-municipal",
+    "area": "datos",
+    "title": "Completar en el catálogo los GeoJSON del portal municipal",
+    "user_visible_behavior": "El catálogo y el visor ofrecen 29 recursos GeoJSON municipales más, con ficha, descarga, visualización, licencia CC BY 3.0 y atribución; la parte municipal pasa de 4 a 9 conjuntos y de 6 a 35 recursos.",
+    "depends_on": [
+      "recolector-dataset",
+      "licencia-ckan-municipal"
+    ],
+    "status": "accepted",
+    "verification": [
+      "qurtuba-validate-registry, qurtuba-collect y qurtuba-provenance sin errores.",
+      "index.json con 9 conjuntos y 35 recursos municipales; dera-*, cdau-* y espand-* sin cambios.",
+      "Coordenadas en longitud/latitud dentro del término; revisión de datos personales en atributos.",
+      "Carga en visor (incluidas geometrías mixtas y entidades sin geometría) y HTML de atributos no interpretado.",
+      "./init.sh en verde y pruebas actualizadas; validación con feature-validator."
+    ],
+    "evidence": [
+      "Validación independiente (feature-validator, 2026-12-29): accept; PR #248. Aceptación propuesta, efectiva al integrar. Pendiente de comprobación manual: móvil real, accesibilidad, Firefox/Safari, decisión sobre paradas de taxi (ADR 0009, punto 6) y casos de datos personales.",
+      "Gates del coordinador (2026-12-29): ./init.sh en el worktree con exit 0 tras la implementación y árbol limpio.",
+      "2026-12-29: qurtuba-validate-registry, qurtuba-collect (35 capturados, 1 referencia externa) y qurtuba-provenance (10 documentos) sin errores.",
+      "index.json: 9 conjuntos y 35 recursos municipales (resolución B1); dera-*, cdau-*, espand-* y los 6 recursos anteriores sin cambios; SHA-256 coincidentes con el manifiesto y en clon limpio.",
+      "29 recursos nuevos con todos los vértices dentro del término DERA; revisión de atributos con script (correos, teléfonos, DNI, matrículas, tratamientos) y lectura manual, sin exclusiones adicionales.",
+      "npm run check (498 tests Vitest), npm run build, gates Python (329 pytest) y ./init.sh en verde; Edge headless: 29 capas sin errores de consola y ficha a 375 y 1280 px sin desbordamiento."
+    ],
+    "notes": "Nivel L1. Issue #246: https://github.com/sigdeletras/qurtuba-geohub/issues/246. Modo autónomo."
   }
 ]

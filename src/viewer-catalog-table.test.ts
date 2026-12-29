@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   buscarFilas,
@@ -509,5 +511,37 @@ describe("panel inferior de la tabla de atributos", () => {
       q<HTMLButtonElement>(tip, "[data-tabla-tip-cerrar]").click();
       expect(contenedor.querySelector(".catalog-table-tip")).toBeNull();
     });
+  });
+});
+
+describe("tabla con los recursos municipales y entidades sin geometría", () => {
+  it.each([
+    "movilidad-cartografia/bicicletas",
+    "red-municipal-de-bibliotecas/bibliotecas-visualizacion",
+    "transporte-taxi/paradas-de-taxi-visualizacion",
+  ])("%s se muestra como texto, sin elementos de los datos", (ref) => {
+    const datos = JSON.parse(
+      readFileSync(
+        resolve(process.cwd(), `public/data/catalogo/${ref}.geojson`),
+        "utf8",
+      ),
+    ) as GeoJSON.GeoJSON;
+    const { contenedor, tabla } = montar(datos);
+    tabla.abrir("a/b");
+    expect(filasVisibles(contenedor)).toBeGreaterThan(0);
+    expect(contenedor.querySelector("tbody :is(img, a, script, br)")).toBeNull();
+    contenedor.remove();
+  });
+
+  it("lista todas las entidades aunque algunas no tengan geometría", () => {
+    const { contenedor, tabla } = montar(
+      geojson([
+        { p: { a: 1 }, g: punto(-4.78, 37.88) },
+        { p: { a: 2 }, g: null },
+      ]),
+    );
+    tabla.abrir("a/b");
+    expect(filasVisibles(contenedor)).toBe(2);
+    contenedor.remove();
   });
 });

@@ -1,0 +1,187 @@
+{
+    "features": [
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.764891,
+                    37.891247
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-00-4g-mymaps.googleusercontent.com/untrusted/hostedimage/iij3csva0verorp3tu22n007r4/6qrn2ti9v404o59cc47v5tgkm8/1667999830250/wLWN8yjgdVmQmB9B55ZjVsesg-LM_Uyj/07652400890680600938/5AKgB-9nzz5HqCnPS3V2EKJMUMQ3MZpBZkY2IJffjHtlcNdcViODBf6g1j-Fd5SQ1wo9u74hQD66KXQMgMd2HO-oygJb2TRUUaxDEmOZhLlu3OMmeU7xVtxgoMGrt7Q8KC1qLwM3RVkf3DfDj8wdvodAEay4uY1xE1D2c91f33W9EDxq2vkFQCWmmknDWfoDkTDNB8g?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Ronda del Marrubial s/n. <br>CP 14007. CÓRDOBA",
+                "name": "Biblioteca Central"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7606854,
+                    37.8989945
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-14-4g-mymaps.googleusercontent.com/untrusted/hostedimage/iij3csva0verorp3tu22n007r4/7h0mqqh91g4i3aoh5nbldp3h9g/1667999830250/wLWN8yjgdVmQmB9B55ZjVsesg-LM_Uyj/07652400890680600938/5AKgB-9k-a_BJcCpL5lUIoy-oSrYV7fUhrKMf0Lz-8LfFnfNxbwzJhUZ8p21KyWXV-dHdZslRP7ArH3snH9y9tWnxkOJ0nVoX0Q5p7SK-0Hb8-ppsf1YlHH9LeX4XHGGaFyMznYsnz_wav1C3eTfSs3DHiIItJG2T4OS2jWnPBX5Cdhy5d8DFRPpca1W14rWyLJqjNw?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>CENTRO Cívico Levante, <br>Plaza Mahatma Gandhi s/n (antigua cárcel) <br>CP 14014. CÓRDOBA",
+                "name": "Biblioteca Levante"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.761028,
+                    37.880375
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-10-4g-mymaps.googleusercontent.com/untrusted/hostedimage/iij3csva0verorp3tu22n007r4/tf2nn5acsgtsenq0vtpb13l03o/1667999830250/wLWN8yjgdVmQmB9B55ZjVsesg-LM_Uyj/07652400890680600938/5AKgB-9k0dPdCBpI_SYSnl2wdSWnNgZ549FNmOc57UtCby6oe-9nvk1jzPChy5x1uMo63xtmdl7JaqIXQzAFj0A74YRkrJJLUj1UEDE30mLcPly6uR67GKoD9fQYg6cQIGJAcfN6ZgnhV7-XgCaTeObX_XnUxDHZguGc8N3iClEtfbWGGDBJP-ABUzOukGy2imwhImg?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Centro Cívico Fuensanta,<br>c/ Arquitecto Sáenz de Santamaría, s/n . <br>CP 14010. CÓRDOBA",
+                "name": "Biblioteca Fuensanta"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7743,
+                    37.883381
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Centro Cívico Centro, <br>Plaza de la Corredera, s/n. <br>CP 14002. CÓRDOBA",
+                "name": "Biblioteca Corredera"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.795715,
+                    37.881543
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Centro Cívico Poniente Sur<br>C/ Camino viejo de Almodóvar s/n. (junto a Plaza Toros). <br>CP 14005.  CÓRDOBA",
+                "name": "Biblioteca Poniente Sur"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.8138571,
+                    37.8854384
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-14-4g-mymaps.googleusercontent.com/untrusted/hostedimage/iij3csva0verorp3tu22n007r4/u4grbkt015o450nnbbp5prullc/1667999830250/wLWN8yjgdVmQmB9B55ZjVsesg-LM_Uyj/07652400890680600938/5AKgB-9k_OjVBSe3aoCWZ5bYHmjqw7u9MIW8-WJhT1KYVHBx-blCejCjjVzmKov55fFndTGo8TxZDnV6knG8pKIoqxt_rYgczTaIFVo7YRwT8yRx4_hYa0yxiyj_90LusG6nw92lWZvhtzKTRd21WHyCN2NLsuF57L529U6ZpPJyaAU4F_Tyu9JGKsI5zpqbTqMv8Uck?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Centro Cívico Valle Hermoso, <br>c/ María la Talegona, s/n (Miralbaida). <br>CP 14005. CÓRDOBA",
+                "name": "Biblioteca Valle Hermoso"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.790672,
+                    37.891027
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-10-4g-mymaps.googleusercontent.com/untrusted/hostedimage/iij3csva0verorp3tu22n007r4/160drlfmuae0s58itumr318njs/1667999830250/wLWN8yjgdVmQmB9B55ZjVsesg-LM_Uyj/07652400890680600938/5AKgB-9m_tdyyd4ojEM9LmCUAO3O22_F9qT8H7aMZdUeC2Py_FSNjkA6ZHefuOf9Un9wpzaAD4jGM8NoPRQ3XYU73roUVTx-WqjUKidePtDU4tbAoL3H9O2iA9JvIc1sP4N_sKd2fkAri1Dth0TFU-L_ttqXq2F6GCMXtENo6os9GV2__JngW4aw1Y_SP_GBHHISwfw?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>c/ Francisco de Toledo s/n.<br>CP 14011. CÓRDOBA",
+                "name": "Biblioteca Moreras"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.780608,
+                    37.899443
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-04-4g-mymaps.googleusercontent.com/untrusted/hostedimage/iij3csva0verorp3tu22n007r4/648l6qrhrbqj99ecltidj77ujc/1667999830250/wLWN8yjgdVmQmB9B55ZjVsesg-LM_Uyj/07652400890680600938/5AKgB-9mAlJVmJrvLLtBJ7YY5TKBfkNuBI-8OucwEc8Sa8ut828x-7_Z4pfLgrSFMduvSwjJZzVdOwOIZ0rl4J-1bco16z7cqPwPOd8PWtlhIWWzpYeB5yFxpy9C_o2mdCDM5i40lWF63-HjrMeb8-2joBZ0IVcsWrI0Ej_7mQzXGBNcZuUrdaUf19CJuv61puRoVrg?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Centro Cívico Norte, <br>Avda. Cruz de Juárez s/n. <br>CP 14006. CÓRDOBA",
+                "name": "Biblioteca Norte"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.674339,
+                    37.931657
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0c-4g-mymaps.googleusercontent.com/untrusted/hostedimage/iij3csva0verorp3tu22n007r4/1r2oej444cqjbf1q96uea73kfk/1667999830250/wLWN8yjgdVmQmB9B55ZjVsesg-LM_Uyj/07652400890680600938/5AKgB-9kANSVu7mb4DPnn4Rz-W0_d3gG2FxagCVLp4ku8ACTYDKy1iNgMHPonEj1_Q9W0oWERuv34qWRxdi9YNF_yOeN7B_q159iLsQpzXQhdF-kBYmrPpQygqBy75iXDKsv-6NRLyXUTC4QlY1QZ5wRi0g-g9ZudzTHi82BTK4jw5SSGUB-eSyODggWt8e22e26Iwg?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Centro de Barrio de Alcolea, <br>Pza de la Cerería. <br>CP 14610. CÓRDOBA",
+                "name": "Biblioteca Alcolea"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.853489,
+                    37.868874
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "Centro Cívico Municipal Rafael Villar <br>Avenida Principal de El Higuerón, s/n. <br>CP 14193.  CÓRDOBA",
+                "name": "Biblioteca El Higuerón"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.7758038,
+                    37.867333
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0c-4g-mymaps.googleusercontent.com/untrusted/hostedimage/iij3csva0verorp3tu22n007r4/637n0886hajjpnlo2hp38164p4/1667999830250/wLWN8yjgdVmQmB9B55ZjVsesg-LM_Uyj/07652400890680600938/5AKgB-9leWOs4NAIxxfJDw9THPvbY47UIHW4zdg8ol-v30gycSN7i84zZPpOUkpBI7ISgxUPrEnI24z3leZmz0DXHl-buERY9LOYPfWqP6k4XV055Tu41FlLe6kVHi7-xpVVEAvcPtjwEdEdiWHlILLte1kDUK4tJUIEejhAMw42wiSwHfivvxQNaXYGi-BBpLJxlnw?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Nueva ubicación desde 3 de noviembre de 2021",
+                "name": "Biblioteca Arrabal del Sur"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.8545441,
+                    37.8700215
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-0c-4g-mymaps.googleusercontent.com/untrusted/hostedimage/iij3csva0verorp3tu22n007r4/85vo78cp81dclb1oavoe05rmvg/1667999830250/wLWN8yjgdVmQmB9B55ZjVsesg-LM_Uyj/07652400890680600938/5AKgB-9kLFxQ7u_1m0dO-aHUUDDPBQYbFzESfcRgzsA9KGmHkaChcOPBLJwoRAVU9YLKhXzotQTKGGLReod5vzvPV8OSn03hbFQP3ipBvEWoHsfi5AA9wbHOHlNSPGavDx-IxpTuaVwIeMg8vWxiy_fw1Agy9v34SHP9p9YkKCgAAXWWTDsQE-bNksXJby01wFameKw?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>callle Pintor Álvarez Ortega, 1.",
+                "name": "Biblioteca El Higuerón (ubicación provisional)"
+            },
+            "type": "Feature"
+        },
+        {
+            "geometry": {
+                "coordinates": [
+                    -4.9099448,
+                    37.8498272
+                ],
+                "type": "Point"
+            },
+            "properties": {
+                "description": "<img src=\"https://doc-10-4g-mymaps.googleusercontent.com/untrusted/hostedimage/iij3csva0verorp3tu22n007r4/56k6mfedaucg55vkll6g9ev9qg/1667999830250/wLWN8yjgdVmQmB9B55ZjVsesg-LM_Uyj/07652400890680600938/5AKgB-9lh16bqx0cbPByDc2AFSpq2UpG81-sMWhvsarO7DXxTvfeQbJE6aZCycIG_dsp90Lfowr7vtZL0zXAJyUD--u5CizMLwG0Tcwlmdvk-gelc1JkfXaoyBrpMvZ6jhYHP1YF7M83JlBc7dp9u0yG56Du-Ifz1Y0ijjBLd8m_o-DtvAGzZgTb1obgx6ctNdc2_PQ?session=0&fife\" height=\"200\" width=\"auto\" /><br><br>Centro de Barrio de Villarrubia,<br>Plaza de la Aljarilla, 15.<br>CP 14710. CÓRDOBA",
+                "name": "Biblioteca Villarrubia"
+            },
+            "type": "Feature"
+        }
+    ],
+    "type": "FeatureCollection"
+}

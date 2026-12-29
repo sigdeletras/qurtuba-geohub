@@ -7,6 +7,11 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { conservarDera } from "./catalogo-dera.mjs";
+import {
+  comprobarTemas,
+  nombreRecurso,
+  recursosPublicables,
+} from "./catalogo-municipal.mjs";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const salida = resolve(raiz, "public/data/catalogo");
@@ -52,17 +57,54 @@ const TEMAS = [
 
 const DATASETS = {
   "movilidad-cartografia": {
-    titulo: "Movilidad y cartografía",
+    titulo: "Recursos cartográficos",
     descripcion:
-      "Recursos cartográficos de la ciudad de Córdoba publicados por el Ayuntamiento. Incluye las zonas de carga y descarga, los distritos y las paradas de taxi.",
-    temas: ["movilidad-transporte"],
+      "Recursos cartográficos de la ciudad de Córdoba publicados por el Ayuntamiento sobre movilidad (aparcamiento, paradas de taxi, autobús), patrimonio (monumentos, museos) y equipamientos (colegios, oficinas, centros municipales).",
+    temas: [
+      "movilidad-transporte",
+      "patrimonio-espacios-protegidos",
+      "equipamientos-servicios",
+    ],
     ambito: ["Municipio de Córdoba", "Distritos"],
     actualizado: "2025-04-01",
     color: "#5d7fa3",
     recursos: {
-      "zonas-carga-descarga-geojson": "Zonas reservadas para la carga y descarga de mercancías.",
+      "zonas-carga-descarga-geojson":
+        "Zonas reservadas para la carga y descarga de mercancías.",
       distritos: "Límites de los distritos municipales de Córdoba.",
       "paradas-de-taxi": "Localización de las paradas de taxi.",
+      bicicletas: "Localización de los aparcamientos para bicicletas.",
+      bus: "Líneas y puntos de la cartografía municipal de autobús.",
+      motos: "Localización de las plazas de aparcamiento para motos.",
+      parking: "Localización de aparcamientos.",
+      "puntos-de-recarga":
+        "Localización de puntos de recarga para vehículos eléctricos.",
+      "zonas-pmr":
+        "Localización de las plazas reservadas para personas con movilidad reducida.",
+      "zona-azul": "Líneas y puntos de la zona azul de estacionamiento.",
+      "banos-arabes": "Localización de baños árabes.",
+      "casas-y-palacios": "Localización de casas y palacios de interés.",
+      esculturas: "Localización de esculturas y conjuntos monumentales.",
+      "iglesias-fernandinas": "Localización de las iglesias fernandinas.",
+      monumentos: "Localización de monumentos.",
+      museos: "Localización de museos y centros expositivos.",
+      "oficinas-de-atencion": "Localización de las oficinas de atención al público.",
+      "dependencias-municipales": "Localización de dependencias municipales.",
+      "puertas-y-murallas": "Localización de puertas y tramos de muralla.",
+      teatros: "Localización de teatros.",
+      "cpa-mayores": "Localización de los centros de participación activa de mayores.",
+      "ecoparques-puntos":
+        "Localización de los ecoparques como puntos de la cartografía municipal.",
+      "patios-2023": "Localización de los patios del año 2023.",
+      "fuentes-y-jardines": "Localización de fuentes y jardines.",
+      colegios: "Localización de centros educativos.",
+      "centros-servicios-sociales":
+        "Localización de los centros de servicios sociales.",
+      ayuntamiento: "Localización de la sede del Ayuntamiento de Córdoba.",
+    },
+    nombres: {
+      "cpa-mayores": "C.P.A. de mayores",
+      "ecoparques-puntos": "Ecoparques (puntos)",
     },
   },
   "zonas-verdes-por-distritos": {
@@ -79,7 +121,8 @@ const DATASETS = {
   },
   "fuentes-de-agua-para-beber": {
     titulo: "Fuentes de agua para beber",
-    descripcion: "Localización de las fuentes de agua para beber en el espacio público de Córdoba.",
+    descripcion:
+      "Localización de las fuentes de agua para beber en el espacio público de Córdoba.",
     temas: ["agua-abastecimiento"],
     ambito: ["Municipio de Córdoba"],
     actualizado: "2024-02-01",
@@ -97,6 +140,76 @@ const DATASETS = {
     color: "#b58a00",
     recursos: {
       "ecoparques-visualizacion": "Puntos de los ecoparques.",
+    },
+  },
+  "red-municipal-de-bibliotecas": {
+    titulo: "Red Municipal de Bibliotecas",
+    descripcion: "Localización de las bibliotecas de la red municipal de Córdoba.",
+    temas: ["equipamientos-servicios"],
+    ambito: ["Municipio de Córdoba"],
+    actualizado: "2024-05-15",
+    color: "#7b4fa6",
+    recursos: {
+      "bibliotecas-visualizacion": "Puntos de las bibliotecas municipales.",
+    },
+    nombres: {
+      "bibliotecas-visualizacion": "Red Municipal de Bibliotecas",
+    },
+  },
+  ecopuntos: {
+    titulo: "Ecopuntos",
+    descripcion: "Localización de los ecopuntos de Córdoba.",
+    temas: ["residuos-economia-circular"],
+    ambito: ["Municipio de Córdoba"],
+    actualizado: "2024-05-15",
+    color: "#8c5a2b",
+    recursos: {
+      "ecopuntos-visualizacion": "Puntos de los ecopuntos.",
+    },
+    nombres: {
+      "ecopuntos-visualizacion": "Ecopuntos",
+    },
+  },
+  "zonas-esparcimiento-canino-zec": {
+    titulo: "Zonas Esparcimiento Canino (ZEC)",
+    descripcion: "Localización de las zonas de esparcimiento canino de Córdoba.",
+    temas: ["equipamientos-servicios"],
+    ambito: ["Municipio de Córdoba"],
+    actualizado: "2024-05-14",
+    color: "#a8477a",
+    recursos: {
+      "zec-visualizacion": "Puntos de las zonas de esparcimiento canino.",
+    },
+    nombres: {
+      "zec-visualizacion": "Zonas Esparcimiento Canino (ZEC)",
+    },
+  },
+  "camaras-de-trafico": {
+    titulo: "Cámaras de tráfico",
+    descripcion: "Localización de las cámaras de tráfico de Córdoba.",
+    temas: ["movilidad-transporte"],
+    ambito: ["Municipio de Córdoba"],
+    actualizado: "2024-02-12",
+    color: "#b23a2e",
+    recursos: {
+      "camaras-de-trafico-visualizacion": "Puntos de las cámaras de tráfico.",
+    },
+    nombres: {
+      "camaras-de-trafico-visualizacion": "Cámaras de tráfico",
+    },
+  },
+  "transporte-taxi": {
+    titulo: "Paradas de taxi",
+    descripcion: "Localización de las paradas de taxi de Córdoba.",
+    temas: ["movilidad-transporte"],
+    ambito: ["Municipio de Córdoba"],
+    actualizado: "2024-02-01",
+    color: "#4b4fa8",
+    recursos: {
+      "paradas-de-taxi-visualizacion": "Puntos de las paradas de taxi.",
+    },
+    nombres: {
+      "paradas-de-taxi-visualizacion": "Paradas de taxi",
     },
   },
 };
@@ -129,23 +242,14 @@ function estadisticas(geojson) {
   };
 }
 
-function nombreRecurso(nombre) {
-  const limpio = nombre
-    .replace(/\s*\(VISUALIZACIÓN\)/i, "")
-    .replace(/^Localización\s+/i, "")
-    .trim();
-  return limpio.charAt(0).toUpperCase() + limpio.slice(1);
-}
-
 const datasets = [];
 for (const ds of fuente.datasets) {
+  const publicables = recursosPublicables(ds);
+  if (publicables.length === 0) continue;
   const meta = DATASETS[ds.id];
   if (!meta) throw new Error(`Dataset sin metadatos: ${ds.id}`);
   const recursos = [];
-  for (const r of ds.resources) {
-    if (r.integration_mode !== "local_copy" || !r.permissions.redistribute) {
-      throw new Error(`Recurso no redistribuible: ${r.id}`);
-    }
+  for (const r of publicables) {
     const respuesta = await fetch(r.url);
     if (!respuesta.ok) throw new Error(`${r.url} → HTTP ${respuesta.status}`);
     const bytes = Buffer.from(await respuesta.arrayBuffer());
@@ -155,7 +259,7 @@ for (const ds of fuente.datasets) {
     await writeFile(resolve(dir, `${r.id}.geojson`), bytes); // bytes sin modificar
     recursos.push({
       id: r.id,
-      nombre: nombreRecurso(r.name),
+      nombre: nombreRecurso(r.name, meta.nombres?.[r.id]),
       descripcion: meta.recursos[r.id] ?? "",
       formato: r.format,
       archivo: `data/catalogo/${ds.id}/${r.id}.geojson`,
@@ -174,7 +278,11 @@ for (const ds of fuente.datasets) {
     productor: fuente.organization,
     ambito: meta.ambito,
     actualizado: meta.actualizado,
-    licencia: { id: licencia.identifier, nombre: licencia.name, url: licencia.evidence_url },
+    licencia: {
+      id: licencia.identifier,
+      nombre: licencia.name,
+      url: licencia.evidence_url,
+    },
     atribucion: licencia.attribution,
     fuente_url: ds.source_url,
     formato: "GeoJSON",
@@ -192,6 +300,7 @@ try {
   if (error.code !== "ENOENT") throw error;
 }
 const conservado = conservarDera(anterior, TEMAS, datasets);
+comprobarTemas(conservado.datasets, conservado.temas);
 
 const indice = {
   schema_version: "1.0",

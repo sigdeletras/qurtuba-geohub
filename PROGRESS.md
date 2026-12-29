@@ -52,6 +52,16 @@
 
 ## Registro de sesiones
 
+### Sesión 114
+
+- Fecha: 2026-12-29
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), coordinador de la factoría. Especificación: subagente `opus`, effort `high`. Implementación: subagente `sonnet`, effort `medium`. Validación independiente: subagente `opus`, effort `high`.
+- Objetivo: Issue #243 (L1), reducir la jerga de la portada y añadir un glosario breve. Pendiente de integración.
+- Resultado: constante única `GLOSARIO` con seis términos (gemelo digital urbano, IoT, LOD1, malla, PNOA y SIG) y `section#glosario` al final de «Capacidades»; un enlace `#glosario-<clave>` en la primera aparición de cada término; cinco explicaciones entre paréntesis y «CRS» sustituido por «sistema de coordenadas»; enlace directo al glosario desde «Proyecto». `./init.sh` en verde ejecutado por el coordinador (514 tests) y validación independiente `accept`, sin vueltas de corrección.
+- Decisiones tomadas sin consultar: PA-1 a PA-5 de la especificación (LiDAR fuera del glosario porque la portada no lo menciona, hero sin cambios con el enlace a datos.gob.es como explicación de «gemelo digital urbano», glosario al final de «Capacidades», enlace directo desde «Proyecto»).
+- Limitación: anchuras, teclado y foco medidos en Chrome headless de escritorio; no con lector de pantalla real, móvil real, Firefox ni Safari. Las definiciones se contrastaron solo con el repositorio. Hallazgo bajo sin resolver: «IoT» pasa a verde al pasar el ratón sobre la tarjeta burdeos (`.text-link:hover` tiene la misma especificidad), con contraste aún suficiente.
+
 ### Sesión 113
 
 - Fecha: 2026-12-29

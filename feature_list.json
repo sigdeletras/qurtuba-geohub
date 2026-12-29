@@ -1834,7 +1834,7 @@
     "id": "portada-jerga-glosario",
     "area": "publicacion",
     "title": "Reducir la jerga de la portada y añadir un glosario breve",
-    "user_visible_behavior": "Una persona visitante lee la portada sin tropezar con términos técnicos sin explicar (LOD1, PNOA, malla, gemelo digital, IoT, LiDAR) y dispone de un glosario breve enlazable desde la portada.",
+    "user_visible_behavior": "Una persona visitante lee la portada sin tropezar con términos técnicos sin explicar (LOD1, PNOA, malla, gemelo digital, IoT) y dispone de un glosario breve enlazable desde la portada.",
     "depends_on": [
       "portada-hero-accesos-ia-resumen"
     ],

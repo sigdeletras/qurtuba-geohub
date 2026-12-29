@@ -1779,5 +1779,21 @@
       "Sin verificar: móvil real, Firefox, Safari y lector de pantalla. Decididos sin consultar: estado Disponible (PA-1), tarjeta la última (PA-2) y rejilla de tres columnas por encima de 900 px (PA-3)."
     ],
     "notes": "Nivel L1. Issue #241: https://github.com/sigdeletras/qurtuba-geohub/issues/241."
+  },
+  {
+    "id": "portada-hero-accesos-ia-resumen",
+    "area": "publicacion",
+    "title": "Añadir accesos rápidos al hero y resumir IA y Cuaderno en la portada",
+    "user_visible_behavior": "Una persona visitante ve en el hero tres accesos rápidos (Explorador, Gemelo urbano y Cuaderno) y, en la portada, un bloque breve de IA y menos menciones al Cuaderno, con el detalle en «Cómo se construye».",
+    "depends_on": [],
+    "status": "not_started",
+    "verification": [
+      "El hero contiene tres enlaces con href a visor.html, gemelo.html y cuaderno/; el h1 y el párrafo hero-copy no cambian.",
+      "No quedan cuatro llamadas a la acción equivalentes en el hero.",
+      "El bloque IA de la portada es un párrafo corto con enlace a «Cómo se construye», cuyo contenido está en esa página; «Cuaderno» aparece como máximo 4 veces en la portada.",
+      "Menú, índice de capítulos y leyenda de estados siguen funcionando; sin desbordamiento horizontal a 320, 768 y 1280 px; npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1. Issue #242: https://github.com/sigdeletras/qurtuba-geohub/issues/242."
   }
 ]

@@ -1764,13 +1764,18 @@
     "title": "Añadir la tarjeta del Catálogo de datos a «Lo que ya puedes hacer»",
     "user_visible_behavior": "Una persona visitante ve en «Lo que ya puedes hacer» de la portada una tarjeta «Catálogo de datos» que explica en una frase qué es y enlaza a catalogo.html.",
     "depends_on": [],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "La portada contiene una tarjeta «Catálogo de datos» dentro de «Lo que ya puedes hacer», con enlace a catalogo.html.",
       "El estado de la tarjeta procede de ESTADO_ELEMENTOS y su texto no contiene cifras de datasets ni de recursos.",
       "Sin desbordamiento horizontal a 320, 768 y 1280 px; npm run check, npm run build y ./init.sh en verde."
     ],
-    "evidence": [],
+    "evidence": [
+      "2026-12-29: implementado en feat/241-tarjeta-catalogo (9fc01cd) por el implementador de la factoría (sonnet, effort medium); especificación docs/specs/portada-tarjeta-catalogo.md (opus, effort high).",
+      "2026-12-29: gates ejecutados por el coordinador en el worktree: ./init.sh en verde (npm run check con 480 tests en 34 ficheros según el implementador, npm run build y Cuaderno generado) y git status --porcelain vacío.",
+      "2026-12-29: medidas del implementador en Chrome headless contra npm run dev, sin desbordamiento horizontal a 320, 768, 901 y 1280 px (una, dos más una a fila completa, tres y tres columnas).",
+      "Sin verificar: móvil real, Firefox, Safari y lector de pantalla. Decididos sin consultar: estado Disponible (PA-1), tarjeta la última (PA-2) y rejilla de tres columnas por encima de 900 px (PA-3)."
+    ],
     "notes": "Nivel L1. Issue #241: https://github.com/sigdeletras/qurtuba-geohub/issues/241."
   }
 ]

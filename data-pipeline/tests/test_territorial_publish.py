@@ -366,6 +366,23 @@ def test_merge_index_replaces_previous_dera_entries() -> None:
         merge_index(stale, [], [{"id": "otro", "titulo": "x"}])
 
 
+def test_merge_index_keeps_dera_block_in_its_position() -> None:
+    cdau_theme = {"id": "callejero", "nombre": "Callejero"}
+    cdau = {"id": "cdau-callejero", "titulo": "CDAU"}
+    theme = {"id": "relieve", "nombre": "Relieve"}
+    dataset = {"id": "dera-relieve", "titulo": "Relieve"}
+    index = {
+        "temas": [MUNICIPAL_THEME, theme, cdau_theme],
+        "datasets": [MUNICIPAL, dataset, cdau],
+    }
+    added = {"id": "dera-zonas-verdes", "titulo": "Zonas verdes"}
+
+    assert merge_index(index, [theme], [dataset]) == index
+    merged = merge_index(index, [theme], [dataset, added])
+    assert merged["temas"] == index["temas"]
+    assert merged["datasets"] == [MUNICIPAL, dataset, added, cdau]
+
+
 def test_fails_when_report_is_not_correct(env: Env) -> None:
     env.report["estado"] = "con_errores"
     with pytest.raises(PublishError, match="estado"):

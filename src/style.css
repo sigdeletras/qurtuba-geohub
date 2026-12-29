@@ -3506,7 +3506,7 @@ main {
 
 .capability-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -3823,6 +3823,10 @@ main {
 
   .capability-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .capability-card:nth-child(3) {
+    grid-column: 1 / -1;
   }
 
   .capacity-notes {

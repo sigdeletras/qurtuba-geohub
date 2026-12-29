@@ -14,6 +14,7 @@ type Estado = keyof typeof SIGNIFICADO_ESTADOS;
 export const ESTADO_ELEMENTOS = {
   explorar: "Disponible",
   cuaderno: "Disponible",
+  catalogo: "Disponible",
   datos: "En desarrollo",
   laboratorio: "En desarrollo",
   buscador: "En desarrollo",
@@ -390,6 +391,16 @@ export function renderApp(root: HTMLElement): void {
               un blog corporativo ni un registro automático de actividad.
             </p>
             <a class="card-link" href="./cuaderno/">Abrir Cuaderno</a>
+          </article>
+          <article class="capability-card">
+            ${estadoTarjeta(ESTADO_ELEMENTOS.catalogo)}
+            <h3>Catálogo de datos</h3>
+            <p>
+              Listado de datos abiertos de Córdoba con la procedencia y la
+              licencia de cada conjunto, que puedes filtrar por temática, abrir
+              en el Explorador o descargar en GeoJSON.
+            </p>
+            <a class="card-link" href="./catalogo.html">Abrir el catálogo</a>
           </article>
         </div>
         ${renderCapacidadesVisor()}

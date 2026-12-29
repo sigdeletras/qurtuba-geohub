@@ -68,13 +68,13 @@ describe("panel Catálogo del visor", () => {
 
   it("busca y filtra con recuento anunciado", () => {
     const { root } = montar();
-    expect(root.querySelectorAll(".catalog-dataset")).toHaveLength(18);
+    expect(root.querySelectorAll(".catalog-dataset")).toHaveLength(23);
     const q = root.querySelector<HTMLInputElement>("#catalog-q")!;
     q.value = "taxi";
     q.dispatchEvent(new Event("input", { bubbles: true }));
-    expect(root.querySelectorAll(".catalog-dataset")).toHaveLength(1);
+    expect(root.querySelectorAll(".catalog-dataset")).toHaveLength(2);
     expect(root.querySelector("#catalog-results-count")?.textContent).toBe(
-      "1 conjunto de datos · 3 recursos",
+      "2 conjuntos de datos · 28 recursos",
     );
     q.value = "zzz";
     q.dispatchEvent(new Event("input", { bubbles: true }));

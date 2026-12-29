@@ -1,0 +1,185 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Norte - Antonio Pareja",
+        "direccion": "c/ Los Chopos s/n  -  14006",
+        "tlf": "957 403536"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.781238718129339,37.896324816107025]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Levante",
+        "direccion": "Avda. Carlos III 53 bis  -  14014",
+        "tlf": "957 769630"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.754933678285751,37.897197458338276]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Alcázar Viejo",
+        "direccion": "C/ Puerta de Sevilla, 5 - 14004",
+        "tlf": "957 294573"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.785058316927831,37.87575698039173]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Centro - Duque de la Victoria",
+        "direccion": "C/ Duque de la Victoria 4  -  14002",
+        "tlf": "957 480441"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.772016565982802,37.88535472540614]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Sur - Osario Romano",
+        "direccion": "C/ Osario Romano, s/n  -  14009",
+        "tlf": "957 200111"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.773709665630484,37.86784934481554]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Ciudad Jardín",
+        "direccion": "Pza. de Vistalegre, 10 - 14004",
+        "tlf": "957 411442"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.792017947612795,37.87663051429304]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Poniente Norte - La Foggara",
+        "direccion": "C/ Ingeniero Antonio Carbonell, s/n  -  14005",
+        "tlf": "957 467761"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.819330845216432,37.882983309044725]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Complementario Miralbaida",
+        "direccion": "c/ Ntra. Sra. de Begoña s/n  -  14005",
+        "tlf": "957 465165"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.8108337941116455,37.88333291130246]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Huerta de la Reina / El Tablero",
+        "direccion": "C/ Músico Cristóbal de Morales nº 2 . CP: 14011. (Edificio Apartamentos para mayores de VIMCORSA)",
+        "tlf": "957 283227"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.787774570395341,37.89605980805207]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Villarrubia",
+        "direccion": "C/ Dr. Gregorio Gracia,  s/n (Villarrubia) - Antigua estación de RENFE - 14710",
+        "tlf": "957 458176"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.914207488401038,37.84840959456732]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Veredón de los Frailes",
+        "direccion": "Carretera del Veredón, 262  -  14710",
+        "tlf": "957 327958"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.932806247120326,37.84060099192879]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "El Higuerón",
+        "direccion": "Avda. Principal esquina c/ Pintor Antonio Bujalance.",
+        "tlf": "957 329487"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.8540758010855,37.86964010849855]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Alcolea",
+        "direccion": "C/ Haza del Demonio, 2",
+        "tlf": "957 321218"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.677494122957038,37.9305401735575]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Alcolea - Los Ángeles",
+        "direccion": "c/ Herrería, 1. Barriada Los Ángeles  -  14610",
+        "tlf": "957 321639"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.654670709889194,37.92737907336644]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Santacruz",
+        "direccion": "Avda. de las Flores s/n.   -  14550",
+        "tlf": "957 378223"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.633808121267267,37.74358030606091]
+      }
+    }
+  ]
+}

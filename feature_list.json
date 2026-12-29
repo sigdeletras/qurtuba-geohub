@@ -1840,7 +1840,7 @@
     "verification": [
       "La portada no contiene la leyenda de estados ni distintivos de estado en las tarjetas del capítulo 02; los de «Capacidades» se conservan.",
       "No existen la tarjeta «Buscador y geolocalizador», el subcapítulo «Estado del proyecto» ni código, constantes o CSS sin uso de esas partes.",
-      "No hay glosario ni enlaces a él; los términos técnicos llevan una descripción corta entre paréntesis y «CRS» pasa a «sistema de coordenadas».",
+      "No hay glosario ni enlaces a él; los términos técnicos llevan una descripción corta entre paréntesis (CRS y CartoCiudad dejan de aparecer en la portada; PA-3).",
       "El capítulo 06 muestra un SVG con role img, título y descripción, y su texto total se reduce al menos a la mitad.",
       "El pie no enlaza a github.com desde la columna «Proyecto» en ninguna página que lo use; «Cuaderno» sigue ≤4 veces en main; sin desbordamiento horizontal a 320, 768 y 1280 px; npm run check, npm run build y ./init.sh en verde."
     ],

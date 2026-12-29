@@ -1838,7 +1838,7 @@
     "depends_on": [
       "catalogo-geojson-municipal"
     ],
-    "status": "in_progress",
+    "status": "passing",
     "verification": [
       "index.json sin movilidad-cartografia, con 12 conjuntos y 35 recursos municipales repartidos según el Issue #250, un tema por conjunto y sha256 sin cambios.",
       "?catalogo= y enlaces permanentes con referencias antiguas cargan la capa para los 27 recursos; los enlaces nuevos usan la referencia nueva.",
@@ -1846,7 +1846,10 @@
       "node scripts/catalogo-datos.mjs reproduce el mismo reparto.",
       "./init.sh en verde; validación con feature-validator."
     ],
-    "evidence": [],
+    "evidence": [
+      "2026-12-29: gates del coordinador en el worktree, con master integrado: ./init.sh con exit 0 y árbol limpio.",
+      "2026-12-29 (implementador): índice con 26 conjuntos y 177 recursos (12 y 35 municipales), 27 GeoJSON renombrados al 100 % con sha256 sin cambios, ejecución del script repetible; 30 enlaces antiguos correctos en Edge headless."
+    ],
     "notes": "Nivel L1. Issue #250: https://github.com/sigdeletras/qurtuba-geohub/issues/250. Modo autónomo."
   }
 ]

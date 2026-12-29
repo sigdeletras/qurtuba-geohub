@@ -66,6 +66,15 @@ Copia periódica de un feed IoT publicada como fichero estático.
 **Capa**
 Conjunto de datos representado en el visor. Una capa es una vista; el conjunto de datos es el dato publicado. Véase también «Capa del visor».
 
+**Red a pie**
+Grafo de nodos y aristas derivado de los tramos del CDAU, sin autovías ni enlaces, que se usa para calcular distancias andando. Es un producto interno modificado, no una capa del catálogo, y no garantiza que cada vía sea transitable.
+
+**Distancia por red**
+Metros que se recorren por la red a pie entre dos puntos, más el acceso en línea recta (hasta 50 m) desde cada punto a la arista más cercana. No es la distancia en línea recta ni un tiempo de recorrido. Si no hay red cerca o los puntos no están conectados, no existe distancia por red.
+
+**Área de influencia**
+Conjunto de lugares situados a una distancia por red dada, o menor, desde un origen. Es también el nombre de la herramienta prevista que cuenta los elementos de las capas cargadas dentro de esa área; todavía no está publicada.
+
 **Zona piloto**
 Área acotada de Córdoba donde se demuestra el 3D y el IoT del MVP (por ejemplo, el casco histórico; zona exacta pendiente).
 

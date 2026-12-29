@@ -1757,5 +1757,20 @@
     ],
     "evidence": [],
     "notes": "Nivel L2. Especificación docs/specs/area-influencia-red.md aprobada por el mantenedor el 2026-12-28. Issue #225: https://github.com/sigdeletras/qurtuba-geohub/issues/225."
+  },
+  {
+    "id": "portada-tarjeta-catalogo",
+    "area": "publicacion",
+    "title": "Añadir la tarjeta del Catálogo de datos a «Lo que ya puedes hacer»",
+    "user_visible_behavior": "Una persona visitante ve en «Lo que ya puedes hacer» de la portada una tarjeta «Catálogo de datos» que explica en una frase qué es y enlaza a catalogo.html.",
+    "depends_on": [],
+    "status": "not_started",
+    "verification": [
+      "La portada contiene una tarjeta «Catálogo de datos» dentro de «Lo que ya puedes hacer», con enlace a catalogo.html.",
+      "El estado de la tarjeta procede de ESTADO_ELEMENTOS y su texto no contiene cifras de datasets ni de recursos.",
+      "Sin desbordamiento horizontal a 320, 768 y 1280 px; npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1. Issue #241: https://github.com/sigdeletras/qurtuba-geohub/issues/241."
   }
 ]

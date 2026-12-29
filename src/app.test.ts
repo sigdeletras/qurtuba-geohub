@@ -29,7 +29,7 @@ describe("renderApp", () => {
     expect(root.querySelector(".hero-copy a")?.getAttribute("href")).toBe(
       "https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos",
     );
-    expect(root.querySelector(".primary-link")?.textContent).toBe("Explorar Córdoba");
+    expect(root.querySelector(".primary-link")?.textContent).toBe("Explorador");
     expect(root.querySelector(".primary-link")?.getAttribute("href")).toBe(
       "./visor.html",
     );
@@ -111,29 +111,34 @@ describe("renderApp", () => {
     );
   });
 
-  it("presents the three AI lines with agentic development as the main one", () => {
+  it("summarises the AI chapter and links to how Qurtuba is built", () => {
     const root = render();
     const lab = root.querySelector("#laboratorio");
-    const primary = lab?.querySelector(".lab-primary");
-    const secondary = Array.from(lab?.querySelectorAll(".lab-secondary-card") ?? []);
+    const paragraphs = Array.from(lab?.querySelectorAll("p:not(.eyebrow)") ?? []);
+    const links = Array.from(lab?.querySelectorAll("a") ?? []);
 
     expect(lab?.classList.contains("chapter--lab")).toBe(true);
     expect(lab?.querySelector("h2")?.textContent).toBe("IA en Qurtuba");
-    expect(text(lab)).toContain("forma parte de cómo construimos Qurtuba");
-    expect(primary?.querySelector("h3")?.textContent).toBe("Desarrollo agéntico");
-    expect(text(primary)).toContain("apoyo activo de la inteligencia artificial");
-    expect(text(primary)).toContain("La dirección técnica");
-    expect(primary?.querySelector("a")?.getAttribute("href")).toBe(
-      "./como-se-construye.html",
+    expect(text(lab?.querySelector(".eyebrow"))).toBe(
+      "Línea transversal · Laboratorio",
     );
-    expect(secondary.map((card) => card.querySelector("h3")?.textContent)).toEqual([
-      "IA aplicada a SIG y análisis geográfico",
-      "IA integrada en la plataforma",
+    expect(paragraphs.map((p) => text(p))).toEqual([
+      "La inteligencia artificial forma parte de cómo construimos Qurtuba, con dirección y validación humanas, y abre nuevas posibilidades de experimentación en el ámbito geoespacial. No hay funcionalidades de IA comprometidas ni asistentes conversacionales en producción.",
     ]);
-    expect(text(secondary[0])).toContain("transferencia profesional");
-    expect(text(secondary[1])).toContain("No hay funcionalidades de IA comprometidas");
-    expect(text(secondary[1])).toContain("asistentes conversacionales en producción");
-    expect(root.querySelector(".ai-line")).toBeNull();
+    expect(links).toHaveLength(1);
+    expect(links[0]?.getAttribute("href")).toBe("./como-se-construye.html");
+    expect(text(links[0])).toBe("Cómo se construye Qurtuba →");
+    expect(lab?.querySelector(".chapter-summary")).not.toBeNull();
+  });
+
+  it("moves the AI lines out of the landing", () => {
+    const content = text(render().querySelector("main"));
+
+    expect(content).not.toContain("Desarrollo agéntico");
+    expect(content).not.toContain("IA aplicada a SIG");
+    expect(content).not.toContain("IA integrada en la plataforma");
+    expect(content).not.toContain("Criterio y supervisión humana");
+    expect(render().querySelector(".ai-line")).toBeNull();
   });
 
   it("presents the published applications with canonical links and sheets", () => {
@@ -195,7 +200,7 @@ describe("renderApp", () => {
     ]);
     expect(capabilities.map((card) => card.querySelector("h3")?.textContent)).toEqual([
       "Buscador y geolocalizador",
-      "Cuaderno editorial",
+      "Sección editorial",
       "Catálogo de datos",
     ]);
 
@@ -347,9 +352,25 @@ describe("renderApp", () => {
     );
     const acciones = Array.from(root.querySelectorAll(".hero-actions a"));
     expect(acciones.map((link) => [text(link), link.getAttribute("href")])).toEqual([
-      ["Explorar Córdoba", "./visor.html"],
+      ["Explorador", "./visor.html"],
+      ["Gemelo urbano", "./gemelo.html"],
+      ["Cuaderno", "./cuaderno/"],
       ["Cómo se organiza", "#plataforma"],
     ]);
+  });
+
+  it("offers one filled access, two outlined accesses and a reading link in the hero", () => {
+    const root = render();
+    const hero = root.querySelector(".hero-actions");
+
+    expect(hero?.querySelectorAll("a")).toHaveLength(4);
+    expect(hero?.querySelectorAll(".primary-link")).toHaveLength(1);
+    expect(hero?.querySelectorAll(".outline-link")).toHaveLength(2);
+    expect(hero?.querySelectorAll(".secondary-link")).toHaveLength(1);
+    expect(hero?.querySelector(".secondary-link")?.getAttribute("href")).toBe(
+      "#plataforma",
+    );
+    expect(hero?.querySelectorAll("a[href='./visor.html']")).toHaveLength(1);
   });
 
   it("describes the demonstration areas by application", () => {
@@ -374,16 +395,31 @@ describe("renderApp", () => {
     expect(root.querySelector(".site-nav")?.textContent).toContain("Origen");
   });
 
-  it("explains Cuaderno as an editorial memory and links to it", () => {
+  it("summarises Cuaderno as an editorial memory and links to it", () => {
     const root = render();
-    const notebook = root.querySelector(".notebook");
+    const notebook = root.querySelector("#cuaderno");
+    const paragraphs = Array.from(notebook?.querySelectorAll("p:not(.eyebrow)") ?? []);
+    const links = Array.from(notebook?.querySelectorAll("a") ?? []);
 
+    expect(notebook?.classList.contains("notebook")).toBe(true);
     expect(notebook?.querySelector("h2")?.textContent).toBe(
       "Memoria de método y aprendizaje.",
     );
-    expect(text(notebook)).toContain("No publica automáticamente");
-    expect(text(notebook)).toContain("no se convierte en un diario de commits");
-    expect(notebook?.querySelector("a")?.getAttribute("href")).toBe("./cuaderno/");
+    expect(paragraphs.map((p) => text(p))).toEqual([
+      "Es la sección editorial de Qurtuba GeoHub. Recoge metodologías, experiencias profesionales, decisiones técnicas, formación y aplicaciones de la IA a los SIG con contexto y fuentes. Por ahora contiene una pieza de demostración.",
+    ]);
+    expect(links).toHaveLength(1);
+    expect(links[0]?.getAttribute("href")).toBe("./cuaderno/");
+    expect(text(links[0])).toBe("Abrir la sección editorial");
+    expect(text(notebook)).not.toContain("No publica automáticamente");
+    expect(text(notebook)).not.toContain("diario de commits");
+  });
+
+  it("limits the mentions of Cuaderno in the main content to four", () => {
+    const main = render().querySelector("main");
+    const mentions = (main?.textContent ?? "").match(/Cuaderno/g) ?? [];
+
+    expect(mentions.length).toBeLessThanOrEqual(4);
   });
 
   it("states the principles and the attribution in the footer", () => {

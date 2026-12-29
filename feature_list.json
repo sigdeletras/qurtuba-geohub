@@ -1806,5 +1806,24 @@
       "npm run check (498 tests Vitest), npm run build, gates Python (329 pytest) y ./init.sh en verde; Edge headless: 29 capas sin errores de consola y ficha a 375 y 1280 px sin desbordamiento."
     ],
     "notes": "Nivel L1. Issue #246: https://github.com/sigdeletras/qurtuba-geohub/issues/246. Modo autónomo."
+  },
+  {
+    "id": "catalogo-conjuntos-tematicos",
+    "area": "catalogo",
+    "title": "Repartir «Recursos cartográficos» en conjuntos temáticos",
+    "user_visible_behavior": "El conjunto «Recursos cartográficos» desaparece del catálogo y sus 27 recursos se reparten en conjuntos temáticos con un solo tema cada uno; los enlaces antiguos al visor siguen abriendo su capa.",
+    "depends_on": [
+      "catalogo-geojson-municipal"
+    ],
+    "status": "in_progress",
+    "verification": [
+      "index.json sin movilidad-cartografia, con 12 conjuntos y 35 recursos municipales repartidos según el Issue #250, un tema por conjunto y sha256 sin cambios.",
+      "?catalogo= y enlaces permanentes con referencias antiguas cargan la capa para los 27 recursos; los enlaces nuevos usan la referencia nueva.",
+      "Recuentos por tema y fichas nuevas (visualizar y descargar) correctos.",
+      "node scripts/catalogo-datos.mjs reproduce el mismo reparto.",
+      "./init.sh en verde; validación con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1. Issue #250: https://github.com/sigdeletras/qurtuba-geohub/issues/250. Modo autónomo."
   }
 ]

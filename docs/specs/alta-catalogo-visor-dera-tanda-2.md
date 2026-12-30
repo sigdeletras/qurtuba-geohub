@@ -35,6 +35,8 @@ Capas con salida y no publicadas aún: 124 más las 5 pesadas. Se publican **116
 | `12_servicios` | 29 | incluye `T12_14_GranComercio` y `T12_22_EstablecimientoOcio` (OSM) y 9 `review_required` más |
 | `13_limites_administrativos` | 4 | `T13_01_TerminoMunicipal`, `T13_27_SeccionCensal`, `T13_31_DemarcacionZBSS`, `T13_45_AreasCinegeticas` |
 
+Desde [#255](https://github.com/sigdeletras/qurtuba-geohub/issues/255), `T07_06_ZonaVerde` se publica en el conjunto `dera-zonas-verdes` (ver [`catalogo-zonas-verdes-contenedores.md`](catalogo-zonas-verdes-contenedores.md)).
+
 Por paquete: 01:1, 02:2, 03:10, 04:12, 06:2, 07:5, 08:10, 09:18, 10:14, 11:9, 12:29, 13:4 (total 116).
 
 Quedan fuera, para una tercera tanda o definitivamente:

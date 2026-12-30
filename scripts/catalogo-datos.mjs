@@ -201,6 +201,21 @@ const DATASETS = {
       "ecopuntos-visualizacion": "Ecopuntos",
     },
   },
+  "contenedores-papeleras": {
+    titulo: "Contenedores / papeleras",
+    descripcion: "Localización de contenedores y papeleras de Córdoba.",
+    temas: ["residuos-economia-circular"],
+    ambito: ["Municipio de Córdoba"],
+    actualizado: "2024-01-17",
+    color: "#7a6a00",
+    recursos: {
+      "contenedores-papeleras-visualizacion":
+        "Puntos de contenedores y papeleras. 5 puntos quedan fuera del término municipal y 11 entidades no tienen geometría.",
+    },
+    nombres: {
+      "contenedores-papeleras-visualizacion": "Contenedores / papeleras",
+    },
+  },
   "zonas-esparcimiento-canino-zec": {
     titulo: "Zonas Esparcimiento Canino (ZEC)",
     descripcion: "Localización de las zonas de esparcimiento canino de Córdoba.",

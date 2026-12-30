@@ -665,6 +665,33 @@
           ]
         },
         {
+          "id": "contenedores-papeleras",
+          "package_id": "4afa9d65-c410-44b5-a1fd-0de2dfde73e1",
+          "package_name": "contenedores-papeleras",
+          "title": "Contenedores / papeleras",
+          "source_url": "https://datosabiertos.cordoba.es/ckan/dataset/contenedores-papeleras",
+          "resources": [
+            {
+              "id": "contenedores-papeleras-visualizacion",
+              "resource_id": "5fedc462-03ab-455f-87de-88e371def533",
+              "name": "Localización contenedores/papeleras (VISUALIZACIÓN)",
+              "url": "https://datosabiertos.cordoba.es/ckan/dataset/4afa9d65-c410-44b5-a1fd-0de2dfde73e1/resource/5fedc462-03ab-455f-87de-88e371def533/download/contenedores.geojson",
+              "format": "GeoJSON",
+              "integration_mode": "local_copy",
+              "attribution": "Información obtenida del Portal del Ayuntamiento de Córdoba",
+              "metadata_publication_allowed": true,
+              "license": {
+                "status": "verified_by_general_terms"
+              },
+              "permissions": {
+                "download": true,
+                "redistribute": true,
+                "transform": true
+              }
+            }
+          ]
+        },
+        {
           "id": "zonas-esparcimiento-canino-zec",
           "package_id": "e9d9cbad-6b7b-4d4d-a2dc-27209497a694",
           "package_name": "zonas-esparcimiento-canino-zec",

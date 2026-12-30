@@ -654,3 +654,29 @@ describe("enlaces antiguos a movilidad-cartografia", () => {
     expect(gestor.capas().map((c) => c.ref)).toEqual([ref]);
   });
 });
+
+describe("enlace antiguo de las zonas verdes DERA", () => {
+  it("carga la capa desde su conjunto actual, sin avisos", async () => {
+    const [ref] = parsearReferencias("?catalogo=dera-sistema-urbano/t07-06-zonaverde");
+    expect(ref).toBe("dera-zonas-verdes/t07-06-zonaverde");
+    const { recurso } = buscarRecurso(catalogo, ref!)!;
+    expect(recurso.nombre).toBe("Zonas verdes");
+    const falso = mapaFalso();
+    const mensajes: string[] = [];
+    const gestor = crearGestorCapasCatalogo(
+      falso.mapa as unknown as MapaCatalogo,
+      catalogo,
+      {
+        onChange: () => {},
+        onMensaje: (m) => mensajes.push(m),
+        obtenerGeoJson: async () =>
+          JSON.parse(
+            readFileSync(resolve(process.cwd(), "public", recurso.archivo), "utf8"),
+          ) as GeoJSON.GeoJSON,
+      },
+    );
+    expect(await gestor.cargar(ref!)).toBe(true);
+    expect(gestor.capas().map((c) => c.ref)).toEqual([ref]);
+    expect(mensajes.join(" ")).not.toContain("no existe");
+  });
+});

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { conservarDera } from "./catalogo-dera.mjs";
 
@@ -81,6 +82,43 @@ describe("conservarDera", () => {
     ).toThrow("prefijo reservado");
     expect(() => conservarDera(anterior, [], [dataset("cdau-callejero", [])])).toThrow(
       "prefijo reservado",
+    );
+  });
+});
+
+describe("lista curada de DERA", () => {
+  type Conjunto = {
+    id: string;
+    titulo: string;
+    descripcion: string;
+    temas: string[];
+    color: string;
+  };
+  const leer = (ruta: string) => JSON.parse(readFileSync(ruta, "utf8"));
+  const comunes = ({ id, titulo, descripcion, temas, color }: Conjunto) => ({
+    id,
+    titulo,
+    descripcion,
+    temas,
+    color,
+  });
+
+  it("corresponde con los conjuntos dera-* publicados en el índice", () => {
+    const curada = leer("data-pipeline/sources/dera/catalogo.json");
+    const publicados = leer("public/data/catalogo/index.json").datasets.filter(
+      (d: Conjunto) => d.id.startsWith("dera-"),
+    );
+
+    expect(
+      publicados.map((d: Conjunto & { recursos: { id: string }[] }) => ({
+        ...comunes(d),
+        recursos: d.recursos.map((r) => r.id),
+      })),
+    ).toEqual(
+      curada.datasets.map((d: Conjunto & { capas: { id: string }[] }) => ({
+        ...comunes(d),
+        recursos: d.capas.map((c) => c.id.toLowerCase().replaceAll("_", "-")),
+      })),
     );
   });
 });

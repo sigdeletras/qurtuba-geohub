@@ -13,6 +13,8 @@
 
 > **Resolución B1 (manda sobre cualquier recuento posterior).** `5fedc462` tiene 5 puntos fuera del término. El criterio de coordenadas del Issue dice que un recurso así «se excluye y se indica en la PR». Se excluye: **no se registra, no se publica y no se añade el conjunto `contenedores-papeleras`**. Se publican 29 recursos; el índice queda con **9 conjuntos y 35 recursos** municipales (el registro, con 10 conjuntos y 36 recursos: 35 `local_copy` y 1 `external_reference`). Los recuentos 10/36 del Issue eran una previsión sin esta exclusión. Las aserciones de tests se recalculan sobre el índice resultante; el escenario 8 se cubre solo con un test de geometría nula con datos sintéticos.
 
+> **Sustituido en parte por [#255](https://github.com/sigdeletras/qurtuba-geohub/issues/255).** La exclusión B1 de `contenedores-papeleras` ya no está vigente: se publica sin modificar, con la limitación visible en la ficha; ver [`catalogo-zonas-verdes-contenedores.md`](catalogo-zonas-verdes-contenedores.md).
+
 ## Goal
 
 El catálogo y el visor ofrecen 30 recursos GeoJSON municipales más, con ficha, descarga, visualización, licencia CC BY 3.0 y atribución como los 6 actuales. La parte municipal pasa de 4 a 10 conjuntos y de 6 a 36 recursos. Los bytes se copian sin modificar.

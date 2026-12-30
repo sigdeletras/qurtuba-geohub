@@ -60,11 +60,11 @@
 - Fecha: 2026-12-30
 - Proveedor de IA: Anthropic (Claude Code).
 - Modelo: Claude Opus 5.6 (`claude-opus-5-6`), coordinador de la factoría. Especificación: subagente `opus`, effort `high`. Implementación: subagente `sonnet`, effort `medium`. Validación independiente: subagente `opus`, effort `high`.
-- Objetivo: Issue #244 (L1, `docs/specs/cabecera-menu-movil.md`, rama `feat/244-cabecera-movil`), acortar la cabecera compartida en móvil. Pendiente de integración.
+- Objetivo: Issue #244 (L1, `docs/specs/cabecera-menu-movil.md`, rama `feat/244-cabecera-movil`), acortar la cabecera compartida en móvil. `accepted`, integrada en `master` mediante la PR #266 (merge `0fab5aa`, 2026-12-30).
 - Resultado: hasta 700 px la cabecera ocupa una fila de 61 px (antes 135 px a 390 px y 183 px a 320 px) con la marca y un botón «Menú» que despliega las siete entradas, con las tres aplicaciones bajo el rótulo «Aplicaciones»; desde 701 px no cambia. El Cuaderno serializa la misma función del menú. `./init.sh` en verde ejecutado por el coordinador y validación independiente `accept`, sin vueltas de corrección.
 - Decisiones tomadas sin consultar: PA-1 a PA-6 de la especificación (botón «Menú» y «Aplicaciones» como rótulo del grupo; corte en 700 px; siete enlaces a la vista sin JavaScript; el menú empuja el contenido; foco tras Escape; «Proyecto» se conserva).
-- Limitación: medidas y eventos emulados en Chrome headless; pendientes la revisión visual del mantenedor, móvil real, lector de pantalla, Firefox y Safari. Ningún test avisa si una página deja de llamar a `activarMenuCabecera`. En local, el Cuaderno solo se ve con estilos si se genera con `SITE_URL` (anterior a este cambio).
-- Siguiente tarea: revisión e integración de la PR por el mantenedor.
+- Limitación: medidas y eventos emulados en Chrome headless; sin verificar en móvil real, lector de pantalla, Firefox y Safari. El mantenedor hizo la comprobación manual descrita en la PR el 2026-12-30, sin incidencias. Ningún test avisa si una página deja de llamar a `activarMenuCabecera`. En local, el Cuaderno solo se ve con estilos si se genera con `SITE_URL` (anterior a este cambio).
+- Siguiente tarea: ninguna para esta feature.
 
 ### Sesión 115
 

@@ -2002,6 +2002,6 @@
       "npm run check, npm run build, pre-commit y ./init.sh; validación independiente L2 con feature-validator."
     ],
     "evidence": [],
-    "notes": "Nivel L2. Issue #225: https://github.com/sigdeletras/qurtuba-geohub/issues/225. Especificación docs/specs/area-influencia-herramienta.md aprobada por el mantenedor el 2026-12-30. La implementación espera a que separacion-tres-aplicaciones esté accepted y a que se acepte el ADR 0012."
+    "notes": "Nivel L2. Issue #225: https://github.com/sigdeletras/qurtuba-geohub/issues/225. Especificación docs/specs/area-influencia-herramienta.md aprobada por el mantenedor el 2026-12-30. La implementación espera a que separacion-tres-aplicaciones esté accepted. ADR 0012 aceptado por el mantenedor el 2026-12-30."
   }
 ]

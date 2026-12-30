@@ -1,6 +1,6 @@
 # ADR 0012: tres aplicaciones públicas (Explorador, Gemelo urbano y Vista aérea 3D)
 
-- Estado: propuesto. El alcance fue aprobado por el mantenedor el 2026-12-28; la aprobación del ADR se formaliza con la revisión de su PR (Issue #214).
+- Estado: aceptado por el mantenedor el 2026-12-30 (Issue #214; propuesto en la PR #215)
 - Fecha: 2026-12-28
 - Contexto: ADR 0001, ADR 0002, ADR 0003, ADR 0005, ADR 0008 y ADR 0010
 - Alcance: organización pública de la plataforma en aplicaciones con entrada propia. Supera la decisión de visor único de la especificación `visor-unico-capacidades`.

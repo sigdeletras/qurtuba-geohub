@@ -1954,5 +1954,23 @@
       "Sin verificar: revisión visual del mantenedor, foco con el tabulador, lector de pantalla, móvil real, Firefox y Safari. Decididos sin consultar: PA-1 a PA-6 de la especificación (etiqueta numerada solo en el capítulo 06 con excepción en DESIGN.md, fondo verde profundo, dos columnas desde 701 px)."
     ],
     "notes": "Nivel L1. Issue #259: https://github.com/sigdeletras/qurtuba-geohub/issues/259."
+  },
+  {
+    "id": "cabecera-menu-movil",
+    "area": "publicacion",
+    "title": "Menú móvil más corto con las aplicaciones agrupadas",
+    "user_visible_behavior": "En móvil la cabecera compartida ocupa una sola fila y no más de 80 px, con las tres aplicaciones agrupadas bajo «Aplicaciones» y como máximo 4-5 entradas visibles; en escritorio las siete entradas siguen directamente accesibles.",
+    "depends_on": [],
+    "status": "in_progress",
+    "verification": [
+      "A 390 px y 320 px la cabecera ocupa una sola fila (o una fila más el desplegable cerrado) y no supera 80 px de alto (comprobación manual).",
+      "Las tres aplicaciones, Catálogo, Cuaderno y Origen se alcanzan en dos interacciones como máximo, por teclado y táctil.",
+      "El desplegable es un botón con aria-expanded, se cierra con Escape y tiene foco visible.",
+      "A partir de 1100 px los enlaces a visor.html, gemelo.html, vista-aerea-3d.html, catalogo.html, cuaderno/ y origen.html siguen visibles y aria-current se conserva (test).",
+      "El test de generación del Cuaderno sigue en verde y site-chrome.ts no importa viewer-apps.ts.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1. Issue #244: https://github.com/sigdeletras/qurtuba-geohub/issues/244. Sin dependencias."
   }
 ]

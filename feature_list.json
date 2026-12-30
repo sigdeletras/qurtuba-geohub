@@ -1907,6 +1907,28 @@
     "notes": "Nivel L1. Issue #255: https://github.com/sigdeletras/qurtuba-geohub/issues/255. Modo autónomo."
   },
   {
+    "id": "gemelo-ambito-analisis",
+    "area": "gemelo-digital",
+    "title": "El ámbito como unidad de análisis del Gemelo urbano",
+    "user_visible_behavior": "Al abrir el Gemelo urbano, el Resumen muestra las características de todos los edificios del ámbito activo y no cambia al mover el mapa. Al elegir otro ámbito se actualizan las cifras, se centra el mapa y se atenúan los edificios de los demás.",
+    "depends_on": [
+      "separacion-tres-aplicaciones",
+      "lod1-ambitos-fase1",
+      "compartir-vista"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Las cifras de los tres ámbitos coinciden con la tabla de referencia de la especificación, recalculada con un script independiente.",
+      "Desplazar, ampliar, girar o alternar 2D/3D no cambia ninguna cifra.",
+      "Cambiar de ámbito actualiza Resumen, cámara y atenuación, limpia la selección y conserva temática, vista, mapa base y capas.",
+      "Enlaces compartidos, carga parcial, teclado y Escape según los criterios 9 a 11.",
+      "Universo, excluidos y calidad de altura visibles; GeoJSON y manifiestos sin cambios de sha256.",
+      "npm run check, npm run build, pre-commit y ./init.sh; validación independiente L2 con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L2. Issue #263: https://github.com/sigdeletras/qurtuba-geohub/issues/263. Especificación docs/specs/gemelo-ambito-analisis.md aprobada por el mantenedor el 2026-12-30. Unidad 1 de 3; la 2 absorberá #211 y #234."
+      },
+  {
     "id": "portada-principios",
     "area": "publicacion",
     "title": "Rediseñar el capítulo 06 «Principios» de la portada",

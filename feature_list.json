@@ -1980,5 +1980,28 @@
       "2026-12-30: checks quality de la PR #266 en verde. Pendiente del mantenedor: comprobación manual descrita en la PR (revisión visual, táctil y teclado). Sin verificar: móvil real, lector de pantalla, Firefox y Safari. El estado accepted se hace efectivo al integrar la PR."
     ],
     "notes": "Nivel L1. Issue #244: https://github.com/sigdeletras/qurtuba-geohub/issues/244. Sin dependencias."
+  },
+  {
+    "id": "area-influencia-herramienta",
+    "area": "visor",
+    "title": "Área de influencia, unidad 2: qué hay a una distancia a pie",
+    "user_visible_behavior": "En el Explorador y en el Gemelo urbano, el visitante marca un origen (clic, buscador o edificio), elige una distancia y ve las calles alcanzadas y, para cada capa de puntos cargada, cuántos elementos están a esa distancia andando por las calles, con su tabla y su distancia aproximada.",
+    "depends_on": [
+      "area-influencia-red",
+      "separacion-tres-aplicaciones",
+      "visor-capas-catalogo-gestion",
+      "compartir-vista"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Recuentos y distancias coincidentes con un cálculo independiente en Python desde 5 orígenes, a las distancias ofrecidas y con 3 capas.",
+      "Origen por clic, buscador y edificio, también sin ratón; tabla como alternativa al mapa.",
+      "Elementos sin distancia calculable aparte; cero elementos sin afirmar que no haya nada cerca; capas mixtas, lineales y poligonales sin contar.",
+      "El origen solo aparece en el enlace si el usuario marca la casilla al compartir.",
+      "Recorridos de referencia adicionales y tiempos en un móvil real, medidos antes de publicar.",
+      "npm run check, npm run build, pre-commit y ./init.sh; validación independiente L2 con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L2. Issue #225: https://github.com/sigdeletras/qurtuba-geohub/issues/225. Especificación docs/specs/area-influencia-herramienta.md propuesta, pendiente de aprobación del mantenedor. La implementación espera a que separacion-tres-aplicaciones esté accepted y a que se acepte el ADR 0012."
   }
 ]

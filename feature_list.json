@@ -1986,7 +1986,7 @@
     "title": "Capturas de las aplicaciones en la portada",
     "user_visible_behavior": "Una persona visitante ve en la portada, en las tarjetas de «Cada aplicación, para una tarea», una captura representativa de cada aplicación disponible, con texto alternativo, dimensiones reservadas y carga diferida, de modo que sabe qué verá antes de abrirla.",
     "depends_on": [],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Cada aplicación disponible según src/viewer-apps.ts muestra una imagen en la portada, referenciada desde un único lugar (test: una imagen por aplicación disponible).",
       "Cada img lleva alt descriptivo, width y height, loading=\"lazy\" y decoding=\"async\" (test).",
@@ -1995,7 +1995,13 @@
       "El procedimiento para regenerar o actualizar las capturas queda documentado.",
       "npm run check, npm run build y ./init.sh en verde."
     ],
-    "evidence": [],
+    "evidence": [
+      "2026-12-30: implementado en feat/254-capturas-aplicaciones (0931a44) por el implementador de la factoría (sonnet, effort medium); especificación docs/specs/portada-capturas-aplicaciones.md (opus, effort high).",
+      "2026-12-30: gates ejecutados por el coordinador en el worktree: ./init.sh en verde (npm run check con 598 tests de Vitest según el implementador, npm run build y Cuaderno generado) y git status --porcelain vacío.",
+      "2026-12-30: seis WebP en public/media/aplicaciones/ (Chrome 159, ventana 1280x800): 960 px = 100.400, 93.614 y 137.980 bytes (total 331.994, límite 150.000 cada una); 480 px = 31.098, 28.188 y 32.786 (total 92.072, límite 45.000). El navegador descarga un solo tamaño por tarjeta.",
+      "2026-12-30: medidas del implementador en Chrome contra el build servido con preview: sin desbordamiento horizontal a 320, 700, 701, 768 y 1280 px; CLS atribuible a las imágenes 0 a 320, 701 y 1280 px (700 y 768 no se atribuyó por nodo); con *.webp bloqueado las tarjetas conservan la altura y los dos enlaces de 44 px; «Cuaderno» 4 veces en main. El CLS total de página es distinto de 0 por hero-actions y project-status, sin relación con las imágenes.",
+      "Sin verificar: licencia de la malla PNOA 3D (PA-6, la confirma el mantenedor antes del merge), revisión visual de las seis imágenes por el mantenedor (las de 480 px no se miraron una a una), lector de pantalla, Firefox y Safari, ejecución del script en macOS y Linux. Decididos sin consultar: PA-1 a PA-8 de la especificación, entre ellos los enlaces de la tarjeta debajo del texto (PA-7)."
+    ],
     "notes": "Nivel L1. Issue #254: https://github.com/sigdeletras/qurtuba-geohub/issues/254. Sin dependencias técnicas."
   }
 ]

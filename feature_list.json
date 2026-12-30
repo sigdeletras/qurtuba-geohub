@@ -1905,5 +1905,24 @@
       "2026-12-29 (implementador): 28 conjuntos y 178 recursos; zonas verdes renombrado al 100 %; contenedores idéntico al CKAN (sha256 b2ac4512…), 5 puntos fuera del término y 11 sin geometría; enlace antiguo y ficha comprobados en Edge headless."
     ],
     "notes": "Nivel L1. Issue #255: https://github.com/sigdeletras/qurtuba-geohub/issues/255. Modo autónomo."
+  },
+  {
+    "id": "portada-principios",
+    "area": "publicacion",
+    "title": "Rediseñar el capítulo 06 «Principios» de la portada",
+    "user_visible_behavior": "Una persona visitante lee en el capítulo 06 «Principios» el titular «Datos abiertos, conocimiento compartido.», una introducción, cuatro principios numerados 01–04 con icono en dos columnas (una en móvil) y un bloque de cierre sobre los límites de la información.",
+    "depends_on": [
+      "portada-simplificar"
+    ],
+    "status": "not_started",
+    "verification": [
+      "El capítulo muestra la etiqueta 06 — PRINCIPIOS, el titular y los dos párrafos de introducción con el texto literal del Issue; el índice usa «Principios».",
+      "Hay exactamente cuatro principios 01–04 con título y texto literales, cada uno con un icono SVG en línea aria-hidden; el SVG de #253 ya no existe.",
+      "El bloque de cierre «Conocer también los límites de la información.» contiene el texto literal y se distingue visualmente sin tarjeta decorada.",
+      "Dos columnas en escritorio y una en móvil, sin tarjetas de fondos distintos ni imágenes fotográficas, con contraste AA; el ancla #principios, el resto de capítulos, cabecera y pie no cambian; «Cuaderno» ≤4 en main.",
+      "Sin desbordamiento horizontal a 320, 768 y 1280 px; npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1. Issue #259: https://github.com/sigdeletras/qurtuba-geohub/issues/259."
   }
 ]

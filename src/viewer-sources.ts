@@ -9,3 +9,22 @@ export const IGN_BASE_WMTS_URL =
   "https://www.ign.es/wmts/ign-base?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=IGNBaseTodo&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image%2Fjpeg";
 
 export const LOD1_NOROESTE_URL = "./data/lod1/noroeste.geojson";
+
+/**
+ * Indica si un rechazo sin capturar procede de la malla PNOA: fallo de red, o respuesta
+ * de error del servicio, que loaders.gl lanza como un `FetchError` con su `url`.
+ */
+export function esFalloServicioPnoa(motivo: unknown): boolean {
+  if (!(motivo instanceof Error)) {
+    return false;
+  }
+  if (motivo instanceof TypeError) {
+    return /failed to fetch|networkerror|load failed/i.test(motivo.message);
+  }
+  const url: unknown = "url" in motivo ? motivo.url : undefined;
+  return (
+    typeof url === "string" &&
+    URL.canParse(url) &&
+    new URL(url).origin === new URL(PNOA_TILESET_URL).origin
+  );
+}

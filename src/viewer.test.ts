@@ -520,6 +520,103 @@ describe("setupToolMenus", () => {
 
     root.remove();
   });
+
+  it("al elegir una herramienta con el teclado, el foco pasa al botón del menú", () => {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }), EXPLORADOR);
+    setupToolMenus(root);
+    const toggle = root.querySelector<HTMLButtonElement>(
+      '.tool-group-toggle[aria-controls="menu-mediciones"]',
+    );
+    const distancia = root.querySelector<HTMLButtonElement>(
+      '[data-measure-mode="distance"]',
+    );
+
+    toggle?.click();
+    distancia?.focus();
+    distancia?.click();
+    expect(document.activeElement).toBe(toggle);
+
+    root.remove();
+  });
+});
+
+describe("foco de las mediciones", () => {
+  function abrirMediciones() {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }), EXPLORADOR);
+    setupToolMenus(root);
+    const mapa = createFakeMap();
+    createMeasurementTools(mapa, root);
+    const toggle = root.querySelector<HTMLButtonElement>(
+      '.tool-group-toggle[aria-controls="menu-mediciones"]',
+    )!;
+    const elegir = (modo: string): void => {
+      toggle.click();
+      const boton = root.querySelector<HTMLButtonElement>(
+        `[data-measure-mode="${modo}"]`,
+      )!;
+      boton.focus();
+      boton.click();
+    };
+    return { root, mapa, toggle, elegir };
+  }
+  const pulsar = (key: string): KeyboardEvent => {
+    const evento = new KeyboardEvent("keydown", { key, cancelable: true });
+    document.dispatchEvent(evento);
+    return evento;
+  };
+
+  afterEach(() => {
+    pulsar("Escape");
+    document.body.replaceChildren();
+  });
+
+  it("Escape y Cancelar devuelven el foco al menú si estaba en el panel", () => {
+    const { root, toggle, elegir } = abrirMediciones();
+    const cancelar = root.querySelector<HTMLButtonElement>(
+      '[data-measure-action="cancel"]',
+    )!;
+
+    elegir("distance");
+    cancelar.focus();
+    pulsar("Escape");
+    expect(root.querySelector<HTMLElement>("#measurement-context")?.hidden).toBe(true);
+    expect(document.activeElement).toBe(toggle);
+
+    elegir("distance");
+    cancelar.focus();
+    cancelar.click();
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it("Escape no mueve el foco si está en otro control visible", () => {
+    const { root, elegir } = abrirMediciones();
+    const otro = document.createElement("button");
+    root.append(otro);
+    elegir("line");
+    otro.focus();
+    pulsar("Escape");
+    expect(document.activeElement).toBe(otro);
+  });
+
+  it("Intro termina la medida sin reabrir el menú que conserva el foco", () => {
+    const { root, mapa, elegir } = abrirMediciones();
+    elegir("line");
+    const alPulsar = vi
+      .mocked(mapa.on)
+      .mock.calls.find(([evento]) => (evento as string) === "click")![1] as unknown as (
+      evento: unknown,
+    ) => void;
+    alPulsar({ lngLat: { lng: -4.78, lat: 37.88 } });
+    alPulsar({ lngLat: { lng: -4.781, lat: 37.881 } });
+    expect(pulsar("Enter").defaultPrevented).toBe(true);
+    expect(root.querySelector("#measurement-result")?.textContent).toContain(
+      "Longitud:",
+    );
+  });
 });
 
 type MapaFalso = {
@@ -607,6 +704,35 @@ describe("enlace de la vista en el visor", () => {
     expect(root.querySelector("#viewer-notice")?.textContent).toContain("mapa base");
     expect(mapa.opciones.zoom).toEqual(configEfectiva(null, "2d").zoom);
   });
+});
+
+describe("avisos visibles", () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("muestra en pantalla el fallo de carga del LOD1", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    // Precarga del módulo diferido: su importación no cuenta en la espera del aviso.
+    await import("./viewer-lod1");
+    const { root, estiloCargado } = abrirVisor(GEMELO, "/gemelo.html?view=2d");
+    expect(root.querySelector("#viewer-notice")).toBeNull();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
+    );
+    estiloCargado();
+    await vi.waitFor(() =>
+      expect(root.querySelector("#viewer-notice")?.textContent).toContain(
+        "No se pudieron cargar los edificios LOD1",
+      ),
+    );
+    expect(root.querySelector("#viewer-status")?.textContent).toContain(
+      "No se pudieron cargar los edificios LOD1",
+    );
+  }, 20_000);
 });
 
 describe("enlace mientras cargan las capas", () => {

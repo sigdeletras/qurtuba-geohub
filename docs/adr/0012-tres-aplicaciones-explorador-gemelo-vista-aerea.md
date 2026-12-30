@@ -70,6 +70,6 @@ El mantenedor quiere separar el visor en aplicaciones con un propósito claro, t
 
 ## Cuestiones abiertas
 
-- Contraste del orden de dibujado de las capas del catálogo con el overlay de deck.gl y LOD1 en el Gemelo urbano; si no encaja, se limitan a 2D y se documenta.
-- Origen y mantenimiento de la cobertura PNOA (extracto de los límites del bloque `COR`, ver spec).
+- Resuelta (2026-12-30): las capas del catálogo se dibujan bajo los volúmenes LOD1 en 2D y 3D, con cualquier orden de carga, y conservan popups y selección de edificios. No hace falta limitarlas a 2D.
+- Resuelta en cuanto al origen: la cobertura es una constante con fecha en `src/viewer-apps.ts` (bloque `AND_2025_14021_COR`), contrastada con el `tileset.json` del IGN el 2026-12-30. Queda abierta su revisión cuando el IGN publique una edición nueva.
 - `visor-unico-capacidades` sigue en `passing` sin validación independiente L2; la spec paraguas indica cómo se cierra.

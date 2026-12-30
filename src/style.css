@@ -1228,8 +1228,31 @@ main {
   clip-path: inset(50%);
 }
 
+/* Controles de MapLibre con el tamaño táctil mínimo de la guía (44 × 44 px). */
 .maplibregl-ctrl-group button {
-  min-width: 29px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+}
+
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 22px;
+}
+
+.maplibregl-ctrl-attrib.maplibregl-compact-show {
+  padding: 2px 48px 2px 12px;
+}
+
+.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 24px 24px;
 }
 
 @media (max-width: 700px) {
@@ -1336,6 +1359,7 @@ main {
 .panel-close {
   display: inline-flex;
   width: 44px;
+  min-width: 44px;
   min-height: 44px;
   align-items: center;
   justify-content: center;
@@ -1500,6 +1524,13 @@ main {
   text-align: center;
 }
 
+/* En los móviles más estrechos las tres temáticas no caben en una fila. */
+@media (max-width: 419px) {
+  .lod1-theme {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .lod1-theme-button[aria-pressed="true"] {
   background: var(--paper);
   color: var(--ink);
@@ -1513,7 +1544,7 @@ main {
 
 .lod1-legend-summary {
   display: flex;
-  min-height: 36px;
+  min-height: 44px;
   align-items: center;
   gap: 0.4rem;
   color: var(--signal-ink);
@@ -2531,9 +2562,9 @@ main {
 .viewer-search-icon-button,
 #viewer-search-result-clear {
   display: inline-grid;
-  width: 40px;
-  min-width: 40px;
-  height: 40px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
   place-items: center;
   border: 0;
   border-radius: var(--radius-control);
@@ -2751,9 +2782,9 @@ main {
 
 .viewer-search-icon-action {
   display: inline-grid;
-  width: 40px;
-  min-width: 40px;
-  height: 40px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
   place-items: center;
   border: 0;
   border-radius: var(--radius-control);
@@ -2827,8 +2858,16 @@ main {
     display: none;
   }
 
+  /* El campo ocupa su propia fila: con los tres botones al lado no se lee lo escrito. */
   .viewer-search-field {
     min-height: 48px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 0;
+  }
+
+  .viewer-search-field input {
+    flex: 1 1 calc(100% - 3rem);
   }
 
   .viewer-search-results {
@@ -4818,7 +4857,7 @@ main {
 .catalog-form input,
 .catalog-form select {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.3rem 0.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -4828,7 +4867,8 @@ main {
 }
 
 .catalog-filters summary {
-  min-height: 28px;
+  min-height: 44px;
+  line-height: 44px;
   color: var(--signal-strong);
   font-weight: 650;
   cursor: pointer;
@@ -4916,7 +4956,7 @@ main {
 .catalog-layer-actions button,
 .catalog-layer-links button,
 .catalog-clear {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0.2rem 0.55rem;
   border: 1px solid rgb(var(--ink-rgb) / 14%);
   border-radius: var(--radius-control);
@@ -4942,6 +4982,9 @@ main {
 
 .catalog-link,
 .catalog-layer-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   color: var(--signal-strong);
   font-size: 0.78rem;
   font-weight: 650;
@@ -5111,6 +5154,14 @@ main {
   height: 16px;
   margin: 0 0.1rem;
   accent-color: var(--signal);
+}
+
+.catalog-layer-target {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
 .catalog-layer-symbols {
@@ -5863,5 +5914,102 @@ dl.catalog-table-tip-body dd {
 
   .catalog-style .catalog-color > span {
     flex-basis: 100%;
+  }
+}
+
+/*
+ * Objetivos táctiles de 44 × 44 px en las capas cargadas, los popups y la tabla de
+ * atributos. Con ratón se mantiene la densidad de escritorio.
+ */
+@media (any-pointer: coarse), (max-width: 768px) {
+  .catalog-icon-button,
+  .viewer-search-popup .maplibregl-popup-close-button,
+  .catalog-popup-container .maplibregl-popup-close-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+
+  /* Nombre en la primera fila; recuento y botones, en la segunda. */
+  .catalog-layer-row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .catalog-layer-row .catalog-layer-name {
+    flex: 1 1 calc(100% - 8.5rem);
+  }
+
+  .catalog-layer-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .catalog-transparency input[type="range"] {
+    min-height: 44px;
+  }
+
+  /* El menú se ancla a la barra, a la derecha de la botonera lateral. */
+  .catalog-table-bar {
+    position: relative;
+  }
+
+  .catalog-table-columns {
+    position: static;
+  }
+
+  .catalog-table-columns-menu {
+    left: 4.5rem;
+    width: min(22rem, calc(100vw - 5rem));
+  }
+
+  .catalog-table-columns-actions {
+    flex-wrap: wrap;
+  }
+
+  .catalog-style button,
+  .catalog-symbol select,
+  .catalog-popup-layer summary,
+  .viewer-search-popup-action,
+  .lod1-stats-table summary {
+    min-height: 44px;
+  }
+
+  .catalog-color input[type="color"] {
+    width: 44px;
+    height: 44px;
+  }
+
+  .catalog-popup-layer summary {
+    align-items: center;
+    padding-right: 3rem;
+  }
+
+  .viewer-search-popup-body {
+    padding-right: 3rem;
+  }
+
+  .lod1-stats-table summary {
+    line-height: 44px;
+  }
+
+  .catalog-table-columns summary,
+  .catalog-table-columns-actions button,
+  .catalog-table-text-button,
+  .catalog-table-pager button,
+  .catalog-table-sort,
+  .catalog-table-search input[type="search"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .catalog-table-columns summary {
+    line-height: 2.2;
+  }
+
+  .catalog-table-switch,
+  .catalog-table-col {
+    min-height: 44px;
   }
 }

@@ -37,19 +37,19 @@ Producto público con página de entrada, ficha y alcance propios, compuesto con
 Pieza del núcleo compartido que una aplicación incluye o no: buscador, selector 2D/3D, mapas base, mediciones 2D, catálogo, LOD1, malla PNOA 3D y consulta PNOA. El registro `src/viewer-apps.ts` declara qué módulos compone cada aplicación y valida las reglas de composición.
 
 **Capacidad del visor**
-Caso de uso o función que el visitante activa en el visor único compartido sin recargar la página. Declara sus vistas, herramientas o capas asociadas, ámbito, contenido de ficha y configuración de cámara, y no duplica el visor. Ejemplos: Mediciones y Edificios 3D (LOD1 del piloto Noroeste). Los antiguos identificadores de aplicación se conservan como alias de URL y ficha.
+Término del modelo anterior al ADR 0012, que se conserva en el código. Caso de uso o función que el visitante activa en una aplicación sin recargar la página. Declara sus vistas, herramientas o capas asociadas, ámbito, contenido de ficha y configuración de cámara, y no duplica el visor. Ejemplos: Mediciones y Edificios 3D (LOD1). Los antiguos identificadores de aplicación se conservan como alias de URL y ficha.
 
 **Capa del visor**
-Conjunto de datos que se puede activar o desactivar de forma independiente en el visor único, con su propio estado, atribución y reglas de interacción. Ejemplos: teselas 3D PNOA y edificios LOD1 del piloto Noroeste. No implica co-registro vertical ni mediciones combinadas entre capas.
+Conjunto de datos que se puede activar o desactivar de forma independiente en una aplicación, con su propio estado, atribución y reglas de interacción. Ejemplos: teselas 3D PNOA (Vista aérea 3D) y edificios LOD1 (Gemelo urbano). No implica co-registro vertical ni mediciones combinadas entre capas.
 
 **Herramienta del visor**
 Acción concreta que activa o usa una capacidad. Las herramientas de vista (`2D`, `3D`) cambian la representación; las de operación (consulta de coordenadas, medición) actúan sobre el mapa.
 
 **Menú de herramientas**
-Agrupación declarada de herramientas de operación que se despliega desde la barra única del visor. Solo se muestra si tiene herramientas para la vista activa y permanece abierto un menú cada vez. Ejemplo: Mediciones.
+Agrupación declarada de herramientas de operación que se despliega desde la barra de cada aplicación. Solo se muestra si tiene herramientas para la vista activa y permanece abierto un menú cada vez. Ejemplo: Mediciones.
 
 **Explorar (estado del visor)**
-Estado inicial y limpio del visor único, sin capacidad de operación ni capa opcional activa: permite navegar en 2D y 3D y activar capacidades o capas desde la barra sin recargar. No debe confundirse con el ámbito de plataforma homónimo.
+Estado inicial y limpio de una aplicación, sin capacidad de operación ni capa opcional activa: permite navegar en las vistas que ofrezca y activar herramientas o capas desde la barra sin recargar. No debe confundirse con el ámbito de plataforma homónimo.
 
 **Fuente de datos**
 Origen externo de datos, con su licencia y atribución. Ejemplos: Catastro, PNOA, un feed meteorológico.
@@ -82,7 +82,7 @@ Conjunto de lugares situados a una distancia por red dada, o menor, desde un ori
 Pieza interactiva del laboratorio de ideas.
 
 **Ficha**
-Explicación escrita que acompaña a un experimento, a una capacidad del visor o al visor único en su conjunto.
+Explicación escrita que acompaña a un experimento o a una aplicación de la plataforma.
 
 **Catálogo**
 Listado público y descargable de los conjuntos de datos publicados por la plataforma.

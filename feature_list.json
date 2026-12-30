@@ -1980,6 +1980,27 @@
     "notes": "Nivel L2. Issue #268: https://github.com/sigdeletras/qurtuba-geohub/issues/268. Especificación docs/specs/gemelo-dashboard.md aprobada por el mantenedor el 2026-12-30. Unidad 2 de 3; absorbe #211 y #234."
   },
   {
+    "id": "gemelo-filtros",
+    "area": "gemelo-digital",
+    "title": "Filtrar los edificios del Gemelo urbano desde los gráficos y por zona dibujada",
+    "user_visible_behavior": "El visitante marca categorías en los gráficos o dibuja una zona en el mapa; los edificios que no cumplen se atenúan, las cifras y los gráficos se recalculan, y puede quitar cada filtro y compartir el resultado en un enlace.",
+    "depends_on": [
+      "gemelo-dashboard"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Indicadores y gráficos iguales a los valores de referencia de la especificación, recalculados con un script independiente.",
+      "Las zonas de referencia A (121 edificios) y B (264) usan el centroide de la huella, no el centro envolvente.",
+      "El número de edificios destacados en el mapa coincide con el indicador, en 2D y 3D.",
+      "Gráficos y zona se usan con ratón, pantalla táctil y teclado; el estado no depende solo del color.",
+      "El enlace reproduce ámbito, filtros y cifras; los valores no válidos se ignoran con aviso.",
+      "Mediciones, el Explorador y la Vista aérea 3D no cambian.",
+      "npm run check, npm run build, pre-commit y ./init.sh; validación independiente L2 con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L2. Issue #269: https://github.com/sigdeletras/qurtuba-geohub/issues/269. Especificación docs/specs/gemelo-filtros.md aprobada por el mantenedor el 2026-12-30. Unidad 3 de 3. Dos entregas: gráficos y zona dibujada."
+  },
+  {
     "id": "cabecera-menu-movil",
     "area": "publicacion",
     "title": "Menú móvil más corto con las aplicaciones agrupadas",

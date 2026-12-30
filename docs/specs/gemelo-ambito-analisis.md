@@ -220,7 +220,7 @@ Recuento de tests, salida del contraste en Python, capturas de los tres ámbitos
 
 **Unidad 2.** Selector de ámbito en cabecera, indicadores, temática y mapa integrado; ficha contextual; bloque de calidad; barra secundaria de herramientas. Hereda de #211 que a 375 y 420 px de ancho quede visible al menos el 40 % del mapa, y de #234 que haya un solo panel abierto a 740 px o menos. Debe decidir si se muestran sumas de inmuebles por tramo: en Noroeste, el 10 % de los edificios reúne el 59 % de los inmuebles, y contar solo edificios lo oculta.
 
-**Unidad 3.** Debe definir teclado, foco, estado, forma de deshacer y presencia en el enlace. También debe resolver que el gráfico de años use décadas y el mapa, cuantiles.
+**Unidad 3.** Desde el 2026-12-30 su alcance es filtrar los edificios desde los gráficos y por una zona dibujada, con filtros combinables que recalculan las cifras (#269); sustituye al resaltado previsto aquí. Debe definir teclado, foco, estado, forma de deshacer y presencia en el enlace. También debe resolver que el gráfico de años use décadas y el mapa, cuantiles.
 
 ## Decisiones añadidas al aprobar la especificación
 

@@ -1958,6 +1958,28 @@
     "notes": "Nivel L1. Issue #259: https://github.com/sigdeletras/qurtuba-geohub/issues/259."
   },
   {
+    "id": "gemelo-dashboard",
+    "area": "gemelo-digital",
+    "title": "El Gemelo urbano como dashboard territorial, en escritorio y móvil",
+    "user_visible_behavior": "El visitante ve juntos el ámbito elegido, sus indicadores, los gráficos y el mapa; cambia de temática desde los gráficos y consulta la ficha del edificio, con los datos de Catastro, CDAU y DERA, sin perder la información del ámbito. En móvil, un único panel plegable conserva visible el mapa.",
+    "depends_on": [
+      "gemelo-ambito-analisis",
+      "enriquecimiento-lod1-portales",
+      "compartir-vista"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Ámbito, cuatro indicadores y mapa visibles a 1280 × 720 px sin abrir paneles.",
+      "Inmuebles por tramo de los tres ámbitos iguales a la tabla de referencia de la especificación, recalculada con un script independiente.",
+      "La ficha conserva todos los datos actuales de Catastro, CDAU y DERA, con su fuente, y se alcanza con teclado desde el buscador.",
+      "A 375 × 667 y 420 × 667 px el mapa conserva al menos el 40 % de la altura con el panel ampliado; un solo panel a la vez a 740 px o menos.",
+      "El cambio de composición conserva ámbito, selección, temática y cámara; el Explorador y la Vista aérea 3D no cambian.",
+      "npm run check, npm run build, pre-commit y ./init.sh; validación independiente L2 con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L2. Issue #268: https://github.com/sigdeletras/qurtuba-geohub/issues/268. Especificación docs/specs/gemelo-dashboard.md aprobada por el mantenedor el 2026-12-30. Unidad 2 de 3; absorbe #211 y #234."
+  },
+  {
     "id": "cabecera-menu-movil",
     "area": "publicacion",
     "title": "Menú móvil más corto con las aplicaciones agrupadas",

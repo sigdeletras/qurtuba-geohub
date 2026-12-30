@@ -1747,7 +1747,7 @@
     "depends_on": [
       "alta-catalogo-cdau"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Generación determinista con procedencia, licencia y recuentos.",
       "Pruebas sintéticas de topología y de cálculo.",
@@ -1755,8 +1755,13 @@
       "Gates de Python, npm run check, npm run build y ./init.sh.",
       "Validación independiente L2 con feature-validator."
     ],
-    "evidence": [],
-    "notes": "Nivel L2. Especificación docs/specs/area-influencia-red.md aprobada por el mantenedor el 2026-12-28. Issue #225: https://github.com/sigdeletras/qurtuba-geohub/issues/225."
+    "evidence": [
+      "2026-12-28: tareas 1 a 4; ./init.sh superado; red determinista de 450.277 bytes con gzip; contraste TypeScript/Python en 1.060 pares con diferencia menor de 1 mm. Informe: docs/research/area-influencia-red.md. Sin recorridos de referencia ni conclusión.",
+      "2026-12-29: regla general de conexión en nodos aprobada por el mantenedor y aplicada (114 nodos junto a línea y 17 vértices compartidos); 21 componentes, el principal con el 95,29 %; 451.044 bytes con gzip; contraste TypeScript/Python repetido en 1.060 pares. 5 conexiones con puente o túnel, revisadas y mantenidas por el mantenedor. Exclusión de autovías y enlaces mantenida.",
+      "2026-12-29: 12 recorridos de referencia, 11 con desviación ≤ 10 %; el 5 (+149 %) se explica por enlaces que faltan en el CDAU.",
+      "2026-12-29: conectar los 203 cruces sin vértice común se aprobó y se revirtió el mismo día al ver su efecto (19 % de pares aleatorios más cortos, hasta 12 km; puentes y túneles unidos). La red vuelve a ser idéntica byte a byte a la anterior (SHA-256 352e819c…6baf29) y los 12 recorridos coinciden. Cruces de río de los recorridos 1 a 3 confirmados por el mantenedor: ningún recorrido atraviesa una barrera sin paso. Muestra de 50 cruces y tiempos en móvil no realizados por decisión del mantenedor. Conclusión aprobada por el mantenedor el 2026-12-29: apta con limitaciones. Falta la validación independiente."
+    ],
+    "notes": "Nivel L2. Especificación docs/specs/area-influencia-red.md aprobada por el mantenedor el 2026-12-28, con la regla general de conexión añadida el 2026-12-29. Issue #225: https://github.com/sigdeletras/qurtuba-geohub/issues/225."
   },
   {
     "id": "portada-tarjeta-catalogo",

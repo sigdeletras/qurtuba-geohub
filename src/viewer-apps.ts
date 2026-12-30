@@ -170,7 +170,7 @@ const FICHA_GEMELO: FichaAplicacion = {
     ...EDIFICIOS_NOROESTE.contenidoFicha.alcance.filter(
       (item) => !item.includes("excluyentes"),
     ),
-    "No incluye las teselas 3D PNOA, que se publicarán en una aplicación propia; el LOD1 se muestra sobre el mapa base, sin co-registro con ellas.",
+    "No incluye las teselas 3D PNOA, que se ven en la aplicación Vista aérea 3D; el LOD1 se muestra sobre el mapa base, sin co-registro con ellas.",
     "Las capas del catálogo se superponen a los edificios como contexto.",
   ],
   datos: [

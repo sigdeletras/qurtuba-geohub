@@ -1,4 +1,5 @@
 import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
+import { enfocarControl } from "./viewer-focus";
 
 export type MeasurementCoordinate = [number, number];
 export type MeasurementMode = "coordinate" | "distance" | "line" | "polygon";
@@ -344,6 +345,21 @@ export function createMeasurementTools(
     context.hidden = !enabled || !hasContext;
   };
 
+  /**
+   * Al operar con el panel, este puede ocultarse o el botón pulsado deshabilitarse con
+   * el foco dentro: vuelve al botón que abre el menú. Si el foco está en otro sitio (por ejemplo, el mapa), no se mueve.
+   */
+  const devolverFoco = (focoPrevio: Element | null): void => {
+    const perdido =
+      !focoPrevio ||
+      focoPrevio === document.body ||
+      (focoPrevio instanceof HTMLButtonElement && focoPrevio.disabled) ||
+      (context.hidden && context.contains(focoPrevio));
+    if (perdido) {
+      enfocarControl(root, root.querySelector<HTMLElement>("[data-measure-mode]"));
+    }
+  };
+
   const updateSource = (): void => {
     const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
     if (!source) {
@@ -584,12 +600,16 @@ export function createMeasurementTools(
       return;
     }
     if (event.key === "Escape") {
+      const focoPrevio = document.activeElement;
       resetDrawing();
       result.textContent = "Medición cancelada.";
+      devolverFoco(focoPrevio);
     } else if (event.key === "Backspace") {
       event.preventDefault();
       undo();
     } else if (event.key === "Enter" && !finishButton.disabled) {
+      // El foco sigue en el botón del menú: Intro termina la medida, no lo reabre.
+      event.preventDefault();
       finish();
     }
   };
@@ -614,13 +634,24 @@ export function createMeasurementTools(
     });
   }
 
-  finishButton.addEventListener("click", finish);
-  undoButton.addEventListener("click", undo);
+  finishButton.addEventListener("click", () => {
+    const focoPrevio = document.activeElement;
+    finish();
+    devolverFoco(focoPrevio);
+  });
+  undoButton.addEventListener("click", () => {
+    const focoPrevio = document.activeElement;
+    undo();
+    devolverFoco(focoPrevio);
+  });
   cancelButton.addEventListener("click", () => {
+    const focoPrevio = document.activeElement;
     resetDrawing();
     result.textContent = "Medición cancelada.";
+    devolverFoco(focoPrevio);
   });
   clearButton.addEventListener("click", () => {
+    const focoPrevio = document.activeElement;
     resetDrawing();
     completedFeatures = [];
     lastCoordinate = null;
@@ -628,6 +659,7 @@ export function createMeasurementTools(
     updateSource();
     updateContextVisibility();
     result.textContent = "Mediciones eliminadas.";
+    devolverFoco(focoPrevio);
   });
   copyButton.addEventListener("click", () => {
     if (!lastCoordinate) {

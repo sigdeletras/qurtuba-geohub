@@ -33,4 +33,20 @@ describe("botón de cerrar de los paneles", () => {
     expect(onToggle).toHaveBeenCalledTimes(1);
     root.remove();
   });
+
+  it("lleva el foco al botón del menú si el control está en un menú cerrado", () => {
+    const root = document.createElement("div");
+    root.innerHTML = `
+      <button id="menu-toggle" aria-controls="menu" aria-expanded="false">Menú</button>
+      <div class="tool-group-panel" id="menu" hidden>
+        <button id="t" aria-controls="p" aria-expanded="true">Abrir</button>
+      </div>
+      <section id="p">${renderPanelHead("Panel", "p", "el panel")}</section>`;
+    document.body.append(root);
+    bindPanelClose(root);
+
+    root.querySelector<HTMLButtonElement>("[data-panel-close]")?.click();
+    expect(document.activeElement?.id).toBe("menu-toggle");
+    root.remove();
+  });
 });

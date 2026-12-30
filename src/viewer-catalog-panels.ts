@@ -334,7 +334,7 @@ export function renderCapas(
       <li class="catalog-layer${capa.visible ? "" : " is-hidden"}" data-layer-ref="${ref}">
         <div class="catalog-layer-row">
           <button type="button" class="catalog-icon-button catalog-handle" data-catalog-handle data-ref="${ref}" title="Arrastrar para reordenar" aria-label="Reordenar ${nombre}, posición ${indice + 1} de ${capas.length}. Usa las flechas arriba y abajo.">${ICONO_ASA}</button>
-          <input type="checkbox" class="catalog-layer-check" data-catalog-action="visibilidad" data-ref="${ref}" aria-label="Mostrar ${nombre}"${capa.visible ? " checked" : ""} />
+          <label class="catalog-layer-target"><input type="checkbox" class="catalog-layer-check" data-catalog-action="visibilidad" data-ref="${ref}" aria-label="Mostrar ${nombre}"${capa.visible ? " checked" : ""} /></label>
           <span class="catalog-layer-symbols" data-layer-symbols aria-hidden="true">${renderSimbolos(dataset, recurso, capa.estilo)}</span>
           <span class="catalog-layer-name" title="${nombre}">${nombre}</span>
           <span class="catalog-layer-count" title="${entidades} elementos">${entidades}<span class="visually-hidden"> elementos</span></span>

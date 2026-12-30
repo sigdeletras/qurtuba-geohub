@@ -1643,7 +1643,8 @@
       "2026-12-28: unidad 1 (núcleo y registro, sin cambio visible) en la rama feat/separacion-nucleo, implementada por el coordinador con sonnet (claude-sonnet-5-5, effort high), sin delegar. Se extraen de src/viewer.ts los módulos viewer-chrome.ts (iconos, buscador, botonera y menús), viewer-lod1-chrome.ts (Resumen, leyenda y panel de edificios) y viewer-camera.ts (cámara por vista), reexportados desde viewer.ts, y se añade el registro viewer-apps.ts con las tres aplicaciones, la cobertura PNOA de Córdoba (bloque AND_2025_14021_COR, verificada el 2026-12-28) y su validación. viewer.ts pasa de 1.865 a 1.476 líneas; renderViewer sigue en viewer.ts y se divide en las unidades 2 y 3. npm run check en verde (396 tests Vitest: 386 existentes sin modificar y 10 nuevos) y npm run build en verde. Verificado en navegador (unidad 1, 2026-12-28).",
       "2026-12-28: unidad 2 (Gemelo urbano y Explorador) en la rama feat/gemelo-explorador, implementada por el coordinador con sonnet (claude-sonnet-5-5, effort high), sin delegar. renderViewer recibe la composición de la aplicación: gemelo.html abre con LOD1 activo en 3D, sin teselas PNOA ni su consulta ni exclusión de capas, y el menú Mediciones solo existe en 2D; visor.html pasa a ser el Explorador (sin LOD1; conserva 3D y PNOA de forma transitoria hasta la unidad 3). Los enlaces antiguos con LOD1 de visor.html redirigen a gemelo.html conservando vista, mediciones y catálogo. Fichas, portada y pie por aplicación (ficha.html?app=explorador|gemelo-urbano; mediciones y edificios-noroeste siguen resolviendo). npm run check en verde (410 tests Vitest: los existentes sin relajar salvo 8 adaptados al nuevo contrato de portada, fichas y URL de capacidades, más los nuevos de registro, URLs, redirección y diseño; el recuento incluye un test ajeno de ordenación del catálogo presente en el árbol de trabajo) y npm run build en verde. Comprobación en navegador (Chrome sin interfaz, 1280 y 375 px): Gemelo urbano en 3D con LOD1, Mediciones oculto en 3D y operativo en 2D, LOD1 desactivable y reactivable, sin PNOA; Explorador en 2D y 3D con PNOA, sin LOD1; redirección de visor.html?capa=lod1&view=2d&cap=mediciones a gemelo.html?view=2d&cap=mediciones. El WMS PNOA del IGN devolvió a ratos una excepción OGC (application/vnd.ogc.se_xml) en vez de imagen, con errores de decodificación en consola en ambas aplicaciones: externo e intermitente, no atribuible a este cambio. Revisión local posterior: se elimina el menú Capas del Gemelo urbano, se corrige la ficha del Explorador y se añaden avisos por capa/app desconocida; spec y ADR 0012 enmendados (Explorador transitorio hasta la unidad 3); 412 tests en verde.",
       "2026-12-28: unidad 3 (Vista aérea 3D) en la rama feat/vista-aerea-3d, implementada por el coordinador con sonnet (claude-sonnet-5-5, effort high), sin delegar. vista-aerea-3d.html y src/vista-aerea-main.ts; el visor gatea buscador, mapas base, catálogo y mediciones por módulo; fondo neutro y maxBounds con la cobertura PNOA de Córdoba; búsqueda limitada a la cobertura (anuncio y punto más cercano, sin marcador); menú Consulta con Z devuelta por PNOA 3D; estado de error del servicio con enlace a la ficha. Se retiran COMPOSICION_COMPLETA, EXPLORADOR_TRANSITORIO, el menú Capas y la exclusión PNOA/LOD1 del shell; el Explorador queda solo en 2D. Redirecciones de visor.html?capa=pnoa-3d y ?view=3d a la Vista aérea 3D. npm run check (415 tests) y npm run build en verde; navegador a 1280 y 375 px: malla cargada, 0 errores de consola, sin desbordamiento horizontal, estado de error con el servicio bloqueado. Pendiente: 320 y 768 px, teclado y lector de pantalla, ./init.sh final y validación independiente L2 en sesión distinta.",
-      "2026-12-30: validación independiente L2 con feature-validator (Claude Opus 5.6, sesión distinta, sin cambios de código) sobre master (b249714): revise. ./init.sh en verde (580 tests Vitest, 9 Node, 361 pytest) y Chrome sin interfaz a 320, 375, 768 y 1280 px sin desbordamiento; orden del catálogo con LOD1 en 3D correcto. Por corregir: H1 foco perdido al activar herramientas con teclado, H2 controles de menos de 44 px y solape a 320 px, H3 rechazo sin capturar con PNOA 503, H4 avisos de fallo LOD1 y de búsqueda fuera de cobertura no visibles, H5 textos desfasados. Sin probar con lector de pantalla real. Detalle en PROGRESS.md, sesión 117. El estado sigue en in_progress."
+      "2026-12-30: validación independiente L2 con feature-validator (Claude Opus 5.6, sesión distinta, sin cambios de código) sobre master (b249714): revise. ./init.sh en verde (580 tests Vitest, 9 Node, 361 pytest) y Chrome sin interfaz a 320, 375, 768 y 1280 px sin desbordamiento; orden del catálogo con LOD1 en 3D correcto. Por corregir: H1 foco perdido al activar herramientas con teclado, H2 controles de menos de 44 px y solape a 320 px, H3 rechazo sin capturar con PNOA 503, H4 avisos de fallo LOD1 y de búsqueda fuera de cobertura no visibles, H5 textos desfasados. Sin probar con lector de pantalla real. Detalle en PROGRESS.md, sesión 117. El estado sigue en in_progress.",
+      "2026-12-30: corregidos H1 a H5 de la validación en la rama fix/214-hallazgos-validacion (Claude Opus 5.6, sin delegar). H1: el foco vuelve al botón del menú al elegir herramienta, con Escape y al cerrar o cancelar. H2: 44 x 44 px en controles de MapLibre, atribución, buscador, catálogo, leyenda y temáticas; capas cargadas, popups y tabla, solo con pantalla táctil o hasta 768 px. H3: la respuesta de error de PNOA ya no deja un rechazo sin capturar. H4: aviso visible del fallo del LOD1 y de la búsqueda fuera de cobertura. H5: textos actualizados. 598 tests Vitest y 361 pytest en verde; Chrome sin interfaz a 320, 375, 768 y 1280 px. Pendiente: revalidación independiente, lector de pantalla real, Firefox, Safari y móvil real. El estado sigue en in_progress."
     ]
   },
   {
@@ -1957,6 +1958,28 @@
     "notes": "Nivel L1. Issue #259: https://github.com/sigdeletras/qurtuba-geohub/issues/259."
   },
   {
+    "id": "gemelo-dashboard",
+    "area": "gemelo-digital",
+    "title": "El Gemelo urbano como dashboard territorial, en escritorio y móvil",
+    "user_visible_behavior": "El visitante ve juntos el ámbito elegido, sus indicadores, los gráficos y el mapa; cambia de temática desde los gráficos y consulta la ficha del edificio, con los datos de Catastro, CDAU y DERA, sin perder la información del ámbito. En móvil, un único panel plegable conserva visible el mapa.",
+    "depends_on": [
+      "gemelo-ambito-analisis",
+      "enriquecimiento-lod1-portales",
+      "compartir-vista"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Ámbito, cuatro indicadores y mapa visibles a 1280 × 720 px sin abrir paneles.",
+      "Inmuebles por tramo de los tres ámbitos iguales a la tabla de referencia de la especificación, recalculada con un script independiente.",
+      "La ficha conserva todos los datos actuales de Catastro, CDAU y DERA, con su fuente, y se alcanza con teclado desde el buscador.",
+      "A 375 × 667 y 420 × 667 px el mapa conserva al menos el 40 % de la altura con el panel ampliado; un solo panel a la vez a 740 px o menos.",
+      "El cambio de composición conserva ámbito, selección, temática y cámara; el Explorador y la Vista aérea 3D no cambian.",
+      "npm run check, npm run build, pre-commit y ./init.sh; validación independiente L2 con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L2. Issue #268: https://github.com/sigdeletras/qurtuba-geohub/issues/268. Especificación docs/specs/gemelo-dashboard.md aprobada por el mantenedor el 2026-12-30. Unidad 2 de 3; absorbe #211 y #234."
+  },
+  {
     "id": "cabecera-menu-movil",
     "area": "publicacion",
     "title": "Menú móvil más corto con las aplicaciones agrupadas",
@@ -2003,5 +2026,28 @@
       "Sin verificar: licencia de la malla PNOA 3D (PA-6, la confirma el mantenedor antes del merge), revisión visual de las seis imágenes por el mantenedor (las de 480 px no se miraron una a una), lector de pantalla, Firefox y Safari, ejecución del script en macOS y Linux. Decididos sin consultar: PA-1 a PA-8 de la especificación, entre ellos los enlaces de la tarjeta debajo del texto (PA-7)."
     ],
     "notes": "Nivel L1. Issue #254: https://github.com/sigdeletras/qurtuba-geohub/issues/254. Sin dependencias técnicas."
+  },
+  {
+    "id": "area-influencia-herramienta",
+    "area": "visor",
+    "title": "Área de influencia, unidad 2: qué hay a una distancia a pie",
+    "user_visible_behavior": "En el Explorador y en el Gemelo urbano, el visitante marca un origen (clic, buscador o edificio), elige una distancia y ve las calles alcanzadas y, para cada capa de puntos cargada, cuántos elementos están a esa distancia andando por las calles, con su tabla y su distancia aproximada.",
+    "depends_on": [
+      "area-influencia-red",
+      "separacion-tres-aplicaciones",
+      "visor-capas-catalogo-gestion",
+      "compartir-vista"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Recuentos y distancias coincidentes con un cálculo independiente en Python desde 5 orígenes, a las distancias ofrecidas y con 3 capas.",
+      "Origen por clic, buscador y edificio, también sin ratón; tabla como alternativa al mapa.",
+      "Elementos sin distancia calculable aparte; cero elementos sin afirmar que no haya nada cerca; capas mixtas, lineales y poligonales sin contar.",
+      "El origen solo aparece en el enlace si el usuario marca la casilla al compartir.",
+      "Recorridos de referencia adicionales y tiempos en un móvil real, medidos antes de publicar.",
+      "npm run check, npm run build, pre-commit y ./init.sh; validación independiente L2 con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L2. Issue #225: https://github.com/sigdeletras/qurtuba-geohub/issues/225. Especificación docs/specs/area-influencia-herramienta.md aprobada por el mantenedor el 2026-12-30. La implementación espera a que separacion-tres-aplicaciones esté accepted. ADR 0012 aceptado por el mantenedor el 2026-12-30."
   }
 ]

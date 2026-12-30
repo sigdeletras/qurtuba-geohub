@@ -1,3 +1,5 @@
+import { enfocarControl } from "./viewer-focus";
+
 /**
  * Botón «Cerrar» común a los paneles flotantes del visor. No tiene lógica propia:
  * al pulsarlo se activa el control que abre ese panel (el que lo referencia con
@@ -33,6 +35,6 @@ export function bindPanelClose(root: HTMLElement): void {
     if (toggle?.getAttribute("aria-expanded") === "true") {
       toggle.click();
     }
-    toggle?.focus();
+    enfocarControl(root, toggle);
   });
 }

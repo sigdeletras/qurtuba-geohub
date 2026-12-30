@@ -38,11 +38,11 @@ Textos literales del Issue. No se corrigen ni se resumen.
 
 | Elemento | Texto |
 |---|---|
-| Etiqueta | `06 — Principios` en el HTML; `.eyebrow` la muestra como «06 — PRINCIPIOS» |
+| Etiqueta | `Principios` en el HTML; `.eyebrow` la muestra como «PRINCIPIOS». Sin número: el mantenedor retiró la etiqueta numerada tras la PR #261 |
 | Índice | `Principios`, con su número `06`. Ya es así y no cambia |
 | `h2` | `Datos abiertos, conocimiento compartido.` |
 | Introducción, párrafo 1 | `Qurtuba GeoHub se construye sobre una idea: la información geográfica pública puede ayudarnos a comprender mejor el territorio cuando es accesible, está documentada y podemos conocer cómo se ha obtenido.` |
-| Introducción, párrafo 2 | `Trabajamos con tecnologías abiertas y métodos reproducibles, haciendo visibles tanto las posibilidades como las limitaciones de los datos.` |
+| Introducción, párrafo 2 | `Trabajamos con tecnologías abiertas y métodos reproducibles, haciendo visibles tanto las posibilidades como los límites de los datos.` |
 | `01`, `h3` | `Apertura y reutilización.` |
 | `01`, texto | `Utilizamos información geográfica pública y favorecemos su consulta y reutilización, respetando las licencias y condiciones de cada fuente.` |
 | `02`, `h3` | `Transparencia y trazabilidad.` |
@@ -50,7 +50,7 @@ Textos literales del Issue. No se corrigen ni se resumen.
 | `03`, `h3` | `Interoperabilidad.` |
 | `03`, texto | `Apostamos por estándares, formatos y tecnologías que facilitan compartir, conectar y utilizar la información en diferentes herramientas.` |
 | `04`, `h3` | `Calidad y reproducibilidad.` |
-| `04`, texto | `Aplicamos métodos documentados y verificables. Identificamos las limitaciones de los datos y diferenciamos la información original de las estimaciones y los resultados derivados.` |
+| `04`, texto | `Aplicamos métodos documentados y verificables, y diferenciamos la información original de las estimaciones y los resultados derivados.` |
 | Cierre, `h3` | `Conocer también los límites de la información.` |
 | Cierre, texto | `Los datos públicos no siempre están completos, actualizados o disponibles con el detalle necesario. Por eso, hacemos visibles sus limitaciones y explicamos qué se puede —y qué no se puede— concluir a partir de ellos.` |
 
@@ -59,7 +59,7 @@ Textos literales del Issue. No se corrigen ni se resumen.
 ```html
 <section class="chapter chapter--dark principles" data-chapter="06" id="principios" aria-labelledby="principios-title">
   <header class="chapter-head">
-    <p class="eyebrow">06 — Principios</p>
+    <p class="eyebrow">Principios</p>
   </header>
   <div class="chapter-grid chapter-grid--intro">
     <h2 id="principios-title">…</h2>
@@ -227,9 +227,9 @@ Los números son los de las condiciones del Issue. Los tests van en `src/app.tes
 
 ### 1. Etiqueta, índice y titular (Vitest)
 
-- Given `#principios`, when se leen `.eyebrow` y `h2`, then son «06 — Principios» y «Datos abiertos, conocimiento compartido.».
+- Given `#principios`, when se leen `.eyebrow` y `h2`, then son «Principios» y «Datos abiertos, conocimiento compartido.».
 - Given el índice, when se lee la entrada `#principios`, then su número es «06» y su texto sin el número, «Principios».
-- Given el navegador, when se mira la etiqueta, then se ve «06 — PRINCIPIOS» (manual).
+- Given el navegador, when se mira la etiqueta, then se ve «PRINCIPIOS» (manual).
 
 ### 2. Introducción (Vitest)
 
@@ -333,7 +333,7 @@ Ninguna frase se repite literalmente en otro capítulo, pero hay coincidencias d
 
 ## Durable Documentation Impact
 
-- `DESIGN.md`, «Portada editorial»: el punto 9 describe el nuevo capítulo. La regla «sin prefijo numeral duplicado» añade la excepción de Principios, cuya etiqueta es «06 — Principios».
+- `DESIGN.md`, «Portada editorial»: el punto 9 describe el nuevo capítulo. La regla «sin prefijo numeral duplicado» se mantiene sin excepción: la etiqueta de Principios es «Principios».
 - `CONTEXT.md`, `README.md`, `docs/project-vision.md`: no necesarios. Los principios rectores no cambian; la portada muestra cuatro.
 - `ARCHITECTURE.md`, `CONSTRAINTS.md`, `AGENTS.md`, ADR: no necesarios; no cambian límites, reglas ni procedimiento.
 - `docs/specs/portada-simplificar.md`: no se modifica. Esta especificación prevalece sobre su apartado 5 y su escenario 5.
@@ -380,12 +380,12 @@ Ninguna frase se repite literalmente en otro capítulo, pero hay coincidencias d
 
 Todas tienen un valor propuesto, ya incorporado al contrato, que se puede cambiar en la revisión.
 
-- **PA-1. Etiqueta con número.** Propuesta: usarla solo en el capítulo 06, como pide el Issue, y registrar la excepción en `DESIGN.md`. Alternativa: numerar los seis antetítulos, lo que cambia otros capítulos y queda fuera de alcance.
-- **PA-2. Mayúsculas.** Propuesta: escribir «06 — Principios» en el HTML y dejar las mayúsculas a `.eyebrow`, como en los demás capítulos. Alternativa: escribirlas en el HTML; se vería igual.
+- **PA-1. Etiqueta con número (resuelto).** El Issue pedía «06 — PRINCIPIOS» con excepción en `DESIGN.md`; el mantenedor retiró la etiqueta numerada tras la PR #261 y queda «Principios», sin excepción. Alternativa: numerar los seis antetítulos, lo que cambia otros capítulos y queda fuera de alcance.
+- **PA-2. Mayúsculas.** Propuesta: escribir «Principios» en el HTML y dejar las mayúsculas a `.eyebrow`, como en los demás capítulos. Alternativa: escribirlas en el HTML; se vería igual.
 - **PA-3. Punto final en los títulos de los principios.** Propuesta: conservarlo, porque forma parte del texto del Issue y coincide con el del titular y el del cierre. Alternativa: quitarlo, como en las tarjetas de los capítulos 02 y 04.
 - **PA-4. Fondo.** Propuesta: mantener el verde profundo. Alternativa: papel, que obligaría a cambiar los colores del contrato y la regla del cierre oscuro de `DESIGN.md`.
 - **PA-5. Punto de corte.** Propuesta: 700 px, de modo que una tableta vertical (768 px) ve dos columnas. Alternativa: 900 px, a la vez que la introducción.
-- **PA-6. Coincidencias con otros capítulos.** Propuesta: aceptar las de la tabla, porque los textos son literales. Alternativa: que el mantenedor edite los textos en el Issue.
+- **PA-6. Coincidencias con otros capítulos.** Propuesta: aceptar las de la tabla, porque los textos son literales. Alternativa: que el mantenedor edite los textos en el Issue. Resuelto tras la PR #261: el mantenedor pidió quitar la repetición de «limitaciones»; se retira «Identificamos las limitaciones de los datos» del principio 04 y la introducción dice «los límites de los datos», de modo que «limitaciones» queda solo en el cierre.
 
 ## Paradas
 

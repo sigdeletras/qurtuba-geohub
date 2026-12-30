@@ -437,7 +437,7 @@ describe("renderApp", () => {
       [
         "04",
         "Calidad y reproducibilidad.",
-        "Aplicamos métodos documentados y verificables. Identificamos las limitaciones de los datos y diferenciamos la información original de las estimaciones y los resultados derivados.",
+        "Aplicamos métodos documentados y verificables, y diferenciamos la información original de las estimaciones y los resultados derivados.",
       ],
     ];
 
@@ -448,7 +448,7 @@ describe("renderApp", () => {
 
       expect(chapter?.getAttribute("data-chapter")).toBe("06");
       expect(chapter?.classList.contains("chapter--dark")).toBe(true);
-      expect(text(chapter?.querySelector(".eyebrow"))).toBe("06 — Principios");
+      expect(text(chapter?.querySelector(".eyebrow"))).toBe("Principios");
       expect(text(chapter?.querySelector("h2"))).toBe(
         "Datos abiertos, conocimiento compartido.",
       );
@@ -463,7 +463,7 @@ describe("renderApp", () => {
 
       expect(decks).toEqual([
         "Qurtuba GeoHub se construye sobre una idea: la información geográfica pública puede ayudarnos a comprender mejor el territorio cuando es accesible, está documentada y podemos conocer cómo se ha obtenido.",
-        "Trabajamos con tecnologías abiertas y métodos reproducibles, haciendo visibles tanto las posibilidades como las limitaciones de los datos.",
+        "Trabajamos con tecnologías abiertas y métodos reproducibles, haciendo visibles tanto las posibilidades como los límites de los datos.",
       ]);
     });
 

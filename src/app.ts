@@ -80,7 +80,7 @@ const PRINCIPIOS = [
     numero: "04",
     titulo: "Calidad y reproducibilidad.",
     texto:
-      "Aplicamos métodos documentados y verificables. Identificamos las limitaciones de los datos y diferenciamos la información original de las estimaciones y los resultados derivados.",
+      "Aplicamos métodos documentados y verificables, y diferenciamos la información original de las estimaciones y los resultados derivados.",
     icono: '<path d="M3 6l2 2 3.5-4M3 13l2 2 3.5-4M12 6h9M12 13h9M3 20h18"/>',
   },
 ] as const;
@@ -334,7 +334,7 @@ export function renderApp(root: HTMLElement): void {
 
       <section class="chapter chapter--dark principles" data-chapter="06" id="principios" aria-labelledby="principios-title">
         <header class="chapter-head">
-          <p class="eyebrow">06 — Principios</p>
+          <p class="eyebrow">Principios</p>
         </header>
         <div class="chapter-grid chapter-grid--intro">
           <h2 id="principios-title">Datos abiertos, conocimiento compartido.</h2>
@@ -343,7 +343,7 @@ export function renderApp(root: HTMLElement): void {
               Qurtuba GeoHub se construye sobre una idea: la información geográfica pública puede ayudarnos a comprender mejor el territorio cuando es accesible, está documentada y podemos conocer cómo se ha obtenido.
             </p>
             <p class="chapter-deck">
-              Trabajamos con tecnologías abiertas y métodos reproducibles, haciendo visibles tanto las posibilidades como las limitaciones de los datos.
+              Trabajamos con tecnologías abiertas y métodos reproducibles, haciendo visibles tanto las posibilidades como los límites de los datos.
             </p>
           </div>
         </div>

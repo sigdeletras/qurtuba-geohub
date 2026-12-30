@@ -1905,5 +1905,32 @@
       "2026-12-29 (implementador): 28 conjuntos y 178 recursos; zonas verdes renombrado al 100 %; contenedores idéntico al CKAN (sha256 b2ac4512…), 5 puntos fuera del término y 11 sin geometría; enlace antiguo y ficha comprobados en Edge headless."
     ],
     "notes": "Nivel L1. Issue #255: https://github.com/sigdeletras/qurtuba-geohub/issues/255. Modo autónomo."
+  },
+  {
+    "id": "portada-principios",
+    "area": "publicacion",
+    "title": "Rediseñar el capítulo 06 «Principios» de la portada",
+    "user_visible_behavior": "Una persona visitante lee en el capítulo 06 «Principios» el titular «Datos abiertos, conocimiento compartido.», una introducción, cuatro principios numerados 01–04 con icono en dos columnas (una en móvil) y un bloque de cierre sobre los límites de la información.",
+    "depends_on": [
+      "portada-simplificar"
+    ],
+    "status": "accepted",
+    "verification": [
+      "El capítulo muestra la etiqueta 06 — PRINCIPIOS, el titular y los dos párrafos de introducción con el texto literal del Issue; el índice usa «Principios».",
+      "Hay exactamente cuatro principios 01–04 con título y texto literales, cada uno con un icono SVG en línea aria-hidden; el SVG de #253 ya no existe.",
+      "El bloque de cierre «Conocer también los límites de la información.» contiene el texto literal y se distingue visualmente sin tarjeta decorada.",
+      "Dos columnas en escritorio y una en móvil, sin tarjetas de fondos distintos ni imágenes fotográficas, con contraste AA; el ancla #principios, el resto de capítulos, cabecera y pie no cambian; «Cuaderno» ≤4 en main.",
+      "Sin desbordamiento horizontal a 320, 768 y 1280 px; npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [
+      "2026-12-30: implementado en feat/259-capitulo-principios (4f8514b, 65446ef) por el implementador de la factoría (sonnet, effort medium); especificación docs/specs/portada-principios.md (opus, effort high).",
+      "2026-12-30: gates ejecutados por el coordinador en el worktree: ./init.sh en verde (npm run check con 580 tests de Vitest según el implementador, npm run build y Cuaderno generado) y git status --porcelain vacío.",
+      "2026-12-30: medidas del implementador en Chrome headless contra npm run dev, sin desbordamiento horizontal a 320, 700, 701, 768 y 1280 px; una columna hasta 700 px y dos desde 701 px; el primer commit puso el corte en el bloque de 900 px y la medición lo detectó (corregido en 65446ef); «Cuaderno» 4 veces en main. A 320 y 700 px la entrada «Principios» del índice no queda activa justo tras cargar #principios (umbral de 76 px de chapter-index.ts, lógica anterior no modificada).",
+      "2026-12-30: validación independiente (subagente opus, effort high, sin el contexto de implementación): accept, sin hallazgos critical, high ni medium. npm run check (580 tests de Vitest) y npm run build en verde; textos literales comparados por programa con el Issue; contraste medido sobre píxeles reales (títulos y cierre 12,68:1, textos e iconos 9,72:1, numeración 6,31:1); una columna a 320 y 700 px y dos desde 701 px sin desbordamiento; resto de la portada, Origen y Cuaderno sin diferencias frente a master. Hallazgos bajos: el índice no marca Principios a 320 y 700 px (preexistente, también en master), doble numeración 06 a 1280 px, introducción con la mitad derecha vacía a 700–900 px y repetición de «limitaciones» por los textos literales.",
+      "2026-12-30: checks quality de la PR #261 en verde. Pendiente del mantenedor: revisión visual (exigida por el Issue), lector de pantalla y valoración de iconos, numeración y cierre. El estado accepted se hace efectivo al integrar la PR.",
+      "2026-12-30: enmiendas del mantenedor posteriores a la validación independiente: se elimina la etiqueta numerada «06 — PRINCIPIOS» (queda «Principios») y se retira la repetición de «limitaciones» en el principio 04 y la introducción; cubiertas por tests (src/app.test.ts) y ./init.sh en verde, pero no por la validación independiente.",
+      "Sin verificar: revisión visual del mantenedor, foco con el tabulador, lector de pantalla, móvil real, Firefox y Safari. Decididos sin consultar: PA-1 a PA-6 de la especificación (etiqueta numerada solo en el capítulo 06 con excepción en DESIGN.md, fondo verde profundo, dos columnas desde 701 px)."
+    ],
+    "notes": "Nivel L1. Issue #259: https://github.com/sigdeletras/qurtuba-geohub/issues/259."
   }
 ]

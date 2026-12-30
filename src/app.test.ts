@@ -10,10 +10,6 @@ function render(): HTMLElement {
 
 const ESTADOS_PERMITIDOS = ["Disponible", "En desarrollo", "Planificado"];
 
-// Longitud del texto normalizado de #principios antes de sustituir las cuatro
-// tarjetas por el gráfico (spec portada-simplificar, #253): 675 caracteres.
-const LONGITUD_PRINCIPIOS_ANTES = 675;
-
 function text(element: Element | null | undefined): string {
   return element?.textContent?.replace(/\s+/g, " ").trim() ?? "";
 }
@@ -421,50 +417,116 @@ describe("renderApp", () => {
     expect(mentions.length).toBeLessThanOrEqual(4);
   });
 
-  it("replaces the principle cards with an accessible graphic", () => {
-    const root = render();
-    const chapter = root.querySelector("#principios");
-    const graphics = chapter?.querySelectorAll('svg[role="img"]') ?? [];
+  describe("principles chapter", () => {
+    const PRINCIPIOS_ESPERADOS = [
+      [
+        "01",
+        "Apertura y reutilización.",
+        "Utilizamos información geográfica pública y favorecemos su consulta y reutilización, respetando las licencias y condiciones de cada fuente.",
+      ],
+      [
+        "02",
+        "Transparencia y trazabilidad.",
+        "Documentamos la procedencia de los datos, sus características y los procesos aplicados para transformarlos o generar nuevos resultados.",
+      ],
+      [
+        "03",
+        "Interoperabilidad.",
+        "Apostamos por estándares, formatos y tecnologías que facilitan compartir, conectar y utilizar la información en diferentes herramientas.",
+      ],
+      [
+        "04",
+        "Calidad y reproducibilidad.",
+        "Aplicamos métodos documentados y verificables, y diferenciamos la información original de las estimaciones y los resultados derivados.",
+      ],
+    ];
 
-    expect(chapter?.getAttribute("data-chapter")).toBe("06");
-    expect(chapter?.classList.contains("chapter--dark")).toBe(true);
-    expect(text(chapter?.querySelector(".eyebrow"))).toBe("Cómo se trabaja");
-    expect(text(chapter?.querySelector("h2"))).toBe(
-      "Apertura, interoperabilidad y trazabilidad.",
-    );
-    expect(text(chapter?.querySelector(".chapter-deck"))).toBe(
-      "Cuatro criterios para publicar, documentar y validar la información.",
-    );
-    expect(graphics).toHaveLength(1);
-    const svg = graphics[0] as SVGElement;
-    const titulo = svg.querySelector("title");
-    const descripcion = svg.querySelector("desc");
-    expect(svg.getAttribute("aria-labelledby")).toBe(titulo?.id);
-    expect(svg.getAttribute("aria-describedby")).toBe(descripcion?.id);
-    expect(text(titulo)).not.toBe("");
-    for (const criterio of [
-      "apertura",
-      "interoperabilidad",
-      "trazabilidad",
-      "calidad",
-    ]) {
-      expect(text(descripcion)).toContain(criterio);
-    }
-    expect(
-      Array.from(svg.querySelectorAll("text")).map((etiqueta) => text(etiqueta)),
-    ).toEqual(["Dato", "Apertura", "Interoperabilidad", "Trazabilidad", "Calidad"]);
-    expect(
-      svg.querySelectorAll("a, [tabindex], animate, animateTransform"),
-    ).toHaveLength(0);
-    expect(
-      chapter?.querySelectorAll(".principle-card, .principle-grid, h3"),
-    ).toHaveLength(0);
-  });
+    it("shows the label, the index entry and the headline", () => {
+      const root = render();
+      const chapter = root.querySelector("#principios");
+      const entrada = root.querySelector('.chapter-index a[href="#principios"]');
 
-  it("halves the text of the principles chapter", () => {
-    const longitud = text(render().querySelector("#principios")).length;
+      expect(chapter?.getAttribute("data-chapter")).toBe("06");
+      expect(chapter?.classList.contains("chapter--dark")).toBe(true);
+      expect(text(chapter?.querySelector(".eyebrow"))).toBe("Principios");
+      expect(text(chapter?.querySelector("h2"))).toBe(
+        "Datos abiertos, conocimiento compartido.",
+      );
+      expect(text(entrada?.querySelector(".chapter-index__number"))).toBe("06");
+      expect(text(entrada).replace(/^06\s*/, "")).toBe("Principios");
+    });
 
-    expect(longitud).toBeLessThanOrEqual(Math.floor(LONGITUD_PRINCIPIOS_ANTES / 2));
+    it("introduces the chapter with the two paragraphs", () => {
+      const decks = Array.from(
+        render().querySelectorAll("#principios .chapter-deck"),
+      ).map((deck) => text(deck));
+
+      expect(decks).toEqual([
+        "Qurtuba GeoHub se construye sobre una idea: la información geográfica pública puede ayudarnos a comprender mejor el territorio cuando es accesible, está documentada y podemos conocer cómo se ha obtenido.",
+        "Trabajamos con tecnologías abiertas y métodos reproducibles, haciendo visibles tanto las posibilidades como los límites de los datos.",
+      ]);
+    });
+
+    it("lists the four principles with number, title and text", () => {
+      const lista = render().querySelector("#principios ol.principles-list");
+      const items = Array.from(lista?.children ?? []);
+
+      expect(items.map((item) => item.tagName)).toEqual(["LI", "LI", "LI", "LI"]);
+      expect(lista?.getAttribute("role")).toBe("list");
+      expect(
+        items.map((item) => [
+          text(item.querySelector(".principles-item__number")),
+          text(item.querySelector("h3")),
+          text(item.querySelector("p")),
+        ]),
+      ).toEqual(PRINCIPIOS_ESPERADOS);
+    });
+
+    it("gives each principle its own decorative icon and no previous graphic", () => {
+      const chapter = render().querySelector("#principios");
+      const dibujos = Array.from(
+        chapter?.querySelectorAll(".principles-list li") ?? [],
+      ).map((item) => {
+        const svgs = item.querySelectorAll("svg");
+        expect(svgs).toHaveLength(1);
+        const svg = svgs[0];
+        expect(svg.getAttribute("aria-hidden")).toBe("true");
+        expect(svg.getAttribute("focusable")).toBe("false");
+        expect(svg.hasAttribute("role")).toBe(false);
+        expect(svg.querySelectorAll("title, text")).toHaveLength(0);
+        return svg.innerHTML;
+      });
+
+      expect(new Set(dibujos).size).toBe(4);
+      expect(chapter?.querySelectorAll('svg[role="img"]')).toHaveLength(0);
+      expect(chapter?.querySelector(".principles-graphic")).toBeNull();
+      expect(text(chapter)).not.toContain("Criterios en torno al dato");
+      expect(chapter?.querySelectorAll("img, picture")).toHaveLength(0);
+    });
+
+    it("closes with the limits of the information outside the list", () => {
+      const chapter = render().querySelector("#principios");
+      const cierre = chapter?.querySelector(".principles-closing");
+
+      expect(text(cierre?.querySelector("h3"))).toBe(
+        "Conocer también los límites de la información.",
+      );
+      expect(text(cierre?.querySelector("p"))).toBe(
+        "Los datos públicos no siempre están completos, actualizados o disponibles con el detalle necesario. Por eso, hacemos visibles sus limitaciones y explicamos qué se puede —y qué no se puede— concluir a partir de ellos.",
+      );
+      expect(cierre?.closest("ol")).toBeNull();
+      expect(chapter?.lastElementChild).toBe(cierre);
+    });
+
+    it("keeps one h2 followed by five h3", () => {
+      const niveles = Array.from(
+        render().querySelectorAll(
+          "#principios h1, #principios h2, #principios h3, #principios h4",
+        ),
+      ).map((encabezado) => encabezado.tagName);
+
+      expect(niveles).toEqual(["H2", "H3", "H3", "H3", "H3", "H3"]);
+    });
   });
 
   it("explains the technical terms the first time they appear", () => {

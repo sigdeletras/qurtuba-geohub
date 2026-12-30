@@ -40,7 +40,7 @@ La portada presenta la iniciativa, no un producto comercial ni un portafolio. Su
 6. **03 Laboratorio**: resumen de «IA en Qurtuba» en un párrafo y un enlace a «Cómo se construye Qurtuba», en burdeos y texto claro. El detalle de las tres líneas de IA está en el apartado `#lineas-ia` de esa página.
 7. **04 Capacidades**: capacidades disponibles o en desarrollo, cada una con su estado, y aplicaciones publicadas. No hay subcapítulo con lo que falta.
 8. **05 Cuaderno**: método y aprendizaje en un párrafo y un enlace a la sección editorial. En el texto de la portada (`<main>`), «Cuaderno» aparece como máximo cuatro veces.
-9. **06 Principios**: gráfico en línea de cuatro criterios (apertura, interoperabilidad, trazabilidad y calidad) en torno al dato, en un cierre oscuro, con título y descripción accesibles.
+9. **06 Principios**: apartado editorial en un cierre oscuro, con titular, introducción de dos párrafos, cuatro principios numerados (apertura y reutilización, transparencia y trazabilidad, interoperabilidad, calidad y reproducibilidad) cada uno con un icono lineal decorativo, y un cierre sobre los límites de la información con filete vertical. Dos columnas desde 701 px y una hasta 700 px; sin tarjetas, fondos ni fotografías.
 10. Pie editorial con misión, estado, fuentes, licencias y referencias. La columna «Proyecto» no enlaza directamente al repositorio; la columna «Recursos» sí.
 
 La portada no incluye un bloque biográfico. El origen profesional se enlaza desde la navegación y el pie, y se menciona una sola vez en el texto del proyecto mediante una referencia breve.

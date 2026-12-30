@@ -1914,7 +1914,7 @@
     "depends_on": [
       "portada-simplificar"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "El capítulo muestra la etiqueta 06 — PRINCIPIOS, el titular y los dos párrafos de introducción con el texto literal del Issue; el índice usa «Principios».",
       "Hay exactamente cuatro principios 01–04 con título y texto literales, cada uno con un icono SVG en línea aria-hidden; el SVG de #253 ya no existe.",
@@ -1922,7 +1922,12 @@
       "Dos columnas en escritorio y una en móvil, sin tarjetas de fondos distintos ni imágenes fotográficas, con contraste AA; el ancla #principios, el resto de capítulos, cabecera y pie no cambian; «Cuaderno» ≤4 en main.",
       "Sin desbordamiento horizontal a 320, 768 y 1280 px; npm run check, npm run build y ./init.sh en verde."
     ],
-    "evidence": [],
+    "evidence": [
+      "2026-12-30: implementado en feat/259-capitulo-principios (4f8514b, 65446ef) por el implementador de la factoría (sonnet, effort medium); especificación docs/specs/portada-principios.md (opus, effort high).",
+      "2026-12-30: gates ejecutados por el coordinador en el worktree: ./init.sh en verde (npm run check con 580 tests de Vitest según el implementador, npm run build y Cuaderno generado) y git status --porcelain vacío.",
+      "2026-12-30: medidas del implementador en Chrome headless contra npm run dev, sin desbordamiento horizontal a 320, 700, 701, 768 y 1280 px; una columna hasta 700 px y dos desde 701 px; el primer commit puso el corte en el bloque de 900 px y la medición lo detectó (corregido en 65446ef); «Cuaderno» 4 veces en main. A 320 y 700 px la entrada «Principios» del índice no queda activa justo tras cargar #principios (umbral de 76 px de chapter-index.ts, lógica anterior no modificada).",
+      "Sin verificar: revisión visual del mantenedor, foco con el tabulador, lector de pantalla, móvil real, Firefox y Safari. Decididos sin consultar: PA-1 a PA-6 de la especificación (etiqueta numerada solo en el capítulo 06 con excepción en DESIGN.md, fondo verde profundo, dos columnas desde 701 px)."
+    ],
     "notes": "Nivel L1. Issue #259: https://github.com/sigdeletras/qurtuba-geohub/issues/259."
   }
 ]

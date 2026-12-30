@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ESTADO_ELEMENTOS, renderApp } from "./app";
 import { CAPTURAS } from "./app-capturas";
-import { getBasemap } from "./viewer-basemaps";
 import { getAplicacionesDisponibles } from "./viewer-apps";
 
 function render(): HTMLElement {
@@ -637,22 +636,9 @@ describe("capturas de las aplicaciones", () => {
     });
   });
 
-  it("firma cada captura con fecha y fuentes en el pie", () => {
-    const disponibles = getAplicacionesDisponibles();
-    const pies = tarjetas().map((card) => text(card.querySelector("figcaption")));
-    pies.forEach((pie, i) => {
-      const captura = CAPTURAS[disponibles[i].id];
-      expect(pie.startsWith("Captura: ")).toBe(true);
-      expect(pie).toContain(captura?.fecha);
-      expect(pie).toContain(captura?.fuentes);
+  it("no añade pie de foto a las capturas", () => {
+    tarjetas().forEach((card) => {
+      expect(card.querySelector("figcaption")).toBeNull();
     });
-    const atribucion = (getBasemap("pnoa").source.attribution ?? "").replace(
-      /<[^>]*>/g,
-      "",
-    );
-    const ids = disponibles.map((a) => a.id);
-    for (const id of ["explorador", "gemelo-urbano"] as const) {
-      expect(pies[ids.indexOf(id)]).toContain(atribucion);
-    }
   });
 });

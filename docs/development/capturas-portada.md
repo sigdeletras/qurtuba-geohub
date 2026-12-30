@@ -8,7 +8,7 @@ Las tarjetas de «Cada aplicación, para una tarea» (capítulo 04 de la portada
 - Se publica una aplicación nueva (pasa a `disponible` en `src/viewer-apps.ts`).
 - Cambia la edición de la malla PNOA 3D o de la ortofoto.
 
-Ningún test ni la CI detectan que la interfaz ha cambiado: la fecha visible en el pie de cada captura es la señal para el lector, y esta lista es la del mantenedor. Las capturas no se regeneran en CI, en el build ni en `init.sh`.
+Ningún test ni la CI detectan que la interfaz ha cambiado: esta lista es la señal para el mantenedor, que las actualiza a mano. Las capturas no se regeneran en CI, en el build ni en `init.sh`.
 
 ## Requisitos
 
@@ -44,9 +44,7 @@ Ningún test ni la CI detectan que la interfaz ha cambiado: la fecha visible en 
 4. Revisa las seis imágenes a ojo (ábrelas o consúltalas en el navegador). Deben estar sin huecos blancos en el mapa o la ortofoto, sin avisos ni paneles inesperados, y coincidir con su texto alternativo. Si no es así, repite la captura o corrige la causa.
 
 5. Actualiza `src/app-capturas.ts` si hace falta:
-   - `fecha`: mes y año de la captura, como se muestra en el pie.
    - `alt`: que describa lo que se ve ahora.
-   - `fuentes`: atribución en texto, solo de lo que aparece en la captura.
    - `ruta`: la vista que se captura.
 
 6. Ejecuta `npm run check` y `npm run build`, y confirma las imágenes con los tests (`src/app-capturas.test.ts` comprueba formato, tamaño y peso).
@@ -59,5 +57,5 @@ Si el script no puede usarse: con la misma ventana de 1280 × 800 px y escala 1,
 
 ## Notas
 
-- Si se cambia el mapa base a OpenStreetMap, el pie debe incluir `© OpenStreetMap contributors · ODbL 1.0`.
-- El control de atribución también queda dentro de la imagen, pero reducido no es legible: la atribución válida es el `figcaption`.
+- Las tarjetas no llevan pie de foto (decisión del mantenedor). El control de atribución queda dentro de la imagen, pero reducido no es legible.
+- Si se cambia el mapa base a OpenStreetMap, la atribución `© OpenStreetMap contributors · ODbL 1.0` exige una mención visible: habría que recuperar un pie o ponerla en otro lugar.

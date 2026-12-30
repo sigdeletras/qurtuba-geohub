@@ -12,32 +12,20 @@ export type Captura = {
   /** Dirección de la aplicación, relativa a la raíz del sitio, con la vista que se captura. */
   ruta: string;
   alt: string;
-  /** Mes de la captura, tal y como se muestra en el pie. */
-  fecha: string;
-  /** Atribución en texto, sin enlaces. */
-  fuentes: string;
 };
 
 export const CAPTURAS: Partial<Record<AplicacionId, Captura>> = {
   explorador: {
     ruta: "visor.html?cam=-4.7794,37.8845,14.2,0,0&catalogo=patrimonio-cultura/casas-y-palacios",
     alt: "Mapa 2D del centro de Córdoba sobre ortofotografía aérea, con puntos que señalan las casas y palacios del catálogo y la barra de herramientas encima.",
-    fecha: "diciembre de 2026",
-    fuentes:
-      "PNOA · IGN · CC BY 4.0 SCNE. Casas y palacios: Información obtenida del Portal del Ayuntamiento de Córdoba (CC-BY-3.0).",
   },
   "gemelo-urbano": {
     ruta: "gemelo.html",
     alt: "Vista 3D del distrito Noroeste con los edificios como volúmenes coloreados según su uso y un panel con la leyenda.",
-    fecha: "diciembre de 2026",
-    fuentes:
-      "PNOA · IGN · CC BY 4.0 SCNE. LOD1: Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es · datos INSPIRE de la Dirección General del Catastro, transformados.",
   },
   "vista-aerea-3d": {
     ruta: "vista-aerea-3d.html",
     alt: "Modelo fotográfico 3D de Córdoba visto desde el aire, con la trama de calles y tejados del casco urbano.",
-    fecha: "diciembre de 2026",
-    fuentes: "Teselas 3D PNOA · IDEE · CC BY 4.0 scne.es.",
   },
 };
 
@@ -77,6 +65,5 @@ export function renderCaptura(id: AplicacionId): string {
   return `
           <figure class="app-card__shot">
             <img src="${src}" srcset="${srcset}" sizes="${SIZES}" width="${CAPTURA_ANCHO_MAXIMO}" height="${CAPTURA_ALTO_MAXIMO}" loading="lazy" decoding="async" alt="${escaparHtml(captura.alt)}" />
-            <figcaption>Captura: ${captura.fecha}. ${escaparHtml(captura.fuentes)}</figcaption>
           </figure>`;
 }

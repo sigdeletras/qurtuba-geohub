@@ -9,6 +9,10 @@
 - `source`: `feature_list.json`, Issue #254 (`status: approved-for-implementation`)
 - Nivel: L1. Sin ADR, dependencias ni cambios en CI.
 
+## Enmienda del mantenedor (2026-12-30)
+
+Las tarjetas **no llevan pie de foto**: se eliminan el `figcaption`, los campos `fecha` y `fuentes` de `CAPTURAS` y su estilo, y el escenario 7 (pie con fecha y fuentes) queda sustituido por un test de que no hay `figcaption`. Las capturas se mantienen y el mantenedor las actualiza a mano. Las referencias al pie, a la atribución en el pie y a la fecha visible de esta especificación quedan sin efecto. La atribución de las fuentes cartográficas deja de figurar junto a la imagen: la valora el mantenedor (PA-6 y PA-8 quedan abiertos en lo que se refiere a licencias).
+
 ## Goal
 
 Cada tarjeta de «Cada aplicación, para una tarea» (capítulo 04) muestra una captura real de su aplicación, con texto alternativo, fuentes visibles, espacio reservado y carga diferida.

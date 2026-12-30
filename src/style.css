@@ -506,13 +506,6 @@ main {
   font-size: 0.85rem;
 }
 
-.app-card__shot figcaption {
-  margin-top: 0.5rem;
-  color: var(--color-muted);
-  font-size: 0.78rem;
-  line-height: 1.5;
-}
-
 .app-card-actions {
   display: flex;
   grid-area: actions;

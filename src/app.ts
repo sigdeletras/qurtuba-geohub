@@ -49,6 +49,55 @@ const AMBITOS = [
   },
 ] as const;
 
+const ICONO_PRINCIPIO =
+  '<svg class="principles-item__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">';
+
+const PRINCIPIOS = [
+  {
+    numero: "01",
+    titulo: "Apertura y reutilización.",
+    texto:
+      "Utilizamos información geográfica pública y favorecemos su consulta y reutilización, respetando las licencias y condiciones de cada fuente.",
+    icono:
+      '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5M12 15v2"/>',
+  },
+  {
+    numero: "02",
+    titulo: "Transparencia y trazabilidad.",
+    texto:
+      "Documentamos la procedencia de los datos, sus características y los procesos aplicados para transformarlos o generar nuevos resultados.",
+    icono:
+      '<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h8.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H17"/>',
+  },
+  {
+    numero: "03",
+    titulo: "Interoperabilidad.",
+    texto:
+      "Apostamos por estándares, formatos y tecnologías que facilitan compartir, conectar y utilizar la información en diferentes herramientas.",
+    icono: '<path d="M4 8h16M16 4l4 4-4 4M20 16H4M8 12l-4 4 4 4"/>',
+  },
+  {
+    numero: "04",
+    titulo: "Calidad y reproducibilidad.",
+    texto:
+      "Aplicamos métodos documentados y verificables. Identificamos las limitaciones de los datos y diferenciamos la información original de las estimaciones y los resultados derivados.",
+    icono: '<path d="M3 6l2 2 3.5-4M3 13l2 2 3.5-4M12 6h9M12 13h9M3 20h18"/>',
+  },
+] as const;
+
+function renderPrincipios(): string {
+  return PRINCIPIOS.map(
+    (principio) => `
+      <li class="principles-item">
+        <span class="principles-item__number">${principio.numero}</span>
+        ${ICONO_PRINCIPIO}${principio.icono}</svg>
+        <h3>${principio.titulo}</h3>
+        <p>${principio.texto}</p>
+      </li>
+    `,
+  ).join("");
+}
+
 function estadoTarjeta(estado: Estado): string {
   const disponible = estado === "Disponible";
   return `<span class="card-status${disponible ? " card-status-available" : ""}">${estado}</span>`;
@@ -285,31 +334,25 @@ export function renderApp(root: HTMLElement): void {
 
       <section class="chapter chapter--dark principles" data-chapter="06" id="principios" aria-labelledby="principios-title">
         <header class="chapter-head">
-          <p class="eyebrow">Cómo se trabaja</p>
+          <p class="eyebrow">06 — Principios</p>
         </header>
-        <div class="chapter-grid chapter-grid--principles">
+        <div class="chapter-grid chapter-grid--intro">
+          <h2 id="principios-title">Datos abiertos, conocimiento compartido.</h2>
           <div class="chapter-summary">
-            <h2 id="principios-title">Apertura, interoperabilidad y trazabilidad.</h2>
             <p class="chapter-deck">
-              Cuatro criterios para publicar, documentar y validar la información.
+              Qurtuba GeoHub se construye sobre una idea: la información geográfica pública puede ayudarnos a comprender mejor el territorio cuando es accesible, está documentada y podemos conocer cómo se ha obtenido.
+            </p>
+            <p class="chapter-deck">
+              Trabajamos con tecnologías abiertas y métodos reproducibles, haciendo visibles tanto las posibilidades como las limitaciones de los datos.
             </p>
           </div>
-          <svg class="principles-graphic" viewBox="0 0 360 260" role="img" focusable="false"
-            aria-labelledby="principios-grafico-title" aria-describedby="principios-grafico-desc">
-            <title id="principios-grafico-title">Criterios en torno al dato</title>
-            <desc id="principios-grafico-desc">El dato, en el centro, unido a cuatro criterios: apertura, interoperabilidad, trazabilidad y calidad.</desc>
-            <path class="principles-graphic__shape" d="M90 58 150 108M270 58 210 108M90 202 150 152M270 202 210 152"/>
-            <circle class="principles-graphic__shape principles-graphic__core" cx="180" cy="130" r="38"/>
-            <rect class="principles-graphic__shape" x="2" y="10" width="168" height="48" rx="8"/>
-            <rect class="principles-graphic__shape" x="190" y="10" width="168" height="48" rx="8"/>
-            <rect class="principles-graphic__shape" x="2" y="202" width="168" height="48" rx="8"/>
-            <rect class="principles-graphic__shape" x="190" y="202" width="168" height="48" rx="8"/>
-            <text class="principles-graphic__label" x="180" y="136">Dato</text>
-            <text class="principles-graphic__label" x="86" y="40">Apertura</text>
-            <text class="principles-graphic__label" x="274" y="40">Interoperabilidad</text>
-            <text class="principles-graphic__label" x="86" y="232">Trazabilidad</text>
-            <text class="principles-graphic__label" x="274" y="232">Calidad</text>
-          </svg>
+        </div>
+        <ol class="principles-list" role="list">${renderPrincipios()}</ol>
+        <div class="principles-closing">
+          <h3>Conocer también los límites de la información.</h3>
+          <p>
+            Los datos públicos no siempre están completos, actualizados o disponibles con el detalle necesario. Por eso, hacemos visibles sus limitaciones y explicamos qué se puede —y qué no se puede— concluir a partir de ellos.
+          </p>
         </div>
       </section>
     </main>

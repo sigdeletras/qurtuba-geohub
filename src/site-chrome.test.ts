@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderSiteHeader } from "./site-chrome";
+import { renderSiteFooter, renderSiteHeader } from "./site-chrome";
 import { getAplicacionesDisponibles } from "./viewer-apps";
 
 function render(
@@ -60,4 +60,39 @@ describe("renderSiteHeader", () => {
       expect(current[0]?.getAttribute("href")).toBe(href);
     }
   });
+});
+
+describe("renderSiteFooter", () => {
+  for (const base of ["./", "/qurtuba-geohub/"]) {
+    it(`keeps GitHub out of the Proyecto column with base ${base}`, () => {
+      const root = document.createElement("div");
+      root.innerHTML = renderSiteFooter("#inicio", base);
+      const columnas = Array.from(root.querySelectorAll(".footer-col"));
+      const columna = (titulo: string) =>
+        columnas.find((col) => col.querySelector("h2")?.textContent === titulo);
+      const enlaces = (titulo: string) =>
+        Array.from(columna(titulo)?.querySelectorAll("a") ?? []);
+
+      expect(enlaces("Proyecto").map((a) => a.textContent?.trim())).toEqual([
+        "Origen",
+        "Cómo se construye Qurtuba",
+      ]);
+      for (const enlace of enlaces("Proyecto")) {
+        expect(enlace.getAttribute("href")).not.toContain("github.com");
+      }
+      expect(
+        enlaces("Recursos").map((a) => [a.textContent?.trim(), a.getAttribute("href")]),
+      ).toEqual([
+        [
+          "Licencia",
+          "https://github.com/sigdeletras/qurtuba-geohub/blob/master/LICENSE",
+        ],
+        [
+          "Incidencias y sugerencias",
+          "https://github.com/sigdeletras/qurtuba-geohub/issues",
+        ],
+        ["Documentación", "https://github.com/sigdeletras/qurtuba-geohub#readme"],
+      ]);
+    });
+  }
 });

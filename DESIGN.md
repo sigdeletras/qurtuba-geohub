@@ -36,12 +36,12 @@ La portada presenta la iniciativa, no un producto comercial ni un portafolio. Su
 2. Hero con el propósito territorial y tres accesos con nombre propio: Explorador (único CTA principal, relleno), Gemelo urbano y Cuaderno (con borde), más el enlace de lectura «Cómo se organiza», sin borde ni fondo. No hay dos enlaces al visor en el hero.
 3. Índice de capítulos persistente que permite saltar a cualquier bloque sin volver al hero y señala el capítulo en lectura.
 4. **01 Proyecto**: enfoque de datos abiertos, conocimiento territorial y gemelo digital como horizonte transversal, con una cita destacada.
-5. **02 Modelo**: ámbitos Datos, Explorar, Analizar, Laboratorio y Cuaderno, cada uno con su estado real.
+5. **02 Modelo**: ámbitos Datos, Explorar, Analizar, Laboratorio y Cuaderno, sin leyenda ni distintivos de estado.
 6. **03 Laboratorio**: resumen de «IA en Qurtuba» en un párrafo y un enlace a «Cómo se construye Qurtuba», en burdeos y texto claro. El detalle de las tres líneas de IA está en el apartado `#lineas-ia` de esa página.
-7. **04 Capacidades**: capacidades disponibles o en desarrollo, aplicaciones publicadas y estado explícito de lo que falta.
+7. **04 Capacidades**: capacidades disponibles o en desarrollo, cada una con su estado, y aplicaciones publicadas. No hay subcapítulo con lo que falta.
 8. **05 Cuaderno**: método y aprendizaje en un párrafo y un enlace a la sección editorial. En el texto de la portada (`<main>`), «Cuaderno» aparece como máximo cuatro veces.
-9. **06 Principios**: apertura, interoperabilidad, trazabilidad y reutilización en un cierre oscuro.
-10. Pie editorial con misión, estado, repositorio, fuentes, licencias y referencias.
+9. **06 Principios**: gráfico en línea de cuatro criterios (apertura, interoperabilidad, trazabilidad y calidad) en torno al dato, en un cierre oscuro, con título y descripción accesibles.
+10. Pie editorial con misión, estado, fuentes, licencias y referencias. La columna «Proyecto» no enlaza directamente al repositorio; la columna «Recursos» sí.
 
 La portada no incluye un bloque biográfico. El origen profesional se enlaza desde la navegación y el pie, y se menciona una sola vez en el texto del proyecto mediante una referencia breve.
 
@@ -55,7 +55,7 @@ Reglas de la portada:
 - El índice de capítulos es una franja sticky de seis columnas en escritorio que pasa a desplazamiento horizontal en móvil. Usa `aria-current="location"` para señalar la lectura y no repite el motivo de líneas.
 - La franja del índice ocupa todo el ancho del viewport y adopta el tono del capítulo que queda debajo: papel en los capítulos claros, burdeos en Laboratorio y verde profundo en el cierre oscuro, invirtiendo texto, numeración, separadores y foco. Cuaderno y Origen reutilizan el mismo comportamiento para no dejar una banda clara sobre superficies de contraste.
 - El burdeos se limita al capítulo de Laboratorio, al apartado `#lineas-ia` de «Cómo se construye Qurtuba» y a la línea de experimentación; no identifica al impulsor.
-- Los estados de cada ámbito y capacidad deben coincidir con la implementación y con `feature_list.json`. Solo hay tres: **Disponible**, **En desarrollo** y **Planificado**, definidos una vez en `src/app.ts` y explicados en una leyenda en el capítulo Modelo.
+- Los estados de cada capacidad y aplicación deben coincidir con la implementación y con `feature_list.json`. Solo hay tres: **Disponible**, **En desarrollo** y **Planificado**, definidos una vez en `src/app.ts`. Se muestran en «Capacidades» y en las aplicaciones; los ámbitos del capítulo Modelo no llevan estado ni leyenda.
 
 Capturas de la implementación (2026-12-12): [escritorio, página completa](docs/design/screens/portada-editorial-escritorio.png) y [móvil, página completa](docs/design/screens/portada-editorial-movil.png). No son maquetas: muestran la portada real construida a 1440 y 375 px.
 

@@ -16,6 +16,7 @@ qurtuba-collect = "qurtuba_geohub_data.collector:main"
 qurtuba-provenance = "qurtuba_geohub_data.provenance:main"
 qurtuba-build-lod1-pilot = "qurtuba_geohub_data.lod1.cli:main"
 qurtuba-extract-territory = "qurtuba_geohub_data.territorial.cli:main"
+qurtuba-build-red = "qurtuba_geohub_data.territorial.red:main"
 
 [build-system]
 requires = ["uv_build>=0.9.16,<0.10.0"]

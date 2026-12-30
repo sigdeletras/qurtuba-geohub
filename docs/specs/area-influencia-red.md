@@ -5,9 +5,22 @@
 - Id: `area-influencia-red`
 - Área: datos / visor
 - Nivel: **L2** (mediciones, topología y CRS). Requiere aprobación humana y validación independiente con `feature-validator` en otra sesión.
-- Estado de la especificación: **aprobada por el mantenedor el 2026-12-28**
+- Estado de la especificación: **aprobada por el mantenedor el 2026-12-28**; regla de conexión en nodos añadida con su aprobación el 2026-12-29 (ver «Cambios aprobados»)
 - Dependencias: `alta-catalogo-cdau` (`accepted`)
 - Issue: [#225](https://github.com/sigdeletras/qurtuba-geohub/issues/225)
+
+## Cambios aprobados
+
+**2026-12-29, regla general de conexión.** Tras revisar el informe de generación, el mantenedor aprobó conectar dos casos que las reglas iniciales no cubrían:
+
+- **Nodo junto a línea** (114 casos): un punto donde ya se unen varios tramos está a ≤ 0,5 m de otro que no tiene vértice allí.
+- **Vértice interior compartido** (17 casos): dos tramos tienen un vértice común que no es extremo de ninguno.
+
+Se decidió antes de fijar o calcular ningún recorrido de referencia. Afecta al escenario 9 y a los pasos 4 a 7 de la generación. Los umbrales no cambian. Los cruces sin vértice común y sin un nodo a ≤ 0,5 m siguen sin conectarse (escenario 3). La exclusión de `AUTOVIA` y `ENLACE` se mantiene por ahora, y con ella el aislamiento de 80 km de red en el suroeste.
+
+**2026-12-29, conexión de los 203 cruces sin vértice común: aprobada y revertida el mismo día.** Después de calcular los recorridos de referencia, el mantenedor aprobó conectar también todos los cruces y, al ver el efecto, lo revirtió. En pares aleatorios, el 19 % de las distancias salía más corta, hasta 12 km, y quedaban unidos puentes y túneles con las vías que cruzan. El escenario 3 vuelve a su redacción anterior. La muestra de 50 cruces sigue pendiente de clasificar.
+
+**2026-12-29, omisiones en la verificación.** El mantenedor decidió no clasificar la muestra de 50 cruces sin vértice común y no medir tiempos en móvil. Ambas quedan como no realizadas, no como superadas.
 
 ## Objetivo
 
@@ -44,12 +57,13 @@ Por ello la red debe conservar la geometría de cada arista, no solo su longitud
 
 1. **Dado** el `tramo.geojson` publicado, **cuando** se ejecuta el generador dos veces, **entonces** produce el mismo fichero byte a byte, con procedencia, licencia y recuentos.
 2. **Dado** un tramo que termina en un vértice intermedio de otro, **cuando** se genera la red, **entonces** el segundo se parte y ambos quedan conectados.
-3. **Dado** dos tramos que se cruzan sin vértice común (posible paso a distinto nivel), **entonces** no se conectan.
+3. **Dado** dos tramos que se cruzan sin vértice común ni un nodo a ≤ 0,5 m (posible paso a distinto nivel), **entonces** no se conectan.
 4. **Dado** un tramo de autovía o enlace, **entonces** no forma parte de la red.
 5. **Dado** un origen a menos de 50 m de una arista, **cuando** se calculan distancias, **entonces** el origen se proyecta sobre la arista (no sobre el nodo más cercano) y se suma el acceso en línea recta.
 6. **Dado** un origen a más de 50 m de la red, **entonces** el módulo devuelve «sin red cercana» y ninguna distancia.
 7. **Dado** un destino en un componente no conectado con el origen, **entonces** se devuelve «no alcanzable», nunca una distancia en línea recta.
 8. **Dado** cualquier par origen-destino alcanzable, **entonces** la distancia por red no es menor que la distancia en línea recta (tolerancia 0,5 m).
+9. **Dado** un nodo situado a ≤ 0,5 m de un tramo sin vértice en ese punto, o un vértice común a dos tramos que no es extremo de ninguno, **cuando** se genera la red, **entonces** los tramos se parten ahí y quedan conectados. *(Añadido el 2026-12-29.)*
 
 Los umbrales de este documento (50 m, 0,5 m y los de la verificación) quedan aprobados con la especificación. Cambiarlos requiere nueva aprobación.
 
@@ -82,11 +96,12 @@ Módulo `qurtuba_geohub_data.territorial.red`, orden `qurtuba-build-red`.
 1. Lee el `tramo.geojson` publicado y verifica su SHA-256 contra `public/data/catalogo/index.json`.
 2. Reproyecta a EPSG:25830. Todas las longitudes se calculan en ese CRS; no se usa el atributo `longitud`.
 3. Excluye `nom_tip_vi` en `AUTOVIA` y `ENLACE`. La lista es explícita y queda registrada en la salida con el número de tramos excluidos. El informe lista los tipos restantes con nombres de vía `A-*` o `E-*` para revisión.
-4. Parte los tramos en los vértices que coinciden con extremos de otros.
-5. Une extremos sueltos situados a ≤ 0,5 m de una línea, partiendo esta. Cada unión se cuenta.
-6. No conecta los cruces sin vértice común. El informe genera un GeoJSON de revisión (en `data-pipeline/out/`, no se publica).
-7. Conserva los componentes no principales y los marca.
-8. Escribe de forma determinista y atómica; si una validación falla, no escribe nada.
+4. Une extremos sueltos situados a ≤ 0,5 m de una línea, partiendo esta. Cada unión se cuenta.
+5. Conecta en cada nodo (extremo de tramo o vértice común a varios) los tramos situados a ≤ 0,5 m que no pasan por él: inserta el nodo como vértice del tramo. La separación se mide antes de desviar ninguna línea, para que el resultado no dependa del orden ni se acumulen desvíos. Cada conexión se cuenta y se marca si interviene un `PUENTE` o `TUNEL`.
+6. Parte los tramos en los nodos: extremos de tramo y vértices comunes a dos o más tramos.
+7. No conecta los cruces sin vértice común ni un nodo a ≤ 0,5 m. El informe genera un GeoJSON de revisión (en `data-pipeline/out/`, no se publica).
+8. Conserva los componentes no principales y los marca.
+9. Escribe de forma determinista y atómica; si una validación falla, no escribe nada.
 
 ### Formato de salida
 
@@ -127,7 +142,7 @@ Sin impacto visual. `AGENTS.md` y `DESIGN.md` no cambian.
 ## Tareas
 
 1. Redactar el ADR 0013.
-2. Generador y pruebas con geometrías sintéticas (escenarios 2, 3, 4 y 7).
+2. Generador y pruebas con geometrías sintéticas (escenarios 2, 3, 4, 7 y 9).
 3. Generar la red; revisar el informe de cruces y componentes.
 4. Módulo TypeScript y pruebas (escenarios 5 a 8).
 5. **Punto de control:** acordar con el mantenedor los recorridos de referencia antes de ejecutar el cálculo sobre ellos.
@@ -154,7 +169,7 @@ Empírica:
 | Riesgo | Efecto | Tratamiento |
 |---|---|---|
 | Intersecciones sin nodo entre los 615 cruces | Distancias exageradas | Revisar la muestra; si son frecuentes, definir regla y pedir aprobación |
-| Conexiones falsas a distinto nivel | Atraviesa vías o río | No unir cruces; recorridos de referencia |
+| Conexiones falsas a distinto nivel | Atraviesa vías o río | No unir cruces sin nodo; listar las conexiones con `PUENTE` o `TUNEL`; recorridos de referencia |
 | Faltan sendas, parques y pasarelas | Distancias exageradas | Documentarlo; valorar OSM en unidad futura |
 | Carreteras sin arcén incluidas | Recorridos no practicables | Limitación declarada; revisar tipos |
 | Sin atributos de acceso | Vías privadas incluidas | Limitación declarada |
@@ -168,7 +183,7 @@ Informe de generación (recuentos, componentes, exclusiones, uniones), tamaño c
 
 - [ ] La salida es reproducible y declara procedencia, licencia y modificación.
 - [ ] Las longitudes se calculan en EPSG:25830.
-- [ ] No hay conexiones en cruces sin vértice común.
+- [ ] No hay conexiones en cruces sin vértice común ni un nodo a ≤ 0,5 m.
 - [ ] Ningún resultado usa la línea recta como sustituto de la red.
 - [ ] Recorridos de referencia independientes y acordados antes del cálculo.
 - [ ] Las limitaciones están documentadas y no se presentan como resueltas.

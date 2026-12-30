@@ -9,3 +9,6 @@ data-pipeline/sources/dera/*.json text eol=lf
 # GeoJSON municipales originales: se publican y hashean los bytes del origen
 # (algunos usan CRLF), así que Git no debe normalizarlos.
 public/data/catalogo/*/*.geojson -text
+
+# La red a pie se genera byte a byte con LF (escenario 1 de area-influencia-red).
+public/data/red/*.json text eol=lf

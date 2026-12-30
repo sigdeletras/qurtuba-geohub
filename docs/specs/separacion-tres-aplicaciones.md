@@ -7,7 +7,7 @@
 - ADR: [0012 — Tres aplicaciones públicas](../adr/0012-tres-aplicaciones-explorador-gemelo-vista-aerea.md) (aceptado el 2026-12-30)
 - area: `gemelo-digital`
 - depends_on: [`visor-unico-capacidades`, `lod1-ambitos-fase1`, `visor-capas-catalogo`, `visor-mediciones-3d-pnoa`]
-- status: `in_progress` (las tres unidades están integradas; validación independiente del 2026-12-30 con veredicto `revise`)
+- status: `accepted` (las tres unidades están integradas; revalidación independiente del 2026-12-30 con veredicto `accept`)
 - nivel: L2 (cambio arquitectónico del shell público, extracción de un núcleo compartido, redefinición de las mediciones 3D y nuevas dependencias de cobertura geoespacial; sin cambios de cálculo, CRS, datum ni pipeline)
 - estado de especificación: aprobada por el mantenedor el 2026-12-28 e integrada mediante la PR #215
 - skill: `feature-spec`

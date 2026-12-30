@@ -55,7 +55,7 @@ describe("CAPTURAS", () => {
   });
 });
 
-describe("portada sin aplicaciones disponibles", () => {
+describe("portada con una aplicación en preparación", () => {
   it("no muestra la tarjeta ni la captura de una aplicación en preparación", async () => {
     vi.resetModules();
     vi.doMock("./viewer-apps", async (importOriginal) => {
@@ -65,7 +65,12 @@ describe("portada sin aplicaciones disponibles", () => {
         getAplicacionesDisponibles: () =>
           original
             .getAplicacionesDisponibles()
-            .filter((a) => a.id !== "vista-aerea-3d"),
+            .map((a) =>
+              a.id === "vista-aerea-3d"
+                ? { ...a, estado: "en-preparacion" as const }
+                : a,
+            )
+            .filter((a) => a.estado === "disponible"),
       };
     });
     const { renderApp } = await import("./app");

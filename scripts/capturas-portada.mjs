@@ -46,7 +46,11 @@ function argumento(nombre, porDefecto) {
 }
 
 function buscarNavegador() {
-  const candidatos = [process.env.BROWSER_BIN, ...NAVEGADORES].filter(Boolean);
+  const indicado = process.env.BROWSER_BIN;
+  if (indicado && !existsSync(indicado)) {
+    throw new Error(`BROWSER_BIN apunta a una ruta inexistente: ${indicado}`);
+  }
+  const candidatos = [indicado, ...NAVEGADORES].filter(Boolean);
   const ruta = candidatos.find((c) => existsSync(c));
   if (!ruta) {
     throw new Error(

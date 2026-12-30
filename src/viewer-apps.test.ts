@@ -176,6 +176,10 @@ describe("publicación y fichas", () => {
     ]);
   });
 
+  it("ninguna ficha habla del visor único", () => {
+    expect(JSON.stringify(APLICACIONES)).not.toMatch(/visor único/i);
+  });
+
   it("cada aplicación publicada tiene ficha", () => {
     for (const app of getAplicacionesDisponibles()) {
       expect(app.ficha, app.id).toBeDefined();

@@ -580,7 +580,7 @@ export function setupViewerSearch(
     map.easeTo({ center: ajustarAlBbox(punto, cobertura), duration: 650 });
     status.textContent = mensaje;
     options.onFueraDeCobertura?.(mensaje);
-    closePanel();
+    cerrarTrasResultado();
     return true;
   };
 
@@ -634,6 +634,15 @@ export function setupViewerSearch(
     closeHelp();
     closePopup();
     if (returnFocus) toggle?.focus();
+  };
+
+  /**
+   * El panel se oculta con el foco dentro, o ya perdido al ocultarse la lista: vuelve al
+   * botón del buscador. Si el foco se movió a otro control mientras tanto, no se toca.
+   */
+  const cerrarTrasResultado = (): void => {
+    const activo = document.activeElement;
+    closePanel(!activo || activo === document.body || Boolean(panel?.contains(activo)));
   };
 
   const openPanel = (focus = true): void => {
@@ -704,7 +713,7 @@ export function setupViewerSearch(
       updateMap(map, result);
       setSelected(result);
       status.textContent = "Resultado localizado en el visor.";
-      closePanel();
+      cerrarTrasResultado();
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       status.textContent =
@@ -755,7 +764,7 @@ export function setupViewerSearch(
       updateMap(map, result);
       setSelected(result);
       status.textContent = "Geocodificación inversa completada.";
-      closePanel();
+      cerrarTrasResultado();
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       status.textContent =

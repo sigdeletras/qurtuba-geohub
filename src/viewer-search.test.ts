@@ -391,6 +391,7 @@ describe("búsqueda limitada a una cobertura", () => {
     ]);
 
     expect(onFuera).toHaveBeenCalledTimes(1);
+    expect(document.activeElement?.id).toBe("viewer-search-toggle");
     expect(onFuera.mock.calls[0]?.[0]).toContain("fuera de la zona 3D disponible");
     expect(easeTo).toHaveBeenCalledWith(
       expect.objectContaining({ center: [-4.79, 37.9] }),
@@ -415,6 +416,7 @@ describe("búsqueda limitada a una cobertura", () => {
     ]);
 
     expect(onFuera).not.toHaveBeenCalled();
+    expect(document.activeElement?.id).toBe("viewer-search-toggle");
     expect(onResultChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ label: "CALLE PLATA 2, Córdoba" }),
     );

@@ -168,3 +168,11 @@ La idea complementa el enfoque del catálogo municipal simplificado: comenzar co
 
 - [MAPISTORIA — Qué es y cómo documenta sus datos](https://mapistoria.com/que-es?temas=1).
 - [MAPISTORIA — Visor territorial](https://mapistoria.com/mapa?temas=1).
+
+## Reconstrucción visual de capas temáticas de la ciudad
+
+Explorar como referencia visual una aplicación que permite contemplar la ciudad mediante distintas capas temáticas, con un tratamiento gráfico muy cuidado. El interés principal es el nivel visual y la forma de combinar capas y temas sobre el territorio.
+
+**Referencia:** [EveryCityMap — Madrid (tema wash, lente mobility)](https://everycitymap.com/studio/madrid?theme=wash&poi=0&lens=mobility#artworkz=VY9BjsMgFEPv4jUThUJJwg1mN5obUEKbr5L8KKBGbZW7F5Zdfuvbfn7jEbZEvMBKAU_5-TvCYnbjRiMEkg9LgP1-e1DYqxaXG-yPaswwnFvdngWiy7C6bbQ0vRyUNr0xg8CLeS5O2XTadLo7SanVqRe4BLdRDWkFVsp-glU1hfleIHaXpoIw81gIoCrOGp2vRyWbeP9jgr26mEIxhSVVcr5QLDNwCLi0Bp__XSYu7UVI-RnrmuP4AA).
+
+**Posible evolución para el laboratorio:** estudiar qué elementos visuales y de interacción podrían trasladarse a Qurtuba GeoHub para representar capas temáticas de Córdoba, siempre respetando la arquitectura estática y los motores aprobados por ADR. La idea queda como inspiración de diseño, pendiente de revisar la aplicación de referencia, sus licencias y sus condiciones de uso; no implica adoptar su tecnología ni copiar su contenido.

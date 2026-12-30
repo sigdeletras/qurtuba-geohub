@@ -2,7 +2,7 @@
 
 - Especificación: [`docs/specs/area-influencia-red.md`](../specs/area-influencia-red.md) (Issue #225)
 - Fecha: 2026-12-28; regenerada el 2026-12-29 con la regla general de conexión
-- Estado: **apta con limitaciones**, aprobada por el mantenedor el 2026-12-29. Pendiente de validación independiente.
+- Estado: **apta con limitaciones**, aprobada por el mantenedor el 2026-12-29. Validación independiente: `accept` el 2026-12-30.
 
 ## Cómo se reproduce
 
@@ -156,6 +156,25 @@ Fijados por el mantenedor el 2026-12-29, antes del primer cálculo, con la ruta 
 
 **11 de 12 con desviación ≤ 10 %** (se exigen 10).
 
+### Puntos de los recorridos
+
+Coordenadas en WGS84 (latitud, longitud). «Por dónde» resume la ruta de referencia anotada al fijar cada recorrido.
+
+| N.º | Origen | Destino | Por dónde |
+|---|---|---|---|
+| 1 | 37.8772, -4.7791 | 37.8752, -4.7767 | Puente Romano |
+| 2 | 37.874751, -4.774850 | 37.880765, -4.772975 | Acera Mira al Río |
+| 3 | 37.869746, -4.779995 | 37.876853, -4.785278 | A-431 |
+| 4 | 37.869389, -4.853680 | 37.863455, -4.850864 | Av. Principal |
+| 5 | 37.848585, -4.918890 | 37.844953, -4.916549 | C. Río Volga |
+| 6 | 37.935843, -4.668693 | 37.932032, -4.669194 | Ctra. de Madrid, C. Cabo Carmona Chamizo, Cam. del Azud |
+| 7 | 37.879735, -4.780199 | 37.883768, -4.774437 | C. de Ambrosio de Morales |
+| 8 | 37.884204, -4.779381 | 37.879983, -4.783926 | C. Sevilla |
+| 9 | 37.888191, -4.769148 | 37.889752, -4.775749 | C. Moriscos |
+| 10 | 38.000641, -4.767878 | 37.998849, -4.774319 | C. Acera Santa Bárbara, C. Hermandades del Trabajo |
+| 11 | 37.832496, -4.929781 | 37.831729, -4.923325 | C. Félix Rodríguez de la Fuente, P.º Pablo Iglesias |
+| 12 | 37.968645, -4.846563 | 37.968834, -4.839180 | C. Ribera del Coto |
+
 **Recorrido 5: faltan enlaces en el CDAU.** La referencia cruza la vía junto a la calle U (PP-V.1), en 37,847239, −4,916783, y la red llega hasta ella desde el origen (309 m). El fallo está al sur: del extremo de la calle U al destino hay 88 m en recta y 1.218 m por la red, porque las calles del sector PP-V.1 no conectan con la calle U ni con el camino que sale de ella. Hay huecos de 12 a 17 m, muy por encima del umbral de 0,5 m. Simulando un enlace de 16,5 m entre el camino y la calle Q, la distancia sería de unos 681 m (+14 %). No se corrige la geometría del CDAU (fuera de alcance) ni se cambia el umbral.
 
 **Cruces de vía comprobados.** El mantenedor confirmó el 2026-12-29, sobre imagen de satélite, que hay paso real donde la red cruza la vía en los recorridos 4 (avenida Principal), 5 (avenida de la Pedanía), 6 (travesía N-IV) y 10 (Santa Bárbara, espalda).
@@ -176,7 +195,7 @@ Fijados por el mantenedor el 2026-12-29, antes del primer cálculo, con la ruta 
 
 ## Conclusión
 
-**Apta con limitaciones.** Aprobada por el mantenedor el 2026-12-29; pendiente de la validación independiente.
+**Apta con limitaciones.** Aprobada por el mantenedor el 2026-12-29. Validación independiente: `accept` el 2026-12-30.
 
 La red de tramos del CDAU sirve para calcular distancias a pie **aproximadas**, como base de la herramienta «Área de influencia». No sirve para mediciones exactas ni para afirmar que un recorrido es practicable.
 

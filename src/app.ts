@@ -3,52 +3,35 @@ import { initChapterIndex } from "./chapter-index";
 import { renderSiteFooter } from "./footer";
 import { renderSiteHeader } from "./site-chrome";
 
-export const SIGNIFICADO_ESTADOS = {
-  Disponible: "publicado y utilizable ahora.",
-  "En desarrollo": "en construcción; una parte puede estar ya publicada.",
-  Planificado: "previsto, todavía no disponible.",
-} as const;
-
-type Estado = keyof typeof SIGNIFICADO_ESTADOS;
+type Estado = "Disponible" | "En desarrollo" | "Planificado";
 
 export const ESTADO_ELEMENTOS = {
-  explorar: "Disponible",
   cuaderno: "Disponible",
   catalogo: "Disponible",
-  datos: "En desarrollo",
-  laboratorio: "En desarrollo",
-  buscador: "En desarrollo",
-  analizar: "Planificado",
-  observatorio: "Planificado",
-  iot: "Planificado",
 } as const satisfies Record<string, Estado>;
 
 const AMBITOS = [
   {
-    id: "datos",
     numero: "01",
     titulo: "Datos",
     descripcion:
       "Catálogo de datos abiertos, ya disponible, con la fuente, la procedencia y la licencia de cada conjunto; y observatorio, con estadísticas y calidad de los datos, todavía pendiente.",
   },
   {
-    id: "explorar",
     numero: "02",
     titulo: "Explorar",
     descripcion:
-      "Tres aplicaciones para explorar Córdoba: el Explorador, para consultar datos abiertos y medir en planta; el Gemelo urbano, para analizar sus edificios en 2D y 3D; y la Vista aérea 3D, para mirar la ciudad tal como se ve desde el aire.",
+      "Tres aplicaciones para explorar Córdoba: el Explorador, para consultar datos abiertos y medir en planta (distancias y superficies sobre el mapa); el Gemelo urbano, para analizar sus edificios en 2D y 3D; y la Vista aérea 3D, para mirar la ciudad tal como se ve desde el aire.",
     enlace: "./visor.html",
     enlaceTexto: "Abrir el Explorador",
   },
   {
-    id: "analizar",
     numero: "03",
     titulo: "Analizar",
     descripcion:
       "Indicadores, estadísticas y análisis espacial para construir conocimiento territorial con método explicable.",
   },
   {
-    id: "laboratorio",
     numero: "04",
     titulo: "Laboratorio",
     descripcion:
@@ -57,7 +40,6 @@ const AMBITOS = [
     enlaceTexto: "Ver IA en Qurtuba",
   },
   {
-    id: "cuaderno",
     numero: "05",
     titulo: "Cuaderno",
     descripcion:
@@ -67,60 +49,9 @@ const AMBITOS = [
   },
 ] as const;
 
-const PRINCIPIOS = [
-  {
-    titulo: "Apertura y reutilización",
-    descripcion:
-      "Priorizar datos, formatos y estándares abiertos, respetando en todo momento las licencias y los derechos de cada fuente.",
-  },
-  {
-    titulo: "Interoperabilidad",
-    descripcion:
-      "Separar datos, servicios y aplicaciones, y adoptar estándares cuando exista una necesidad concreta y verificable.",
-  },
-  {
-    titulo: "Trazabilidad",
-    descripcion:
-      "Conservar origen, fecha, licencia, atribución, cobertura, CRS y transformaciones de la información publicada.",
-  },
-  {
-    titulo: "Calidad y reproducibilidad",
-    descripcion:
-      "Documentar métodos, parámetros y limitaciones. La visualización no sustituye la validación del dato.",
-  },
-] as const;
-
 function estadoTarjeta(estado: Estado): string {
   const disponible = estado === "Disponible";
   return `<span class="card-status${disponible ? " card-status-available" : ""}">${estado}</span>`;
-}
-
-function renderLeyenda(): string {
-  const entradas = (Object.keys(SIGNIFICADO_ESTADOS) as Estado[])
-    .map(
-      (estado) => `
-        <div>
-          <dt>${estado}</dt>
-          <dd>${SIGNIFICADO_ESTADOS[estado]}</dd>
-        </div>
-      `,
-    )
-    .join("");
-  return `<dl class="status-legend">${entradas}</dl>`;
-}
-
-function renderPendientes(): string {
-  const pendientes = [
-    ["observatorio", "Observatorio de datos abiertos."],
-    ["iot", "Información IoT y otras capas temáticas."],
-    ["analizar", "Indicadores y análisis territorial."],
-  ] as const;
-  return pendientes
-    .map(
-      ([clave, texto]) =>
-        `<li>${texto} <span class="pending-status">${ESTADO_ELEMENTOS[clave]}</span></li>`,
-    )
-    .join("");
 }
 
 function renderCapacidadesVisor(): string {
@@ -169,36 +100,20 @@ function renderCapacidadesVisor(): string {
 
 function renderAmbitos(): string {
   return AMBITOS.map((ambito) => {
-    const estado = ESTADO_ELEMENTOS[ambito.id];
-    const disponible = estado === "Disponible";
     const enlace =
       "enlace" in ambito
         ? `<a class="card-link" href="${ambito.enlace}">${ambito.enlaceTexto}</a>`
         : "";
 
     return `
-      <article class="scope-card${ambito.id === "laboratorio" ? " scope-card-lab" : ""}">
-        <div class="scope-card-top">
-          <span class="card-number">${ambito.numero}</span>
-          <span class="scope-status${disponible ? " scope-status-available" : ""}">${estado}</span>
-        </div>
+      <article class="scope-card${ambito.titulo === "Laboratorio" ? " scope-card-lab" : ""}">
+        <span class="card-number">${ambito.numero}</span>
         <h3>${ambito.titulo}</h3>
         <p>${ambito.descripcion}</p>
         ${enlace}
       </article>
     `;
   }).join("");
-}
-
-function renderPrincipios(): string {
-  return PRINCIPIOS.map(
-    (principio) => `
-      <article class="principle-card">
-        <h3>${principio.titulo}</h3>
-        <p>${principio.descripcion}</p>
-      </article>
-    `,
-  ).join("");
 }
 
 export function renderApp(root: HTMLElement): void {
@@ -265,7 +180,8 @@ export function renderApp(root: HTMLElement): void {
             </p>
             <p>
               Un gemelo digital urbano requiere datos de calidad, metadatos de
-              procedencia, interoperabilidad, dimensión temporal y herramientas para
+              procedencia (su origen, fecha y licencia), interoperabilidad (que
+              distintos sistemas puedan compartirlos), dimensión temporal y herramientas para
               consultar y analizar la ciudad. La plataforma aporta valor antes
               de alcanzar ese horizonte y declara con claridad qué capacidades
               existen en cada momento.
@@ -288,10 +204,9 @@ export function renderApp(root: HTMLElement): void {
           <p class="section-intro">
             Estos ámbitos organizan la
             plataforma sin exigir que todas las capacidades estén disponibles a
-            la vez. Los estados indican la situación real de cada ámbito.
+            la vez.
           </p>
         </div>
-        ${renderLeyenda()}
         <div class="scope-grid">${renderAmbitos()}</div>
       </section>
 
@@ -320,21 +235,11 @@ export function renderApp(root: HTMLElement): void {
         <div class="chapter-grid chapter-grid--intro">
           <h2 id="capacidades-title">Lo que ya puedes hacer.</h2>
           <p class="section-intro">
-            Aquí encuentras las capacidades que ya puedes usar, las
-            aplicaciones publicadas y lo que todavía falta.
+            Aquí encuentras las capacidades que ya puedes usar y las
+            aplicaciones publicadas.
           </p>
         </div>
         <div class="capability-grid">
-          <article class="capability-card">
-            ${estadoTarjeta(ESTADO_ELEMENTOS.buscador)}
-            <h3>Buscador y geolocalizador</h3>
-            <p>
-              Localiza direcciones, entidades geográficas y referencias
-              catastrales mediante CartoCiudad, con resultados representados
-              en el mapa y acceso a la ficha del Catastro cuando procede.
-            </p>
-            <a class="card-link" href="./visor.html">Probar en el Explorador</a>
-          </article>
           <article class="capability-card">
             ${estadoTarjeta(ESTADO_ELEMENTOS.cuaderno)}
             <h3>Sección editorial</h3>
@@ -351,36 +256,13 @@ export function renderApp(root: HTMLElement): void {
             <p>
               Listado de datos abiertos de Córdoba con la procedencia y la
               licencia de cada conjunto, que puedes filtrar por temática, abrir
-              en el Explorador o descargar en GeoJSON.
+              en el Explorador o descargar en GeoJSON (un formato abierto de datos
+              geográficos).
             </p>
             <a class="card-link" href="./catalogo.html">Abrir el catálogo</a>
           </article>
         </div>
         ${renderCapacidadesVisor()}
-        <section class="subchapter status" aria-labelledby="estado-title">
-          <div class="subchapter-head">
-            <p class="eyebrow">Estado del proyecto</p>
-            <h3 id="estado-title">Lo que todavía no está disponible.</h3>
-          </div>
-          <div class="capacity-notes">
-            <aside class="areas-note" aria-labelledby="areas-title">
-              <h4 id="areas-title">Áreas demostrativas</h4>
-              <p>
-                El Explorador trabaja con el ámbito municipal. El Gemelo urbano
-                cubre los tres ámbitos LOD1 vigentes: Distrito Noroeste, Santa
-                Cruz y Pol. Ind. Las Quemadas. La Vista aérea 3D se limita a la
-                zona cubierta por la malla PNOA del IGN. La delimitación de las
-                áreas demostrativas sigue pendiente.
-              </p>
-            </aside>
-            <aside class="pending-note" aria-labelledby="pendiente-title">
-              <h4 id="pendiente-title">Todavía pendiente</h4>
-              <ul>
-                ${renderPendientes()}
-              </ul>
-            </aside>
-          </div>
-        </section>
       </section>
 
       <section class="chapter chapter--mist notebook" data-chapter="05" id="cuaderno" aria-labelledby="cuaderno-title">
@@ -406,13 +288,29 @@ export function renderApp(root: HTMLElement): void {
           <p class="eyebrow">Cómo se trabaja</p>
         </header>
         <div class="chapter-grid chapter-grid--principles">
-          <h2 id="principios-title">Apertura, interoperabilidad y trazabilidad.</h2>
-          <p class="chapter-deck">
-            Cuatro criterios que ordenan cómo se publica, se documenta y se
-            valida la información.
-          </p>
+          <div class="chapter-summary">
+            <h2 id="principios-title">Apertura, interoperabilidad y trazabilidad.</h2>
+            <p class="chapter-deck">
+              Cuatro criterios para publicar, documentar y validar la información.
+            </p>
+          </div>
+          <svg class="principles-graphic" viewBox="0 0 360 260" role="img" focusable="false"
+            aria-labelledby="principios-grafico-title" aria-describedby="principios-grafico-desc">
+            <title id="principios-grafico-title">Criterios en torno al dato</title>
+            <desc id="principios-grafico-desc">El dato, en el centro, unido a cuatro criterios: apertura, interoperabilidad, trazabilidad y calidad.</desc>
+            <path class="principles-graphic__shape" d="M90 58 150 108M270 58 210 108M90 202 150 152M270 202 210 152"/>
+            <circle class="principles-graphic__shape principles-graphic__core" cx="180" cy="130" r="38"/>
+            <rect class="principles-graphic__shape" x="2" y="10" width="168" height="48" rx="8"/>
+            <rect class="principles-graphic__shape" x="190" y="10" width="168" height="48" rx="8"/>
+            <rect class="principles-graphic__shape" x="2" y="202" width="168" height="48" rx="8"/>
+            <rect class="principles-graphic__shape" x="190" y="202" width="168" height="48" rx="8"/>
+            <text class="principles-graphic__label" x="180" y="136">Dato</text>
+            <text class="principles-graphic__label" x="86" y="40">Apertura</text>
+            <text class="principles-graphic__label" x="274" y="40">Interoperabilidad</text>
+            <text class="principles-graphic__label" x="86" y="232">Trazabilidad</text>
+            <text class="principles-graphic__label" x="274" y="232">Calidad</text>
+          </svg>
         </div>
-        <div class="principle-grid">${renderPrincipios()}</div>
       </section>
     </main>
     ${renderSiteFooter("#inicio")}

@@ -53,6 +53,16 @@
 
 ## Registro de sesiones
 
+### Sesión 114
+
+- Fecha: 2026-12-29
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), coordinador de la factoría. Especificación: subagente `opus`, effort `high`. Implementación: subagente `sonnet`, effort `medium`. Validación independiente: subagente `opus`, effort `high`.
+- Objetivo: Issue #253 (L1), simplificar la portada: estados, buscador, pendientes, términos técnicos, capítulo 06 y pie. Pendiente de integración.
+- Resultado: sin leyenda ni distintivos de estado en el capítulo 02; sin la tarjeta del buscador ni el subcapítulo «Estado del proyecto»; cuatro paréntesis explicativos en el texto; capítulo 06 con un gráfico SVG accesible (texto de 675 a 310 caracteres); pie sin «Visión» ni «Repositorio» en «Proyecto». Rama actualizada con `master` (conflicto en `feature_list.json` resuelto conservando ambas entradas). Validación independiente `accept`, sin vueltas de corrección.
+- Decisiones tomadas sin consultar: PA-1 a PA-6 de la especificación (sin sustituto para «Áreas demostrativas», descripciones de ámbito sin tocar, CRS y CartoCiudad dejan de aparecer, tipo `Estado` con tres valores, gráfico con criterios alrededor del dato, título del capítulo 06 mantenido).
+- Limitación: sin distintivo, «Analizar» (planificado) no indica que no está disponible; se pierde la lista pública de lo pendiente, como pidió el mantenedor. Medidas en Chrome headless de escritorio; sin lector de pantalla real, móvil real, Firefox ni Safari. La rama `feat/243-jerga-glosario` (PR #251 cerrada) se conserva hasta integrar esta.
+
 ### Sesión 113
 
 - Fecha: 2026-12-29

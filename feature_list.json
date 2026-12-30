@@ -1836,6 +1836,30 @@
     "notes": "Nivel L1. Issue #246: https://github.com/sigdeletras/qurtuba-geohub/issues/246. Modo autónomo."
   },
   {
+    "id": "portada-simplificar",
+    "area": "publicacion",
+    "title": "Simplificar la portada: estados, buscador, pendientes, términos, capítulo 06 y pie",
+    "user_visible_behavior": "Una persona visitante ve una portada más corta: sin leyenda ni distintivos de estado en el capítulo 02, sin la tarjeta del buscador ni el subcapítulo «Estado del proyecto», con descripciones breves de los términos técnicos, un gráfico en lugar del texto del capítulo 06 y un pie sin enlaces a GitHub en la columna «Proyecto».",
+    "depends_on": [],
+    "status": "accepted",
+    "verification": [
+      "La portada no contiene la leyenda de estados ni distintivos de estado en las tarjetas del capítulo 02; los de «Capacidades» se conservan.",
+      "No existen la tarjeta «Buscador y geolocalizador», el subcapítulo «Estado del proyecto» ni código, constantes o CSS sin uso de esas partes.",
+      "No hay glosario ni enlaces a él; los términos técnicos llevan una descripción corta entre paréntesis (CRS y CartoCiudad dejan de aparecer en la portada; PA-3).",
+      "El capítulo 06 muestra un SVG con role img, título y descripción, y su texto total se reduce al menos a la mitad.",
+      "El pie no enlaza a github.com desde la columna «Proyecto» en ninguna página que lo use; «Cuaderno» sigue ≤4 veces en main; sin desbordamiento horizontal a 320, 768 y 1280 px; npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [
+      "2026-12-29: implementado en feat/253-simplificar-portada (59c095a, 25f1656) por el implementador de la factoría (sonnet, effort medium); especificación docs/specs/portada-simplificar.md (opus, effort high).",
+      "2026-12-29: gates ejecutados por el coordinador en el worktree: ./init.sh en verde (npm run check con 511 tests en 35 ficheros según el implementador, npm run build y Cuaderno generado) y git status --porcelain vacío.",
+      "2026-12-29: medidas del implementador en Chrome headless contra npm run dev, sin desbordamiento horizontal a 320, 768 y 1280 px; texto de #principios de 675 a 310 caracteres; rótulos del SVG de 12,8 px o más; pie con Plataforma 6, Proyecto 2 y Recursos 3 enlaces; «Cuaderno» 4 veces en main.",
+      "2026-12-29: validación independiente (subagente opus, effort high, sin el contexto de implementación): accept, sin hallazgos critical, high ni medium. npm run check (511 tests en 35 ficheros), npm run build y checks de Python en verde; Chrome headless sobre vite preview sin desbordamiento horizontal a 320, 768 y 1280 px; rótulos del SVG de 12,8 px o más; pie de portada, catálogo, ficha, Origen, Cómo se construye y Cuaderno con Proyecto de 2 enlaces sin GitHub. Hallazgos bajos corregidos: frase contradictoria en DESIGN.md y texto de verificación de feature_list.json.",
+      "2026-12-29: rama actualizada con master (conflicto en feature_list.json resuelto conservando ambas entradas), ./init.sh en verde tras el merge y checks quality de la PR #257 en verde. Pendiente del mantenedor: revisión visual a 320, 768 y 1280 px, lector de pantalla y valoración de PA-2 (Analizar sin distintivo). El estado accepted se hace efectivo al integrar la PR.",
+      "Sin verificar: foco con el tabulador, lector de pantalla, pie en páginas distintas de la portada, móvil real, Firefox y Safari. Decididos sin consultar: PA-1 a PA-6 de la especificación (sin sustituto para Áreas demostrativas, descripciones de ámbito sin tocar, cuatro paréntesis, gráfico con criterios alrededor del dato)."
+    ],
+    "notes": "Nivel L1. Issue #253: https://github.com/sigdeletras/qurtuba-geohub/issues/253."
+  },
+  {
     "id": "catalogo-conjuntos-tematicos",
     "area": "catalogo",
     "title": "Repartir «Recursos cartográficos» en conjuntos temáticos",

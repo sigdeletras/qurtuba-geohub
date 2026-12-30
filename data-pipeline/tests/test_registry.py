@@ -671,8 +671,8 @@ def test_municipal_source_resources_and_exclusion() -> None:
     local = [r for r in resources if r["integration_mode"] == "local_copy"]
     excluded = [r for r in resources if r["integration_mode"] != "local_copy"]
 
-    assert len(datasets) == 10
-    assert len(local) == 35
+    assert len(datasets) == 11
+    assert len(local) == 36
     assert [r["id"] for r in excluded] == ["centros-deportivos-visualizacion"]
     assert excluded[0]["license"]["exclusion"] == "personal_data"
     assert excluded[0]["license"]["exclusion_reason"]

@@ -545,3 +545,40 @@ describe("tabla con los recursos municipales y entidades sin geometría", () => 
     contenedor.remove();
   });
 });
+
+describe("tabla de contenedores y papeleras", () => {
+  const datos = JSON.parse(
+    readFileSync(
+      resolve(
+        process.cwd(),
+        "public/data/catalogo/contenedores-papeleras/contenedores-papeleras-visualizacion.geojson",
+      ),
+      "utf8",
+    ),
+  ) as GeoJSON.FeatureCollection<GeoJSON.Geometry | null>;
+
+  it("lista las 5.791 entidades", () => {
+    const { contenedor, tabla } = montar(datos as GeoJSON.GeoJSON);
+    tabla.abrir("a/b");
+    expect(q(contenedor, "[data-tabla-cuenta]").textContent).toContain(
+      "5791 de 5791 entidades",
+    );
+    contenedor.remove();
+  });
+
+  it("avisa al ir a una entidad sin geometría", () => {
+    const sinGeometria = datos.features.filter((f) => f.geometry === null);
+    expect(sinGeometria).toHaveLength(11);
+    const { contenedor, tabla, deps } = montar({
+      type: "FeatureCollection",
+      features: sinGeometria,
+    } as GeoJSON.GeoJSON);
+    tabla.abrir("a/b");
+    q<HTMLButtonElement>(contenedor, '[data-tabla-ir="0"]').click();
+    expect(deps.irAEntidad).not.toHaveBeenCalled();
+    expect(deps.onMensaje).toHaveBeenCalledWith(
+      "Esta entidad no tiene geometría que mostrar en el mapa.",
+    );
+    contenedor.remove();
+  });
+});

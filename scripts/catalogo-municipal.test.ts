@@ -114,8 +114,8 @@ describe("repartirConjuntos", () => {
     );
     const publicados = repartirConjuntos(registro.sources[0].datasets);
 
-    expect(publicados).toHaveLength(12);
-    expect(publicados.reduce((n, p) => n + p.recursos.length, 0)).toBe(35);
+    expect(publicados).toHaveLength(13);
+    expect(publicados.reduce((n, p) => n + p.recursos.length, 0)).toBe(36);
     expect(publicados.map((p) => p.id)).not.toContain("movilidad-cartografia");
   });
 

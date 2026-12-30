@@ -19,6 +19,7 @@ import math
 import os
 import re
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -405,6 +406,21 @@ def _reject_constant(name: str) -> Any:
 # --------------------------------------------------------------------------- #
 
 
+def _split_block(
+    items: list[dict[str, Any]], is_dera: Callable[[dict[str, Any]], bool]
+) -> tuple[list[dict[str, Any]], int]:
+    """Elementos que no son de DERA y posición, entre ellos, del primero de DERA
+    (el final si no hay ninguno)."""
+    others: list[dict[str, Any]] = []
+    position: int | None = None
+    for item in items:
+        if not is_dera(item):
+            others.append(item)
+        elif position is None:
+            position = len(others)
+    return others, len(others) if position is None else position
+
+
 def merge_index(
     index: dict[str, Any],
     dera_themes: list[dict[str, Any]],
@@ -412,9 +428,10 @@ def merge_index(
 ) -> dict[str, Any]:
     """Fusiona temas y datasets DERA en el índice de forma idempotente.
 
-    Conserva sin cambios los elementos municipales (cualquier dataset sin prefijo
-    ``dera-`` y cualquier tema que no sea de DERA) y su orden; los de DERA se
-    añaden al final y sustituyen a los de una ejecución anterior.
+    Conserva sin cambios los demás elementos (cualquier dataset sin prefijo
+    ``dera-`` y cualquier tema que no sea de DERA) y su orden; los de DERA
+    sustituyen en bloque a los de una ejecución anterior, en la posición del
+    primero, o se añaden al final si no había ninguno.
     """
     _require(
         isinstance(index.get("temas"), list)
@@ -427,15 +444,23 @@ def merge_index(
             f"El dataset {dataset['id']} no tiene el prefijo {DERA_PREFIX}.",
         )
     dera_theme_ids = {theme["id"] for theme in dera_themes}
-    municipal_datasets = [
-        d for d in index["datasets"] if not str(d["id"]).startswith(DERA_PREFIX)
-    ]
-    municipal_themes = [t for t in index["temas"] if t["id"] not in dera_theme_ids]
+    municipal_datasets, datasets_at = _split_block(
+        index["datasets"], lambda d: str(d["id"]).startswith(DERA_PREFIX)
+    )
+    municipal_themes, themes_at = _split_block(
+        index["temas"], lambda t: t["id"] in dera_theme_ids
+    )
     clash = {d["id"] for d in municipal_datasets} & {d["id"] for d in dera_datasets}
     _require(not clash, f"Identificadores de dataset duplicados: {sorted(clash)}.")
     merged = dict(index)
-    merged["temas"] = municipal_themes + dera_themes
-    merged["datasets"] = municipal_datasets + dera_datasets
+    merged["temas"] = (
+        municipal_themes[:themes_at] + dera_themes + municipal_themes[themes_at:]
+    )
+    merged["datasets"] = (
+        municipal_datasets[:datasets_at]
+        + dera_datasets
+        + municipal_datasets[datasets_at:]
+    )
     return merged
 
 

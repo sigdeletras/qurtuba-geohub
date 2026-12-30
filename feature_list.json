@@ -1979,5 +1979,23 @@
       "2026-12-30: checks quality de la PR #266 en verde. Pendiente del mantenedor: comprobación manual descrita en la PR (revisión visual, táctil y teclado). Sin verificar: móvil real, lector de pantalla, Firefox y Safari. El estado accepted se hace efectivo al integrar la PR."
     ],
     "notes": "Nivel L1. Issue #244: https://github.com/sigdeletras/qurtuba-geohub/issues/244. Sin dependencias."
+  },
+  {
+    "id": "portada-capturas-aplicaciones",
+    "area": "publicacion",
+    "title": "Capturas de las aplicaciones en la portada",
+    "user_visible_behavior": "Una persona visitante ve en la portada, en las tarjetas de «Cada aplicación, para una tarea», una captura representativa de cada aplicación disponible, con texto alternativo, dimensiones reservadas y carga diferida, de modo que sabe qué verá antes de abrirla.",
+    "depends_on": [],
+    "status": "not_started",
+    "verification": [
+      "Cada aplicación disponible según src/viewer-apps.ts muestra una imagen en la portada, referenciada desde un único lugar (test: una imagen por aplicación disponible).",
+      "Cada img lleva alt descriptivo, width y height, loading=\"lazy\" y decoding=\"async\" (test).",
+      "El peso de cada imagen no supera el límite fijado en la especificación y el peso total añadido a la portada figura en la PR.",
+      "Sin desbordamiento horizontal ni salto de maquetación a 320, 768 y 1280 px; la tarjeta sigue siendo usable si la imagen no carga.",
+      "El procedimiento para regenerar o actualizar las capturas queda documentado.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1. Issue #254: https://github.com/sigdeletras/qurtuba-geohub/issues/254. Sin dependencias técnicas."
   }
 ]

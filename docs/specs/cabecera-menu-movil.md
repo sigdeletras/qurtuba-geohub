@@ -50,7 +50,7 @@ Por eso se usa la opción que admite el Issue: una fila más el desplegable cerr
 | Ancho | Cabecera |
 |---|---|
 | Hasta 700 px | Marca y botón «Menú». La navegación aparece debajo al abrirlo |
-| De 701 a 1100 px | Como hoy: marca y estado en una fila, los siete enlaces en la siguiente (96 px) |
+| De 701 a 1100 px | Como hoy: marca y estado en una fila, los siete enlaces debajo (96 px; 146 px cerca de 701 px, donde los enlaces ocupan dos filas) |
 | Desde 1101 px | Como hoy: todo en una fila (82 px) |
 
 ## Contrato de marcado
@@ -220,7 +220,7 @@ Los números son los de las condiciones del Issue.
 
 Una interacción es una activación: un toque, Intro o Espacio. Desplazar el foco con el tabulador no cuenta.
 
-- Given el menú cerrado, when se activa «Menú», then `aria-expanded` pasa a `true` y los seis enlaces están en `#site-nav`, sin otro botón intermedio (Vitest).
+- Given el menú cerrado, when se activa «Menú», then `aria-expanded` pasa a `true` y los siete enlaces (las seis secciones y «Proyecto») están en `#site-nav`, sin otro botón intermedio (Vitest).
 - Given el menú abierto en móvil, when se toca un enlace, o se llega a él con el tabulador y se pulsa Intro, then se abre su página (manual).
 - Given el menú abierto, when se miden los enlaces y el botón, then tienen al menos 44 px de alto (medida en navegador).
 - Given el grupo «Aplicaciones», when se leen sus enlaces, then son exactamente los tres de `getAplicacionesDisponibles()`, en orden (Vitest).
@@ -239,7 +239,7 @@ Una interacción es una activación: un toque, Intro o Espacio. Desplazar el foc
 
 - Given `renderSiteHeader`, when se ejecutan sin modificar sus tests actuales, then pasan: siete enlaces en orden, los nombres del registro y `aria-current` solo en la sección actual (Vitest).
 - Given 1100 y 1280 px, when se carga la página, then se ven los siete enlaces, y no se ven ni el botón ni el rótulo «Aplicaciones» (medida en navegador).
-- Given 701, 1100 y 1280 px, when se compara la cabecera con `master`, then su alto es el mismo: 96, 96 y 82 px (medida en navegador).
+- Given 701, 1100 y 1280 px, when se compara la cabecera con `master`, then su alto es el mismo: 146, 96 y 82 px (medida en navegador).
 
 ### 5. Cuaderno (Vitest y `grep`)
 
@@ -302,7 +302,7 @@ Una interacción es una activación: un toque, Intro o Espacio. Desplazar el foc
 
 ### Comprobación manual (mantenedor, se describe en la PR)
 
-1. Ejecutar `npm run build` y `npm run preview`, y abrir la dirección que muestra.
+1. Ejecutar `npm run build`, `SITE_URL=http://localhost:4173/ node scripts/cuaderno.mjs` (sin este paso el Cuaderno se ve sin estilos en local) y `npm run preview`, y abrir `http://localhost:4173/`.
 2. A 390 y 320 px, abrir la portada, `catalogo.html`, la ficha de un conjunto del catálogo, `origen.html`, `como-se-construye.html`, `cuaderno/` y un artículo. En cada una, `document.querySelector(".site-header").offsetHeight` debe ser 80 o menos, y «Menú» debe abrir y cerrar.
 3. Con emulación táctil, llegar a las tres aplicaciones, Catálogo, Cuaderno y Origen con dos toques.
 4. Solo con teclado: tabulador hasta «Menú», Intro, tabulador por los enlaces con foco visible, y Escape. El foco vuelve a «Menú».

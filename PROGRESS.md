@@ -55,6 +55,16 @@
 
 ## Registro de sesiones
 
+### Sesión 120
+
+- Fecha: 2026-12-30
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), coordinador de la factoría. Especificación: subagente `opus`, effort `high`. Implementación y corrección: subagentes `sonnet`, effort `medium`. Validación independiente: subagente `opus`, effort `high`.
+- Objetivo: Issue #254 (L1), capturas de las aplicaciones en la portada. Pendiente de integración.
+- Resultado: cada tarjeta de «Cada aplicación, para una tarea» muestra una captura WebP (480 y 960 px, `srcset`) con `alt`, dimensiones reservadas, carga diferida y pie con fecha y fuentes; datos en `src/app-capturas.ts`; script local `scripts/capturas-portada.mjs` (Chrome o Edge por DevTools Protocol, sin dependencias) y procedimiento en `docs/development/capturas-portada.md`. Pesos: 330.870 bytes las tres de 960 px y 91.542 las de 480 px. `./init.sh` en verde ejecutado por el coordinador. Validación independiente: `revise` (capturas anteriores al merge de #272 y conflicto en `feature_list.json`); corregido en una vuelta (merge de `master`, capturas regeneradas, mock del test); el validador indicó que no hace falta repetir la validación completa.
+- Decisiones tomadas sin consultar: PA-1 a PA-8 de la especificación, entre ellas los enlaces de la tarjeta debajo del texto (PA-7) y la licencia `CC BY 4.0 scne.es` para la malla PNOA 3D (PA-6).
+- Limitación: pendiente que el mantenedor confirme PA-6 antes del merge (sin ella no se puede publicar la captura de la Vista aérea 3D); sin lector de pantalla, Firefox, Safari ni ejecución del script en macOS y Linux. Ningún test detecta capturas desactualizadas.
+
 ### Sesión 119
 
 - Fecha: 2026-12-30

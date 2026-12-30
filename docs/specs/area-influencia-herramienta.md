@@ -8,7 +8,7 @@
 - depends_on: [`area-influencia-red`, `separacion-tres-aplicaciones`, `visor-capas-catalogo-gestion`, `compartir-vista`]
 - status: `not_started`
 - nivel: **L2** (mediciones sobre red y módulo nuevo en la composición del ADR 0012). Validación independiente con `feature-validator` en otra sesión.
-- estado de especificación: **propuesta, pendiente de aprobación del mantenedor**
+- estado de especificación: **aprobada por el mantenedor el 2026-12-30**, con las propuestas P1, P2 y P3
 - ADR: [0012](../adr/0012-tres-aplicaciones-explorador-gemelo-vista-aerea.md) (propuesto) y [0013](../adr/0013-calculo-de-rutas-en-navegador.md) (aceptado)
 
 La unidad 1 ([`area-influencia-red`](area-influencia-red.md)) entregó la red y el cálculo, con conclusión «apta con limitaciones». La unidad 3 añadirá capas poligonales y lineales.
@@ -52,9 +52,9 @@ Tomadas el 2026-12-30, al preparar este documento:
 10. Los elementos sin distancia calculable van aparte y no suman; solo se listan los dudosos (criterio 5).
 11. Las capas mixtas («Bus» y «Zona Azul») quedan fuera hasta la unidad 3. El autobús se consulta con la capa de paradas.
 
-## Propuestas que requieren aprobación
+## Propuestas aprobadas (2026-12-30)
 
-La decisión 8 fija el concepto, no los valores. Se propone:
+La decisión 8 fija el concepto; estas propuestas, los valores. Cambiarlos requiere nueva aprobación.
 
 **P1. Distancias.** Cinco opciones fijas, sin entrada libre: **300, 500, 800, 1.000 y 1.200 m**. Por defecto, 1.000 m; máximo, 1.200 m.
 
@@ -68,9 +68,9 @@ La decisión 8 fija el concepto, no los valores. Se propone:
 - No se indica qué distancia corresponde a cada servicio. Las fuentes discrepan: la nota citada sitúa los centros de salud a 500 m y el criterio del mantenedor, entre 800 y 1.000 m.
 - No se ha consultado el documento metodológico original de la Agenda Urbana Española. Ningún texto público la citará sin comprobarlo antes.
 
-**P2. Contraste adicional.** Como 1.200 m supera los 1.100 m contrastados, se añaden **3 recorridos de referencia de 1.100 a 1.300 m**, fijados por el mantenedor antes de calcularlos y con el criterio de la unidad 1 (desviación ≤ 10 % o explicada). Alternativa sin este trabajo: limitar el máximo a 1.000 m.
+**P2. Contraste adicional.** Como 1.200 m supera los 1.100 m contrastados, se añaden **3 recorridos de referencia de 1.100 a 1.300 m**, fijados por el mantenedor antes de calcularlos y con el criterio de la unidad 1 (desviación ≤ 10 % o explicada).
 
-**P3. Presupuesto en móvil** (criterio 12).
+**P3. Presupuesto en móvil**: los límites del criterio 12.
 
 ## Criterios de aceptación
 
@@ -141,7 +141,7 @@ Las calles alcanzadas se dibujan como líneas, incluidos los tramos parciales, p
 
 ### 12. Rendimiento en móvil
 
-Medido en un teléfono Android real de gama media, con el build de producción servido en la red local **antes de integrar la PR**, porque integrar en `master` despliega. Presupuesto propuesto, con la capa de contenedores (5.780 puntos) cargada:
+Medido en un teléfono Android real de gama media, con el build de producción servido en la red local **antes de integrar la PR**, porque integrar en `master` despliega. Presupuesto, con la capa de contenedores (5.780 puntos) cargada:
 
 | Medida | Límite |
 |---|---|

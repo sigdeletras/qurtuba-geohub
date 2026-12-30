@@ -236,7 +236,8 @@ export function setupToolMenus(
         return;
       }
       if (target.closest("button, a")) {
-        cerrar();
+        // El panel se oculta: sin esto, el foco del botón pulsado caería en `body`.
+        cerrar(panel.contains(document.activeElement));
       }
     });
   }

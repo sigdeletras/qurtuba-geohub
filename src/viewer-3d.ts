@@ -1,5 +1,6 @@
 import { Tile3DLayer } from "@deck.gl/geo-layers";
 import { MapboxOverlay } from "@deck.gl/mapbox";
+import { enfocarControl } from "./viewer-focus";
 import { PNOA_TILESET_URL } from "./viewer-sources";
 
 function puedeActualizarEstadoPnoa(status: HTMLElement): boolean {
@@ -224,7 +225,7 @@ export function createPnoa3DCoordinateTools(
       clear();
       collapse();
       notifyQueryChange();
-      toggle.focus();
+      enfocarControl(root, toggle);
     }
   });
 

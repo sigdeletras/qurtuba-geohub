@@ -7,9 +7,9 @@
 - ADR: [0012 — Tres aplicaciones públicas](../adr/0012-tres-aplicaciones-explorador-gemelo-vista-aerea.md) (propuesto)
 - area: `gemelo-digital`
 - depends_on: [`visor-unico-capacidades`, `lod1-ambitos-fase1`, `visor-capas-catalogo`, `visor-mediciones-3d-pnoa`]
-- status: `not_started`
+- status: `in_progress` (las tres unidades están integradas; validación independiente del 2026-12-30 con veredicto `revise`)
 - nivel: L2 (cambio arquitectónico del shell público, extracción de un núcleo compartido, redefinición de las mediciones 3D y nuevas dependencias de cobertura geoespacial; sin cambios de cálculo, CRS, datum ni pipeline)
-- estado de especificación: aprobada por el mantenedor el 2026-12-28 (pendiente de integrar mediante la PR de especificación)
+- estado de especificación: aprobada por el mantenedor el 2026-12-28 e integrada mediante la PR #215
 - skill: `feature-spec`
 - sesión de planificación: 2026-12-28
 
@@ -96,7 +96,7 @@ Dados 320, 375, 768 y 1280 px, cuando se usa cada aplicación, entonces no hay d
 - `src/viewer.ts` (1.741 líneas) concentra shell, buscador, catálogo, mediciones y las dos capas 3D; los módulos `viewer-search*`, `viewer-catalog-*` y `viewer-basemaps` no mencionan LOD1, por lo que se pueden compartir tal cual.
 - La exclusión PNOA/LOD1 vive en `src/viewer-capabilities.ts` (`crearEstadoVisor`, `activarCapaExclusiva`) y desaparece con la separación.
 - La malla PNOA es la unión de bloques municipales (`tileset.json` del IGN, 31 bloques). Córdoba es `AND_2025_14021_COR`, con centro aproximado −4,79° / 37,89° y semiejes de unos 4,8 × 5,4 km. La cobertura procede de un servicio externo y debe fijarse como constante revisable con su fecha de verificación (2026-12-28).
-- Las capas del catálogo ya se dibujan en 3D (spec `visor-capas-catalogo`); su orden respecto a LOD1 no está verificado.
+- Las capas del catálogo ya se dibujan en 3D (spec `visor-capas-catalogo`); su orden respecto a LOD1 se verificó el 2026-12-30: LOD1 siempre queda encima.
 
 ### Pendiente de verificar en la implementación
 

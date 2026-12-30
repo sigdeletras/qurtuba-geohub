@@ -28,7 +28,7 @@ import {
   vistaInicialDeComposicion,
   type ComposicionVisor,
 } from "./viewer-apps";
-import { PNOA_TILESET_URL } from "./viewer-sources";
+import { PNOA_TILESET_URL, esFalloServicioPnoa } from "./viewer-sources";
 import { buscarRecurso, cargarCatalogo, type Catalogo } from "./catalogo-data";
 import {
   CATALOGO_PARAM,
@@ -383,16 +383,32 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     }
     return element;
   })();
-  /** Refleja en el aviso visible lo acumulado después de pintar el visor. */
+  /** Aviso visible que solo vale hasta la siguiente búsqueda. */
+  let avisoBusqueda: string | null = null;
+  /**
+   * Refleja en el aviso visible lo acumulado después de pintar el visor. El anuncio
+   * al lector de pantalla lo hace `#viewer-status`.
+   */
   const mostrarAviso = (): void => {
+    const texto = [estadoInicial.mensaje, avisoBusqueda].filter(Boolean).join(" ");
     let aviso = root.querySelector<HTMLElement>("#viewer-notice");
+    if (!texto) {
+      aviso?.remove();
+      return;
+    }
     if (!aviso) {
       aviso = document.createElement("p");
       aviso.className = "viewer-notice";
       aviso.id = "viewer-notice";
       root.querySelector(".viewer-map-area")?.append(aviso);
     }
-    aviso.textContent = estadoInicial.mensaje;
+    if (aviso.textContent !== texto) {
+      aviso.textContent = texto;
+    }
+  };
+  const avisarBusqueda = (mensaje: string | null): void => {
+    avisoBusqueda = mensaje;
+    mostrarAviso();
   };
   const modeButtons = root.querySelectorAll<HTMLButtonElement>(".view-button");
   const capaActiva: Record<CapaId, boolean> = { ...estadoInicial.capaActiva };
@@ -630,14 +646,9 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   }
 
   if (conPnoa) {
-    // deck.gl no captura el fallo de red del `tileset.json`: se traduce al estado de error.
+    // deck.gl no captura el fallo de red ni la respuesta de error del `tileset.json`: se traduce al estado de error.
     window.addEventListener("unhandledrejection", (evento) => {
-      const motivo: unknown = evento.reason;
-      if (
-        teselasCargadas === 0 &&
-        motivo instanceof TypeError &&
-        /failed to fetch|networkerror|load failed/i.test(motivo.message)
-      ) {
+      if (teselasCargadas === 0 && esFalloServicioPnoa(evento.reason)) {
         evento.preventDefault();
         mostrarErrorServicio(true);
       }
@@ -803,8 +814,10 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     cobertura,
     onFueraDeCobertura: (mensaje) => {
       status.textContent = mensaje;
+      avisarBusqueda(mensaje);
     },
     onOpen: () => {
+      avisarBusqueda(null);
       toolMenus.close();
       basemapUi?.close();
       lod1StatsUi?.close();
@@ -813,6 +826,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     },
     onResultChange: (result) => {
       searchResult = result;
+      avisarBusqueda(null);
       actualizarCapasOverlay();
     },
   });
@@ -1098,6 +1112,8 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       status.textContent = mensajePrevio
         ? `${mensajePrevio} ${mensajeError}`
         : mensajeError;
+      sumarAvisos([mensajeError]);
+      mostrarAviso();
     }
   }
 

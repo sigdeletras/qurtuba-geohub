@@ -1,4 +1,5 @@
 import { getAplicacionesDisponibles, urlFichaAplicacion } from "./viewer-apps";
+import { renderCaptura } from "./app-capturas";
 import { initChapterIndex } from "./chapter-index";
 import { renderSiteFooter } from "./footer";
 import { renderSiteHeader } from "./site-chrome";
@@ -117,7 +118,7 @@ function renderCapacidadesVisor(): string {
             <span class="card-number">Aplicación</span>
             <span class="card-status card-status-available">Disponible</span>
           </div>
-          <h4>${aplicacion.nombre}</h4>
+          <h4>${aplicacion.nombre}</h4>${renderCaptura(aplicacion.id)}
           <p>${aplicacion.lema} ${aplicacion.subtitulo}.</p>
           <div class="app-card-actions">
             <a class="card-link" href="./${aplicacion.entrada}">Abrir ${aplicacion.nombre}</a>

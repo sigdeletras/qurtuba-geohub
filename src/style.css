@@ -435,10 +435,12 @@ main {
 .app-card {
   display: grid;
   grid-template-areas:
-    "meta actions"
-    "title actions"
-    "copy actions";
-  grid-template-columns: minmax(0, 1fr) auto;
+    "shot meta"
+    "shot title"
+    "shot copy"
+    "shot actions";
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: auto auto auto 1fr;
   gap: 0.35rem 2rem;
   align-items: start;
   padding: 1.25rem 0;
@@ -487,12 +489,29 @@ main {
   color: var(--color-accent);
 }
 
+.app-card__shot {
+  grid-area: shot;
+  margin: 0;
+}
+
+.app-card__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--green-200);
+  border-radius: var(--radius-control);
+  background: var(--map-bg);
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
 .app-card-actions {
   display: flex;
   grid-area: actions;
   flex-wrap: wrap;
   gap: 1rem;
-  align-self: center;
+  align-self: start;
 }
 
 .app-card-actions .card-link {
@@ -3992,9 +4011,11 @@ main {
     grid-template-areas:
       "meta"
       "title"
+      "shot"
       "copy"
       "actions";
     grid-template-columns: 1fr;
+    grid-template-rows: none;
     gap: 0.5rem;
     padding-block: 1.25rem;
   }

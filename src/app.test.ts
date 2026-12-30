@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ESTADO_ELEMENTOS, renderApp } from "./app";
+import { CAPTURAS } from "./app-capturas";
 import { getAplicacionesDisponibles } from "./viewer-apps";
 
 function render(): HTMLElement {
@@ -42,7 +43,7 @@ describe("renderApp", () => {
     const contours = root.querySelector(".hero-contours");
     expect(contours?.getAttribute("aria-hidden")).toBe("true");
     expect(contours?.querySelector(".hero-contours__ink")).not.toBeNull();
-    expect(root.querySelectorAll("img")).toHaveLength(0);
+    expect(root.querySelectorAll(".hero img")).toHaveLength(0);
   });
 
   it("groups the landing into six chapters with a sticky numbered index", () => {
@@ -601,5 +602,43 @@ describe("renderApp", () => {
     for (const link of externalLinks) {
       expect(link.getAttribute("href")).toMatch(/^https:\/\//);
     }
+  });
+});
+
+describe("capturas de las aplicaciones", () => {
+  const tarjetas = () =>
+    Array.from(render().querySelectorAll<HTMLElement>(".app-card"));
+
+  it("muestra una imagen por aplicación disponible, con el id en su src", () => {
+    const root = render();
+    const disponibles = getAplicacionesDisponibles();
+    expect(root.querySelectorAll("main img")).toHaveLength(disponibles.length);
+    const cards = Array.from(root.querySelectorAll(".app-card"));
+    expect(cards).toHaveLength(disponibles.length);
+    cards.forEach((card, i) => {
+      const imgs = card.querySelectorAll("img");
+      expect(imgs).toHaveLength(1);
+      expect(imgs[0].getAttribute("src")).toContain(disponibles[i].id);
+    });
+  });
+
+  it("declara los atributos de carga y el texto alternativo", () => {
+    const disponibles = getAplicacionesDisponibles();
+    tarjetas().forEach((card, i) => {
+      const img = card.querySelector("img");
+      expect(img?.getAttribute("width")).toBe("960");
+      expect(img?.getAttribute("height")).toBe("600");
+      expect(img?.getAttribute("loading")).toBe("lazy");
+      expect(img?.getAttribute("decoding")).toBe("async");
+      expect(img?.getAttribute("sizes")).toBeTruthy();
+      expect(img?.getAttribute("srcset")).toMatch(/ 480w,.* 960w$/);
+      expect(img?.getAttribute("alt")).toBe(CAPTURAS[disponibles[i].id]?.alt);
+    });
+  });
+
+  it("no añade pie de foto a las capturas", () => {
+    tarjetas().forEach((card) => {
+      expect(card.querySelector("figcaption")).toBeNull();
+    });
   });
 });

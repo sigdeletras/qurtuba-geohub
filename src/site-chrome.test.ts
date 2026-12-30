@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { renderSiteFooter, renderSiteHeader } from "./site-chrome";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { activarMenuCabecera, renderSiteFooter, renderSiteHeader } from "./site-chrome";
+import fuente from "./site-chrome.ts?raw";
 import { getAplicacionesDisponibles } from "./viewer-apps";
 
 function render(
@@ -59,6 +60,106 @@ describe("renderSiteHeader", () => {
       expect(current).toHaveLength(1);
       expect(current[0]?.getAttribute("href")).toBe(href);
     }
+  });
+});
+
+describe("menú de la cabecera", () => {
+  const pintar = () => {
+    document.body.innerHTML = `${renderSiteHeader({
+      homeHref: "./",
+      projectHref: "#proyecto",
+      base: "./",
+    })}<main><a id="fuera" href="#contenido">Contenido</a></main>`;
+  };
+  const boton = () => document.querySelector<HTMLButtonElement>(".site-menu-toggle")!;
+  const estado = () => boton().getAttribute("aria-expanded");
+  const enlace = () => document.querySelector<HTMLAnchorElement>(".site-nav a")!;
+  const escape = () =>
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+
+  beforeAll(() => activarMenuCabecera(document));
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("offers a closed button that controls the navigation", () => {
+    pintar();
+    const nav = document.querySelector(".site-nav")!;
+
+    expect(boton().getAttribute("type")).toBe("button");
+    expect(boton().textContent?.trim()).toBe("Menú");
+    expect(estado()).toBe("false");
+    expect(nav.id).toBe("site-nav");
+    expect(boton().getAttribute("aria-controls")).toBe(nav.id);
+    expect(boton().nextElementSibling).toBe(nav);
+  });
+
+  it("groups the registry applications under Aplicaciones", () => {
+    pintar();
+    const grupo = document.querySelector('.site-nav [role="group"]')!;
+    const rotulo = document.getElementById(grupo.getAttribute("aria-labelledby") ?? "");
+
+    expect(rotulo?.textContent?.trim()).toBe("Aplicaciones");
+    expect(
+      Array.from(grupo.querySelectorAll("a"), (a) => a.textContent?.trim()),
+    ).toEqual(getAplicacionesDisponibles().map((aplicacion) => aplicacion.nombre));
+  });
+
+  it("opens with every link in place and closes with the button", () => {
+    pintar();
+    boton().click();
+    expect(estado()).toBe("true");
+    expect(document.querySelectorAll("#site-nav a")).toHaveLength(7);
+    expect(document.querySelectorAll("#site-nav button")).toHaveLength(0);
+    boton().click();
+    expect(estado()).toBe("false");
+  });
+
+  it("closes when a navigation link is activated", () => {
+    pintar();
+    boton().click();
+    enlace().addEventListener("click", (evento) => evento.preventDefault());
+    enlace().click();
+    expect(estado()).toBe("false");
+  });
+
+  it("closes with Escape and returns focus to the button", () => {
+    pintar();
+    boton().click();
+    enlace().focus();
+    escape();
+    expect(estado()).toBe("false");
+    expect(document.activeElement).toBe(boton());
+  });
+
+  it("closes with Escape without moving focus from outside the header", () => {
+    pintar();
+    boton().click();
+    const fuera = document.getElementById("fuera")!;
+    fuera.focus();
+    escape();
+    expect(estado()).toBe("false");
+    expect(document.activeElement).toBe(fuera);
+  });
+
+  it("toggles once after a repeated activation", () => {
+    activarMenuCabecera(document);
+    pintar();
+    boton().click();
+    expect(estado()).toBe("true");
+  });
+
+  it("keeps working on a header painted again", () => {
+    pintar();
+    pintar();
+    boton().click();
+    expect(estado()).toBe("true");
+  });
+
+  it("does not import the application registry", () => {
+    expect(fuente).not.toMatch(/^import[^;]*viewer-apps/m);
   });
 });
 

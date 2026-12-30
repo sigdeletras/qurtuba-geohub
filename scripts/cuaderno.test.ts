@@ -100,6 +100,50 @@ describe("buildCuaderno", () => {
   });
 });
 
+describe("menú de la cabecera en el Cuaderno", () => {
+  it("inlines a self-contained menu script before the header", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "qurtuba-cuaderno-menu-"));
+    const contentDir = path.join(root, "content");
+    const distDir = path.join(root, "dist");
+    await mkdir(contentDir, { recursive: true });
+    await mkdir(distDir, { recursive: true });
+    await writeFile(path.join(distDir, "index.html"), "");
+    await writeFile(path.join(contentDir, "articulo.md"), "---\ntitle: Artículo\nslug: articulo\ndate: 2026-12-09\ndescription: Resumen\nauthor: Autora\nstatus: published\ntags:\n  - datos-abiertos\n---\nTexto.");
+    try {
+      await buildCuaderno({
+        contentDir,
+        distDir,
+        config: { origin: "https://example.test", basePath: "/qurtuba-geohub/" },
+      });
+      const pages = await Promise.all([
+        ["index.html"],
+        ["articulo", "index.html"],
+        ["etiquetas", "datos-abiertos", "index.html"],
+      ].map((parts) => readFile(path.join(distDir, "cuaderno", ...parts), "utf8")));
+      const scripts = pages.map((html) => {
+        const found = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+          .filter((match) => match[1].includes("con-menu"));
+        expect(found).toHaveLength(1);
+        expect(found[0].index).toBeLessThan(html.indexOf('class="site-header"'));
+        return found[0][1];
+      });
+
+      const parsed = new DOMParser().parseFromString(pages[0], "text/html");
+      document.body.innerHTML = parsed.querySelector(".site-header")!.outerHTML;
+      // Solo recibe `document`: cualquier referencia externa fallaría.
+      new Function("document", scripts[0])(document);
+      const button = document.querySelector<HTMLButtonElement>(".site-menu-toggle")!;
+      button.click();
+      expect(button.getAttribute("aria-expanded")).toBe("true");
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      expect(button.getAttribute("aria-expanded")).toBe("false");
+    } finally {
+      document.body.innerHTML = "";
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("escapeHtml", () => {
   it("escapes HTML metacharacters", () => {
     expect(escapeHtml('<script a="b">')).toBe("&lt;script a=&quot;b&quot;&gt;");

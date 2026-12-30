@@ -2344,6 +2344,81 @@ main {
   outline-offset: 2px;
 }
 
+/* Menú móvil de la cabecera compartida */
+.site-menu-toggle,
+.site-nav-apps__label {
+  display: none;
+}
+
+.site-nav-apps {
+  display: contents;
+}
+
+.site-menu-toggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .con-menu .site-header .wordmark {
+    min-height: 44px;
+  }
+
+  .con-menu .site-menu-toggle {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--paper);
+    color: var(--signal);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .site-menu-toggle::after {
+    width: 8px;
+    height: 8px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    content: "";
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  .site-menu-toggle[aria-expanded="true"]::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  .con-menu .site-menu-toggle[aria-expanded="false"] + .site-nav {
+    display: none;
+  }
+
+  .con-menu .site-nav {
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .con-menu .site-nav-apps {
+    display: flex;
+    flex-direction: column;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--line);
+  }
+
+  .con-menu .site-nav-apps__label {
+    display: block;
+    padding-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+}
+
 /* Buscador geográfico transversal */
 .viewer-search-toggle {
   display: inline-flex;

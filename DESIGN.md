@@ -66,7 +66,7 @@ Cuaderno y Origen comparten el cromo editorial de la portada: la misma cabecera 
 - **Cuaderno**: hero editorial, índice local sticky (Artículos, Etiquetas y Criterio), listado de artículos en franja de niebla, nube de etiquetas y cierre oscuro de criterio editorial. La ficha de artículo usa hero de papel, banda de lectura en niebla, prosa y ficha lateral sticky con fecha, autoría y acciones de compartir, además de navegación anterior y siguiente.
 - **Origen**: hero editorial, índice local de dos apartados (Trayectoria y Criterio), capítulo de trayectoria en niebla con la prosa profesional y cierre oscuro con acciones.
 - Se reutilizan los tokens, las tipografías, las bandas de capítulo y el pie existentes. No se introduce una identidad paralela ni nuevas dependencias.
-- Los objetivos táctiles de la navegación compartida mantienen al menos 44 px de alto y la navegación se reorganiza en una fila propia hasta 1100 px de ancho.
+- Los objetivos táctiles de la navegación compartida mantienen al menos 44 px de alto y la navegación se reorganiza en una fila propia hasta 1100 px de ancho. Hasta 700 px la cabecera se reduce a la marca y un botón «Menú» que despliega la navegación debajo, empujando el contenido, con las tres aplicaciones agrupadas bajo el rótulo «Aplicaciones»; sin JavaScript se muestran todos los enlaces.
 
 ## Superficies principales (según el MVP)
 

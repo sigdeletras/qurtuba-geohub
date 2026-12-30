@@ -25,11 +25,15 @@ export function renderSiteHeader({
   return `
     <header class="site-header">
       <a class="wordmark" href="${homeHref}">Qurtuba GeoHub</a>
-      <nav class="site-nav" aria-label="Navegación principal">
+      <button type="button" class="site-menu-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
+      <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
         <a href="${projectHref}">Proyecto</a>
-        <a href="${base}visor.html">Explorador</a>
-        <a href="${base}gemelo.html">Gemelo urbano</a>
-        <a href="${base}vista-aerea-3d.html">Vista aérea 3D</a>
+        <div class="site-nav-apps" role="group" aria-labelledby="site-nav-apps">
+          <span class="site-nav-apps__label" id="site-nav-apps">Aplicaciones</span>
+          <a href="${base}visor.html">Explorador</a>
+          <a href="${base}gemelo.html">Gemelo urbano</a>
+          <a href="${base}vista-aerea-3d.html">Vista aérea 3D</a>
+        </div>
         <a href="${base}catalogo.html"${currentAttr("catalogo", current)}>Catálogo</a>
         <a href="${base}cuaderno/"${currentAttr("cuaderno", current)}>Cuaderno</a>
         <a href="${base}origen.html"${currentAttr("origen", current)}>Origen</a>
@@ -37,6 +41,41 @@ export function renderSiteHeader({
       <span class="project-status">Iniciativa abierta en desarrollo</span>
     </header>
   `;
+}
+
+// scriptMenuCabecera() serializa esta función para el Cuaderno: no puede usar
+// nada de fuera de su cuerpo (imports, constantes ni otras funciones).
+export function activarMenuCabecera(documento: Document): void {
+  const raiz = documento.documentElement;
+  if (raiz.classList.contains("con-menu")) return;
+  raiz.classList.add("con-menu");
+
+  const menuAbierto = () =>
+    documento.querySelector<HTMLElement>('.site-menu-toggle[aria-expanded="true"]');
+
+  // Delegación en el documento: el catálogo vuelve a pintar la cabecera.
+  documento.addEventListener("click", (evento) => {
+    if (!(evento.target instanceof Element)) return;
+    const boton = evento.target.closest(".site-menu-toggle");
+    if (boton) {
+      const abierto = boton.getAttribute("aria-expanded") === "true";
+      boton.setAttribute("aria-expanded", String(!abierto));
+    } else if (evento.target.closest(".site-nav a")) {
+      menuAbierto()?.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  documento.addEventListener("keydown", (evento) => {
+    const boton = menuAbierto();
+    if (evento.key !== "Escape" || !boton) return;
+    const focoDentro = boton.closest(".site-header")?.contains(documento.activeElement);
+    boton.setAttribute("aria-expanded", "false");
+    if (focoDentro) boton.focus();
+  });
+}
+
+export function scriptMenuCabecera(): string {
+  return `<script>(${activarMenuCabecera.toString()})(document);</script>`;
 }
 
 export function renderSiteFooter(homeHref: string, base = "./"): string {

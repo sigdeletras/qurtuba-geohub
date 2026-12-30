@@ -2,7 +2,11 @@ import { readdir, readFile, mkdir, rm, writeFile, stat } from "node:fs/promises"
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { marked, Renderer } from "marked";
-import { renderSiteFooter, renderSiteHeader } from "../src/site-chrome.ts";
+import {
+  renderSiteFooter,
+  renderSiteHeader,
+  scriptMenuCabecera,
+} from "../src/site-chrome.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CONTENT_DIR = path.join(ROOT, "content", "cuaderno");
@@ -206,6 +210,7 @@ function headHtml(title, description, canonical, config, stylesheet, jsonLd, ima
 
 function shell(content, head, config) {
   return '<!doctype html><html lang="es"><head>' + head + '</head><body class="cuaderno-page">'
+    + scriptMenuCabecera()
     + renderSiteHeader({
       homeHref: config.basePath,
       projectHref: config.basePath + "#proyecto",

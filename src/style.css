@@ -3734,10 +3734,6 @@ main {
     max-width: 20ch;
   }
 
-  .principles-list {
-    grid-template-columns: 1fr;
-  }
-
   .chapter-grid--split .prose {
     margin-top: 0;
   }
@@ -3786,6 +3782,10 @@ main {
 }
 
 @media (max-width: 700px) {
+  .principles-list {
+    grid-template-columns: 1fr;
+  }
+
   .site-header {
     min-height: 0;
     flex-wrap: wrap;

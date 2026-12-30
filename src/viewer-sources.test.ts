@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { PNOA_TILESET_URL, esFalloServicioPnoa } from "./viewer-sources";
+import {
+  PNOA_TILESET_URL,
+  esFalloServicioPnoa,
+  esTilesetValido,
+} from "./viewer-sources";
+
+describe("esTilesetValido", () => {
+  it("exige un objeto con nodo raíz", () => {
+    expect(esTilesetValido({ asset: {}, root: { children: [] } })).toBe(true);
+    for (const datos of [null, "html", {}, { root: null }, []]) {
+      expect(esTilesetValido(datos)).toBe(false);
+    }
+  });
+});
 
 describe("esFalloServicioPnoa", () => {
   const conUrl = (url: string): Error =>

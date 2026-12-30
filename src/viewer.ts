@@ -28,7 +28,11 @@ import {
   vistaInicialDeComposicion,
   type ComposicionVisor,
 } from "./viewer-apps";
-import { PNOA_TILESET_URL, esFalloServicioPnoa } from "./viewer-sources";
+import {
+  PNOA_TILESET_URL,
+  esFalloServicioPnoa,
+  esTilesetValido,
+} from "./viewer-sources";
 import { buscarRecurso, cargarCatalogo, type Catalogo } from "./catalogo-data";
 import {
   CATALOGO_PARAM,
@@ -337,6 +341,9 @@ export function renderViewerLayout(
   return mapContainer;
 }
 
+/** Margen para que cargue alguna tesela visible tras un primer error de la malla. */
+const ESPERA_TESELAS_MS = 5000;
+
 export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   const conPnoa = tieneModulo(app, "pnoa-3d");
   const conMapasBase = tieneModulo(app, "mapas-base");
@@ -605,6 +612,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   const errorServicio = root.querySelector<HTMLElement>("#viewer-service-error");
   let teselasCargadas = 0;
   let erroresTesela = 0;
+  let esperaTeselas: ReturnType<typeof setTimeout> | undefined;
 
   /** Estado de error visible si la malla del IGN no responde (spec, escenario 7). */
   function mostrarErrorServicio(visible: boolean): void {
@@ -618,15 +626,29 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     }
   }
 
+  /**
+   * Con tres errores y ninguna tesela visible, el aviso es inmediato. Con menos (por
+   * ejemplo, si solo falla el subtileset de Córdoba) se da un margen a las demás.
+   */
   function registrarEventoTesela(cargada: boolean): void {
     if (cargada) {
       teselasCargadas += 1;
+      clearTimeout(esperaTeselas);
       mostrarErrorServicio(false);
+      return;
+    }
+    erroresTesela += 1;
+    if (teselasCargadas > 0) {
+      return;
+    }
+    if (erroresTesela >= 3) {
+      mostrarErrorServicio(true);
     } else {
-      erroresTesela += 1;
-      if (teselasCargadas === 0 && erroresTesela >= 3) {
-        mostrarErrorServicio(true);
-      }
+      esperaTeselas ??= setTimeout(() => {
+        if (teselasCargadas === 0) {
+          mostrarErrorServicio(true);
+        }
+      }, ESPERA_TESELAS_MS);
     }
   }
 
@@ -635,14 +657,16 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     if (!conPnoa || typeof fetch !== "function") {
       return;
     }
-    void fetch(PNOA_TILESET_URL, { method: "GET", cache: "force-cache" }).then(
-      (respuesta) => {
-        if (!respuesta.ok) {
+    void fetch(PNOA_TILESET_URL, { method: "GET", cache: "force-cache" })
+      .then(
+        async (respuesta) => respuesta.ok && esTilesetValido(await respuesta.json()),
+      )
+      .catch(() => false)
+      .then((disponible) => {
+        if (!disponible) {
           mostrarErrorServicio(true);
         }
-      },
-      () => mostrarErrorServicio(true),
-    );
+      });
   }
 
   if (conPnoa) {
@@ -651,6 +675,11 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       if (teselasCargadas === 0 && esFalloServicioPnoa(evento.reason)) {
         evento.preventDefault();
         mostrarErrorServicio(true);
+      } else if (teselasCargadas === 0 && evento.reason instanceof SyntaxError) {
+        // Una respuesta que no es JSON llega sin su URL: se confirma con el propio servicio.
+        evento.preventDefault();
+        console.error("Respuesta no válida al cargar la vista 3D.", evento.reason);
+        comprobarServicioPnoa();
       }
     });
   }

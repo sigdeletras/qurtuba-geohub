@@ -28,3 +28,14 @@ export function esFalloServicioPnoa(motivo: unknown): boolean {
     new URL(url).origin === new URL(PNOA_TILESET_URL).origin
   );
 }
+
+/** Comprueba que la respuesta del servicio es un tileset y no otra cosa con código 200. */
+export function esTilesetValido(datos: unknown): boolean {
+  return (
+    typeof datos === "object" &&
+    datos !== null &&
+    "root" in datos &&
+    typeof datos.root === "object" &&
+    datos.root !== null
+  );
+}

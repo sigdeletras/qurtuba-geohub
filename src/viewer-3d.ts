@@ -14,6 +14,15 @@ function puedeActualizarEstadoPnoa(status: HTMLElement): boolean {
   );
 }
 
+/** Tesela cuyo contenido es otro `tileset.json`, sin geometría propia. */
+export function esSubtileset(tile: unknown): boolean {
+  const url: unknown =
+    tile && typeof tile === "object" && "contentUrl" in tile
+      ? tile.contentUrl
+      : undefined;
+  return typeof url === "string" && /\.json(?:[?#]|$)/i.test(url);
+}
+
 export function createPnoa3DLayer(
   status: HTMLElement,
   isActive: () => boolean,
@@ -59,14 +68,18 @@ export function createPnoa3DLayer(
         onCoordinate(info.coordinate);
       }
     },
-    onTileLoad: () => {
+    onTileLoad: (tile) => {
+      // Un subtileset JSON solo enlaza teselas: no demuestra que la malla se vea.
+      if (esSubtileset(tile)) {
+        return;
+      }
       onTileEvent(true);
       if (isActive() && puedeActualizarEstadoPnoa(status)) {
         status.textContent = "Teselas 3D PNOA cargadas.";
       }
     },
-    onTileError: (_tile, _url, message) => {
-      console.error("No se pudo cargar una tesela PNOA 3D.", message);
+    onTileError: (_tile, message, url) => {
+      console.error("No se pudo cargar una tesela PNOA 3D.", message, url);
       onTileEvent(false);
       if (isActive() && puedeActualizarEstadoPnoa(status)) {
         status.textContent =

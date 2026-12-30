@@ -59,6 +59,27 @@ describe("createPnoa3DLayer", () => {
     expect(status.textContent).toBe("Teselas 3D PNOA cargadas.");
   });
 
+  it("no cuenta un subtileset JSON como tesela cargada", () => {
+    const status = document.createElement("p");
+    status.textContent = "Cargando teselas 3D PNOA…";
+    const onTileEvent = vi.fn();
+    const layer = createPnoa3DLayer(
+      status,
+      () => true,
+      undefined,
+      undefined,
+      undefined,
+      onTileEvent,
+    );
+
+    layer.props.onTileLoad?.({ contentUrl: "https://x/COR/tileset.json?v=1" } as never);
+    expect(onTileEvent).not.toHaveBeenCalled();
+    expect(status.textContent).toBe("Cargando teselas 3D PNOA…");
+
+    layer.props.onTileLoad?.({ contentUrl: "https://x/COR/0/0.b3dm" } as never);
+    expect(onTileEvent).toHaveBeenCalledWith(true);
+  });
+
   it("ignores clicks when the PNOA query is not active", () => {
     const status = document.createElement("p");
     const missed = vi.fn();

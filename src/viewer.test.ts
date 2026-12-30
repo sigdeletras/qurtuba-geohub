@@ -617,6 +617,73 @@ describe("foco de las mediciones", () => {
       "Longitud:",
     );
   });
+
+  /** Línea de dos vértices, lista para terminar, y pulsación desde el control enfocado. */
+  function lineaEnCurso() {
+    const contexto = abrirMediciones();
+    contexto.elegir("line");
+    const alPulsar = vi
+      .mocked(contexto.mapa.on)
+      .mock.calls.find(([evento]) => (evento as string) === "click")![1] as unknown as (
+      evento: unknown,
+    ) => void;
+    alPulsar({ lngLat: { lng: -4.78, lat: 37.88 } });
+    alPulsar({ lngLat: { lng: -4.781, lat: 37.881 } });
+    const pulsarEn = (control: HTMLElement, key: string): KeyboardEvent => {
+      control.focus();
+      const evento = new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+      });
+      control.dispatchEvent(evento);
+      return evento;
+    };
+    const resultado = (): string =>
+      contexto.root.querySelector("#measurement-result")?.textContent ?? "";
+    return { ...contexto, pulsarEn, resultado };
+  }
+
+  it.each([
+    '[data-measure-action="cancel"]',
+    '[data-measure-action="clear"]',
+    '[data-measure-action="undo"]',
+    '[data-measure-action="finish"]',
+    "#viewer-search-toggle",
+    "#catalog-toggle",
+  ])("Intro sobre %s acciona ese control y no termina la medida", (selector) => {
+    const { root, pulsarEn, resultado } = lineaEnCurso();
+    const evento = pulsarEn(root.querySelector<HTMLElement>(selector)!, "Enter");
+    expect(evento.defaultPrevented).toBe(false);
+    expect(resultado()).toBe("2 vértices añadidos.");
+  });
+
+  it("Intro y Retroceso siguen siendo atajos en el botón del menú", () => {
+    const { toggle, pulsarEn, resultado } = lineaEnCurso();
+    expect(pulsarEn(toggle, "Backspace").defaultPrevented).toBe(true);
+    expect(resultado()).toContain("1 vértices restantes");
+
+    const otra = lineaEnCurso();
+    expect(otra.pulsarEn(otra.toggle, "Enter").defaultPrevented).toBe(true);
+    expect(otra.resultado()).toContain("Longitud:");
+  });
+
+  it("Retroceso en el buscador borra texto y no elimina vértices", () => {
+    const { root, pulsarEn, resultado } = lineaEnCurso();
+    const campo = root.querySelector<HTMLElement>("#viewer-search-input")!;
+    expect(pulsarEn(campo, "Backspace").defaultPrevented).toBe(false);
+    expect(resultado()).toBe("2 vértices añadidos.");
+  });
+
+  it("Terminar devuelve el foco al botón del menú", () => {
+    const { root, toggle } = lineaEnCurso();
+    const terminar = root.querySelector<HTMLButtonElement>(
+      '[data-measure-action="finish"]',
+    )!;
+    terminar.focus();
+    terminar.click();
+    expect(document.activeElement).toBe(toggle);
+  });
 });
 
 type MapaFalso = {

@@ -595,6 +595,20 @@ export function createMeasurementTools(
     result.textContent = `${currentCoordinates.length} vértices añadidos.`;
   };
 
+  /**
+   * Intro y Retroceso son atajos del mapa: si el foco está en otro control, la tecla es
+   * suya. El botón del menú es la excepción, porque retiene el foco al elegir herramienta.
+   */
+  const teclaDeOtroControl = (event: KeyboardEvent): boolean => {
+    const control =
+      event.target instanceof Element
+        ? event.target.closest(
+            "button, a, input, select, textarea, summary, [contenteditable]",
+          )
+        : null;
+    return control !== null && !control.matches('[aria-controls="menu-mediciones"]');
+  };
+
   const handleKeyDown = (event: KeyboardEvent): void => {
     if (!mode) {
       return;
@@ -604,6 +618,8 @@ export function createMeasurementTools(
       resetDrawing();
       result.textContent = "Medición cancelada.";
       devolverFoco(focoPrevio);
+    } else if (teclaDeOtroControl(event)) {
+      return;
     } else if (event.key === "Backspace") {
       event.preventDefault();
       undo();

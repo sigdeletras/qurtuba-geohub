@@ -253,7 +253,7 @@ export const MEDICIONES: Capacidad = {
     quePermite:
       "Consultar coordenadas y medir distancias, longitudes, perímetros y superficies sobre el mapa base seleccionado en 2D, con PNOA, OpenStreetMap o Mapa Base IGN. En 3D permite consultar la coordenada de intersección sobre las teselas PNOA cuando la capa Teselas 3D PNOA está activa.",
     comoSeUsa: [
-      "Abre el menú Mediciones en la barra del visor único y elige la vista 2D o 3D.",
+      "Abre el menú Mediciones en la barra del visor y elige la vista 2D o 3D.",
       "Cambia el mapa base desde la barra de herramientas entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG.",
       "En 2D, activa coordenadas, distancia, longitud o área y añade puntos sobre el mapa.",
       "Usa Terminar para cerrar una medición, Deshacer para retirar el último punto y Limpiar para empezar de nuevo.",
@@ -309,9 +309,9 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
   ambito: { tipo: "municipal" },
   contenidoFicha: {
     quePermite:
-      "Navegar por la muestra de los tres ámbitos en 3D o en vista cenital 2D como capa del visor único, identificar los edificios por uso prioritario, inmuebles residenciales o fecha de construcción, consultar un resumen estadístico de los edificios visibles en el encuadre, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, inmuebles, plantas, altura y superficies.",
+      "Navegar por la muestra de los tres ámbitos en 3D o en vista cenital 2D, identificar los edificios por uso prioritario, inmuebles residenciales o fecha de construcción, consultar un resumen estadístico de los edificios visibles en el encuadre, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, inmuebles, plantas, altura y superficies.",
     comoSeUsa: [
-      "Abre el menú Capas del visor único y activa «Edificios LOD1»; la capa se carga bajo demanda, se muestra extruida en 3D o como huellas en vista cenital en 2D y su activación desactiva las teselas 3D PNOA.",
+      "Abre el menú Capas del visor y activa «Edificios LOD1»; la capa se carga bajo demanda, se muestra extruida en 3D o como huellas en vista cenital en 2D y su activación desactiva las teselas 3D PNOA.",
       "Cambia el mapa base desde la barra de herramientas entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG sin perder la selección.",
       "Haz clic en un edificio para seleccionarlo y leer sus atributos en el panel Edificios.",
       "Cambia la temática entre Uso prioritario, Inmuebles residenciales y Construcción para recolorear los edificios y su leyenda.",

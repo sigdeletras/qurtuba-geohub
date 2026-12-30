@@ -55,6 +55,16 @@
 
 ## Registro de sesiones
 
+### Sesión 115
+
+- Fecha: 2026-12-30
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), coordinador de la factoría. Especificación: subagente `opus`, effort `high`. Implementación: subagente `sonnet`, effort `medium`. Validación independiente: subagente `opus`, effort `high`.
+- Objetivo: Issue #259 (L1), rediseñar el capítulo 06 «Principios» de la portada. Pendiente de integración.
+- Resultado: etiqueta «06 — PRINCIPIOS», titular «Datos abiertos, conocimiento compartido.», dos párrafos de introducción, cuatro principios 01–04 con icono SVG en línea (dos columnas desde 701 px, una por debajo), bloque de cierre sobre los límites de la información y sin el gráfico de #253. `./init.sh` en verde ejecutado por el coordinador (580 tests) y validación independiente `accept`, sin vueltas de corrección; un fallo propio del implementador (corte de columnas en 900 px en lugar de 700 px) lo detectó su medición y se corrigió.
+- Decisiones tomadas sin consultar: PA-1 a PA-6 de la especificación (etiqueta numerada solo en el capítulo 06, con la excepción registrada en `DESIGN.md`; mayúsculas por CSS; fondo verde profundo; dos columnas desde 701 px; coincidencias temáticas con otros capítulos aceptadas).
+- Limitación: pendiente la revisión visual del mantenedor, que el Issue exige antes de dar el cambio por finalizado; sin lector de pantalla real, móvil real, Firefox ni Safari. Hallazgo previo no resuelto: a 320 y 700 px el índice de capítulos no marca «Principios» al llegar por clic o por ancla (umbral de 76 px de `src/chapter-index.ts` igual al `scroll-margin-top`); ocurre igual en `master` y en otros capítulos. Seguimiento sugerido (sin Issue): L0 propio para el índice.
+
 ### Sesión 114
 
 - Fecha: 2026-12-29

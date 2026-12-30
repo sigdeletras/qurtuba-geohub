@@ -4,7 +4,7 @@
 
 - id: `separacion-tres-aplicaciones`
 - Issue: [#214 — Separar el visor en tres aplicaciones](https://github.com/sigdeletras/qurtuba-geohub/issues/214)
-- ADR: [0012 — Tres aplicaciones públicas](../adr/0012-tres-aplicaciones-explorador-gemelo-vista-aerea.md) (propuesto)
+- ADR: [0012 — Tres aplicaciones públicas](../adr/0012-tres-aplicaciones-explorador-gemelo-vista-aerea.md) (aceptado el 2026-12-30)
 - area: `gemelo-digital`
 - depends_on: [`visor-unico-capacidades`, `lod1-ambitos-fase1`, `visor-capas-catalogo`, `visor-mediciones-3d-pnoa`]
 - status: `in_progress` (las tres unidades están integradas; validación independiente del 2026-12-30 con veredicto `revise`)

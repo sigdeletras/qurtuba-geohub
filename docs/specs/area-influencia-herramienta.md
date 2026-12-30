@@ -9,7 +9,7 @@
 - status: `not_started`
 - nivel: **L2** (mediciones sobre red y módulo nuevo en la composición del ADR 0012). Validación independiente con `feature-validator` en otra sesión.
 - estado de especificación: **aprobada por el mantenedor el 2026-12-30**, con las propuestas P1, P2 y P3
-- ADR: [0012](../adr/0012-tres-aplicaciones-explorador-gemelo-vista-aerea.md) (propuesto) y [0013](../adr/0013-calculo-de-rutas-en-navegador.md) (aceptado)
+- ADR: [0012](../adr/0012-tres-aplicaciones-explorador-gemelo-vista-aerea.md) (aceptado) y [0013](../adr/0013-calculo-de-rutas-en-navegador.md) (aceptado)
 
 La unidad 1 ([`area-influencia-red`](area-influencia-red.md)) entregó la red y el cálculo, con conclusión «apta con limitaciones». La unidad 3 añadirá capas poligonales y lineales.
 
@@ -219,13 +219,13 @@ Hay interfaz. Sigue `DESIGN.md` y la guía geoespacial (§4.2, §6.1 y §6.2): u
 
 ## Documentación
 
-- **ADR 0012.** Sigue **propuesto** en `master` (comprobado el 2026-12-30). La PR de implementación, no esta, añade la fila siguiente tras «Catálogo de capas», para que la tabla no describa algo sin publicar. Es una ampliación compatible con su criterio de producto (punto 3) y no cambia ninguna decisión.
+- **ADR 0012.** Aceptado por el mantenedor el 2026-12-30. La PR de implementación añade la fila siguiente tras «Catálogo de capas», para que la tabla no describa algo sin publicar. Es una ampliación compatible con su criterio de producto (punto 3) y no cambia ninguna decisión.
 
   | Módulo | Explorador | Gemelo urbano | Vista aérea 3D |
   |---|---|---|---|
   | Área de influencia (distancia a pie, 2D y 3D) | sí | sí | no |
 
-  El mantenedor debe aceptar el ADR 0012 antes de implementar, porque esta unidad se apoya en él.
+  La fila forma parte de esta especificación, aprobada por el mantenedor.
 - **ADR 0013**: sin cambios. No hace falta un ADR nuevo.
 - `CONTEXT.md`: «Área de influencia» deja de figurar como no publicada; se añade el módulo.
 - Fichas del Explorador y del Gemelo urbano: uso, datos y las limitaciones de la unidad 1 en lenguaje claro.
@@ -236,7 +236,7 @@ Hay interfaz. Sigue `DESIGN.md` y la guía geoespacial (§4.2, §6.1 y §6.2): u
 
 Se pueden entregar en dos PR; la primera no tiene efecto visible.
 
-- [ ] 1. Comprobar que `separacion-tres-aplicaciones` está `accepted` y el ADR 0012, aceptado.
+- [ ] 1. Comprobar que `separacion-tres-aplicaciones` está `accepted`.
 - [ ] 2. **Punto de control:** el mantenedor fija los 3 recorridos adicionales (P2) antes de calcularlos.
 - [ ] 3. Lógica pura, geometría de calles y worker, con tests.
 - [ ] 4. Panel, tres formas de origen, tablas y calles en el mapa.

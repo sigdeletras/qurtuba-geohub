@@ -1,6 +1,6 @@
 # ADR 0013: cálculo de rutas en el navegador sobre un grafo derivado
 
-- Estado: propuesto. El alcance de la unidad 1 fue aprobado por el mantenedor el 2026-12-28; la aprobación del ADR se formaliza con la revisión de su PR (Issue #225).
+- Estado: aceptado por el mantenedor el 2026-12-30 (Issue #225; propuesto en la PR #256)
 - Fecha: 2026-12-28
 - Contexto: ADR 0001, ADR 0005, ADR 0007 y ADR 0012
 - Alcance: cálculo de distancias por la red de calles y origen de los datos de esa red
@@ -42,5 +42,5 @@ ADR 0001 se mantiene. La tabla de módulos del ADR 0012 se actualizará cuando l
 
 ## Cuestiones abiertas
 
-- Si la red del CDAU es suficiente: depende de la validación con recorridos de referencia (`docs/research/area-influencia-red.md`).
-- Tratamiento de los cruces sin vértice común ni nodo cercano, que no se conectan, y de las conexiones en las que interviene un puente o un túnel.
+- Si la red del CDAU basta para la herramienta completa. La validación de la unidad 1 concluyó «apta con limitaciones» (`docs/research/area-influencia-red.md`): sirve para distancias aproximadas.
+- Cuántos de los 203 cruces sin vértice común ni nodo cercano son intersecciones reales. Por ahora no se conectan y no se ha revisado la muestra. Las 5 conexiones en las que interviene un puente o un túnel se revisaron y se mantienen.

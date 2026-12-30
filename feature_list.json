@@ -1954,5 +1954,29 @@
       "Sin verificar: revisión visual del mantenedor, foco con el tabulador, lector de pantalla, móvil real, Firefox y Safari. Decididos sin consultar: PA-1 a PA-6 de la especificación (etiqueta numerada solo en el capítulo 06 con excepción en DESIGN.md, fondo verde profundo, dos columnas desde 701 px)."
     ],
     "notes": "Nivel L1. Issue #259: https://github.com/sigdeletras/qurtuba-geohub/issues/259."
+  },
+  {
+    "id": "cabecera-menu-movil",
+    "area": "publicacion",
+    "title": "Menú móvil más corto con las aplicaciones agrupadas",
+    "user_visible_behavior": "En móvil la cabecera compartida ocupa una sola fila y no más de 80 px, con las tres aplicaciones agrupadas bajo «Aplicaciones» y como máximo 4-5 entradas visibles; en escritorio las siete entradas siguen directamente accesibles.",
+    "depends_on": [],
+    "status": "accepted",
+    "verification": [
+      "A 390 px y 320 px la cabecera ocupa una sola fila (o una fila más el desplegable cerrado) y no supera 80 px de alto (comprobación manual).",
+      "Las tres aplicaciones, Catálogo, Cuaderno y Origen se alcanzan en dos interacciones como máximo, por teclado y táctil.",
+      "El desplegable es un botón con aria-expanded, se cierra con Escape y tiene foco visible.",
+      "A partir de 1100 px los enlaces a visor.html, gemelo.html, vista-aerea-3d.html, catalogo.html, cuaderno/ y origen.html siguen visibles y aria-current se conserva (test).",
+      "El test de generación del Cuaderno sigue en verde y site-chrome.ts no importa viewer-apps.ts.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [
+      "2026-12-30: implementado en feat/244-cabecera-movil (ec15ec7) por el implementador de la factoría (sonnet, effort medium); especificación docs/specs/cabecera-menu-movil.md (opus, effort high).",
+      "2026-12-30: ./init.sh ejecutado por el coordinador en el worktree, en verde, y git status --porcelain vacío. Según el implementador, 590 tests de Vitest y 9 de node --test.",
+      "2026-12-30: medidas del implementador en Chrome headless sobre el build: cabecera de 61 px a 320, 390 y 700 px en portada y Cuaderno, y a 320 y 390 px en catálogo, ficha del catálogo, Origen, Cómo se construye y un artículo; sin desbordamiento horizontal; enlaces y botón de 44 px. A 701, 1100 y 1280 px (146, 96 y 82 px) coincide con master. Toque, tabulador, Intro, Escape y foco visible comprobados con eventos emulados.",
+      "2026-12-30: validación independiente (subagente opus, effort high, sin el contexto de implementación): accept, sin hallazgos critical, high ni medium. Repitió npm test (590 tests de Vitest y 9 de node --test), npm run build y ./init.sh en verde, y midió ocho páginas en Chrome headless: 61 px a 320, 390 y 700 px; misma altura y posiciones que master a 701, 1100, 1101 y 1280 px.",
+      "2026-12-30: checks quality de la PR #266 en verde. Pendiente del mantenedor: comprobación manual descrita en la PR (revisión visual, táctil y teclado). Sin verificar: móvil real, lector de pantalla, Firefox y Safari. El estado accepted se hace efectivo al integrar la PR."
+    ],
+    "notes": "Nivel L1. Issue #244: https://github.com/sigdeletras/qurtuba-geohub/issues/244. Sin dependencias."
   }
 ]

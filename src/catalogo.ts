@@ -1,11 +1,13 @@
 import {
   FILTROS_VACIOS,
   cargarCatalogo,
+  contarCatalogo,
   contarPorTema,
   contarRecursos,
   contarRecursosPorTema,
   etiquetaConjuntos,
   etiquetaRecursos,
+  renderCifrasCatalogo,
   resumirTexto,
   escaparHtml as escapar,
   filtrarDatasets,
@@ -167,6 +169,7 @@ export function renderListado(
           atribución. Explóralos por temática, consulta su ficha, visualízalos
           en el visor o descarga el GeoJSON.
         </p>
+        ${renderCifrasCatalogo(contarCatalogo(catalogo))}
         <form class="cat-search" role="search" id="cat-form">
           <div class="cat-search__row">
             <label class="visually-hidden" for="cat-q">Buscar conjuntos de datos</label>
@@ -380,7 +383,7 @@ export async function iniciarCatalogo(root: HTMLElement): Promise<void> {
   try {
     catalogo = await cargarCatalogo();
   } catch (error) {
-    console.error(error);
+    console.warn(error);
     renderMensaje(
       root,
       "No se pudo cargar el catálogo",

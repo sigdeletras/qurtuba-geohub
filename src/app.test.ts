@@ -1,11 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ESTADO_ELEMENTOS, renderApp } from "./app";
 import { CAPTURAS } from "./app-capturas";
 import { getAplicacionesDisponibles } from "./viewer-apps";
+import { contarCatalogo, type Catalogo } from "./catalogo-data";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 function render(): HTMLElement {
   const root = document.createElement("div");
-  renderApp(root);
+  renderApp(root, null);
   return root;
 }
 
@@ -245,6 +248,52 @@ describe("renderApp", () => {
     expect(text(links[0])).toBe("Abrir el catálogo");
     expect(links[0]?.getAttribute("href")).toBe("./catalogo.html");
     expect(text(card)).not.toMatch(/\d/);
+    expect(card?.querySelector(".cat-figures")).toBeNull();
+  });
+
+  it("shows the catalogue figures computed from the versioned index", () => {
+    const indice = JSON.parse(
+      readFileSync(resolve(process.cwd(), "public/data/catalogo/index.json"), "utf8"),
+    ) as Catalogo;
+    const c = contarCatalogo(indice);
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    const root = document.createElement("div");
+    renderApp(root);
+    vi.unstubAllGlobals();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    const card = root.querySelectorAll("#capacidades .capability-card")[1];
+    const items = [...(card?.querySelectorAll(".cat-figures li") ?? [])].map((li) =>
+      text(li),
+    );
+    expect(items).toEqual([
+      `${c.tematicas.toLocaleString("es-ES")} ${c.tematicas === 1 ? "temática" : "temáticas"}`,
+      `${c.datasets.toLocaleString("es-ES")} ${c.datasets === 1 ? "dataset" : "datasets"}`,
+      `${c.recursos.toLocaleString("es-ES")} ${c.recursos === 1 ? "recurso" : "recursos"}`,
+      `${c.organismos.toLocaleString("es-ES")} ${c.organismos === 1 ? "organismo" : "organismos"}`,
+    ]);
+    const lista = card?.querySelector(".cat-figures");
+    expect(lista?.tagName).toBe("UL");
+    expect(lista?.getAttribute("role")).toBe("list");
+    expect(lista?.closest("[aria-live],[role=status]")).toBeNull();
+    expect(card?.querySelectorAll("a")).toHaveLength(1);
+  });
+
+  it("leaves the rest of the home unchanged without figures", () => {
+    const conCifras = document.createElement("div");
+    renderApp(conCifras);
+    conCifras.querySelector(".cat-figures")?.remove();
+    const sinCifras = document.createElement("div");
+    renderApp(sinCifras, null);
+    const limpia = (html: string) => html.replace(/\s+/g, " ").replace(/> </g, "><");
+    expect(limpia(conCifras.innerHTML)).toBe(limpia(sinCifras.innerHTML));
+  });
+
+  it("does not call console.error when there are no figures", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderApp(document.createElement("div"), null);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 
   it("takes the catalogue card status from ESTADO_ELEMENTOS", () => {

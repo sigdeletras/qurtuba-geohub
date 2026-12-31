@@ -1,8 +1,11 @@
 import { getAplicacionesDisponibles, urlFichaAplicacion } from "./viewer-apps";
+import { renderCifrasCatalogo, type CifrasCatalogo } from "./catalogo-data";
 import { renderCaptura } from "./app-capturas";
 import { initChapterIndex } from "./chapter-index";
 import { renderSiteFooter } from "./footer";
 import { renderSiteHeader } from "./site-chrome";
+
+declare const __CIFRAS_CATALOGO__: CifrasCatalogo | null;
 
 type Estado = "Disponible" | "En desarrollo" | "Planificado";
 
@@ -166,7 +169,10 @@ function renderAmbitos(): string {
   }).join("");
 }
 
-export function renderApp(root: HTMLElement): void {
+export function renderApp(
+  root: HTMLElement,
+  cifras: CifrasCatalogo | null = __CIFRAS_CATALOGO__,
+): void {
   root.innerHTML = `
     ${renderSiteHeader({
       homeHref: "#inicio",
@@ -309,6 +315,7 @@ export function renderApp(root: HTMLElement): void {
               en el Explorador o descargar en GeoJSON (un formato abierto de datos
               geográficos).
             </p>
+            ${renderCifrasCatalogo(cifras)}
             <a class="card-link" href="./catalogo.html">Abrir el catálogo</a>
           </article>
         </div>

@@ -3,11 +3,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
+  contarCatalogo,
   contarPorTema,
   contarRecursos,
   contarRecursosPorTema,
   etiquetaConjuntos,
   etiquetaRecursos,
+  renderCifrasCatalogo,
   resumirTexto,
   filtrarDatasets,
   filtrosDesdeUrl,
@@ -515,5 +517,142 @@ describe("contenedores y papeleras", () => {
       root.querySelector(".cat-resource .secondary-link")?.getAttribute("href"),
     ).toBe(`./${recurso.archivo}`);
     expect(root.querySelector(".cat-table")).not.toBeNull();
+  });
+});
+
+describe("contadores del catálogo", () => {
+  const recurso = (id: string) =>
+    ({ id }) as unknown as Catalogo["datasets"][number]["recursos"][number];
+  const dataset = (id: string, temas: string[], productor: string, recursos: number) =>
+    ({
+      id,
+      temas,
+      productor,
+      recursos: Array.from({ length: recursos }, (_, i) => recurso(`${id}-${i}`)),
+    }) as unknown as Catalogo["datasets"][number];
+  const tema = (id: string) => ({ id, nombre: id }) as Catalogo["temas"][number];
+
+  it("calcula temáticas con datasets, datasets, recursos y organismos", () => {
+    const ejemplo = {
+      schema_version: "1",
+      descargado: "2026-01-01",
+      temas: [tema("a"), tema("b"), tema("vacio")],
+      datasets: [
+        dataset("d1", ["a"], "Ayuntamiento de Córdoba", 2),
+        dataset("d2", ["b", "no-declarado"], "AYUNTAMIENTO  DE CORDOBA ", 3),
+        dataset("d3", ["a"], "Otro organismo", 0),
+      ],
+    } as Catalogo;
+    expect(contarCatalogo(ejemplo)).toEqual({
+      tematicas: 2,
+      datasets: 3,
+      recursos: 5,
+      organismos: 2,
+    });
+  });
+
+  it("no cuenta organismos vacíos", () => {
+    const ejemplo = {
+      temas: [],
+      datasets: [dataset("d1", [], "  ", 0), dataset("d2", [], "", 0)],
+    } as unknown as Catalogo;
+    expect(contarCatalogo(ejemplo).organismos).toBe(0);
+  });
+
+  it("devuelve ceros con un catálogo vacío", () => {
+    expect(contarCatalogo({ temas: [], datasets: [] } as unknown as Catalogo)).toEqual({
+      tematicas: 0,
+      datasets: 0,
+      recursos: 0,
+      organismos: 0,
+    });
+  });
+
+  it("etiqueta en singular y plural, en orden", () => {
+    const html = renderCifrasCatalogo({
+      tematicas: 1,
+      datasets: 2,
+      recursos: 1,
+      organismos: 2,
+    });
+    const lista = document.createElement("div");
+    lista.innerHTML = html;
+    const items = [...lista.querySelectorAll("li")].map((li) => li.textContent);
+    expect(items).toEqual(["1 temática", "2 datasets", "1 recurso", "2 organismos"]);
+    expect(lista.querySelector("ul")?.getAttribute("role")).toBe("list");
+    expect(lista.querySelector("ul")?.getAttribute("aria-label")).toBe(
+      "Contenido del catálogo",
+    );
+    expect(renderCifrasCatalogo(null)).toBe("");
+  });
+
+  it("coincide con un recuento independiente del índice versionado", () => {
+    const temasUsados = new Set(catalogo.datasets.flatMap((d) => d.temas));
+    const productores = new Set(catalogo.datasets.map((d) => d.productor));
+    let recursos = 0;
+    for (const d of catalogo.datasets) recursos += d.recursos.length;
+    expect(contarCatalogo(catalogo)).toEqual({
+      tematicas: catalogo.temas.filter((t) => temasUsados.has(t.id)).length,
+      datasets: catalogo.datasets.length,
+      recursos,
+      organismos: productores.size,
+    });
+  });
+
+  it("fija la lista de organismos del índice", () => {
+    const productores = [...new Set(catalogo.datasets.map((d) => d.productor))].sort();
+    expect(productores).toEqual([
+      "Ayuntamiento de Córdoba",
+      "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+    ]);
+  });
+
+  it("el listado muestra las cifras y el filtro no las cambia", () => {
+    const root = document.createElement("div");
+    renderListado(root, catalogo, filtrosDesdeUrl(""));
+    const leer = () =>
+      [...root.querySelectorAll(".cat-hero .cat-figures li")].map(
+        (li) => li.textContent,
+      );
+    expect(leer()).toEqual([
+      "14 temáticas",
+      "28 datasets",
+      "178 recursos",
+      "2 organismos",
+    ]);
+    expect(root.querySelectorAll(".cat-figures")).toHaveLength(1);
+    expect(
+      root.querySelector(".cat-figures")?.closest("[aria-live],[role=status]"),
+    ).toBeNull();
+    actualizarListado(root, catalogo, filtrosDesdeUrl("?tema=movilidad"));
+    expect(leer()).toEqual([
+      "14 temáticas",
+      "28 datasets",
+      "178 recursos",
+      "2 organismos",
+    ]);
+  });
+
+  it.each([
+    [
+      "503",
+      () => vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })),
+    ],
+    ["rechazo", () => vi.fn(async () => Promise.reject(new Error("red")))],
+  ])("sin índice (%s) no hay cifras ni console.error", async (_nombre, crear) => {
+    vi.stubGlobal("fetch", crear());
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const root = document.createElement("div");
+    await iniciarCatalogo(root);
+    expect(root.textContent).toContain("No se pudo cargar el catálogo");
+    expect(root.querySelector("header")).not.toBeNull();
+    expect(root.querySelector("footer")).not.toBeNull();
+    expect(root.textContent).toContain("Ir al catálogo");
+    expect(root.querySelector(".cat-figures")).toBeNull();
+    expect(error).not.toHaveBeenCalled();
+    expect(aviso).toHaveBeenCalled();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 });

@@ -1925,7 +1925,7 @@
       "lod1-ambitos-fase1",
       "compartir-vista"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Las cifras de los tres ámbitos coinciden con la tabla de referencia de la especificación, recalculada con un script independiente.",
       "Desplazar, ampliar, girar o alternar 2D/3D no cambia ninguna cifra.",
@@ -1940,7 +1940,10 @@
       "2026-12-31: 732 tests de Vitest en 43 ficheros, incluidos 12 de integración en src/gemelo-ambito.test.ts; ./init.sh y pre-commit en verde.",
       "2026-12-31: navegador (Chromium) a 320, 375, 768 y 1280 px sin errores propios de consola ni desbordamiento horizontal. Mover, ampliar, girar, inclinar y alternar 2D/3D no producen ningún cambio en el DOM del Resumen; cambio de ámbito con un solo anuncio y el foco en el selector; ocho casos de enlace y carga parcial; ficha de un edificio de otro ámbito y Escape en 2D y 3D.",
       "2026-12-31: atenuación revisada con PNOA y OSM en 2D y 3D. GeoJSON y manifiestos conservan su sha256; en public/data solo cambia ambitos.json.",
-      "Pendiente: validación independiente L2 en otra sesión. Sin probar: lector de pantalla, móviles físicos, Firefox y Safari."
+      "2026-12-31: integrada en master mediante la PR #300 (merge 15f5108).",
+      "2026-12-31: validación independiente L2 con feature-validator (claude-opus-5-6, sesión sin participación en el código) sobre master 15f5108: accept, sin bloqueantes. Los 11 criterios se cumplen. Las 30 cifras del criterio 2 coinciden con un script propio de Python y las tablas de la interfaz suman 1.370, 386 y 442 edificios. En la PR #300, comparada con su base ac2aa1e, solo cambia ambitos.json dentro de public/data; GeoJSON y manifiestos conservan su sha256.",
+      "2026-12-31: navegador en la validación: Chromium con GPU a 320, 375, 768 y 1280 px, en 2D y 3D. Mover el mapa o alternar la vista no produce ningún cambio en el DOM del Resumen; cambio de ámbito con un solo anuncio y cámara en destino también a 320 y 768 px; 14 casos de enlace y carga parcial; atenuación legible con PNOA y OSM. ./init.sh, pre-commit, 732 tests de Vitest y 370 de pytest en verde. Seguimiento no bloqueante en la sesión 130 de PROGRESS.md.",
+      "Sin probar: lector de pantalla, móviles físicos, Firefox y Safari."
     ],
     "notes": "Nivel L2. Issue #263: https://github.com/sigdeletras/qurtuba-geohub/issues/263. Especificación docs/specs/gemelo-ambito-analisis.md aprobada por el mantenedor el 2026-12-30. Unidad 1 de 3; la 2 absorberá #211 y #234."
       },

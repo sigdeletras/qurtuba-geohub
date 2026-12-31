@@ -6,7 +6,7 @@
 - Issue: [#263 — El ámbito como unidad de análisis del Gemelo urbano](https://github.com/sigdeletras/qurtuba-geohub/issues/263)
 - area: `gemelo-digital`
 - depends_on: [`separacion-tres-aplicaciones`, `lod1-ambitos-fase1`, `compartir-vista`]
-- status: `not_started`
+- status: `accepted` (2026-12-31, validación independiente; sesión 130 de `PROGRESS.md`)
 - nivel: L2 (cambia el universo de las estadísticas y su interpretación territorial; sin cambios de geometría, CRS, datum ni pipeline)
 - estado de especificación: aprobada por el mantenedor el 2026-12-30
 - origen: «Informe de evolución funcional y rediseño del Gemelo urbano» (2026-12-30) y decisiones del mantenedor de la misma fecha
@@ -237,10 +237,10 @@ El mantenedor las aprobó el 2026-12-30 junto con el resto del documento:
 
 ## Lista del validador
 
-- [ ] Se cumplen los 11 criterios y no se adelantan las unidades 2 y 3.
-- [ ] La tabla del criterio 2 se reproduce de forma independiente.
-- [ ] Ningún movimiento del mapa altera las cifras.
-- [ ] No quedan textos de «zona visible» referidos al Resumen.
-- [ ] GeoJSON y manifiestos conservan su sha256.
-- [ ] Los controles de `AGENTS.md` pasan y las evidencias están registradas.
-- [ ] La validación se hizo en una sesión distinta a la de implementación.
+- [x] Se cumplen los 11 criterios y no se adelantan las unidades 2 y 3.
+- [x] La tabla del criterio 2 se reproduce de forma independiente.
+- [x] Ningún movimiento del mapa altera las cifras.
+- [x] No quedan textos de «zona visible» referidos al Resumen.
+- [x] GeoJSON y manifiestos conservan su sha256.
+- [x] Los controles de `AGENTS.md` pasan y las evidencias están registradas.
+- [x] La validación se hizo en una sesión distinta a la de implementación.

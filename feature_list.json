@@ -2075,5 +2075,24 @@
     ],
     "evidence": [],
     "notes": "Nivel L2. Issue #225: https://github.com/sigdeletras/qurtuba-geohub/issues/225. Especificación docs/specs/area-influencia-herramienta.md aprobada por el mantenedor el 2026-12-30. La implementación espera a que separacion-tres-aplicaciones esté accepted. ADR 0012 aceptado por el mantenedor el 2026-12-30."
+  },
+  {
+    "id": "catalogo-contadores",
+    "area": "catalogo",
+    "title": "Contadores de temáticas, datasets, recursos y organismos del catálogo",
+    "user_visible_behavior": "Una persona visitante ve en el apartado de catálogo cuatro contadores (temáticas, datasets, recursos y organismos) calculados a partir del propio catálogo, de modo que sabe cuánto contiene antes de abrirlo; si el índice no carga, no se muestran cifras.",
+    "depends_on": [],
+    "status": "not_started",
+    "verification": [
+      "Cada contador muestra una cifra calculada desde el catálogo y su etiqueta, con una función única de cálculo y test sobre un catálogo de ejemplo, incluidos el catálogo vacío y los organismos repetidos.",
+      "Las cifras coinciden con el contenido real de public/data/catalogo/index.json (test contra el índice versionado).",
+      "Si el índice no carga, no hay cifras visibles ni errores en consola y el resto de la tarjeta o página sigue funcionando (test).",
+      "Los contadores son una lista con texto accesible, con contraste AA, sin desbordamiento horizontal a 320, 768 y 1280 px y sin salto de maquetación al aparecer las cifras.",
+      "El peso añadido a la portada figura en la PR; si se lee el índice, solo una petición y con carga diferida.",
+      "«Cuaderno» aparece como máximo 4 veces en el main de la portada y el resto de la portada no cambia.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1. Issue #283: https://github.com/sigdeletras/qurtuba-geohub/issues/283. Sin dependencias técnicas."
   }
 ]

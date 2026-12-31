@@ -11,6 +11,7 @@ import {
   type CapaCatalogo,
 } from "./viewer-catalog-layers";
 import { textoAtributo } from "./viewer-catalog-text";
+import { devolverFocoAlCerrar, encajarPopup } from "./viewer-popup";
 
 export {
   formatearValor,
@@ -188,6 +189,8 @@ export function crearPopupCatalogo(
       .addTo(map);
     refsMostradas = grupos.map((grupo) => grupo.ref);
     const propio = popup;
+    devolverFocoAlCerrar(map, propio);
+    encajarPopup(map, propio);
     propio.on("close", () => {
       if (popup === propio) cerrar();
     });

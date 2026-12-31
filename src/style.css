@@ -626,6 +626,17 @@ main {
 .viewer-map {
   width: 100%;
   height: 100%;
+  /* Los popups se apilan sobre el zoom, pero siguen bajo los paneles del visor. */
+  isolation: isolate;
+}
+
+.viewer-map .maplibregl-popup {
+  z-index: 3;
+}
+
+/* Con la botonera lateral, el popup cabe entre la barra y el borde derecho. */
+.viewer-map-area:has(.viewer-tool-dock.is-compact) .maplibregl-popup-content {
+  max-width: calc(100vw - 5.25rem);
 }
 
 .viewer-tools {
@@ -1245,6 +1256,21 @@ main {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   clip-path: inset(50%);
+}
+
+/*
+ * Foco del mapa con teclado. deck.gl pone `outline: none` en línea en el lienzo, así que el
+ * indicador se dibuja encima. Dos tonos, para que se vea sobre cualquier ortofoto o malla.
+ */
+.maplibregl-map:has(.maplibregl-canvas:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-shadow:
+    inset 0 0 0 3px var(--focus-ring),
+    inset 0 0 0 6px #fff;
+  pointer-events: none;
 }
 
 /* Controles de MapLibre con el tamaño táctil mínimo de la guía (44 × 44 px). */
@@ -4989,7 +5015,7 @@ main {
   cursor: pointer;
 }
 
-.catalog-load:disabled,
+.catalog-load[aria-disabled="true"],
 .catalog-layer-actions button:disabled {
   color: var(--muted);
   cursor: default;
@@ -6032,6 +6058,21 @@ dl.catalog-table-tip-body dd {
   .catalog-table-switch,
   .catalog-table-col {
     min-height: 44px;
+  }
+
+  /* Tiradores: la marca visible sigue siendo fina; crece la zona que responde al dedo. */
+  .catalog-table-resize {
+    height: 44px;
+    background: linear-gradient(var(--green-300), var(--green-300)) center / 3rem 4px
+      no-repeat var(--paper-98);
+  }
+
+  .catalog-table-colresize {
+    width: 44px;
+  }
+
+  .catalog-table thead th {
+    padding-right: 44px;
   }
 }
 

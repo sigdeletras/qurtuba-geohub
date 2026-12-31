@@ -8,6 +8,7 @@ import {
   ANCHO_COLUMNA_DEFECTO,
   ANCHO_COLUMNA_MAX,
   ANCHO_COLUMNA_MIN,
+  ANCHO_COLUMNA_MIN_TACTIL,
   anchoParaTexto,
   crearTablaAtributos,
   limitarAncho,
@@ -419,6 +420,19 @@ describe("panel inferior de la tabla de atributos", () => {
     expect(q(contenedor, ".catalog-table-panel").style.height).toBe(`${antes - 24}px`);
   });
 
+  it("arrastrar el asa cambia la altura lo que se mueve el puntero, sin saltos", () => {
+    const { contenedor, tabla } = montar();
+    tabla.abrir("a/b");
+    const asa = q(contenedor, "[data-tabla-asa]");
+    const antes = Number(asa.getAttribute("aria-valuenow"));
+    asa.dispatchEvent(new MouseEvent("pointerdown", { clientY: 300, bubbles: true }));
+    asa.dispatchEvent(new MouseEvent("pointermove", { clientY: 299 }));
+    expect(Number(asa.getAttribute("aria-valuenow"))).toBe(antes + 1);
+    asa.dispatchEvent(new MouseEvent("pointermove", { clientY: 270 }));
+    expect(Number(asa.getAttribute("aria-valuenow"))).toBe(antes + 30);
+    asa.dispatchEvent(new MouseEvent("pointerup", {}));
+  });
+
   it("el botón de ampliar conmuta la pantalla completa", () => {
     const { contenedor, tabla } = montar();
     tabla.abrir("a/b");
@@ -453,6 +467,13 @@ describe("panel inferior de la tabla de atributos", () => {
       expect(textoCelda(fila, "nota").length).toBeLessThan(LARGO.length);
       expect(textoCompleto(fila, "nota")).toBe(LARGO);
       expect(textoCompleto(fila, "inexistente")).toBe("");
+    });
+
+    it("en pantalla táctil, la columna mínima deja sitio a ordenar y al tirador", () => {
+      vi.stubGlobal("matchMedia", () => ({ matches: true }));
+      expect(limitarAncho(1)).toBe(ANCHO_COLUMNA_MIN_TACTIL);
+      expect(ANCHO_COLUMNA_MIN_TACTIL).toBeGreaterThanOrEqual(88);
+      vi.unstubAllGlobals();
     });
 
     it("ajusta el ancho con el teclado, lo restablece y lo ajusta al contenido", () => {

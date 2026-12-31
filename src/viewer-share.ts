@@ -27,7 +27,7 @@ export type EstadoCompartido = {
   /** Capas del catálogo en su orden. */
   capas?: readonly { ref: string; visible: boolean }[];
   tema?: Lod1ColorMode;
-  /** Ámbito LOD1 elegido; `null` si es el primero. */
+  /** Ámbito LOD1 activo; `null` si es el primero del registro. */
   ambito?: string | null;
   menu?: MenuHerramientas | null;
 };

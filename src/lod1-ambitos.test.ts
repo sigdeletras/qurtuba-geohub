@@ -108,6 +108,16 @@ describe("registro de ámbitos", () => {
     expect(parseAmbitosRegistry(registro, REGISTRY_URL)).toBeNull();
   });
 
+  it("lee `excluidos` y lo deja ausente si falta o no es válido", () => {
+    const leer = (overrides: Record<string, unknown>) =>
+      parseAmbitosRegistry({ ambitos: [entry(overrides)] }, REGISTRY_URL)?.[0];
+
+    expect(leer({ excluidos: 3 })?.excluidos).toBe(3);
+    expect(leer({ excluidos: 0 })?.excluidos).toBe(0);
+    expect(leer({})).not.toHaveProperty("excluidos");
+    expect(leer({ excluidos: -1 })).not.toHaveProperty("excluidos");
+  });
+
   it("formatea el ámbito con su tipo", () => {
     expect(formatAmbito({ nombre: "Santa Cruz", tipo: "nucleo-secundario" })).toBe(
       "Santa Cruz · núcleo secundario",
@@ -182,6 +192,7 @@ describe("carga combinada de ámbitos", () => {
 
     expect(load.collection.features).toHaveLength(1);
     expect(load.unavailable.map((ambito) => ambito.id)).toEqual(["b"]);
+    expect(load.primero).toBe("a");
   });
 
   it("lanza el error si fallan todos los ficheros", async () => {
@@ -244,7 +255,7 @@ describe("registro publicado", () => {
         readFileSync(resolve(dir, ambito.manifest.replace("./data/lod1/", "")), "utf8"),
       ) as {
         files: { geojson: { features: number; sha256: string } };
-        counts: { buildings: { eligible: number } };
+        counts: { buildings: { eligible: number; excluded: number } };
       };
       const content = readFileSync(file);
       const collection = parseLod1Collection(JSON.parse(content.toString("utf8")));
@@ -252,6 +263,7 @@ describe("registro publicado", () => {
       expect(collection?.features).toHaveLength(ambito.edificios);
       expect(manifest.files.geojson.features).toBe(ambito.edificios);
       expect(manifest.counts.buildings.eligible).toBe(ambito.edificios);
+      expect(manifest.counts.buildings.excluded).toBe(ambito.excluidos);
       expect(createHash("sha256").update(content).digest("hex")).toBe(
         manifest.files.geojson.sha256,
       );

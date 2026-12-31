@@ -11,6 +11,7 @@ import { renderViewerLayout } from "./viewer";
 import {
   createLod1Layer,
   createLod1SelectionPanel,
+  LOD1_ALFA_OTRO_AMBITO,
   describeLod1Building,
   formatLod1Attributes,
   lod1ConstructionColor,
@@ -35,7 +36,7 @@ import {
   SELECTED_FILL,
 } from "./viewer-lod1-legend";
 import { cadastralParcelUrl } from "./catastro";
-import { LOD1_AMBITO_NOROESTE, type Lod1Ambito } from "./lod1-ambitos";
+import { LOD1_AMBITO_NOROESTE, toAmbitoRef, type Lod1Ambito } from "./lod1-ambitos";
 import { GEMELO } from "./viewer-test-support";
 
 const NOROESTE_TEST: Lod1Ambito = LOD1_AMBITO_NOROESTE;
@@ -230,7 +231,10 @@ describe("createLod1Layer", () => {
     expect(layer.id).toBe("lod1-noroeste");
     expect(layer.props.extruded).toBe(true);
     expect(layer.props.pickable).toBe(true);
-    expect(layer.props.updateTriggers).toEqual({ getFillColor: "use|||" });
+    expect(layer.props.updateTriggers).toEqual({
+      getFillColor: "use||||",
+      getLineColor: "|",
+    });
 
     const getElevation = layer.props.getElevation as (
       feature: Lod1BuildingFeature,
@@ -255,7 +259,10 @@ describe("createLod1Layer", () => {
     expect(layer.props.filled).toBe(true);
     expect(layer.props.stroked).toBe(true);
     expect(layer.props.pickable).toBe(true);
-    expect(layer.props.updateTriggers).toEqual({ getFillColor: "use|||" });
+    expect(layer.props.updateTriggers).toEqual({
+      getFillColor: "use||||",
+      getLineColor: "|",
+    });
   });
 
   it("flattens multi-polygon buildings into render polygons per building", () => {
@@ -371,7 +378,8 @@ describe("createLod1Layer", () => {
       expect(getFillColor(firstFeature)).toEqual(DWELLING_ZERO_COLOR);
     }
     expect(layer.props.updateTriggers).toEqual({
-      getFillColor: "dwellings||1,2,3,4,12,20|",
+      getFillColor: "dwellings||1,2,3,4,12,20||",
+      getLineColor: "|",
     });
   });
 
@@ -429,7 +437,8 @@ describe("createLod1Layer", () => {
       CONSTRUCTION_COLORS[0],
     );
     expect(layer.props.updateTriggers).toEqual({
-      getFillColor: "construction|||2001,2002,2003,2007,2012,2015",
+      getFillColor: "construction|||2001,2002,2003,2007,2012,2015|",
+      getLineColor: "|",
     });
 
     const legend = lod1Legend("construction", null, scale);
@@ -698,7 +707,7 @@ describe("createLod1SelectionPanel", () => {
     expect(root.querySelector("label[for=lod1-ambito-select]")?.textContent).toBe(
       "Ámbito",
     );
-    expect(warning?.textContent).toContain("No hay edificios LOD1");
+    expect(warning?.textContent).toContain("queda fuera de la vista");
     expect(warning?.hidden).toBe(true);
 
     panel.setAmbitos(
@@ -724,19 +733,17 @@ describe("createLod1SelectionPanel", () => {
     expect(
       Array.from(select?.options ?? []).map((option) => option.textContent),
     ).toEqual([
-      "Distrito Noroeste · distrito de la cabecera",
+      "Noroeste (zona piloto) · distrito de la cabecera",
       "Santa Cruz · núcleo secundario",
     ]);
     const notice = root.querySelector<HTMLElement>("#lod1-ambitos-notice");
     expect(notice?.hidden).toBe(false);
     expect(notice?.textContent).toBe("Ámbitos no disponibles: Pol. Ind. Las Quemadas.");
 
-    if (select) {
-      select.value = "santa-cruz";
-    }
+    panel.setAmbito("santa-cruz");
+    expect(select?.value).toBe("santa-cruz");
     centerButton?.click();
     expect(onCenter).toHaveBeenCalledTimes(1);
-    expect(onCenter).toHaveBeenCalledWith("santa-cruz");
     expect(root.querySelector(".lod1-note")).toBeNull();
   });
 
@@ -1149,5 +1156,49 @@ describe("GeoJSON publicado del piloto", () => {
 
     expect(scale).toMatchObject({ min: 1900, max: 2026, hasMissing: true });
     expect(scale?.breaks).toEqual([1957, 1969, 1973, 1994, 2001, 2005]);
+  });
+});
+
+describe("createLod1Layer atenúa los demás ámbitos", () => {
+  const ambito = (id: string) => ({ ...toAmbitoRef(LOD1_AMBITO_NOROESTE), id });
+  const activo = sampleFeature({ building_id: "activo", ambito: ambito("noroeste") });
+  const otro = sampleFeature({ building_id: "otro", ambito: ambito("santa-cruz") });
+  const colores = (selectedId: string | null, ambitoId: string, extruded = true) => {
+    const layer = createLod1Layer(sampleCollection(activo), selectedId, vi.fn(), {
+      ambitoId,
+      extruded,
+    });
+    const fill = layer.props.getFillColor as unknown as (
+      feature: Lod1BuildingFeature,
+    ) => number[];
+    const line = layer.props.getLineColor as unknown as (
+      feature: Lod1BuildingFeature,
+    ) => number[];
+    return { layer, fill, line };
+  };
+  const alfa = (color: number[]) => color[3] ?? 0;
+
+  it.each(["2d", "3d"] as const)("reduce el alfa fuera del ámbito en %s", (vista) => {
+    const { fill, line } = colores(null, "noroeste", vista === "3d");
+    const factor = LOD1_ALFA_OTRO_AMBITO[vista];
+
+    expect(fill(activo)).toEqual(LOD1_USE_COLORS.residential);
+    expect(alfa(fill(otro))).toBe(Math.round(alfa(fill(activo)) * factor));
+    expect(alfa(line(otro))).toBe(Math.round(alfa(line(activo)) * factor));
+    expect(fill(otro).slice(0, 3)).toEqual(fill(activo).slice(0, 3));
+  });
+
+  it("no atenúa el edificio seleccionado y actualiza los dos accesores", () => {
+    const { fill, line, layer } = colores("otro", "noroeste");
+
+    expect(fill(otro)).toEqual(SELECTED_FILL);
+    expect(line(otro)).toEqual(line(activo));
+    const triggers = layer.props.updateTriggers;
+    const cambiado = colores("otro", "santa-cruz").layer.props.updateTriggers;
+    expect(triggers.getFillColor).not.toBe(cambiado.getFillColor);
+    expect(triggers.getLineColor).not.toBe(cambiado.getLineColor);
+    const enPlanta = colores("otro", "noroeste", false).layer.props.updateTriggers;
+    expect(triggers.getFillColor).not.toBe(enPlanta.getFillColor);
+    expect(triggers.getLineColor).not.toBe(enPlanta.getLineColor);
   });
 });

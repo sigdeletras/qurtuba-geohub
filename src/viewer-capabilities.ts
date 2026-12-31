@@ -180,7 +180,7 @@ export const CAPAS: Capa[] = [
     id: "lod1-noroeste",
     nombre: "Edificios LOD1",
     descripcion:
-      "LOD1 del Distrito Noroeste, Santa Cruz y el Pol. Ind. Las Quemadas. Se carga al activar la capa y se muestra extruido en 3D o en vista cenital en 2D; es excluyente con las teselas 3D PNOA.",
+      "LOD1 de Noroeste (zona piloto), Santa Cruz y el Pol. Ind. Las Quemadas. Se carga al activar la capa y se muestra extruido en 3D o en vista cenital en 2D; es excluyente con las teselas 3D PNOA.",
     vistas: ["2d", "3d"],
     activaPorDefecto: false,
     cargaBajoDemanda: true,
@@ -285,9 +285,9 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
   id: "edificios-noroeste",
   nombre: "Edificios 3D",
   tarea:
-    "Explorar los volúmenes LOD1 del Distrito Noroeste, Santa Cruz y el Pol. Ind. Las Quemadas y consultar sus atributos.",
+    "Explorar los volúmenes LOD1 de Noroeste (zona piloto), Santa Cruz y el Pol. Ind. Las Quemadas y consultar sus atributos.",
   resumen:
-    "Piloto de gemelo digital: 2.198 edificios de tres ámbitos (Distrito Noroeste, núcleo de Santa Cruz y Pol. Ind. Las Quemadas) como capa independiente sobre el mapa base seleccionado (PNOA por defecto), extruidos en 3D y en vista cenital en 2D, con temáticas por uso prioritario, inmuebles residenciales y fecha de construcción, resumen estadístico de la zona visible, ficha del edificio y enlaces al Catastro y a la imagen de fachada.",
+    "Piloto de gemelo digital: 2.198 edificios de tres ámbitos (Noroeste (zona piloto), núcleo de Santa Cruz y Pol. Ind. Las Quemadas) como capa independiente sobre el mapa base seleccionado (PNOA por defecto), extruidos en 3D y en vista cenital en 2D, con temáticas por uso prioritario, inmuebles residenciales y fecha de construcción, resumen estadístico por ámbito, ficha del edificio y enlaces al Catastro y a la imagen de fachada.",
   estado: "disponible",
   herramientas: ["vista-2d", "vista-3d", "seleccionar-edificio"],
   capa: "lod1-noroeste",
@@ -315,7 +315,7 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
       "Cambia el mapa base desde la barra de herramientas entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG sin perder la selección.",
       "Haz clic en un edificio para seleccionarlo y leer sus atributos en el panel Edificios.",
       "Cambia la temática entre Uso prioritario, Inmuebles residenciales y Construcción para recolorear los edificios y su leyenda.",
-      "Pulsa Resumen para consultar edificios, inmuebles residenciales y alturas de la zona visible, con gráficos por uso prioritario, inmuebles residenciales y fecha de construcción por décadas; se actualiza al desplazar o acercar el mapa.",
+      "Pulsa Resumen para consultar edificios, inmuebles residenciales y alturas del ámbito elegido, con gráficos por uso prioritario, inmuebles residenciales y fecha de construcción por décadas; las cifras solo cambian al elegir otro ámbito.",
       "Pulsa Edificios o Resumen para plegar o desplegar cada panel de forma independiente y ver el que prefieras o ambos.",
       "Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona si el encuadre actual no contiene edificios.",
       "Abre la referencia catastral o la imagen de fachada para consultar el edificio en el Catastro.",

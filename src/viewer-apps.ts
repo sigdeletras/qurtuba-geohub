@@ -156,13 +156,13 @@ const FICHA_VISTA_AEREA: FichaAplicacion = {
 
 const FICHA_GEMELO: FichaAplicacion = {
   resumen:
-    "Aplicación para analizar los edificios de Córdoba: volúmenes LOD1 de Catastro con temáticas, resumen estadístico de la zona visible y ficha del edificio, junto con el catálogo de datos abiertos y las mediciones en planta como contexto. Es la semilla del gemelo urbano y hoy cubre tres ámbitos.",
+    "Aplicación para analizar los edificios de Córdoba: volúmenes LOD1 de Catastro con temáticas, resumen estadístico por ámbito y ficha del edificio, junto con el catálogo de datos abiertos y las mediciones en planta como contexto. Es la semilla del gemelo urbano y hoy cubre tres ámbitos.",
   quePermite: `${EDIFICIOS_NOROESTE.contenidoFicha.quePermite} Además permite superponer capas del catálogo de datos abiertos y medir en planta en 2D.`,
   comoSeUsa: [
     "La aplicación se abre con la capa de edificios LOD1 activa en 3D; cambia a 2D para ver las huellas en vista cenital.",
     "Haz clic en un edificio para leer sus atributos en el panel Edificios, con enlaces a la referencia catastral y a la imagen de fachada.",
     "Cambia la temática entre Uso prioritario, Inmuebles residenciales y Construcción para recolorear los edificios y su leyenda.",
-    "Pulsa Resumen para ver estadísticas de la zona visible, que se actualizan al desplazar o acercar el mapa; despliega «Ver datos en tabla» para la alternativa tabular.",
+    "Elige un ámbito en el panel Edificios y pulsa Resumen para ver sus estadísticas, que no cambian al mover el mapa; despliega «Ver datos en tabla» para la alternativa tabular.",
     "Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.",
     "Usa el buscador, el mapa base, Catálogo y Mediciones (en 2D) como en el Explorador. Para ver el territorio sin edificios, usa el Explorador.",
     "Pulsa Compartir para copiar un enlace a la vista actual: encuadre, giro e inclinación, mapa base, capas del catálogo, temática y ámbito.",
@@ -268,7 +268,7 @@ export const ETIQUETA_MODULO: Record<ModuloId, string> = {
   "mapas-base": "Mapas base (PNOA, OpenStreetMap y Mapa Base del IGN/CNIG)",
   "mediciones-2d": "Mediciones 2D: coordenadas, distancia, longitud y área",
   catalogo: "Catálogo de datos abiertos con capas, tabla de atributos y estilo",
-  lod1: "Edificios LOD1 con temáticas, ficha del edificio y resumen de la zona visible",
+  lod1: "Edificios LOD1 con temáticas, ficha del edificio y resumen por ámbito",
   "pnoa-3d": "Teselas 3D PNOA",
   "consulta-pnoa": "Consulta de coordenadas sobre las teselas 3D PNOA",
 };

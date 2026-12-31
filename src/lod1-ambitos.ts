@@ -35,18 +35,21 @@ export type Lod1Ambito = Lod1AmbitoRef & {
   /** Caja `[oeste, sur, este, norte]` en EPSG:4326. */
   bbox: [number, number, number, number];
   edificios: number;
+  /** Edificios que el pipeline excluyó por falta de altimetría; sin dato, ausente. */
+  excluidos?: number;
 };
 
 /** Registro por defecto si `ambitos.json` falla: solo el piloto original. */
 export const LOD1_AMBITO_NOROESTE: Lod1Ambito = {
   id: "noroeste",
-  nombre: "Distrito Noroeste",
+  nombre: "Noroeste (zona piloto)",
   tipo: "cabecera-distrito",
   fuente: "Delimitación manual del piloto",
   geojson: "./data/lod1/noroeste.geojson",
   manifest: "./data/lod1/noroeste.manifest.json",
   bbox: [-4.807073, 37.882373, -4.783499, 37.898174],
   edificios: 1370,
+  excluidos: 7,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -137,6 +140,12 @@ export function parseAmbitosRegistry(
       typeof item.edificios === "number" && Number.isInteger(item.edificios)
         ? item.edificios
         : 0;
+    const excluidos =
+      typeof item.excluidos === "number" &&
+      Number.isInteger(item.excluidos) &&
+      item.excluidos >= 0
+        ? item.excluidos
+        : undefined;
     seen.add(id);
     ambitos.push({
       id,
@@ -147,6 +156,7 @@ export function parseAmbitosRegistry(
       manifest: resolveAgainst(registryUrl, manifest),
       bbox,
       edificios,
+      ...(excluidos === undefined ? {} : { excluidos }),
     });
   }
   return ambitos;

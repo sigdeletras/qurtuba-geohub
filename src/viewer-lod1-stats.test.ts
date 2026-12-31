@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { crearEstadoVisor } from "./viewer-capabilities";
 import { renderViewerLayout } from "./viewer";
 import {
   createLod1SelectionPanel,
   lod1ConstructionColor,
+  parseLod1Collection,
   type Lod1BuildingFeature,
   type Lod1Collection,
   type Lod1DwellingScale,
@@ -16,13 +19,18 @@ import {
   rgbaCss,
 } from "./viewer-lod1-legend";
 import {
-  buildLod1StatsPoints,
   createLod1StatsPanel,
   lod1FeatureCenter,
   lod1PointInBounds,
-  summarizeLod1Visible,
+  summarizeLod1Ambito,
   type Lod1StatsSummary,
 } from "./viewer-lod1-stats";
+import {
+  LOD1_AMBITO_NOROESTE,
+  parseAmbitosRegistry,
+  toAmbitoRef,
+  type Lod1Ambito,
+} from "./lod1-ambitos";
 import { GEMELO } from "./viewer-test-support";
 
 function featureAt(
@@ -65,6 +73,7 @@ function featureAt(
       construction_year: 2012,
       cadastre_url: null,
       facade_image_url: null,
+      ambito: toAmbitoRef(LOD1_AMBITO_NOROESTE),
       ...overrides,
     },
   };
@@ -106,21 +115,19 @@ function sampleSummary(): Lod1StatsSummary {
         height_m: 5,
         construction_year: null,
       }),
-      featureAt(-4.9, 37.891, {
+      featureAt(-4.795, 37.891, {
         building_id: "D",
         dwellings: 10,
         height_m: 20,
         construction_year: 2020,
+        ambito: { ...toAmbitoRef(LOD1_AMBITO_NOROESTE), id: "otro" },
       }),
     ],
   };
-  const points = buildLod1StatsPoints(collection);
-  return summarizeLod1Visible(
-    collection,
-    points,
-    { west: -4.8, south: 37.89, east: -4.79, north: 37.892 },
-    { dwellingScale: DWELLING_SCALE, constructionScale: CONSTRUCTION_SCALE },
-  );
+  return summarizeLod1Ambito(collection, "noroeste", {
+    dwellingScale: DWELLING_SCALE,
+    constructionScale: CONSTRUCTION_SCALE,
+  });
 }
 
 describe("geometría y filtrado del resumen LOD1", () => {
@@ -153,13 +160,13 @@ describe("geometría y filtrado del resumen LOD1", () => {
   });
 });
 
-describe("summarizeLod1Visible", () => {
-  it("resume edificios visibles, viviendas, alturas, usos y fechas", () => {
+describe("summarizeLod1Ambito", () => {
+  it("resume solo los edificios del ámbito: viviendas, alturas, usos y fechas", () => {
     const summary = sampleSummary();
 
-    expect(summary.totalPilot).toBe(4);
-    expect(summary.visible).toBe(3);
-    expect(summary.visiblePercent).toBe(75);
+    expect(summary.edificios).toBe(3);
+    expect(summary.residentialBuildings).toBe(1);
+    expect(summary.lowHeightQuality).toBe(3);
     expect(summary.dwellingsTotal).toBe(4);
     expect(summary.dwellingsMedian).toBe(2);
     expect(summary.dwellingsMissing).toBe(1);
@@ -198,8 +205,8 @@ describe("summarizeLod1Visible", () => {
 
     expect(summary.constructions.minYear).toBe(2001);
     expect(summary.constructions.maxYear).toBe(2020);
-    expect(summary.constructions.visibleMinYear).toBe(2001);
-    expect(summary.constructions.visibleMaxYear).toBe(2012);
+    expect(summary.constructions.ambitoMinYear).toBe(2001);
+    expect(summary.constructions.ambitoMaxYear).toBe(2012);
     expect(summary.constructions.medianYear).toBe(2006.5);
     expect(summary.constructions.missing).toBe(1);
     expect(summary.constructions.bars).toHaveLength(3);
@@ -221,20 +228,15 @@ describe("summarizeLod1Visible", () => {
     );
   });
 
-  it("devuelve un resumen vacío cuando no hay edificios en el encuadre", () => {
+  it("devuelve un resumen vacío para un ámbito sin edificios", () => {
     const collection: Lod1Collection = {
       type: "FeatureCollection",
       features: [featureAt(-4.9, 37.891)],
     };
-    const summary = summarizeLod1Visible(collection, buildLod1StatsPoints(collection), {
-      west: -4.8,
-      south: 37.89,
-      east: -4.79,
-      north: 37.892,
-    });
+    const summary = summarizeLod1Ambito(collection, "otro");
 
-    expect(summary.visible).toBe(0);
-    expect(summary.visiblePercent).toBe(0);
+    expect(summary.edificios).toBe(0);
+    expect(summary.residentialBuildings).toBe(0);
     expect(summary.dwellingsTotal).toBe(0);
     expect(summary.dwellingsMedian).toBeNull();
     expect(summary.heightMedian).toBeNull();
@@ -242,13 +244,11 @@ describe("summarizeLod1Visible", () => {
     expect(summary.uses).toEqual([]);
     expect(summary.constructions.medianYear).toBeNull();
     expect(summary.constructions.bars.every((bar) => bar.count === 0)).toBe(true);
-    expect(summary.constructions.visibleMinYear).toBeNull();
+    expect(summary.constructions.ambitoMinYear).toBeNull();
   });
 });
 
 describe("histograma de fecha de construcción por décadas", () => {
-  const BOUNDS = { west: -4.8, south: 37.89, east: -4.79, north: 37.892 };
-
   function decadeCollection(): Lod1Collection {
     const years: Array<number | null> = [1900, 1969, 1969, 1975, 2001, 2026, null];
     return {
@@ -261,11 +261,7 @@ describe("histograma de fecha de construcción por décadas", () => {
 
   it("agrupa por décadas completas desde 1900 hasta 2020 y cuenta el sin dato", () => {
     const collection = decadeCollection();
-    const summary = summarizeLod1Visible(
-      collection,
-      buildLod1StatsPoints(collection),
-      BOUNDS,
-    );
+    const summary = summarizeLod1Ambito(collection, "noroeste");
     const { constructions } = summary;
 
     expect(constructions.bars).toHaveLength(13);
@@ -279,8 +275,8 @@ describe("histograma de fecha de construcción por décadas", () => {
     expect(constructions.bars[12]).toMatchObject({ decade: 2020, count: 1 });
     expect(constructions.bars.reduce((sum, bar) => sum + bar.count, 0)).toBe(6);
     expect(constructions.missing).toBe(1);
-    expect(constructions.visibleMinYear).toBe(1900);
-    expect(constructions.visibleMaxYear).toBe(2026);
+    expect(constructions.ambitoMinYear).toBe(1900);
+    expect(constructions.ambitoMaxYear).toBe(2026);
     expect(constructions.medianYear).toBe(1972);
   });
 
@@ -293,9 +289,7 @@ describe("histograma de fecha de construcción por décadas", () => {
     );
     const panel = createLod1StatsPanel(root);
     const collection = decadeCollection();
-    panel.update(
-      summarizeLod1Visible(collection, buildLod1StatsPoints(collection), BOUNDS),
-    );
+    panel.update(summarizeLod1Ambito(collection, "noroeste"), LOD1_AMBITO_NOROESTE);
 
     const section = root.querySelectorAll(".lod1-stats-chart")[2];
     expect(section?.querySelector("h3")?.textContent).toBe("Fecha de construcción");
@@ -335,9 +329,6 @@ describe("panel de resumen LOD1", () => {
     expect(toggle?.getAttribute("aria-controls")).toBe("lod1-stats-panel");
     expect(toggle?.closest(".viewer-toolbar")).not.toBeNull();
     expect(panel?.hidden).toBe(true);
-    expect(panel?.textContent).toContain(
-      "Los edificios excluidos por falta de altimetría (12 en los tres ámbitos) no se incluyen",
-    );
     expect(panel?.textContent).toContain("no es una estadística oficial");
 
     const otras = document.createElement("div");
@@ -394,7 +385,7 @@ describe("panel de resumen LOD1", () => {
     expect(selectionContainer?.hidden).toBe(false);
   });
 
-  it("retira el listener de documento al disponer el panel", () => {
+  it("Escape solo cierra el panel con el foco dentro de él", () => {
     const root = document.createElement("div");
     document.body.appendChild(root);
     renderViewerLayout(
@@ -403,15 +394,65 @@ describe("panel de resumen LOD1", () => {
       GEMELO,
     );
     const panel = createLod1StatsPanel(root);
-    const toggle = root.querySelector<HTMLButtonElement>("#lod1-stats-toggle");
-    toggle?.click();
+    root.querySelector<HTMLButtonElement>("#lod1-stats-toggle")?.click();
+    const escape = () => new KeyboardEvent("keydown", { key: "Escape", bubbles: true });
+
+    document.body.dispatchEvent(escape());
+    root.querySelector("#cordoba-map")?.dispatchEvent(escape());
     expect(panel.isOpen()).toBe(true);
 
-    panel.dispose();
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-
-    expect(panel.isOpen()).toBe(true);
+    root.querySelector("#lod1-stats-close")?.dispatchEvent(escape());
+    expect(panel.isOpen()).toBe(false);
     root.remove();
+  });
+
+  it("show abre sin avisar ni mover el foco", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
+    );
+    const onOpen = vi.fn();
+    const panel = createLod1StatsPanel(root, { onOpen });
+    panel.show();
+
+    expect(panel.isOpen()).toBe(true);
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("muestra el universo del ámbito y omite los excluidos si no constan", () => {
+    const root = document.createElement("div");
+    renderViewerLayout(
+      root,
+      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+      GEMELO,
+    );
+    const panel = createLod1StatsPanel(root);
+    const universe = () =>
+      root.querySelector("#lod1-stats-universe")?.textContent ?? "";
+
+    panel.update(sampleSummary(), LOD1_AMBITO_NOROESTE);
+    expect(universe()).toContain("Excluidos por falta de altimetría: 7.");
+    expect(universe()).toContain("Con altura de calidad «baja»: 3.");
+    expect(universe()).toContain("no es el límite oficial del distrito");
+    expect(root.querySelector("#lod1-stats-charts")?.textContent).toContain(
+      "1 de 3 edificios tiene inmuebles residenciales.",
+    );
+
+    const sinDato: Lod1Ambito = {
+      ...LOD1_AMBITO_NOROESTE,
+      id: "santa-cruz",
+      nombre: "Santa Cruz",
+    };
+    delete sinDato.excluidos;
+    panel.update(sampleSummary(), sinDato);
+    expect(universe()).not.toContain("Excluidos");
+    expect(universe()).not.toContain("límite oficial");
+    expect(root.querySelector("#lod1-stats-scope")?.textContent).toBe(
+      "Santa Cruz: 3 edificios",
+    );
   });
 
   it("abre, carga, actualiza y cierra con botón, Escape y estado vacío", () => {
@@ -434,7 +475,7 @@ describe("panel de resumen LOD1", () => {
 
     expect(panel.isOpen()).toBe(false);
     expect(element?.hidden).toBe(true);
-    expect(charts?.textContent).toContain("Sin edificios visibles.");
+    expect(charts?.textContent).toContain("Sin edificios en el ámbito.");
 
     toggle?.click();
     expect(panel.isOpen()).toBe(true);
@@ -455,9 +496,8 @@ describe("panel de resumen LOD1", () => {
     );
 
     const summary = sampleSummary();
-    panel.update(summary);
-    expect(scope?.textContent).toContain("3 edificios visibles");
-    expect(scope?.textContent).toContain("75 % de la capa (4)");
+    panel.update(summary, LOD1_AMBITO_NOROESTE);
+    expect(scope?.textContent).toBe("Noroeste (zona piloto): 3 edificios");
     const cards = Array.from(kpis?.querySelectorAll(".lod1-stats-kpi") ?? []);
     expect(cards).toHaveLength(3);
     expect(cards[0]?.textContent).toContain("Edificios");
@@ -533,29 +573,12 @@ describe("panel de resumen LOD1", () => {
     expect(tables[2]?.textContent).toContain("2000–2009");
     expect(tables[2]?.textContent).toContain("Sin dato");
 
-    panel.update({
-      ...summary,
-      visible: 0,
-      visiblePercent: 0,
-      dwellingsTotal: 0,
-      dwellingsMedian: null,
-      dwellingsMissing: 0,
-      heightMedian: null,
-      heightMax: null,
-      uses: [],
-      dwellings: [],
-      constructions: {
-        bars: [],
-        minYear: null,
-        maxYear: null,
-        visibleMinYear: null,
-        visibleMaxYear: null,
-        medianYear: null,
-        missing: 0,
-      },
-    });
-    expect(scope?.textContent).toBe("0 edificios visibles de 4 de la capa");
-    expect(charts?.textContent).toContain("Acerca o desplaza el mapa");
+    panel.update(
+      summarizeLod1Ambito({ type: "FeatureCollection", features: [] }, "noroeste"),
+      LOD1_AMBITO_NOROESTE,
+    );
+    expect(scope?.textContent).toBe("Noroeste (zona piloto): 0 edificios");
+    expect(charts?.textContent).toContain("Sin edificios en el ámbito.");
     expect(charts?.querySelector(".lod1-stats-svg")).toBeNull();
     expect(table?.childElementCount).toBe(0);
     expect(details?.hidden).toBe(true);
@@ -577,4 +600,69 @@ describe("panel de resumen LOD1", () => {
     panel.close();
     expect(panel.isOpen()).toBe(false);
   });
+});
+
+describe("cifras de referencia con los datos publicados", () => {
+  const dir = resolve(process.cwd(), "public/data/lod1");
+  const readJson = <T>(name: string): T =>
+    JSON.parse(readFileSync(resolve(dir, name), "utf8")) as T;
+  const ambitos =
+    parseAmbitosRegistry(readJson("ambitos.json"), "./data/lod1/ambitos.json") ?? [];
+  const collection: Lod1Collection = {
+    type: "FeatureCollection",
+    features: ambitos.flatMap((ambito) =>
+      (parseLod1Collection(readJson(`${ambito.id}.geojson`))?.features ?? []).map(
+        (feature) => ({
+          ...feature,
+          properties: { ...feature.properties, ambito: toAmbitoRef(ambito) },
+        }),
+      ),
+    ),
+  };
+  const sum = (items: ReadonlyArray<{ count: number }>): number =>
+    items.reduce((total, item) => total + item.count, 0);
+
+  // Tabla del criterio 2 de la spec `gemelo-ambito-analisis`.
+  it.each([
+    ["noroeste", 1370, 15981, 1, 9.93, 33.98, 1982, 2, 5, 825, 7, 1287],
+    ["santa-cruz", 386, 328, 1, 6.61, 19.96, 1980, 1, 1, 142, 1, 308],
+    ["las-quemadas", 442, 1, 0, 8.075, 32.37, 1995, 2, 2, 33, 4, 1],
+  ])(
+    "reproduce la tabla en %s",
+    (
+      id,
+      edificios,
+      inmuebles,
+      medianaInmuebles,
+      alturaMediana,
+      alturaMaxima,
+      anio,
+      sinAnio,
+      usoSinDeclarar,
+      calidadBaja,
+      excluidos,
+      residenciales,
+    ) => {
+      const summary = summarizeLod1Ambito(collection, id);
+
+      expect(summary.edificios).toBe(edificios);
+      expect(summary.dwellingsTotal).toBe(inmuebles);
+      expect(summary.dwellingsMedian).toBe(medianaInmuebles);
+      expect(summary.heightMedian).toBeCloseTo(alturaMediana, 6);
+      expect(summary.heightMax).toBeCloseTo(alturaMaxima, 6);
+      expect(Math.round(summary.constructions.medianYear ?? 0)).toBe(anio);
+      expect(summary.constructions.missing).toBe(sinAnio);
+      expect(summary.uses.find((item) => item.use === "unknown")?.count).toBe(
+        usoSinDeclarar,
+      );
+      expect(summary.lowHeightQuality).toBe(calidadBaja);
+      expect(summary.residentialBuildings).toBe(residenciales);
+      expect(ambitos.find((item) => item.id === id)?.excluidos).toBe(excluidos);
+      expect(sum(summary.uses)).toBe(edificios);
+      expect(sum(summary.dwellings) + summary.dwellingsMissing).toBe(edificios);
+      expect(sum(summary.constructions.bars) + summary.constructions.missing).toBe(
+        edificios,
+      );
+    },
+  );
 });

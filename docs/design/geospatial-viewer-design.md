@@ -161,6 +161,8 @@ Puede encajar en el Laboratorio de ideas o en piezas editoriales. No debe conver
 
 La arquitectura estática de la v1 no ofrece consultas dinámicas de servidor ni cruces complejos (ADR 0001). Los dashboards iniciales deben trabajar con agregados o distribuciones generadas previamente. No introducir una API, base de datos o motor analítico en tiempo de ejecución sin revisar la arquitectura mediante ADR.
 
+**Excepción (spec `gemelo-ambito-analisis`, #263):** el Gemelo urbano calcula en el navegador recuentos y medianas por ámbito sobre los edificios LOD1 ya descargados. No cubre otros datos, cruces ni consultas. Se revisa si los edificios publicados superan 10.000 o si el cálculo tarda más de 50 ms en un móvil de gama media (umbrales orientativos, sin medición previa).
+
 ### 4.9 Dashboard territorial 3D con indicadores y dimensión temporal
 
 **Uso:** monitorizar o interpretar un ámbito urbano cuando la forma, la distribución espacial o la evolución temporal de los datos aporten contexto relevante. Es una composición especializada del dashboard con mapa enlazado (4.8) y la vista 3D (4.11), no una plantilla general para todas las áreas.
@@ -184,7 +186,7 @@ La arquitectura estática de la v1 no ofrece consultas dinámicas de servidor ni
 
 **Restricciones para Qurtuba Geohub:**
 
-- La arquitectura estática de la v1 requiere que los indicadores y agregados se preparen en el pipeline y se publiquen como ficheros estáticos. El patrón no habilita consultas dinámicas, una API, una base de datos ni un motor analítico en navegador.
+- La arquitectura estática de la v1 requiere que los indicadores y agregados se preparen en el pipeline y se publiquen como ficheros estáticos. El patrón no habilita consultas dinámicas, una API, una base de datos ni un motor analítico en navegador. La única excepción es la descrita en 4.8 (recuentos y medianas por ámbito del Gemelo urbano).
 - La geometría, los indicadores y las capas solo se muestran en las áreas donde la capacidad correspondiente esté asignada y su cobertura validada. No se presupone que todas las áreas dispongan de la misma temática.
 - El modo 3D utiliza el stack aceptado MapLibre GL JS + deck.gl (ADR 0002). La referencia visual no justifica incorporar CesiumJS ni sustituir el motor aprobado.
 - La línea temporal solo puede ofrecer periodos para los que existan observaciones o agregados publicados. Las instantáneas periódicas no deben presentarse como histórico continuo ni como tiempo real.
@@ -217,7 +219,7 @@ Decisiones vigentes:
 
 - MapLibre GL JS + deck.gl es el motor de visualización aceptado (ADR 0002).
 - Las teselas PNOA/LiDAR aportan contexto visual y el LOD1 derivado de Catastro INSPIRE aporta objetos interactivos y analíticos (ADR 0003).
-- El visor único actual implementa ortofotografía PNOA 2D, mapas base alternativos, teselas 3D PNOA bajo demanda y el piloto LOD1 del Distrito Noroeste como capa independiente en 2D/3D. PNOA 3D y LOD1 pueden activarse a la vez como contexto visual, sin declarar co-registro vertical ni habilitar mediciones combinadas; IoT y análisis siguen sin implementarse.
+- El visor único actual implementa ortofotografía PNOA 2D, mapas base alternativos, teselas 3D PNOA bajo demanda y el piloto LOD1 de Noroeste (zona piloto) y otros dos ámbitos como capa independiente en 2D/3D. PNOA 3D y LOD1 pueden activarse a la vez como contexto visual, sin declarar co-registro vertical ni habilitar mediciones combinadas; IoT y análisis siguen sin implementarse.
 
 CesiumJS, el globo completo y otras alternativas no sustituyen el stack aprobado. Si una necesidad temporal o de 3D Tiles dinámicos demuestra que el stack actual no es suficiente, se documentará una evaluación y, si procede, un ADR antes de cambiarlo.
 

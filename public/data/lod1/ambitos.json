@@ -3,7 +3,7 @@
   "ambitos": [
     {
       "id": "noroeste",
-      "nombre": "Distrito Noroeste",
+      "nombre": "Noroeste (zona piloto)",
       "tipo": "cabecera-distrito",
       "fuente": "Delimitación manual del piloto (no es el límite oficial del distrito)",
       "geojson": "noroeste.geojson",
@@ -14,7 +14,8 @@
         -4.783499,
         37.898174
       ],
-      "edificios": 1370
+      "edificios": 1370,
+      "excluidos": 7
     },
     {
       "id": "santa-cruz",
@@ -29,7 +30,8 @@
         -4.628701,
         37.736484
       ],
-      "edificios": 386
+      "edificios": 386,
+      "excluidos": 1
     },
     {
       "id": "las-quemadas",
@@ -44,7 +46,8 @@
         -4.705852,
         37.912228
       ],
-      "edificios": 442
+      "edificios": 442,
+      "excluidos": 4
     }
   ]
 }

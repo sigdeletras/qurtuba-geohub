@@ -143,6 +143,8 @@ export type Lod1Selection = {
   cadastreUrl: string | null;
   facadeImageUrl: string | null;
   ambito: string | null;
+  /** Procedencia de la delimitación del ámbito, tal como consta en el registro. */
+  ambitoFuente: string | null;
   address: Lod1AddressInfo;
 };
 
@@ -157,6 +159,8 @@ export type Lod1Attribute = {
   label: string;
   value: string;
   href?: string;
+  /** Texto secundario visible bajo el valor. */
+  note?: string;
   /** Ayuda contextual del campo, mostrada bajo demanda. */
   help?: string;
 };
@@ -957,6 +961,7 @@ export function describeLod1Building(
     cadastreUrl: properties.cadastre_url,
     facadeImageUrl: properties.facade_image_url,
     ambito: properties.ambito ? formatAmbito(properties.ambito) : null,
+    ambitoFuente: properties.ambito?.fuente ?? null,
   };
 }
 
@@ -1000,7 +1005,15 @@ export function formatLod1Sections(selection: Lod1Selection): Lod1FichaSection[]
     {
       id: "location",
       title: "Localización",
-      rows: [{ label: "Ámbito", value: selection.ambito ?? "No disponible" }],
+      rows: [
+        {
+          label: "Ámbito",
+          value: selection.ambito ?? "No disponible",
+          ...(selection.ambitoFuente
+            ? { note: `Fuente: ${selection.ambitoFuente}` }
+            : {}),
+        },
+      ],
     },
     {
       id: "use",
@@ -1220,7 +1233,7 @@ const ASYNC_ROW_ATTRIBUTE = "data-lod1-async";
 
 function appendAttributeRow(
   list: HTMLElement,
-  { label, value, href, help }: Lod1Attribute,
+  { label, value, href, help, note }: Lod1Attribute,
   helpId: string | null,
   isAsync = false,
 ): void {
@@ -1248,6 +1261,12 @@ function appendAttributeRow(
     definition.append(anchor);
   } else {
     definition.textContent = value;
+  }
+  if (note) {
+    const detail = document.createElement("span");
+    detail.className = "lod1-attribute-note";
+    detail.textContent = note;
+    definition.append(" ", detail);
   }
   if (isAsync) {
     term.setAttribute(ASYNC_ROW_ATTRIBUTE, "");

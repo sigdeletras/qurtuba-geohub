@@ -1674,6 +1674,12 @@ main {
   overflow-wrap: anywhere;
 }
 
+.lod1-attribute-note {
+  display: block;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
 .lod1-attribute-link {
   color: var(--signal-ink);
   font-weight: 650;

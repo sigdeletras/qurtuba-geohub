@@ -1234,6 +1234,11 @@ main {
 }
 
 .view-button[aria-pressed="true"],
+.tool-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 .tool-button[aria-pressed="true"],
 .tool-button[aria-expanded="true"] {
   background: var(--color-accent);
@@ -5951,6 +5956,22 @@ dl.catalog-table-tip-body dd {
 .catalog-symbol-note {
   margin: 0;
   font-size: 0.8rem;
+}
+
+.catalog-resource-symbols {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 16px;
+}
+
+.catalog-layer-state {
+  margin: 0;
+  padding: 0 0 0.2rem;
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
 /* Panel estrecho: la etiqueta de cada control pasa a su propia línea. */

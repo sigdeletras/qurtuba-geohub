@@ -17,10 +17,12 @@ import {
 import {
   controlesEstilo,
   colorConOpacidad,
+  estiloPorDefecto,
   leyendaRecurso,
   opacidadesEstilo,
   type CampoColor,
   type CapaCatalogo,
+  type EstadoDescarga,
   type EstiloCapa,
   type GestorCapasCatalogo,
   esCapaPuntosMasiva,
@@ -107,6 +109,8 @@ export function renderResultados(
   datasets: Dataset[],
   cargadas: Set<string>,
   cargando: Set<string>,
+  /** Estilo actual de las capas de la lista; las demás muestran el predeterminado. */
+  estilos: ReadonlyMap<string, EstiloCapa> = new Map(),
 ): string {
   if (datasets.length === 0) {
     return `<p class="catalog-empty">Ningún conjunto de datos coincide con la búsqueda.</p>`;
@@ -129,7 +133,7 @@ export function renderResultados(
                   : "Cargar capa";
               return `
               <li>
-                <span class="catalog-swatch" style="background:${escapar(dataset.color)}" aria-hidden="true"></span>
+                <span class="catalog-resource-symbols" aria-hidden="true">${renderSimbolos(dataset, recurso, estilos.get(ref) ?? estiloPorDefecto(dataset, recurso))}</span>
                 <span class="catalog-resource-name">${escapar(recurso.nombre)}</span>
                 <button type="button" class="catalog-load" data-catalog-load="${escapar(ref)}"
                   aria-label="${etiqueta} · ${escapar(recurso.nombre)}"${estaCargada || estaCargando ? ' aria-disabled="true"' : ""}>${etiqueta}</button>
@@ -216,6 +220,7 @@ function renderControlesColor(
   ref: string,
   nombre: string,
   campos: string[],
+  conDatos: boolean,
 ): string {
   const opacidad = opacidadesEstilo(recurso, estilo);
   const controles = controlesEstilo(recurso)
@@ -232,7 +237,7 @@ function renderControlesColor(
   return `<div class="catalog-style" role="group" aria-label="Simbología de ${nombre}">
             <p class="catalog-legend-title">Color</p>
             ${controles}
-            ${renderControlesSimbolo(recurso, estilo, ref, nombre, campos)}
+            ${renderControlesSimbolo(recurso, estilo, ref, nombre, campos, conDatos)}
             <button type="button" data-catalog-action="restablecer" data-ref="${ref}">Restablecer simbología</button>
           </div>`;
 }
@@ -246,6 +251,7 @@ function renderControlesSimbolo(
   ref: string,
   nombre: string,
   campos: string[],
+  conDatos: boolean,
 ): string {
   const atributos = (campo: CampoSimbolo, etiqueta: string): string =>
     `data-catalog-simbolo="${campo}" data-ref="${ref}" aria-label="${etiqueta} de ${nombre}"`;
@@ -284,7 +290,11 @@ function renderControlesSimbolo(
   if (tieneGeometria(recurso, "poligono")) {
     bloques.push(lista("trama", "Trama", TRAMAS, estilo.trama ?? "solido"));
   }
-  if (campos.length > 0) {
+  if (!conDatos) {
+    bloques.push(
+      `<p class="catalog-symbol-note">Las etiquetas estarán disponibles cuando se descarguen los datos de la capa.</p>`,
+    );
+  } else if (campos.length > 0) {
     bloques.push(
       lista(
         "etiquetaCampo",
@@ -318,6 +328,7 @@ export function renderCapas(
   catalogo: Catalogo,
   capas: CapaCatalogo[],
   camposDe: (ref: string) => string[] = () => [],
+  estadoDe: (ref: string) => EstadoDescarga = () => "lista",
 ): string {
   if (capas.length === 0) {
     return `<p class="catalog-empty">Aún no hay capas cargadas. Ábrelas desde «Catálogo».</p>`;
@@ -330,11 +341,18 @@ export function renderCapas(
       const nombre = escapar(recurso.nombre);
       const ref = escapar(capa.ref);
       const entidades = recurso.entidades.toLocaleString("es-ES");
+      const estado = estadoDe(capa.ref);
+      const aviso =
+        estado === "cargando"
+          ? "Cargando…"
+          : estado === "fallida"
+            ? "No se pudo cargar. Actívala para reintentar."
+            : "";
       return `
       <li class="catalog-layer${capa.visible ? "" : " is-hidden"}" data-layer-ref="${ref}">
         <div class="catalog-layer-row">
           <button type="button" class="catalog-icon-button catalog-handle" data-catalog-handle data-ref="${ref}" title="Arrastrar para reordenar" aria-label="Reordenar ${nombre}, posición ${indice + 1} de ${capas.length}. Usa las flechas arriba y abajo.">${ICONO_ASA}</button>
-          <label class="catalog-layer-target"><input type="checkbox" class="catalog-layer-check" data-catalog-action="visibilidad" data-ref="${ref}" aria-label="Mostrar ${nombre}"${capa.visible ? " checked" : ""} /></label>
+          <label class="catalog-layer-target"><input type="checkbox" class="catalog-layer-check" data-catalog-action="visibilidad" data-ref="${ref}" aria-label="Mostrar ${nombre}"${aviso ? ` aria-describedby="catalog-estado-${indice}"` : ""}${capa.visible ? " checked" : ""} /></label>
           <span class="catalog-layer-symbols" data-layer-symbols aria-hidden="true">${renderSimbolos(dataset, recurso, capa.estilo)}</span>
           <span class="catalog-layer-name" title="${nombre}">${nombre}</span>
           <span class="catalog-layer-count" title="${entidades} elementos">${entidades}<span class="visually-hidden"> elementos</span></span>
@@ -343,7 +361,7 @@ export function renderCapas(
             <button type="button" class="catalog-icon-button" data-catalog-action="tabla" data-ref="${ref}" aria-expanded="false" aria-controls="catalog-table-panel" aria-label="Tabla de atributos de ${nombre}" title="Tabla de atributos">${ICONO_TABLA}</button>
             <button type="button" class="catalog-icon-button" data-catalog-action="quitar" data-ref="${ref}" aria-label="Quitar ${nombre}" title="Quitar">${ICONO_QUITAR}</button>
           </span>
-        </div>
+        </div>${aviso ? `\n        <p class="catalog-layer-state" id="catalog-estado-${indice}">${aviso}</p>` : ""}
         <div class="catalog-layer-info" id="catalog-info-${indice}" hidden>
           <dl>
             <div><dt>Conjunto de datos</dt><dd>${escapar(dataset.titulo)}</dd></div>
@@ -353,7 +371,7 @@ export function renderCapas(
             <div><dt>Actualizado</dt><dd>${formatearFecha(dataset.actualizado)}</dd></div>
             <div><dt>Contenido</dt><dd>${entidades} entidades · ${formatearBytes(recurso.bytes)}</dd></div>
           </dl>
-          ${renderControlesColor(recurso, capa.estilo, ref, nombre, camposDe(capa.ref))}
+          ${renderControlesColor(recurso, capa.estilo, ref, nombre, camposDe(capa.ref), estado === "lista")}
           <p class="catalog-legend-title">Leyenda</p>
           <ul class="catalog-legend">${renderLeyenda(dataset, recurso, capa.estilo)}</ul>
           <div class="catalog-layer-links">
@@ -482,7 +500,8 @@ export function setupPanelesCatalogo(
       : null;
     const ref = enfocado?.dataset.catalogLoad;
     const enlace = enfocado?.getAttribute("href");
-    resultados.innerHTML = renderResultados(datasets, cargadas, cargando);
+    const estilos = new Map(gestor.capas().map((capa) => [capa.ref, capa.estilo]));
+    resultados.innerHTML = renderResultados(datasets, cargadas, cargando, estilos);
     // El repintado sustituye el control enfocado: el foco pasa a su equivalente.
     if (ref) {
       resultados
@@ -494,6 +513,33 @@ export function setupPanelesCatalogo(
         ?.focus({ preventScroll: true });
     }
     recuento.textContent = `${etiquetaConjuntos(datasets.length)} · ${etiquetaRecursos(contarRecursos(datasets))}`;
+  };
+
+  /** Atributos que identifican un control de una fila para devolverle el foco. */
+  const ATRIBUTOS_CONTROL = [
+    "data-catalog-action",
+    "data-catalog-color",
+    "data-catalog-transparencia",
+    "data-catalog-simbolo",
+  ];
+
+  /** Última tabla pedida mientras se descargan sus datos. */
+  let tablaPedida: string | null = null;
+
+  const alternarTabla = (ref: string): void => {
+    const tabla = opciones.tabla;
+    if (!tabla) return;
+    tablaPedida = null;
+    if (tabla.abiertaRef() === ref || gestor.datos(ref)) {
+      tabla.alternar(ref);
+      return;
+    }
+    tablaPedida = ref;
+    void gestor.obtenerDatos(ref).then((datos) => {
+      if (tablaPedida !== ref) return;
+      tablaPedida = null;
+      if (datos && tabla.abiertaRef() !== ref) tabla.alternar(ref);
+    });
   };
 
   // Mientras se edita un color no se repinta la lista (se perdería el selector).
@@ -509,10 +555,16 @@ export function setupPanelesCatalogo(
     const refEnfocada = enfocado?.dataset.ref;
     const accionEnfocada = enfocado?.hasAttribute("data-catalog-handle")
       ? "[data-catalog-handle]"
-      : enfocado?.dataset.catalogAction
-        ? `[data-catalog-action="${enfocado.dataset.catalogAction}"]`
-        : null;
-    listaCapas.innerHTML = renderCapas(catalogo, capas, gestor.campos);
+      : (ATRIBUTOS_CONTROL.flatMap((atributo) => {
+          const valor = enfocado?.getAttribute(atributo);
+          return valor ? [`[${atributo}="${valor}"]`] : [];
+        })[0] ?? null);
+    listaCapas.innerHTML = renderCapas(
+      catalogo,
+      capas,
+      gestor.campos,
+      gestor.estadoDescarga,
+    );
     for (const ref of abiertasInfo) {
       const boton = listaCapas.querySelector<HTMLButtonElement>(
         `[data-catalog-action="info"][data-ref="${CSS.escape(ref)}"]`,
@@ -885,11 +937,12 @@ export function setupPanelesCatalogo(
         gestor.encuadrar(ref);
         break;
       case "tabla":
-        opciones.tabla?.alternar(ref);
+        alternarTabla(ref);
         break;
       case "quitar": {
         const indice = gestor.capas().findIndex((capa) => capa.ref === ref);
         abiertos.delete(ref);
+        if (tablaPedida === ref) tablaPedida = null;
         gestor.quitar(ref);
         // El foco pasa a la capa siguiente, a la anterior o, sin capas, al botón del panel.
         const restantes = gestor.capas();

@@ -39,6 +39,8 @@ export type VistaEnlazada = {
   ocultas: string[];
   tema?: Lod1ColorMode;
   ambito?: string;
+  /** Temática del catálogo que se abre entera; solo en el Explorador. */
+  tematica?: string;
   /** Valores no válidos o ajustados, para anunciarlos. */
   avisos: string[];
 };
@@ -149,6 +151,12 @@ export function leerVista(
     if (ocultas.some((ref) => !refs.includes(ref))) {
       avisos.push("El enlace oculta capas que no incluye; se han ignorado.");
     }
+  }
+
+  // `catalogo` es explícito: si viene con capas, `tematica` no se tiene en cuenta.
+  if (app.id === "explorador" && !params.get(CATALOGO_PARAM)) {
+    const tematica = params.get("tematica");
+    if (tematica) resultado.tematica = tematica;
   }
 
   if (tieneModulo(app, "lod1")) {

@@ -38,7 +38,6 @@ import {
   CATALOGO_PARAM,
   atribucionesCatalogo,
   crearGestorCapasCatalogo,
-  insertarSegunOrden,
   parsearReferencias,
   serializarReferencias,
   type CapaCatalogo,
@@ -50,6 +49,7 @@ import {
   setupPanelesCatalogo,
   type PanelesCatalogo,
 } from "./viewer-catalog-panels";
+import { capasDeTema } from "./catalogo-presentacion";
 import { crearPopupCatalogo, type PopupCatalogo } from "./viewer-catalog-popup";
 import {
   crearResalte,
@@ -347,6 +347,28 @@ const ESPERA_TESELAS_MS = 5000;
 /** Plazo sin ninguna tesela visible aunque el servicio no devuelva errores (petición colgada). */
 const ESPERA_SIN_RESPUESTA_MS = 20_000;
 
+/** Con este ancho, el panel de capas taparía el mapa. */
+const PANTALLA_ESTRECHA = "(max-width: 740px)";
+
+/** Único anuncio al terminar de abrir las capas de un enlace o de una temática. */
+function resumenApertura(
+  tematica: string | undefined,
+  capas: readonly CapaCatalogo[],
+  fallidas: readonly string[],
+): string {
+  const visibles = capas.filter((capa) => capa.visible).length;
+  const apagadas = capas.length - visibles;
+  let resumen = `${visibles} ${visibles === 1 ? "capa visible" : "capas visibles"}`;
+  if (apagadas > 0) {
+    resumen += ` y ${apagadas} ${apagadas === 1 ? "apagada" : "apagadas"}`;
+  }
+  if (tematica) resumen = `Temática «${tematica}» abierta: ${resumen}`;
+  const errores = fallidas.length
+    ? ` No se pudieron cargar: ${fallidas.join(", ")}.`
+    : "";
+  return `${resumen}.${errores}`;
+}
+
 export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   const conPnoa = tieneModulo(app, "pnoa-3d");
   const conMapasBase = tieneModulo(app, "mapas-base");
@@ -378,6 +400,24 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     zoomMax: config.zoomMax,
   });
   const camaraEnlace = enlace.camara;
+  const refsEnlace = conCatalogo ? parsearReferencias(searchInicial) : [];
+  /** La temática conservada en la barra, mientras no cambien las capas. */
+  let tematicaEnUrl = enlace.tematica !== undefined;
+  /** Las capas se anuncian juntas: no hay otros mensajes de apertura. */
+  const conResumen = refsEnlace.length > 0 || tematicaEnUrl;
+  if (app.id === "explorador") {
+    const url = new URL(window.location.href);
+    // De `tematica` y `catalogo` queda en la barra solo el que se aplica.
+    const sobran = tematicaEnUrl
+      ? ["catalogo", "ocultas"]
+      : url.searchParams.get("tematica") && url.searchParams.get(CATALOGO_PARAM)
+        ? ["tematica"]
+        : [];
+    if (sobran.some((clave) => url.searchParams.has(clave))) {
+      for (const clave of sobran) url.searchParams.delete(clave);
+      window.history.replaceState(null, "", url);
+    }
+  }
   /** Añade avisos del enlace al mensaje de apertura, visible y anunciado. */
   const sumarAvisos = (avisos: readonly string[]): void => {
     estadoInicial.mensaje =
@@ -1346,7 +1386,8 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       void cargarYMostrarLod1(token, estadoInicial.mensaje);
       return;
     }
-    if (estadoInicial.mensaje) {
+    // Con capas que abrir, los avisos del enlace van delante de su resumen.
+    if (estadoInicial.mensaje && !conResumen) {
       status.textContent = estadoInicial.mensaje;
     }
   }
@@ -1357,17 +1398,20 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     }
     vistaInicializada = true;
     if (estadoInicial.vista === "3d") {
-      void setView(estadoInicial.vista, {
+      const vista = setView(estadoInicial.vista, {
         immediate: true,
         preserveMenus: true,
         camaraDelEnlace: Boolean(camaraEnlace),
-      }).then(() => {
+      });
+      // La cámara inicial ya está puesta: el encuadre de las capas va después.
+      encuadrePendiente?.();
+      void vista.then(() => {
         finalizarEstadoInicial();
       });
       return;
     }
     actualizarGruposVista(estadoInicial.vista);
-    if (!estadoInicial.mensaje && !capaActiva["lod1-noroeste"]) {
+    if (!estadoInicial.mensaje && !capaActiva["lod1-noroeste"] && !conResumen) {
       status.textContent = `Mapa base: ${nombreMapaBase()} · vista 2D.`;
     }
     finalizarEstadoInicial();
@@ -1445,32 +1489,43 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     }
   });
 
+  let gestorCatalogo: GestorCapasCatalogo | null = null;
+  /** Capas tal como las abrió la temática, para detectar el primer cambio. */
+  let capasAbiertas: readonly { ref: string; visible: boolean }[] = [];
+  let encuadrePendiente: (() => void) | null = null;
+
+  /** Mismas capas, orden y visibilidad; un fallo de descarga no es un cambio. */
+  const comoSeAbrio = (capas: CapaCatalogo[]): boolean =>
+    capas.length === capasAbiertas.length &&
+    capas.every((capa, indice) => {
+      const abierta = capasAbiertas[indice]!;
+      const visible =
+        capa.visible ||
+        (abierta.visible && Boolean(gestorCatalogo?.apagadaPorFallo(capa.ref)));
+      return capa.ref === abierta.ref && visible === abierta.visible;
+    });
+
   const sincronizarUrlCatalogo = (capas: CapaCatalogo[]): void => {
-    const refs = serializarReferencias(capas);
     const url = new URL(window.location.href);
+    if (tematicaEnUrl) {
+      if (comoSeAbrio(capas)) return;
+      tematicaEnUrl = false;
+      url.searchParams.delete("tematica");
+    }
+    const refs = serializarReferencias(capas);
     if (refs) {
       url.searchParams.set(CATALOGO_PARAM, refs);
     } else {
       url.searchParams.delete(CATALOGO_PARAM);
     }
-    // Mientras cargan las capas del enlace, la lista está incompleta: no se toca `ocultas`.
-    if (!capasPendientes) {
-      const ocultas = capas.filter((capa) => !capa.visible).map((capa) => capa.ref);
-      if (ocultas.length > 0) {
-        url.searchParams.set("ocultas", ocultas.join(","));
-      } else {
-        url.searchParams.delete("ocultas");
-      }
+    const ocultas = capas.filter((capa) => !capa.visible).map((capa) => capa.ref);
+    if (ocultas.length > 0) {
+      url.searchParams.set("ocultas", ocultas.join(","));
+    } else {
+      url.searchParams.delete("ocultas");
     }
     window.history.replaceState(null, "", url);
   };
-
-  let gestorCatalogo: GestorCapasCatalogo | null = null;
-  // Hasta que terminan de cargar las capas del enlace, el enlace nuevo las conserva.
-  const refsEnlace = conCatalogo ? parsearReferencias(searchInicial) : [];
-  let capasPendientes: { ref: string; visible: boolean }[] | null = refsEnlace.length
-    ? refsEnlace.map((ref) => ({ ref, visible: !enlace.ocultas.includes(ref) }))
-    : null;
 
   /** Cámara real; con márgenes activos (tabla abierta) toma el centro de la pantalla. */
   const camaraActual = (): Camara => {
@@ -1487,20 +1542,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       bearing: map.getBearing(),
       pitch: map.getPitch(),
     };
-  };
-
-  /** Capas para el enlace: las reales más las del enlace inicial que aún cargan. */
-  const capasParaEnlace = (): readonly { ref: string; visible: boolean }[] => {
-    const gestor = gestorCatalogo;
-    if (!gestor) {
-      return capasPendientes ?? [];
-    }
-    return (capasPendientes ?? [])
-      .filter((capa) => gestor.estaCargando(capa.ref))
-      .reduce<readonly { ref: string; visible: boolean }[]>(
-        (capas, capa) => insertarSegunOrden(capas, capa, refsEnlace),
-        gestor.capas(),
-      );
   };
 
   // El menú se consulta antes de abrir el panel, que lo cierra.
@@ -1526,7 +1567,10 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
           vista: activeView,
           vistaPorDefecto: vistaInicialDeComposicion(app),
           base: basemapUi?.getSelected(),
-          capas: capasParaEnlace(),
+          // Antes de cargar el índice, las capas que pide el enlace.
+          capas:
+            gestorCatalogo?.capas() ??
+            refsEnlace.map((ref) => ({ ref, visible: !enlace.ocultas.includes(ref) })),
           tema: lod1ColorMode,
           ambito: lod1AmbitoPendiente ?? lod1Ui?.getAmbito(),
           menu: menuAlCompartir,
@@ -1534,6 +1578,77 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         window.location.href,
       ).href,
   });
+
+  // Las capas de una temática no se conocen hasta cargar el índice.
+  const botonCompartir = root.querySelector<HTMLButtonElement>("#share-toggle");
+  if (botonCompartir && tematicaEnUrl) botonCompartir.disabled = true;
+  const habilitarCompartir = (): void => {
+    if (botonCompartir) botonCompartir.disabled = false;
+  };
+
+  /** Abre a la vez las capas del enlace o de la temática y las anuncia juntas. */
+  const abrirCapasIniciales = (
+    catalogo: Catalogo,
+    gestor: GestorCapasCatalogo,
+  ): void => {
+    const tema = catalogo.temas.find((item) => item.id === enlace.tematica);
+    const delTema = tema ? capasDeTema(catalogo, tema.id) : null;
+    if (enlace.tematica && !delTema) {
+      tematicaEnUrl = false;
+      const url = new URL(window.location.href);
+      url.searchParams.delete("tematica");
+      window.history.replaceState(null, "", url);
+      sumarAvisos(["La temática del enlace no existe."]);
+      status.textContent = estadoInicial.mensaje;
+      mostrarAviso();
+      return;
+    }
+    const refs = delTema?.map((capa) => capa.ref) ?? refsEnlace;
+    if (!delTema && refs.length === 0) return;
+    let inexistentes: string | null = null;
+    if (refs.some((ref) => !buscarRecurso(catalogo, ref))) {
+      inexistentes = "El enlace incluye capas que no existen en el catálogo.";
+      sumarAvisos([inexistentes]);
+      mostrarAviso();
+    }
+    capasAbiertas = delTema ?? [];
+    const carga = gestor.cargarVarias(refs, {
+      encuadrar: false,
+      ocultas:
+        delTema?.filter((capa) => !capa.visible).map((capa) => capa.ref) ??
+        enlace.ocultas,
+    });
+    // Con `cam`, el encuadre lo fija el enlace.
+    if (!camaraEnlace) {
+      const visibles = gestor.capas().filter((capa) => capa.visible);
+      const encuadradas = (visibles.length ? visibles : gestor.capas()).map(
+        (capa) => capa.ref,
+      );
+      encuadrePendiente = () => {
+        encuadrePendiente = null;
+        gestor.encuadrarVarias(encuadradas);
+      };
+      // En 3D, la cámara inicial se aplica con el estilo y pisaría el encuadre.
+      if (estadoInicial.vista === "2d" || vistaInicializada) encuadrePendiente();
+    }
+    if (delTema && !window.matchMedia?.(PANTALLA_ESTRECHA).matches) {
+      catalogPanels?.abrirCapas();
+    }
+    void carga.then((fallidas) => {
+      const capas = gestor.capas();
+      const nombres = fallidas.map(
+        (ref) => buscarRecurso(catalogo, ref)?.recurso.nombre ?? ref,
+      );
+      // El Gemelo anuncia los avisos del enlace junto a los edificios.
+      const avisos = capaActiva["lod1-noroeste"] ? inexistentes : estadoInicial.mensaje;
+      status.textContent = [
+        avisos,
+        capas.length ? resumenApertura(tema?.nombre, capas, nombres) : null,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    });
+  };
 
   if (conCatalogo)
     void cargarCatalogo()
@@ -1656,29 +1771,19 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
             sharePanel?.close();
           },
         });
-        if (refsEnlace.length > 0) {
-          void gestor
-            .cargarVarias(refsEnlace, {
-              // Con `cam`, el encuadre lo fija el enlace.
-              encuadrar: !camaraEnlace,
-              ocultas: enlace.ocultas,
-            })
-            .then(() => {
-              capasPendientes = null;
-              // Con todo cargado (o fallado), la barra de direcciones se iguala.
-              sincronizarUrlCatalogo(gestor.capas());
-              if (refsEnlace.some((ref) => !buscarRecurso(catalogo, ref))) {
-                const aviso = "El enlace incluye capas que no existen en el catálogo.";
-                sumarAvisos([aviso]);
-                status.textContent = aviso;
-                mostrarAviso();
-              }
-            });
-        }
+        abrirCapasIniciales(catalogo, gestor);
+        habilitarCompartir();
       })
       .catch((error: unknown) => {
         console.error("No se pudo cargar el catálogo en el visor.", error);
-        status.textContent = "No se pudo cargar el catálogo de datos.";
+        // La barra conserva `tematica`, para poder recargar.
+        habilitarCompartir();
+        status.textContent = [
+          conResumen ? estadoInicial.mensaje : null,
+          "No se pudo cargar el catálogo de datos.",
+        ]
+          .filter(Boolean)
+          .join(" ");
       });
 
   map.on("style.load", prepararMapa);

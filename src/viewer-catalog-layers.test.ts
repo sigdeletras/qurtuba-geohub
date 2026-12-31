@@ -26,6 +26,7 @@ import {
   type CapaCatalogo,
   type MapaCatalogo,
 } from "./viewer-catalog-layers";
+import { mapaFalso } from "./viewer-catalog-test-support";
 
 const catalogo = JSON.parse(
   readFileSync(resolve(process.cwd(), "public/data/catalogo/index.json"), "utf8"),
@@ -34,6 +35,8 @@ const catalogo = JSON.parse(
 const TAXI = "movilidad-aparcamiento/paradas-de-taxi";
 const DISTRITOS = "distritos-municipales/distritos";
 const ECO = "ecoparques/ecoparques-visualizacion";
+/** Recurso de puntos con forma de círculo en la tabla de presentación. */
+const PATIOS = "patrimonio-cultura/patios-2023";
 const ESTILO = { relleno: "#112233", contorno: "#445566" };
 const capa = (ref: string, visible = true): CapaCatalogo => ({
   ref,
@@ -98,11 +101,28 @@ describe("estado de capas", () => {
     const limites = buscarRecurso(catalogo, DISTRITOS)!;
     const distritos = limites.recurso;
     expect(estiloPorDefecto(dataset, taxi)).toEqual({
+      relleno: "#8b2f94",
+      contorno: "#ffffff",
+      forma: "triangulo",
+    });
+    expect(estiloPorDefecto(limites.dataset, distritos)).toEqual({
+      relleno: "#235ccd",
+      contorno: "#235ccd",
+      trama: "diagonal-derecha",
+    });
+    const patios = buscarRecurso(catalogo, PATIOS)!;
+    expect(estiloPorDefecto(patios.dataset, patios.recurso)).toEqual({
+      relleno: "#058a5c",
+      contorno: "#ffffff",
+    });
+    // Sin entrada en la tabla: el color del dataset y, si no es válido, el base.
+    const nuevo = { ...taxi, id: "sin-entrada" };
+    expect(estiloPorDefecto(dataset, nuevo)).toEqual({
       relleno: dataset.color,
       contorno: "#ffffff",
     });
-    expect(estiloPorDefecto(limites.dataset, distritos).contorno).toBe(
-      limites.dataset.color,
+    expect(estiloPorDefecto({ ...dataset, color: "rojo" }, nuevo).relleno).toBe(
+      "#0b7a4b",
     );
     expect(controlesEstilo(distritos).map((c) => c.etiqueta)).toEqual([
       "Relleno",
@@ -159,50 +179,6 @@ describe("estado de capas", () => {
     expect(limitesUnion([])).toBeNull();
   });
 });
-
-function mapaFalso(estiloListo = true) {
-  const capas = new Set<string>();
-  const fuentes = new Set<string>();
-  const orden: string[] = [];
-  const imagenes = new Set<string>();
-  const mapa = {
-    once: vi.fn((_: string, fn: () => void) => {
-      estiloListo = true;
-      fn();
-    }),
-    addSource: vi.fn((id: string) => {
-      if (!estiloListo) throw new Error("Style is not done loading.");
-      fuentes.add(id);
-    }),
-    addLayer: vi.fn((capa: { id: string }) => {
-      capas.add(capa.id);
-      orden.push(capa.id);
-    }),
-    getSource: (id: string) => (fuentes.has(id) ? { setData: vi.fn() } : undefined),
-    getLayer: (id: string) => (capas.has(id) ? { id } : undefined),
-    removeLayer: vi.fn((id: string) => {
-      capas.delete(id);
-      orden.splice(orden.indexOf(id), 1);
-    }),
-    removeSource: vi.fn((id: string) => void fuentes.delete(id)),
-    moveLayer: vi.fn((id: string) => {
-      orden.splice(orden.indexOf(id), 1);
-      orden.push(id);
-    }),
-    setLayoutProperty: vi.fn(),
-    setPaintProperty: vi.fn(),
-    fitBounds: vi.fn(),
-    getPitch: vi.fn(() => 55),
-    getBearing: vi.fn(() => 20),
-    addImage: vi.fn((id: string) => void imagenes.add(id)),
-    updateImage: vi.fn(),
-    removeImage: vi.fn((id: string) => void imagenes.delete(id)),
-    hasImage: (id: string) => imagenes.has(id),
-    setLayerZoomRange: vi.fn(),
-    triggerRepaint: vi.fn(),
-  };
-  return { mapa, capas, fuentes, orden, imagenes };
-}
 
 describe("gestor de capas del catálogo", () => {
   const crear = (
@@ -286,30 +262,32 @@ describe("gestor de capas del catálogo", () => {
 
   it("aplica estilo en MapLibre, lo restablece y coloca capas", async () => {
     const { gestor, mapa, orden } = crear();
-    await gestor.cargar(TAXI);
+    await gestor.cargar(PATIOS);
     await gestor.cargar(DISTRITOS);
-    gestor.cambiarEstilo(TAXI, { relleno: "#ff0000", contorno: "#00ff00" });
+    gestor.cambiarEstilo(PATIOS, { relleno: "#ff0000", contorno: "#00ff00" });
     expect(mapa.setPaintProperty).toHaveBeenCalledWith(
-      `catalogo:${TAXI}:circle`,
+      `catalogo:${PATIOS}:circle`,
       "circle-color",
       "#ff0000",
     );
     expect(mapa.setPaintProperty).toHaveBeenCalledWith(
-      `catalogo:${TAXI}:circle`,
+      `catalogo:${PATIOS}:circle`,
       "circle-stroke-color",
       "#00ff00",
     );
-    gestor.cambiarEstilo(TAXI, { relleno: "malo" });
-    expect(gestor.capas().find((c) => c.ref === TAXI)?.estilo.relleno).toBe("#ff0000");
-    gestor.restablecerEstilo(TAXI);
-    expect(gestor.capas().find((c) => c.ref === TAXI)?.estilo).toEqual(
-      gestor.estiloPredeterminado(TAXI),
+    gestor.cambiarEstilo(PATIOS, { relleno: "malo" });
+    expect(gestor.capas().find((c) => c.ref === PATIOS)?.estilo.relleno).toBe(
+      "#ff0000",
     );
-    gestor.colocar(TAXI, 0);
-    expect(gestor.capas().map((c) => c.ref)).toEqual([TAXI, DISTRITOS]);
-    expect(orden[orden.length - 1]).toContain(TAXI);
-    gestor.alternar(TAXI);
-    expect(gestor.idsCapasMapa().every((id) => !id.includes(TAXI))).toBe(true);
+    gestor.restablecerEstilo(PATIOS);
+    expect(gestor.capas().find((c) => c.ref === PATIOS)?.estilo).toEqual(
+      gestor.estiloPredeterminado(PATIOS),
+    );
+    gestor.colocar(PATIOS, 0);
+    expect(gestor.capas().map((c) => c.ref)).toEqual([PATIOS, DISTRITOS]);
+    expect(orden[orden.length - 1]).toContain(PATIOS);
+    gestor.alternar(PATIOS);
+    expect(gestor.idsCapasMapa().every((id) => !id.includes(PATIOS))).toBe(true);
     expect(gestor.idsCapasMapa().length).toBeGreaterThan(0);
   });
 
@@ -348,7 +326,7 @@ describe("gestor de capas del catálogo", () => {
     expect(gestor.capas().map((c) => c.ref)).toEqual([ECO, TAXI]);
   });
   it("restaura capas ocultas sin encuadrar cuando el enlace fija la cámara", async () => {
-    const { gestor, mapa } = crear();
+    const { gestor, mapa, obtener, fuentes } = crear();
     await gestor.cargarVarias([ECO, TAXI], { encuadrar: false, ocultas: [TAXI] });
 
     expect(mapa.fitBounds).not.toHaveBeenCalled();
@@ -356,10 +334,13 @@ describe("gestor de capas del catálogo", () => {
       [ECO, true],
       [TAXI, false],
     ]);
-    expect(mapa.setLayoutProperty).toHaveBeenCalledWith(
-      `catalogo:${TAXI}:circle`,
-      "visibility",
-      "none",
+    // La capa oculta no se descarga ni se dibuja.
+    expect(obtener).toHaveBeenCalledTimes(1);
+    expect(obtener).not.toHaveBeenCalledWith(expect.stringContaining("taxi"));
+    expect([...fuentes]).toEqual([`catalogo:${ECO}`]);
+    expect(gestor.estadoDescarga(TAXI)).toBe("pendiente");
+    expect(mapa.addLayer).not.toHaveBeenCalledWith(
+      expect.objectContaining({ id: expect.stringContaining(TAXI) }),
     );
   });
 
@@ -381,7 +362,8 @@ describe("gestor de capas del catálogo", () => {
       },
     );
     const carga = gestor.cargarVarias([DISTRITOS, ECO, TAXI]);
-    await vi.waitFor(() => expect(gestor.capas()).toHaveLength(2));
+    // La lista entra completa, sin esperar a las descargas.
+    expect(gestor.capas().map((c) => c.ref)).toEqual([DISTRITOS, ECO, TAXI]);
     gestor.mover(TAXI, "arriba");
 
     soltar();
@@ -415,19 +397,19 @@ describe("gestor de capas del catálogo", () => {
     expect(cambiadas[0]?.estilo.opacidadContorno).toBe(0);
     expect(cambiarEstilo(capas, TAXI, { opacidadRelleno: Number.NaN })).toBe(capas);
     const { gestor, mapa } = crear();
-    await gestor.cargar(TAXI);
-    gestor.cambiarEstilo(TAXI, { opacidadRelleno: 0.4, opacidadContorno: 0.7 });
+    await gestor.cargar(PATIOS);
+    gestor.cambiarEstilo(PATIOS, { opacidadRelleno: 0.4, opacidadContorno: 0.7 });
     expect(mapa.setPaintProperty).toHaveBeenCalledWith(
-      `catalogo:${TAXI}:circle`,
+      `catalogo:${PATIOS}:circle`,
       "circle-opacity",
       0.4,
     );
     expect(mapa.setPaintProperty).toHaveBeenCalledWith(
-      `catalogo:${TAXI}:circle`,
+      `catalogo:${PATIOS}:circle`,
       "circle-stroke-opacity",
       0.7,
     );
-    gestor.restablecerEstilo(TAXI);
+    gestor.restablecerEstilo(PATIOS);
     expect(gestor.capas()[0]?.estilo.opacidadRelleno).toBeUndefined();
   });
 
@@ -471,26 +453,26 @@ describe("gestor de capas del catálogo", () => {
 
   it("sustituye el círculo por un icono, sin duplicar, y lo restablece", async () => {
     const { gestor, capas, imagenes, mapa } = crear(conEntidad(PUNTO));
-    await gestor.cargar(TAXI);
-    gestor.cambiarEstilo(TAXI, { forma: "triangulo" });
-    expect(capas.has(`catalogo:${TAXI}:icono`)).toBe(true);
-    expect(capas.has(`catalogo:${TAXI}:circle`)).toBe(false);
-    expect(gestor.idsCapasMapa()).toEqual([`catalogo:${TAXI}:icono`]);
-    expect(refDeIdCapa(`catalogo:${TAXI}:icono`)).toBe(TAXI);
-    gestor.cambiarEstilo(TAXI, { relleno: "#ff0000" });
+    await gestor.cargar(PATIOS);
+    gestor.cambiarEstilo(PATIOS, { forma: "triangulo" });
+    expect(capas.has(`catalogo:${PATIOS}:icono`)).toBe(true);
+    expect(capas.has(`catalogo:${PATIOS}:circle`)).toBe(false);
+    expect(gestor.idsCapasMapa()).toEqual([`catalogo:${PATIOS}:icono`]);
+    expect(refDeIdCapa(`catalogo:${PATIOS}:icono`)).toBe(PATIOS);
+    gestor.cambiarEstilo(PATIOS, { relleno: "#ff0000" });
     expect(mapa.updateImage).toHaveBeenCalled();
     expect(mapa.triggerRepaint).toHaveBeenCalled();
-    gestor.cambiarEstilo(TAXI, { puntoTamano: 12 });
+    gestor.cambiarEstilo(PATIOS, { puntoTamano: 12 });
     // Otro tamaño: imagen con id nuevo; la anterior se conserva hasta retirar.
     expect(mapa.addImage).toHaveBeenCalledTimes(2);
     expect(mapa.removeImage).not.toHaveBeenCalled();
     expect(mapa.setLayoutProperty).toHaveBeenCalledWith(
-      `catalogo:${TAXI}:icono`,
+      `catalogo:${PATIOS}:icono`,
       "icon-image",
       [...imagenes].at(-1),
     );
-    gestor.restablecerEstilo(TAXI);
-    expect(capas.has(`catalogo:${TAXI}:circle`)).toBe(true);
+    gestor.restablecerEstilo(PATIOS);
+    expect(capas.has(`catalogo:${PATIOS}:circle`)).toBe(true);
     expect(imagenes.size).toBe(0);
   });
 
@@ -597,7 +579,10 @@ describe("recursos municipales con geometrías mixtas", () => {
       const ref = `${dataset.id}/${id}`;
       expect(await gestor.cargar(ref)).toBe(true);
       expect(falso.capas).toContain(`catalogo:${ref}:line`);
-      expect(falso.capas).toContain(`catalogo:${ref}:circle`);
+      // `bus` es un círculo; `zona-azul` usa otra forma, dibujada como icono.
+      expect(falso.capas).toContain(
+        `catalogo:${ref}:${id === "bus" ? "circle" : "icono"}`,
+      );
     },
   );
 });

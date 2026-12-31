@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { Catalogo } from "./catalogo-data";
-import type { CapaCatalogo, GestorCapasCatalogo } from "./viewer-catalog-layers";
+import {
+  crearGestorCapasCatalogo,
+  type CapaCatalogo,
+  type GestorCapasCatalogo,
+  type MapaCatalogo,
+} from "./viewer-catalog-layers";
 import {
   renderCapas,
   renderCatalogoPaneles,
@@ -10,6 +15,7 @@ import {
   indiceDestinoArrastre,
   setupPanelesCatalogo,
 } from "./viewer-catalog-panels";
+import { mapaFalso } from "./viewer-catalog-test-support";
 
 const catalogo = JSON.parse(
   readFileSync(resolve(process.cwd(), "public/data/catalogo/index.json"), "utf8"),
@@ -25,6 +31,8 @@ function montar() {
   const gestor = {
     capas: () => capas,
     estaCargando: () => false,
+    estadoDescarga: () => "lista" as const,
+    datos: () => ({ type: "FeatureCollection", features: [] }),
     cargar: vi.fn(async (ref: string) => {
       capas = [{ ref, visible: true, estilo: { ...ESTILO } }, ...capas];
       paneles.refrescar();
@@ -198,6 +206,8 @@ describe("panel Catálogo del visor", () => {
     const gestor = {
       capas: () => capas,
       estaCargando: () => false,
+      estadoDescarga: () => "lista" as const,
+      datos: () => ({ type: "FeatureCollection", features: [] }),
     } as unknown as GestorCapasCatalogo;
     let abierta: string | null = null;
     const alternar = vi.fn((ref: string) => {
@@ -411,5 +421,165 @@ describe("panel Catálogo del visor", () => {
     expect(
       root.querySelector("[data-layer-symbols] .catalog-swatch--forma-rombo svg"),
     ).not.toBeNull();
+  });
+});
+
+describe("capas sin descargar en el panel", () => {
+  const PATIOS = "patrimonio-cultura/patios-2023";
+  const RIO = "dera-hidrografia/t03-01-rio";
+  const CUENCA = "dera-hidrografia/t03-03-cuenca";
+  const DISTRITOS = "distritos-municipales/distritos";
+  const VACIO: GeoJSON.GeoJSON = { type: "FeatureCollection", features: [] };
+
+  /** Panel sobre el gestor real, con las descargas retenidas. */
+  function montarReal() {
+    document.body.replaceChildren();
+    const peticiones: {
+      url: string;
+      resolver: () => void;
+      fallar: () => void;
+    }[] = [];
+    const obtener = vi.fn(
+      (url: string) =>
+        new Promise<GeoJSON.GeoJSON>((resolver, rechazar) => {
+          peticiones.push({
+            url,
+            resolver: () => resolver(VACIO),
+            fallar: () => rechazar(new Error("sin red")),
+          });
+        }),
+    );
+    const root = document.createElement("div");
+    root.innerHTML = renderCatalogoToggles() + renderCatalogoPaneles();
+    document.body.append(root);
+    const vista: { paneles?: ReturnType<typeof setupPanelesCatalogo> } = {};
+    const gestor = crearGestorCapasCatalogo(
+      mapaFalso().mapa as unknown as MapaCatalogo,
+      catalogo,
+      {
+        onChange: () => vista.paneles?.refrescar(),
+        onMensaje: () => {},
+        obtenerGeoJson: obtener,
+      },
+    );
+    let abierta: string | null = null;
+    const tabla = {
+      alternar: vi.fn((ref: string) => {
+        abierta = abierta === ref ? null : ref;
+      }),
+      abiertaRef: () => abierta,
+    };
+    vista.paneles = setupPanelesCatalogo(root, catalogo, gestor, { tabla });
+    const peticion = (texto: string) =>
+      peticiones.filter((item) => item.url.includes(texto)).at(-1)!;
+    const fila = (ref: string) =>
+      root.querySelector<HTMLElement>(`[data-layer-ref="${ref}"]`)!;
+    const casilla = (ref: string) =>
+      fila(ref).querySelector<HTMLInputElement>(".catalog-layer-check")!;
+    const pulsarTabla = (ref: string) =>
+      fila(ref)
+        .querySelector<HTMLButtonElement>('[data-catalog-action="tabla"]')!
+        .click();
+    return { root, gestor, obtener, tabla, peticion, fila, casilla, pulsarTabla };
+  }
+
+  const asentar = (): Promise<void> => new Promise((listo) => setTimeout(listo, 0));
+
+  it("muestra carga y fallo como texto asociado a la casilla y conserva el foco", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { root, gestor, peticion, fila, casilla } = montarReal();
+    void gestor.cargarVarias([PATIOS], { ocultas: [PATIOS] });
+    expect(fila(PATIOS).querySelector(".catalog-layer-state")).toBeNull();
+    expect(fila(PATIOS).textContent).toContain(
+      "Las etiquetas estarán disponibles cuando se descarguen los datos",
+    );
+    // Sin abrir el panel, sus controles no admiten el foco.
+    root.querySelector<HTMLButtonElement>("#catalog-layers-toggle")!.click();
+    casilla(PATIOS).focus();
+    casilla(PATIOS).click();
+    const estado = () => fila(PATIOS).querySelector(".catalog-layer-state")!;
+    expect(estado().textContent).toBe("Cargando…");
+    expect(casilla(PATIOS).getAttribute("aria-describedby")).toBe(estado().id);
+    peticion("patios").fallar();
+    await asentar();
+    expect(estado().textContent).toBe("No se pudo cargar. Actívala para reintentar.");
+    expect(casilla(PATIOS).checked).toBe(false);
+    expect(casilla(PATIOS).getAttribute("aria-describedby")).toBe(estado().id);
+    expect(document.activeElement).toBe(casilla(PATIOS));
+  });
+
+  it("descarga antes de abrir la tabla y deja la capa apagada", async () => {
+    const { gestor, obtener, tabla, peticion, casilla, pulsarTabla } = montarReal();
+    void gestor.cargarVarias([PATIOS], { ocultas: [PATIOS] });
+    pulsarTabla(PATIOS);
+    pulsarTabla(PATIOS);
+    expect(tabla.alternar).not.toHaveBeenCalled();
+    peticion("patios").resolver();
+    await asentar();
+    expect(tabla.alternar).toHaveBeenCalledTimes(1);
+    expect(casilla(PATIOS).checked).toBe(false);
+    expect(obtener).toHaveBeenCalledTimes(1);
+  });
+
+  it("solo abre la última tabla pedida, y ninguna si la capa se quita o falla", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { gestor, tabla, peticion, fila, pulsarTabla } = montarReal();
+    void gestor.cargarVarias([PATIOS, RIO, CUENCA], {
+      ocultas: [PATIOS, RIO, CUENCA],
+    });
+    pulsarTabla(PATIOS);
+    pulsarTabla(RIO);
+    peticion("rio").resolver();
+    peticion("patios").resolver();
+    await asentar();
+    expect(tabla.alternar.mock.calls).toEqual([[RIO]]);
+
+    pulsarTabla(CUENCA);
+    fila(CUENCA)
+      .querySelector<HTMLButtonElement>('[data-catalog-action="quitar"]')!
+      .click();
+    peticion("cuenca").resolver();
+    await asentar();
+    expect(tabla.alternar).toHaveBeenCalledTimes(1);
+
+    void gestor.cargarVarias([CUENCA], { ocultas: [CUENCA] });
+    gestor.quitar(RIO);
+    void gestor.cargarVarias([DISTRITOS], { ocultas: [DISTRITOS] });
+    pulsarTabla(DISTRITOS);
+    peticion("distritos").fallar();
+    await asentar();
+    expect(tabla.alternar).toHaveBeenCalledTimes(1);
+  });
+
+  it("muestra en resultados y fila el símbolo del recurso", () => {
+    const { root, gestor, fila } = montarReal();
+    const resultado = (ref: string) =>
+      root
+        .querySelector(`[data-catalog-load="${ref}"]`)!
+        .parentElement!.querySelector(".catalog-resource-symbols")!.innerHTML;
+    const simbolos = (ref: string) =>
+      fila(ref).querySelector("[data-layer-symbols]")!.innerHTML;
+    const punto = "movilidad-aparcamiento/paradas-de-taxi";
+    const predeterminado = resultado(punto);
+    expect(predeterminado).toContain("catalog-swatch--forma-triangulo");
+    expect(predeterminado).toContain("#8b2f94");
+    expect(resultado(RIO)).toContain("catalog-swatch--linea");
+    expect(resultado(CUENCA)).toContain("catalog-swatch--trama-diagonal-derecha");
+
+    void gestor.cargarVarias([punto, RIO, CUENCA], {
+      ocultas: [punto, RIO, CUENCA],
+    });
+    for (const ref of [punto, RIO, CUENCA]) {
+      expect(simbolos(ref)).toBe(resultado(ref));
+      expect(fila(ref).querySelector(".catalog-legend")!.innerHTML).toContain(
+        simbolos(ref),
+      );
+    }
+    gestor.cambiarEstilo(punto, { relleno: "#ff0000", forma: "rombo" });
+    expect(resultado(punto)).toBe(simbolos(punto));
+    expect(resultado(punto)).toContain("#ff0000");
+    gestor.restablecerEstilo(punto);
+    expect(resultado(punto)).toBe(predeterminado);
+    expect(simbolos(punto)).toBe(predeterminado);
   });
 });

@@ -1,8 +1,28 @@
 import { defineConfig } from "vitest/config";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import {
+  contarCatalogo,
+  type Catalogo,
+  type CifrasCatalogo,
+} from "./src/catalogo-data.ts";
+
+const INDICE_CATALOGO = resolve(process.cwd(), "public/data/catalogo/index.json");
+
+export function leerCifrasCatalogo(ruta: string): CifrasCatalogo | null {
+  try {
+    return contarCatalogo(JSON.parse(readFileSync(ruta, "utf8")) as Catalogo);
+  } catch (error) {
+    console.warn("Portada sin cifras del catálogo:", error);
+    return null;
+  }
+}
 
 export default defineConfig({
   base: "./",
+  define: {
+    __CIFRAS_CATALOGO__: JSON.stringify(leerCifrasCatalogo(INDICE_CATALOGO)),
+  },
   build: {
     rollupOptions: {
       input: {

@@ -55,6 +55,16 @@
 
 ## Registro de sesiones
 
+### Sesión 125
+
+- Fecha: 2026-12-31
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Sonnet 5.5 (`claude-sonnet-5-5`), coordinador de la factoría. Especificación: subagente `opus`, effort `high`. Implementación: subagente `sonnet`, effort `medium`. Validación independiente: subagente `opus`, effort `high`.
+- Objetivo: Issue #283 (L1), contadores de temáticas, datasets, recursos y organismos del catálogo. Pendiente de integración.
+- Resultado: la tarjeta «Catálogo de datos» de la portada y la cabecera del listado de `catalogo.html` muestran cuatro cifras en una lista accesible (14 temáticas, 28 datasets, 178 recursos y 2 organismos), calculadas con una función única, `contarCatalogo`, de `src/catalogo-data.ts`. La portada las calcula al compilar (`define` en `vite.config.ts`, sin peticiones); el listado usa el índice que ya descarga. Peso añadido a la portada: 1.224 bytes sin comprimir y 416 con gzip. `./init.sh` en verde ejecutado por el coordinador y validación independiente `accept`, sin hallazgos altos ni medios.
+- Decisiones tomadas sin consultar: PA-1 a PA-8 de la especificación, en especial PA-3 (cálculo en el build: las cifras de la portada no cambian sin recompilar) y PA-6 (organismos: 2, por `productor` normalizado sin tabla de equivalencias).
+- Limitación: sin lector de pantalla real, Firefox ni Safari. Hallazgos bajos del validador sin corregir: `render()` de `src/app.test.ts` pasa `null` a todos los tests de la portada (la especificación lo pedía solo para la aserción de los dígitos), `src/catalogo.test.ts` fija las cifras 14, 28 y 178 en vez de compararlas con `contarCatalogo`, y el CLS del catálogo con fuentes web sube ligeramente a 700 px o más (siempre por debajo de 0,1).
+
 ### Sesión 124
 
 - Fecha: 2026-12-31

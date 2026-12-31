@@ -159,6 +159,46 @@ export function contarRecursos(datasets: Dataset[]): number {
   return datasets.reduce((total, dataset) => total + dataset.recursos.length, 0);
 }
 
+export type CifrasCatalogo = {
+  tematicas: number;
+  datasets: number;
+  recursos: number;
+  organismos: number;
+};
+
+function normalizarOrganismo(productor: string): string {
+  return normalizar(productor).replace(/\s+/g, " ");
+}
+
+/** Cifras globales del catálogo; las usan la portada (en el build) y el listado. */
+export function contarCatalogo(catalogo: Catalogo): CifrasCatalogo {
+  const temasUsados = new Set(catalogo.datasets.flatMap((dataset) => dataset.temas));
+  const organismos = new Set(
+    catalogo.datasets.map((dataset) => normalizarOrganismo(dataset.productor)),
+  );
+  organismos.delete("");
+  return {
+    tematicas: catalogo.temas.filter((tema) => temasUsados.has(tema.id)).length,
+    datasets: catalogo.datasets.length,
+    recursos: contarRecursos(catalogo.datasets),
+    organismos: organismos.size,
+  };
+}
+
+function cifraEtiquetada(valor: number, singular: string, plural: string): string {
+  return `<li><strong>${valor.toLocaleString("es-ES")}</strong> ${valor === 1 ? singular : plural}</li>`;
+}
+
+export function renderCifrasCatalogo(cifras: CifrasCatalogo | null): string {
+  if (!cifras) return "";
+  return `<ul class="cat-figures" role="list" aria-label="Contenido del catálogo">
+    ${cifraEtiquetada(cifras.tematicas, "temática", "temáticas")}
+    ${cifraEtiquetada(cifras.datasets, "dataset", "datasets")}
+    ${cifraEtiquetada(cifras.recursos, "recurso", "recursos")}
+    ${cifraEtiquetada(cifras.organismos, "organismo", "organismos")}
+  </ul>`;
+}
+
 export function contarRecursosPorTema(catalogo: Catalogo): Map<string, number> {
   const cuentas = new Map<string, number>();
   for (const tema of catalogo.temas) cuentas.set(tema.id, 0);

@@ -103,9 +103,65 @@ describe("panel Catálogo del visor", () => {
     expect(root.querySelector<HTMLElement>("#catalog-layers-count")!.textContent).toBe(
       "1",
     );
-    expect(
-      root.querySelector<HTMLButtonElement>(`[data-catalog-load="${TAXI}"]`)!.disabled,
-    ).toBe(true);
+    const boton = root.querySelector<HTMLButtonElement>(
+      `[data-catalog-load="${TAXI}"]`,
+    )!;
+    expect(boton.getAttribute("aria-disabled")).toBe("true");
+    boton.click();
+    expect(gestor.cargar).toHaveBeenCalledTimes(1);
+  });
+
+  const DISTRITOS = "distritos-municipales/distritos";
+  const cargarConTeclado = async (root: HTMLElement, ref: string): Promise<void> => {
+    const boton = root.querySelector<HTMLButtonElement>(
+      `[data-catalog-load="${ref}"]`,
+    )!;
+    boton.focus();
+    boton.click();
+    await Promise.resolve();
+    await Promise.resolve();
+  };
+
+  it("«Cargar capa» conserva el foco: en el panel de capas o en el mismo recurso", async () => {
+    const { root } = montar();
+    root.querySelector<HTMLButtonElement>("#catalog-toggle")!.click();
+    await cargarConTeclado(root, TAXI);
+    expect(document.activeElement?.id).toBe("catalog-layers-toggle");
+
+    root.querySelector<HTMLButtonElement>("#catalog-toggle")!.click();
+    await cargarConTeclado(root, DISTRITOS);
+    expect((document.activeElement as HTMLElement).dataset.catalogLoad).toBe(DISTRITOS);
+  });
+
+  it("no mueve el foco al terminar la carga si ya está en otro control", async () => {
+    const { root } = montar();
+    root.querySelector<HTMLButtonElement>("#catalog-toggle")!.click();
+    const otro = document.createElement("button");
+    root.append(otro);
+    root.querySelector<HTMLButtonElement>(`[data-catalog-load="${TAXI}"]`)!.click();
+    otro.focus();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(otro);
+  });
+
+  it("«Quitar» lleva el foco a la capa vecina y, sin capas, al botón del panel", async () => {
+    const { root, gestor } = montar();
+    await gestor.cargar(TAXI);
+    await gestor.cargar(DISTRITOS);
+    root.querySelector<HTMLButtonElement>("#catalog-layers-toggle")!.click();
+    const quitar = (ref: string): void => {
+      const boton = root.querySelector<HTMLButtonElement>(
+        `[data-catalog-action="quitar"][data-ref="${ref}"]`,
+      )!;
+      boton.focus();
+      boton.click();
+    };
+    quitar(DISTRITOS);
+    const foco = document.activeElement as HTMLElement;
+    expect({ ...foco.dataset }).toMatchObject({ catalogAction: "quitar", ref: TAXI });
+    quitar(TAXI);
+    expect(document.activeElement?.id).toBe("catalog-layers-toggle");
   });
 
   it("gestiona capas: acciones, info con leyenda, ficha y descarga", async () => {

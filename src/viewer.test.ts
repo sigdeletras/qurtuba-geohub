@@ -780,6 +780,44 @@ describe("avisos visibles", () => {
     vi.restoreAllMocks();
   });
 
+  it("«Cambiar a vista 2D» lleva el foco al menú Mediciones", () => {
+    const { root } = abrirVisor(GEMELO, "/gemelo.html?view=3d");
+    const cambiar = root.querySelector<HTMLButtonElement>("[data-measure-switch-2d]")!;
+    cambiar.focus();
+    cambiar.click();
+    expect(document.activeElement?.getAttribute("aria-controls")).toBe(
+      "menu-mediciones",
+    );
+  });
+
+  it("avisa si la malla PNOA no responde en 20 s y retira el aviso si después carga", async () => {
+    const pnoa = await import("./viewer-3d");
+    await import("./viewer-search-3d");
+    const crear = vi.spyOn(pnoa, "createPnoa3DLayer");
+    const plazos: Array<{ accion: () => void; ms: number | undefined }> = [];
+    const original = window.setTimeout;
+    vi.stubGlobal("setTimeout", (accion: () => void, ms?: number) => {
+      if (ms !== 20_000) return original(accion, ms);
+      plazos.push({ accion, ms });
+      return 0;
+    });
+    const { root, estiloCargado } = abrirVisor(VISTA_AEREA, "/vista-aerea-3d.html");
+    estiloCargado();
+    await vi.waitFor(() => expect(plazos).toHaveLength(1), { timeout: 15_000 });
+    const aviso = root.querySelector<HTMLElement>("#viewer-service-error")!;
+    expect(aviso.hidden).toBe(true);
+
+    plazos[0]!.accion();
+    expect(aviso.hidden).toBe(false);
+
+    const alCargarTesela = crear.mock.calls.at(-1)![5]!;
+    alCargarTesela(true);
+    expect(aviso.hidden).toBe(true);
+    expect(root.querySelector("#viewer-status")?.textContent).toBe(
+      "Teselas 3D PNOA cargadas.",
+    );
+  }, 20_000);
+
   it("muestra en pantalla el fallo de carga del LOD1", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     // Precarga del módulo diferido: su importación no cuenta en la espera del aviso.

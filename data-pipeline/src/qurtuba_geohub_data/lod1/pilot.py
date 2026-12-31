@@ -892,13 +892,13 @@ def build_pilot(
         "generated_at": generated_at,
         "sources": {
             "parts": {
-                "file": str(parts_path),
+                "file": parts_path.name,
                 "layer": parts_layer,
                 "sha256": parts_sha256,
                 "features": int(len(parts)),
             },
             "buildings": {
-                "file": str(buildings_path),
+                "file": buildings_path.name,
                 "layer": buildings_layer,
                 "sha256": buildings_sha256,
                 "features": int(len(buildings)),
@@ -1000,7 +1000,7 @@ def build_pilot(
                 "sha256": content_sha256,
             },
             "gpkg": {
-                "path": str(gpkg_path),
+                "path": gpkg_path.name,
                 "layers": [
                     "lod1_buildings",
                     "lod1_buildings_excluded",

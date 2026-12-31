@@ -82,7 +82,7 @@
         "lod1_buildings_excluded",
         "lod1_parts"
       ],
-      "path": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-geohub\\data-pipeline\\out\\lod1\\lod1_santa-cruz_piloto.gpkg"
+      "path": "lod1_santa-cruz_piloto.gpkg"
     }
   },
   "generated_at": "2026-12-27T16:42:39Z",
@@ -134,7 +134,7 @@
   "sources": {
     "buildings": {
       "features": 37850,
-      "file": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-data\\Building_INSPIRE.gpkg",
+      "file": "Building_INSPIRE.gpkg",
       "layer": "building",
       "sha256": "4d36738293d15dd4defe8a15989153e4f3c83bea8219af4c5a55c581d8bc13e7"
     },
@@ -149,7 +149,7 @@
     },
     "parts": {
       "features": 1053,
-      "file": "D:\\OneDrive - ASOCIACION_GEOINNOVA\\2027\\qurtuba-data\\BuildingPart_MDT02.gpkg",
+      "file": "BuildingPart_MDT02.gpkg",
       "layer": "buildingpart_mdt02",
       "sha256": "34b321673542a494f4519a07996fc2597b8439d2d751dea73e5a5f149114cff4"
     }

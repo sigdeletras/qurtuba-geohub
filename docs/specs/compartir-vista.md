@@ -38,6 +38,7 @@ Cuando encuentro una vista del territorio que me interesa, quiero copiar un enla
 | `base` | `osm`, `ign-base` | `pnoa` | Explorador, Gemelo |
 | `catalogo` | `dataset/recurso,…` en orden (ya existe) | sin capas | Explorador, Gemelo |
 | `ocultas` | subconjunto de `catalogo` | ninguna oculta | Explorador, Gemelo |
+| `tematica` | id de temática del catálogo | nunca en un enlace compartido | Explorador (solo de entrada) |
 | `tema` | `dwellings`, `construction` | `use` | Gemelo |
 | `ambito` | id de ámbito LOD1 | sin selección distinta del primero | Gemelo |
 | `cap` | `mediciones` (ya existe) | menú cerrado | Explorador, Gemelo |
@@ -48,6 +49,13 @@ Cuando encuentro una vista del territorio que me interesa, quiero copiar un enla
 - Los enlaces actuales sin parámetros nuevos se comportan como hoy.
 - Las referencias `movilidad-cartografia/*`, del conjunto retirado en [#250](https://github.com/sigdeletras/qurtuba-geohub/issues/250), se resuelven al leer `catalogo` y `ocultas` a su conjunto actual (`catalogo-conjuntos-tematicos`). No se escriben en ningún enlace.
 - Del mismo modo, `dera-sistema-urbano/t07-06-zonaverde` se resuelve a `dera-zonas-verdes/t07-06-zonaverde` (`catalogo-zonas-verdes-contenedores`, [#255](https://github.com/sigdeletras/qurtuba-geohub/issues/255)).
+
+### Temática y capas sin descargar (`explorar-tema-visor`, [#293](https://github.com/sigdeletras/qurtuba-geohub/issues/293))
+
+- `?tematica=<id>` abre todas las capas del tema: las principales visibles y el resto apagadas. La barra conserva `tematica` hasta que se añade, quita, reordena o cambia la visibilidad de una capa; entonces se sustituye por `catalogo` y `ocultas`. «Compartir» escribe siempre `catalogo` y `ocultas`.
+- Con `catalogo` no vacío se ignora `tematica`. Una temática inexistente se anuncia y abre sin capas. El Gemelo urbano y la Vista aérea 3D ignoran el parámetro.
+- Las capas de `ocultas` no se descargan hasta que se activan o se abre su tabla de atributos; el encuadre usa solo las visibles.
+- El contrato completo está en [explorar-tema-visor.md](explorar-tema-visor.md).
 
 ## Alcance de «reproducible»
 

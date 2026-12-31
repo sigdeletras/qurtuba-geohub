@@ -6,6 +6,7 @@ import {
 } from "maplibre-gl";
 import { CATASTRO_SEARCH_URL, cadastralParcelUrl } from "./catastro";
 import { ajustarAlBbox, puntoEnBbox, type Bbox } from "./viewer-apps";
+import { devolverFocoAlCerrar, encajarPopup } from "./viewer-popup";
 import {
   cartoTypeLabel,
   isCadastralReference,
@@ -537,6 +538,8 @@ export function setupViewerSearch(
   }
 
   let candidates: GeoCandidate[] = [];
+  /** Texto con el que se obtuvieron `candidates`; si el campo cambia, ya no son válidos. */
+  let candidatesQuery = "";
   let activeIndex = -1;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let controller: AbortController | undefined;
@@ -592,7 +595,7 @@ export function setupViewerSearch(
   const measurementActive = (): boolean =>
     root.querySelector('[data-measure-mode][aria-pressed="true"]') !== null;
 
-  const openPopup = (): void => {
+  const openPopup = (encajar = false): void => {
     if (!selected || activeView === "3d" || measurementActive()) return;
     const result = selected;
     if (!result.coordinate) return;
@@ -611,6 +614,8 @@ export function setupViewerSearch(
       .setDOMContent(parts.element)
       .addTo(map);
     popup = nextPopup;
+    devolverFocoAlCerrar(map, nextPopup);
+    if (encajar) encajarPopup(map, nextPopup);
     const popupElement = nextPopup.getElement();
     popupElement.addEventListener("mouseenter", cancelPopupClose);
     popupElement.addEventListener("mouseleave", schedulePopupClose);
@@ -691,6 +696,8 @@ export function setupViewerSearch(
   const chooseCandidate = async (candidate: GeoCandidate): Promise<void> => {
     controller?.abort();
     controller = new AbortController();
+    // La sugerencia desaparece al cerrar la lista: el foco pasa al campo, que sigue visible.
+    if (list.contains(document.activeElement)) input.focus();
     closeList();
     const query = input.value.trim();
     const source = candidateSourceForQuery(query);
@@ -723,13 +730,20 @@ export function setupViewerSearch(
     }
   };
 
-  const runQuery = async (query: string): Promise<void> => {
+  /** Con `elegirUnico`, una única sugerencia se localiza sin otra pulsación. */
+  const runQuery = async (query: string, elegirUnico = false): Promise<void> => {
     controller?.abort();
     controller = new AbortController();
     status.textContent = "Buscando en CartoCiudad…";
     try {
       const items = await searchCartoCiudad(query, controller.signal);
+      candidatesQuery = query;
       renderCandidates(items);
+      const unico = items.length === 1 ? items[0] : undefined;
+      if (elegirUnico && unico) {
+        void chooseCandidate(unico);
+        return;
+      }
       if (items.length > 0)
         status.textContent = `${items.length} sugerencias disponibles.`;
     } catch (error) {
@@ -794,6 +808,26 @@ export function setupViewerSearch(
     timer = setTimeout(() => void runQuery(query), 300);
   });
 
+  /** Intro con un texto que aún no tiene una sugerencia elegida. */
+  const buscarAhora = (query: string): void => {
+    if (query.length < 3) {
+      status.textContent = query
+        ? "Escribe al menos tres caracteres."
+        : "Escribe una dirección, un lugar, una referencia catastral o unas coordenadas.";
+      return;
+    }
+    if (query === candidatesQuery && candidates.length > 1) {
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      status.textContent = `${candidates.length} sugerencias disponibles. Elige una con las flechas arriba y abajo.`;
+      return;
+    }
+    void runQuery(query, true);
+  };
+
+  // Sin esto, el envío implícito del formulario recarga la página y pierde el estado del visor.
+  input.form?.addEventListener("submit", (event) => event.preventDefault());
+
   input.addEventListener("keydown", (event) => {
     if (event.key === "ArrowDown" && candidates.length > 0) {
       event.preventDefault();
@@ -820,22 +854,23 @@ export function setupViewerSearch(
         `viewer-search-option-${activeIndex}`,
       );
     } else if (event.key === "Enter") {
+      event.preventDefault();
+      if (timer) clearTimeout(timer);
       const query = input.value.trim();
+      const vigentes = query === candidatesQuery;
       const coordinate = parseCoordinates(query);
       if (coordinate) {
-        event.preventDefault();
         void runReverse(coordinate);
       } else if (isCoordinateInput(query)) {
-        event.preventDefault();
         closeList();
         status.textContent =
           "Formato o rango de coordenadas no válido. Usa longitud, latitud (EPSG:4326) o X (Este), Y (Norte) (EPSG:25830), separados por coma o espacio. No inviertas el orden de los ejes.";
-      } else if (activeIndex >= 0 && candidates[activeIndex]) {
-        event.preventDefault();
+      } else if (vigentes && activeIndex >= 0 && candidates[activeIndex]) {
         void chooseCandidate(candidates[activeIndex]);
-      } else if (candidates.length === 1) {
-        event.preventDefault();
+      } else if (vigentes && candidates.length === 1) {
         void chooseCandidate(candidates[0]);
+      } else {
+        buscarAhora(query);
       }
     } else if (event.key === "Escape") {
       if (!list.hidden) {
@@ -872,6 +907,7 @@ export function setupViewerSearch(
   resultClear.addEventListener("click", () => {
     clearSelection();
     status.textContent = "Selección eliminada.";
+    toggle?.focus();
   });
 
   resultCopy?.addEventListener("click", async () => {
@@ -941,7 +977,7 @@ export function setupViewerSearch(
     if (mapInteractionsBound) return;
     mapInteractionsBound = true;
     for (const layer of RESULT_LAYER_IDS) {
-      map.on("click", layer, () => openPopup());
+      map.on("click", layer, () => openPopup(true));
     }
     map.on("mouseenter", "geosearch-point", () => {
       if (activeView === "3d" || measurementActive()) return;

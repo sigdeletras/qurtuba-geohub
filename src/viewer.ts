@@ -344,6 +344,9 @@ export function renderViewerLayout(
 /** Margen para que cargue alguna tesela visible tras un primer error de la malla. */
 const ESPERA_TESELAS_MS = 5000;
 
+/** Plazo sin ninguna tesela visible aunque el servicio no devuelva errores (petición colgada). */
+const ESPERA_SIN_RESPUESTA_MS = 20_000;
+
 export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   const conPnoa = tieneModulo(app, "pnoa-3d");
   const conMapasBase = tieneModulo(app, "mapas-base");
@@ -613,17 +616,33 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   let teselasCargadas = 0;
   let erroresTesela = 0;
   let esperaTeselas: ReturnType<typeof setTimeout> | undefined;
+  let esperaSinRespuesta: ReturnType<typeof setTimeout> | undefined;
 
   /** Estado de error visible si la malla del IGN no responde (spec, escenario 7). */
+  const MENSAJE_ERROR_SERVICIO =
+    "No se pudo cargar la malla 3D del IGN. Consulta la ficha de la aplicación.";
   function mostrarErrorServicio(visible: boolean): void {
     if (!errorServicio || errorServicio.hidden === !visible) {
       return;
     }
     errorServicio.hidden = !visible;
     if (visible) {
-      status.textContent =
-        "No se pudo cargar la malla 3D del IGN. Consulta la ficha de la aplicación.";
+      status.textContent = MENSAJE_ERROR_SERVICIO;
+    } else if (status.textContent === MENSAJE_ERROR_SERVICIO) {
+      status.textContent = "Teselas 3D PNOA cargadas.";
     }
+  }
+
+  /** Una petición retenida no genera error: el aviso sale al agotar el plazo. */
+  function vigilarFaltaDeRespuesta(): void {
+    if (!conPnoa) {
+      return;
+    }
+    esperaSinRespuesta ??= setTimeout(() => {
+      if (teselasCargadas === 0) {
+        mostrarErrorServicio(true);
+      }
+    }, ESPERA_SIN_RESPUESTA_MS);
   }
 
   /**
@@ -634,6 +653,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     if (cargada) {
       teselasCargadas += 1;
       clearTimeout(esperaTeselas);
+      clearTimeout(esperaSinRespuesta);
       mostrarErrorServicio(false);
       return;
     }
@@ -1309,6 +1329,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
 
   function finalizarEstadoInicial(): void {
     comprobarServicioPnoa();
+    vigilarFaltaDeRespuesta();
     if (estadoInicial.menuInicial === "mediciones") {
       const toggle = root.querySelector<HTMLButtonElement>(
         '.tool-group-toggle[aria-controls="menu-mediciones"]',
@@ -1362,6 +1383,10 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     .querySelector<HTMLButtonElement>("[data-measure-switch-2d]")
     ?.addEventListener("click", () => {
       root.querySelector<HTMLButtonElement>('.view-button[data-view="2d"]')?.click();
+      // El menú se cierra con el botón pulsado dentro.
+      root
+        .querySelector<HTMLButtonElement>('[aria-controls="menu-mediciones"]')
+        ?.focus();
     });
 
   for (const button of modeButtons) {

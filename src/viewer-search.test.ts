@@ -429,6 +429,127 @@ describe("búsqueda limitada a una cobertura", () => {
   });
 });
 
+describe("Intro en el buscador", () => {
+  const candidato = (n: number) => ({
+    id: `01.14.MUN_${n}`,
+    type: "portal",
+    address: `CALLE PLATA ${n}, Córdoba`,
+    muni: "Córdoba",
+    muniCode: "14021",
+  });
+
+  function montarBuscador(candidatos: unknown[], detalle = 200) {
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    renderViewerLayout(root, crearEstadoVisor({ vista: "2d" }), EXPLORADOR);
+    const fetchMock = vi.fn(async (entrada: RequestInfo | URL) =>
+      String(entrada).includes("/candidates")
+        ? new Response(JSON.stringify(candidatos), { status: 200 })
+        : new Response("{}", { status: detalle }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    setupViewerSearch(root, createFakeMap());
+    root.querySelector<HTMLButtonElement>("#viewer-search-toggle")!.click();
+    const input = root.querySelector<HTMLInputElement>("#viewer-search-input")!;
+    const escribir = (texto: string): void => {
+      input.value = texto;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    const intro = (): KeyboardEvent => {
+      const evento = new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        cancelable: true,
+      });
+      input.dispatchEvent(evento);
+      return evento;
+    };
+    const estado = (): string =>
+      root.querySelector("#viewer-search-status")?.textContent ?? "";
+    return { root, input, escribir, intro, estado, fetchMock };
+  }
+
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.unstubAllGlobals();
+  });
+
+  it("el formulario nunca se envía, que recargaría la página", () => {
+    const { root } = montarBuscador([]);
+    const envio = new Event("submit", { bubbles: true, cancelable: true });
+    root.querySelector(".viewer-search-form")!.dispatchEvent(envio);
+    expect(envio.defaultPrevented).toBe(true);
+  });
+
+  it("con el campo vacío o corto explica qué falta sin consultar", () => {
+    const { escribir, intro, estado, fetchMock } = montarBuscador([]);
+    expect(intro().defaultPrevented).toBe(true);
+    expect(estado()).toContain("Escribe una dirección");
+    escribir("ca");
+    expect(intro().defaultPrevented).toBe(true);
+    expect(estado()).toContain("tres caracteres");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("consulta al momento y, con varias sugerencias, pide elegir una", async () => {
+    const { root, escribir, intro, estado, fetchMock } = montarBuscador([
+      candidato(1),
+      candidato(2),
+    ]);
+    escribir("calle plata");
+    intro();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(estado()).toContain("2 sugerencias"));
+    intro();
+    expect(estado()).toContain("Elige una con las flechas");
+    expect(root.querySelector<HTMLElement>("#viewer-search-results")!.hidden).toBe(
+      false,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 340));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("no localiza una sugerencia obtenida con un texto anterior", async () => {
+    const { escribir, intro, estado, fetchMock } = montarBuscador([
+      candidato(1),
+      candidato(2),
+    ]);
+    escribir("calle plata");
+    intro();
+    await vi.waitFor(() => expect(estado()).toContain("2 sugerencias"));
+    escribir("calle oro");
+    intro();
+    expect(String(fetchMock.mock.calls.at(-1)?.[0])).toMatch(/candidates.*oro/);
+  });
+
+  it("si falla la sugerencia elegida, el foco queda en el campo", async () => {
+    const { root, input, escribir, intro, estado } = montarBuscador(
+      [candidato(1), candidato(2)],
+      500,
+    );
+    escribir("calle plata");
+    intro();
+    await vi.waitFor(() => expect(estado()).toContain("2 sugerencias"));
+    const opcion = root.querySelector<HTMLButtonElement>("#viewer-search-option-0")!;
+    opcion.focus();
+    opcion.click();
+    await vi.waitFor(() => expect(estado()).not.toContain("Resolviendo"));
+    expect(estado()).not.toContain("localizado");
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("«Quitar resultado» lleva el foco al botón Buscar", () => {
+    const { root } = montarBuscador([]);
+    const quitar = root.querySelector<HTMLButtonElement>(
+      "#viewer-search-result-clear",
+    )!;
+    root.querySelector<HTMLElement>("#viewer-search-selected")!.hidden = false;
+    quitar.focus();
+    quitar.click();
+    expect(document.activeElement?.id).toBe("viewer-search-toggle");
+  });
+});
+
 describe("search panel", () => {
   it("registers click and hover handlers only on the result layers", () => {
     const root = document.createElement("div");

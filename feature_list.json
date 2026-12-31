@@ -2111,7 +2111,7 @@
     "title": "Abrir un tema completo en el visor con simbología propia por recurso",
     "user_visible_behavior": "Desde cada temática del catálogo se abre el Explorador con las capas principales de ese tema visibles y el resto en la lista, apagadas y sin descargar. Cada recurso tiene una simbología propia y estable, distinta de las demás de su tema, también cuando se carga suelto.",
     "depends_on": [],
-    "status": "in_progress",
+    "status": "passing",
     "verification": [
       "Test contra el index.json versionado: todos los recursos tienen estilo asignado, ninguno repite combinación dentro de su tema y tipo de geometría, y falla si se añade un recurso sin estilo.",
       "Test: las capas principales existen, pertenecen a su tema y no repiten color dentro del mismo tipo de geometría.",
@@ -2126,7 +2126,12 @@
       "Navegador sin errores propios ni desbordamiento a 320, 375, 768 y 1280 px con Equipamientos, Hidrografía, Medio físico y Callejero; capturas en la PR.",
       "npm run check, npm run build y ./init.sh en verde."
     ],
-    "evidence": [],
+    "evidence": [
+      "2026-12-31: especificación docs/specs/explorar-tema-visor.md (opus, effort high); implementado en feat/293-explorar-tema (d5ae3f8, 5092c03 y f08e616) por el implementador de la factoría (sonnet, effort medium).",
+      "2026-12-31: gates ejecutados por el coordinador en el worktree sobre f08e616: ./init.sh en verde (pre-commit completo, npm run build y Cuaderno generado) y git status --porcelain vacío; sin cambios en public/data, data-pipeline, docs/adr, .github, package.json ni lockfile. npm run check con 708 tests de Vitest según el implementador.",
+      "2026-12-31: navegador, según el implementador, en Chrome contra el build: los 14 temas piden solo sus capas visibles, conservan tematica y emiten un único anuncio sin errores de consola (callejero-direcciones solo pide vial); fallo y reintento, activar y abrir la tabla a la vez (una petición) y quitar durante la descarga; sin desbordamiento horizontal a 320, 375, 768 y 1280 px con Equipamientos, Hidrografía, Medio físico y Callejero.",
+      "2026-12-31: paleta revisada por el implementador con simulación de protanopia y deuteranopia sobre ortofoto y OpenStreetMap. Límites: Hospitales y Centros de salud se parecen mucho (misma forma); las líneas rojas se pierden sobre la ortofoto; las fracturas se distinguen mal sobre la litología; Manantiales y Presas se distinguen por la forma."
+    ],
     "notes": "Nivel L1, modo autónomo. Issue #293: https://github.com/sigdeletras/qurtuba-geohub/issues/293. Sin dependencias. Parada si exige modificar index.json, los GeoJSON o el pipeline."
   }
 ]

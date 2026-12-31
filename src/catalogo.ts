@@ -16,6 +16,7 @@ import {
   formatearFecha,
   urlCatalogo,
   urlVisorRecurso,
+  urlVisorTema,
   valoresUnicos,
   type Catalogo,
   type Dataset,
@@ -95,14 +96,19 @@ function renderTemas(catalogo: Catalogo, filtros: Filtros): string {
       const recursos = recursosPorTema.get(tema.id) ?? 0;
       const activo = filtros.tema === tema.id;
       const destino = urlCatalogo({ ...filtros, tema: activo ? "" : tema.id });
+      // Hermano del filtro, no anidado: dos acciones con su propio nombre.
+      const mapa = recursos
+        ? `
+          <a class="cat-theme__map" href="${urlVisorTema(tema.id)}" aria-label="Ver en el mapa: ${escapar(tema.nombre)}">Ver en el mapa</a>`
+        : "";
       return `
-        <li>
+        <li class="cat-theme-card">
           <a class="cat-theme" href="${destino}" data-nav${activo ? ' aria-current="true"' : ""}>
             ${icono(tema.icono)}
             <span class="cat-theme__name">${escapar(tema.nombre)}</span>
             <span class="cat-theme__desc">${escapar(tema.descripcion)}</span>
             <span class="cat-theme__count">${etiquetaConjuntos(total)} · ${etiquetaRecursos(recursos)}</span>
-          </a>
+          </a>${mapa}
         </li>`;
     })
     .join("");

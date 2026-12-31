@@ -15,6 +15,7 @@ import {
   filtrosDesdeUrl,
   urlCatalogo,
   urlVisorRecurso,
+  urlVisorTema,
   type Catalogo,
 } from "./catalogo-data";
 import { CORDOBA_BBOX } from "./geosearch";
@@ -308,6 +309,39 @@ describe("interfaz del catálogo", () => {
     expect(
       root.querySelector('.site-nav a[aria-current="page"]')?.getAttribute("href"),
     ).toBe("./catalogo.html");
+  });
+
+  it("ofrece en cada temática el filtro y «Ver en el mapa», sin anidar enlaces", () => {
+    const root = document.createElement("div");
+    renderListado(root, catalogo, filtrosDesdeUrl("?tema=hidrografia"));
+    const tarjetas = [...root.querySelectorAll("#cat-temas > li")];
+    expect(tarjetas).toHaveLength(14);
+    expect(root.querySelector("#cat-temas a a")).toBeNull();
+    for (const [i, tarjeta] of tarjetas.entries()) {
+      const tema = catalogo.temas[i]!;
+      const [filtro, mapa] = [...tarjeta.querySelectorAll("a")];
+      // Orden de tabulación: filtro y mapa; el filtro no cambia.
+      expect(filtro!.className).toBe("cat-theme");
+      expect(filtro!.hasAttribute("data-nav")).toBe(true);
+      expect(filtro!.getAttribute("href")).toContain("./catalogo.html");
+      expect(filtro!.textContent).toContain(tema.nombre);
+      expect(mapa!.getAttribute("href")).toBe(urlVisorTema(tema.id));
+      expect(mapa!.getAttribute("href")).toBe(`./visor.html?tematica=${tema.id}`);
+      expect(mapa!.hasAttribute("data-nav")).toBe(false);
+      expect(mapa!.getAttribute("aria-label")).toBe(`Ver en el mapa: ${tema.nombre}`);
+    }
+    expect(root.querySelectorAll('.cat-theme[aria-current="true"]')).toHaveLength(1);
+  });
+
+  it("no ofrece el mapa en una temática sin recursos", () => {
+    const root = document.createElement("div");
+    const conVacia = {
+      ...catalogo,
+      temas: [...catalogo.temas, { ...catalogo.temas[0]!, id: "tema-vacio" }],
+    };
+    renderListado(root, conVacia, filtros);
+    expect(root.querySelectorAll(".cat-theme")).toHaveLength(15);
+    expect(root.querySelectorAll(".cat-theme__map")).toHaveLength(14);
   });
 
   it("actualiza resultados y recuento al filtrar", () => {

@@ -340,6 +340,11 @@ export function resolverReferencia(referencia: string): string {
   return EQUIVALENCIAS.get(referencia) ?? referencia;
 }
 
+/** El Explorador con todas las capas de una temática. */
+export function urlVisorTema(temaId: string): string {
+  return `./visor.html?tematica=${encodeURIComponent(temaId)}`;
+}
+
 export function urlVisorRecurso(datasetId: string, recursoId: string): string {
   return `./visor.html?catalogo=${encodeURIComponent(`${datasetId}/${recursoId}`)}`;
 }

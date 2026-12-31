@@ -6,6 +6,7 @@ import {
   type Dataset,
   type Recurso,
 } from "./catalogo-data";
+import { estiloDeRecurso } from "./catalogo-presentacion";
 import {
   datosEtiquetas,
   FORMAS_PUNTO,
@@ -69,13 +70,24 @@ export function esPropiedadEstilo(clave: string): boolean {
   return PROPIEDAD_ESTILO.test(clave.trim());
 }
 
+/** Estilo del recurso en la tabla de presentación; sin entrada, el color de su dataset. */
 export function estiloPorDefecto(dataset: Dataset, recurso: Recurso): EstiloCapa {
-  const color = colorValido(dataset.color) ?? COLOR_BASE;
-  const soloPuntos =
-    tieneGeometria(recurso, "punto") &&
-    !tieneGeometria(recurso, "poligono") &&
-    !tieneGeometria(recurso, "linea");
-  return { relleno: color, contorno: soloPuntos ? COLOR_BORDE_PUNTO : color };
+  const propio = estiloDeRecurso(`${dataset.id}/${recurso.id}`);
+  const color = propio?.color ?? colorValido(dataset.color) ?? COLOR_BASE;
+  const punto = tieneGeometria(recurso, "punto");
+  const poligono = tieneGeometria(recurso, "poligono");
+  const soloPuntos = punto && !poligono && !tieneGeometria(recurso, "linea");
+  return {
+    relleno: color,
+    contorno: soloPuntos ? COLOR_BORDE_PUNTO : color,
+    // `circulo` y `solido` son los valores implícitos.
+    ...(punto && propio?.forma && propio.forma !== "circulo"
+      ? { forma: propio.forma }
+      : {}),
+    ...(poligono && propio?.trama && propio.trama !== "solido"
+      ? { trama: propio.trama }
+      : {}),
+  };
 }
 
 export function cambiarEstilo(
@@ -251,23 +263,6 @@ export function colocarCapa(
   return copia;
 }
 
-/**
- * Inserta una capa de un enlace respetando su orden: delante de la primera capa
- * ya presente que vaya después en `orden`. Las demás no se mueven, así que se
- * conserva lo que el usuario haya reordenado o añadido mientras cargaban.
- */
-export function insertarSegunOrden<T extends { ref: string }>(
-  capas: readonly T[],
-  capa: T,
-  orden: readonly string[],
-): T[] {
-  const posicion = orden.indexOf(capa.ref);
-  const siguiente = capas.findIndex((otra) => orden.indexOf(otra.ref) > posicion);
-  const copia = [...capas];
-  copia.splice(siguiente < 0 ? copia.length : siguiente, 0, capa);
-  return copia;
-}
-
 /** `arriba` acerca la capa al principio de la lista (se dibuja encima). */
 export function moverCapa(
   capas: CapaCatalogo[],
@@ -395,19 +390,30 @@ export const IDS_CAPAS_RESALTE = [
   "catalogo-resalte:circle",
 ] as const;
 
+/** Datos de una capa: sin pedir, pidiéndose, con error o en memoria. */
+export type EstadoDescarga = "pendiente" | "cargando" | "fallida" | "lista";
+
 export type GestorCapasCatalogo = {
   capas: () => CapaCatalogo[];
-  /** GeoJSON en caché de una capa cargada. */
+  /** GeoJSON en caché de una capa de la lista. */
   datos: (ref: string) => GeoJSON.GeoJSON | undefined;
+  estadoDescarga: (ref: string) => EstadoDescarga;
+  /** Hay una petición de «Cargar capa» en curso para la referencia. */
   estaCargando: (ref: string) => boolean;
-  cargar: (
-    ref: string,
-    opciones?: { encuadrar?: boolean; visible?: boolean; orden?: readonly string[] },
-  ) => Promise<boolean>;
+  /** La descarga falló y apagó la capa, sin que nadie la haya tocado después. */
+  apagadaPorFallo: (ref: string) => boolean;
+  /** Descarga la capa y, si va bien, la añade visible encima. */
+  cargar: (ref: string, opciones?: { encuadrar?: boolean }) => Promise<boolean>;
+  /**
+   * Añade todas las capas a la lista a la vez y descarga solo las visibles.
+   * Devuelve, sin anunciar nada, las referencias cuya descarga ha fallado.
+   */
   cargarVarias: (
     refs: string[],
     opciones?: { encuadrar?: boolean; ocultas?: readonly string[] },
-  ) => Promise<void>;
+  ) => Promise<string[]>;
+  /** Datos de una capa de la lista, pidiéndolos si faltan; no la hace visible. */
+  obtenerDatos: (ref: string) => Promise<GeoJSON.GeoJSON | undefined>;
   quitar: (ref: string) => void;
   alternar: (ref: string) => void;
   mover: (ref: string, direccion: "arriba" | "abajo") => void;
@@ -420,6 +426,8 @@ export type GestorCapasCatalogo = {
   /** Ids de capas MapLibre visibles de una capa del catálogo. */
   idsCapasMapa: () => string[];
   encuadrar: (ref: string) => void;
+  /** Encuadra la unión de los límites del índice; no necesita los datos. */
+  encuadrarVarias: (refs: readonly string[]) => void;
 };
 
 type HooksGestor = {
@@ -489,7 +497,17 @@ export function crearGestorCapasCatalogo(
   hooks: HooksGestor,
 ): GestorCapasCatalogo {
   let capas: CapaCatalogo[] = [];
+  /** Peticiones de «Cargar capa» en curso. */
   const cargando = new Set<string>();
+  /** Una sola descarga en curso por referencia, compartida por quien la pida. */
+  const descargas = new Map<string, Promise<GeoJSON.GeoJSON>>();
+  const fallidas = new Set<string>();
+  const apagadasPorFallo = new Set<string>();
+  /** Descargas de la apertura: ni éxito ni fallo se anuncian uno a uno. */
+  const silenciosas = new Set<string>();
+  let agrupando = false;
+  /** Capas activadas sin datos: se anuncian al dibujarse. */
+  const porAnunciar = new Set<string>();
   const cache = new Map<string, GeoJSON.GeoJSON>();
   const cacheCampos = new Map<string, string[]>();
   /** Lado de cada imagen registrada: `updateImage` exige el mismo tamaño. */
@@ -803,7 +821,8 @@ export function crearGestorCapasCatalogo(
 
   const aplicarEstilo = (ref: string, estilo: EstiloCapa, visible: boolean): void => {
     const recurso = buscarRecurso(catalogo, ref)?.recurso;
-    if (!recurso) return;
+    // Sin datos no hay fuente: el estilo se guarda y se aplica al dibujar.
+    if (!recurso || !map.getSource(idFuente(ref))) return;
     pintarEstilo(ref, estilo);
     aplicarTrama(ref, estilo);
     const formaNueva = aplicarForma(ref, recurso, estilo);
@@ -852,11 +871,114 @@ export function crearGestorCapasCatalogo(
       });
   };
 
+  const nombreDe = (ref: string): string =>
+    buscarRecurso(catalogo, ref)?.recurso.nombre ?? ref;
+
+  /** La capa de la lista queda apagada, con aviso y sin promesa que impida reintentar. */
+  const fallar = (ref: string): void => {
+    porAnunciar.delete(ref);
+    const capa = capas.find((item) => item.ref === ref);
+    if (!capa) return;
+    fallidas.add(ref);
+    if (capa.visible) {
+      apagadasPorFallo.add(ref);
+      fijarVisibilidad(ref, false);
+      capas = alternarCapa(capas, ref);
+    }
+    if (!silenciosas.has(ref)) {
+      hooks.onMensaje(
+        `No se pudo cargar la capa «${nombreDe(ref)}». Actívala para reintentar.`,
+      );
+    }
+  };
+
+  const descargar = (ref: string, recurso: Recurso): Promise<GeoJSON.GeoJSON> => {
+    const enCache = cache.get(ref);
+    if (enCache) return Promise.resolve(enCache);
+    const enCurso = descargas.get(ref);
+    if (enCurso) return enCurso;
+    const peticion = new Promise<GeoJSON.GeoJSON>((resolver) => {
+      resolver(obtener(`./${recurso.archivo}`));
+    }).then(
+      (datos) => {
+        cache.set(ref, datos);
+        descargas.delete(ref);
+        hooks.onChange(capas);
+        return datos;
+      },
+      (error: unknown) => {
+        console.error("No se pudo cargar la capa del catálogo.", error);
+        descargas.delete(ref);
+        fallar(ref);
+        hooks.onChange(capas);
+        throw error;
+      },
+    );
+    descargas.set(ref, peticion);
+    // Al abrir varias, un solo repintado muestra todas las que están cargando.
+    if (!agrupando) hooks.onChange(capas);
+    return peticion;
+  };
+
+  /** Dibuja, con su estado actual, una capa que siga en la lista y visible. */
+  const dibujar = (ref: string, recurso: Recurso, datos: GeoJSON.GeoJSON): void => {
+    const capa = capas.find((item) => item.ref === ref);
+    if (!capa?.visible) return;
+    if (map.getSource(idFuente(ref))) {
+      fijarVisibilidad(ref, true);
+      return;
+    }
+    anadirAlMapa(ref, recurso, datos, capa.estilo);
+    aplicarEstilo(ref, capa.estilo, true);
+    ordenarEnMapa();
+    if (porAnunciar.delete(ref)) hooks.onMensaje(`Capa cargada: ${recurso.nombre}.`);
+  };
+
+  const mostrar = async (ref: string): Promise<void> => {
+    const recurso = buscarRecurso(catalogo, ref)?.recurso;
+    if (!recurso) return;
+    fallidas.delete(ref);
+    let datos: GeoJSON.GeoJSON;
+    try {
+      datos = await descargar(ref, recurso);
+    } catch {
+      return; // `descargar` ya lo ha reflejado.
+    }
+    try {
+      await conEstiloListo(() => dibujar(ref, recurso, datos));
+    } catch (error) {
+      console.error("No se pudo dibujar la capa del catálogo.", error);
+      quitarDelMapa(ref);
+      fallar(ref);
+      hooks.onChange(capas);
+    }
+  };
+
+  const olvidar = (ref: string): void => {
+    for (const marcas of [fallidas, apagadasPorFallo, silenciosas, porAnunciar]) {
+      marcas.delete(ref);
+    }
+  };
+
+  const recursosDe = (refs: readonly string[]): Recurso[] =>
+    refs
+      .map((ref) => buscarRecurso(catalogo, ref)?.recurso)
+      .filter((recurso): recurso is Recurso => Boolean(recurso));
+
   const gestor: GestorCapasCatalogo = {
     capas: () => capas,
     datos: (ref) =>
       capas.some((capa) => capa.ref === ref) ? cache.get(ref) : undefined,
+    estadoDescarga: (ref) =>
+      descargas.has(ref)
+        ? "cargando"
+        : fallidas.has(ref)
+          ? "fallida"
+          : cache.has(ref)
+            ? "lista"
+            : "pendiente",
     estaCargando: (ref) => cargando.has(ref),
+    apagadaPorFallo: (ref) => apagadasPorFallo.has(ref),
 
     async cargar(ref, opciones = {}) {
       const encontrado = buscarRecurso(catalogo, ref);
@@ -869,30 +991,19 @@ export function crearGestorCapasCatalogo(
       cargando.add(ref);
       hooks.onChange(capas);
       try {
-        let datos = cache.get(ref);
-        if (!datos) {
-          datos = await obtener(`./${recurso.archivo}`);
-          cache.set(ref, datos);
-        }
-        await conEstiloListo(() =>
-          anadirAlMapa(ref, recurso, datos, estiloPorDefecto(dataset, recurso)),
-        );
-        let nuevas = agregarCapa(capas, ref, estiloPorDefecto(dataset, recurso));
-        if (opciones.orden) {
-          const [nueva, ...resto] = nuevas as [CapaCatalogo, ...CapaCatalogo[]];
-          nuevas = insertarSegunOrden(resto, nueva, opciones.orden);
-        }
-        if (opciones.visible === false) {
-          fijarVisibilidad(ref, false);
-          nuevas = alternarCapa(nuevas, ref);
-        }
-        cambiar(nuevas);
+        const datos = await descargar(ref, recurso);
+        const estilo = estiloPorDefecto(dataset, recurso);
+        await conEstiloListo(() => {
+          anadirAlMapa(ref, recurso, datos, estilo);
+          aplicarEstilo(ref, estilo, true);
+        });
+        cambiar(agregarCapa(capas, ref, estilo));
         ordenarEnMapa();
         if (opciones.encuadrar !== false) encuadrarRecursos([recurso]);
         hooks.onMensaje(`Capa cargada: ${recurso.nombre}.`);
         return true;
       } catch (error) {
-        console.error("No se pudo cargar la capa del catálogo.", error);
+        console.error("No se pudo añadir la capa del catálogo.", error);
         quitarDelMapa(ref);
         hooks.onMensaje(
           `No se pudo cargar la capa «${recurso.nombre}». Inténtalo de nuevo.`,
@@ -905,25 +1016,53 @@ export function crearGestorCapasCatalogo(
     },
 
     async cargarVarias(refs, opciones = {}) {
-      const resultados = await Promise.all(
-        refs.map((ref) =>
-          gestor.cargar(ref, {
-            encuadrar: false,
-            visible: !opciones.ocultas?.includes(ref),
-            orden: refs,
-          }),
-        ),
-      );
-      const cargadas = refs
-        .filter((_, i) => resultados[i])
-        .map((ref) => buscarRecurso(catalogo, ref)?.recurso)
-        .filter((recurso): recurso is Recurso => Boolean(recurso));
-      if (opciones.encuadrar !== false) encuadrarRecursos(cargadas);
+      const nuevas: CapaCatalogo[] = [];
+      for (const ref of new Set(refs)) {
+        const encontrado = buscarRecurso(catalogo, ref);
+        if (!encontrado || capas.some((capa) => capa.ref === ref)) continue;
+        nuevas.push({
+          ref,
+          visible: !opciones.ocultas?.includes(ref),
+          estilo: estiloPorDefecto(encontrado.dataset, encontrado.recurso),
+        });
+      }
+      const visibles = nuevas.filter((capa) => capa.visible).map((capa) => capa.ref);
+      for (const ref of visibles) silenciosas.add(ref);
+      capas = [...capas, ...nuevas];
+      agrupando = true;
+      const descargando = Promise.all(visibles.map(mostrar));
+      agrupando = false;
+      hooks.onChange(capas);
+      if (opciones.encuadrar !== false) {
+        encuadrarRecursos(
+          recursosDe(visibles.length ? visibles : nuevas.map((capa) => capa.ref)),
+        );
+      }
+      await descargando;
+      for (const ref of visibles) silenciosas.delete(ref);
+      return visibles.filter((ref) => fallidas.has(ref));
+    },
+
+    async obtenerDatos(ref) {
+      const recurso = buscarRecurso(catalogo, ref)?.recurso;
+      if (!recurso || !capas.some((capa) => capa.ref === ref)) return undefined;
+      // Pedir la tabla es una acción de la persona: su fallo se anuncia.
+      silenciosas.delete(ref);
+      if (!cache.has(ref)) {
+        fallidas.delete(ref);
+        try {
+          await descargar(ref, recurso);
+        } catch {
+          return undefined;
+        }
+      }
+      return gestor.datos(ref);
     },
 
     quitar(ref) {
       if (!capas.some((capa) => capa.ref === ref)) return;
       quitarDelMapa(ref);
+      olvidar(ref);
       cambiar(quitarCapa(capas, ref));
       hooks.onMensaje("Capa del catálogo retirada.");
     },
@@ -932,9 +1071,24 @@ export function crearGestorCapasCatalogo(
       const nuevas = alternarCapa(capas, ref);
       const capa = nuevas.find((item) => item.ref === ref);
       if (!capa) return;
-      fijarVisibilidad(ref, capa.visible);
-      cambiar(nuevas);
-      hooks.onMensaje(capa.visible ? "Capa visible." : "Capa oculta.");
+      capas = nuevas;
+      apagadasPorFallo.delete(ref);
+      silenciosas.delete(ref);
+      let mensaje = capa.visible ? "Capa visible." : "Capa oculta.";
+      if (!capa.visible) {
+        porAnunciar.delete(ref);
+        fijarVisibilidad(ref, false);
+      } else if (map.getSource(idFuente(ref))) {
+        fijarVisibilidad(ref, true);
+      } else {
+        if (!cache.has(ref)) {
+          porAnunciar.add(ref);
+          mensaje = `Cargando la capa «${nombreDe(ref)}»…`;
+        }
+        void mostrar(ref);
+      }
+      cambiar(capas);
+      hooks.onMensaje(mensaje);
     },
 
     mover(ref, direccion) {
@@ -1000,8 +1154,11 @@ export function crearGestorCapasCatalogo(
     },
 
     encuadrar(ref) {
-      const recurso = buscarRecurso(catalogo, ref)?.recurso;
-      if (recurso) encuadrarRecursos([recurso]);
+      encuadrarRecursos(recursosDe([ref]));
+    },
+
+    encuadrarVarias(refs) {
+      encuadrarRecursos(recursosDe(refs));
     },
   };
 

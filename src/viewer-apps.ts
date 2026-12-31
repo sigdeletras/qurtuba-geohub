@@ -101,6 +101,7 @@ const FICHA_EXPLORADOR: FichaAplicacion = {
     "Usa el buscador o los controles del mapa para navegar y localizar el territorio.",
     "Elige el mapa base entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG.",
     "Abre Catálogo para buscar y filtrar datos abiertos, añadirlos como capas y consultar su tabla; Cargadas muestra las capas activas, su orden y su estilo.",
+    "Desde una temática del catálogo, «Ver en el mapa» abre el tema completo: sus capas principales visibles y las demás apagadas, que se descargan al activarlas.",
     "Abre Mediciones para consultar coordenadas y medir distancias, longitudes y superficies en 2D.",
     "Pulsa Compartir para copiar un enlace a la vista actual (encuadre, mapa base, capas, su orden y cuáles están ocultas) y guardarlo o enviarlo.",
     "Consulta la ficha del Explorador desde la barra del visor.",

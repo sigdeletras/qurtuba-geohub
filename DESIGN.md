@@ -89,6 +89,29 @@ Cuaderno y Origen comparten el cromo editorial de la portada: la misma cabecera 
 - La cámara parte de la configuración de Explorar o del piloto LOD1 cuando se abre con `capa=lod1`, pero no impone límites geográficos: la delimitación de áreas demostrativas sigue pendiente.
 - En móvil, la cabecera y la barra se reorganizan sin franja de aplicaciones; los menús y paneles se apilan sobre el mapa, los controles táctiles mantienen al menos 44 px y la ficha pasa a icono.
 
+## Paleta cartográfica
+
+Colores de las capas del catálogo sobre el mapa. Son independientes de los colores de la interfaz y no se usan como tokens de ella. Se definen en `src/catalogo-presentacion.ts`.
+
+| Distinguibles | Hex | | Resto | Hex |
+|---|---|---|---|---|
+| `azul` | `#235ccd` | | `oliva` | `#748d41` |
+| `celeste` | `#0f94d1` | | `ocre` | `#967d18` |
+| `turquesa` | `#0e6060` | | `violeta` | `#8b2f94` |
+| `verde` | `#058a5c` | | `marron` | `#503023` |
+| `naranja` | `#e94c01` | | | |
+| `rojo` | `#be0b26` | | | |
+| `rosa` | `#bf5e91` | | | |
+| `grafito` | `#202d30` | | | |
+
+**Asignación.** Cada recurso tiene un estilo fijo (color y, según la geometría, forma de punto o trama). Dentro de un tema no se repite color + forma entre puntos, color entre líneas ni color + trama entre polígonos, y un color no se repite mientras quede otro sin usar. Las capas principales de cada tema usan colores distintos entre los ocho distinguibles. Una capa de más de 30.000 puntos usa el círculo. Un recurso nuevo toma, en su tema y tipo, el color menos usado y la forma o trama libre menos usada con él, sin reasignar los existentes.
+
+**Límites conocidos.** El color no basta por sí solo; la forma y la trama lo acompañan:
+
+- Con los doce colores, en deuteranopia y protanopia se confunden `ocre`/`oliva`, `ocre`/`naranja`, `violeta`/`azul`, `oliva`/`verde` y `marron`/`rojo`.
+- Sobre el fondo de OpenStreetMap, `celeste` queda algo por debajo de 3:1 (2,96).
+- Sobre ortofoto, los colores medios tienen poco contraste de luminancia y se separan por tono; el peor caso es `verde` en deuteranopia, por lo que ninguna línea principal lo usa.
+
 ## Restricciones técnicas del visor
 
 Motor MapLibre GL JS + deck.gl (ver `docs/adr/0002-maplibre-deckgl-como-motor-3d.md`).

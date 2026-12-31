@@ -1233,6 +1233,11 @@ main {
   white-space: nowrap;
 }
 
+.tool-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 .view-button[aria-pressed="true"],
 .tool-button[aria-pressed="true"],
 .tool-button[aria-expanded="true"] {
@@ -4588,6 +4593,7 @@ main {
 .cat-advanced select:focus-visible,
 .cat-advanced summary:focus-visible,
 .cat-theme:focus-visible,
+.cat-theme__map:focus-visible,
 .cat-card a:focus-visible,
 .cat-sheet a:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -4648,25 +4654,44 @@ main {
   gap: var(--space-4);
 }
 
-.cat-theme {
-  display: grid;
-  height: 100%;
-  gap: var(--space-2);
-  padding: var(--space-4);
+.cat-theme-card {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--paper);
   box-shadow: var(--elevation-card);
-  text-decoration: none;
   transition:
     border-color 150ms ease,
     background-color 150ms ease;
 }
 
-.cat-theme:hover,
-.cat-theme[aria-current="true"] {
+.cat-theme-card:hover,
+.cat-theme-card:has(.cat-theme[aria-current="true"]) {
   border-color: var(--signal);
   background: var(--signal-soft);
+}
+
+.cat-theme {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  text-decoration: none;
+}
+
+.cat-theme__map {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 var(--space-4);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  color: var(--signal-strong);
+  font-size: 0.88rem;
+  font-weight: 650;
 }
 
 .cat-icon {
@@ -5957,6 +5982,22 @@ dl.catalog-table-tip-body dd {
 .catalog-symbol-note {
   margin: 0;
   font-size: 0.8rem;
+}
+
+.catalog-resource-symbols {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 16px;
+}
+
+.catalog-layer-state {
+  margin: 0;
+  padding: 0 0 0.2rem;
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
 /* Panel estrecho: la etiqueta de cada control pasa a su propia línea. */

@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderViewerLayout } from "./viewer";
 import { crearEstadoVisor } from "./viewer-capabilities";
+import { parseAmbitosRegistry, toAmbitoRef } from "./lod1-ambitos";
 import type { Lod1Portal } from "./lod1-enrichment";
 import {
   LOD1_ADDRESS_PENDING_MESSAGE,
@@ -317,6 +318,44 @@ describe("ficha del edificio con direcciones", () => {
     for (const dl of root.querySelectorAll("#lod1-selection-fields dl")) {
       expect(dl.getAttribute("aria-labelledby")).toMatch(/^lod1-section-/);
     }
+  });
+
+  it.each([
+    [
+      "santa-cruz",
+      "Santa Cruz · núcleo secundario",
+      "Fuente: DERA T07_07_NucleosUrbanos_pol",
+    ],
+    [
+      "las-quemadas",
+      "Pol. Ind. Las Quemadas · polígono industrial",
+      "Fuente: DERA T07_01_Poblaciones",
+    ],
+    [
+      "noroeste",
+      "Distrito Noroeste · distrito de la cabecera",
+      "Fuente: Delimitación manual del piloto (no es el límite oficial del distrito)",
+    ],
+  ])("muestra el ámbito de %s con su fuente del registro", (id, nombre, fuente) => {
+    const registro = parseAmbitosRegistry(
+      JSON.parse(readFileSync(resolve("public/data/lod1/ambitos.json"), "utf8")),
+    );
+    const ambito = registro?.find((item) => item.id === id);
+    if (!ambito) {
+      throw new Error(`Falta el ámbito ${id} en el registro.`);
+    }
+    const feature = enrichedFeature("A", [portal()]);
+    const { root, panel } = mountPanel();
+    panel.show(
+      describeLod1Building({
+        ...feature,
+        properties: { ...feature.properties, ambito: toAmbitoRef(ambito) },
+      }),
+    );
+
+    const fila = root.querySelector('[data-lod1-section="location"] dd');
+    expect(fila?.textContent).toBe(`${nombre} ${fuente}`);
+    expect(fila?.querySelector(".lod1-attribute-note")?.textContent).toBe(fuente);
   });
 
   it("no incluye desplegable ni tabla de portales", () => {

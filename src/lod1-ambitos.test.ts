@@ -152,6 +152,7 @@ describe("carga combinada de ámbitos", () => {
     expect(formatLod1Attributes(selection)[1]).toEqual({
       label: "Ámbito",
       value: "B · polígono industrial",
+      note: "Fuente: DERA",
     });
   });
 

@@ -43,6 +43,7 @@ Cuando encuentro una vista del territorio que me interesa, quiero copiar un enla
 | `ambito` | id de ámbito LOD1 | sin selección distinta del primero | Gemelo |
 | `cap` | `mediciones` (ya existe) | menú cerrado | Explorador, Gemelo |
 
+- Desde `gemelo-ambito-analisis` ([#263](https://github.com/sigdeletras/qurtuba-geohub/issues/263)), `ambito` fija el ámbito de análisis: sin `cam` el mapa se centra en él; con `cam` manda la cámara del enlace. Se omite si es el primero del registro; si ese falla al cargar, se escribe siempre. Un `ambito` desconocido o no disponible abre el primero disponible y lo avisa. Detalle en [gemelo-ambito-analisis.md](gemelo-ambito-analisis.md).
 - Se retiró el parámetro `edificios` previsto inicialmente: no hay control en la UI que oculte la capa LOD1.
 - `cam`: longitud y latitud con 6 decimales, zoom con 2, giro e inclinación con 1. En 2D la inclinación es 0.
 - Cada parámetro se valida por separado. Un valor no válido se ignora, se aplica el valor por defecto y se anuncia en la región de estado. `cam` exige cinco números finitos, lon y lat dentro de rango; zoom e inclinación se ajustan a los límites de la vista, y el centro a la cobertura en la Vista aérea 3D.

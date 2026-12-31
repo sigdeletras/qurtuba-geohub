@@ -75,6 +75,9 @@ Metros que se recorren por la red a pie entre dos puntos, más el acceso en lín
 **Área de influencia**
 Conjunto de lugares situados a una distancia por red dada, o menor, desde un origen. Es también el nombre de la herramienta prevista que cuenta los elementos de las capas cargadas dentro de esa área; todavía no está publicada.
 
+**Ámbito de análisis**
+Conjunto de edificios publicados sobre el que se calculan las cifras del Gemelo urbano (hoy, Noroeste (zona piloto), Santa Cruz y Pol. Ind. Las Quemadas). El visitante lo elige y no cambia al mover el mapa. No es el encuadre, que es la parte del territorio visible en pantalla, ni un límite administrativo: la delimitación de Noroeste es manual y no coincide por definición con el distrito oficial.
+
 **Zona piloto**
 Área acotada de Córdoba donde se demuestra el 3D y el IoT del MVP (por ejemplo, el casco histórico; zona exacta pendiente).
 

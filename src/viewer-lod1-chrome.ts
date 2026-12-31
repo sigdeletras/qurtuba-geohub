@@ -7,7 +7,7 @@ export const STATS_ICON =
   '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
 
 export function renderLod1StatsToggle(): string {
-  return `<button type="button" class="tool-button" id="lod1-stats-toggle" aria-expanded="false" aria-controls="lod1-stats-panel" aria-label="Mostrar u ocultar el resumen de la zona visible" title="Resumen de la zona visible">${STATS_ICON}<span class="tool-label">Resumen</span></button>`;
+  return `<button type="button" class="tool-button" id="lod1-stats-toggle" aria-expanded="false" aria-controls="lod1-stats-panel" aria-label="Mostrar u ocultar el resumen del ámbito" title="Resumen del ámbito">${STATS_ICON}<span class="tool-label">Resumen</span></button>`;
 }
 
 export function renderLod1StatsPanel(activo: boolean): string {
@@ -18,19 +18,20 @@ export function renderLod1StatsPanel(activo: boolean): string {
     <aside class="lod1-stats" id="lod1-stats-panel" aria-labelledby="lod1-stats-heading" hidden>
       <header class="lod1-stats-header">
         <div>
-          <p class="lod1-stats-kicker">Zona visible</p>
+          <p class="lod1-stats-kicker">Ámbito de análisis</p>
           <h2 id="lod1-stats-heading">Resumen de edificios</h2>
         </div>
-        <button type="button" class="lod1-stats-close" id="lod1-stats-close" aria-label="Cerrar resumen de la zona visible" title="Cerrar">×</button>
+        <button type="button" class="lod1-stats-close" id="lod1-stats-close" aria-label="Cerrar el resumen del ámbito" title="Cerrar">×</button>
       </header>
-      <p class="lod1-stats-scope" id="lod1-stats-scope" role="status" aria-live="polite"></p>
+      <p class="lod1-stats-scope" id="lod1-stats-scope"></p>
+      <p class="lod1-stats-universe" id="lod1-stats-universe"></p>
       <dl class="lod1-stats-kpis" id="lod1-stats-kpis"></dl>
       <div class="lod1-stats-charts" id="lod1-stats-charts"></div>
       <details class="lod1-stats-table" id="lod1-stats-table-details">
         <summary>Ver datos en tabla</summary>
         <div class="lod1-stats-table-content" id="lod1-stats-table"></div>
       </details>
-      <p class="lod1-stats-note">Resumen calculado en tu navegador sobre los edificios publicados dentro del encuadre. Los edificios excluidos por falta de altimetría (12 en los tres ámbitos) no se incluyen; no es una estadística oficial.</p>
+      <p class="lod1-stats-note">Resumen calculado en tu navegador sobre todos los edificios publicados del ámbito; no es una estadística oficial.</p>
     </aside>
   `;
 }
@@ -70,7 +71,9 @@ export function renderLod1ToolbarControls(): string {
   return `${renderLod1BuildingsToggle()}${renderLod1StatsToggle()}`;
 }
 export function renderLod1SelectionPanel(): string {
+  // El aviso va fuera del panel: se ve aunque «Edificios» esté cerrado.
   return `
+    <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>El ámbito elegido queda fuera de la vista. Usa «Centrar en el ámbito», en el panel Edificios, para volver a él.</p>
     <section class="tool-context lod1-selection" id="lod1-selection" aria-labelledby="lod1-selection-heading" hidden>
       <div class="lod1-ambito">
         <div class="lod1-ambito-head">
@@ -86,7 +89,6 @@ export function renderLod1SelectionPanel(): string {
           </button>
         </div>
       </div>
-      <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>No hay edificios LOD1 en el encuadre actual. Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.</p>
       <p class="lod1-address-notice" id="lod1-ambitos-notice" role="status" aria-live="polite" hidden></p>
       <h2 class="lod1-selection-heading" id="lod1-selection-heading">Edificio seleccionado</h2>
       <div class="lod1-ficha" id="lod1-selection-fields"></div>

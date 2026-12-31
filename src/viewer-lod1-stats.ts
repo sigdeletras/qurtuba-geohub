@@ -14,6 +14,7 @@ import {
   type Lod1ConstructionScale,
   type Lod1DwellingScale,
 } from "./viewer-lod1-scale";
+import type { Lod1Ambito } from "./lod1-ambitos";
 import type { Lod1BuildingFeature, Lod1Collection } from "./viewer-lod1";
 
 export type Lod1StatsBounds = {
@@ -54,9 +55,12 @@ export type Lod1StatsConstructionBar = {
 };
 
 export type Lod1StatsSummary = {
-  totalPilot: number;
-  visible: number;
-  visiblePercent: number;
+  /** Edificios publicados del ámbito. */
+  edificios: number;
+  /** Edificios del ámbito con al menos un inmueble residencial. */
+  residentialBuildings: number;
+  /** Edificios del ámbito cuya altura tiene calidad «baja». */
+  lowHeightQuality: number;
   dwellingsTotal: number;
   dwellingsMedian: number | null;
   dwellingsMissing: number;
@@ -69,11 +73,11 @@ export type Lod1StatsSummary = {
     /** Rango de años de toda la capa (dominio de las décadas). */
     minYear: number | null;
     maxYear: number | null;
-    /** Rango real de años de los edificios visibles. */
-    visibleMinYear: number | null;
-    visibleMaxYear: number | null;
+    /** Rango real de años de los edificios del ámbito. */
+    ambitoMinYear: number | null;
+    ambitoMaxYear: number | null;
     medianYear: number | null;
-    /** Edificios visibles sin año de construcción. */
+    /** Edificios del ámbito sin año de construcción. */
     missing: number;
   };
 };
@@ -84,8 +88,9 @@ export type Lod1StatsPanel = {
   isOpen: () => boolean;
   setLoading: () => void;
   setError: (message: string) => void;
-  update: (summary: Lod1StatsSummary) => void;
-  dispose: () => void;
+  /** Abre el panel sin avisar a `onOpen`: no cierra otros paneles ni mueve el foco. */
+  show: () => void;
+  update: (summary: Lod1StatsSummary, ambito: Lod1Ambito) => void;
 };
 
 export type Lod1StatsPanelOptions = {
@@ -101,8 +106,7 @@ const PERCENT_FORMAT = new Intl.NumberFormat("es-ES", {
   maximumFractionDigits: 0,
 });
 
-const EMPTY_MESSAGE = "Acerca o desplaza el mapa para ver edificios.";
-const NO_DATA_MESSAGE = "Sin edificios visibles.";
+const NO_DATA_MESSAGE = "Sin edificios en el ámbito.";
 
 function median(values: number[]): number | null {
   if (values.length === 0) {
@@ -185,7 +189,7 @@ function dwellingRangeLabel(low: number, high: number): string {
 }
 
 function buildDwellingBins(
-  visibleFeatures: Lod1BuildingFeature[],
+  features: Lod1BuildingFeature[],
   scale: Lod1DwellingScale | null,
 ): { bins: Lod1StatsBar[]; missing: number } {
   const bins: Lod1StatsBar[] = [];
@@ -193,7 +197,7 @@ function buildDwellingBins(
   let missing = 0;
   const hasZeroBin =
     Boolean(scale?.hasZero) ||
-    visibleFeatures.some((feature) => feature.properties.dwellings === 0);
+    features.some((feature) => feature.properties.dwellings === 0);
   const positiveStart = hasZeroBin ? 1 : 0;
   if (hasZeroBin) {
     bins.push({
@@ -221,7 +225,7 @@ function buildDwellingBins(
     }
   }
 
-  for (const feature of visibleFeatures) {
+  for (const feature of features) {
     const value = feature.properties.dwellings;
     if (value === null || !Number.isFinite(value) || value < 0) {
       missing += 1;
@@ -262,10 +266,13 @@ export function lod1Decade(year: number): number {
   return Math.floor(year / 10) * 10;
 }
 
-export function summarizeLod1Visible(
+/**
+ * Indicadores de los edificios de un ámbito, sin depender del encuadre. Las escalas y
+ * las décadas salen de la colección completa, comunes a todos los ámbitos.
+ */
+export function summarizeLod1Ambito(
   collection: Lod1Collection,
-  points: Lod1StatsPoint[],
-  bounds: Lod1StatsBounds,
+  ambitoId: string,
   scales: {
     dwellingScale?: Lod1DwellingScale | null;
     constructionScale?: Lod1ConstructionScale | null;
@@ -286,21 +293,20 @@ export function summarizeLod1Visible(
   const minYear = globalYears.length > 0 ? Math.min(...globalYears) : null;
   const maxYear = globalYears.length > 0 ? Math.max(...globalYears) : null;
 
-  const visibleFeatures: Lod1BuildingFeature[] = [];
-  for (const point of points) {
-    if (lod1PointInBounds(point.lon, point.lat, bounds)) {
-      visibleFeatures.push(point.feature);
-    }
-  }
+  const features = collection.features.filter(
+    (feature) => feature.properties.ambito?.id === ambitoId,
+  );
 
   const useCounts = new Map<string, { count: number; label: string }>();
   const dwellingValues: number[] = [];
   const heights: number[] = [];
-  const visibleYears: number[] = [];
+  const years: number[] = [];
   let dwellingsTotal = 0;
+  let residentialBuildings = 0;
+  let lowHeightQuality = 0;
   let constructionMissing = 0;
 
-  for (const feature of visibleFeatures) {
+  for (const feature of features) {
     const properties = feature.properties;
     const use = isLod1Use(properties.use) ? properties.use : "unknown";
     const current = useCounts.get(use);
@@ -315,13 +321,19 @@ export function summarizeLod1Visible(
     if (properties.dwellings !== null && properties.dwellings >= 0) {
       dwellingsTotal += properties.dwellings;
       dwellingValues.push(properties.dwellings);
+      if (properties.dwellings >= 1) {
+        residentialBuildings += 1;
+      }
+    }
+    if (properties.height_quality === "baja") {
+      lowHeightQuality += 1;
     }
     heights.push(properties.height_m);
     const year = properties.construction_year;
     if (year === null) {
       constructionMissing += 1;
     } else {
-      visibleYears.push(year);
+      years.push(year);
     }
   }
 
@@ -339,10 +351,10 @@ export function summarizeLod1Visible(
         a.use.localeCompare(b.use, "es"),
     );
 
-  const dwellingData = buildDwellingBins(visibleFeatures, dwellingScale);
+  const dwellingData = buildDwellingBins(features, dwellingScale);
 
   const decadeCounts = new Map<number, number>();
-  for (const year of visibleYears) {
+  for (const year of years) {
     const decade = lod1Decade(year);
     decadeCounts.set(decade, (decadeCounts.get(decade) ?? 0) + 1);
   }
@@ -361,15 +373,12 @@ export function summarizeLod1Visible(
   }
 
   return {
-    totalPilot: collection.features.length,
-    visible: visibleFeatures.length,
-    visiblePercent:
-      collection.features.length > 0
-        ? (visibleFeatures.length / collection.features.length) * 100
-        : 0,
+    edificios: features.length,
+    residentialBuildings,
+    lowHeightQuality,
     dwellingsTotal,
     dwellingsMedian: median(dwellingValues),
-    dwellingsMissing: visibleFeatures.length - dwellingValues.length,
+    dwellingsMissing: features.length - dwellingValues.length,
     heightMedian: median(heights),
     heightMax: heights.length > 0 ? Math.max(...heights) : null,
     uses,
@@ -378,9 +387,9 @@ export function summarizeLod1Visible(
       bars: constructionBars,
       minYear,
       maxYear,
-      visibleMinYear: visibleYears.length > 0 ? Math.min(...visibleYears) : null,
-      visibleMaxYear: visibleYears.length > 0 ? Math.max(...visibleYears) : null,
-      medianYear: median(visibleYears),
+      ambitoMinYear: years.length > 0 ? Math.min(...years) : null,
+      ambitoMaxYear: years.length > 0 ? Math.max(...years) : null,
+      medianYear: median(years),
       missing: constructionMissing,
     },
   };
@@ -623,19 +632,22 @@ function renderDwellingChart(summary: Lod1StatsSummary): HTMLElement {
       ? ""
       : ` · mediana ${DECIMAL_FORMAT.format(summary.dwellingsMedian)}`
   }`;
+  const { residentialBuildings, edificios } = summary;
+  const note = `${NUMBER_FORMAT.format(residentialBuildings)} de ${NUMBER_FORMAT.format(edificios)} edificios ${residentialBuildings === 1 ? "tiene" : "tienen"} inmuebles residenciales.`;
   return createChartSection(
     "dwellings-title",
     "Inmuebles residenciales por tramos",
     meta,
     chart,
+    note,
   );
 }
 
 function renderConstructionChart(summary: Lod1StatsSummary): HTMLElement {
   const {
     bars: constructionBars,
-    visibleMinYear,
-    visibleMaxYear,
+    ambitoMinYear,
+    ambitoMaxYear,
     medianYear,
     missing,
   } = summary.constructions;
@@ -667,9 +679,9 @@ function renderConstructionChart(summary: Lod1StatsSummary): HTMLElement {
     null,
   );
   const range =
-    visibleMinYear === null || visibleMaxYear === null
+    ambitoMinYear === null || ambitoMaxYear === null
       ? null
-      : `Fecha de construcción entre ${visibleMinYear} y ${visibleMaxYear}`;
+      : `Fecha de construcción entre ${ambitoMinYear} y ${ambitoMaxYear}`;
   const ariaLabel =
     range === null
       ? "Fecha de construcción sin datos"
@@ -749,7 +761,7 @@ function createDataTable(
 
 function renderTables(summary: Lod1StatsSummary): DocumentFragment {
   const fragment = document.createDocumentFragment();
-  const total = Math.max(1, summary.visible);
+  const total = Math.max(1, summary.edificios);
   const useRows: Array<[string, string]> = summary.uses.map((item) => [
     item.label,
     `${NUMBER_FORMAT.format(item.count)} (${PERCENT_FORMAT.format(
@@ -794,12 +806,22 @@ export function createLod1StatsPanel(
   const toggle = root.querySelector<HTMLButtonElement>("#lod1-stats-toggle");
   const closeButton = root.querySelector<HTMLButtonElement>("#lod1-stats-close");
   const scope = root.querySelector<HTMLElement>("#lod1-stats-scope");
+  const universe = root.querySelector<HTMLElement>("#lod1-stats-universe");
   const kpis = root.querySelector<HTMLElement>("#lod1-stats-kpis");
   const charts = root.querySelector<HTMLElement>("#lod1-stats-charts");
   const table = root.querySelector<HTMLElement>("#lod1-stats-table");
   const tableDetails = root.querySelector<HTMLElement>("#lod1-stats-table-details");
 
-  if (!panel || !toggle || !scope || !kpis || !charts || !table || !tableDetails) {
+  if (
+    !panel ||
+    !toggle ||
+    !scope ||
+    !universe ||
+    !kpis ||
+    !charts ||
+    !table ||
+    !tableDetails
+  ) {
     throw new Error("No se encontró el panel de resumen LOD1 del visor.");
   }
 
@@ -837,15 +859,6 @@ export function createLod1StatsPanel(
       close(true);
     }
   });
-  const handleDocumentKeydown = (event: KeyboardEvent): void => {
-    if (!openState || !root.isConnected || event.key !== "Escape") {
-      return;
-    }
-    event.stopPropagation();
-    close(true);
-  };
-  document.addEventListener("keydown", handleDocumentKeydown);
-
   const showMessage = (message: string): void => {
     kpis.replaceChildren();
     charts.replaceChildren();
@@ -859,26 +872,48 @@ export function createLod1StatsPanel(
 
   const setLoading = (): void => {
     scope.textContent = "Cargando datos de la capa LOD1…";
+    universe.replaceChildren();
     showMessage("Cargando datos de la capa LOD1…");
   };
 
   const setError = (message: string): void => {
     scope.textContent = "Resumen no disponible";
+    universe.replaceChildren();
     showMessage(message);
   };
 
-  const update = (summary: Lod1StatsSummary): void => {
-    scope.textContent =
-      summary.visible === 0
-        ? `0 edificios visibles de ${NUMBER_FORMAT.format(summary.totalPilot)} de la capa`
-        : `${NUMBER_FORMAT.format(summary.visible)} edificios visibles · ${PERCENT_FORMAT.format(summary.visiblePercent)} % de la capa (${NUMBER_FORMAT.format(summary.totalPilot)})`;
+  /** Universo y calidad de las cifras, siempre a la vista. */
+  const renderUniverse = (summary: Lod1StatsSummary, ambito: Lod1Ambito): void => {
+    const lines: string[] = [];
+    // Sin el dato en el registro se omite la cifra: no es un cero.
+    if (ambito.excluidos !== undefined) {
+      lines.push(
+        `Excluidos por falta de altimetría: ${NUMBER_FORMAT.format(ambito.excluidos)}.`,
+      );
+    }
+    lines.push(
+      `Con altura de calidad «baja»: ${NUMBER_FORMAT.format(summary.lowHeightQuality)}.`,
+    );
+    if (ambito.id === "noroeste") {
+      lines.push(
+        "Delimitación manual del piloto, no es el límite oficial del distrito.",
+      );
+    }
+    universe.replaceChildren(
+      ...lines.map((line) => {
+        const item = document.createElement("span");
+        item.textContent = line;
+        return item;
+      }),
+    );
+  };
+
+  const update = (summary: Lod1StatsSummary, ambito: Lod1Ambito): void => {
+    scope.textContent = `${ambito.nombre}: ${NUMBER_FORMAT.format(summary.edificios)} edificios`;
+    renderUniverse(summary, ambito);
 
     kpis.replaceChildren(
-      createKpi(
-        "Edificios",
-        NUMBER_FORMAT.format(summary.visible),
-        `${PERCENT_FORMAT.format(summary.visiblePercent)} % de la capa`,
-      ),
+      createKpi("Edificios", NUMBER_FORMAT.format(summary.edificios), "En el ámbito"),
       createKpi(
         "Inmuebles residenciales",
         summary.dwellingsMedian === null
@@ -897,18 +932,18 @@ export function createLod1StatsPanel(
       ),
     );
 
-    charts.replaceChildren();
-    if (summary.visible === 0) {
+    if (summary.edificios === 0) {
+      charts.replaceChildren();
       const empty = document.createElement("p");
       empty.className = "lod1-stats-empty";
-      empty.textContent = EMPTY_MESSAGE;
+      empty.textContent = NO_DATA_MESSAGE;
       charts.append(empty);
       table.replaceChildren();
       tableDetails.hidden = true;
       return;
     }
 
-    charts.append(
+    charts.replaceChildren(
       renderUseChart(summary),
       renderDwellingChart(summary),
       renderConstructionChart(summary),
@@ -922,13 +957,11 @@ export function createLod1StatsPanel(
 
   return {
     open: () => open(),
+    show: () => setOpen(true),
     close: () => close(),
     isOpen: () => openState,
     setLoading,
     setError,
     update,
-    dispose: () => {
-      document.removeEventListener("keydown", handleDocumentKeydown);
-    },
   };
 }

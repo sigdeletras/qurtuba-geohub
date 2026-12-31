@@ -333,7 +333,7 @@ describe("ficha del edificio con direcciones", () => {
     ],
     [
       "noroeste",
-      "Distrito Noroeste · distrito de la cabecera",
+      "Noroeste (zona piloto) · distrito de la cabecera",
       "Fuente: Delimitación manual del piloto (no es el límite oficial del distrito)",
     ],
   ])("muestra el ámbito de %s con su fuente del registro", (id, nombre, fuente) => {

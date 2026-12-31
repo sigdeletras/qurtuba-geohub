@@ -1925,7 +1925,7 @@
       "lod1-ambitos-fase1",
       "compartir-vista"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Las cifras de los tres ámbitos coinciden con la tabla de referencia de la especificación, recalculada con un script independiente.",
       "Desplazar, ampliar, girar o alternar 2D/3D no cambia ninguna cifra.",
@@ -1934,7 +1934,14 @@
       "Universo, excluidos y calidad de altura visibles; GeoJSON y manifiestos sin cambios de sha256.",
       "npm run check, npm run build, pre-commit y ./init.sh; validación independiente L2 con feature-validator."
     ],
-    "evidence": [],
+    "evidence": [
+      "2026-12-31: implementación en la rama feature/263-gemelo-ambito-analisis, delegada en sonnet (claude-sonnet-5-6, effort medium) y revisada por el coordinador (claude-opus-5-6), que corrigió dos puntos: el aviso de fuera de ámbito aparecía durante el vuelo inicial y la atenuación apenas se veía en 2D (alfa 0,5 en 2D y 0,25 en 3D). Sin escalado de modelo.",
+      "2026-12-31: tabla del criterio 2 recalculada con un script de Python sin código compartido con la aplicación: las 30 cifras coinciden. Un test de Vitest la comprueba además contra los GeoJSON reales.",
+      "2026-12-31: 732 tests de Vitest en 43 ficheros, incluidos 12 de integración en src/gemelo-ambito.test.ts; ./init.sh y pre-commit en verde.",
+      "2026-12-31: navegador (Chromium) a 320, 375, 768 y 1280 px sin errores propios de consola ni desbordamiento horizontal. Mover, ampliar, girar, inclinar y alternar 2D/3D no producen ningún cambio en el DOM del Resumen; cambio de ámbito con un solo anuncio y el foco en el selector; ocho casos de enlace y carga parcial; ficha de un edificio de otro ámbito y Escape en 2D y 3D.",
+      "2026-12-31: atenuación revisada con PNOA y OSM en 2D y 3D. GeoJSON y manifiestos conservan su sha256; en public/data solo cambia ambitos.json.",
+      "Pendiente: validación independiente L2 en otra sesión. Sin probar: lector de pantalla, móviles físicos, Firefox y Safari."
+    ],
     "notes": "Nivel L2. Issue #263: https://github.com/sigdeletras/qurtuba-geohub/issues/263. Especificación docs/specs/gemelo-ambito-analisis.md aprobada por el mantenedor el 2026-12-30. Unidad 1 de 3; la 2 absorberá #211 y #234."
       },
   {

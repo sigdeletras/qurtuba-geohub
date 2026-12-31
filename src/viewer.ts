@@ -86,7 +86,7 @@ import {
   buildLod1StatsPoints,
   createLod1StatsPanel,
   lod1PointInBounds,
-  summarizeLod1Visible,
+  summarizeLod1Ambito,
   type Lod1StatsPanel,
   type Lod1StatsPoint,
 } from "./viewer-lod1-stats";
@@ -631,7 +631,12 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   let lod1Layer: Layer | undefined;
   let lod1SelectedId: string | null = null;
   let lod1ColorMode: Lod1ColorMode = enlace.tema ?? "use";
+  /** Ámbito del enlace; solo hasta que termina la carga. */
   let lod1AmbitoPendiente = enlace.ambito;
+  /** Ámbito de análisis: la única copia; selector, Resumen, capa, aviso y enlace la leen. */
+  let lod1AmbitoActivo: string | null = null;
+  /** Primer ámbito del registro: el que se omite en los enlaces. */
+  let lod1PrimerAmbito: string | null = null;
   let lod1DwellingScale: Lod1DwellingScale | null = null;
   let lod1ConstructionScale: Lod1ConstructionScale | null = null;
   let lod1StatsPoints: Lod1StatsPoint[] | null = null;
@@ -893,6 +898,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         extruded: activeView === "3d",
         pickable: !queryActive,
         overTiles: true,
+        ambitoId: lod1AmbitoActivo,
       },
     );
     actualizarCapasOverlay();
@@ -935,6 +941,12 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
           lod1DwellingScale = api.lod1DwellingScale(collection);
           lod1ConstructionScale = api.lod1ConstructionScale(collection);
           lod1Collection = collection;
+          lod1PrimerAmbito = load.primero;
+          lod1AmbitoActivo =
+            (
+              load.ambitos.find((item) => item.id === lod1AmbitoPendiente) ??
+              load.ambitos[0]
+            )?.id ?? null;
         }
         lod1StatsPoints ??= buildLod1StatsPoints(collection);
       })().finally(() => {
@@ -971,13 +983,13 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   }
 
   function desmontarUiLod1(): void {
-    lod1StatsUi?.dispose();
     lod1StatsUi = undefined;
     lod1Ui?.setEnabled(false);
     lod1Ui = undefined;
     root.querySelector("#lod1-panel-toggle")?.closest(".tool-group")?.remove();
     root.querySelector("#lod1-panel-toggle")?.remove();
     root.querySelector("#lod1-stats-toggle")?.remove();
+    root.querySelector("#lod1-frame-warning")?.remove();
     root.querySelector("#lod1-selection")?.remove();
     root.querySelector("#lod1-stats-panel")?.remove();
   }
@@ -1013,30 +1025,35 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     if (!bounds) {
       return;
     }
-    const hayEdificios = lod1StatsPoints.some((point) =>
-      lod1PointInBounds(point.lon, point.lat, bounds),
+    const hayEdificios = lod1StatsPoints.some(
+      (point) =>
+        point.feature.properties.ambito?.id === lod1AmbitoActivo &&
+        lod1PointInBounds(point.lon, point.lat, bounds),
     );
     warning.hidden = hayEdificios;
   }
 
+  function ambitoActivo(): Lod1Ambito | undefined {
+    return lod1Ambitos.loaded.find((item) => item.id === lod1AmbitoActivo);
+  }
+
+  /** Solo al abrir el panel, al terminar la carga y al cambiar de ámbito. */
   function actualizarResumenLod1(): void {
+    const ambito = ambitoActivo();
     if (
       !capaActiva["lod1-noroeste"] ||
       !lod1StatsUi?.isOpen() ||
       !lod1Collection ||
-      !lod1StatsPoints
+      !ambito
     ) {
       return;
     }
-    const bounds = boundsActuales();
-    if (!bounds) {
-      return;
-    }
     lod1StatsUi.update(
-      summarizeLod1Visible(lod1Collection, lod1StatsPoints, bounds, {
+      summarizeLod1Ambito(lod1Collection, ambito.id, {
         dwellingScale: lod1DwellingScale,
         constructionScale: lod1ConstructionScale,
       }),
+      ambito,
     );
   }
 
@@ -1047,7 +1064,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     searchController?.close();
     basemapUi?.close();
     sharePanel?.close();
-    if (lod1Collection && lod1StatsPoints) {
+    if (lod1Collection && lod1AmbitoActivo) {
       actualizarResumenLod1();
       return;
     }
@@ -1074,12 +1091,14 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     );
   }
 
-  function centrarEnAmbito(ambitoId: string | null): void {
-    if (!capaActiva["lod1-noroeste"]) {
+  /** Centra en el ámbito activo y lo anuncia. MapLibre omite la animación con movimiento reducido. */
+  function centrarEnAmbito(): void {
+    const ambito = ambitoActivo();
+    if (!capaActiva["lod1-noroeste"] || !ambito) {
       return;
     }
-    const ambito = lod1Ambitos.loaded.find((item) => item.id === ambitoId);
-    if (ambito && ambito.id !== "noroeste") {
+    status.textContent = `Vista centrada en ${ambito.nombre}.`;
+    if (ambito.id !== "noroeste") {
       const [west, south, east, north] = ambito.bbox;
       map.fitBounds(
         [
@@ -1088,7 +1107,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         ],
         { padding: 40, maxZoom: 17, bearing: 0, pitch: activeView === "3d" ? 55 : 0 },
       );
-      status.textContent = `Vista centrada en ${ambito.nombre}.`;
       return;
     }
     const destino = configEfectiva("lod1-noroeste", activeView);
@@ -1098,7 +1116,23 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       pitch: destino.pitch ?? 0,
       bearing: destino.bearing ?? 0,
     });
-    status.textContent = "Vista centrada en el Distrito Noroeste.";
+  }
+
+  function cambiarAmbito(ambitoId: string): void {
+    if (ambitoId === lod1AmbitoActivo) {
+      return;
+    }
+    lod1AmbitoActivo = ambitoId;
+    lod1SelectedId = null;
+    lod1Ui?.clear();
+    // Hasta que la cámara llegue, el aviso no se puede evaluar.
+    const warning = root.querySelector<HTMLElement>("#lod1-frame-warning");
+    if (warning) {
+      warning.hidden = true;
+    }
+    centrarEnAmbito();
+    actualizarCapaLod1();
+    actualizarResumenLod1();
   }
 
   function crearControlesLod1(): void {
@@ -1118,10 +1152,14 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
           actualizarLeyendaLod1();
           actualizarCapaLod1();
         },
-        onCenter: (ambitoId) => centrarEnAmbito(ambitoId),
+        onCenter: () => centrarEnAmbito(),
+        onAmbitoChange: (ambitoId) => cambiarAmbito(ambitoId),
       });
       lod1Ui.setEnabled(true);
       lod1Ui.setAmbitos(lod1Ambitos.loaded, lod1Ambitos.unavailable);
+      if (lod1AmbitoActivo) {
+        lod1Ui.setAmbito(lod1AmbitoActivo);
+      }
       lod1Ui.setAddressStatus(
         lod1AddressState === "ready" || lod1AddressState === "unavailable"
           ? lod1AddressState
@@ -1169,14 +1207,22 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       montarUiLod1();
       asegurarOverlay(() => api.createLod1Overlay());
       crearControlesLod1();
-      let avisoAmbito: string | null = null;
-      if (lod1AmbitoPendiente && !lod1Ui?.setAmbito(lod1AmbitoPendiente)) {
-        avisoAmbito = "El ámbito del enlace no está disponible.";
-      }
+      const avisoAmbito =
+        lod1AmbitoPendiente && lod1AmbitoPendiente !== lod1AmbitoActivo
+          ? "El ámbito del enlace no está disponible."
+          : null;
       lod1AmbitoPendiente = undefined;
+      // La cámara por defecto encuadra Noroeste; con `cam` manda el enlace.
+      const centrar = !camaraEnlace && lod1AmbitoActivo !== "noroeste";
+      if (centrar) {
+        centrarEnAmbito();
+      }
       actualizarCapaLod1();
       actualizarResumenLod1();
-      actualizarAvisoEncuadreLod1();
+      // Con la cámara en camino, el aviso lo evalúa `moveend` al llegar.
+      if (!centrar) {
+        actualizarAvisoEncuadreLod1();
+      }
       const estadoCargado =
         activeView === "3d"
           ? `LOD1 cargado: ${collection.features.length} edificios de ${lod1Ambitos.loaded.length} ámbitos. Haz clic en un volumen para consultar la ficha del edificio.`
@@ -1328,7 +1374,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       } else {
         actualizarCapasOverlay();
       }
-      actualizarResumenLod1();
       actualizarAvisoEncuadreLod1();
       if (!options.preserveMenus) {
         status.textContent = `Mapa base: ${nombreMapaBase()} · vista 2D.`;
@@ -1353,7 +1398,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         return;
       }
       actualizarCapasOverlay();
-      actualizarResumenLod1();
       actualizarAvisoEncuadreLod1();
       if (!options.preserveMenus && capaActiva["pnoa-3d"]) {
         status.textContent = "Teselas 3D PNOA activas.";
@@ -1381,6 +1425,11 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     }
     if (capaActiva["lod1-noroeste"]) {
       montarUiLod1();
+      // En pantallas anchas el Resumen empieza abierto, sin mover el foco.
+      if (!window.matchMedia?.(PANTALLA_ESTRECHA).matches) {
+        lod1StatsUi?.show();
+        lod1StatsUi?.setLoading();
+      }
       const token = ++lod1Token;
       status.textContent = "Cargando LOD1…";
       void cargarYMostrarLod1(token, estadoInicial.mensaje);
@@ -1448,14 +1497,9 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     });
   }
 
-  map.on("moveend", () => {
-    actualizarResumenLod1();
-    actualizarAvisoEncuadreLod1();
-  });
-  map.on("zoomend", () => {
-    actualizarResumenLod1();
-    actualizarAvisoEncuadreLod1();
-  });
+  // Las cifras no dependen del encuadre: el mapa solo actualiza el aviso.
+  map.on("moveend", actualizarAvisoEncuadreLod1);
+  map.on("zoomend", actualizarAvisoEncuadreLod1);
 
   map.on("error", ({ error }) => {
     console.error("Error al cargar los recursos geográficos del visor.", error);
@@ -1572,7 +1616,9 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
             gestorCatalogo?.capas() ??
             refsEnlace.map((ref) => ({ ref, visible: !enlace.ocultas.includes(ref) })),
           tema: lod1ColorMode,
-          ambito: lod1AmbitoPendiente ?? lod1Ui?.getAmbito(),
+          ambito:
+            lod1AmbitoPendiente ??
+            (lod1AmbitoActivo === lod1PrimerAmbito ? null : lod1AmbitoActivo),
           menu: menuAlCompartir,
         }),
         window.location.href,

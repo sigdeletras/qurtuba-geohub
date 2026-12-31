@@ -176,10 +176,8 @@ export type Lod1SelectionPanel = {
   clear: (message?: string) => void;
   setLegend: (legend: Lod1Legend) => void;
   setTheme: (mode: Lod1ColorMode) => void;
-  /** Elige un ámbito del selector; devuelve `false` si no está cargado. */
-  setAmbito: (id: string) => boolean;
-  /** Ámbito elegido; `null` si es el primero (el de por defecto). */
-  getAmbito: () => string | null;
+  /** Muestra en el selector el ámbito activo; no emite el cambio. */
+  setAmbito: (id: string) => void;
   /** Rellena el selector de ámbito y el aviso de ámbitos no disponibles. */
   setAmbitos: (
     loaded: readonly Lod1Ambito[],
@@ -397,6 +395,8 @@ export type Lod1AmbitosLoad = {
   collection: Lod1Collection;
   /** Ámbitos cuyo fichero se cargó. */
   ambitos: Lod1Ambito[];
+  /** Identificador del primer ámbito del registro, se haya cargado o no. */
+  primero: string;
   /** Ámbitos cuyo fichero no se pudo cargar. */
   unavailable: Lod1Ambito[];
   /** Edificios descartados por repetir `building_id` de un ámbito anterior. */
@@ -463,6 +463,7 @@ export async function loadLod1Ambitos(
   return {
     collection: { type: "FeatureCollection", features },
     ambitos,
+    primero: (registry[0] ?? LOD1_AMBITO_NOROESTE).id,
     unavailable,
     duplicates,
   };
@@ -832,6 +833,14 @@ export function lod1RenderFeatures(collection: Lod1Collection): Lod1PolygonFeatu
   return renderFeatures;
 }
 
+/**
+ * Fracción del alfa que conservan los edificios fuera del ámbito activo. En 3D es
+ * menor porque las caras de cada volumen se dibujan superpuestas y su alfa se acumula.
+ */
+export const LOD1_ALFA_OTRO_AMBITO = { "2d": 0.5, "3d": 0.25 } as const;
+
+const LOD1_LINE_COLOR: RgbaColor = [46, 62, 52, 90];
+
 export function createLod1Layer(
   collection: Lod1Collection,
   selectedId: string | null,
@@ -843,6 +852,8 @@ export function createLod1Layer(
     extruded?: boolean;
     pickable?: boolean;
     overTiles?: boolean;
+    /** Ámbito activo: los edificios de los demás se atenúan. */
+    ambitoId?: string | null;
   } = {},
 ): PolygonLayer<Lod1PolygonFeature> {
   const colorMode = options.colorMode ?? "use";
@@ -851,9 +862,23 @@ export function createLod1Layer(
   const extruded = options.extruded ?? true;
   const pickable = options.pickable ?? true;
   const overTiles = options.overTiles ?? true;
+  const ambitoId = options.ambitoId ?? null;
+  const alfaOtroAmbito = LOD1_ALFA_OTRO_AMBITO[extruded ? "3d" : "2d"];
+  const ambitoTrigger = ambitoId ? `${ambitoId}:${alfaOtroAmbito}` : "";
   const fillTrigger = `${colorMode}|${selectedId ?? ""}|${
     dwellingScale ? dwellingScale.breaks.join(",") : ""
-  }|${constructionScale ? constructionScale.breaks.join(",") : ""}`;
+  }|${constructionScale ? constructionScale.breaks.join(",") : ""}|${ambitoTrigger}`;
+  const atenuar = (color: RgbaColor, properties: Lod1BuildingProperties): RgbaColor => {
+    if (
+      !ambitoId ||
+      properties.ambito?.id === ambitoId ||
+      properties.building_id === selectedId
+    ) {
+      return color;
+    }
+    const [red, green, blue, alpha] = color;
+    return [red, green, blue, Math.round(alpha * alfaOtroAmbito)];
+  };
   return new PolygonLayer<Lod1PolygonFeature>({
     id: "lod1-noroeste",
     data: lod1RenderFeatures(collection),
@@ -873,14 +898,17 @@ export function createLod1Layer(
     getPolygon: (feature) => feature.geometry.coordinates as unknown as number[][][],
     getElevation: (feature) => feature.properties.height_m,
     getFillColor: (feature) =>
-      lod1FillColor(
+      atenuar(
+        lod1FillColor(
+          feature.properties,
+          selectedId,
+          colorMode,
+          dwellingScale,
+          constructionScale,
+        ),
         feature.properties,
-        selectedId,
-        colorMode,
-        dwellingScale,
-        constructionScale,
       ),
-    getLineColor: [46, 62, 52, 90],
+    getLineColor: (feature) => atenuar(LOD1_LINE_COLOR, feature.properties),
     lineWidthMinPixels: 1,
     elevationScale: 1,
     material: {
@@ -893,7 +921,10 @@ export function createLod1Layer(
       onSelect(info.object?.properties.building_id ?? null);
       return true;
     },
-    updateTriggers: { getFillColor: fillTrigger },
+    updateTriggers: {
+      getFillColor: fillTrigger,
+      getLineColor: `${ambitoTrigger}|${selectedId ?? ""}`,
+    },
   });
 }
 
@@ -1325,7 +1356,8 @@ export function createLod1SelectionPanel(
   options: {
     onClear: () => void;
     onThemeChange?: (mode: Lod1ColorMode) => void;
-    onCenter?: (ambitoId: string | null) => void;
+    onCenter?: () => void;
+    onAmbitoChange?: (ambitoId: string) => void;
   },
 ): Lod1SelectionPanel {
   const panel = root.querySelector<HTMLElement>("#lod1-selection");
@@ -1495,7 +1527,10 @@ export function createLod1SelectionPanel(
     }
   });
   centerButton?.addEventListener("click", () => {
-    options.onCenter?.(ambitoSelect?.value || null);
+    options.onCenter?.();
+  });
+  ambitoSelect?.addEventListener("change", () => {
+    options.onAmbitoChange?.(ambitoSelect.value);
   });
   panelToggle?.addEventListener("click", () => {
     if (!enabled) {
@@ -1563,16 +1598,10 @@ export function createLod1SelectionPanel(
     setLegend,
     setTheme,
     setAmbitos,
-    setAmbito: (id: string): boolean => {
-      const existe = Array.from(ambitoSelect?.options ?? []).some(
-        (option) => option.value === id,
-      );
-      if (ambitoSelect && existe) {
+    setAmbito: (id: string): void => {
+      if (ambitoSelect) {
         ambitoSelect.value = id;
       }
-      return existe;
     },
-    getAmbito: (): string | null =>
-      ambitoSelect && ambitoSelect.selectedIndex > 0 ? ambitoSelect.value : null,
   };
 }

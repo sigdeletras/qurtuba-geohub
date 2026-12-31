@@ -352,6 +352,10 @@ def test_build_pilot_aggregates_parts_into_one_building(tmp_path: Path) -> None:
     assert manifest["files"]["geojson"]["sha256"] == summary.content_sha256
     assert manifest["files"]["geojson"]["sha256"] == sha256_file(summary.geojson_path)
 
+    assert manifest["sources"]["parts"]["file"] == "parts.gpkg"
+    assert manifest["sources"]["buildings"]["file"] == "buildings.gpkg"
+    assert manifest["files"]["gpkg"]["path"] == summary.gpkg_path.name
+
     gml_source = manifest["sources"]["buildings_gml"]
     assert gml_source["file"] == "buildings.gml"
     assert gml_source["layer"] == "Building"

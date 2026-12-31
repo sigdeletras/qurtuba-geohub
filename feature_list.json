@@ -2113,7 +2113,7 @@
     "title": "Abrir un tema completo en el visor con simbología propia por recurso",
     "user_visible_behavior": "Desde cada temática del catálogo se abre el Explorador con las capas principales de ese tema visibles y el resto en la lista, apagadas y sin descargar. Cada recurso tiene una simbología propia y estable, distinta de las demás de su tema, también cuando se carga suelto.",
     "depends_on": [],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Test contra el index.json versionado: todos los recursos tienen estilo asignado, ninguno repite combinación dentro de su tema y tipo de geometría, y falla si se añade un recurso sin estilo.",
       "Test: las capas principales existen, pertenecen a su tema y no repiten color dentro del mismo tipo de geometría.",
@@ -2135,7 +2135,8 @@
       "2026-12-31: paleta revisada por el implementador con simulación de protanopia y deuteranopia sobre ortofoto y OpenStreetMap. Límites: Hospitales y Centros de salud se parecen mucho (misma forma); las líneas rojas se pierden sobre la ortofoto; las fracturas se distinguen mal sobre la litología; Manantiales y Presas se distinguen por la forma.",
       "2026-12-31: primera validación independiente (feature-validator, opus/high) sobre da7244d: revise por un único hallazgo, una regla insertada en src/style.css que dejaba sin fondo de acento al botón de la vista activa del Gemelo urbano. Corregido en 479b389; vuelta de corrección 1 de 2.",
       "2026-12-31: tras el arreglo y la fusión de origin/master (e4e3e3f), ./init.sh en verde sobre 479b389 ejecutado por el coordinador, con git status --porcelain vacío; 711 tests de Vitest.",
-      "2026-12-31: segunda validación independiente, con agente nuevo (opus/high), sobre 479b389: accept. Tres hallazgos de severidad baja que no bloquean, anotados en la sesión 128 de PROGRESS.md. Portada, origen, Vista aérea 3D, fichas y Gemelo urbano comparados con master a 375 y 1280 px: solo cambia lo previsto en la especificación."
+      "2026-12-31: segunda validación independiente, con agente nuevo (opus/high), sobre 479b389: accept. Tres hallazgos de severidad baja que no bloquean, anotados en la sesión 128 de PROGRESS.md. Portada, origen, Vista aérea 3D, fichas y Gemelo urbano comparados con master a 375 y 1280 px: solo cambia lo previsto en la especificación.",
+      "2026-12-31: PR #297 con los checks de CI en verde. Pasa a accepted con efecto al integrarse. Pendiente del mantenedor: adjuntar capturas a la PR y comprobar en lector de pantalla, Firefox, Safari y móvil real."
     ],
     "notes": "Nivel L1, modo autónomo. Issue #293: https://github.com/sigdeletras/qurtuba-geohub/issues/293. Sin dependencias. Parada si exige modificar index.json, los GeoJSON o el pipeline."
   }

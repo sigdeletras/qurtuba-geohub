@@ -5,7 +5,7 @@
 - `id`: `lod1-ambitos-fase1`
 - `area`: `gemelo-digital`
 - `depends_on`: `lod1-noroeste-piloto` (`accepted`), `enriquecimiento-lod1-portales` (`accepted`), `alta-catalogo-visor-dera` (`accepted`), `lod1-ficha-simplificada` (`accepted`)
-- `status`: `passing` (implementada; pendiente de validación independiente y revisión del mantenedor)
+- `status`: `accepted` (2026-12-31, validación independiente `accept`; sesiones 126 y 127 de `PROGRESS.md`)
 - Issue: [#209](https://github.com/sigdeletras/qurtuba-geohub/issues/209)
 - Nivel: **L2** (derivado 3D con recorte espacial, CRS, modelo de datos de la capa y cambio de la arquitectura de carga del visor). Requiere aprobación del mantenedor y validación independiente con `feature-validator` en otra sesión.
 - Contexto: análisis del 2026-12-27 sobre el enriquecimiento por ámbito (núcleos urbanos DERA y polígonos industriales) y la capa completa de edificios. Esta unidad es la **fase 1**; la capa completa del municipio (fase 2) queda fuera.
@@ -163,6 +163,7 @@ Recuentos por manifiesto, comparación con la referencia, sha256 de `noroeste.ge
 - **Referencia independiente:** `data-pipeline/src/qurtuba_geohub_data/lod1/ambitos_reference.py` (verificación, no producción).
 - **Visor:** `src/lod1-ambitos.ts` (registro y tipos), `loadLod1Ambitos` en `src/viewer-lod1.ts` (unión, deduplicación por `building_id` y degradación), selector y aviso en `src/viewer.ts`; `ambito` se asigna al cargar y no viene del GeoJSON.
 - **Revisión del validador (2026-12-27, `revise`) y correcciones:** textos con cifras de Noroeste o «piloto» corregidos en el Resumen, la capacidad, la ficha, la portada y las estadísticas; `bearing: 0` en el centrado de ámbitos nuevos; atribución de los manifiestos de ámbito sin PNOA; test del script de referencia con fixture sintético; test de que `ambito` sobrevive al enriquecimiento. Deuda anotada: reintentar un ámbito que falló sin recargar la página, anuncio del aviso de ámbitos no disponibles en lectores de pantalla y definición de «ámbito» en `CONTEXT.md`.
+- **Fuente del ámbito (2026-12-31, hallazgo A1 de la validación):** la fila «Ámbito» muestra debajo del nombre y el tipo la línea «Fuente: …» con el campo `fuente` del registro. Santa Cruz y Las Quemadas indican la capa DERA; Noroeste, su delimitación manual, porque no procede de DERA.
 - **No inspeccionado:** los alias de URL de la capacidad `edificios-noroeste` no se han modificado; `src/viewer-lod1-stats.ts` etiqueta el uso agrícola con `use_label` del GeoJSON y las pruebas existentes pasan.
 
 ## Evidencia de licencias (comprobada el 2026-12-27)

@@ -166,9 +166,22 @@ export const ANCHO_COLUMNA_MIN = 56;
 export const ANCHO_COLUMNA_MAX = 1200;
 export const ANCHO_COLUMNA_PASO = 16;
 const ANCHO_COLUMNA_IR = 40;
+/** Con pantalla táctil caben el botón de ordenar y el tirador, de 44 px cada uno. */
+export const ANCHO_COLUMNA_MIN_TACTIL = 100;
+const ALTO_MINIMO_TACTIL = 190;
+/** Misma condición que los objetivos táctiles de `style.css`. */
+const PANTALLA_TACTIL = "(any-pointer: coarse), (max-width: 768px)";
+
+const esTactil = (): boolean =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia(PANTALLA_TACTIL).matches;
+
+const anchoMinimo = (): number =>
+  esTactil() ? ANCHO_COLUMNA_MIN_TACTIL : ANCHO_COLUMNA_MIN;
 
 export function limitarAncho(px: number): number {
-  return Math.round(Math.min(Math.max(px, ANCHO_COLUMNA_MIN), ANCHO_COLUMNA_MAX));
+  return Math.round(Math.min(Math.max(px, anchoMinimo()), ANCHO_COLUMNA_MAX));
 }
 
 /** Ancho estimado para que quepa un texto de `caracteres` (mono aproximada de 7 px + margen). */
@@ -393,6 +406,7 @@ const ICONO_CERRAR = svg('<path d="M6 6l12 12M18 6 6 18"/>');
 const ICONO_AMPLIAR = svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>');
 
 const ALTO_MINIMO = 120;
+const altoMinimo = (): number => (esTactil() ? ALTO_MINIMO_TACTIL : ALTO_MINIMO);
 const PASO_ALTO = 24;
 const ANCHO_MOVIL = "(max-width: 640px)";
 
@@ -454,8 +468,8 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
     typeof window.matchMedia === "function" && window.matchMedia(ANCHO_MOVIL).matches;
 
   const limitarAlto = (px: number): number => {
-    const maximo = Math.max(ALTO_MINIMO, alturaContenedor() - 96);
-    return Math.round(Math.min(Math.max(px, ALTO_MINIMO), maximo));
+    const maximo = Math.max(altoMinimo(), alturaContenedor() - 96);
+    return Math.round(Math.min(Math.max(px, altoMinimo()), maximo));
   };
 
   const aplicarAlto = (): void => {
@@ -467,7 +481,7 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
     asa?.setAttribute("aria-valuenow", String(altoPx));
     asa?.setAttribute(
       "aria-valuemax",
-      String(Math.max(ALTO_MINIMO, alturaContenedor() - 96)),
+      String(Math.max(altoMinimo(), alturaContenedor() - 96)),
     );
     panel.classList.toggle("is-ampliada", ampliada);
     const boton = consulta<HTMLButtonElement>("[data-tabla-ampliar]");
@@ -532,7 +546,7 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
       medidor?.measureText && ejemplo
         ? medidor.measureText(texto).width + 28
         : anchoParaTexto(texto.length);
-    let max = medir(columna) + 18;
+    let max = medir(columna) + (esTactil() ? 44 : 18);
     for (const fila of filasActuales.slice(0, 200)) {
       const texto = textoCelda(fila, columna);
       const linea = texto
@@ -662,7 +676,7 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
               ? "ascending"
               : "descending"
             : "none";
-        return `<th scope="col" aria-sort="${aria}"><button type="button" class="catalog-table-sort" data-tabla-orden="${escapar(columna)}" title="Ordenar por ${escapar(columna)}"><span>${escapar(columna)}</span><span class="catalog-table-arrow" aria-hidden="true">${flechaOrden(estado.orden, columna)}</span></button><span class="catalog-table-colresize" role="separator" aria-orientation="vertical" tabindex="0" data-tabla-ancho="${escapar(columna)}" aria-label="Ancho de la columna ${escapar(columna)}. Flechas izquierda y derecha para ajustar; Inicio restablece." aria-valuemin="${ANCHO_COLUMNA_MIN}" aria-valuemax="${ANCHO_COLUMNA_MAX}" aria-valuenow="${anchoDe(columna)}"></span></th>`;
+        return `<th scope="col" aria-sort="${aria}"><button type="button" class="catalog-table-sort" data-tabla-orden="${escapar(columna)}" title="Ordenar por ${escapar(columna)}"><span>${escapar(columna)}</span><span class="catalog-table-arrow" aria-hidden="true">${flechaOrden(estado.orden, columna)}</span></button><span class="catalog-table-colresize" role="separator" aria-orientation="vertical" tabindex="0" data-tabla-ancho="${escapar(columna)}" aria-label="Ancho de la columna ${escapar(columna)}. Flechas izquierda y derecha para ajustar; Inicio restablece." aria-valuemin="${anchoMinimo()}" aria-valuemax="${ANCHO_COLUMNA_MAX}" aria-valuenow="${anchoDe(columna)}"></span></th>`;
       })
       .join("");
     const nombre = escapar(deps.nombreCapa(refActual));
@@ -797,7 +811,7 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
     const nombre = escapar(deps.nombreCapa(ref));
     const area = alturaContenedor();
     altoPx = limitarAlto(
-      esMovil() ? area * 0.5 : Math.min(Math.max(area * 0.4, 180), 360),
+      esMovil() ? area * 0.55 : Math.min(Math.max(area * 0.4, 180), 360),
     );
     panel = document.createElement("section");
     panel.className = "catalog-table-panel";
@@ -806,7 +820,7 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
     panel.setAttribute("role", "region");
     panel.setAttribute("aria-label", `Tabla de atributos de ${deps.nombreCapa(ref)}`);
     panel.innerHTML = `
-      <div class="catalog-table-resize" data-tabla-asa role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Altura de la tabla. Usa las flechas arriba y abajo." aria-valuemin="${ALTO_MINIMO}" aria-valuemax="${Math.max(ALTO_MINIMO, area - 96)}" aria-valuenow="${altoPx}"></div>
+      <div class="catalog-table-resize" data-tabla-asa role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Altura de la tabla. Usa las flechas arriba y abajo." aria-valuemin="${altoMinimo()}" aria-valuemax="${Math.max(altoMinimo(), area - 96)}" aria-valuenow="${altoPx}"></div>
       <div class="catalog-table-bar">
         <h2 class="catalog-table-title" title="${nombre}">${nombre}</h2>
         <div class="catalog-table-search"><label class="visually-hidden" for="catalog-table-q">Buscar en todos los atributos</label><input id="catalog-table-q" type="search" placeholder="Buscar en todos los atributos" autocomplete="off" data-tabla-buscar /></div>
@@ -1101,9 +1115,10 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
     asa?.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       asa.setPointerCapture?.(event.pointerId);
+      const inicioY = event.clientY;
+      const inicioAlto = altoPx;
       const mover = (mov: PointerEvent): void => {
-        const caja = deps.contenedor.getBoundingClientRect();
-        altoPx = limitarAlto(caja.bottom - mov.clientY);
+        altoPx = limitarAlto(inicioAlto + inicioY - mov.clientY);
         aplicarAlto();
       };
       const soltar = (): void => {

@@ -132,7 +132,7 @@ export function renderResultados(
                 <span class="catalog-swatch" style="background:${escapar(dataset.color)}" aria-hidden="true"></span>
                 <span class="catalog-resource-name">${escapar(recurso.nombre)}</span>
                 <button type="button" class="catalog-load" data-catalog-load="${escapar(ref)}"
-                  aria-label="${etiqueta} · ${escapar(recurso.nombre)}"${estaCargada || estaCargando ? " disabled" : ""}>${etiqueta}</button>
+                  aria-label="${etiqueta} · ${escapar(recurso.nombre)}"${estaCargada || estaCargando ? ' aria-disabled="true"' : ""}>${etiqueta}</button>
               </li>`;
             })
             .join("")}
@@ -477,7 +477,22 @@ export function setupPanelesCatalogo(
           .filter((ref) => gestor.estaCargando(ref)),
       ),
     );
+    const enfocado = resultados.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement)
+      : null;
+    const ref = enfocado?.dataset.catalogLoad;
+    const enlace = enfocado?.getAttribute("href");
     resultados.innerHTML = renderResultados(datasets, cargadas, cargando);
+    // El repintado sustituye el control enfocado: el foco pasa a su equivalente.
+    if (ref) {
+      resultados
+        .querySelector<HTMLElement>(`[data-catalog-load="${CSS.escape(ref)}"]`)
+        ?.focus({ preventScroll: true });
+    } else if (enlace) {
+      resultados
+        .querySelector<HTMLElement>(`a[href="${CSS.escape(enlace)}"]`)
+        ?.focus({ preventScroll: true });
+    }
     recuento.textContent = `${etiquetaConjuntos(datasets.length)} · ${etiquetaRecursos(contarRecursos(datasets))}`;
   };
 
@@ -488,12 +503,28 @@ export function setupPanelesCatalogo(
     cancelarArrastre();
     const capas = gestor.capas();
     const abiertasInfo = new Set(abiertos);
+    const enfocado = listaCapas.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement)
+      : null;
+    const refEnfocada = enfocado?.dataset.ref;
+    const accionEnfocada = enfocado?.hasAttribute("data-catalog-handle")
+      ? "[data-catalog-handle]"
+      : enfocado?.dataset.catalogAction
+        ? `[data-catalog-action="${enfocado.dataset.catalogAction}"]`
+        : null;
     listaCapas.innerHTML = renderCapas(catalogo, capas, gestor.campos);
     for (const ref of abiertasInfo) {
       const boton = listaCapas.querySelector<HTMLButtonElement>(
         `[data-catalog-action="info"][data-ref="${CSS.escape(ref)}"]`,
       );
       if (boton) conmutarInfo(boton, true);
+    }
+    if (refEnfocada && accionEnfocada) {
+      listaCapas
+        .querySelector<HTMLElement>(
+          `${accionEnfocada}[data-ref="${CSS.escape(refEnfocada)}"]`,
+        )
+        ?.focus({ preventScroll: true });
     }
     const conTabla = opciones.tabla?.abiertaRef();
     if (conTabla) {
@@ -821,11 +852,15 @@ export function setupPanelesCatalogo(
       "[data-catalog-load]",
     );
     const ref = boton?.dataset.catalogLoad;
-    if (!boton || !ref) return;
+    if (!boton || !ref || boton.getAttribute("aria-disabled") === "true") return;
     const eraVacia = gestor.capas().length === 0;
     // Cargar una capa no mueve la cámara: se conserva el encuadre y la vista (2D/3D).
     void gestor.cargar(ref, { encuadrar: false }).then((cargada) => {
-      if (cargada && eraVacia) abrir(1);
+      if (!cargada || !eraVacia) return;
+      // El panel del catálogo se oculta: si el foco estaba en él, pasa al de capas cargadas.
+      const mueveFoco = panelCatalogo.contains(document.activeElement);
+      abrir(1);
+      if (mueveFoco) toggleCapas.focus();
     });
     pintarResultados();
   });
@@ -852,10 +887,21 @@ export function setupPanelesCatalogo(
       case "tabla":
         opciones.tabla?.alternar(ref);
         break;
-      case "quitar":
+      case "quitar": {
+        const indice = gestor.capas().findIndex((capa) => capa.ref === ref);
         abiertos.delete(ref);
         gestor.quitar(ref);
+        // El foco pasa a la capa siguiente, a la anterior o, sin capas, al botón del panel.
+        const restantes = gestor.capas();
+        const vecina = restantes[Math.min(indice, restantes.length - 1)]?.ref;
+        const destino = vecina
+          ? listaCapas.querySelector<HTMLButtonElement>(
+              `[data-catalog-action="quitar"][data-ref="${CSS.escape(vecina)}"]`,
+            )
+          : null;
+        (destino ?? toggleCapas).focus();
         break;
+      }
       default:
     }
     // Conserva el foco en la misma acción tras repintar la lista.

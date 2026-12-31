@@ -1398,8 +1398,8 @@
       "ADR 0011 aceptado por el mantenedor el 2026-12-18: docs/adr/0011-ingesta-fuentes-recorte-territorial.md.",
       "Inventario de solo lectura 2026-12-18: 229 capas vectoriales en EPSG:25830; 228 en alcance (excluida T07_04_Manzana); 228 con descripción.",
       "Issue #174: https://github.com/sigdeletras/qurtuba-geohub/issues/174",
-    "2026-12-18: especificación aprobada por el mantenedor. Spike de solo lectura sobre 228 capas: 172 con entidades, 56 sin ninguna, 34.817 entidades de salida (unos 36 MB en GeoJSON), 0 errores, umbral de astilla por anchura media de 1 m (docs/specs/extraccion-capas-dera-cordoba.md, sección 16).",
-    "2026-12-18: implementación en data-pipeline/src/qurtuba_geohub_data/territorial/ (CLI qurtuba-extract-territory) y data-pipeline/sources/dera/manifest.json; ruff, formato, mypy estricto y 243 tests de Python en verde; ejecución real sobre los 13 paquetes: 228 capas sin errores, 170 con salida, 34.754 entidades (2.430 recortadas), todas dentro del término, válidas y en EPSG:25830, verificado de forma independiente por el coordinador. Implementación delegada a sonnet (claude-sonnet-5-5) con effort medium. 2026-12-19: tras reinstalar node_modules (el servidor Vite que lo bloqueaba ya no estaba en ejecución), ./init.sh completo en verde (npm ci, hook, checks y build); commit d17f9b7 con el hook en verde. 2026-12-21: 25 capas de límites administrativos excluidas por el mantenedor; nueva ejecución real sobre 203 capas (145 con salida, 34.687 entidades, 0 errores) y 245 tests de Python en verde. Pendiente: validación independiente L2 y revisión humana del informe (umbral de longitud de 1 m).",
+      "2026-12-18: especificación aprobada por el mantenedor. Spike de solo lectura sobre 228 capas: 172 con entidades, 56 sin ninguna, 34.817 entidades de salida (unos 36 MB en GeoJSON), 0 errores, umbral de astilla por anchura media de 1 m (docs/specs/extraccion-capas-dera-cordoba.md, sección 16).",
+      "2026-12-18: implementación en data-pipeline/src/qurtuba_geohub_data/territorial/ (CLI qurtuba-extract-territory) y data-pipeline/sources/dera/manifest.json; ruff, formato, mypy estricto y 243 tests de Python en verde; ejecución real sobre los 13 paquetes: 228 capas sin errores, 170 con salida, 34.754 entidades (2.430 recortadas), todas dentro del término, válidas y en EPSG:25830, verificado de forma independiente por el coordinador. Implementación delegada a sonnet (claude-sonnet-5-5) con effort medium. 2026-12-19: tras reinstalar node_modules (el servidor Vite que lo bloqueaba ya no estaba en ejecución), ./init.sh completo en verde (npm ci, hook, checks y build); commit d17f9b7 con el hook en verde. 2026-12-21: 25 capas de límites administrativos excluidas por el mantenedor; nueva ejecución real sobre 203 capas (145 con salida, 34.687 entidades, 0 errores) y 245 tests de Python en verde. Pendiente: validación independiente L2 y revisión humana del informe (umbral de longitud de 1 m).",
       "2026-12-21: validación independiente L2 con feature-validator (subagente de la sesión, no una sesión distinta): accept, sin hallazgos bloqueantes; recuentos, validez, CRS y contención recomputados desde los ZIP originales, 245 tests, reejecución con contenido idéntico en las 12 salidas. Hallazgo 1 (hash del manifiesto según saltos de línea) y 2 (documentación) corregidos en la PR #179 (eol=lf en data-pipeline/sources/dera/*.json).",
       "2026-12-26: el mantenedor confirma el umbral de longitud de 1 m para astillas (16 entidades de carreteras y caminos descartadas, listadas en el informe) y acepta la unidad 1; estado accepted. Pendientes no bloqueantes: sustitución no atómica entre ficheros de out/ (riesgo bajo) y mostrar la atribución de OSM en la unidad 2."
     ],
@@ -1459,7 +1459,7 @@
       "2026-12-26: PR #192 integrada en master. El mantenedor revisa portalpk en el visor y la ficha en el catálogo y acepta la unidad (L1, sin feature-validator); estado accepted."
     ],
     "notes": "Nivel L1 aprobado por el mantenedor el 2026-12-26 (reproyección ETRS89 a WGS84 submétrica). Decisiones del mantenedor del 2026-12-26: portalpk íntegra y con todos sus atributos, con excepción de peso documentada; entidad de vial sin geometría excluida; un dataset cdau-callejero con 3 recursos. Atribución decidida por el mantenedor el 2026-12-26: «Fuente: Callejero Digital de Andalucía Unificado (CDAU)»; descripciones literales del Glosario del CDAU y productor IECA según la hoja de control de las Especificaciones v7.3 (docs/specs/alta-catalogo-cdau.md). Licencia CC BY 4.0 confirmada por el mantenedor el 2026-12-26; fuente: https://www.callejerodeandalucia.es/portal/aviso-legal (indicada por el mantenedor). Unidad previa a enriquecimiento-lod1-portales (L2, por redactar), que unirá los datos de portal con el LOD1 por referencia catastral y asignará barrio y distrito."
-      },
+  },
   {
     "id": "alta-catalogo-visor-dera-tanda-2",
     "area": "datos",
@@ -1611,8 +1611,7 @@
       "2026-12-27: visor con carga combinada (registro public/data/lod1/ambitos.json, 2.198 edificios), fila «Ámbito» en la ficha (12 campos), selector «Centrar en el ámbito», aviso de ámbitos no disponibles y caída al piloto Noroeste si falla el registro.",
       "2026-12-27: validación independiente con feature-validator (agente nuevo, solo lectura): revise. Datos, recuentos, sha256, fronteras, Noroeste y gates reproducidos; 4 hallazgos importantes (cifras y textos de «piloto»/7 edificios/6.722 partes, test del script de referencia) y varios menores.",
       "2026-12-27: correcciones del veredicto revise: textos del Resumen, capacidad, ficha, portada y estadísticas; bearing 0 en el centrado; atribución de ámbito sin PNOA; tests (pytest 317, Vitest 382). Revalidación acotada con feature-validator (agente nuevo, solo lectura): accept, sin bloqueantes; observaciones menores corregidas (textos «piloto» sueltos, cifra de tests). Pendiente: revisión manual en navegador a 375 y 1280 px con teclado, medición de carga y registro de la evidencia de licencia (URL, fecha y atribución literal) en los manifiestos.",
-      "2026-12-27: evidencia de licencias registrada tras leer los textos oficiales: Catastro INSPIRE v1.0 (julio 2016; licencia propia, no CC BY; sin fórmula de atribución; solo información transformada; sin fehaciencia; no identificar el producto como «cartografía/información catastral») y CNIG/IGN (CC-BY 4.0; «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es», en el mapa y en los metadatos). Bloque license en los tres manifiestos, atribución del mapa y textos de capacidad y ficha actualizados; los GeoJSON no cambian. Pendiente: confirmación del mantenedor sobre la condición de transformación del Catastro."
-,
+      "2026-12-27: evidencia de licencias registrada tras leer los textos oficiales: Catastro INSPIRE v1.0 (julio 2016; licencia propia, no CC BY; sin fórmula de atribución; solo información transformada; sin fehaciencia; no identificar el producto como «cartografía/información catastral») y CNIG/IGN (CC-BY 4.0; «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es», en el mapa y en los metadatos). Bloque license en los tres manifiestos, atribución del mapa y textos de capacidad y ficha actualizados; los GeoJSON no cambian. Pendiente: confirmación del mantenedor sobre la condición de transformación del Catastro.",
       "2026-12-27: PR #210 integrada en master (merge b8419f7) con la fase 1 hasta la revalidación `accept` (2d08602). Los cambios posteriores quedaron fuera por haberse integrado antes de terminar la revisión visual del mantenedor y se entregaron en la PR #212.",
       "2026-12-28: PR #212 integrada en master (merge 554e0a0; Refs #209, sin cerrar el Issue): evidencia de licencia de Catastro y MDT02 en los tres manifiestos y en la atribución del mapa; correcciones de interacción tras la revisión visual (contenedor de herramientas que capturaba el puntero, selección de texto del panel, scroll de la columna de paneles); ficha del edificio en cinco secciones; botones de temática «Uso / Residenciales / Construcción»; leyenda plegable «Ver leyenda»; panel compacto (centrar con icono, sin «Limpiar selección», cierre con Escape, × o botón Edificios); cargar una capa del catálogo no mueve la cámara; botón × en los paneles flotantes. Notas de vigencia en las specs del piloto y de capas del catálogo.",
       "2026-12-28: validaciones acotadas con feature-validator (agentes nuevos, solo lectura) sobre el contenido de la PR #212: evidencia de licencia e interacción `accept`; ficha, temática, leyenda y columna de paneles `accept`; panel compacto, catálogo y × en paneles `accept` (sin bloqueantes; menores de documentación corregidos). Sin validación independiente: la leyenda «Ver leyenda» y los commits documentales finales. npm run check en verde (386 tests Vitest y 9 Node) y CI quality en verde."
@@ -1815,7 +1814,7 @@
       "Sin verificar: móvil real, Firefox, Safari y lector de pantalla. Decididos sin consultar: PA-1 a PA-6 de la especificación (Explorador sustituye a Explorar Córdoba, tarjeta Sección editorial, apartado lineas-ia primero, sin Vista aérea 3D en el hero). Teclado y foco comprobados por el validador solo en el hero, en Chrome headless de escritorio."
     ],
     "notes": "Nivel L1. Issue #242: https://github.com/sigdeletras/qurtuba-geohub/issues/242."
-      },
+  },
   {
     "id": "catalogo-geojson-municipal",
     "area": "datos",
@@ -1934,7 +1933,7 @@
     ],
     "evidence": [],
     "notes": "Nivel L2. Issue #263: https://github.com/sigdeletras/qurtuba-geohub/issues/263. Especificación docs/specs/gemelo-ambito-analisis.md aprobada por el mantenedor el 2026-12-30. Unidad 1 de 3; la 2 absorberá #211 y #234."
-      },
+  },
   {
     "id": "portada-principios",
     "area": "publicacion",
@@ -2104,5 +2103,29 @@
       "2026-12-31: validación independiente (subagente opus, effort high, sin el contexto de implementación) sobre HEAD 60e61e1: accept, sin hallazgos altos ni medios. ./init.sh en verde, npm run check con 634 tests (651 sobre una fusión simulada con master), cinco mutaciones detectadas por los tests, builds reales de la portada con el índice ausente y mal formado (tarjeta completa, sin cifras y sin errores en consola), catalogo.html con petición abortada, 503 y JSON mal formado (mensaje sin cifras y un solo console.warn propio), sin desbordamiento y CLS 0 con fuentes bloqueadas a 320, 700, 701, 768 y 1280 px, contraste 17,79:1 la cifra y 6,31:1 la etiqueta, árbol accesible con la lista «Contenido del catálogo» y cuatro elementos. Hallazgos bajos sin corregir: render() de app.test.ts pasa null a todos los tests de la portada, catalogo.test.ts fija las cifras 14, 28 y 178 y el CLS del catálogo con fuentes web sube ligeramente a 700 px o más (por debajo de 0,1). Checks quality de la PR #291 en verde. Pendiente del mantenedor: revisión visual, valorar PA-3 y PA-6, lector de pantalla, Firefox y Safari. El estado accepted se hace efectivo al integrar la PR."
     ],
     "notes": "Nivel L1. Issue #283: https://github.com/sigdeletras/qurtuba-geohub/issues/283. Sin dependencias técnicas."
+  },
+  {
+    "id": "explorar-tema-visor",
+    "area": "catalogo",
+    "title": "Abrir un tema completo en el visor con simbología propia por recurso",
+    "user_visible_behavior": "Desde cada temática del catálogo se abre el Explorador con las capas principales de ese tema visibles y el resto en la lista, apagadas y sin descargar. Cada recurso tiene una simbología propia y estable, distinta de las demás de su tema, también cuando se carga suelto.",
+    "depends_on": [],
+    "status": "in_progress",
+    "verification": [
+      "Test contra el index.json versionado: todos los recursos tienen estilo asignado, ninguno repite combinación dentro de su tema y tipo de geometría, y falla si se añade un recurso sin estilo.",
+      "Test: las capas principales existen, pertenecen a su tema y no repiten color dentro del mismo tipo de geometría.",
+      "El mismo recurso se ve igual suelto, desde su tema o desde un enlace compartido; «Restablecer simbología», el panel Catálogo y la leyenda usan ese estilo.",
+      "Cada tarjeta de temática ofrece «Ver en el mapa» y conserva el filtro, con teclado y nombres accesibles distintos.",
+      "?tematica= abre los 14 temas con principales visibles, resto apagadas, orden puntos-líneas-polígonos y encuadre de las visibles.",
+      "Solo se descargan los GeoJSON visibles; activar una capa apagada la descarga una vez y un fallo permite reintentar; callejero-direcciones no pide portalpk ni tramo.",
+      "Contrato de URL probado: conservación de tematica, paso a catalogo y ocultas, prioridad de catalogo, temática inexistente y enlace compartido con capas sin descargar.",
+      "Los enlaces existentes (?catalogo=, ocultas, cam, referencias antiguas) siguen funcionando.",
+      "Se emite un único anuncio al abrir un tema.",
+      "Paleta revisada con simulación de daltonismo y sobre ortofoto y callejero, con resultado y límites en la PR.",
+      "Navegador sin errores propios ni desbordamiento a 320, 375, 768 y 1280 px con Equipamientos, Hidrografía, Medio físico y Callejero; capturas en la PR.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": "Nivel L1, modo autónomo. Issue #293: https://github.com/sigdeletras/qurtuba-geohub/issues/293. Sin dependencias. Parada si exige modificar index.json, los GeoJSON o el pipeline."
   }
 ]

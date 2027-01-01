@@ -2235,5 +2235,29 @@
       "Nivel L1. Issue #317: https://github.com/sigdeletras/qurtuba-geohub/issues/317. Alcance ampliado al Explorador por el mantenedor el 2027-01-01. Especificación docs/specs/cargar-tematica-panel.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-01.",
       "Nivel L2. Issue #308, unidad 2 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. ADR docs/adr/0014-actualizacion-programada-de-datos.md aceptado el 2027-01-01. Especificación docs/specs/captura-programada-openrta.md aprobada el 2027-01-01. Dependencia alta-catalogo-openrta accepted. La entrega A incluye las correcciones H1 a H4 de su validación; implementación pendiente de autorización."
     ]  
-}
+},
+  {
+    "id": "iconografia-visor",
+    "area": "visor",
+    "title": "Normalizar la iconografía SVG de los controles del visor",
+    "user_visible_behavior": "Cada acción de los controles del visor usa siempre el mismo icono, con un trazo común, y Consulta deja de compartir dibujo con Vista 3D y Mediciones. No cambian la función, los nombres ni la posición de los controles; el Gemelo urbano y la Vista aérea 3D heredan los iconos comunes.",
+    "depends_on": [
+      "visor-toolbar",
+      "separacion-tres-aplicaciones"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Catálogo único en src/viewer-icons.ts, con identificadores semánticos, sin trazados repetidos y con la convención SVG comprobada por tests.",
+      "Los módulos del visor no definen otros SVG de interfaz, salvo las excepciones documentadas.",
+      "Vista 3D, Consulta y Mediciones tienen dibujos distintos.",
+      "Sin cambios en id, data-*, aria-*, title ni textos; en el snapshot del Gemelo solo varían los SVG y los «×» sustituidos.",
+      "Estados, foco y objetivos táctiles conservados; sin desbordamientos a 320, 375, 768 y 1280 px en las tres aplicaciones.",
+      "Iconos comprobados sobre los tres mapas base y el LOD1.",
+      "Sin dependencias nuevas; npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": [
+      "Nivel L1, confirmado por el mantenedor el 2027-01-01. Issue #304: https://github.com/sigdeletras/qurtuba-geohub/issues/304. Especificación docs/specs/iconografia-visor.md, aprobada por el mantenedor el 2027-01-01. La PR de implementación se integra después de que gemelo-dashboard (#268) quede accepted."
+    ]
+  }
 ]

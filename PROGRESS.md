@@ -56,6 +56,18 @@
 
 ## Registro de sesiones
 
+### Sesión 132
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: implementación delegada en `sonnet` (`claude-sonnet-5-6`), effort `low`, sin escalado; coordinación, revisión y retoques con Claude Opus 5.6 (`claude-opus-5-6`).
+- Objetivo: llamar «recurso» en las aplicaciones a los datos del catálogo (Issue #306, L0 aprobado por el mantenedor).
+- Resultado: el botón «Cargados», el panel «Recursos cargados», los mensajes, los avisos y las fichas usan «recurso». «Capa» queda para lo que no procede del catálogo (LOD1 y PNOA 3D) y para el código. `CONTEXT.md` define los dos términos. Los parámetros de enlace no cambian.
+- Desviación: el botón de carga muestra «Cargar» y conserva «Cargar recurso» en su nombre accesible. Con el texto completo, a 320 px el nombre del recurso se reducía a 16 px de ancho.
+- Evidencia: `./init.sh` en verde; en los tests solo cambian los literales esperados. Chromium en `visor.html` y `gemelo.html` a 320, 375, 768 y 1280 px: sin desbordamientos ni errores de página, y sin «capa» visible fuera de la temática LOD1.
+- Limitación: sin lector de pantalla real, Firefox ni Safari.
+- Siguiente tarea: `gemelo-dashboard` (#268).
+
 ### Sesión 131
 
 - Fecha: 2027-01-01

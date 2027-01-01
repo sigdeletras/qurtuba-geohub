@@ -98,7 +98,7 @@ describe("apertura de varias capas", () => {
     gestor.cambiarEstilo(PATIOS, { relleno: "#ff0000" });
     expect(mapa.addLayer).not.toHaveBeenCalled();
     gestor.alternar(PATIOS);
-    expect(mensajes.at(-1)).toContain("Cargando la capa");
+    expect(mensajes.at(-1)).toContain("Cargando el recurso");
     expect(gestor.estadoDescarga(PATIOS)).toBe("cargando");
     const tabla = gestor.obtenerDatos(PATIOS);
     gestor.alternar(PATIOS);
@@ -114,7 +114,7 @@ describe("apertura de varias capas", () => {
       }),
     );
     expect(mapa.addSource).toHaveBeenCalledTimes(1);
-    expect(mensajes.filter((m) => m.startsWith("Capa cargada"))).toHaveLength(1);
+    expect(mensajes.filter((m) => m.startsWith("Recurso cargado"))).toHaveLength(1);
   });
 
   it("apagar mientras carga deja los datos en caché sin dibujar", async () => {
@@ -140,7 +140,7 @@ describe("apertura de varias capas", () => {
     await carga;
     expect(gestor.capas()).toEqual([]);
     expect(fuentes.size).toBe(0);
-    expect(mensajes).toEqual(["Capa del catálogo retirada."]);
+    expect(mensajes).toEqual(["Recurso del catálogo retirado."]);
   });
 
   it("si falla una capa ya quitada, no hay aviso", async () => {
@@ -149,7 +149,7 @@ describe("apertura de varias capas", () => {
     gestor.quitar(PATIOS);
     peticion("patios").fallar();
     expect(await carga).toEqual([]);
-    expect(mensajes).toEqual(["Capa del catálogo retirada."]);
+    expect(mensajes).toEqual(["Recurso del catálogo retirado."]);
     expect(gestor.estadoDescarga(PATIOS)).toBe("pendiente");
   });
 
@@ -177,7 +177,7 @@ describe("apertura de varias capas", () => {
     await asentar();
     expect(visibles()).toEqual([]);
     expect(mensajes.at(-1)).toBe(
-      "No se pudo cargar la capa «Patios (2023)». Actívala para reintentar.",
+      "No se pudo cargar el recurso «Patios (2023)». Actívalo para reintentar.",
     );
     gestor.alternar(PATIOS);
     expect(gestor.estadoDescarga(PATIOS)).toBe("cargando");
@@ -207,7 +207,7 @@ describe("apertura de varias capas", () => {
     const datos = gestor.obtenerDatos(PATIOS);
     peticion("patios").fallar();
     expect(await datos).toBeUndefined();
-    expect(mensajes.at(-1)).toContain("Actívala para reintentar");
+    expect(mensajes.at(-1)).toContain("Actívalo para reintentar");
     expect(gestor.apagadaPorFallo(PATIOS)).toBe(false);
     void gestor.obtenerDatos(PATIOS);
     expect(obtener).toHaveBeenCalledTimes(2);

@@ -1095,7 +1095,7 @@ describe("abrir una temática", { timeout: 30_000 }, () => {
     await visor.anunciado("abierta");
     await new Promise((listo) => setTimeout(listo, 20));
     expect(visor.anuncios).toEqual([
-      "El mapa base del enlace no existe; se muestra la ortofoto PNOA. El enlace oculta capas que no incluye; se han ignorado. Temática «Hidrografía» abierta: 5 capas visibles y 9 apagadas. No se pudieron cargar: Ríos.",
+      "El mapa base del enlace no existe; se muestra la ortofoto PNOA. El enlace oculta recursos que no incluye; se han ignorado. Temática «Hidrografía» abierta: 5 recursos visibles y 9 apagados. No se pudieron cargar: Ríos.",
     ]);
     expect(visor.root.querySelector("#viewer-notice")?.textContent).toContain(
       "mapa base",
@@ -1105,7 +1105,7 @@ describe("abrir una temática", { timeout: 30_000 }, () => {
     expect(visor.compartir().get("ocultas")!.split(",")).toContain(RIO);
     // Ni reintentarlo, que devuelve la capa a como se abrió.
     visor.control(RIO, ".catalog-layer-check").click();
-    await visor.anunciado("Actívala para reintentar");
+    await visor.anunciado("Actívalo para reintentar");
     expect(visor.pedidas.filter((url) => url === archivoDe(RIO))).toHaveLength(2);
     expect(visor.barra().get("tematica")).toBe(HIDRO);
   });
@@ -1115,10 +1115,10 @@ describe("abrir una temática", { timeout: 30_000 }, () => {
       `catalogo=${RIO},${CUENCA},a/b,dera-hidrografia/t03-02-masaagua&ocultas=${CUENCA}`,
     );
     visor.estiloCargado();
-    await visor.anunciado("capas visibles");
+    await visor.anunciado("recursos visibles");
     await new Promise((listo) => setTimeout(listo, 20));
     expect(visor.anuncios).toEqual([
-      "El enlace incluye capas que no existen en el catálogo. 2 capas visibles y 1 apagada.",
+      "El enlace incluye recursos que no existen en el catálogo. 2 recursos visibles y 1 apagado.",
     ]);
     expect(visor.pedidas).not.toContain(archivoDe(CUENCA));
     expect(visor.root.querySelector<HTMLElement>("#catalog-layers-panel")!.hidden).toBe(
@@ -1228,7 +1228,7 @@ describe("abrir una temática", { timeout: 30_000 }, () => {
     const pedidas = [...visor.pedidas].sort();
     document.body.replaceChildren();
     const copia = abrir(enlace.toString());
-    await copia.anunciado("capas visibles");
+    await copia.anunciado("recursos visibles");
     expect(copia.filas()).toEqual(esperadas);
     expect([...copia.pedidas].sort()).toEqual(pedidas);
   });
@@ -1254,7 +1254,7 @@ describe("abrir una temática", { timeout: 30_000 }, () => {
 
   it("da prioridad a `catalogo` sin avisar", async () => {
     const visor = abrir(`tematica=${HIDRO}&catalogo=${CUENCA}`);
-    await visor.anunciado("1 capa visible.");
+    await visor.anunciado("1 recurso visible.");
     expect(visor.filas()).toEqual([{ ref: CUENCA, visible: true }]);
     expect(window.location.search).not.toContain("tematica");
     expect(visor.root.querySelector("#viewer-notice")).toBeNull();
@@ -1264,7 +1264,7 @@ describe("abrir una temática", { timeout: 30_000 }, () => {
     const visor = abrir(`tematica=${HIDRO}&ocultas=${RIO}`);
     await visor.anunciado("abierta");
     expect(window.location.search).toBe(`?tematica=${HIDRO}`);
-    expect(visor.status.textContent).toContain("oculta capas que no incluye");
+    expect(visor.status.textContent).toContain("oculta recursos que no incluye");
   });
 
   it("avisa de una temática inexistente y abre sin capas", async () => {

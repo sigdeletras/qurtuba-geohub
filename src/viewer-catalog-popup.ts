@@ -115,12 +115,12 @@ export function renderPopupAtributos(grupos: GrupoAtributos[]): string {
       </details>`;
     })
     .join("");
-  return `<div class="catalog-popup" role="group" aria-label="Atributos de las capas en el punto seleccionado">${secciones}</div>`;
+  return `<div class="catalog-popup" role="group" aria-label="Atributos de los recursos en el punto seleccionado">${secciones}</div>`;
 }
 
 export function mensajePopup(grupos: GrupoAtributos[]): string {
   const capas = grupos.length;
-  return `Atributos de ${capas} ${capas === 1 ? "capa" : "capas"} en el punto seleccionado.`;
+  return `Atributos de ${capas} ${capas === 1 ? "recurso" : "recursos"} en el punto seleccionado.`;
 }
 
 export type PopupCatalogo = {

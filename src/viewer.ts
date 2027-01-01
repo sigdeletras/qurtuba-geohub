@@ -358,9 +358,9 @@ function resumenApertura(
 ): string {
   const visibles = capas.filter((capa) => capa.visible).length;
   const apagadas = capas.length - visibles;
-  let resumen = `${visibles} ${visibles === 1 ? "capa visible" : "capas visibles"}`;
+  let resumen = `${visibles} ${visibles === 1 ? "recurso visible" : "recursos visibles"}`;
   if (apagadas > 0) {
-    resumen += ` y ${apagadas} ${apagadas === 1 ? "apagada" : "apagadas"}`;
+    resumen += ` y ${apagadas} ${apagadas === 1 ? "apagado" : "apagados"}`;
   }
   if (tematica) resumen = `Temática «${tematica}» abierta: ${resumen}`;
   const errores = fallidas.length
@@ -1504,7 +1504,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   map.on("error", ({ error }) => {
     console.error("Error al cargar los recursos geográficos del visor.", error);
     status.textContent =
-      "No se pudieron cargar los recursos del mapa. Comprueba la conexión o el servicio de mapa base.";
+      "No se pudo cargar el mapa. Comprueba la conexión o el servicio de mapa base.";
   });
 
   map.on("click", (event) => {
@@ -1653,7 +1653,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     if (!delTema && refs.length === 0) return;
     let inexistentes: string | null = null;
     if (refs.some((ref) => !buscarRecurso(catalogo, ref))) {
-      inexistentes = "El enlace incluye capas que no existen en el catálogo.";
+      inexistentes = "El enlace incluye recursos que no existen en el catálogo.";
       sumarAvisos([inexistentes]);
       mostrarAviso();
     }

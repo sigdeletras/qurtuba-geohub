@@ -795,7 +795,7 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
   const abrir = (ref: string): void => {
     const geojson = deps.obtenerDatos(ref);
     if (!geojson) {
-      deps.onMensaje("La capa aún no se ha cargado.");
+      deps.onMensaje("El recurso aún no se ha cargado.");
       return;
     }
     if (refActual === ref) return;

@@ -69,6 +69,18 @@
 - Limitación: sin lector de pantalla, móvil real, Firefox ni Safari.
 - Siguiente tarea: revisión e integración de la PR por el mantenedor; valorar la misma revisión de estilo en «Cómo se construye» y Origen.
 
+### Sesión 140
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegación.
+- Objetivo: publicar el primer artículo del Cuaderno (Issue #329, L0 pedido por el mantenedor). Rama `feat/cuaderno-primer-articulo`.
+- Resultado: «Por qué he construido Qurtuba GeoHub» queda como único artículo publicado; «Córdoba en capas» pasa a `draft`. Portada, «Cómo se construye Qurtuba» y README dejan de citar una pieza de demostración.
+- Decisión del mantenedor: el artículo cita a Geoinnova y DevExpert, y declara que Qurtuba es una iniciativa personal, no oficial.
+- Evidencia: lint, formato, tipos, tests y build en verde. Chromium sobre la compilación: artículo, índice del Cuaderno, portada y «Cómo se construye» a 375 y 1280 px, sin desbordamientos ni imágenes rotas.
+- Limitación: la captura del Gemelo urbano es la de la portada y puede ser anterior al panel actual. Sin lector de pantalla, móvil real, Firefox ni Safari.
+- Siguiente tarea: revisión e integración de la PR por el mantenedor, ajustando fecha y cifras si el lanzamiento se retrasa.
+
 ### Sesión 139
 
 - Fecha: 2027-01-01
@@ -100,12 +112,13 @@
 - Fecha: 2027-01-01
 - Proveedor de IA: Anthropic (Claude Code).
 - Modelo: especificación y revisión con Claude Opus 5.6 (`claude-opus-5-6`); implementación delegada en `sonnet` (`claude-sonnet-5-6`, effort `medium`), sin escalado.
-- Objetivo: `iconografia-visor` (Issue #304, L1, `docs/specs/iconografia-visor.md`, aprobada por el mantenedor). Rama `feat/304-iconos-visor`.
+- Objetivo: `iconografia-visor` (Issue #304, L1, `docs/specs/iconografia-visor.md`, aprobada por el mantenedor). Rama `feat/304-iconos-visor`, integrada en `master` mediante la PR #328 (merge `0b787b9`, 2027-01-01).
 - Resultado: catálogo único `src/viewer-icons.ts` con 26 iconos y tests de convención. Consulta tiene dibujo propio, y los «×» del buscador y la lupa de la tabla usan los iconos comunes. El Gemelo urbano y la Vista aérea 3D heredan los iconos. Estado `passing`.
 - Evidencia: `./init.sh` en verde (828 tests de Vitest). Chromium en las tres aplicaciones a 320, 375, 768 y 1280 px, comparado con `206660f`: sin diferencias de atributos, texto, tamaño, posición, foco ni conducta fuera de lo previsto.
-- Limitación: sin lector de pantalla, móvil real, Firefox ni Safari. El glifo «⌖» de las sugerencias del buscador queda como excepción, pendiente de que el mantenedor la confirme.
+- Limitación: sin lector de pantalla, móvil real, Firefox ni Safari. El mantenedor aprobó el icono de Consulta y confirmó que el glifo «⌖» de las sugerencias del buscador quede como texto (2027-01-01).
 - Observado, sin cambios: en el Gemelo a 320 y 375 px, al cerrar un panel el foco no vuelve al botón que lo abrió. Ya ocurría en `206660f`.
-- Siguiente tarea: integrar la PR solo cuando `gemelo-dashboard` (#268) esté `accepted`; antes, actualizar la rama desde `master` y repetir las comprobaciones.
+- Orden de integración: la PR se integró antes de que `gemelo-dashboard` (#268) quedase `accepted`, al contrario de lo previsto en la especificación.
+- Siguiente tarea: revalidar `gemelo-dashboard` (#268) en otra sesión sobre `master`, que ya reúne su corrección (PR #327, merge `72a848a`) y los iconos nuevos.
 
 ### Sesión 137
 

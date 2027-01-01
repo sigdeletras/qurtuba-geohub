@@ -4,7 +4,7 @@ slug: cordoba-en-capas-lectura-territorial
 date: 2026-12-09
 description: "Un recorrido de demostración por las distintas capas de información que permiten interpretar la estructura urbana, el paisaje y las transformaciones de Córdoba."
 author: "Equipo Qurtuba GeoHub"
-status: published
+status: draft
 tags:
   - territorio
   - datos-geoespaciales

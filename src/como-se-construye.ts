@@ -66,7 +66,7 @@ export function renderComoSeConstruye(root: HTMLElement): void {
           <aside class="lab-note" aria-labelledby="notebook-note-title">
             <h3 id="notebook-note-title">Criterio editorial del Cuaderno.</h3>
             <p>No publica automáticamente actividad de redes sociales, no reproduce artículos completos sin revisar derechos y edición y no se convierte en un diario de commits. Cada texto debe aportar conocimiento reutilizable.</p>
-            <p>Una pieza de demostración publicada y un flujo editorial en evolución. El Cuaderno crecerá con metodologías, casos y aprendizajes del proyecto.</p>
+            <p>El primer artículo cuenta el origen del proyecto. El Cuaderno crecerá con metodologías, casos y aprendizajes del proyecto.</p>
           </aside>
         </div>
       </section>

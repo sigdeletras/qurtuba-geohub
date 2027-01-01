@@ -318,8 +318,7 @@ export function renderApp(
             <p class="section-intro">
               Es la sección editorial de Qurtuba GeoHub. Recoge metodologías,
               experiencias profesionales, decisiones técnicas, formación y
-              aplicaciones de la IA a los SIG con contexto y fuentes. Por ahora
-              contiene una pieza de demostración.
+              aplicaciones de la IA a los SIG con contexto y fuentes.
             </p>
             <a class="primary-link" href="./cuaderno/">Abrir la sección editorial</a>
           </div>

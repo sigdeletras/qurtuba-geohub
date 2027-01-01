@@ -35,23 +35,27 @@ const municipales = catalogo.datasets.filter(
   (d) =>
     !d.id.startsWith("dera-") &&
     !d.id.startsWith("cdau-") &&
-    !d.id.startsWith("espand-"),
+    !d.id.startsWith("espand-") &&
+    !d.id.startsWith("openrta-"),
 );
 const cdau = catalogo.datasets.filter((d) => d.id.startsWith("cdau-"));
 const dera = catalogo.datasets.filter((d) => d.id.startsWith("dera-"));
 const espand = catalogo.datasets.filter((d) => d.id.startsWith("espand-"));
+const openrta = catalogo.datasets.filter((d) => d.id.startsWith("openrta-"));
 
 describe("datos del catálogo", () => {
-  it("incluye 13 datasets municipales, 13 de DERA, 1 de CDAU y 1 de ESPAND, con 14 temáticas y 178 recursos", () => {
+  it("incluye 13 datasets municipales, 13 de DERA, 1 de CDAU, 1 de ESPAND y 1 de OPEN RTA, con 15 temáticas y 187 recursos", () => {
     expect(municipales).toHaveLength(13);
     expect(dera).toHaveLength(13);
     expect(cdau).toHaveLength(1);
-    expect(catalogo.temas).toHaveLength(14);
+    expect(catalogo.temas).toHaveLength(15);
     expect(municipales.flatMap((d) => d.recursos)).toHaveLength(36);
     expect(dera.flatMap((d) => d.recursos)).toHaveLength(137);
     expect(cdau.flatMap((d) => d.recursos)).toHaveLength(3);
     expect(espand).toHaveLength(1);
     expect(espand.flatMap((d) => d.recursos)).toHaveLength(2);
+    expect(openrta).toHaveLength(1);
+    expect(openrta.flatMap((d) => d.recursos)).toHaveLength(9);
   });
 
   it("los recursos municipales tienen descripción y quedan en el entorno de Córdoba", () => {
@@ -97,6 +101,31 @@ describe("datos del catálogo", () => {
       "directorio-establecimientos",
     ]);
     for (const recurso of dataset.recursos) {
+      expect(recurso.transformaciones?.join(" ")).toContain("EPSG:25830");
+    }
+  });
+
+  it("el dataset OPEN RTA está en «Turismo», con licencia, limitaciones y 9 categorías", () => {
+    const [dataset] = openrta;
+    expect(dataset.temas).toEqual(["turismo"]);
+    expect(dataset.licencia.id).toBe("CC-BY-4.0");
+    expect(dataset.atribucion).toContain("OPEN RTA");
+    expect(dataset.actualizado).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(dataset.descripcion).toContain("no demuestra actividad");
+    expect(dataset.descripcion).toContain("sin coordenadas");
+    expect(dataset.recursos.map((r) => r.id)).toEqual([
+      "viviendas-uso-turistico",
+      "establecimientos-hoteleros",
+      "viviendas-turisticas-alojamiento-rural",
+      "apartamentos-turisticos",
+      "casas-rurales",
+      "agencias-viajes",
+      "oficinas-turismo",
+      "campamentos-turismo",
+      "puntos-informacion-turistica",
+    ]);
+    for (const recurso of dataset.recursos) {
+      expect(recurso.geometria).toEqual(["Point"]);
       expect(recurso.transformaciones?.join(" ")).toContain("EPSG:25830");
     }
   });
@@ -192,18 +221,20 @@ describe("datos del catálogo", () => {
 describe("filtros", () => {
   it("cuenta datasets por temática", () => {
     const cuentas = contarPorTema(catalogo);
-    expect([...cuentas.values()]).toEqual([4, 2, 1, 3, 1, 1, 3, 2, 4, 1, 2, 2, 1, 1]);
+    expect([...cuentas.values()]).toEqual([
+      4, 2, 1, 3, 1, 1, 3, 2, 4, 1, 2, 2, 1, 1, 1,
+    ]);
   });
 
   it("suma los recursos por temática y en total", () => {
     const porTema = contarRecursosPorTema(catalogo);
     expect([...porTema.values()]).toEqual([
-      33, 2, 1, 4, 2, 14, 11, 24, 42, 2, 14, 12, 14, 3,
+      33, 2, 1, 4, 2, 14, 11, 24, 42, 2, 14, 12, 14, 3, 9,
     ]);
     // Ningún conjunto tiene más de un tema: la suma por temática es el total.
     expect(catalogo.datasets.every((d) => d.temas.length === 1)).toBe(true);
-    expect([...porTema.values()].reduce((a, b) => a + b, 0)).toBe(178);
-    expect(contarRecursos(catalogo.datasets)).toBe(178);
+    expect([...porTema.values()].reduce((a, b) => a + b, 0)).toBe(187);
+    expect(contarRecursos(catalogo.datasets)).toBe(187);
     expect(contarRecursos([])).toBe(0);
   });
 
@@ -268,7 +299,7 @@ describe("filtros", () => {
       "equipamientos-municipales",
       "distritos-municipales",
     ]);
-    expect(filtrarDatasets(catalogo, { desde: "2026-01-01" })).toHaveLength(15);
+    expect(filtrarDatasets(catalogo, { desde: "2026-01-01" })).toHaveLength(16);
     expect(filtrarDatasets(catalogo, { hasta: "2024-02-28" }).map((d) => d.id)).toEqual(
       [
         "fuentes-de-agua-para-beber",
@@ -295,13 +326,13 @@ describe("interfaz del catálogo", () => {
     const root = document.createElement("div");
     renderListado(root, catalogo, filtros);
     expect(root.querySelector("#cat-count")?.textContent).toBe(
-      "28 conjuntos de datos · 178 recursos en total",
+      "29 conjuntos de datos · 187 recursos en total",
     );
-    expect(root.querySelectorAll(".cat-theme")).toHaveLength(14);
+    expect(root.querySelectorAll(".cat-theme")).toHaveLength(15);
     expect(root.querySelector(".cat-theme__count")?.textContent).toBe(
       "4 conjuntos de datos · 33 recursos",
     );
-    expect(root.querySelectorAll(".cat-card")).toHaveLength(28);
+    expect(root.querySelectorAll(".cat-card")).toHaveLength(29);
     for (const icono of root.querySelectorAll(".cat-theme .cat-icon")) {
       expect(icono.innerHTML).not.toBe("");
     }
@@ -315,7 +346,7 @@ describe("interfaz del catálogo", () => {
     const root = document.createElement("div");
     renderListado(root, catalogo, filtrosDesdeUrl("?tema=hidrografia"));
     const tarjetas = [...root.querySelectorAll("#cat-temas > li")];
-    expect(tarjetas).toHaveLength(14);
+    expect(tarjetas).toHaveLength(15);
     expect(root.querySelector("#cat-temas a a")).toBeNull();
     for (const [i, tarjeta] of tarjetas.entries()) {
       const tema = catalogo.temas[i]!;
@@ -340,8 +371,8 @@ describe("interfaz del catálogo", () => {
       temas: [...catalogo.temas, { ...catalogo.temas[0]!, id: "tema-vacio" }],
     };
     renderListado(root, conVacia, filtros);
-    expect(root.querySelectorAll(".cat-theme")).toHaveLength(15);
-    expect(root.querySelectorAll(".cat-theme__map")).toHaveLength(14);
+    expect(root.querySelectorAll(".cat-theme")).toHaveLength(16);
+    expect(root.querySelectorAll(".cat-theme__map")).toHaveLength(15);
   });
 
   it("actualiza resultados y recuento al filtrar", () => {
@@ -638,6 +669,7 @@ describe("contadores del catálogo", () => {
     expect(productores).toEqual([
       "Ayuntamiento de Córdoba",
       "Instituto de Estadística y Cartografía de Andalucía (Junta de Andalucía)",
+      "Junta de Andalucía",
     ]);
   });
 
@@ -649,10 +681,10 @@ describe("contadores del catálogo", () => {
         (li) => li.textContent,
       );
     expect(leer()).toEqual([
-      "14 temáticas",
-      "28 datasets",
-      "178 recursos",
-      "2 organismos",
+      "15 temáticas",
+      "29 datasets",
+      "187 recursos",
+      "3 organismos",
     ]);
     expect(root.querySelectorAll(".cat-figures")).toHaveLength(1);
     expect(
@@ -660,10 +692,10 @@ describe("contadores del catálogo", () => {
     ).toBeNull();
     actualizarListado(root, catalogo, filtrosDesdeUrl("?tema=movilidad"));
     expect(leer()).toEqual([
-      "14 temáticas",
-      "28 datasets",
-      "178 recursos",
-      "2 organismos",
+      "15 temáticas",
+      "29 datasets",
+      "187 recursos",
+      "3 organismos",
     ]);
   });
 

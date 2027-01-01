@@ -89,6 +89,8 @@ const TABLA: Record<string, string> = {
   "cdau-callejero": "portalpk=violeta/circulo; tramo=azul; *vial=rojo",
   "espand-cordoba":
     "parcelas-catastrales=ocre/vertical; *directorio-establecimientos=rojo/circulo",
+  "openrta-cordoba":
+    "*viviendas-uso-turistico=azul/circulo; *establecimientos-hoteleros=rojo/cuadrado; viviendas-turisticas-alojamiento-rural=verde/triangulo; apartamentos-turisticos=naranja/rombo; casas-rurales=turquesa/rombo; agencias-viajes=violeta/cuadrado; oficinas-turismo=grafito/triangulo; campamentos-turismo=celeste/triangulo; puntos-informacion-turistica=rosa/circulo",
 };
 
 export type EstiloRecurso = {
@@ -233,6 +235,10 @@ export const PRINCIPALES: Readonly<Record<string, readonly string[]>> = {
     ],
   ),
   "callejero-direcciones": ["cdau-callejero/vial"],
+  turismo: conPrefijo("openrta-cordoba", [
+    "viviendas-uso-turistico",
+    "establecimientos-hoteleros",
+  ]),
 };
 
 /** Principales de un tema sin lista declarada: sus primeros recursos. */

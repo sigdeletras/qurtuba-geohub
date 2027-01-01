@@ -12,6 +12,12 @@ from .clip import ClipParams
 from .espand import EspandConfig, run_espand_publication
 from .extract import ExtractConfig, run_extraction
 from .manifest import ManifestError, build_manifest, write_manifest
+from .openrta import (
+    CaptureConfig,
+    OpenRtaConfig,
+    run_openrta_capture,
+    run_openrta_publication,
+)
 from .publish import PublishConfig, PublishError, run_publication
 
 DATA_PIPELINE_ROOT = Path(__file__).resolve().parents[3]
@@ -21,6 +27,14 @@ DEFAULT_CATALOG = DATA_PIPELINE_ROOT / "sources" / "dera" / "catalogo.json"
 DEFAULT_PUBLIC = DATA_PIPELINE_ROOT.parent / "public" / "data" / "catalogo"
 DEFAULT_CDAU_CATALOG = DATA_PIPELINE_ROOT / "sources" / "cdau" / "catalogo.json"
 DEFAULT_ESPAND_CATALOG = DATA_PIPELINE_ROOT / "sources" / "espand" / "catalogo.json"
+DEFAULT_OPENRTA_CATALOG = DATA_PIPELINE_ROOT / "sources" / "openrta" / "catalogo.json"
+DEFAULT_OPENRTA_OUT = DATA_PIPELINE_ROOT / "out" / "openrta"
+DEFAULT_TERRITORY = (
+    DEFAULT_PUBLIC
+    / "dera"
+    / "dera-limites-administrativos"
+    / "t13-01-terminomunicipal.geojson"
+)
 DEFAULTS = ClipParams()
 
 
@@ -90,6 +104,27 @@ def build_parser() -> argparse.ArgumentParser:
     )
     espand.add_argument("--catalog", type=Path, default=DEFAULT_ESPAND_CATALOG)
     espand.add_argument("--public", type=Path, default=DEFAULT_PUBLIC)
+
+    capture = sub.add_parser(
+        "capture-openrta",
+        help="Descarga de la API de OPEN RTA la oferta turística del municipio.",
+    )
+    capture.add_argument("--catalog", type=Path, default=DEFAULT_OPENRTA_CATALOG)
+    capture.add_argument("--out", type=Path, default=DEFAULT_OPENRTA_OUT)
+
+    openrta = sub.add_parser(
+        "publish-openrta",
+        help="Publica la captura de OPEN RTA por categorías como GeoJSON WGS84.",
+    )
+    openrta.add_argument("--capture", type=Path, default=DEFAULT_OPENRTA_OUT)
+    openrta.add_argument("--catalog", type=Path, default=DEFAULT_OPENRTA_CATALOG)
+    openrta.add_argument("--public", type=Path, default=DEFAULT_PUBLIC)
+    openrta.add_argument("--territory", type=Path, default=DEFAULT_TERRITORY)
+    openrta.add_argument(
+        "--accept-drop",
+        action="store_true",
+        help="Publica aunque una categoría pierda registros por encima del umbral.",
+    )
     return parser
 
 
@@ -155,6 +190,60 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(
             f"Publicadas {len(espand_result.layers)} capas "
             f"({espand_result.total_bytes} B) en {args.public}."
+        )
+        return 0
+
+    if args.command == "capture-openrta":
+        try:
+            captured = run_openrta_capture(CaptureConfig(args.catalog, args.out))
+        except PublishError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+        print(
+            f"Captura en {args.out}: {captured['registros']} registros, "
+            f"{captured['bytes']} B, sha256 {captured['sha256']}, consultado "
+            f"{captured['consultado']}, lastUpdateData {captured['lastUpdateData']}."
+        )
+        return 0
+
+    if args.command == "publish-openrta":
+        try:
+            openrta_result = run_openrta_publication(
+                OpenRtaConfig(
+                    args.capture,
+                    args.catalog,
+                    args.public,
+                    args.territory,
+                    args.accept_drop,
+                )
+            )
+        except PublishError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+        report = openrta_result.report
+        for type_id, counts in report["tipos"].items():
+            detail = ", ".join(f"{name} {value}" for name, value in counts.items())
+            print(f"Tipo {type_id}: {detail}")
+        for item in report["corregidos"]:
+            print(f"Corregido: {item['categoria']} {item['codigo']}")
+        for item in report["descartados"]:
+            print(
+                f"Descartado ({item['motivo']}): {item['categoria']} {item['codigo']}"
+            )
+        for warning in report["avisos"]:
+            print(f"Aviso: {warning}")
+        for openrta_layer in openrta_result.layers:
+            res = openrta_layer.resource
+            print(
+                f"{openrta_layer.relative_path}: {res['entidades']} entidades, "
+                f"{res['bytes']} B, sha256 {res['sha256']}"
+            )
+        print(
+            f"Desviación máxima de reproyección: {report['desviacion_maxima_m']:.4f} m"
+        )
+        print(
+            f"Publicadas {len(openrta_result.layers)} capas "
+            f"({openrta_result.total_bytes} B) en {args.public}."
         )
         return 0
 

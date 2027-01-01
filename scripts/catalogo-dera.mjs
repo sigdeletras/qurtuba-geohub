@@ -1,12 +1,19 @@
 // Conserva en el índice del catálogo los datasets publicados por el pipeline de datos
 // (DERA, ids `dera-*`, con `qurtuba-extract-territory publish`; CDAU, ids `cdau-*`,
-// con `publish-cdau`; ESPAND, ids `espand-*`, con `publish-espand`) y los temas que usan.
+// con `publish-cdau`; ESPAND, ids `espand-*`, con `publish-espand`; OPEN RTA, ids
+// `openrta-*`, con `publish-openrta`) y los temas que usan.
 // `scripts/catalogo-datos.mjs` regenera solo la parte municipal y no los toca.
 
 export const PREFIJO_DERA = "dera-";
 export const PREFIJO_CDAU = "cdau-";
 export const PREFIJO_ESPAND = "espand-";
-export const PREFIJOS_CONSERVADOS = [PREFIJO_DERA, PREFIJO_CDAU, PREFIJO_ESPAND];
+export const PREFIJO_OPENRTA = "openrta-";
+export const PREFIJOS_CONSERVADOS = [
+  PREFIJO_DERA,
+  PREFIJO_CDAU,
+  PREFIJO_ESPAND,
+  PREFIJO_OPENRTA,
+];
 
 /**
  * @param {{temas?: any[], datasets?: any[]} | null | undefined} anterior índice anterior

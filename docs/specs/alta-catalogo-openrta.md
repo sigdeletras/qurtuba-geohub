@@ -5,10 +5,10 @@
 - `id`: `alta-catalogo-openrta`
 - `area`: `datos`
 - `depends_on`: `alta-catalogo-espand` (`accepted`), `explorar-tema-visor` (`accepted`)
-- `status`: `not_started`
+- `status`: `accepted`
 - Issue: [#308](https://github.com/sigdeletras/qurtuba-geohub/issues/308), unidad 1 de 2
 - Nivel: **L2**, por validar y reproyectar coordenadas de calidad irregular y por posibles datos personales.
-- Estado: decisiones de alcance tomadas por el mantenedor el 2027-01-01; **aprobación de la spec pendiente**, mediante la revisión de su PR. No autoriza la implementación.
+- Estado: decisiones de alcance tomadas por el mantenedor el 2027-01-01; aprobada con la PR #311 e implementada en la PR #313. Feature en `accepted` desde el 2027-01-01 tras la validación independiente.
 
 El Issue se divide en dos unidades:
 

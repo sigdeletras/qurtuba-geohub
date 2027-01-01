@@ -4,12 +4,12 @@
 
 - `id`: `captura-programada-openrta`
 - `area`: `datos`
-- `depends_on`: `alta-catalogo-openrta` (`passing`; falta la validación independiente)
+- `depends_on`: `alta-catalogo-openrta` (`accepted` el 2027-01-01)
 - `status`: `not_started`
 - Issue: [#308](https://github.com/sigdeletras/qurtuba-geohub/issues/308), unidad 2 de 2
 - ADR: [0014](../adr/0014-actualizacion-programada-de-datos.md), aceptado el 2027-01-01
 - Nivel: **L2**, por publicar sin revisión previa, escribir en el repositorio desde un workflow y cambiar el despliegue.
-- Estado: **aprobada por el mantenedor el 2027-01-01**. La implementación requiere autorización aparte y queda bloqueada hasta que `alta-catalogo-openrta` esté en `accepted`.
+- Estado: **aprobada por el mantenedor el 2027-01-01**. La implementación requiere autorización aparte. El mismo día se añadieron las correcciones derivadas de la validación de la unidad 1.
 
 ## Goal
 
@@ -90,7 +90,19 @@ Given una categoría de 50 o más entidades que pierde más del 20 %, o que desa
 When se ejecuta la tarea programada
 Then falla. Solo una ejecución manual con la opción explícita la publica.
 
-### Scenario 8: Ejecución fuera de `master`
+### Scenario 8: Captura incoherente
+
+Given registros con una sola coordenada, una fecha `lastUpdateData` anterior a la publicada o un campo cuyo tipo ha cambiado
+When se publica
+Then los primeros cuentan como coordenadas mal formadas para el umbral del 2 %; los otros dos casos detienen la publicación sin cambiar los datos.
+
+### Scenario 9: Error de escritura
+
+Given un fichero de salida que no se puede escribir
+When se publica
+Then los GeoJSON y el índice quedan como estaban y el comando termina con un mensaje claro.
+
+### Scenario 10: Ejecución fuera de `master`
 
 Given una ejecución manual desde otra rama
 When termina la captura
@@ -137,6 +149,16 @@ En Node, para no añadir Python al despliegue:
 
 - `capture-openrta --known-update <fecha>`: si `lastUpdateData` coincide, termina con éxito sin descargar los registros ni escribir la captura.
 - `publish-openrta`: retirada de categorías vacías según la decisión 2 y recuento cero en `_check_drop`. El informe y la salida las mencionan.
+
+### Correcciones derivadas de la validación de la unidad 1
+
+Ninguna afecta a los datos publicados hoy, pero sin revisión humana dejarían pasar errores:
+
+- **H1. Una sola coordenada:** se clasifica como «mal formada», no como «sin coordenadas». Un registro sin ninguna de las dos sigue siendo «sin coordenadas».
+- **H2. Captura antigua:** `publish-openrta` rechaza una `lastUpdateData` anterior a la fecha `actualizado` del dataset publicado, salvo con la opción `--accept-older`. El workflow no ofrece esa opción.
+- **H3. Escritura:** si falla cualquier sustitución, se restauran todos los GeoJSON y el índice. Los errores de sistema se muestran como mensaje, sin traza.
+- **H4. Tipos:** la lista curada declara el tipo de cada campo. Un valor de otro tipo, distinto de `null`, detiene la publicación.
+- **Tests:** cubrir también el cómputo de las corregidas en el 2 %, el límite exacto de 50 entidades, la tolerancia de ida y vuelta, el campo `mobile` y el orden de escritura.
 
 ### Workflow `actualizar-openrta.yml`
 
@@ -193,8 +215,8 @@ Ninguno previsto: la ficha ya muestra la fecha de actualización. Hay que compro
 
 Entrega A:
 
-1. [ ] Confirmar que `alta-catalogo-openrta` está en `accepted`; ejecutar `./init.sh`.
-2. [ ] `--known-update`, categorías vacías y `_check_drop`, con tests.
+1. [ ] Ejecutar `./init.sh` y crear la rama.
+2. [ ] Correcciones H1 a H4, `--known-update`, categorías vacías y `_check_drop`, con tests.
 3. [ ] `datos-openrta.mjs`, con tests de ida y vuelta, alteración y rutas no permitidas.
 4. [ ] Comprobar el comportamiento de la interfaz sin una categoría.
 5. [ ] Workflow de actualización y guía de operación.
@@ -211,7 +233,7 @@ Entrega B:
 - Python y frontend: los comandos de `AGENTS.md`, `npm run build` y `./init.sh`.
 - Local: `exportar`, `verificar` y `aplicar` dan los mismos SHA-256; el resto del índice no cambia.
 - Local, con una rama de datos simulada: construir y comprobar que `dist/` contiene sus datos y no los de `master`.
-- Actions, desde una rama de prueba: captura correcta y captura con URL errónea. En ambos casos, `datos/openrta` no cambia (escenarios 3 y 8).
+- Actions, desde una rama de prueba: captura correcta y captura con URL errónea. En ambos casos, `datos/openrta` no cambia (escenarios 3 y 10).
 - Actions, desde `master`: con cambios, sin cambios y con `forzar`.
 - Tras cada escritura: un solo commit en la rama, `master` intacto y fecha correcta en el sitio.
 - Datos ausentes o alterados: con tests y en local; no se borra la rama real.
@@ -224,7 +246,7 @@ Enlaces a las ejecuciones por escenario, SHA-256 y fecha de la rama y del sitio,
 
 Validación independiente obligatoria con `feature-validator`, en otra sesión:
 
-- [ ] Los ocho escenarios tienen evidencia; los que dependen de Actions, con ejecuciones reales.
+- [ ] Los diez escenarios tienen evidencia; los que dependen de Actions, con ejecuciones reales.
 - [ ] Ningún trabajo tiene más permisos de los declarados ni usa secretos.
 - [ ] Ninguna ruta de ejecución escribe en `master` ni reescribe otra rama.
 - [ ] La captura original no aparece en la rama, los artefactos ni los registros.

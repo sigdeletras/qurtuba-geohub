@@ -105,7 +105,7 @@ Quedan fuera del catálogo, con un comentario breve en el código cuando no sea 
 
 - el icono «Herramientas» del Gemelo urbano, propio de su composición;
 - `dibujoForma` y las muestras de simbología, que son leyenda cartográfica (`viewBox` de 16);
-- el «?» de la ayuda del buscador, que es texto;
+- el «?» de la ayuda del buscador y el «⌖» de sus sugerencias, que son texto (el segundo, confirmado por el mantenedor el 2027-01-01);
 - los controles nativos de MapLibre.
 
 ## Criterios de aceptación
@@ -143,7 +143,7 @@ Quedan fuera del catálogo, con un comentario breve en el código cuando no sea 
 
 ## Impacto visual
 
-Hay interfaz, según `DESIGN.md`: se usan los tokens actuales, sin colores nuevos. El icono nuevo de Consulta se presenta al mantenedor en la PR, a 16, 18 y 24 px y en contexto.
+Hay interfaz, según `DESIGN.md`: se usan los tokens actuales, sin colores nuevos. El mantenedor aprobó el icono nuevo de Consulta el 2027-01-01, en la PR #328.
 
 ## Documentación duradera
 
@@ -160,7 +160,7 @@ Hay interfaz, según `DESIGN.md`: se usan los tokens actuales, sin colores nuevo
 - [x] 4. Aplicar los cambios de dibujo y de trazo, en otro commit (criterio 5).
 - [x] 5. Comprobar en navegador (criterios 7 a 10).
 - [x] 6. Actualizar la documentación y abrir la PR en borrador.
-- [ ] 7. Con #268 `accepted`: actualizar la rama desde `master`, regenerar el snapshot, repetir las comprobaciones y marcar la PR como lista.
+- [x] 7. Integrar la PR. Se hizo el 2027-01-01 (PR #328), antes de que #268 quedase `accepted`; su revalidación incluirá los iconos nuevos.
 
 ## Verificación
 

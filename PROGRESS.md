@@ -2,6 +2,7 @@
 
 ## Estado verificable actual
 
+- Actualización diaria de OPEN RTA (Issue #308, unidad 2, L2, ADR 0014, `docs/specs/captura-programada-openrta.md`, rama `feat/308-captura-diaria-a`): `captura-programada-openrta` en `in_progress`. Entrega A implementada y verificada en local; faltan su PR, la primera ejecución en Actions, la entrega B (despliegue combinado y `AGENTS.md`) y la validación independiente. El sitio sigue publicando la copia de `master`.
 - OPEN RTA en el catálogo (Issue #308, unidad 1, L2, `docs/specs/alta-catalogo-openrta.md`, rama `feat/308-catalogo-openrta`): `accepted` el 2027-01-01, confirmada por el mantenedor tras la validación independiente L2 (`accept`, sin hallazgos bloqueantes); integrada en `master` mediante la PR #313 (merge `53915f8`). Comandos `capture-openrta` y `publish-openrta`; temática «Turismo»; dataset `openrta-cordoba` con 9 categorías y 3.468 registros (187 recursos en el catálogo). Evidencias en `feature_list.json`. Riesgo abierto: se publican nombres, titulares y direcciones (un `url` contiene un correo) y la base legal de la republicación no está verificada. Unidad 2 `captura-programada-openrta`: ADR 0014 aceptado (PR #315) y especificación `docs/specs/captura-programada-openrta.md` integrada (PR #316), `not_started`, sin código. Siguiente tarea: entrega A de la unidad 2, que incluye las cuatro correcciones derivadas de la validación; requiere autorización del mantenedor.
 - Explorar un tema completo en el visor (Issue #293, L1, `docs/specs/explorar-tema-visor.md`, rama `feat/293-explorar-tema`, modo autónomo): `accepted` el 2026-12-31 e integrada en `master` mediante la PR #297 (merge `687e60d`, 2026-12-31).
 - Gemelo urbano por ámbito (Issue #263, L2, `docs/specs/gemelo-ambito-analisis.md`, rama `docs/spec-gemelo-ambito-analisis`), especificación integrada mediante la PR #265 (merge `b249714`): unidad 1 aprobada por el mantenedor el 2026-12-30; feature `gemelo-ambito-analisis` integrada en `master` mediante la PR #300 (merge `15f5108`, 2026-12-31) y `accepted` desde el 2026-12-31 tras la validación independiente (sesión 130). Unidad 2 `gemelo-dashboard` (Issue #268, `docs/specs/gemelo-dashboard.md`): especificación aprobada el 2026-12-30 e integrada mediante la PR #277 (merge `db3aa36`); #211 y #234 cerrados como absorbidos; `passing`: entrega A (anchos ancho y medio) integrada mediante la PR #310 (merge `0609eb0`, 2027-01-01); entrega B (estrecha) integrada mediante la PR #312 (merge `b05fa6a`, 2027-01-01). Unidad 3 `gemelo-filtros` (Issue #269, `docs/specs/gemelo-filtros.md`): especificación aprobada por el mantenedor el 2026-12-30 e integrada mediante la PR #282; `not_started`, sin código, a la espera de que `gemelo-dashboard` esté `accepted`. La implementación sigue el orden de las unidades. Siguiente tarea: validación independiente de `gemelo-dashboard` (#268) con `feature-validator`, en otra sesión.
@@ -56,6 +57,20 @@
 - Verificación de código (2026-12-15, rama `fix/metadatos-procedencia-recursion`): `pytest` (198 tests, 70 de `test_provenance.py`), `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` completo en verde; ejecución real de `qurtuba-provenance` con 0 escritos y 4 sin cambios.
 
 ## Registro de sesiones
+
+### Sesión 135
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: implementación delegada en `sonnet` (`claude-sonnet-5-6`), sin escalado.
+- Objetivo: entrega A de `captura-programada-openrta` (Issue #308, L2). Rama `feat/308-captura-diaria-a`, desde `master`.
+- Resultado: correcciones H1 a H4, `--known-update`, retirada de categorías vacías pequeñas, `scripts/datos-openrta.mjs`, workflow `actualizar-openrta.yml` y `docs/development/actualizacion-openrta.md`.
+- Comprobado en local: `publish-openrta` con la captura real reproduce byte a byte los datos versionados; los bloques `run:` del workflow, contra un remoto Git local; catálogo, temática «Turismo» y enlaces directos sin dos categorías, en Chromium y sin errores (no hizo falta cambiar el frontend).
+- Gates: `ruff check`, `ruff format --check`, `mypy src`, `pytest` (426), `npm run check` (790 tests de Vitest y 9 de Node), `npm run build` y `./init.sh` en verde. Con las cinco comprobaciones en paralelo, `npm run check` falló una vez por tiempos de espera en 3 pruebas; se amplió el de las pruebas con Git y, en solitario, pasó entero.
+- Decisiones: la rama incluye `.gitattributes` (`* -text`) para conservar los SHA-256; la rama se lee sin checkout; al aplicar la versión anterior se toleran categorías retiradas de la lista curada.
+- Incidencia corregida en la revisión: lanzados desde el hook de pre-commit, los tests con Git heredaban `GIT_DIR` y dejaron `core.bare = true` en el repositorio real. Se restauró; script y tests ignoran ahora esas variables, con una prueba de regresión.
+- Limitación: nada probado en GitHub Actions.
+- Siguiente tarea: PR de la entrega A y, tras integrarla, primera ejecución manual de «Actualizar OPEN RTA» y comprobación de la rama.
 
 ### Sesión 134
 

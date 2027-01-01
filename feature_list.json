@@ -2196,7 +2196,7 @@
     "depends_on": [
       "alta-catalogo-openrta"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Actualización según el ADR 0014: rama datos/openrta con un único commit, master intacto y permisos mínimos por trabajo.",
       "Sin descarga ni publicación cuando lastUpdateData no ha cambiado.",
@@ -2204,7 +2204,9 @@
       "Las bajas en la fuente se retiran de los datos publicados en la siguiente actualización.",
       "Validación independiente L2 con feature-validator."
     ],
-    "evidence": [],
-    "notes": "Nivel L2. Issue #308, unidad 2 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. ADR docs/adr/0014-actualizacion-programada-de-datos.md aceptado el 2027-01-01. Especificación docs/specs/captura-programada-openrta.md aprobada el 2027-01-01. Dependencia alta-catalogo-openrta accepted. La entrega A incluye las correcciones H1 a H4 de su validación; implementación pendiente de autorización."
+    "evidence": [
+      "2027-01-01, entrega A (rama feat/308-captura-diaria-a), en local: correcciones H1 a H4, --known-update, retirada de categorías vacías, scripts/datos-openrta.mjs, workflow actualizar-openrta.yml y guía de operación. publish-openrta con la captura real reproduce byte a byte los datos versionados; capture-openrta --known-update real termina sin descargar los registros. Bloques run: del workflow ejecutados contra un remoto Git local: primera ejecución, sin cambios, actualización, forzar, lease obsoleto, fallos, retirada de categorías y un solo commit tras cada escritura. Sin probar en GitHub Actions."
+    ],
+    "notes": "Nivel L2. Issue #308, unidad 2 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. ADR docs/adr/0014-actualizacion-programada-de-datos.md aceptado el 2027-01-01. Especificación docs/specs/captura-programada-openrta.md aprobada el 2027-01-01. Dependencia alta-catalogo-openrta accepted. La entrega A incluye las correcciones H1 a H4 de su validación; implementada y pendiente de integrar y de su primera ejecución en Actions. Falta la entrega B (despliegue combinado y AGENTS.md)."
   }
 ]

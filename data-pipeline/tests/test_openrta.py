@@ -31,7 +31,8 @@ DATASET = {"id": "otro-conjunto", "temas": ["otro"], "recursos": []}
 
 
 def record(number: int, type_id: int = 46, **values: Any) -> dict[str, Any]:
-    data: dict[str, Any] = dict.fromkeys(CURATED["campos"], "-")
+    empty = {"string": "-", "integer": 0, "number": 0, "list": None}
+    data: dict[str, Any] = {n: empty[k] for n, k in CURATED["campos"].items()}
     data |= {
         "id": number,
         "object_type_id": type_id,
@@ -246,18 +247,19 @@ def test_corrections_and_discards_add_up(tmp_path: Path) -> None:
         record(2002, coord_x="360000,5"),  # exterior
         record(2003, coord_x="99999999"),  # corregida fuera del término
         record(2004, coord_x="abc"),
-        record(2005, coord_x=None),
+        record(2005, coord_x=None),  # una sola coordenada
+        record(2008, coord_x=None, coord_y=None, srid=None),
         record(2006, 9, coord_x=None, coord_y=None, srid=None),
         record(2007, 99),
     ]
     config = setup(tmp_path, records)
     report = run_openrta_publication(config).report
     assert report["tipos"]["46"] == {
-        "recibidos": 406,
+        "recibidos": 407,
         "publicados": 402,
         "corregidos": 1,
         "sin_coordenadas": 1,
-        "mal_formada": 2,
+        "mal_formada": 3,
         "exterior": 1,
         "tipo_desconocido": 0,
     }
@@ -287,6 +289,7 @@ def without(name: str) -> dict[str, Any]:
         (record(500, srid="4326"), "srid"),
         (record(500, email="a@example.org"), "contacto"),
         (record(500, phone="000"), "contacto"),
+        (record(500, mobile="000"), "contacto"),
         (record(500, campo_nuevo="x"), "estructura"),
         (without("holder"), "estructura"),
         (record(1), "duplicados"),
@@ -303,10 +306,223 @@ def test_publish_fails_without_writing(
     assert snapshot(config.public_dir) == before
 
 
-def test_publish_fails_with_an_empty_category(tmp_path: Path) -> None:
-    config = setup(tmp_path, base_records()[1:])
-    with pytest.raises(PublishError, match="sin registros"):
+def test_small_empty_category_is_retired_with_its_file(tmp_path: Path) -> None:
+    config = setup(tmp_path, base_records())
+    run_openrta_publication(config)
+    camp = config.public_dir / "openrta/openrta-cordoba/campamentos-turismo.geojson"
+    assert camp.exists()
+
+    capture(tmp_path, [r for r in base_records() if r["object_type_id"] != 3])
+    result = run_openrta_publication(config)
+    assert result.report["retiradas"] == ["campamentos-turismo"]
+    assert any("campamentos-turismo" in a for a in result.report["avisos"])
+    assert not camp.exists()
+    ids = [r["id"] for r in result.index["datasets"][1]["recursos"]]
+    assert len(ids) == 8 and "campamentos-turismo" not in ids
+
+
+@pytest.mark.parametrize(("previous", "retired"), [(49, True), (50, False)])
+def test_empty_category_limit_is_50(
+    tmp_path: Path, previous: int, retired: bool
+) -> None:
+    config = setup(tmp_path, base_records(extra=previous - 1))
+    run_openrta_publication(config)
+    published = snapshot(config.public_dir)
+    capture(tmp_path, base_records()[1:])  # sin viviendas
+    if retired:
+        assert len(run_openrta_publication(config).layers) == 8
+        return
+    with pytest.raises(PublishError, match="accept-drop"):
         run_openrta_publication(config)
+    assert snapshot(config.public_dir) == published
+    config.accept_drop = True
+    assert len(run_openrta_publication(config).layers) == 8
+
+
+def test_category_removed_from_the_curated_list_is_not_a_drop(tmp_path: Path) -> None:
+    config = setup(tmp_path, base_records(extra=59))
+    run_openrta_publication(config)
+    index = json.loads((config.public_dir / "index.json").read_bytes())
+    old = dict(index["datasets"][1]["recursos"][0], id="retirada", entidades=80)
+    index["datasets"][1]["recursos"].append(old)
+    (config.public_dir / "index.json").write_text(json.dumps(index), encoding="utf-8")
+    stale = config.public_dir / "openrta/openrta-cordoba/retirada.geojson"
+    stale.write_text("{}", encoding="utf-8")
+    run_openrta_publication(config)
+    assert not stale.exists()
+
+
+def test_all_categories_empty_fails(tmp_path: Path) -> None:
+    config = setup(tmp_path, [record(1, 99, coord_x=None, coord_y=None)])
+    with pytest.raises(PublishError, match="Ninguna"):
+        run_openrta_publication(config)
+
+
+def test_single_coordinate_is_malformed_and_counts_for_the_limit(
+    tmp_path: Path,
+) -> None:
+    single = record(3000, coord_y="-", srid=None)
+    config = setup(tmp_path, [*base_records(extra=100), single])
+    report = run_openrta_publication(config).report
+    assert report["tipos"]["46"]["mal_formada"] == 1
+    assert report["tipos"]["46"]["sin_coordenadas"] == 0
+
+    published = snapshot(config.public_dir)
+    capture(tmp_path, [*base_records(), record(3000, coord_x=None)])  # 1 de 10
+    with pytest.raises(PublishError, match="anómalas"):
+        run_openrta_publication(config)
+    assert snapshot(config.public_dir) == published
+
+
+@pytest.mark.parametrize(("fixed", "fails"), [(2, False), (3, True)])
+def test_corrected_records_count_for_the_limit(
+    tmp_path: Path, fixed: int, fails: bool
+) -> None:
+    records = base_records(extra=100 - len(TYPES) - fixed) + [
+        record(4000 + i, coord_y="419400025") for i in range(fixed)
+    ]
+    config = setup(tmp_path, records)
+    if fails:
+        with pytest.raises(PublishError, match="anómalas"):
+            run_openrta_publication(config)
+    else:
+        assert len(run_openrta_publication(config).report["corregidos"]) == fixed
+
+
+def test_older_capture_needs_explicit_acceptance(tmp_path: Path) -> None:
+    config = setup(tmp_path, base_records())
+    run_openrta_publication(config)
+    published = snapshot(config.public_dir)
+    older = {"date": "2030-01-01T10:00:00Z"}
+    run_openrta_capture(
+        CaptureConfig(CATALOG, tmp_path / "out"),
+        opener=opener_for(payload(base_records()), [older, older]),
+    )
+    with pytest.raises(PublishError, match="accept-older"):
+        run_openrta_publication(config)
+    assert snapshot(config.public_dir) == published
+    config.accept_older = True
+    assert run_openrta_publication(config).index["datasets"][1]["actualizado"] == (
+        "2030-01-01"
+    )
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("tot_gen_places", "4"),
+        ("tot_gen_places", 4.0),
+        ("tot_gen_places", True),
+        ("holder", 5),
+        ("coord_x", 343000),
+        ("spec_list", "Especialidad"),
+        ("spec_list", [1]),
+    ],
+)
+def test_changed_field_type_stops_publication(
+    tmp_path: Path, name: str, value: Any
+) -> None:
+    config = setup(tmp_path, [*base_records(), record(500, **{name: value})])
+    before = snapshot(config.public_dir)
+    with pytest.raises(PublishError, match=f"«{name}» ya no es de tipo"):
+        run_openrta_publication(config)
+    assert snapshot(config.public_dir) == before
+
+
+def test_null_is_allowed_in_any_field(tmp_path: Path) -> None:
+    config = setup(
+        tmp_path, [*base_records(), record(500, holder=None, tot_gen_ua=None)]
+    )
+    assert len(run_openrta_publication(config).layers) == 9
+
+
+def test_messages_do_not_echo_a_strange_registration_code(tmp_path: Path) -> None:
+    extra = record(500, registration_code="Nombre Apellido", srid="Calle Falsa")
+    config = setup(tmp_path, [*base_records(), extra])
+    with pytest.raises(PublishError) as error:
+        run_openrta_publication(config)
+    assert "id=500" in str(error.value)
+    assert "Nombre" not in str(error.value) and "Calle" not in str(error.value)
+
+
+def test_round_trip_tolerance(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config = setup(tmp_path, base_records())
+    before = snapshot(config.public_dir)
+    monkeypatch.setattr(openrta, "DECIMALS", 4)  # unos 5 m de error
+    with pytest.raises(PublishError, match="ida y vuelta"):
+        run_openrta_publication(config)
+    assert snapshot(config.public_dir) == before
+
+
+def test_index_is_written_last(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config = setup(tmp_path, base_records())
+    written: list[str] = []
+    original = openrta._atomic_write_bytes
+
+    def spy(path: Path, content: bytes) -> None:
+        written.append(path.name)
+        original(path, content)
+
+    monkeypatch.setattr(openrta, "_atomic_write_bytes", spy)
+    run_openrta_publication(config)
+    assert written[-1] == "index.json" and len(written) == 11
+
+
+@pytest.mark.parametrize(
+    "blocked",
+    ["casas-rurales.geojson", openrta.REPORT_NAME, "index.json"],
+)
+def test_write_failure_restores_every_file(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    blocked: str,
+) -> None:
+    config = setup(tmp_path, base_records())
+    run_openrta_publication(config)
+    capture(tmp_path, [r for r in base_records(extra=3) if r["object_type_id"] != 3])
+    before = snapshot(tmp_path)
+    original = openrta._atomic_write_bytes
+    failed: list[str] = []
+
+    def failing(path: Path, content: bytes) -> None:
+        if path.name == blocked and not failed:
+            failed.append(path.name)
+            raise PermissionError(13, "Permiso denegado")
+        original(path, content)
+
+    monkeypatch.setattr(openrta, "_atomic_write_bytes", failing)
+    code = main(
+        [
+            "publish-openrta",
+            "--capture",
+            str(config.capture_dir),
+            "--public",
+            str(config.public_dir),
+            "--territory",
+            str(config.territory),
+        ]
+    )
+    error = capsys.readouterr().err
+    assert code == 1
+    assert blocked in error and "Traceback" not in error
+    assert snapshot(tmp_path) == before
+
+
+def test_known_update_skips_the_download(tmp_path: Path) -> None:
+    def opener(request: urllib.request.Request, timeout: float) -> Response:
+        assert request.full_url.endswith("/lastUpdateData")
+        return Response(json.dumps(UPDATE).encode())
+
+    config = CaptureConfig(CATALOG, tmp_path / "out", "2030-01-03T00:30:00+01:00")
+    assert run_openrta_capture(config, opener=opener)["sin_cambios"] is True
+    assert list((tmp_path / "out").iterdir()) == []
+
+
+def test_different_known_update_captures(tmp_path: Path) -> None:
+    config = CaptureConfig(CATALOG, tmp_path / "out", "2029-12-31T00:00:00Z")
+    info = run_openrta_capture(config, opener=opener_for(payload(base_records())))
+    assert info["registros"] == 9
 
 
 def test_publish_rejects_a_tampered_capture(tmp_path: Path) -> None:

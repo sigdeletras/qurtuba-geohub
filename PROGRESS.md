@@ -95,7 +95,7 @@
 - Limitación: sin lector de pantalla, móvil real, Firefox ni Safari. El mantenedor aprobó el icono de Consulta y confirmó que el glifo «⌖» de las sugerencias del buscador quede como texto (2027-01-01).
 - Observado, sin cambios: en el Gemelo a 320 y 375 px, al cerrar un panel el foco no vuelve al botón que lo abrió. Ya ocurría en `206660f`.
 - Orden de integración: la PR se integró antes de que `gemelo-dashboard` (#268) quedase `accepted`, al contrario de lo previsto en la especificación.
-- Siguiente tarea: actualizar la PR #327 (#268) desde `master` y revalidar `gemelo-dashboard` en otra sesión, con los iconos nuevos en la base.
+- Siguiente tarea: revalidar `gemelo-dashboard` (#268) en otra sesión sobre `master`, que ya reúne su corrección (PR #327, merge `72a848a`) y los iconos nuevos.
 
 ### Sesión 137
 

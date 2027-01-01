@@ -2149,5 +2149,45 @@
       "2026-12-31: PR #297 con los checks de CI en verde. Pasa a accepted con efecto al integrarse. Pendiente del mantenedor: adjuntar capturas a la PR y comprobar en lector de pantalla, Firefox, Safari y móvil real."
     ],
     "notes": "Nivel L1, modo autónomo. Issue #293: https://github.com/sigdeletras/qurtuba-geohub/issues/293. Sin dependencias. Parada si exige modificar index.json, los GeoJSON o el pipeline."
+  },
+  {
+    "id": "alta-catalogo-openrta",
+    "area": "datos",
+    "title": "Oferta turística de OPEN RTA por categorías en el catálogo y el visor",
+    "user_visible_behavior": "El visitante consulta, descarga y carga en el visor la oferta turística registrada en el municipio de Córdoba, con un recurso por categoría (viviendas de uso turístico, hoteles y otras), la fecha de los datos y sus limitaciones.",
+    "depends_on": [
+      "alta-catalogo-espand",
+      "explorar-tema-visor"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Captura completa de la API y publicación reproducible en EPSG:4326, con todos los puntos dentro del término municipal.",
+      "Correcciones del separador decimal marcadas y descartes por categoría y motivo que cuadran con los registros recibidos.",
+      "Los 72 campos de la fuente iguales al origen; un campo nuevo detiene la publicación.",
+      "Fallo sin modificar los datos publicados ni el índice.",
+      "Temática Turismo, ficha y visor con las nueve categorías, a 375 y 1280 px.",
+      "Gates de Python, npm run check, npm run build y ./init.sh; validación independiente L2 con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L2. Issue #308, unidad 1 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. Especificación docs/specs/alta-catalogo-openrta.md, con decisiones de alcance del 2027-01-01 y aprobación pendiente en su PR. Se publican todos los campos por decisión del mantenedor; base legal de la republicación sin verificar."
+  },
+  {
+    "id": "captura-programada-openrta",
+    "area": "datos",
+    "title": "Actualizar a diario la oferta turística de OPEN RTA",
+    "user_visible_behavior": "Los recursos de OPEN RTA se actualizan a diario sin intervención cuando la fuente cambia y muestran la fecha de sus datos.",
+    "depends_on": [
+      "alta-catalogo-openrta"
+    ],
+    "status": "not_started",
+    "verification": [
+      "ADR aceptado sobre cómo se publican los datos sin eludir la protección de master.",
+      "Sin descarga ni publicación cuando lastUpdateData no ha cambiado.",
+      "Un fallo de captura o validación conserva la última versión correcta y avisa al mantenedor.",
+      "Las bajas en la fuente se retiran de los datos publicados en la siguiente actualización.",
+      "Validación independiente L2 con feature-validator."
+    ],
+    "evidence": [],
+    "notes": "Nivel L2. Issue #308, unidad 2 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. Sin especificación; requiere ADR previo."
   }
 ]

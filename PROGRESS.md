@@ -62,6 +62,17 @@
 
 - Fecha: 2027-01-01
 - Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegación.
+- Objetivo: quitar construcciones propias de IA de «Cómo se construye» y Origen (Issue #337, L0 pedido por el mantenedor). Rama `feat/estilo-construye-origen`.
+- Resultado: «Cómo se construye» en impersonal y Origen en primera persona del singular, con frases directas; sin cambios en enlaces ni en los límites declarados sobre la IA.
+- Evidencia: lint, formato, tipos, tests y build en verde. Chromium a 375 y 1280 px, sin desbordamientos ni errores.
+- Limitación: sin lector de pantalla, móvil real, Firefox ni Safari.
+- Siguiente tarea: revisión e integración de la PR por el mantenedor.
+
+### Sesión 143
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code)
 - Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegación. Esta sesión no escribió el código validado.
 - Objetivo: tercera validación independiente de `gemelo-dashboard` (Issue #268, L2), de alcance reducido, sobre `9fd9626`. Registro en la rama `docs/268-aceptar-gemelo-dashboard`.
 - Resultado: `accept`, confirmado por el mantenedor; la feature pasa a `accepted`. El criterio 8 queda parcial solo por la tabla de atributos sin filas en móvil apaisado (#333), que el mantenedor trata aparte.

@@ -53,17 +53,17 @@ describe("renderComoSeConstruye", () => {
     expect(text(lines)).toContain("forma parte de la construcción de Qurtuba");
     expect(primary?.querySelector("h3")?.textContent).toBe("Desarrollo agéntico");
     expect(text(primary)).toContain(
-      "Qurtuba GeoHub se está construyendo con el apoyo activo de la inteligencia artificial mediante un enfoque de desarrollo agéntico.",
+      "La programación de Qurtuba GeoHub se apoya en agentes de IA, un enfoque conocido como desarrollo agéntico.",
     );
     expect(text(primary)).toContain(
-      "Los agentes participan en distintas fases de ingeniería de software: análisis, especificación, planificación, programación, documentación y validación.",
+      "Los agentes participan en el análisis, la especificación, la planificación, la programación, la documentación y la validación.",
     );
     expect(text(primary)).toContain(
-      "La dirección técnica, las decisiones y la supervisión del proceso corresponden a una persona. La revisión y la validación final siguen siendo humanas.",
+      "Una persona lleva la dirección técnica, decide y supervisa el proceso. También hace la revisión y la validación final.",
     );
     expect(primary?.querySelector("a")).toBeNull();
     expect(text(lines?.querySelector(".lab-primary .lab-note"))).toContain(
-      "Criterio y supervisión humana. La IA amplía la capacidad de trabajo",
+      "Lo que depende de una persona. El conocimiento geográfico, el criterio técnico",
     );
     expect(secondary.map((card) => card.querySelector("h3")?.textContent)).toEqual([
       "IA aplicada a SIG y análisis geográfico",
@@ -85,10 +85,10 @@ describe("renderComoSeConstruye", () => {
       "Criterio editorial del Cuaderno.",
     );
     expect(text(note)).toContain(
-      "No publica automáticamente actividad de redes sociales, no reproduce artículos completos sin revisar derechos y edición y no se convierte en un diario de commits. Cada texto debe aportar conocimiento reutilizable.",
+      "Cada artículo debe contar algo útil para otras personas. No se vuelca actividad de redes sociales ni listas de commits, y antes de reproducir un artículo completo se revisan los derechos y la edición.",
     );
     expect(text(note)).toContain(
-      "El primer artículo cuenta el origen del proyecto. El Cuaderno crecerá con metodologías, casos y aprendizajes del proyecto.",
+      "El primer artículo cuenta el origen del proyecto. Después llegarán metodologías, casos y aprendizajes.",
     );
   });
 

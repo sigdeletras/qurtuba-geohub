@@ -66,7 +66,7 @@ describe("renderOrigen", () => {
     expect(text).toContain("experimentación y");
     expect(text).toContain("análisis geográfico");
     expect(text).not.toContain("agentes especializados");
-    expect(text).toContain("sin convertirla en una funcionalidad de producción");
+    expect(text).toContain("Qurtuba no incluye funciones de IA");
     expect(text).not.toContain("CV");
     expect(text).not.toContain("portfolio");
     expect(text).not.toContain("No es un portal oficial");

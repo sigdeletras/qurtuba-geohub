@@ -58,7 +58,7 @@
 
 ## Registro de sesiones
 
-### Sesión 136
+### Sesión 137
 
 - Fecha: 2027-01-01
 - Proveedor de IA: Anthropic (Claude Code).
@@ -70,6 +70,18 @@
 - Sin comprobar: el paso nuevo en GitHub Actions, el sitio publicado tras integrar, el contenido del artefacto, `forzar`, una ejecución desde rama de prueba, el correo de fallo y las ejecuciones programadas.
 - Pendiente, fuera de alcance: las acciones de los workflows usan Node 20, obsoleto; actualizar sus versiones requiere un cambio aparte.
 - Siguiente tarea: PR de la entrega B; tras integrarla, comprobar el sitio publicado, observar dos ejecuciones programadas y validar con `feature-validator` en otra sesión.
+
+### Sesión 136
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: primera versión delegada en `sonnet` (`claude-sonnet-5-6`), effort `low`, sin escalado; coordinación, revisión y ajustes posteriores con Claude Opus 5.6 (`claude-opus-5-6`).
+- Objetivo: nombrar al autor en la portada y el pie, y pasar Origen a primera persona (Issue #321, L0 pedido por el mantenedor). Rama `feat/autoria-portada-pie`.
+- Resultado: «El proyecto» nombra a Patricio Soriano Castro con enlace a Origen; el pie compartido, también. Origen está en primera persona, incorpora datos de su perfil de LinkedIn aportados por el mantenedor y muestra su foto en un círculo, rodeada por el párrafo de presentación.
+- Decisión del mantenedor: la foto va solo en Origen. `DESIGN.md` y `docs/specs/vision-modelo-plataforma.md` la recogen.
+- Evidencia: `npm run check` y `npm run build` en verde. Chromium sobre la compilación: Origen a 320, 375, 768 y 1280 px; portada, pie y pie del Cuaderno a 375 y 1280 px, sin desbordamientos ni errores de carga.
+- Limitación: sin lector de pantalla, móvil real, Firefox ni Safari.
+- Siguiente tarea: revisión e integración de la PR por el mantenedor.
 
 ### Sesión 135
 

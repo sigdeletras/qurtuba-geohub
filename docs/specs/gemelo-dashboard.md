@@ -50,7 +50,7 @@ Tres composiciones sobre el mismo contenido y el mismo estado:
 
 - **Ancha (más de 1.100 px).** Cabecera con marca, nombre de la aplicación, selector de ámbito y enlaces; franja de cuatro indicadores; mapa con su barra de herramientas y, debajo, el bloque de calidad; a la derecha, columna con los tres gráficos.
 - **Media (741 a 1.100 px).** Igual, con los gráficos debajo del mapa en lugar de a la derecha.
-- **Estrecha (740 px o menos).** Cabecera y selector de ámbito, mapa y un panel inferior con dos vistas, «Resumen» y «Edificio», plegado o ampliado. Si la altura es de 500 px o menos, el panel pasa a un lateral.
+- **Estrecha (740 px o menos, o pantalla táctil de 500 px de alto o menos).** Cabecera y selector de ámbito, mapa y un panel inferior con dos vistas, «Resumen» y «Edificio», plegado o ampliado. Si la altura es de 500 px o menos, el panel pasa a un lateral. El móvil apaisado se añadió el 2027-01-01 (#323): con la composición media, el mapa llenaba la pantalla y no dejaba desplazar la página.
 
 En las composiciones ancha y media el mapa mide al menos 420 px de alto. Si no cabe todo, se desplaza la página. En la estrecha la aplicación ocupa la pantalla y solo se desplaza el contenido del panel.
 

@@ -43,13 +43,13 @@ La portada presenta la iniciativa, no un producto comercial ni un portafolio. Su
 9. **06 Principios**: apartado editorial en un cierre oscuro, con titular, introducción de dos párrafos, cuatro principios numerados (apertura y reutilización, transparencia y trazabilidad, interoperabilidad, calidad y reproducibilidad) cada uno con un icono lineal decorativo, y un cierre sobre los límites de la información con filete vertical. Dos columnas desde 701 px y una hasta 700 px; sin tarjetas, fondos ni fotografías.
 10. Pie editorial con misión, estado, fuentes, licencias y referencias. La columna «Proyecto» no enlaza directamente al repositorio; la columna «Recursos» sí.
 
-La portada no incluye un bloque biográfico. El origen profesional se enlaza desde la navegación y el pie, y se menciona una sola vez en el texto del proyecto mediante una referencia breve.
+La portada no incluye un bloque biográfico. Por decisión del mantenedor (2027-01-01, #321), nombra al autor una sola vez en el texto del proyecto, en una frase con enlace a Origen y sin foto. El pie lo nombra también con enlace a Origen, y Origen se escribe en primera persona e incluye su foto en un círculo. El autor no tiene sección propia, currículum, firma ni logotipo personal; no hay foto en la cabecera ni en la portada, y Geoinnova solo se menciona en Origen.
 
 Reglas de la portada:
 
 - El gemelo digital no se presenta como capítulo propio ni como sinónimo de visor 3D.
 - La línea de IA aplicada a SIG se describe como experimentación y transferencia, nunca como funcionalidad desplegada.
-- La página `origen.html` es una ficha editorial sobria, con enlaces integrados en el texto; no incluye fotografía, firma, logotipo personal, currículum exhaustivo ni métricas efímeras.
+- La página `origen.html` es una ficha editorial sobria, escrita en primera persona, con enlaces integrados en el texto; incluye una única foto circular del autor en Trayectoria, integrada en el párrafo de presentación, que la rodea; no incluye firma, logotipo personal, currículum exhaustivo ni métricas efímeras.
 - La portada incorpora una trama de curvas de nivel como textura territorial, teñida con el verde de señal y un acento burdeos. Es decorativa, se marca `aria-hidden`, usa los tokens existentes y no se presenta como un mapa ni como datos reales.
 - Los capítulos alternan papel y niebla, salvo Laboratorio en burdeos y el cierre de Principios en verde profundo; cada uno abre con antetítulo, sin prefijo numeral duplicado, y la numeración se mantiene en el índice y como marca de fondo decorativa. Los números gigantes son decorativos y se generan con pseudoelementos CSS, fuera del contenido accesible.
 - El índice de capítulos es una franja sticky de seis columnas en escritorio que pasa a desplazamiento horizontal en móvil. Usa `aria-current="location"` para señalar la lectura y no repite el motivo de líneas.
@@ -98,7 +98,7 @@ Composición propia (`docs/specs/gemelo-dashboard.md`, #268), implementada en tr
 - **Gráficos:** uso prioritario, inmuebles residenciales y década de construcción. Solo uno da color al mapa («En el mapa»); los otros usan `--contour-strong`. El gráfico activo es la leyenda, salvo en construcción, que lleva la suya porque décadas y clases no coinciden.
 - **Calidad y cobertura:** siempre a la vista, sin desplegar.
 - **Más de 1.100 px:** gráficos en una columna a la derecha. **De 741 a 1.100 px:** gráficos debajo.
-- **740 px o menos:** la aplicación ocupa la pantalla y solo se desplaza el contenido del panel inferior. El panel tiene dos vistas, «Resumen» y «Edificio», y dos estados, plegado (los cuatro indicadores o la cabecera de la ficha) y ampliado. Con 500 px de alto o menos es lateral. Ampliado deja al mapa al menos el 40 % del alto, o del ancho si es lateral.
+- **740 px o menos, o pantalla táctil de 500 px de alto o menos:** la aplicación ocupa la pantalla y solo se desplaza el contenido del panel inferior. El panel tiene dos vistas, «Resumen» y «Edificio», y dos estados, plegado (los cuatro indicadores o la cabecera de la ficha) y ampliado. Con 500 px de alto o menos es lateral. Ampliado deja al mapa al menos el 40 % del alto, o del ancho si es lateral.
   - Sobre el mapa: «Buscar» y «Herramientas» (agrupa el resto) a la izquierda; zoom y «Centrar en el ámbito» a la derecha. Abrir una herramienta pliega el panel y ampliarlo la cierra.
   - Un selector (Uso, Residenciales, Construcción) cambia a la vez el gráfico visible y el mapa. Los enlaces de la cabecera pasan a «Menú».
 - Los edificios de los demás ámbitos se ven atenuados. Noroeste se rotula «Noroeste (zona piloto)».

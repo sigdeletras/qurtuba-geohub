@@ -17,7 +17,7 @@ export function renderOrigen(root: HTMLElement): void {
         <h1 id="origin-title">Una iniciativa abierta sobre Córdoba.</h1>
         <p class="hero-copy">
           Qurtuba GeoHub nace del interés por comprender Córdoba a través de sus
-          datos y de la experiencia profesional y comunitaria de su impulsor.
+          datos y de mi experiencia profesional y comunitaria.
         </p>
         <p class="hero-status">
           <span class="status-indicator" aria-hidden="true"></span>
@@ -44,25 +44,36 @@ export function renderOrigen(root: HTMLElement): void {
             </blockquote>
           </div>
           <div class="origin-body prose">
+            <img
+              class="author-photo"
+              src="./media/autor/patricio-soriano.webp"
+              width="320"
+              height="320"
+              loading="lazy"
+              decoding="async"
+              alt="Patricio Soriano Castro"
+            />
             <p>
-              <strong>Patricio Soriano Castro</strong> es geógrafo y desarrollador
-              especializado en tecnologías de información geográfica. Su trabajo
-              combina análisis territorial, implantación de SIG, desarrollo de
-              aplicaciones cartográficas open source y dirección de proyectos.
-              Puedes conocer su trayectoria en
+              Soy <strong>Patricio Soriano Castro</strong>, geógrafo y desarrollador
+              especializado en tecnologías de información geográfica. Mi trabajo
+              combina dirección de proyectos geoespaciales, implantación de SIG,
+              infraestructuras de datos y desarrollo de aplicaciones cartográficas open
+              source. Parto siempre de comprender el territorio y el problema que hay que
+              resolver.
+              Puedes conocer mi trayectoria en
               <a class="text-link" href="https://sigdeletras.com/sobre-mi/">SIGdeletras</a>,
-              su actividad en
+              mi actividad en
               <a class="text-link" href="https://github.com/sigdeletras">GitHub</a>
-              y su perfil en
+              y mi perfil en
               <a class="text-link" href="https://es.linkedin.com/in/patriciosorianocastro">LinkedIn</a>.
             </p>
             <p>
-              Desde su responsabilidad actual en el Área de Sistemas de
+              Desde mi responsabilidad actual en el Área de Sistemas de
               Información Geográfica y Desarrollo de
               <a class="text-link" href="https://geoinnova.org/quienes-somos/">Geoinnova</a>,
               y a través de
               <a class="text-link" href="https://sigdeletras.com/">SIGdeletras</a>,
-              impulsa un espacio para explorar el territorio, compartir
+              impulso un espacio para explorar el territorio, compartir
               conocimiento y experimentar con tecnologías geoespaciales abiertas.
               La
               <a class="text-link" href="https://sigdeletras.com/formacion/">formación</a>
@@ -71,12 +82,13 @@ export function renderOrigen(root: HTMLElement): void {
               forman parte de esa línea de transferencia.
             </p>
             <p>
-              Su relación con el ecosistema abierto incluye la organización y
-              dinamización de
+              Mi relación con el ecosistema abierto incluye la organización de
               <a class="text-link" href="https://geoinquietos.org/grupos/cordoba">Geoinquietos Córdoba</a>,
               la pertenencia a
-              <a class="text-link" href="https://www.osgeo.org/">OSGeo</a> y la
-              participación en comunidades relacionadas con QGIS y OpenStreetMap.
+              <a class="text-link" href="https://www.osgeo.org/">OSGeo</a>,
+              como miembro con derecho a voto de su capítulo hispanohablante, a la
+              Asociación QGIS España y a GeoDevelopers, y la colaboración en
+              OpenStreetMap.
               Entre los proyectos públicos se encuentra el complemento QGIS
               <a
                 class="text-link"

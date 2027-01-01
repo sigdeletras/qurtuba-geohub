@@ -4,6 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderViewer } from "./viewer";
+import { PANTALLA_ESTRECHA } from "./viewer-gemelo-dashboard";
 import * as lod1 from "./viewer-lod1";
 import * as stats from "./viewer-lod1-stats";
 import { GEMELO } from "./viewer-test-support";
@@ -174,7 +175,7 @@ async function abrir(
   vi.stubGlobal(
     "matchMedia",
     vi.fn((css: string) => ({
-      matches: Boolean(opciones.movil) && css === "(max-width: 740px)",
+      matches: Boolean(opciones.movil) && css === PANTALLA_ESTRECHA,
     })),
   );
   const capa = vi.spyOn(lod1, "createLod1Layer");

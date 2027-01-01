@@ -2199,6 +2199,6 @@
       "Validación independiente L2 con feature-validator."
     ],
     "evidence": [],
-    "notes": "Nivel L2. Issue #308, unidad 2 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. Sin especificación; requiere ADR previo."
+    "notes": "Nivel L2. Issue #308, unidad 2 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. ADR docs/adr/0014-actualizacion-programada-de-datos.md aceptado el 2027-01-01. Sin especificación."
   }
 ]

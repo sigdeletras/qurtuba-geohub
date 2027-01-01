@@ -140,7 +140,7 @@ export function leerVista(
       .filter((parte) => parte !== "")
       .map(resolverReferencia);
     if (pedidas.some((ref) => !refs.includes(ref))) {
-      avisos.push("El enlace incluye capas no válidas, que se han ignorado.");
+      avisos.push("El enlace incluye recursos no válidos, que se han ignorado.");
     }
     const ocultas = (params.get("ocultas") ?? "")
       .split(",")
@@ -149,7 +149,7 @@ export function leerVista(
       .map(resolverReferencia);
     resultado.ocultas = [...new Set(ocultas.filter((ref) => refs.includes(ref)))];
     if (ocultas.some((ref) => !refs.includes(ref))) {
-      avisos.push("El enlace oculta capas que no incluye; se han ignorado.");
+      avisos.push("El enlace oculta recursos que no incluye; se han ignorado.");
     }
   }
 

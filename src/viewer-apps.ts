@@ -94,16 +94,16 @@ export type ComposicionVisor = {
 
 const FICHA_EXPLORADOR: FichaAplicacion = {
   resumen:
-    "Mapa 2D de Córdoba para consultar el catálogo de datos abiertos, superponer capas y medir en planta.",
+    "Mapa 2D de Córdoba para consultar el catálogo de datos abiertos, superponer recursos y medir en planta.",
   quePermite:
-    "Localizar direcciones, lugares y referencias catastrales; elegir el mapa base; superponer capas del catálogo de datos abiertos con su tabla de atributos y su estilo; y medir coordenadas, distancias, longitudes y superficies en 2D.",
+    "Localizar direcciones, lugares y referencias catastrales; elegir el mapa base; superponer recursos del catálogo de datos abiertos con su tabla de atributos y su estilo; y medir coordenadas, distancias, longitudes y superficies en 2D.",
   comoSeUsa: [
     "Usa el buscador o los controles del mapa para navegar y localizar el territorio.",
     "Elige el mapa base entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG.",
-    "Abre Catálogo para buscar y filtrar datos abiertos, añadirlos como capas y consultar su tabla; Cargadas muestra las capas activas, su orden y su estilo.",
-    "Desde una temática del catálogo, «Ver en el mapa» abre el tema completo: sus capas principales visibles y las demás apagadas, que se descargan al activarlas.",
+    "Abre Catálogo para buscar y filtrar datos abiertos, añadir sus recursos al mapa y consultar su tabla; Cargados muestra los recursos activos, su orden y su estilo.",
+    "Desde una temática del catálogo, «Ver en el mapa» abre el tema completo: sus recursos principales visibles y los demás apagados, que se descargan al activarlos.",
     "Abre Mediciones para consultar coordenadas y medir distancias, longitudes y superficies en 2D.",
-    "Pulsa Compartir para copiar un enlace a la vista actual (encuadre, mapa base, capas, su orden y cuáles están ocultas) y guardarlo o enviarlo.",
+    "Pulsa Compartir para copiar un enlace a la vista actual (encuadre, mapa base, recursos, su orden y cuáles están ocultos) y guardarlo o enviarlo.",
     "Consulta la ficha del Explorador desde la barra del visor.",
   ],
   alcance: [
@@ -115,12 +115,12 @@ const FICHA_EXPLORADOR: FichaAplicacion = {
     "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE (mapa base por defecto).",
     "OpenStreetMap Standard Tile Layer, datos © OpenStreetMap contributors, ODbL 1.0.",
     "Mapa Base del IGN/CNIG (WMTS IGNBaseTodo), con licencia CC BY 4.0.",
-    "Capas del catálogo de datos abiertos, cada una con su procedencia y licencia en su ficha y en la atribución del mapa.",
+    "Recursos del catálogo de datos abiertos, cada uno con su procedencia y licencia en su ficha y en la atribución del mapa.",
     "CartoCiudad y Sede Electrónica del Catastro para el buscador y los enlaces catastrales.",
   ],
   limitaciones: [
     "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen.",
-    "Los resultados de medición, la simbología personalizada de las capas (colores, transparencia, forma y tamaño de punto, tramas y etiquetas), las selecciones y las búsquedas no se guardan ni viajan en el enlace compartido.",
+    "Los resultados de medición, la simbología personalizada de los recursos (colores, transparencia, forma y tamaño de punto, tramas y etiquetas), las selecciones y las búsquedas no se guardan ni viajan en el enlace compartido.",
     "Lo que se ve al abrir un enlace puede variar según el tamaño de la pantalla y si los datos publicados han cambiado.",
   ],
 };
@@ -157,7 +157,7 @@ const FICHA_VISTA_AEREA: FichaAplicacion = {
 const FICHA_GEMELO: FichaAplicacion = {
   resumen:
     "Aplicación para analizar los edificios de Córdoba: volúmenes LOD1 de Catastro con temáticas, resumen estadístico por ámbito y ficha del edificio, junto con el catálogo de datos abiertos y las mediciones en planta como contexto. Es la semilla del gemelo urbano y hoy cubre tres ámbitos.",
-  quePermite: `${EDIFICIOS_NOROESTE.contenidoFicha.quePermite} Además permite superponer capas del catálogo de datos abiertos y medir en planta en 2D.`,
+  quePermite: `${EDIFICIOS_NOROESTE.contenidoFicha.quePermite} Además permite superponer recursos del catálogo de datos abiertos y medir en planta en 2D.`,
   comoSeUsa: [
     "La aplicación se abre con la capa de edificios LOD1 activa en 3D; cambia a 2D para ver las huellas en vista cenital.",
     "Haz clic en un edificio para leer sus atributos en el panel Edificios, con enlaces a la referencia catastral y a la imagen de fachada.",
@@ -165,27 +165,27 @@ const FICHA_GEMELO: FichaAplicacion = {
     "Elige un ámbito en el panel Edificios y pulsa Resumen para ver sus estadísticas, que no cambian al mover el mapa; despliega «Ver datos en tabla» para la alternativa tabular.",
     "Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.",
     "Usa el buscador, el mapa base, Catálogo y Mediciones (en 2D) como en el Explorador. Para ver el territorio sin edificios, usa el Explorador.",
-    "Pulsa Compartir para copiar un enlace a la vista actual: encuadre, giro e inclinación, mapa base, capas del catálogo, temática y ámbito.",
+    "Pulsa Compartir para copiar un enlace a la vista actual: encuadre, giro e inclinación, mapa base, recursos del catálogo, temática y ámbito.",
   ],
   alcance: [
     ...EDIFICIOS_NOROESTE.contenidoFicha.alcance.filter(
       (item) => !item.includes("excluyentes"),
     ),
     "No incluye las teselas 3D PNOA, que se ven en la aplicación Vista aérea 3D; el LOD1 se muestra sobre el mapa base, sin co-registro con ellas.",
-    "Las capas del catálogo se superponen a los edificios como contexto.",
+    "Los recursos del catálogo se superponen a los edificios como contexto.",
   ],
   datos: [
     ...EDIFICIOS_NOROESTE.contenidoFicha.datos.filter(
       (item) => !item.includes("Teselas 3D PNOA"),
     ),
-    "Capas del catálogo de datos abiertos, cada una con su procedencia y licencia.",
+    "Recursos del catálogo de datos abiertos, cada uno con su procedencia y licencia.",
   ],
   limitaciones: [
     ...EDIFICIOS_NOROESTE.contenidoFicha.limitaciones.filter(
       (item) => !item.includes("mediciones métricas combinadas"),
     ),
     "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen, y no están disponibles en la vista 3D.",
-    "El enlace compartido no incluye el edificio seleccionado, la simbología personalizada de las capas, las mediciones ni las búsquedas, y lo que se ve puede variar según la pantalla y los datos publicados.",
+    "El enlace compartido no incluye el edificio seleccionado, la simbología personalizada de los recursos, las mediciones ni las búsquedas, y lo que se ve puede variar según la pantalla y los datos publicados.",
   ],
 };
 
@@ -267,7 +267,7 @@ export const ETIQUETA_MODULO: Record<ModuloId, string> = {
   "selector-vista": "Selector de vista 2D y 3D",
   "mapas-base": "Mapas base (PNOA, OpenStreetMap y Mapa Base del IGN/CNIG)",
   "mediciones-2d": "Mediciones 2D: coordenadas, distancia, longitud y área",
-  catalogo: "Catálogo de datos abiertos con capas, tabla de atributos y estilo",
+  catalogo: "Catálogo de datos abiertos, con tabla de atributos y estilo",
   lod1: "Edificios LOD1 con temáticas, ficha del edificio y resumen por ámbito",
   "pnoa-3d": "Teselas 3D PNOA",
   "consulta-pnoa": "Consulta de coordenadas sobre las teselas 3D PNOA",

@@ -50,7 +50,7 @@ const ICONO_CAPAS =
 export function renderCatalogoToggles(): string {
   return `
     <button type="button" class="tool-button" id="catalog-toggle" aria-expanded="false" aria-controls="catalog-panel" aria-label="Abrir catálogo de datos" title="Catálogo">${ICONO_CATALOGO}<span class="tool-label">Catálogo</span></button>
-    <button type="button" class="tool-button" id="catalog-layers-toggle" aria-expanded="false" aria-controls="catalog-layers-panel" aria-label="Capas cargadas del catálogo" title="Capas cargadas">${ICONO_CAPAS}<span class="tool-label">Cargadas</span><span class="catalog-count" id="catalog-layers-count" hidden></span></button>
+    <button type="button" class="tool-button" id="catalog-layers-toggle" aria-expanded="false" aria-controls="catalog-layers-panel" aria-label="Recursos cargados del catálogo" title="Recursos cargados">${ICONO_CAPAS}<span class="tool-label">Cargados</span><span class="catalog-count" id="catalog-layers-count" hidden></span></button>
   `;
 }
 
@@ -70,8 +70,8 @@ export function renderCatalogoPaneles(): string {
       <p class="catalog-count-text" id="catalog-results-count" role="status" aria-live="polite"></p>
       <div class="catalog-results" id="catalog-results"></div>
     </section>
-    <section class="catalog-panel" id="catalog-layers-panel" role="group" aria-label="Capas cargadas del catálogo" hidden>
-      ${renderPanelHead("Capas cargadas", "catalog-layers-panel", "el panel de capas cargadas")}
+    <section class="catalog-panel" id="catalog-layers-panel" role="group" aria-label="Recursos cargados del catálogo" hidden>
+      ${renderPanelHead("Recursos cargados", "catalog-layers-panel", "el panel de recursos cargados")}
       <div id="catalog-layers-list"></div>
     </section>
   `;
@@ -127,16 +127,16 @@ export function renderResultados(
               const estaCargada = cargadas.has(ref);
               const estaCargando = cargando.has(ref);
               const etiqueta = estaCargada
-                ? "Cargada"
+                ? "Cargado"
                 : estaCargando
                   ? "Cargando…"
-                  : "Cargar capa";
+                  : "Cargar recurso";
               return `
               <li>
                 <span class="catalog-resource-symbols" aria-hidden="true">${renderSimbolos(dataset, recurso, estilos.get(ref) ?? estiloPorDefecto(dataset, recurso))}</span>
                 <span class="catalog-resource-name">${escapar(recurso.nombre)}</span>
                 <button type="button" class="catalog-load" data-catalog-load="${escapar(ref)}"
-                  aria-label="${etiqueta} · ${escapar(recurso.nombre)}"${estaCargada || estaCargando ? ' aria-disabled="true"' : ""}>${etiqueta}</button>
+                  aria-label="${etiqueta} · ${escapar(recurso.nombre)}"${estaCargada || estaCargando ? ' aria-disabled="true"' : ""}>${etiqueta === "Cargar recurso" ? "Cargar" : etiqueta}</button>
               </li>`;
             })
             .join("")}
@@ -292,7 +292,7 @@ function renderControlesSimbolo(
   }
   if (!conDatos) {
     bloques.push(
-      `<p class="catalog-symbol-note">Las etiquetas estarán disponibles cuando se descarguen los datos de la capa.</p>`,
+      `<p class="catalog-symbol-note">Las etiquetas estarán disponibles cuando se descarguen los datos del recurso.</p>`,
     );
   } else if (campos.length > 0) {
     bloques.push(
@@ -316,7 +316,7 @@ function renderControlesSimbolo(
   }
   if (esCapaPuntosMasiva(recurso)) {
     bloques.push(
-      `<p class="catalog-symbol-note">Capa muy grande: las formas se ven desde el zoom ${ZOOM_MINIMO_FORMA} y las etiquetas desde el ${ZOOM_MINIMO_ETIQUETA}.</p>`,
+      `<p class="catalog-symbol-note">Recurso muy grande: las formas se ven desde el zoom ${ZOOM_MINIMO_FORMA} y las etiquetas desde el ${ZOOM_MINIMO_ETIQUETA}.</p>`,
     );
   }
   return bloques
@@ -331,7 +331,7 @@ export function renderCapas(
   estadoDe: (ref: string) => EstadoDescarga = () => "lista",
 ): string {
   if (capas.length === 0) {
-    return `<p class="catalog-empty">Aún no hay capas cargadas. Ábrelas desde «Catálogo».</p>`;
+    return `<p class="catalog-empty">Aún no hay recursos cargados. Ábrelos desde «Catálogo».</p>`;
   }
   return `<ol class="catalog-layer-list">${capas
     .map((capa, indice) => {
@@ -346,7 +346,7 @@ export function renderCapas(
         estado === "cargando"
           ? "Cargando…"
           : estado === "fallida"
-            ? "No se pudo cargar. Actívala para reintentar."
+            ? "No se pudo cargar. Actívalo para reintentar."
             : "";
       return `
       <li class="catalog-layer${capa.visible ? "" : " is-hidden"}" data-layer-ref="${ref}">
@@ -592,7 +592,7 @@ export function setupPanelesCatalogo(
     }
     toggleCapas.setAttribute(
       "aria-label",
-      `Capas cargadas del catálogo (${capas.length})`,
+      `Recursos cargados del catálogo (${capas.length})`,
     );
   };
 
@@ -712,7 +712,7 @@ export function setupPanelesCatalogo(
     const capas = gestor.capas();
     const posicion = capas.findIndex((capa) => capa.ref === ref) + 1;
     opciones.onMensaje?.(
-      `Capa ${nombreCapa(ref)} en posición ${posicion} de ${capas.length}.`,
+      `Recurso ${nombreCapa(ref)} en posición ${posicion} de ${capas.length}.`,
     );
   };
 

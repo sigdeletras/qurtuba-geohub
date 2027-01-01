@@ -1,0 +1,150 @@
+# Actualización diaria de OPEN RTA (ADR 0014,
+# docs/development/actualizacion-openrta.md).
+name: Actualizar OPEN RTA
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+      timezone: "Europe/Madrid"
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: Regenerar aunque la fuente no haya cambiado
+        type: boolean
+        default: false
+      aceptar_caida:
+        description: Publicar aunque una categoría pierda más del 20 % o desaparezca
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actualizar-openrta
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  capturar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      nuevos: ${{ steps.generar.outputs.nuevos }}
+      sha: ${{ steps.preparar.outputs.sha }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: data-pipeline/uv.lock
+
+      - name: Install data-task dependencies
+        run: uv sync --locked --directory data-pipeline
+
+      - name: Apply the last valid data
+        id: preparar
+        env:
+          FORZAR: ${{ inputs.forzar }}
+        run: |
+          args=(--trabajo "$RUNNER_TEMP/openrta" --catalogo public/data/catalogo)
+          if [ "$FORZAR" = "true" ]; then args+=(--forzar); fi
+          node scripts/datos-openrta.mjs preparar "${args[@]}"
+
+      - name: Capture OPEN RTA
+        env:
+          CONOCIDA: ${{ steps.preparar.outputs.conocida }}
+        run: |
+          args=()
+          if [ -n "$CONOCIDA" ]; then args+=(--known-update "$CONOCIDA"); fi
+          uv run --directory data-pipeline qurtuba-extract-territory capture-openrta "${args[@]}"
+
+      - name: Publish, export and verify
+        id: generar
+        env:
+          ACEPTAR_CAIDA: ${{ inputs.aceptar_caida }}
+        run: |
+          if [ ! -f data-pipeline/out/openrta/captura.json ]; then
+            echo "## OPEN RTA: sin cambios en la fuente" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          args=()
+          if [ "$ACEPTAR_CAIDA" = "true" ]; then args+=(--accept-drop); fi
+          uv run --directory data-pipeline qurtuba-extract-territory publish-openrta "${args[@]}"
+          node scripts/datos-openrta.mjs exportar \
+            --catalogo public/data/catalogo \
+            --captura data-pipeline/out/openrta/captura.json \
+            --destino "$RUNNER_TEMP/datos" \
+            --commit "$GITHUB_SHA"
+          node scripts/datos-openrta.mjs resumen \
+            --datos "$RUNNER_TEMP/datos" \
+            --informe data-pipeline/out/openrta/informe.json >> "$GITHUB_STEP_SUMMARY"
+          echo "nuevos=true" >> "$GITHUB_OUTPUT"
+
+      # Solo los datos publicables: la captura original y el informe no salen del trabajo.
+      - name: Upload the generated data
+        if: steps.generar.outputs.nuevos == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: datos-openrta
+          path: ${{ runner.temp }}/datos
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  guardar:
+    needs: capturar
+    if: needs.capturar.outputs.nuevos == 'true' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Download the generated data
+        uses: actions/download-artifact@v8
+        with:
+          name: datos-openrta
+          path: ${{ runner.temp }}/datos
+
+      - name: Replace the data branch
+        env:
+          ESPERADO: ${{ needs.capturar.outputs.sha }}
+        run: node scripts/datos-openrta.mjs guardar --datos "$RUNNER_TEMP/datos" --esperado "$ESPERADO"
+
+  desplegar:
+    needs: [capturar, guardar]
+    if: needs.capturar.outputs.nuevos == 'true' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Deploy the site from master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --repo "$GITHUB_REPOSITORY" --ref master

@@ -111,6 +111,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     capture.add_argument("--catalog", type=Path, default=DEFAULT_OPENRTA_CATALOG)
     capture.add_argument("--out", type=Path, default=DEFAULT_OPENRTA_OUT)
+    capture.add_argument(
+        "--known-update",
+        help="lastUpdateData ya publicada: si no ha cambiado, no descarga nada.",
+    )
 
     openrta = sub.add_parser(
         "publish-openrta",
@@ -124,6 +128,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--accept-drop",
         action="store_true",
         help="Publica aunque una categoría pierda registros por encima del umbral.",
+    )
+    openrta.add_argument(
+        "--accept-older",
+        action="store_true",
+        help="Publica aunque la captura sea anterior a los datos publicados.",
     )
     return parser
 
@@ -195,10 +204,18 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "capture-openrta":
         try:
-            captured = run_openrta_capture(CaptureConfig(args.catalog, args.out))
-        except PublishError as exc:
+            captured = run_openrta_capture(
+                CaptureConfig(args.catalog, args.out, args.known_update)
+            )
+        except (PublishError, OSError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
+        if captured.get("sin_cambios"):
+            print(
+                f"Sin cambios: lastUpdateData sigue en {captured['lastUpdateData']}. "
+                "No se descargan los registros."
+            )
+            return 0
         print(
             f"Captura en {args.out}: {captured['registros']} registros, "
             f"{captured['bytes']} B, sha256 {captured['sha256']}, consultado "
@@ -215,9 +232,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                     args.public,
                     args.territory,
                     args.accept_drop,
+                    args.accept_older,
                 )
             )
-        except PublishError as exc:
+        except (PublishError, OSError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
         report = openrta_result.report

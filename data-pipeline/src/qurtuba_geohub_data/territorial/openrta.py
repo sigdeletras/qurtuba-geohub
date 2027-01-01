@@ -5,7 +5,9 @@ modificar, fuera de Git, con su procedencia. ``run_openrta_publication`` valida 
 captura, corrige solo el separador decimal ausente, descarta lo que queda fuera del
 término, reproyecta de EPSG:25830 a EPSG:4326 y publica un GeoJSON por categoría.
 Toda la validación y la conversión se hacen en memoria antes de escribir: ante
-cualquier fallo no cambian ni los datos publicados ni el índice.
+cualquier fallo no cambian ni los datos publicados ni el índice, y si falla una
+escritura se restauran los ficheros ya sustituidos. Una categoría pequeña sin
+registros se retira del dataset.
 
 La respuesta de la API es un dato no confiable. Los mensajes y el informe citan
 solo códigos de inscripción e identificadores, nunca nombres ni direcciones.
@@ -22,7 +24,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode, urlparse
@@ -61,6 +63,15 @@ EMPTY_VALUES = (None, "", "-")
 # Cifras enteras de una coordenada UTM del término: este (x) y norte (y).
 INTEGER_DIGITS = {"coord_x": 6, "coord_y": 7}
 NUMBER = re.compile(r"[0-9]+(?:[.,][0-9]+)?")
+# Lo que se admite citar en un mensaje como código de inscripción.
+REGISTRATION_CODE = re.compile(r"[A-Za-z0-9/._-]{1,40}")
+# Tipos declarables en la lista curada; ``null`` se admite siempre.
+FIELD_TYPES: dict[str, Callable[[Any], bool]] = {
+    "string": lambda v: type(v) is str,
+    "integer": lambda v: type(v) is int,
+    "number": lambda v: type(v) in (int, float),
+    "list": lambda v: type(v) is list and all(type(i) is str for i in v),
+}
 
 RAW_NAME = "openrta-cordoba.json"
 CAPTURE_NAME = "captura.json"
@@ -83,6 +94,7 @@ REASONS = (NO_COORDINATES, MALFORMED, OUTSIDE, UNKNOWN_TYPE)
 class CaptureConfig:
     catalog: Path
     out_dir: Path
+    known_update: str | None = None
 
 
 @dataclass
@@ -92,6 +104,7 @@ class OpenRtaConfig:
     public_dir: Path
     territory: Path
     accept_drop: bool = False
+    accept_older: bool = False
 
     @property
     def index_path(self) -> Path:
@@ -151,6 +164,12 @@ def _validate_catalog(catalog: dict[str, Any]) -> None:
     _require(
         catalog["dataset"].get("temas") == [catalog["tema"].get("id")],
         "catalogo.json: el dataset debe usar el tema declarado.",
+    )
+    _require(
+        isinstance(catalog["campos"], dict)
+        and all(t in FIELD_TYPES for t in catalog["campos"].values()),
+        "catalogo.json: «campos» debe declarar el tipo de cada campo "
+        f"({', '.join(FIELD_TYPES)}).",
     )
     ids = [str(c.get("id", "")) for c in catalog["categorias"]]
     _require(
@@ -261,11 +280,20 @@ def run_openrta_capture(
     now: Callable[[], datetime] | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
-    """Descarga la consulta municipal y guarda la respuesta sin modificar."""
+    """Descarga la consulta municipal y guarda la respuesta sin modificar.
+
+    Si ``lastUpdateData`` coincide con ``config.known_update`` no descarga los
+    registros ni escribe la captura y devuelve ``sin_cambios``.
+    """
     catalog = _read_json(config.catalog, "la lista curada de OPEN RTA")
     _validate_catalog(catalog)
     api = catalog["fuente"]["api_url"].rstrip("/")
     _require(urlparse(api).scheme == "https", "fuente.api_url debe ser HTTPS.")
+    known = (
+        _parse_last_update({"date": config.known_update})
+        if config.known_update
+        else None
+    )
     url = search_url(catalog)
     update_url = f"{api}/search/lastUpdateData"
     open_url = opener or _default_opener()
@@ -293,7 +321,8 @@ def run_openrta_capture(
             return downloaded.path.read_bytes()
 
         before = _parse_json(fetch(update_url), "lastUpdateData")
-        _parse_last_update(before)
+        if _parse_last_update(before) == known:
+            return {"sin_cambios": True, "lastUpdateData": before["date"]}
         content = fetch(url)
         consulted = (now or (lambda: datetime.now(UTC)))()
         results = _check_search(_parse_json(content, "La respuesta de búsqueda"))
@@ -377,14 +406,13 @@ def parse_coordinate(value: Any, name: str) -> tuple[float | None, bool]:
 
 def _label(record: dict[str, Any]) -> str:
     code = record.get("registration_code")
-    return str(code) if code not in EMPTY_VALUES else f"id={record.get('id')}"
+    if isinstance(code, str) and code != "-" and REGISTRATION_CODE.fullmatch(code):
+        return code
+    return f"id={record.get('id')}"
 
 
-def _has_coordinates(record: dict[str, Any]) -> bool:
-    return (
-        record.get("coord_x") not in EMPTY_VALUES
-        and record.get("coord_y") not in EMPTY_VALUES
-    )
+def _coordinates_present(record: dict[str, Any]) -> int:
+    return sum(record.get(n) not in EMPTY_VALUES for n in INTEGER_DIGITS)
 
 
 def _check_records(
@@ -401,11 +429,12 @@ def _check_records(
     )
     expected = set(catalog["campos"])
     for record in records:
-        if not _has_coordinates(record):
+        # Con una sola coordenada no se publica: cuenta como mal formada.
+        if _coordinates_present(record) < 2:
             continue
         _require(
             str(record.get("srid")) == str(SOURCE_EPSG),
-            f"{_label(record)}: srid «{record.get('srid')}» distinto de {SOURCE_EPSG}.",
+            f"{_label(record)}: srid distinto de {SOURCE_EPSG}.",
         )
         for name in catalog["campos_contacto"]:
             _require(
@@ -421,6 +450,12 @@ def _check_records(
                 f"{_label(record)}: la estructura de la API ha cambiado "
                 f"(campos nuevos: {new}; ausentes: {missing}).",
             )
+            for name, kind in catalog["campos"].items():
+                value = record[name]
+                _require(
+                    value is None or FIELD_TYPES[kind](value),
+                    f"{_label(record)}: el campo «{name}» ya no es de tipo {kind}.",
+                )
 
 
 def _discard(
@@ -465,7 +500,7 @@ def convert_records(
         )
         counts["recibidos"] += 1
 
-        if not _has_coordinates(record):
+        if not _coordinates_present(record):
             counts[NO_COORDINATES] += 1
             continue
         if category is None:
@@ -514,9 +549,6 @@ def convert_records(
         f"{anomalous} coordenadas anómalas de {located} registros con coordenadas: "
         f"supera el {limit:.0%}. No se publica.",
     )
-    for category, items in features.items():
-        _require(bool(items), f"La categoría «{category}» se queda sin registros.")
-
     report = {
         "tipos": {str(k): types[k] for k in sorted(types)},
         "corregidos": corrected,
@@ -551,26 +583,94 @@ def _geojson(items: list[tuple[Point, dict[str, Any]]]) -> bytes:
     return text.encode("utf-8")
 
 
+def _published(catalog: dict[str, Any], index: dict[str, Any]) -> dict[str, Any] | None:
+    """Dataset OPEN RTA ya publicado en el índice, si existe."""
+    for dataset in index.get("datasets", []):
+        if dataset.get("id") == catalog["dataset"]["id"]:
+            found: dict[str, Any] = dataset
+            return found
+    return None
+
+
 def _check_drop(
     catalog: dict[str, Any], index: dict[str, Any], counts: dict[str, int]
 ) -> None:
+    """Una categoría de la lista curada sin registros cuenta como cero.
+
+    Las retiradas de la lista curada no se comparan: las quitó una PR.
+    """
     thresholds = catalog["umbrales"]
     minimum = int(thresholds["perdida_minimo_entidades"])
     limit = float(thresholds["perdida_max"])
-    for dataset in index.get("datasets", []):
-        if dataset.get("id") != catalog["dataset"]["id"]:
+    dataset = _published(catalog, index) or {"recursos": []}
+    for resource in dataset["recursos"]:
+        previous = int(resource["entidades"])
+        current = counts.get(resource["id"])
+        if current is None or previous < minimum:
             continue
-        for resource in dataset["recursos"]:
-            previous = int(resource["entidades"])
-            current = counts.get(resource["id"])
-            if current is None or previous < minimum:
-                continue
-            _require(
-                previous - current <= limit * previous,
-                f"«{resource['id']}» pasa de {previous} a {current} entidades: pierde "
-                f"más del {limit:.0%}. Revise la captura y, si la caída es correcta, "
-                "repita con --accept-drop.",
-            )
+        _require(
+            previous - current <= limit * previous,
+            f"«{resource['id']}» pasa de {previous} a {current} entidades: pierde "
+            f"más del {limit:.0%}. Revise la captura y, si la caída es correcta, "
+            "repita con --accept-drop.",
+        )
+
+
+def _check_not_older(
+    catalog: dict[str, Any], index: dict[str, Any], updated: date
+) -> None:
+    dataset = _published(catalog, index)
+    if dataset is None:
+        return
+    try:
+        published = date.fromisoformat(dataset["actualizado"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise PublishError(
+            "index.json: el dataset publicado no tiene una fecha «actualizado» válida."
+        ) from exc
+    _require(
+        updated >= published,
+        f"La captura es del {updated} y los datos publicados, del {published}. "
+        "Si es correcto publicar datos anteriores, repita con --accept-older.",
+    )
+
+
+def _write_all(changes: list[tuple[Path, bytes | None]]) -> None:
+    """Sustituye o borra (``None``) en orden; si algo falla, restaura lo anterior."""
+    done: list[tuple[Path, bytes | None]] = []
+    path = changes[0][0]
+    try:
+        originals = []
+        for path, _ in changes:
+            originals.append(path.read_bytes() if path.exists() else None)
+        for (path, content), original in zip(changes, originals, strict=True):
+            _apply_change(path, content)
+            done.append((path, original))
+    except BaseException as exc:
+        failed = []
+        for written, original in reversed(done):
+            try:
+                _apply_change(written, original)
+            except OSError:
+                failed.append(written.name)
+        if not isinstance(exc, OSError):
+            raise
+        outcome = (
+            f"No se han podido restaurar: {', '.join(failed)}."
+            if failed
+            else "No ha cambiado ningún dato."
+        )
+        raise PublishError(
+            f"No se puede escribir «{path}»: {exc.strerror or type(exc).__name__}. "
+            f"{outcome}"
+        ) from exc
+
+
+def _apply_change(path: Path, content: bytes | None) -> None:
+    if content is None:
+        path.unlink(missing_ok=True)
+    else:
+        _atomic_write_bytes(path, content)
 
 
 def merge_index_openrta(
@@ -595,11 +695,21 @@ def run_openrta_publication(config: OpenRtaConfig) -> OpenRtaResult:
     index_crlf = b"\r\n" in config.index_path.read_bytes()
     capture, records = _read_capture(config.capture_dir)
     updated = _parse_last_update({"date": capture["lastUpdateData"]})
+    if not config.accept_older:
+        _check_not_older(catalog, index, updated.date())
     features, report = convert_records(
         catalog, records, _read_territory(config.territory)
     )
     if not config.accept_drop:
         _check_drop(catalog, index, {k: len(v) for k, v in features.items()})
+
+    retired = [rid for rid, items in features.items() if not items]
+    _require(len(retired) < len(features), "Ninguna categoría tiene registros.")
+    report["retiradas"] = retired
+    report["avisos"] += [
+        f"La categoría «{rid}» no tiene registros y se retira del dataset."
+        for rid in retired
+    ]
 
     source = catalog["fuente"]
     spec_ds = catalog["dataset"]
@@ -609,6 +719,8 @@ def run_openrta_publication(config: OpenRtaConfig) -> OpenRtaResult:
     for category in catalog["categorias"]:
         rid = category["id"]
         items = features[rid]
+        if not items:
+            continue
         content = _geojson(items)
         relative = f"openrta/{dataset_id}/{rid}.geojson"
         counts = [report["tipos"].get(str(t), {}) for t in category["tipos"]]
@@ -667,14 +779,31 @@ def run_openrta_publication(config: OpenRtaConfig) -> OpenRtaResult:
         "color": spec_ds["color"],
         "recursos": [layer.resource for layer in result.layers],
     }
+    previous = _published(catalog, index) or {"recursos": []}
+    known = [c["id"] for c in catalog["categorias"]]
+    known += [
+        str(r["id"])
+        for r in previous["recursos"]
+        if re.fullmatch(r"[a-z0-9-]+", str(r["id"]))
+    ]
+    published = {layer.resource["id"] for layer in result.layers}
     result.index = merge_index_openrta(index, dict(catalog["tema"]), dataset)
 
     # Escritura: solo tras validar todo. El índice se sustituye el último.
-    for layer in result.layers:
-        _atomic_write_bytes(config.public_dir / layer.relative_path, layer.content)
-    _atomic_write_bytes(config.index_path, _index_bytes(result.index, index_crlf))
-    _atomic_write_bytes(
-        config.capture_dir / REPORT_NAME,
-        (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
+    changes: list[tuple[Path, bytes | None]] = [
+        (config.public_dir / layer.relative_path, layer.content)
+        for layer in result.layers
+    ]
+    for rid in dict.fromkeys(known):
+        stale = config.public_dir / "openrta" / dataset_id / f"{rid}.geojson"
+        if rid not in published and stale.exists():
+            changes.append((stale, None))
+    changes.append(
+        (
+            config.capture_dir / REPORT_NAME,
+            (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
+        )
     )
+    changes.append((config.index_path, _index_bytes(result.index, index_crlf)))
+    _write_all(changes)
     return result

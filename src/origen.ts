@@ -16,12 +16,13 @@ export function renderOrigen(root: HTMLElement): void {
         <p class="eyebrow">Origen y enfoque</p>
         <h1 id="origin-title">Una iniciativa abierta sobre Córdoba.</h1>
         <p class="hero-copy">
-          Qurtuba GeoHub nace del interés por comprender Córdoba a través de sus
-          datos y de mi experiencia profesional y comunitaria.
+          Qurtuba GeoHub nace de mi interés por comprender Córdoba a través de sus
+          datos y de mi experiencia profesional y en comunidades geoespaciales
+          abiertas.
         </p>
         <p class="hero-status">
           <span class="status-indicator" aria-hidden="true"></span>
-          Iniciativa independiente · Córdoba · Conocimiento verificable
+          Iniciativa independiente · Córdoba
         </p>
       </section>
 
@@ -38,9 +39,9 @@ export function renderOrigen(root: HTMLElement): void {
         </header>
         <div class="chapter-grid chapter-grid--split">
           <div class="chapter-lead">
-            <h2 id="trayectoria-title">Experiencia profesional, comunidad y transferencia.</h2>
+            <h2 id="trayectoria-title">Quién está detrás del proyecto.</h2>
             <blockquote class="pull-quote">
-              Una iniciativa independiente, abierta a la reutilización.
+              Parto siempre del territorio y del problema que hay que resolver.
             </blockquote>
           </div>
           <div class="origin-body prose">
@@ -55,11 +56,9 @@ export function renderOrigen(root: HTMLElement): void {
             />
             <p>
               Soy <strong>Patricio Soriano Castro</strong>, geógrafo y desarrollador
-              especializado en tecnologías de información geográfica. Mi trabajo
-              combina dirección de proyectos geoespaciales, implantación de SIG,
-              infraestructuras de datos y desarrollo de aplicaciones cartográficas open
-              source. Parto siempre de comprender el territorio y el problema que hay que
-              resolver.
+              especializado en tecnologías de información geográfica. Dirijo
+              proyectos geoespaciales, implanto SIG, trabajo con infraestructuras de
+              datos y desarrollo aplicaciones cartográficas open source.
               Puedes conocer mi trayectoria en
               <a class="text-link" href="https://sigdeletras.com/sobre-mi/">SIGdeletras</a>,
               mi actividad en
@@ -68,28 +67,25 @@ export function renderOrigen(root: HTMLElement): void {
               <a class="text-link" href="https://es.linkedin.com/in/patriciosorianocastro">LinkedIn</a>.
             </p>
             <p>
-              Desde mi responsabilidad actual en el Área de Sistemas de
+              Actualmente tengo responsabilidades en el Área de Sistemas de
               Información Geográfica y Desarrollo de
-              <a class="text-link" href="https://geoinnova.org/quienes-somos/">Geoinnova</a>,
-              y a través de
-              <a class="text-link" href="https://sigdeletras.com/">SIGdeletras</a>,
-              impulso un espacio para explorar el territorio, compartir
-              conocimiento y experimentar con tecnologías geoespaciales abiertas.
-              La
+              <a class="text-link" href="https://geoinnova.org/quienes-somos/">Geoinnova</a>.
+              Allí y en
+              <a class="text-link" href="https://sigdeletras.com/">SIGdeletras</a>
+              exploro el territorio, comparto lo que aprendo y experimento con
+              tecnologías geoespaciales abiertas. También imparto
               <a class="text-link" href="https://sigdeletras.com/formacion/">formación</a>
-              y las
-              <a class="text-link" href="https://sigdeletras.com/presentaciones/">ponencias</a>
-              forman parte de esa línea de transferencia.
+              y doy
+              <a class="text-link" href="https://sigdeletras.com/presentaciones/">ponencias</a>.
             </p>
             <p>
-              Mi relación con el ecosistema abierto incluye la organización de
-              <a class="text-link" href="https://geoinquietos.org/grupos/cordoba">Geoinquietos Córdoba</a>,
-              la pertenencia a
+              Participo en la organización de
+              <a class="text-link" href="https://geoinquietos.org/grupos/cordoba">Geoinquietos Córdoba</a>
+              y soy miembro de
               <a class="text-link" href="https://www.osgeo.org/">OSGeo</a>,
-              como miembro con derecho a voto de su capítulo hispanohablante, a la
-              Asociación QGIS España y a GeoDevelopers, y la colaboración en
-              OpenStreetMap.
-              Entre los proyectos públicos se encuentra el complemento QGIS
+              con derecho a voto en su capítulo hispanohablante, de la Asociación
+              QGIS España y de GeoDevelopers. También colaboro en OpenStreetMap.
+              Entre mis proyectos públicos está el complemento de QGIS
               <a
                 class="text-link"
                 href="https://github.com/sigdeletras/Spanish_Inspire_Catastral_Downloader"
@@ -97,14 +93,12 @@ export function renderOrigen(root: HTMLElement): void {
               >.
             </p>
             <p>
-              La aplicación profesional de la inteligencia artificial a los SIG y
-              al análisis geográfico es otra línea de experimentación y
-              aprendizaje: análisis de datos ráster y vectoriales, automatización
-              de geoprocesos y evaluación de herramientas geoespaciales. Se
-              documenta en la
+              También pruebo cómo aplicar la inteligencia artificial a los SIG y al
+              análisis geográfico: analizo datos ráster y vectoriales, automatizo
+              geoprocesos y evalúo herramientas geoespaciales. Lo cuento en la
               <a class="text-link" href="${VISION_URL}">visión del proyecto</a> y
-              en el <a class="text-link" href="./cuaderno/">Cuaderno</a>, sin
-              convertirla en una funcionalidad de producción.
+              en el <a class="text-link" href="./cuaderno/">Cuaderno</a>. Es
+              experimentación y aprendizaje: Qurtuba no incluye funciones de IA.
             </p>
           </div>
         </div>
@@ -115,11 +109,10 @@ export function renderOrigen(root: HTMLElement): void {
           <p class="eyebrow">Criterio abierto</p>
         </header>
         <div class="chapter-grid chapter-grid--principles">
-          <h2 id="criterio-title">El conocimiento territorial, comprensible y verificable.</h2>
+          <h2 id="criterio-title">Un proyecto abierto a la participación.</h2>
           <p class="chapter-deck">
-            Qurtuba GeoHub se mantiene como una iniciativa independiente, abierta
-            a la reutilización. Su identidad y sus objetivos pueden crecer con la
-            participación de otras personas.
+            Qurtuba GeoHub es una iniciativa independiente y abierta a la
+            reutilización. Puede crecer con lo que aporten otras personas.
           </p>
         </div>
         <div class="sheet-actions">

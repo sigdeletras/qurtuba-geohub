@@ -58,6 +58,17 @@
 
 ## Registro de sesiones
 
+### Sesión 142
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegación.
+- Objetivo: quitar construcciones propias de IA de «Cómo se construye» y Origen (Issue #337, L0 pedido por el mantenedor). Rama `feat/estilo-construye-origen`.
+- Resultado: «Cómo se construye» en impersonal y Origen en primera persona del singular, con frases directas; sin cambios en enlaces ni en los límites declarados sobre la IA.
+- Evidencia: lint, formato, tipos, tests y build en verde. Chromium a 375 y 1280 px, sin desbordamientos ni errores.
+- Limitación: sin lector de pantalla, móvil real, Firefox ni Safari.
+- Siguiente tarea: revisión e integración de la PR por el mantenedor.
+
 ### Sesión 141
 
 - Fecha: 2027-01-01

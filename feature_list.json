@@ -2245,7 +2245,7 @@
       "visor-toolbar",
       "separacion-tres-aplicaciones"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Catálogo único en src/viewer-icons.ts, con identificadores semánticos, sin trazados repetidos y con la convención SVG comprobada por tests.",
       "Los módulos del visor no definen otros SVG de interfaz, salvo las excepciones documentadas.",
@@ -2255,7 +2255,11 @@
       "Iconos comprobados sobre los tres mapas base y el LOD1.",
       "Sin dependencias nuevas; npm run check, npm run build y ./init.sh en verde."
     ],
-    "evidence": [],
+    "evidence": [
+      "2027-01-01: implementada en la rama feat/304-iconos-visor (commits 893adc7, a568cf2 y 3be1096) por un subagente sonnet (claude-sonnet-5-6, effort medium), revisada por el coordinador (claude-opus-5-6). ./init.sh en verde, con 828 tests de Vitest; package.json y package-lock.json sin cambios.",
+      "2027-01-01: comparación automática en Chromium entre la base 206660f y la rama, en las tres aplicaciones a 320, 375, 768 y 1280 px, con los paneles abiertos: 14.980 comparaciones de controles sin diferencias de atributos, texto, tamaño ni posición; apertura, cierre y foco iguales; sin desbordamientos ni errores. Solo cambian los dibujos previstos en Consulta y en los tres «×» del buscador.",
+      "2027-01-01: comprobados en Chromium filas y tabla de atributos, resultado de búsqueda, mapas base PNOA, OpenStreetMap e IGN, ficha LOD1 del Gemelo y Explorador a 640 × 400 px con densidad 2 (equivalente a zoom del 200 %). Sin comprobar: lector de pantalla, móvil real, Firefox y Safari."
+    ],
     "notes": [
       "Nivel L1, confirmado por el mantenedor el 2027-01-01. Issue #304: https://github.com/sigdeletras/qurtuba-geohub/issues/304. Especificación docs/specs/iconografia-visor.md, aprobada por el mantenedor el 2027-01-01. La PR de implementación se integra después de que gemelo-dashboard (#268) quede accepted."
     ]

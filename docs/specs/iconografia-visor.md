@@ -6,7 +6,7 @@
 - Issue: [#304](https://github.com/sigdeletras/qurtuba-geohub/issues/304)
 - area: `visor`
 - depends_on: [`visor-toolbar`, `separacion-tres-aplicaciones`]
-- status: `not_started`
+- status: `passing`
 - nivel: L1, confirmado por el mantenedor el 2027-01-01 (sin cambios de lógica, datos, dependencias ni arquitectura)
 - estado de especificación: aprobada por el mantenedor el 2027-01-01
 - skill: `feature-spec`
@@ -154,12 +154,12 @@ Hay interfaz, según `DESIGN.md`: se usan los tokens actuales, sin colores nuevo
 
 ## Tareas de implementación
 
-- [ ] 1. Ejecutar `./init.sh` y guardar capturas de partida de las tres aplicaciones.
-- [ ] 2. Crear el catálogo y sus tests (criterios 1, 3 y 4).
-- [ ] 3. Migrar los controles **sin cambiar ningún dibujo**, en un commit propio (criterios 2 y 6).
-- [ ] 4. Aplicar los cambios de dibujo y de trazo, en otro commit (criterio 5).
-- [ ] 5. Comprobar en navegador (criterios 7 a 10).
-- [ ] 6. Actualizar la documentación y abrir la PR en borrador.
+- [x] 1. Ejecutar `./init.sh` y guardar capturas de partida de las tres aplicaciones.
+- [x] 2. Crear el catálogo y sus tests (criterios 1, 3 y 4).
+- [x] 3. Migrar los controles **sin cambiar ningún dibujo**, en un commit propio (criterios 2 y 6).
+- [x] 4. Aplicar los cambios de dibujo y de trazo, en otro commit (criterio 5).
+- [x] 5. Comprobar en navegador (criterios 7 a 10).
+- [x] 6. Actualizar la documentación y abrir la PR en borrador.
 - [ ] 7. Con #268 `accepted`: actualizar la rama desde `master`, regenerar el snapshot, repetir las comprobaciones y marcar la PR como lista.
 
 ## Verificación

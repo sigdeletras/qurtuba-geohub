@@ -58,6 +58,17 @@
 
 ## Registro de sesiones
 
+### Sesión 142
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegación.
+- Objetivo: que la tabla de atributos muestre filas con el móvil en horizontal (Issue #333, L0 confirmado por el mantenedor). Rama `fix/333-tabla-movil-apaisado`.
+- Resultado: «Ampliar» se ofrece también en pantallas táctiles de 500 px de alto o menos, con la misma condición en `src/viewer-catalog-table.ts` y `src/style.css`. En esas pantallas, la tabla ampliada oculta el tirador y el buscador comparte fila con el título.
+- Evidencia: Chromium con GPU y emulación táctil, filas completas visibles con la tabla ampliada (antes, 0 y sin «Ampliar»): Gemelo urbano 3, 5 y 3, y Explorador 4, 5 y 4, a 844 × 390, 932 × 430 y 667 × 375. Sin cambios a 375 × 667, 768 × 1024 y 1280 × 720. La prueba nueva falla sin el cambio de CSS.
+- Limitación: al abrirse, la tabla sigue sin mostrar filas en horizontal hasta pulsar «Ampliar»; lo mismo ocurre en el Gemelo urbano a 375 × 667. Sin móvil real, Firefox ni Safari.
+- Siguiente tarea: revisión e integración de la PR por el mantenedor.
+
 ### Sesión 141
 
 - Fecha: 2027-01-01

@@ -407,7 +407,9 @@ const ICONO_AMPLIAR = icono("expand", "catalog-icon");
 const ALTO_MINIMO = 120;
 const altoMinimo = (): number => (esTactil() ? ALTO_MINIMO_TACTIL : ALTO_MINIMO);
 const PASO_ALTO = 24;
-const ANCHO_MOVIL = "(max-width: 640px)";
+/** Ofrece «Ampliar»; coincide con la regla de `style.css`. Incluye el móvil apaisado. */
+export const PANTALLA_AMPLIABLE =
+  "(max-width: 640px), (max-height: 500px) and (pointer: coarse)";
 
 export type DepsTabla = {
   /** Contenedor del mapa (`.viewer-map-area`) donde se inserta el panel. */
@@ -464,7 +466,8 @@ export function crearTablaAtributos(deps: DepsTabla): ControladorTabla {
 
   const alturaContenedor = (): number => deps.contenedor.clientHeight || 600;
   const esMovil = (): boolean =>
-    typeof window.matchMedia === "function" && window.matchMedia(ANCHO_MOVIL).matches;
+    typeof window.matchMedia === "function" &&
+    window.matchMedia(PANTALLA_AMPLIABLE).matches;
 
   const limitarAlto = (px: number): number => {
     const maximo = Math.max(altoMinimo(), alturaContenedor() - 96);

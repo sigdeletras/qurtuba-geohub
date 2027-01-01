@@ -2,7 +2,7 @@
 
 ## Estado verificable actual
 
-- Actualización diaria de OPEN RTA (Issue #308, unidad 2, L2, ADR 0014, `docs/specs/captura-programada-openrta.md`, rama `feat/308-captura-diaria-b`): `captura-programada-openrta` en `in_progress`. Entrega A integrada (PR #322) y rama `datos/openrta` creada y comprobada en Actions. Entrega B (despliegue combinado y `AGENTS.md`) implementada y pendiente de integrar. Faltan el sitio publicado, dos ejecuciones programadas y la validación independiente.
+- Actualización diaria de OPEN RTA (Issue #308, unidad 2, L2, ADR 0014, `docs/specs/captura-programada-openrta.md`, rama `fix/308-reintento-captura`): `captura-programada-openrta` en `in_progress`. Entrega A integrada (PR #322) y rama `datos/openrta` creada y comprobada en Actions. Entrega B integrada (PR #326) y sitio publicado comprobado; `forzar` y las pruebas desde otra rama, hechas. Reintento de respuestas no válidas añadido después, sin probar en Actions. Faltan dos ejecuciones programadas y la validación independiente.
 - OPEN RTA en el catálogo (Issue #308, unidad 1, L2, `docs/specs/alta-catalogo-openrta.md`, rama `feat/308-catalogo-openrta`): `accepted` el 2027-01-01, confirmada por el mantenedor tras la validación independiente L2 (`accept`, sin hallazgos bloqueantes); integrada en `master` mediante la PR #313 (merge `53915f8`). Comandos `capture-openrta` y `publish-openrta`; temática «Turismo»; dataset `openrta-cordoba` con 9 categorías y 3.468 registros (187 recursos en el catálogo). Evidencias en `feature_list.json`. Riesgo abierto: se publican nombres, titulares y direcciones (un `url` contiene un correo) y la base legal de la republicación no está verificada. Unidad 2 `captura-programada-openrta`: ver la entrada anterior.
 - Explorar un tema completo en el visor (Issue #293, L1, `docs/specs/explorar-tema-visor.md`, rama `feat/293-explorar-tema`, modo autónomo): `accepted` el 2026-12-31 e integrada en `master` mediante la PR #297 (merge `687e60d`, 2026-12-31).
 - Gemelo urbano por ámbito (Issue #263, L2, `docs/specs/gemelo-ambito-analisis.md`, rama `docs/spec-gemelo-ambito-analisis`), especificación integrada mediante la PR #265 (merge `b249714`): unidad 1 aprobada por el mantenedor el 2026-12-30; feature `gemelo-ambito-analisis` integrada en `master` mediante la PR #300 (merge `15f5108`, 2026-12-31) y `accepted` desde el 2026-12-31 tras la validación independiente (sesión 130). Unidad 2 `gemelo-dashboard` (Issue #268, `docs/specs/gemelo-dashboard.md`): especificación aprobada el 2026-12-30 e integrada mediante la PR #277 (merge `db3aa36`); #211 y #234 cerrados como absorbidos; `passing`: entrega A (anchos ancho y medio) integrada mediante la PR #310 (merge `0609eb0`, 2027-01-01); entrega B (estrecha) integrada mediante la PR #312 (merge `b05fa6a`, 2027-01-01). Unidad 3 `gemelo-filtros` (Issue #269, `docs/specs/gemelo-filtros.md`): especificación aprobada por el mantenedor el 2026-12-30 e integrada mediante la PR #282; `not_started`, sin código, a la espera de que `gemelo-dashboard` esté `accepted`. La implementación sigue el orden de las unidades. Siguiente tarea: validación independiente de `gemelo-dashboard` (#268) con `feature-validator`, en otra sesión.
@@ -57,6 +57,19 @@
 - Verificación de código (2026-12-15, rama `fix/metadatos-procedencia-recursion`): `pytest` (198 tests, 70 de `test_provenance.py`), `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` completo en verde; ejecución real de `qurtuba-provenance` con 0 escritos y 4 sin cambios.
 
 ## Registro de sesiones
+
+### Sesión 138
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: implementación delegada en `sonnet` (`claude-sonnet-5-6`), sin escalado.
+- Objetivo: reintentar las respuestas no válidas en la captura de OPEN RTA (Issue #308, L2). Rama `fix/308-reintento-captura`, desde `master` con la PR #326.
+- Resultado: una respuesta que no es UTF-8 o JSON válido se descarga de nuevo (tres como máximo por petición, límite global de 300 s), con diagnóstico sin contenido; tests, guía y especificación actualizados. `collector.py` no cambia.
+- Entrega B, comprobada por el coordinador: PR #326 integrada (`206660f`); despliegue 53184442419 correcto (datos `97b255f`, 9 recursos del 2026-12-28); los 9 GeoJSON publicados idénticos a los de la rama y la entrada del índice igual; ficha con fecha 28/12/2026 y `?tematica=turismo` (9 recursos, 2 visibles) sin errores en Chromium a 1280 y 375 px (ficha y catálogo solo a 1280).
+- `forzar` desde `master` (53184890824): rama en `f4e4d746bf795a9604b26f740d8362f03a53eef5` con un solo commit; despliegue 53185008357 correcto e índice web igual al de la rama.
+- Desde `prueba/308-openrta` (ya borrada), sin cambiar `datos/openrta` y sin guardar ni desplegar: 53185023972 falló por una respuesta no JSON de la API (fallo real, origen de este cambio); 53185402331, mismo commit, correcta; 53185557851, URL errónea, HTTP 400. El artefacto de 53185402331 solo contiene datos publicables y supera `verificar`.
+- Sin comprobar: el reintento en Actions, el correo de fallo, las ejecuciones programadas, móvil real, Firefox, Safari y la validación independiente.
+- Siguiente tarea: PR del reintento; observar dos ejecuciones programadas y validar con `feature-validator` en otra sesión.
 
 ### Sesión 137
 

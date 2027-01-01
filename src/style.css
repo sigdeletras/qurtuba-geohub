@@ -1765,7 +1765,7 @@ main {
 }
 
 .gemelo-kpi strong {
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-size: 1.45rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
@@ -1931,10 +1931,21 @@ main {
   z-index: 4;
 }
 
+/* Con movimiento reducido, la duración mínima global anima también la posición, y la
+   cámara mediría los paneles antes de que se aparten de la ficha. */
+.gemelo-escenario .viewer-tools {
+  transition-property: none;
+}
+
 /* Con la ficha abierta, los paneles de herramientas se abren a su derecha. */
 .gemelo-escenario:has(> .gemelo-ficha:not([hidden])) .viewer-tools {
   left: calc(320px + 1.25rem);
   max-width: calc(100% - 320px - 5.75rem);
+}
+
+.gemelo-escenario:has(> .gemelo-ficha:not([hidden])) .lod1-frame-warning {
+  left: calc(320px + 1.25rem);
+  max-width: min(28rem, calc(100% - 320px - 5.75rem));
 }
 
 .gemelo-ficha-cabecera {
@@ -1999,6 +2010,17 @@ main {
   min-width: 44px;
   min-height: 44px;
   align-items: center;
+}
+
+/* Las filas con enlace o ayuda miden 44 px: rótulo y valor se alinean al centro. */
+.gemelo-ficha .lod1-attributes {
+  align-items: center;
+}
+
+.gemelo-ficha .lod1-help-trigger {
+  border-bottom: 0;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
 }
 
 .gemelo-calidad {
@@ -2102,6 +2124,7 @@ main {
 .gemelo-bar-fill {
   display: block;
   box-sizing: border-box;
+  width: var(--bar-size);
   min-width: 3px;
   height: 100%;
   border: 1px solid rgb(var(--ink-rgb) / 45%);
@@ -2122,6 +2145,58 @@ main {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+/* Tramos y décadas: columnas con el valor encima y el rótulo debajo. */
+.gemelo-bars.is-columnas {
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+}
+
+.is-columnas .gemelo-bar {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 7.5rem 2.2em;
+  gap: 0.2rem;
+  font-size: 0.65rem;
+  text-align: center;
+}
+
+.is-columnas .gemelo-bar-track {
+  display: flex;
+  width: 100%;
+  height: calc(100% - 1.3em);
+  grid-area: 1 / 1;
+  align-self: end;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--contour-strong);
+}
+
+.is-columnas .gemelo-bar-fill {
+  width: 100%;
+  min-height: 2px;
+  height: var(--bar-size);
+}
+
+/* El valor se apoya en su columna. */
+.is-columnas .gemelo-bar-value {
+  min-width: 0;
+  grid-area: 1 / 1;
+  align-self: end;
+  margin-bottom: calc((7.5rem - 1.3em) * var(--bar-ratio, 0) + 2px);
+  text-align: center;
+}
+
+.is-columnas .gemelo-bar-label {
+  grid-area: 2 / 1;
+  align-self: start;
+  line-height: 1.1;
+  overflow-wrap: normal;
+}
+
+/* Trece décadas no caben rotuladas: se muestra una de cada dos. */
+[data-tema="construction"] .gemelo-bar:nth-child(even) [aria-hidden].gemelo-bar-corto {
+  display: none;
 }
 
 .gemelo-leyenda[hidden] {
@@ -2224,6 +2299,11 @@ main {
 
   .gemelo-escenario:has(.has-tabla) .gemelo-ficha {
     max-height: none;
+  }
+
+  .gemelo-escenario:has(> .gemelo-ficha:not([hidden])) .lod1-frame-warning {
+    left: 0.75rem;
+    max-width: calc(100% - 4.5rem);
   }
 
   .gemelo-escenario:has(> .gemelo-ficha:not([hidden])) .viewer-tools {

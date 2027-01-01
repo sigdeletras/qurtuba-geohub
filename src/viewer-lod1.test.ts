@@ -511,7 +511,7 @@ describe("selection formatting", () => {
       href: selection.cadastreUrl,
     });
     expect(attributes).toContainEqual({
-      label: "Fecha de construcción",
+      label: "Año de construcción",
       value: "1969",
     });
     expect(attributes).toContainEqual({
@@ -528,7 +528,7 @@ describe("selection formatting", () => {
     expect(labels).toEqual([
       "Referencia catastral",
       "Uso prioritario",
-      "Fecha de construcción",
+      "Año de construcción",
       "Altura",
       "Plantas sobre rasante",
       "Inmuebles residenciales",
@@ -592,7 +592,7 @@ describe("selection formatting", () => {
       value: "No disponible",
     });
     expect(attributes).toContainEqual({
-      label: "Fecha de construcción",
+      label: "Año de construcción",
       value: "Sin dato",
     });
     expect(attributes).toContainEqual({

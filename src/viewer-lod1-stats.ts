@@ -121,7 +121,8 @@ export type Lod1Dashboard = {
   setLegend: (legend: Lod1Legend) => void;
 };
 
-const NUMBER_FORMAT = new Intl.NumberFormat("es-ES");
+/** Con separador también en los millares de cuatro cifras, como en la especificación. */
+const NUMBER_FORMAT = new Intl.NumberFormat("es-ES", { useGrouping: true });
 const DECIMAL_FORMAT = new Intl.NumberFormat("es-ES", {
   maximumFractionDigits: 1,
 });
@@ -538,7 +539,7 @@ function createKpis(summary: Lod1StatsSummary): HTMLDListElement {
       "edificios",
       "Edificios",
       NUMBER_FORMAT.format(edificios),
-      "En el ámbito",
+      "Publicados en el ámbito",
     ),
     createKpi(
       "inmuebles",
@@ -554,11 +555,11 @@ function createKpis(summary: Lod1StatsSummary): HTMLDListElement {
       formatHeight(summary.heightMedian),
       summary.heightMax === null
         ? "Sin datos"
-        : `Máx. ${formatHeight(summary.heightMax)}`,
+        : `Máxima: ${formatHeight(summary.heightMax)}`,
     ),
     createKpi(
       "anio",
-      "Año mediano",
+      "Año mediano de construcción",
       medianYear === null ? "—" : String(Math.round(medianYear)),
       `${NUMBER_FORMAT.format(missing)} ${missing === 1 ? "edificio" : "edificios"} sin año`,
     ),
@@ -569,6 +570,8 @@ function createKpis(summary: Lod1StatsSummary): HTMLDListElement {
 type BarraGrafico = {
   categoria: string;
   label: string;
+  /** Rótulo visible si el completo no cabe bajo la columna. */
+  corto?: string;
   count: number;
   color: string;
   /** Solo en los tramos de inmuebles. */
@@ -587,11 +590,13 @@ function createBar(bar: BarraGrafico): HTMLLIElement {
   const fill = element("span", "gemelo-bar-fill");
   fill.style.setProperty("--bar-color", bar.color);
   track.append(fill);
-  item.append(
-    element("span", "gemelo-bar-label", bar.label),
-    track,
-    element("span", "gemelo-bar-value"),
-  );
+  const label = element("span", "gemelo-bar-label", bar.label);
+  if (bar.corto !== undefined) {
+    const corto = element("span", "gemelo-bar-corto", bar.corto);
+    corto.setAttribute("aria-hidden", "true");
+    label.replaceChildren(element("span", "visually-hidden", bar.label), corto);
+  }
+  item.append(label, track, element("span", "gemelo-bar-value"));
   return item;
 }
 
@@ -609,7 +614,9 @@ function pintarBarras(list: HTMLElement, unidad: Unidad): void {
     item.querySelector<HTMLElement>(".gemelo-bar-value")!.textContent =
       actual === null ? "—" : NUMBER_FORMAT.format(actual);
     const fill = item.querySelector<HTMLElement>(".gemelo-bar-fill")!;
-    fill.style.width = `${((actual ?? 0) / maximo) * 100}%`;
+    const proporcion = (actual ?? 0) / maximo;
+    item.style.setProperty("--bar-size", `${proporcion * 100}%`);
+    item.style.setProperty("--bar-ratio", String(proporcion));
     fill.hidden = !actual;
   }
 }
@@ -857,6 +864,7 @@ export function createLod1Dashboard(
     const barrasDecadas: BarraGrafico[] = bars.map((bar) => ({
       categoria: String(bar.decade),
       label: bar.label,
+      corto: String(bar.decade),
       count: bar.count,
       color: bar.color,
     }));

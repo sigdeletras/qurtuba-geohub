@@ -1984,7 +1984,7 @@
       "enriquecimiento-lod1-portales",
       "compartir-vista"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Ámbito, cuatro indicadores y mapa visibles a 1280 × 720 px sin abrir paneles.",
       "Inmuebles por tramo de los tres ámbitos iguales a la tabla de referencia de la especificación, recalculada con un script independiente.",
@@ -1993,7 +1993,12 @@
       "El cambio de composición conserva ámbito, selección, temática y cámara; el Explorador y la Vista aérea 3D no cambian.",
       "npm run check, npm run build, pre-commit y ./init.sh; validación independiente L2 con feature-validator."
     ],
-    "evidence": [],
+    "evidence": [
+      "2027-01-01: entrega A (composiciones ancha y media) en la rama feat/gemelo-dashboard-a, delegada en sonnet (claude-sonnet-5-6, effort high) y revisada y corregida por el coordinador (claude-opus-5-6). Sin escalado.",
+      "2027-01-01: tabla del criterio 4 y concentración de Noroeste (137 edificios, 9.454 inmuebles, 59 %) recalculadas con un script de Python independiente: coinciden. GeoJSON y manifiestos conservan su sha256.",
+      "2027-01-01: Chromium con GPU en ocho tamaños, de 320 a 1440 px, en 2D y 3D: sin desplazamiento horizontal, controles de 44 px y sin errores propios en consola. Explorador y Vista aérea 3D idénticos a master.",
+      "Pendiente: entrega B (criterio 9 y composición estrecha de los criterios 2, 7 y 8), lector de pantalla, móvil real y validación independiente."
+    ],
     "notes": "Nivel L2. Issue #268: https://github.com/sigdeletras/qurtuba-geohub/issues/268. Especificación docs/specs/gemelo-dashboard.md aprobada por el mantenedor el 2026-12-30. Unidad 2 de 3; absorbe #211 y #234."
   },
   {

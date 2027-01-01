@@ -390,14 +390,14 @@ describe("indicadores y gráficos del Gemelo", () => {
       Array.from(card.querySelectorAll("dt, strong, span"), (n) => n.textContent),
     );
     expect(cards).toEqual([
-      ["Edificios", "3", "En el ámbito"],
+      ["Edificios", "3", "Publicados en el ámbito"],
       [
         "Inmuebles residenciales",
         "4",
         "1 de 3 edificios tiene inmuebles residenciales",
       ],
-      ["Altura mediana", "8 m", "Máx. 12 m"],
-      ["Año mediano", "2007", "1 edificio sin año"],
+      ["Altura mediana", "8 m", "Máxima: 12 m"],
+      ["Año mediano de construcción", "2007", "1 edificio sin año"],
     ]);
     const usos = chart("use").querySelectorAll<HTMLElement>(".gemelo-bar");
     expect(usos).toHaveLength(3);

@@ -164,18 +164,20 @@ export function paddingDeEncuadre(
   return padding;
 }
 
-/** Separación mínima entre el edificio y el borde del mapa o la ficha. */
+/** Separación mínima entre el edificio y el borde del mapa. */
 const MARGEN_EDIFICIO = 24;
+/** Junto a un panel hace falta más: lo que se mide es el centro del edificio. */
+const MARGEN_PANEL = 60;
 
 /**
  * Desplazamiento respecto al centro del mapa donde hay que llevar un punto para que se
- * vea; `null` si ya se ve. `tapado` es la ficha, en píxeles del mapa.
+ * vea; `null` si ya se ve. `tapados` son la ficha y los paneles, en píxeles del mapa.
  */
 export function desplazamientoParaVer(
   [x, y]: readonly [number, number],
   ancho: number,
   alto: number,
-  tapado: Caja | null,
+  tapados: readonly Caja[],
 ): [number, number] | null {
   if (ancho <= 0 || alto <= 0) {
     return null;
@@ -183,24 +185,30 @@ export function desplazamientoParaVer(
   const maxX = ancho - MARGEN_EDIFICIO;
   const maxY = alto - MARGEN_EDIFICIO;
   const dentro = x >= MARGEN_EDIFICIO && x <= maxX && y >= MARGEN_EDIFICIO && y <= maxY;
-  const oculto =
-    tapado !== null &&
-    x >= tapado.left &&
-    x <= tapado.right &&
-    y >= tapado.top &&
-    y <= tapado.bottom;
+  const oculto = tapados.some(
+    (caja) =>
+      x >= caja.left &&
+      x <= caja.right + MARGEN_PANEL &&
+      y >= caja.top &&
+      y <= caja.bottom + MARGEN_PANEL,
+  );
   if (dentro && !oculto) {
     return null;
   }
-  const minX = Math.min(
-    maxX,
-    tapado ? tapado.right + MARGEN_EDIFICIO : MARGEN_EDIFICIO,
+  const libre = paddingDeEncuadre(
+    { left: 0, top: 0, right: ancho, bottom: alto },
+    tapados,
   );
-  const limitar = (valor: number, minimo: number, maximo: number): number =>
-    Math.min(Math.max(valor, minimo), maximo);
+  // Los paneles se abren arriba a la izquierda: solo se descuentan esos dos lados.
+  const minimo = (margen: number, maximo: number): number =>
+    margen > MARGEN_ENCUADRE
+      ? Math.min(maximo, margen - HOLGURA + MARGEN_PANEL)
+      : MARGEN_EDIFICIO;
+  const limitar = (valor: number, desde: number, hasta: number): number =>
+    Math.min(Math.max(valor, desde), hasta);
   return [
-    limitar(x, minX, maxX) - ancho / 2,
-    limitar(y, MARGEN_EDIFICIO, maxY) - alto / 2,
+    limitar(x, minimo(libre.left, maxX), maxX) - ancho / 2,
+    limitar(y, minimo(libre.top, maxY), maxY) - alto / 2,
   ];
 }
 
@@ -331,20 +339,19 @@ export function setupGemeloDashboard(
     mostrarEnMapa: (punto) => {
       if (typeof map.project !== "function") return;
       const limites = mapa.getBoundingClientRect();
-      const caja = ficha.getBoundingClientRect();
       const posicion = map.project(punto);
       const offset = desplazamientoParaVer(
         [posicion.x, posicion.y],
         limites.width,
         limites.height,
-        ficha.hidden
-          ? null
-          : {
-              left: caja.left - limites.left,
-              top: caja.top - limites.top,
-              right: caja.right - limites.left,
-              bottom: caja.bottom - limites.top,
-            },
+        superpuestos()
+          .filter((caja) => caja.top < limites.bottom && caja.bottom > limites.top)
+          .map((caja) => ({
+            left: caja.left - limites.left,
+            top: caja.top - limites.top,
+            right: caja.right - limites.left,
+            bottom: caja.bottom - limites.top,
+          })),
       );
       // `offset` y no `padding`: el margen persistiría y alteraría «Compartir».
       if (offset) map.easeTo({ center: punto, offset });

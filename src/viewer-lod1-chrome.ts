@@ -54,7 +54,11 @@ export function renderLod1Calidad(fichaHref: string): string {
 function renderGrafico(
   tema: string,
   titulo: string,
-  { antes = "", despues = "" }: { antes?: string; despues?: string } = {},
+  {
+    antes = "",
+    despues = "",
+    columnas = false,
+  }: { antes?: string; despues?: string; columnas?: boolean } = {},
 ): string {
   return `
     <section class="gemelo-chart" data-tema="${tema}" aria-labelledby="gemelo-chart-${tema}">
@@ -64,7 +68,7 @@ function renderGrafico(
       </div>
       <p class="gemelo-chart-meta" data-chart-meta></p>
       ${antes}
-      <ul class="gemelo-bars" aria-labelledby="gemelo-chart-${tema}" data-chart-bars></ul>
+      <ul class="gemelo-bars${columnas ? " is-columnas" : ""}" aria-labelledby="gemelo-chart-${tema}" data-chart-bars></ul>
       ${despues}
       <details class="gemelo-datos" data-chart-details>
         <summary>Ver datos en tabla</summary>
@@ -80,6 +84,7 @@ export function renderLod1Graficos(): string {
       <h2 class="visually-hidden" id="gemelo-graficos-heading">Distribución del parque edificado</h2>
       ${renderGrafico("use", "Uso prioritario")}
       ${renderGrafico("dwellings", "Inmuebles residenciales", {
+        columnas: true,
         antes: `
       <div class="gemelo-unidad" role="group" aria-label="Unidad del gráfico">
         <button type="button" class="gemelo-boton" data-unidad="edificios" aria-pressed="true">Edificios</button>
@@ -88,6 +93,7 @@ export function renderLod1Graficos(): string {
         despues: `<p class="gemelo-nota" id="gemelo-concentracion" hidden></p>`,
       })}
       ${renderGrafico("construction", "Década de construcción", {
+        columnas: true,
         despues: `
       <p class="gemelo-nota">Catastro informa solo el año de construcción.</p>
       <div class="gemelo-leyenda" id="gemelo-leyenda" hidden>

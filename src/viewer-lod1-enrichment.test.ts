@@ -302,7 +302,7 @@ describe("ficha del edificio con direcciones", () => {
     expect(labels("building")).toEqual([
       "Referencia catastral",
       "Uso prioritario",
-      "Fecha de construcción",
+      "Año de construcción",
       "Altura",
       "Plantas sobre rasante",
       "Inmuebles residenciales",

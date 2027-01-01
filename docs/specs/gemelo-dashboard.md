@@ -6,7 +6,7 @@
 - Issue: [#268 — Gemelo urbano como dashboard territorial, en escritorio y móvil](https://github.com/sigdeletras/qurtuba-geohub/issues/268)
 - area: `gemelo-digital`
 - depends_on: [`gemelo-ambito-analisis`, `enriquecimiento-lod1-portales`, `compartir-vista`]
-- status: `not_started`
+- status: `in_progress` (entrega A implementada; entrega B pendiente)
 - nivel: L2 (rediseño transversal de una aplicación; sin cambios de geometría, CRS, datum, datos ni pipeline)
 - estado de especificación: aprobada por el mantenedor el 2026-12-30, junto con la composición de la maqueta y las decisiones de la sección «Decisiones del mantenedor»
 - absorbe: #211 y #234
@@ -221,13 +221,13 @@ Dos entregas, cada una con su PR. La feature no se acepta hasta completar ambas.
 
 **A. Composiciones ancha y media**
 
-- [ ] Confirmar que las dependencias están `accepted` y ejecutar `./init.sh`.
-- [ ] Añadir suma por tramo y concentración, con la tabla del criterio 4 como test.
-- [ ] Crear el shell del Gemelo y trasladar selector, indicadores, gráficos y calidad.
-- [ ] Unir temática y gráficos; leyenda de construcción.
-- [ ] Reordenar la ficha con todos sus datos y fuentes.
-- [ ] Conectar buscador y ficha; barra de herramientas; estados de carga y error.
-- [ ] Durante esta entrega, mantener utilizable el ancho de 740 px o menos con el comportamiento previo o uno equivalente.
+- [x] Confirmar que las dependencias están `accepted` y ejecutar `./init.sh`.
+- [x] Añadir suma por tramo y concentración, con la tabla del criterio 4 como test.
+- [x] Crear el shell del Gemelo y trasladar selector, indicadores, gráficos y calidad.
+- [x] Unir temática y gráficos; leyenda de construcción.
+- [x] Reordenar la ficha con todos sus datos y fuentes.
+- [x] Conectar buscador y ficha; barra de herramientas; estados de carga y error.
+- [x] Durante esta entrega, mantener utilizable el ancho de 740 px o menos con el comportamiento previo o uno equivalente.
 
 **B. Composición estrecha**
 

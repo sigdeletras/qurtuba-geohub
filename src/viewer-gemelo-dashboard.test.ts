@@ -362,10 +362,15 @@ describe("encuadre que descuenta lo superpuesto (criterio 7)", () => {
   it("solo desplaza la cámara si el edificio queda tapado o fuera", () => {
     const ficha = { left: 12, top: 12, right: 332, bottom: 480 };
 
-    expect(desplazamientoParaVer([500, 250], 800, 500, ficha)).toBeNull();
+    expect(desplazamientoParaVer([500, 250], 800, 500, [ficha])).toBeNull();
     // Tapado: pasa a la derecha de la ficha, sin cambiar de altura.
-    expect(desplazamientoParaVer([100, 250], 800, 500, ficha)).toEqual([-44, 0]);
-    expect(desplazamientoParaVer([900, -20], 800, 500, null)).toEqual([376, -226]);
+    expect(desplazamientoParaVer([100, 250], 800, 500, [ficha])).toEqual([-8, 0]);
+    expect(desplazamientoParaVer([900, -20], 800, 500, [])).toEqual([376, -226]);
+    // Con la tarjeta del buscador junto a la ficha, baja por debajo de las dos.
+    const tarjeta = { left: 340, top: 12, right: 730, bottom: 190 };
+    expect(desplazamientoParaVer([420, 120], 800, 500, [ficha, tarjeta])).toEqual([
+      20, 0,
+    ]);
   });
 });
 
@@ -716,7 +721,7 @@ describe("Gemelo urbano como dashboard", { timeout: 20_000 }, () => {
     visor.pulsar(EDIFICIO_N);
 
     expect(visor.mapa.easeTo).toHaveBeenLastCalledWith(
-      expect.objectContaining({ offset: [-44, 0] }),
+      expect.objectContaining({ offset: [-8, 0] }),
     );
     expect(visor.mapa.easeTo.mock.calls.at(-1)![0]).not.toHaveProperty("padding");
 

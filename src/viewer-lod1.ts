@@ -1030,7 +1030,7 @@ export function formatLod1Sections(selection: Lod1Selection): Lod1FichaSection[]
         },
         { label: "Uso prioritario", value: selection.useLabel, help: LOD1_USE_HELP },
         {
-          label: "Fecha de construcción",
+          label: "Año de construcción",
           value: constructionYearLabel(selection.constructionYear),
         },
         {

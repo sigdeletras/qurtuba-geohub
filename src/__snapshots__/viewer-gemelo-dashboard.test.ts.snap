@@ -35,8 +35,8 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Explorador conserv
 <svg class="viewer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
 <input id="viewer-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="viewer-search-results" aria-expanded="false" placeholder="Buscar dirección, lugar o coordenadas" autocomplete="off" spellcheck="false">
 <button type="button" id="viewer-search-help-toggle" class="viewer-search-icon-button" aria-expanded="false" aria-controls="viewer-search-help" aria-label="Mostrar ayuda de búsqueda" title="Ayuda">?</button>
-<button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
-<button type="button" id="viewer-search-panel-close" class="viewer-search-icon-button" aria-label="Cerrar buscador" title="Cerrar buscador">×</button>
+<button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda"><svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<button type="button" id="viewer-search-panel-close" class="viewer-search-icon-button" aria-label="Cerrar buscador" title="Cerrar buscador"><svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 </div>
 <div id="viewer-search-help" class="viewer-search-help" role="region" aria-label="Ejemplos de búsqueda" tabindex="-1" hidden="">
 <p class="viewer-search-help-title">Ejemplos</p>
@@ -116,7 +116,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Explorador conserv
 <a id="viewer-search-selected-catastro" class="viewer-search-icon-action viewer-search-catastro" href="https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCBusqueda.aspx" target="_blank" rel="noopener noreferrer" aria-label="Buscar en la Sede Electrónica del Catastro" title="Buscar en la Sede Electrónica del Catastro" hidden="">
 <svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V9l6-4 6 4v12"></path><path d="M10 21v-6h4v6"></path></svg>
 </a>
-<button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado">×</button>
+<button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado"><svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 </div>
 <p id="viewer-search-selected-feedback" class="visually-hidden" role="status" aria-live="polite"></p>
 </div>
@@ -161,7 +161,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Vista aérea 3D co
 </button>
 <div class="tool-group" data-menu="consulta">
 <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-consulta" aria-label="Consulta" title="Consulta">
-<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 14-14 4 4L7 21z"></path><path d="m7 13 2 2M10 10l2 2M13 7l2 2"></path></svg><span class="tool-group-label">Consulta</span>
+<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10 22 15.5 12 21 2 15.5Z"></path><circle cx="12" cy="6" r="3"></circle><path d="M12 9v7M12 1.5V3M7 6h2M15 6h2"></path></svg><span class="tool-group-label">Consulta</span>
 </button>
 </div>
 <button type="button" class="tool-button" id="share-toggle" aria-expanded="false" aria-controls="share-panel" aria-label="Compartir esta vista" title="Compartir"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path></svg><span class="tool-label">Compartir</span></button>
@@ -177,8 +177,8 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Vista aérea 3D co
 <svg class="viewer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
 <input id="viewer-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="viewer-search-results" aria-expanded="false" placeholder="Buscar dirección, lugar o coordenadas" autocomplete="off" spellcheck="false">
 <button type="button" id="viewer-search-help-toggle" class="viewer-search-icon-button" aria-expanded="false" aria-controls="viewer-search-help" aria-label="Mostrar ayuda de búsqueda" title="Ayuda">?</button>
-<button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
-<button type="button" id="viewer-search-panel-close" class="viewer-search-icon-button" aria-label="Cerrar buscador" title="Cerrar buscador">×</button>
+<button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda"><svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<button type="button" id="viewer-search-panel-close" class="viewer-search-icon-button" aria-label="Cerrar buscador" title="Cerrar buscador"><svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 </div>
 <div id="viewer-search-help" class="viewer-search-help" role="region" aria-label="Ejemplos de búsqueda" tabindex="-1" hidden="">
 <p class="viewer-search-help-title">Ejemplos</p>
@@ -209,7 +209,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Vista aérea 3D co
 <div class="viewer-menu-panels">
 <div class="tool-group-panel" id="menu-consulta" role="group" aria-label="Herramientas de Consulta" hidden="">
 <div class="panel-head"><p class="basemap-panel-title">Consulta</p><button type="button" class="panel-close" data-panel-close="menu-consulta" aria-label="Cerrar el menú de consulta" title="Cerrar el menú de consulta"><svg class="panel-close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
-<div class="tool-group-items" id="pnoa-coordinate-tools-3d" role="group" aria-label="Consulta PNOA 3D"><button type="button" class="tool-button" id="pnoa-coordinate-toggle" aria-expanded="false" aria-controls="pnoa-coordinate-context" aria-label="Consultar coordenadas PNOA 3D" title="Consulta"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"></path><path d="M4 7.5 12 12l8-4.5M12 12v9"></path></svg><span class="tool-label">Consulta</span></button><p class="tool-hint" id="pnoa-coordinate-unavailable" role="note" hidden=""></p></div>
+<div class="tool-group-items" id="pnoa-coordinate-tools-3d" role="group" aria-label="Consulta PNOA 3D"><button type="button" class="tool-button" id="pnoa-coordinate-toggle" aria-expanded="false" aria-controls="pnoa-coordinate-context" aria-label="Consultar coordenadas PNOA 3D" title="Consulta"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10 22 15.5 12 21 2 15.5Z"></path><circle cx="12" cy="6" r="3"></circle><path d="M12 9v7M12 1.5V3M7 6h2M15 6h2"></path></svg><span class="tool-label">Consulta</span></button><p class="tool-hint" id="pnoa-coordinate-unavailable" role="note" hidden=""></p></div>
 </div></div>
 <div id="viewer-search-selected" class="viewer-search-selected" aria-live="polite" hidden="">
 <button type="button" id="viewer-search-selected-open" class="viewer-search-selected-copy" aria-label="Abrir el buscador para cambiar la selección">
@@ -223,7 +223,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Vista aérea 3D co
 <a id="viewer-search-selected-catastro" class="viewer-search-icon-action viewer-search-catastro" href="https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCBusqueda.aspx" target="_blank" rel="noopener noreferrer" aria-label="Buscar en la Sede Electrónica del Catastro" title="Buscar en la Sede Electrónica del Catastro" hidden="">
 <svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V9l6-4 6 4v12"></path><path d="M10 21v-6h4v6"></path></svg>
 </a>
-<button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado">×</button>
+<button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado"><svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 </div>
 <p id="viewer-search-selected-feedback" class="visually-hidden" role="status" aria-live="polite"></p>
 </div>

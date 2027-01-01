@@ -400,9 +400,7 @@ export function crearResalte(map: MapaResalte): Resalte {
 
 // ---- Panel inferior -------------------------------------------------------
 
-const svg = (trazos: string): string =>
-  `<svg class="catalog-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${trazos}</svg>`;
-const ICONO_LUPA = svg('<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>');
+const ICONO_LUPA = icono("search", "catalog-icon");
 const ICONO_CERRAR = icono("close", "catalog-icon");
 const ICONO_AMPLIAR = icono("expand", "catalog-icon");
 

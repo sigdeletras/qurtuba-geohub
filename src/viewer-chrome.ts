@@ -36,8 +36,8 @@ export function renderSearchPanel(): string {
           ${icono("search", "viewer-search-icon")}
           <input id="viewer-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="viewer-search-results" aria-expanded="false" placeholder="Buscar dirección, lugar o coordenadas" autocomplete="off" spellcheck="false">
           <button type="button" id="viewer-search-help-toggle" class="viewer-search-icon-button" aria-expanded="false" aria-controls="viewer-search-help" aria-label="Mostrar ayuda de búsqueda" title="Ayuda">?</button>
-          <button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
-          <button type="button" id="viewer-search-panel-close" class="viewer-search-icon-button" aria-label="Cerrar buscador" title="Cerrar buscador">×</button>
+          <button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">${icono("close", "viewer-search-action-icon")}</button>
+          <button type="button" id="viewer-search-panel-close" class="viewer-search-icon-button" aria-label="Cerrar buscador" title="Cerrar buscador">${icono("close", "viewer-search-action-icon")}</button>
         </div>
         <div id="viewer-search-help" class="viewer-search-help" role="region" aria-label="Ejemplos de búsqueda" tabindex="-1" hidden>
           <p class="viewer-search-help-title">Ejemplos</p>
@@ -71,7 +71,7 @@ export function renderSelectedResult(): string {
         <a id="viewer-search-selected-catastro" class="viewer-search-icon-action viewer-search-catastro" href="https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCBusqueda.aspx" target="_blank" rel="noopener noreferrer" aria-label="Buscar en la Sede Electrónica del Catastro" title="Buscar en la Sede Electrónica del Catastro" hidden>
           ${icono("cadastre", "viewer-search-action-icon")}
         </a>
-        <button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado">×</button>
+        <button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado">${icono("close", "viewer-search-action-icon")}</button>
       </div>
       <p id="viewer-search-selected-feedback" class="visually-hidden" role="status" aria-live="polite"></p>
     </div>
@@ -117,7 +117,7 @@ export function renderMenuButtons(
     ? `
     <div class="tool-group" data-menu="consulta">
       <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-consulta" aria-label="Consulta" title="Consulta">
-        ${icono("measure")}<span class="tool-group-label">Consulta</span>
+        ${icono("query-coordinate-3d")}<span class="tool-group-label">Consulta</span>
       </button>
     </div>`
     : "";

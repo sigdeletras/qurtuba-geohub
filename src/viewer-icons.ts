@@ -24,7 +24,7 @@ const TRAZOS = {
     '<path d="M3 18 9 9l6 5 6-8"/><circle cx="3" cy="18" r="1.5"/><circle cx="21" cy="6" r="1.5"/>',
   "measure-area": '<path d="M5 8 11 4l8 3-2 10-9 2z"/>',
   "query-coordinate-3d":
-    '<path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+    '<path d="M12 10 22 15.5 12 21 2 15.5Z"/><circle cx="12" cy="6" r="3"/><path d="M12 9v7M12 1.5V3M7 6h2M15 6h2"/>',
   finish: '<path d="m5 12 5 5 9-10"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   cancel: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',

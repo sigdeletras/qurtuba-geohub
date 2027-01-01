@@ -50,7 +50,7 @@ describe("renderComoSeConstruye", () => {
     expect(text(lines?.querySelector(".eyebrow"))).toBe(
       "Línea transversal · Laboratorio y Cuaderno",
     );
-    expect(text(lines)).toContain("forma parte de cómo construimos Qurtuba");
+    expect(text(lines)).toContain("forma parte de la construcción de Qurtuba");
     expect(primary?.querySelector("h3")?.textContent).toBe("Desarrollo agéntico");
     expect(text(primary)).toContain(
       "Qurtuba GeoHub se está construyendo con el apoyo activo de la inteligencia artificial mediante un enfoque de desarrollo agéntico.",

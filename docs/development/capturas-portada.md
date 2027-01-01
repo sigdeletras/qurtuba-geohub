@@ -1,6 +1,6 @@
 # Capturas de las aplicaciones en la portada
 
-Las tarjetas de «Cada aplicación, para una tarea» (capítulo 04 de la portada) muestran una captura real de cada aplicación disponible. Este procedimiento las regenera. Especificación: [portada-capturas-aplicaciones.md](../specs/portada-capturas-aplicaciones.md).
+Las tarjetas de «Una aplicación para cada tarea» (capítulo 04 de la portada) muestran una captura real de cada aplicación disponible. Este procedimiento las regenera. Especificación: [portada-capturas-aplicaciones.md](../specs/portada-capturas-aplicaciones.md).
 
 ## Cuándo regenerarlas
 

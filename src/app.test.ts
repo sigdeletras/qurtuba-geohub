@@ -27,7 +27,7 @@ describe("renderApp", () => {
       "Comprender Córdoba a través de sus (geo)datos.",
     );
     expect(root.querySelector(".hero-copy")?.textContent).toContain(
-      "plataforma abierta para explorar, analizar y experimentar",
+      "plataforma abierta para explorar y analizar información geoespacial",
     );
     expect(root.querySelector(".hero-copy")?.textContent).toContain(
       "gemelo digital urbano",
@@ -110,7 +110,7 @@ describe("renderApp", () => {
     expect(platform?.querySelectorAll(".scope-card-top")).toHaveLength(0);
     expect(text(platform)).not.toContain("Los estados indican");
     expect(text(platform?.querySelector(".section-intro"))).toBe(
-      "Estos ámbitos organizan la plataforma sin exigir que todas las capacidades estén disponibles a la vez.",
+      "La plataforma se organiza en estos cinco ámbitos. No todos están igual de avanzados.",
     );
     expect(cards[3]?.classList.contains("scope-card-lab")).toBe(true);
     expect(cards[1]?.querySelector(".card-link")?.getAttribute("href")).toBe(
@@ -133,7 +133,7 @@ describe("renderApp", () => {
       "Línea transversal · Laboratorio",
     );
     expect(paragraphs.map((p) => text(p))).toEqual([
-      "La inteligencia artificial forma parte de cómo construimos Qurtuba, con dirección y validación humanas, y abre nuevas posibilidades de experimentación en el ámbito geoespacial. No hay funcionalidades de IA comprometidas ni asistentes conversacionales en producción.",
+      "Qurtuba se construye con ayuda de la inteligencia artificial, bajo dirección y validación humanas. El proyecto sirve también para explorar sus posibilidades en el ámbito geoespacial. Por ahora no hay asistentes conversacionales en producción ni funciones de IA comprometidas.",
     ]);
     expect(links).toHaveLength(1);
     expect(links[0]?.getAttribute("href")).toBe("./como-se-construye.html");
@@ -188,7 +188,7 @@ describe("renderApp", () => {
       );
     });
     expect(root.querySelector("#capacidades-visor-title")?.textContent).toBe(
-      "Cada aplicación, para una tarea.",
+      "Una aplicación para cada tarea.",
     );
     const intro = root.querySelector(".apps-intro");
     expect(intro?.querySelector('a[href="./visor.html"]')).not.toBeNull();
@@ -230,7 +230,7 @@ describe("renderApp", () => {
       expect(main).not.toContain(ausente);
     }
     expect(text(root.querySelector("#capacidades .section-intro"))).toBe(
-      "Aquí encuentras las capacidades que ya puedes usar y las aplicaciones publicadas.",
+      "Estas son las secciones y aplicaciones publicadas hasta ahora.",
     );
   });
 
@@ -379,10 +379,10 @@ describe("renderApp", () => {
       "Qurtuba GeoHub reúne información geoespacial sobre la ciudad de Córdoba (España) para facilitar su consulta, comparación y reutilización.",
     );
     expect(text(root.querySelector("#proyecto"))).toContain(
-      "El proyecto conecta datos abiertos publicados por entidades públicas, representación cartográfica",
+      "Incluye datos abiertos de entidades públicas, mapas",
     );
     expect(text(root.querySelector("#capacidades .section-intro"))).toContain(
-      "Aquí encuentras las capacidades que ya puedes usar",
+      "secciones y aplicaciones publicadas",
     );
   });
 
@@ -390,7 +390,7 @@ describe("renderApp", () => {
     const root = render();
 
     expect(text(root.querySelector(".hero-copy"))).toBe(
-      "Una plataforma abierta para explorar, analizar y experimentar con información geoespacial de Córdoba. Un laboratorio de datos territoriales y desarrollo progresivo del gemelo digital urbano.",
+      "Una plataforma abierta para explorar y analizar información geoespacial de Córdoba, experimentar con ella y avanzar hacia su gemelo digital urbano.",
     );
     const acciones = Array.from(root.querySelectorAll(".hero-actions a"));
     expect(acciones.map((link) => [text(link), link.getAttribute("href")])).toEqual([
@@ -460,7 +460,7 @@ describe("renderApp", () => {
 
     expect(notebook?.classList.contains("notebook")).toBe(true);
     expect(notebook?.querySelector("h2")?.textContent).toBe(
-      "Memoria de método y aprendizaje.",
+      "Método y aprendizajes del proyecto.",
     );
     expect(paragraphs.map((p) => text(p))).toEqual([
       "Es la sección editorial de Qurtuba GeoHub. Recoge metodologías, experiencias profesionales, decisiones técnicas, formación y aplicaciones de la IA a los SIG con contexto y fuentes.",
@@ -484,22 +484,22 @@ describe("renderApp", () => {
       [
         "01",
         "Apertura y reutilización.",
-        "Utilizamos información geográfica pública y favorecemos su consulta y reutilización, respetando las licencias y condiciones de cada fuente.",
+        "Uso de información geográfica pública, con facilidades para consultarla y reutilizarla, y respeto a las licencias y condiciones de cada fuente.",
       ],
       [
         "02",
         "Transparencia y trazabilidad.",
-        "Documentamos la procedencia de los datos, sus características y los procesos aplicados para transformarlos o generar nuevos resultados.",
+        "Documentación de la procedencia de los datos, sus características y los procesos aplicados para transformarlos o generar nuevos resultados.",
       ],
       [
         "03",
         "Interoperabilidad.",
-        "Apostamos por estándares, formatos y tecnologías que facilitan compartir, conectar y utilizar la información en diferentes herramientas.",
+        "Estándares, formatos y tecnologías que permiten compartir, conectar y usar la información en distintas herramientas.",
       ],
       [
         "04",
         "Calidad y reproducibilidad.",
-        "Aplicamos métodos documentados y verificables, y diferenciamos la información original de las estimaciones y los resultados derivados.",
+        "Métodos documentados y verificables, con una distinción clara entre la información original, las estimaciones y los resultados derivados.",
       ],
     ];
 
@@ -511,9 +511,7 @@ describe("renderApp", () => {
       expect(chapter?.getAttribute("data-chapter")).toBe("06");
       expect(chapter?.classList.contains("chapter--dark")).toBe(true);
       expect(text(chapter?.querySelector(".eyebrow"))).toBe("Principios");
-      expect(text(chapter?.querySelector("h2"))).toBe(
-        "Datos abiertos, conocimiento compartido.",
-      );
+      expect(text(chapter?.querySelector("h2"))).toBe("Cómo se trabaja con los datos.");
       expect(text(entrada?.querySelector(".chapter-index__number"))).toBe("06");
       expect(text(entrada).replace(/^06\s*/, "")).toBe("Principios");
     });
@@ -524,8 +522,8 @@ describe("renderApp", () => {
       ).map((deck) => text(deck));
 
       expect(decks).toEqual([
-        "Qurtuba GeoHub se construye sobre una idea: la información geográfica pública puede ayudarnos a comprender mejor el territorio cuando es accesible, está documentada y podemos conocer cómo se ha obtenido.",
-        "Trabajamos con tecnologías abiertas y métodos reproducibles, haciendo visibles tanto las posibilidades como los límites de los datos.",
+        "La información geográfica pública ayuda a comprender mejor el territorio cuando es accesible, está documentada y se sabe cómo se ha obtenido. De esa idea parte Qurtuba GeoHub.",
+        "Las tecnologías abiertas y los métodos reproducibles permiten ver tanto las posibilidades como los límites de los datos.",
       ]);
     });
 
@@ -570,11 +568,9 @@ describe("renderApp", () => {
       const chapter = render().querySelector("#principios");
       const cierre = chapter?.querySelector(".principles-closing");
 
-      expect(text(cierre?.querySelector("h3"))).toBe(
-        "Conocer también los límites de la información.",
-      );
+      expect(text(cierre?.querySelector("h3"))).toBe("Los límites de la información.");
       expect(text(cierre?.querySelector("p"))).toBe(
-        "Los datos públicos no siempre están completos, actualizados o disponibles con el detalle necesario. Por eso, hacemos visibles sus limitaciones y explicamos qué se puede —y qué no se puede— concluir a partir de ellos.",
+        "Los datos públicos no siempre están completos, actualizados o disponibles con el detalle necesario. Por eso se indican sus limitaciones y se explica qué se puede concluir a partir de ellos y qué no.",
       );
       expect(cierre?.closest("ol")).toBeNull();
       expect(chapter?.lastElementChild).toBe(cierre);
@@ -614,6 +610,15 @@ describe("renderApp", () => {
     }
     expect(main).not.toMatch(/\bCRS\b/);
     expect(main).not.toContain("CartoCiudad");
+  });
+
+  it("keeps an impersonal voice, without first person plural", () => {
+    const main = text(render().querySelector("main"));
+
+    expect(main).not.toMatch(
+      /(?<!\p{L})(nosotros|nuestr[oa]s?|\p{L}+[aei]mos)(?!\p{L})/iu,
+    );
+    expect(main).not.toMatch(/(?<!\p{L})ayudarnos(?!\p{L})/iu);
   });
 
   it("has no glossary", () => {

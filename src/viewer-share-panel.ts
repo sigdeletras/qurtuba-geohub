@@ -19,7 +19,7 @@ export function renderSharePanel(): string {
         <button type="button" class="share-action" id="share-send" hidden>${SHARE_ICON}<span>Enviar</span></button>
       </div>
       <p class="share-feedback" id="share-feedback" role="status" aria-live="polite"></p>
-      <p class="share-note">El enlace conserva el encuadre y los ajustes principales del mapa. Lo que se ve puede variar según la pantalla y los datos publicados. No incluye la simbología personalizada de las capas, mediciones, selecciones ni búsquedas.</p>
+      <p class="share-note">El enlace conserva el encuadre y los ajustes principales del mapa. Lo que se ve puede variar según la pantalla y los datos publicados. No incluye la simbología personalizada de los recursos, mediciones, selecciones ni búsquedas.</p>
     </section>
   `;
 }

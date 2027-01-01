@@ -38,7 +38,7 @@ Capturas de la maqueta aprobada: [escritorio](../design/screens/gemelo-dashboard
 | En la maqueta | En la aplicación |
 |---|---|
 | La ficha solo muestra datos de Catastro | Muestra además los datos del CDAU y DERA (criterio 5) |
-| Botón «Capas» | «Catálogo» y «Cargadas», las herramientas actuales |
+| Botón «Capas» | «Catálogo» y «Cargados», las herramientas actuales |
 | Sin leyenda de construcción | Leyenda propia (criterio 3) |
 | Sin mapa base ni 3D | Los actuales |
 | Filtros desde los gráficos y por zona, en la versión posterior de la maqueta | Unidad 3 (#269) |
@@ -134,7 +134,7 @@ Dado un ámbito activo, entonces un bloque titulado «Calidad y cobertura de los
 
 ### 8. Herramientas del mapa
 
-La barra reúne buscador, mapa base, Catálogo, Cargadas, Mediciones, Compartir y 2D/3D, sin perder ninguna función. Sus paneles se abren sobre el mapa, uno cada vez, y no tapan los indicadores. En la composición estrecha quedan a la vista Buscar, Herramientas (agrupa el resto) y Centrar en el ámbito. La atribución del mapa es siempre visible.
+La barra reúne buscador, mapa base, Catálogo, Cargados, Mediciones, Compartir y 2D/3D, sin perder ninguna función. Sus paneles se abren sobre el mapa, uno cada vez, y no tapan los indicadores. En la composición estrecha quedan a la vista Buscar, Herramientas (agrupa el resto) y Centrar en el ámbito. La atribución del mapa es siempre visible.
 
 ### 9. Panel en pantallas estrechas
 

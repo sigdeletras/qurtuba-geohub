@@ -246,7 +246,7 @@ describe("panel inferior de la tabla de atributos", () => {
     const { contenedor, tabla, deps } = montar();
     tabla.abrir("x/y");
     expect(tabla.abiertaRef()).toBeNull();
-    expect(deps.onMensaje).toHaveBeenCalledWith("La capa aún no se ha cargado.");
+    expect(deps.onMensaje).toHaveBeenCalledWith("El recurso aún no se ha cargado.");
     tabla.abrir("a/b");
     tabla.abrir("a/b");
     expect(contenedor.querySelectorAll(".catalog-table-panel")).toHaveLength(1);

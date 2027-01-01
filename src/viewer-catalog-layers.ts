@@ -887,7 +887,7 @@ export function crearGestorCapasCatalogo(
     }
     if (!silenciosas.has(ref)) {
       hooks.onMensaje(
-        `No se pudo cargar la capa «${nombreDe(ref)}». Actívala para reintentar.`,
+        `No se pudo cargar el recurso «${nombreDe(ref)}». Actívalo para reintentar.`,
       );
     }
   };
@@ -931,7 +931,7 @@ export function crearGestorCapasCatalogo(
     anadirAlMapa(ref, recurso, datos, capa.estilo);
     aplicarEstilo(ref, capa.estilo, true);
     ordenarEnMapa();
-    if (porAnunciar.delete(ref)) hooks.onMensaje(`Capa cargada: ${recurso.nombre}.`);
+    if (porAnunciar.delete(ref)) hooks.onMensaje(`Recurso cargado: ${recurso.nombre}.`);
   };
 
   const mostrar = async (ref: string): Promise<void> => {
@@ -1000,13 +1000,13 @@ export function crearGestorCapasCatalogo(
         cambiar(agregarCapa(capas, ref, estilo));
         ordenarEnMapa();
         if (opciones.encuadrar !== false) encuadrarRecursos([recurso]);
-        hooks.onMensaje(`Capa cargada: ${recurso.nombre}.`);
+        hooks.onMensaje(`Recurso cargado: ${recurso.nombre}.`);
         return true;
       } catch (error) {
         console.error("No se pudo añadir la capa del catálogo.", error);
         quitarDelMapa(ref);
         hooks.onMensaje(
-          `No se pudo cargar la capa «${recurso.nombre}». Inténtalo de nuevo.`,
+          `No se pudo cargar el recurso «${recurso.nombre}». Inténtalo de nuevo.`,
         );
         return false;
       } finally {
@@ -1064,7 +1064,7 @@ export function crearGestorCapasCatalogo(
       quitarDelMapa(ref);
       olvidar(ref);
       cambiar(quitarCapa(capas, ref));
-      hooks.onMensaje("Capa del catálogo retirada.");
+      hooks.onMensaje("Recurso del catálogo retirado.");
     },
 
     alternar(ref) {
@@ -1074,7 +1074,7 @@ export function crearGestorCapasCatalogo(
       capas = nuevas;
       apagadasPorFallo.delete(ref);
       silenciosas.delete(ref);
-      let mensaje = capa.visible ? "Capa visible." : "Capa oculta.";
+      let mensaje = capa.visible ? "Recurso visible." : "Recurso oculto.";
       if (!capa.visible) {
         porAnunciar.delete(ref);
         fijarVisibilidad(ref, false);
@@ -1083,7 +1083,7 @@ export function crearGestorCapasCatalogo(
       } else {
         if (!cache.has(ref)) {
           porAnunciar.add(ref);
-          mensaje = `Cargando la capa «${nombreDe(ref)}»…`;
+          mensaje = `Cargando el recurso «${nombreDe(ref)}»…`;
         }
         void mostrar(ref);
       }
@@ -1098,8 +1098,8 @@ export function crearGestorCapasCatalogo(
       ordenarEnMapa();
       hooks.onMensaje(
         direccion === "arriba"
-          ? "Capa movida hacia arriba."
-          : "Capa movida hacia abajo.",
+          ? "Recurso movido hacia arriba."
+          : "Recurso movido hacia abajo.",
       );
     },
 
@@ -1125,7 +1125,7 @@ export function crearGestorCapasCatalogo(
       if (!porDefecto || !actual) return;
       cambiar(restablecerEstilo(capas, ref, porDefecto));
       aplicarEstilo(ref, porDefecto, actual.visible);
-      hooks.onMensaje("Simbología de la capa restablecida.");
+      hooks.onMensaje("Simbología del recurso restablecida.");
     },
 
     campos(ref) {

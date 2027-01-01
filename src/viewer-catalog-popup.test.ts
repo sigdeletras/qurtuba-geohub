@@ -83,7 +83,9 @@ describe("popup de atributos del catálogo", () => {
     cont.innerHTML = renderPopupAtributos([unica!]);
     expect(cont.querySelector("details")!.open).toBe(true);
     expect(cont.querySelector(".catalog-popup")?.getAttribute("role")).toBe("group");
-    expect(mensajePopup(grupos)).toBe("Atributos de 2 capas en el punto seleccionado.");
+    expect(mensajePopup(grupos)).toBe(
+      "Atributos de 2 recursos en el punto seleccionado.",
+    );
   });
   it("oculta las propiedades de estilo KML pero conserva el resto", () => {
     const grupos = agruparAtributos(

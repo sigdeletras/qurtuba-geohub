@@ -101,7 +101,8 @@ describe("el shell del Gemelo no toca las otras aplicaciones", () => {
     const root = document.createElement("div");
     renderViewerLayout(root, crearEstadoVisor({ vista }), app);
 
-    expect(root.innerHTML).toMatchSnapshot();
+    // Sin sangrías ni líneas vacías: no son marcado.
+    expect(root.innerHTML.replace(/\s*\n\s*/g, "\n")).toMatchSnapshot();
   });
 });
 

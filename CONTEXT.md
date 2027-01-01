@@ -13,7 +13,7 @@ Etiquetas editoriales que organizan la comunicación pública de Qurtuba GeoHub:
 Ámbito de plataforma dedicado a las fuentes, conjuntos y metadatos de procedencia: qué información pública existe, de dónde procede y en qué condiciones puede reutilizarse.
 
 **Explorar (ámbito de plataforma)**
-Ámbito de plataforma que reúne el acceso al territorio: el visor 2D/3D, las áreas demostrativas y las capas disponibles. No equivale al estado inicial del visor sin capacidad de operación activa, que se define más abajo.
+Ámbito de plataforma que reúne el acceso al territorio: el visor 2D/3D, las áreas demostrativas y los recursos y capas disponibles. No equivale al estado inicial del visor sin capacidad de operación activa, que se define más abajo.
 
 **Analizar**
 Ámbito de plataforma que agrupa las capacidades de consulta, medición, indicadores y análisis territorial. Su disponibilidad es incremental y no implica simulación ni analítica avanzada.
@@ -57,6 +57,9 @@ Origen externo de datos, con su licencia y atribución. Ejemplos: Catastro, PNOA
 **Conjunto de datos (dataset)**
 Colección de datos geoespaciales ya procesada y publicada por la plataforma. No confundir con la fuente de datos de la que procede.
 
+**Recurso**
+Cada uno de los datos geográficos de un conjunto de datos, con su propio fichero, geometría y procedencia. Se descarga desde el catálogo o se carga en una aplicación, y conserva ese nombre en el mapa.
+
 **Feed IoT**
 Fuente externa de observaciones de sensores en tiempo real o casi real.
 
@@ -64,16 +67,16 @@ Fuente externa de observaciones de sensores en tiempo real o casi real.
 Copia periódica de un feed IoT publicada como fichero estático.
 
 **Capa**
-Conjunto de datos representado en el visor. Una capa es una vista; el conjunto de datos es el dato publicado. Véase también «Capa del visor».
+Representación de datos en el visor. En la interfaz se reserva a lo que no procede del catálogo (edificios LOD1, PNOA 3D); en el código designa también la representación de un recurso en el mapa. Véase también «Capa del visor».
 
 **Red a pie**
-Grafo de nodos y aristas derivado de los tramos del CDAU, sin autovías ni enlaces, que se usa para calcular distancias andando. Es un producto interno modificado, no una capa del catálogo, y no garantiza que cada vía sea transitable.
+Grafo de nodos y aristas derivado de los tramos del CDAU, sin autovías ni enlaces, que se usa para calcular distancias andando. Es un producto interno modificado, no un recurso del catálogo, y no garantiza que cada vía sea transitable.
 
 **Distancia por red**
 Metros que se recorren por la red a pie entre dos puntos, más el acceso en línea recta (hasta 50 m) desde cada punto a la arista más cercana. No es la distancia en línea recta ni un tiempo de recorrido. Si no hay red cerca o los puntos no están conectados, no existe distancia por red.
 
 **Área de influencia**
-Conjunto de lugares situados a una distancia por red dada, o menor, desde un origen. Es también el nombre de la herramienta prevista que cuenta los elementos de las capas cargadas dentro de esa área; todavía no está publicada.
+Conjunto de lugares situados a una distancia por red dada, o menor, desde un origen. Es también el nombre de la herramienta prevista que cuenta los elementos de los recursos cargados dentro de esa área; todavía no está publicada.
 
 **Ámbito de análisis**
 Conjunto de edificios publicados sobre el que se calculan las cifras del Gemelo urbano (hoy, Noroeste (zona piloto), Santa Cruz y Pol. Ind. Las Quemadas). El visitante lo elige y no cambia al mover el mapa. No es el encuadre, que es la parte del territorio visible en pantalla, ni un límite administrativo: la delimitación de Noroeste es manual y no coincide por definición con el distrito oficial.

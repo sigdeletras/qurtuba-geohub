@@ -11,15 +11,15 @@
 - estado de especificación: **aprobada por el mantenedor el 2026-12-30**, con las propuestas P1, P2 y P3
 - ADR: [0012](../adr/0012-tres-aplicaciones-explorador-gemelo-vista-aerea.md) (aceptado) y [0013](../adr/0013-calculo-de-rutas-en-navegador.md) (aceptado)
 
-La unidad 1 ([`area-influencia-red`](area-influencia-red.md)) entregó la red y el cálculo, con conclusión «apta con limitaciones». La unidad 3 añadirá capas poligonales y lineales.
+La unidad 1 ([`area-influencia-red`](area-influencia-red.md)) entregó la red y el cálculo, con conclusión «apta con limitaciones». La unidad 3 añadirá recursos poligonales y lineales.
 
 ## Objetivo
 
-En el Explorador o en el Gemelo urbano, el visitante marca un origen, elige una distancia y ve, para cada capa de puntos cargada, cuántos elementos quedan a esa distancia andando por las calles y cuáles son.
+En el Explorador o en el Gemelo urbano, el visitante marca un origen, elige una distancia y ve, para cada recurso de puntos cargado, cuántos elementos quedan a esa distancia andando por las calles y cuáles son.
 
 ## No objetivos
 
-- Capas poligonales, lineales o mixtas (unidad 3).
+- Recursos poligonales, lineales o mixtos (unidad 3).
 - Tiempos de recorrido, pendientes, bicicleta, vehículo o transporte público.
 - Dictaminar si un lugar «cumple» la ciudad de 15 minutos o asignar una distancia a cada servicio.
 - Dibujar una superficie alcanzada, mostrar la ruta hasta un elemento o comparar orígenes.
@@ -38,7 +38,7 @@ Visitante anónimo, sin cuentas ni almacenamiento.
 Tomadas antes de esta especificación:
 
 1. La distancia es a pie por calles; la línea recta nunca la sustituye.
-2. Se cuentan las capas que el usuario tenga cargadas.
+2. Se cuentan los recursos que el usuario tenga cargados.
 3. El origen solo va en la URL si el usuario decide compartirlo.
 4. Hay alternativa tabular al mapa y el origen puede indicarse sin ratón.
 5. Las distancias se presentan como aproximadas, con enlace a las limitaciones.
@@ -50,7 +50,7 @@ Tomadas el 2026-12-30, al preparar este documento:
 8. Las distancias siguen el concepto de ciudad de 15 minutos.
 9. En el mapa se dibujan las **calles alcanzadas**, no una superficie.
 10. Los elementos sin distancia calculable van aparte y no suman; solo se listan los dudosos (criterio 5).
-11. Las capas mixtas («Bus» y «Zona Azul») quedan fuera hasta la unidad 3. El autobús se consulta con la capa de paradas.
+11. Los recursos mixtos («Bus» y «Zona Azul») quedan fuera hasta la unidad 3. El autobús se consulta con el recurso de paradas.
 
 ## Propuestas aprobadas (2026-12-30)
 
@@ -92,12 +92,12 @@ Dado un usuario de teclado, cuando busca una dirección o escribe unas coordenad
 
 ### 4. Recuento y tabla
 
-Dado un origen, una distancia y capas de puntos cargadas, entonces cada capa muestra su recuento y una tabla con nombre y distancia aproximada, de menor a mayor, con 50 filas por página.
+Dado un origen, una distancia y recursos de puntos cargados, entonces cada recurso muestra su recuento y una tabla con nombre y distancia aproximada, de menor a mayor, con 50 filas por página.
 
 - Cuenta un elemento si su distancia por red, sin redondear y con los accesos incluidos, es menor o igual que la elegida.
 - La distancia se muestra redondeada a 10 m y precedida de «≈».
-- No hay un total de todas las capas: algunas repiten elementos (por ejemplo, las dos de paradas de taxi).
-- Las capas cargadas pero ocultas también cuentan y se marcan como «oculta en el mapa».
+- No hay un total de todos los recursos: algunos repiten elementos (por ejemplo, los dos de paradas de taxi).
+- Los recursos cargados pero ocultos también cuentan y se marcan como «oculto en el mapa».
 - Desde cada fila se puede ir al elemento en el mapa.
 
 ### 5. Elementos sin distancia calculable
@@ -108,40 +108,40 @@ La línea recta solo sirve de filtro: nunca se muestra como cifra. Los elementos
 
 ### 6. Cero elementos
 
-Dado un recuento de cero, entonces se lee: «Ninguno encontrado a 500 m o menos en esta capa. Puede haber alguno: a la red le pueden faltar calles y a la capa, elementos». Se usa la distancia elegida. Nunca se afirma que no haya ninguno cerca.
+Dado un recuento de cero, entonces se lee: «Ninguno encontrado a 500 m o menos en este recurso. Puede haber alguno: a la red le pueden faltar calles y al recurso, elementos». Se usa la distancia elegida. Nunca se afirma que no haya ninguno cerca.
 
 ### 7. Origen sin red o en zona aislada
 
 - A más de 50 m de la red: «No hay calles de la red a 50 m o menos de este punto; no se puede calcular», sin recuentos ni ceros, y se propone elegir un punto en la calle. En Las Quemadas les ocurre a 125 de 442 edificios.
 - En una zona aislada, como el suroeste del término: se calcula dentro de ella con un aviso visible de que la red no la conecta con el resto de la ciudad y los resultados son incompletos.
 
-### 8. Capas no admitidas o ausentes
+### 8. Recursos no admitidos o ausentes
 
-- Sin capas cargadas: se explica qué hacer y se ofrece abrir el Catálogo. Las calles alcanzadas se dibujan igualmente.
-- Poligonales, lineales y mixtas: se listan como «todavía no se cuentan», sin cifra.
+- Sin recursos cargados: se explica qué hacer y se ofrece abrir el Catálogo. Las calles alcanzadas se dibujan igualmente.
+- Poligonales, lineales y mixtos: se listan como «todavía no se cuentan», sin cifra.
 
 ### 9. Cambios y errores
 
-- Al cambiar origen, distancia o capas, los resultados se actualizan sin mostrar nunca los de una consulta anterior como actuales.
-- Al quitar el origen desaparecen marca, calles y resultados, sin afectar a capas, mediciones ni búsqueda.
+- Al cambiar origen, distancia o recursos, los resultados se actualizan sin mostrar nunca los de una consulta anterior como actuales.
+- Al quitar el origen desaparecen marca, calles y resultados, sin afectar a recursos, mediciones ni búsqueda.
 - Si falla la red o el cálculo, se ve un aviso con opción de reintentar y el resto de la aplicación funciona. No se recurre a la línea recta.
 
 ### 10. Mapa y procedencia
 
-Las calles alcanzadas se dibujan como líneas, incluidos los tramos parciales, por debajo de las capas del catálogo; la marca del origen queda por encima. El orden se mantiene al añadir o reordenar capas y al cambiar de mapa base o de vista. Mientras haya resultado, la atribución del mapa cita el CDAU como producto modificado. El panel muestra la fecha de los datos de la red, el texto «Distancias aproximadas» y un enlace a las limitaciones de la ficha.
+Las calles alcanzadas se dibujan como líneas, incluidos los tramos parciales, por debajo de los recursos del catálogo; la marca del origen queda por encima. El orden se mantiene al añadir o reordenar recursos y al cambiar de mapa base o de vista. Mientras haya resultado, la atribución del mapa cita el CDAU como producto modificado. El panel muestra la fecha de los datos de la red, el texto «Distancias aproximadas» y un enlace a las limitaciones de la ficha.
 
 ### 11. Compartir
 
 - La URL de la barra del navegador nunca recibe el origen por sí sola.
 - Con un origen activo, el panel Compartir añade la casilla «Incluir el origen del área de influencia», **desmarcada** cada vez que se abre. Al marcarla, el enlace incluye `area=lon,lat,metros` (6 decimales, EPSG:4326).
 - Junto a la casilla se avisa de que el encuadre del enlace puede revelar la zona aunque no se marque.
-- Al abrir un enlace con `area` válido se abre la herramienta y se calcula cuando cargan las capas; después, `area` se retira de la barra de direcciones.
+- Al abrir un enlace con `area` válido se abre la herramienta y se calcula cuando cargan los recursos; después, `area` se retira de la barra de direcciones.
 - Un `area` mal formado, fuera de `CORDOBA_BBOX` o con una distancia no ofrecida se ignora con un aviso visible.
 - El origen no se guarda en el navegador ni se envía a ningún servicio para calcular. El buscador sigue consultando CartoCiudad como hoy.
 
 ### 12. Rendimiento en móvil
 
-Medido en un teléfono Android real de gama media, con el build de producción servido en la red local **antes de integrar la PR**, porque integrar en `master` despliega. Presupuesto, con la capa de contenedores (5.780 puntos) cargada:
+Medido en un teléfono Android real de gama media, con el build de producción servido en la red local **antes de integrar la PR**, porque integrar en `master` despliega. Presupuesto, con el recurso de contenedores (5.780 puntos) cargado:
 
 | Medida | Límite |
 |---|---|
@@ -170,7 +170,7 @@ Todo funciona con teclado, con foco visible y controles de al menos 44 × 44 px.
 
 Con la red y el catálogo publicados. «Lejos» es a más de 50 m de la red.
 
-| Capa | Elementos | Lejos | En zona aislada |
+| Recurso | Elementos | Lejos | En zona aislada |
 |---|---|---|---|
 | Farmacias (DERA) | 191 | 0 | 0 |
 | Centros de salud (DERA) | 21 | 0 | 0 |
@@ -181,9 +181,9 @@ Con la red y el catálogo publicados. «Lejos» es a más de 50 m de la red.
 | Edificios LOD1 de Noroeste / Santa Cruz / Las Quemadas | 1.370 / 386 / 442 | 13 / 3 / 125 | 0 / 0 / 0 |
 
 - Desde Las Tendillas, a 1.000 m: 1.291 tramos y 53,6 km de calles. Localizar y medir 43.894 portales a 2.000 m tarda 185 ms en Node en escritorio.
-- Casi todas las capas DERA son `MultiPoint`; hoy ninguna entidad tiene más de un punto.
+- Casi todos los recursos DERA son `MultiPoint`; hoy ninguna entidad tiene más de un punto.
 - Los 18 puntos de «Bus» rotulan tramos de carril con su longitud: **no son paradas**. En «Zona Azul» ocurre lo mismo con los tramos de aparcamiento.
-- Ocho capas de puntos no tienen atributo `nombre`, `name`, `denominacion` ni `razon_soci`; entre ellas, contenedores y paradas de autobús.
+- Ocho recursos de puntos no tienen atributo `nombre`, `name`, `denominacion` ni `razon_soci`; entre ellos, contenedores y paradas de autobús.
 
 ### Carencias
 
@@ -261,7 +261,7 @@ Se pueden entregar en dos PR; la primera no tiene efecto visible.
 |---|---|
 | Un enlace ausente en el CDAU alarga el camino y oculta un elemento cercano (recorrido 5 de la unidad 1: +149 %) | Textos de los criterios 5 y 6, calles visibles y limitaciones enlazadas |
 | Las cifras se leen como evaluación oficial de proximidad | Sin veredictos ni minutos; «aproximadas» siempre visible |
-| Datos de catálogo antiguos o duplicados | Recuento por capa, sin total; procedencia en el catálogo |
+| Datos de catálogo antiguos o duplicados | Recuento por recurso, sin total; procedencia en el catálogo |
 | Conflictos entre manejadores de clic | Un único modo de selección, con tests por aplicación |
 | Barra saturada en móvil | Comprobar a 320 px sobre las correcciones ya integradas de #214 (PR #272) |
 | Coincidencia con #263 y #268 en `src/viewer.ts` | Una unidad a la vez; rebase antes de empezar |
@@ -277,7 +277,7 @@ Salida de los gates, tabla del contraste independiente, recorridos adicionales, 
 - [ ] Recuentos coincidentes con el contraste independiente.
 - [ ] El origen no aparece en la URL, el almacenamiento ni peticiones externas sin que el usuario lo comparta.
 - [ ] «Cero» y «sin distancia calculable» no se presentan como ausencia.
-- [ ] Las capas mixtas no se cuentan y «Bus» no se presenta como paradas.
+- [ ] Los recursos mixtos no se cuentan y «Bus» no se presenta como paradas.
 - [ ] La herramienta funciona sin ratón y con alternativa tabular.
 - [ ] Recorridos adicionales fijados antes del cálculo y tiempos en móvil medidos antes de publicar.
 - [ ] La tabla del ADR 0012 coincide con `src/viewer-apps.ts`.

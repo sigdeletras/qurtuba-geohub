@@ -558,7 +558,7 @@ describe("capas sin descargar en el panel", () => {
     expect(casilla(PATIOS).getAttribute("aria-describedby")).toBe(estado().id);
     peticion("patios").fallar();
     await asentar();
-    expect(estado().textContent).toBe("No se pudo cargar. Actívala para reintentar.");
+    expect(estado().textContent).toBe("No se pudo cargar. Actívalo para reintentar.");
     expect(casilla(PATIOS).checked).toBe(false);
     expect(casilla(PATIOS).getAttribute("aria-describedby")).toBe(estado().id);
     expect(document.activeElement).toBe(casilla(PATIOS));

@@ -22,7 +22,7 @@ El visitante marca categorías en los gráficos o dibuja una zona, y ve en el ma
 - Ocultar edificios, comparar ámbitos o guardar filtros.
 - Filtrar por altura u otras variables, o escribir años y condiciones a mano.
 - Dibujar varias zonas, círculos o huecos; mover vértices de una zona terminada; importarla o exportarla.
-- Filtrar las capas del catálogo.
+- Filtrar los recursos del catálogo.
 - Modificar GeoJSON, manifiestos o pipeline, o añadir dependencias o servicios.
 
 ## Job story
@@ -116,7 +116,7 @@ Se conservan los siete colores, «Sin dato» (5 edificios) y la escala común a 
 
 Dada la vista 2D, cuando se pulsa «Filtrar por zona», entonces:
 
-- cada pulsación en el mapa añade un vértice y no selecciona edificios ni abre atributos de capas. Se puede desplazar y ampliar el mapa mientras se dibuja;
+- cada pulsación en el mapa añade un vértice y no selecciona edificios ni abre atributos de recursos. Se puede desplazar y ampliar el mapa mientras se dibuja;
 - un panel indica los vértices puestos y ofrece «Terminar», «Deshacer» y «Cancelar». También se termina pulsando el primer vértice;
 - «Terminar» exige entre 3 y 20 vértices, sin repetir ni lados que se crucen. Si no se puede terminar, se lee el motivo;
 - al terminar se aplica el filtro, el contorno queda visible sobre los edificios y se explica: «Se incluyen los edificios cuyo punto central está dentro de la zona». La ayuda aclara que una huella puede quedar parcialmente fuera;

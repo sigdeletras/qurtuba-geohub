@@ -1229,6 +1229,18 @@ main {
   flex: none;
 }
 
+.panel-close-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.gemelo-centrar-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
 .tool-label {
   white-space: nowrap;
 }
@@ -3064,7 +3076,6 @@ main {
   flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -3101,12 +3112,11 @@ main {
 }
 
 .viewer-search-icon {
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
   flex: none;
   fill: none;
   stroke: var(--muted);
-  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -3150,7 +3160,6 @@ main {
   color: var(--muted);
   cursor: pointer;
   font: inherit;
-  font-size: 1.4rem;
   line-height: 1;
 }
 
@@ -3388,7 +3397,6 @@ main {
   flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }

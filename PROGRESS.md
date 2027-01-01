@@ -58,6 +58,18 @@
 
 ## Registro de sesiones
 
+### Sesión 138
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: especificación y revisión con Claude Opus 5.6 (`claude-opus-5-6`); implementación delegada en `sonnet` (`claude-sonnet-5-6`, effort `medium`), sin escalado.
+- Objetivo: `iconografia-visor` (Issue #304, L1, `docs/specs/iconografia-visor.md`, aprobada por el mantenedor). Rama `feat/304-iconos-visor`.
+- Resultado: catálogo único `src/viewer-icons.ts` con 26 iconos y tests de convención. Consulta tiene dibujo propio, y los «×» del buscador y la lupa de la tabla usan los iconos comunes. El Gemelo urbano y la Vista aérea 3D heredan los iconos. Estado `passing`.
+- Evidencia: `./init.sh` en verde (828 tests de Vitest). Chromium en las tres aplicaciones a 320, 375, 768 y 1280 px, comparado con `206660f`: sin diferencias de atributos, texto, tamaño, posición, foco ni conducta fuera de lo previsto.
+- Limitación: sin lector de pantalla, móvil real, Firefox ni Safari. El glifo «⌖» de las sugerencias del buscador queda como excepción, pendiente de que el mantenedor la confirme.
+- Observado, sin cambios: en el Gemelo a 320 y 375 px, al cerrar un panel el foco no vuelve al botón que lo abrió. Ya ocurría en `206660f`.
+- Siguiente tarea: integrar la PR solo cuando `gemelo-dashboard` (#268) esté `accepted`; antes, actualizar la rama desde `master` y repetir las comprobaciones.
+
 ### Sesión 137
 
 - Fecha: 2027-01-01

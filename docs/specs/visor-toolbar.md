@@ -13,6 +13,10 @@
 
 Las dependencias tienen código integrado, pero sus estados formales son `in_progress`, `in_progress` y `passing`. Esta feature reutiliza su implementación sin asumir que estén aceptadas; la aprobación del alcance debe confirmar esta situación.
 
+## Nota de vigencia
+
+Los iconos de la botonera y de sus paneles se definen en el catálogo [`src/viewer-icons.ts`](../../src/viewer-icons.ts), según la [especificación de normalización de iconos](iconografia-visor.md) (#304).
+
 ## Objetivo
 
 Reunir el selector 2D/3D y las herramientas principales del visor en una única botonera horizontal flotante sobre el mapa. En 2D se activan directamente coordenadas, distancia, longitud y área; en 3D se activa directamente la consulta de coordenadas PNOA. Las acciones auxiliares y los resultados se mantienen en un panel contextual.

@@ -2197,13 +2197,13 @@
     ],
     "status": "not_started",
     "verification": [
-      "ADR aceptado sobre cómo se publican los datos sin eludir la protección de master.",
+      "Actualización según el ADR 0014: rama datos/openrta con un único commit, master intacto y permisos mínimos por trabajo.",
       "Sin descarga ni publicación cuando lastUpdateData no ha cambiado.",
       "Un fallo de captura o validación conserva la última versión correcta y avisa al mantenedor.",
       "Las bajas en la fuente se retiran de los datos publicados en la siguiente actualización.",
       "Validación independiente L2 con feature-validator."
     ],
     "evidence": [],
-    "notes": "Nivel L2. Issue #308, unidad 2 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. ADR docs/adr/0014-actualizacion-programada-de-datos.md aceptado el 2027-01-01. Sin especificación."
+    "notes": "Nivel L2. Issue #308, unidad 2 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. ADR docs/adr/0014-actualizacion-programada-de-datos.md aceptado el 2027-01-01. Especificación docs/specs/captura-programada-openrta.md aprobada el 2027-01-01. Implementación bloqueada hasta que alta-catalogo-openrta esté accepted."
   }
 ]

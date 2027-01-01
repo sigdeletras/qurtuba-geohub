@@ -9,6 +9,8 @@ cualquier fallo no cambian ni los datos publicados ni el índice, y si falla una
 escritura se restauran los ficheros ya sustituidos. Una categoría pequeña sin
 registros se retira del dataset.
 
+En la captura, una respuesta completa que no es JSON válido se descarga de nuevo.
+
 La respuesta de la API es un dato no confiable. Los mensajes y el informe citan
 solo códigos de inscripción e identificadores, nunca nombres ni direcciones.
 """
@@ -18,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sys
 import tempfile
 import time
 import urllib.error
@@ -35,7 +38,11 @@ from shapely.geometry import Point, shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
-from ..collector import CollectorError, _download_with_retries
+from ..collector import (
+    CollectorError,
+    _download_with_retries,
+    _TimeBudgetExceededError,
+)
 from .cdau import _replace_or_append
 from .extract import pipeline_version
 from .publish import (
@@ -65,6 +72,8 @@ INTEGER_DIGITS = {"coord_x": 6, "coord_y": 7}
 NUMBER = re.compile(r"[0-9]+(?:[.,][0-9]+)?")
 # Lo que se admite citar en un mensaje como código de inscripción.
 REGISTRATION_CODE = re.compile(r"[A-Za-z0-9/._-]{1,40}")
+# Tipo de contenido que se admite citar en un mensaje: lo decide el servidor.
+MEDIA_TYPE = re.compile(r"[a-z0-9.+_-]{1,60}/[a-z0-9.+_-]{1,60}")
 # Tipos declarables en la lista curada; ``null`` se admite siempre.
 FIELD_TYPES: dict[str, Callable[[Any], bool]] = {
     "string": lambda v: type(v) is str,
@@ -231,14 +240,24 @@ def _default_opener() -> Callable[..., Any]:
     return urllib.request.build_opener(_SameHostRedirect()).open
 
 
+class _InvalidJsonError(PublishError):
+    """La respuesta no es UTF-8 o JSON válido."""
+
+
 def _parse_json(content: bytes, what: str) -> Any:
     try:
         return json.loads(content.decode("utf-8"), parse_constant=_reject_constant)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise PublishError(
+        raise _InvalidJsonError(
             f"{what} no es JSON válido (¿respuesta truncada o HTML?): "
             f"{type(exc).__name__}."
         ) from exc
+
+
+def _safe_media_type(value: str | None) -> str:
+    if value is None:
+        return "no declarado"
+    return value if MEDIA_TYPE.fullmatch(value) else "no reconocido"
 
 
 def _check_search(data: Any) -> list[dict[str, Any]]:
@@ -302,31 +321,49 @@ def run_openrta_capture(
 
     with tempfile.TemporaryDirectory(dir=config.out_dir, prefix=".captura-") as tmp:
 
-        def fetch(target: str) -> bytes:
-            try:
-                downloaded = _download_with_retries(
-                    target,
-                    Path(tmp),
-                    max_bytes=MAX_BYTES,
-                    timeout_seconds=TIMEOUT_SECONDS,
-                    max_attempts=MAX_ATTEMPTS,
-                    retry_backoff_seconds=RETRY_BACKOFF_SECONDS,
-                    deadline=deadline,
-                    monotonic=time.monotonic,
-                    sleep=sleep,
-                    opener=open_url,
-                )
-            except CollectorError as exc:
-                raise PublishError(str(exc)) from exc
-            return downloaded.path.read_bytes()
+        def fetch(target: str, what: str) -> tuple[bytes, Any]:
+            """Contenido y JSON; repite la descarga si la respuesta no es válida."""
+            attempt = 0
+            while True:
+                attempt += 1
+                try:
+                    downloaded = _download_with_retries(
+                        target,
+                        Path(tmp),
+                        max_bytes=MAX_BYTES,
+                        timeout_seconds=TIMEOUT_SECONDS,
+                        max_attempts=MAX_ATTEMPTS,
+                        retry_backoff_seconds=RETRY_BACKOFF_SECONDS,
+                        deadline=deadline,
+                        monotonic=time.monotonic,
+                        sleep=sleep,
+                        opener=open_url,
+                    )
+                except (CollectorError, _TimeBudgetExceededError) as exc:
+                    raise PublishError(str(exc)) from exc
+                content = downloaded.path.read_bytes()
+                try:
+                    return content, _parse_json(content, what)
+                except _InvalidJsonError as exc:
+                    # Nunca el contenido: hay datos personales y el log es público.
+                    detail = (
+                        f"intento {attempt} de {MAX_ATTEMPTS}, {len(content)} bytes, "
+                        f"tipo de contenido "
+                        f"{_safe_media_type(downloaded.content_type)}"
+                    )
+                    print(f"{what}: respuesta no válida, {detail}.", file=sys.stderr)
+                    wait = RETRY_BACKOFF_SECONDS * (2 ** (attempt - 1))
+                    if attempt >= MAX_ATTEMPTS or wait >= deadline - time.monotonic():
+                        raise PublishError(f"{exc} Último {detail}.") from exc
+                    sleep(wait)
 
-        before = _parse_json(fetch(update_url), "lastUpdateData")
+        _, before = fetch(update_url, "lastUpdateData")
         if _parse_last_update(before) == known:
             return {"sin_cambios": True, "lastUpdateData": before["date"]}
-        content = fetch(url)
+        content, search = fetch(url, "La respuesta de búsqueda")
         consulted = (now or (lambda: datetime.now(UTC)))()
-        results = _check_search(_parse_json(content, "La respuesta de búsqueda"))
-        after = _parse_json(fetch(update_url), "lastUpdateData")
+        results = _check_search(search)
+        _, after = fetch(update_url, "lastUpdateData")
         _require(
             before == after,
             "lastUpdateData cambió durante la captura; vuelva a ejecutarla.",

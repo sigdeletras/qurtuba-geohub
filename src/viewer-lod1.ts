@@ -165,27 +165,16 @@ export type Lod1Attribute = {
   help?: string;
 };
 
+/** Ficha del edificio seleccionado, sobre el mapa. */
 export type Lod1SelectionPanel = {
   setEnabled: (enabled: boolean) => void;
-  setOpen: (open: boolean) => void;
   isOpen: () => boolean;
   show: (selection: Lod1Selection) => void;
-  /** Actualiza la ficha abierta sin cambiar el estado del panel ni el mensaje. */
+  /** Actualiza las direcciones de la ficha abierta sin rehacer el resto. */
   update: (selection: Lod1Selection) => void;
   setAddressStatus: (status: Lod1AddressStatus | "ready") => void;
-  clear: (message?: string) => void;
-  setLegend: (legend: Lod1Legend) => void;
-  setTheme: (mode: Lod1ColorMode) => void;
-  /** Muestra en el selector el ámbito activo; no emite el cambio. */
-  setAmbito: (id: string) => void;
-  /** Rellena el selector de ámbito y el aviso de ámbitos no disponibles. */
-  setAmbitos: (
-    loaded: readonly Lod1Ambito[],
-    unavailable: readonly Lod1Ambito[],
-  ) => void;
+  clear: () => void;
 };
-
-const DEFAULT_MESSAGE = "Selecciona un edificio en el mapa para ver su ficha.";
 
 const numberFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const areaFormat = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
@@ -1006,36 +995,58 @@ function constructionYearLabel(value: number | null): string {
 }
 
 export type Lod1FichaSection = {
-  id: "identity" | "location" | "use" | "volume" | "source";
+  id: "building" | "other";
   title: string;
+  /** Procedencia de las filas del grupo. */
+  source: string;
   rows: Lod1Attribute[];
 };
 
+/** Calidad de la altura tal como se muestra, sin explicar su causa. */
+function heightQualityNote(quality: string | null): string | null {
+  return quality === "baja" || quality === "suficiente" ? `Calidad: ${quality}` : null;
+}
+
 /**
- * Filas de la ficha que no dependen de la carga diferida de direcciones, agrupadas por
- * tema. El orden va de lo que identifica al edificio a lo que lo describe y, al final,
- * lo que permite comprobarlo. Las filas de dirección, barrio y distrito se insertan
- * después en «Identificación» y «Localización» (ver `renderAddress`).
+ * Filas de la ficha que no dependen de la carga diferida de direcciones: lo esencial
+ * («building») y lo que queda dentro de «Más datos» («other»). Las filas del CDAU y de
+ * DERA se insertan después (ver `renderAddress`).
  */
 export function formatLod1Sections(selection: Lod1Selection): Lod1FichaSection[] {
   const cadastreHref =
     selection.cadastreUrl ?? cadastralParcelUrl(selection.buildingId);
   const facadeImageUrl = selection.facadeImageUrl;
+  const quality = heightQualityNote(selection.quality);
   return [
     {
-      id: "identity",
-      title: "Identificación",
+      id: "building",
+      title: "Datos del edificio",
+      source: "Catastro y altimetría",
       rows: [
         {
           label: "Referencia catastral",
           value: selection.buildingId,
           href: cadastreHref,
         },
+        { label: "Uso prioritario", value: selection.useLabel, help: LOD1_USE_HELP },
+        {
+          label: "Fecha de construcción",
+          value: constructionYearLabel(selection.constructionYear),
+        },
+        {
+          label: "Altura",
+          value: `${numberFormat.format(selection.height)} m`,
+          help: LOD1_HEIGHT_HELP,
+          ...(quality ? { note: quality } : {}),
+        },
+        { label: "Plantas sobre rasante", value: countLabel(selection.floors) },
+        { label: "Inmuebles residenciales", value: countLabel(selection.dwellings) },
       ],
     },
     {
-      id: "location",
-      title: "Localización",
+      id: "other",
+      title: "Otros datos",
+      source: "Catastro y registro de ámbitos",
       rows: [
         {
           label: "Ámbito",
@@ -1044,31 +1055,7 @@ export function formatLod1Sections(selection: Lod1Selection): Lod1FichaSection[]
             ? { note: `Fuente: ${selection.ambitoFuente}` }
             : {}),
         },
-      ],
-    },
-    {
-      id: "use",
-      title: "Uso y construcción",
-      rows: [
-        { label: "Uso prioritario", value: selection.useLabel, help: LOD1_USE_HELP },
-        {
-          label: "Fecha de construcción",
-          value: constructionYearLabel(selection.constructionYear),
-        },
         { label: "Inmuebles", value: countLabel(selection.units) },
-        { label: "Inmuebles residenciales", value: countLabel(selection.dwellings) },
-      ],
-    },
-    {
-      id: "volume",
-      title: "Volumen",
-      rows: [
-        { label: "Plantas sobre rasante", value: countLabel(selection.floors) },
-        {
-          label: "Altura",
-          value: `${numberFormat.format(selection.height)} m`,
-          help: LOD1_HEIGHT_HELP,
-        },
         {
           label: "Superficie de huella",
           value: `${areaFormat.format(selection.footprint)} m²`,
@@ -1080,12 +1067,6 @@ export function formatLod1Sections(selection: Lod1Selection): Lod1FichaSection[]
               ? "No disponible"
               : `${areaFormat.format(selection.grossArea)} m²`,
         },
-      ],
-    },
-    {
-      id: "source",
-      title: "Fuente y comprobación",
-      rows: [
         {
           label: "Imagen de fachada",
           value: facadeImageUrl ? "Ver imagen en el Catastro" : "No disponible",
@@ -1143,7 +1124,8 @@ export function formatLod1AddressIdentityRows(
   return rows;
 }
 
-export function formatLod1AddressLocationRows(
+/** Barrio y distrito de los portales, según DERA. */
+export function formatLod1AddressDeraRows(
   address: Lod1AddressDetails,
 ): Lod1Attribute[] {
   const rows: Lod1Attribute[] = [
@@ -1155,8 +1137,18 @@ export function formatLod1AddressLocationRows(
       value: address.barrios.join(", "),
     });
   }
-  rows.push(
-    { label: "Distrito (DERA)", value: address.distrito ?? "Sin distrito en DERA" },
+  rows.push({
+    label: "Distrito (DERA)",
+    value: address.distrito ?? "Sin distrito en DERA",
+  });
+  return rows;
+}
+
+/** Código postal y sección censal de los portales, según el CDAU. */
+export function formatLod1AddressPostalRows(
+  address: Lod1AddressDetails,
+): Lod1Attribute[] {
+  return [
     {
       label: "Código postal",
       value:
@@ -1169,8 +1161,16 @@ export function formatLod1AddressLocationRows(
       value:
         address.sections.length > 0 ? address.sections.join(", ") : "No disponible",
     },
-  );
-  return rows;
+  ];
+}
+
+export function formatLod1AddressLocationRows(
+  address: Lod1AddressDetails,
+): Lod1Attribute[] {
+  return [
+    ...formatLod1AddressDeraRows(address),
+    ...formatLod1AddressPostalRows(address),
+  ];
 }
 
 export function formatLod1AddressRows(address: Lod1AddressDetails): Lod1Attribute[] {
@@ -1307,253 +1307,147 @@ function appendAttributeRow(
 }
 
 /**
- * Inserta las filas que dependen de la carga diferida de direcciones: «Dirección» (y la
- * información adicional) al principio de «Identificación», y barrio, distrito, código
- * postal y sección censal al final de «Localización». Solo toca esos nodos (marcados con
- * `data-lod1-async`), de modo que el resto de la ficha y el foco no se alteran.
+ * Pone las direcciones en la ficha: la cabecera, el grupo del CDAU y, en «Más datos»,
+ * el código postal, la sección censal, el barrio y el distrito. Solo toca esos nodos,
+ * de modo que el foco y el desplegable no se alteran cuando los datos llegan tarde.
  */
-function renderAddress(container: HTMLElement, selection: Lod1Selection): void {
-  for (const node of container.querySelectorAll(`[${ASYNC_ROW_ATTRIBUTE}]`)) {
+function renderAddress(panel: HTMLElement, selection: Lod1Selection): void {
+  for (const node of panel.querySelectorAll(`[${ASYNC_ROW_ATTRIBUTE}]`)) {
     node.remove();
   }
-  const identity = container.querySelector<HTMLElement>(
-    '[data-lod1-section="identity"] dl',
-  );
-  const location = container.querySelector<HTMLElement>(
-    '[data-lod1-section="location"] dl',
-  );
-  if (!identity || !location) {
-    return;
-  }
+  const group = (id: string): HTMLElement =>
+    panel.querySelector<HTMLElement>(`[data-lod1-section="${id}"]`)!;
+  const append = (id: string, rows: readonly Lod1Attribute[]): void => {
+    const list = group(id).querySelector<HTMLElement>("dl")!;
+    for (const row of rows) {
+      appendAttributeRow(list, row, null, true);
+    }
+  };
   const address = selection.address;
-  const holder = document.createElement("dl");
+  const details = address.status === "ready" && address.count > 0 ? address : null;
+  const heading = details?.summary ? formatAddressText(details.summary) : null;
 
-  if (address.status !== "ready" || address.count === 0) {
-    const note =
+  panel.querySelector("#lod1-selection-kicker")!.textContent = heading
+    ? details!.count > 1
+      ? "Direcciones"
+      : "Dirección"
+    : "Referencia catastral";
+  panel.querySelector("#lod1-selection-heading")!.textContent =
+    heading ?? selection.buildingId;
+
+  for (const id of ["postal", "dera"]) {
+    group(id).hidden = details === null;
+  }
+  if (!details) {
+    const note = document.createElement("p");
+    note.className = "gemelo-ficha-estado";
+    note.setAttribute(ASYNC_ROW_ATTRIBUTE, "");
+    note.textContent =
       address.status === "pending"
         ? LOD1_ADDRESS_PENDING_MESSAGE
         : address.status === "unavailable"
           ? `${LOD1_ADDRESS_UNAVAILABLE_MESSAGE}.`
           : LOD1_NO_ADDRESS_MESSAGE;
-    appendAttributeRow(holder, { label: "Dirección", value: note }, null, true);
-    identity.prepend(...Array.from(holder.children));
+    group("address").querySelector("dl")!.before(note);
     return;
   }
+  // La dirección ya encabeza la ficha: no se repite en las filas.
+  append("address", formatLod1AddressIdentityRows(details).slice(heading ? 1 : 0));
+  append("postal", formatLod1AddressPostalRows(details));
+  append("dera", formatLod1AddressDeraRows(details));
+}
 
-  for (const row of formatLod1AddressIdentityRows(address)) {
-    appendAttributeRow(holder, row, null, true);
-  }
-  identity.prepend(...Array.from(holder.children));
-  const tail = document.createElement("dl");
-  for (const row of formatLod1AddressLocationRows(address)) {
-    appendAttributeRow(tail, row, null, true);
-  }
-  location.append(...Array.from(tail.children));
+/** Grupo de la ficha: encabezado, filas y, en texto, su fuente. */
+function createFichaGroup(
+  id: string,
+  title: string,
+  source: string,
+): { wrapper: HTMLElement; list: HTMLElement } {
+  const wrapper = document.createElement("section");
+  wrapper.className = "lod1-ficha-section";
+  wrapper.dataset.lod1Section = id;
+  const heading = document.createElement("h3");
+  heading.className = "lod1-address-heading";
+  heading.id = `lod1-section-${id}`;
+  heading.textContent = title;
+  const list = document.createElement("dl");
+  list.className = "lod1-attributes";
+  list.setAttribute("aria-labelledby", heading.id);
+  const footer = document.createElement("p");
+  footer.className = "gemelo-fuente";
+  footer.textContent = `Fuente: ${source}`;
+  wrapper.append(heading, list, footer);
+  return { wrapper, list };
 }
 
 export function createLod1SelectionPanel(
   root: HTMLElement,
-  options: {
-    onClear: () => void;
-    onThemeChange?: (mode: Lod1ColorMode) => void;
-    onCenter?: () => void;
-    onAmbitoChange?: (ambitoId: string) => void;
-  },
+  options: { onClose: () => void },
 ): Lod1SelectionPanel {
   const panel = root.querySelector<HTMLElement>("#lod1-selection");
   const fields = root.querySelector<HTMLElement>("#lod1-selection-fields");
-  const message = root.querySelector<HTMLElement>("#lod1-selection-status");
-  const announcement = root.querySelector<HTMLElement>("#lod1-selection-announcement");
-  const centerButton = root.querySelector<HTMLButtonElement>(
-    '[data-lod1-action="center"]',
-  );
   const closeButton = root.querySelector<HTMLButtonElement>(
     '[data-lod1-action="close"]',
   );
-  const ambitoSelect = root.querySelector<HTMLSelectElement>("#lod1-ambito-select");
-  const ambitosNotice = root.querySelector<HTMLElement>("#lod1-ambitos-notice");
-  const panelToggle = root.querySelector<HTMLButtonElement>("#lod1-panel-toggle");
-  const themeButtons = Array.from(
-    root.querySelectorAll<HTMLButtonElement>("[data-lod1-theme]"),
-  );
-  const legendContainer = root.querySelector<HTMLDetailsElement>(".lod1-legend");
-  const legendTitle = root.querySelector<HTMLElement>("#lod1-legend-title");
-  const legendList = root.querySelector<HTMLElement>("#lod1-legend-list");
   const addressNotice = root.querySelector<HTMLElement>("#lod1-address-notice");
 
-  if (!panel || !fields || !message) {
-    throw new Error("No se encontró el panel LOD1 del visor.");
-  }
-
-  // En pantallas pequeñas la leyenda empieza plegada para dejar espacio al mapa.
-  if (
-    legendContainer &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(min-width: 741px)").matches
-  ) {
-    legendContainer.open = true;
+  if (!panel || !fields) {
+    throw new Error("No se encontró la ficha LOD1 del visor.");
   }
 
   let enabled = false;
-  let openState = true;
   let shownBuildingId: string | null = null;
 
-  const syncVisibility = (): void => {
-    panel.hidden = !(enabled && openState);
-    panelToggle?.setAttribute("aria-expanded", String(enabled && openState));
-  };
-
-  const clear = (nextMessage: string = DEFAULT_MESSAGE): void => {
+  const clear = (): void => {
     fields.replaceChildren();
     shownBuildingId = null;
-    message.textContent = nextMessage;
-    message.hidden = false;
-    if (announcement) {
-      announcement.textContent = "";
-    }
+    panel.hidden = true;
   };
 
   const renderSelection = (selection: Lod1Selection): void => {
-    fields.replaceChildren();
+    const [building, other] = formatLod1Sections(selection) as [
+      Lod1FichaSection,
+      Lod1FichaSection,
+    ];
     let helpCount = 0;
-    for (const section of formatLod1Sections(selection)) {
-      const wrapper = document.createElement("section");
-      wrapper.className = "lod1-ficha-section";
-      wrapper.dataset.lod1Section = section.id;
-      const heading = document.createElement("h3");
-      heading.className = "lod1-address-heading";
-      heading.id = `lod1-section-${section.id}`;
-      heading.textContent = section.title;
-      const list = document.createElement("dl");
-      list.className = "lod1-attributes";
-      list.setAttribute("aria-labelledby", heading.id);
+    const fill = (section: Lod1FichaSection): HTMLElement => {
+      const { wrapper, list } = createFichaGroup(
+        section.id,
+        section.title,
+        section.source,
+      );
       for (const row of section.rows) {
         if (row.help) {
           helpCount += 1;
         }
         appendAttributeRow(list, row, row.help ? `lod1-help-${helpCount}` : null);
       }
-      wrapper.append(heading, list);
-      fields.append(wrapper);
-    }
-    renderAddress(fields, selection);
+      return wrapper;
+    };
+    const address = createFichaGroup("address", "Dirección", "CDAU").wrapper;
+    address.querySelector("h3")!.classList.add("visually-hidden");
+    const more = document.createElement("details");
+    more.className = "gemelo-ficha-mas";
+    const summary = document.createElement("summary");
+    summary.textContent = "Más datos";
+    more.append(
+      summary,
+      createFichaGroup("postal", "Dirección postal", "CDAU").wrapper,
+      createFichaGroup("dera", "Barrio y distrito", "DERA").wrapper,
+      fill(other),
+    );
+    fields.replaceChildren(address, fill(building), more);
+    renderAddress(panel, selection);
     shownBuildingId = selection.buildingId;
   };
 
-  const setLegend = (legend: Lod1Legend): void => {
-    if (legendTitle) {
-      legendTitle.textContent = legend.title;
-    }
-    if (!legendList) {
-      return;
-    }
-    legendList.replaceChildren();
-    for (const item of legend.items) {
-      const entry = document.createElement("li");
-      const swatch = document.createElement("span");
-      swatch.className = "lod1-legend-swatch";
-      swatch.style.background = item.color;
-      entry.append(swatch, item.label);
-      legendList.append(entry);
-    }
-  };
-
-  const setTheme = (mode: Lod1ColorMode): void => {
-    for (const button of themeButtons) {
-      button.setAttribute("aria-pressed", String(button.dataset.lod1Theme === mode));
-    }
-  };
-
-  const setAmbitos = (
-    loaded: readonly Lod1Ambito[],
-    unavailable: readonly Lod1Ambito[],
-  ): void => {
-    if (ambitoSelect) {
-      const previous = ambitoSelect.value;
-      ambitoSelect.replaceChildren();
-      for (const ambito of loaded) {
-        const option = document.createElement("option");
-        option.value = ambito.id;
-        option.textContent = formatAmbito(ambito);
-        ambitoSelect.append(option);
-      }
-      if (loaded.some((ambito) => ambito.id === previous)) {
-        ambitoSelect.value = previous;
-      }
-    }
-    if (ambitosNotice) {
-      ambitosNotice.hidden = unavailable.length === 0;
-      ambitosNotice.textContent =
-        unavailable.length === 0
-          ? ""
-          : `Ámbitos no disponibles: ${unavailable.map((ambito) => ambito.nombre).join(", ")}.`;
-    }
-  };
-
-  for (const button of themeButtons) {
-    button.addEventListener("click", () => {
-      const mode = button.dataset.lod1Theme;
-      if (mode !== "use" && mode !== "dwellings" && mode !== "construction") {
-        return;
-      }
-      setTheme(mode);
-      options.onThemeChange?.(mode);
-    });
-  }
-
-  /** Deselecciona (si hay selección) y avisa al visor para repintar la capa. */
-  const deselect = (): boolean => {
-    if (shownBuildingId === null) {
-      return false;
-    }
-    clear();
-    options.onClear();
-    return true;
-  };
-  panel.addEventListener("keydown", (event: KeyboardEvent) => {
-    // Escape dentro de una ayuda solo cierra la burbuja.
-    if (
-      event.key !== "Escape" ||
-      (event.target instanceof Element && event.target.closest(".lod1-help-term"))
-    ) {
-      return;
-    }
-    if (deselect()) {
-      event.preventDefault();
-      const active = document.activeElement;
-      if (!active || active === document.body || !panel.contains(active)) {
-        panelToggle?.focus();
-      }
-    }
-  });
-  centerButton?.addEventListener("click", () => {
-    options.onCenter?.();
-  });
-  ambitoSelect?.addEventListener("change", () => {
-    options.onAmbitoChange?.(ambitoSelect.value);
-  });
-  panelToggle?.addEventListener("click", () => {
-    if (!enabled) {
-      return;
-    }
-    openState = !openState;
-    if (!openState) {
-      deselect();
-    }
-    syncVisibility();
-  });
   closeButton?.addEventListener("click", () => {
-    if (!enabled) {
-      return;
+    if (shownBuildingId !== null) {
+      options.onClose();
     }
-    openState = false;
-    deselect();
-    syncVisibility();
-    panelToggle?.focus();
   });
 
   clear();
-  syncVisibility();
 
   return {
     setEnabled: (nextEnabled: boolean): void => {
@@ -1561,29 +1455,18 @@ export function createLod1SelectionPanel(
       if (!nextEnabled) {
         clear();
       }
-      syncVisibility();
     },
-    setOpen: (nextOpen: boolean): void => {
-      openState = nextOpen;
-      syncVisibility();
-    },
-    isOpen: (): boolean => enabled && openState,
+    isOpen: (): boolean => !panel.hidden,
     show: (selection: Lod1Selection): void => {
       if (!enabled) {
         return;
       }
       renderSelection(selection);
-      message.hidden = true;
-      if (announcement) {
-        announcement.textContent = `Edificio ${selection.buildingId} seleccionado.`;
-      }
-      openState = true;
-      syncVisibility();
+      panel.hidden = false;
     },
     update: (selection: Lod1Selection): void => {
       if (enabled && shownBuildingId === selection.buildingId) {
-        // Solo las filas de dirección: el resto de la ficha (y el foco) no se toca.
-        renderAddress(fields, selection);
+        renderAddress(panel, selection);
       }
     },
     setAddressStatus: (status: Lod1AddressStatus | "ready"): void => {
@@ -1595,13 +1478,5 @@ export function createLod1SelectionPanel(
         status === "unavailable" ? `${LOD1_ADDRESS_UNAVAILABLE_MESSAGE}.` : "";
     },
     clear,
-    setLegend,
-    setTheme,
-    setAmbitos,
-    setAmbito: (id: string): void => {
-      if (ambitoSelect) {
-        ambitoSelect.value = id;
-      }
-    },
   };
 }

@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import { crearEstadoVisor } from "./viewer-capabilities";
 import { renderViewerLayout } from "./viewer";
 import {
-  createLod1SelectionPanel,
   lod1ConstructionColor,
   parseLod1Collection,
   type Lod1BuildingFeature,
@@ -19,9 +18,10 @@ import {
   rgbaCss,
 } from "./viewer-lod1-legend";
 import {
-  createLod1StatsPanel,
+  createLod1Dashboard,
   lod1FeatureCenter,
   lod1PointInBounds,
+  resumirCalidadLod1Ambito,
   summarizeLod1Ambito,
   type Lod1StatsSummary,
 } from "./viewer-lod1-stats";
@@ -95,7 +95,14 @@ const CONSTRUCTION_SCALE: Lod1ConstructionScale = {
 };
 
 function sampleSummary(): Lod1StatsSummary {
-  const collection: Lod1Collection = {
+  return summarizeLod1Ambito(sampleCollection(), "noroeste", {
+    dwellingScale: DWELLING_SCALE,
+    constructionScale: CONSTRUCTION_SCALE,
+  });
+}
+
+function sampleCollection(): Lod1Collection {
+  return {
     type: "FeatureCollection",
     features: [
       featureAt(-4.795, 37.891, { building_id: "A" }),
@@ -124,10 +131,20 @@ function sampleSummary(): Lod1StatsSummary {
       }),
     ],
   };
-  return summarizeLod1Ambito(collection, "noroeste", {
-    dwellingScale: DWELLING_SCALE,
-    constructionScale: CONSTRUCTION_SCALE,
-  });
+}
+
+function montarDashboard() {
+  const root = document.createElement("div");
+  renderViewerLayout(
+    root,
+    crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
+    GEMELO,
+  );
+  const onThemeChange = vi.fn();
+  const dashboard = createLod1Dashboard(root, { onThemeChange });
+  const chart = (tema: string): HTMLElement =>
+    root.querySelector<HTMLElement>(`.gemelo-chart[data-tema="${tema}"]`)!;
+  return { root, dashboard, chart, onThemeChange };
 }
 
 describe("geometría y filtrado del resumen LOD1", () => {
@@ -280,325 +297,144 @@ describe("histograma de fecha de construcción por décadas", () => {
     expect(constructions.medianYear).toBe(1972);
   });
 
-  it("muestra solo marcas de décadas cuando hay muchas barras y una tabla accesible", () => {
-    const root = document.createElement("div");
-    renderViewerLayout(
-      root,
-      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
-      GEMELO,
-    );
-    const panel = createLod1StatsPanel(root);
+  it("muestra una barra por década, el sin dato y una tabla accesible", () => {
+    const { dashboard, chart } = montarDashboard();
     const collection = decadeCollection();
-    panel.update(summarizeLod1Ambito(collection, "noroeste"), LOD1_AMBITO_NOROESTE);
+    dashboard.update(
+      summarizeLod1Ambito(collection, "noroeste"),
+      LOD1_AMBITO_NOROESTE,
+      resumirCalidadLod1Ambito(collection, "noroeste"),
+    );
 
-    const section = root.querySelectorAll(".lod1-stats-chart")[2];
-    expect(section?.querySelector("h3")?.textContent).toBe("Fecha de construcción");
-    expect(section?.querySelector(".lod1-stats-chart-meta")?.textContent).toBe(
+    const section = chart("construction");
+    expect(section.querySelector("h3")?.textContent).toBe("Década de construcción");
+    expect(section.querySelector(".gemelo-chart-meta")?.textContent).toBe(
       "Fecha de construcción entre 1900 y 2026 · mediana 1972",
     );
-    expect(section?.querySelector(".lod1-stats-chart-note")?.textContent).toBe(
-      "Catastro informa solo el año de construcción. Sin dato: 1 edificios.",
+    expect(section.textContent).toContain(
+      "Catastro informa solo el año de construcción.",
     );
-    const svg = section?.querySelector("svg");
-    expect(svg?.querySelectorAll("text.lod1-stats-svg-label")).toHaveLength(0);
-    expect(
-      Array.from(svg?.querySelectorAll("text.lod1-stats-svg-tick") ?? []).map(
-        (tick) => tick.textContent,
-      ),
-    ).toEqual(["1900", "1960", "2020"]);
-    expect(svg?.getAttribute("aria-label")).toContain("por décadas");
-
-    const table = Array.from(root.querySelectorAll("#lod1-stats-table table")).at(-1);
+    const bars = section.querySelectorAll<HTMLElement>(".gemelo-bar");
+    expect(bars).toHaveLength(14);
+    expect(bars[6]?.dataset).toMatchObject({ categoria: "1960", edificios: "2" });
+    expect(bars[13]?.dataset).toMatchObject({
+      categoria: "sin-dato",
+      edificios: "1",
+    });
+    const table = section.querySelector("details table");
     expect(table?.querySelectorAll("tbody tr")).toHaveLength(14);
     expect(table?.textContent).toContain("1960–1969");
+    expect(section.querySelector("details summary")?.textContent).toBe(
+      "Ver datos en tabla",
+    );
   });
 });
 
-describe("panel de resumen LOD1", () => {
-  it("solo se renderiza en la aplicación LOD1, cerrado de inicio", () => {
-    const root = document.createElement("div");
-    renderViewerLayout(
-      root,
-      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
-      GEMELO,
+describe("indicadores y gráficos del Gemelo", () => {
+  it("solo se renderizan en el Gemelo, sin panel plegable y con su advertencia", () => {
+    const { root } = montarDashboard();
+
+    expect(root.querySelector("#gemelo-indicadores")).not.toBeNull();
+    expect(root.querySelectorAll(".gemelo-chart")).toHaveLength(3);
+    expect(root.querySelector(".gemelo-calidad")?.textContent).toContain(
+      "No es una estadística oficial",
     );
-
-    const toggle = root.querySelector<HTMLButtonElement>("#lod1-stats-toggle");
-    const panel = root.querySelector<HTMLElement>("#lod1-stats-panel");
-    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
-    expect(toggle?.getAttribute("aria-controls")).toBe("lod1-stats-panel");
-    expect(toggle?.closest(".viewer-toolbar")).not.toBeNull();
-    expect(panel?.hidden).toBe(true);
-    expect(panel?.textContent).toContain("no es una estadística oficial");
-
-    const otras = document.createElement("div");
-    renderViewerLayout(otras, crearEstadoVisor({ vista: "2d" }), GEMELO);
-    expect(otras.querySelector("#lod1-stats-toggle")).toBeNull();
-    expect(otras.querySelector("#lod1-stats-panel")).toBeNull();
+    expect(root.querySelector("#lod1-stats-toggle")).toBeNull();
+    expect(root.querySelector("#lod1-panel-toggle")).toBeNull();
   });
 
-  it("pliega y despliega Edificios y Resumen de forma independiente", () => {
-    const root = document.createElement("div");
-    renderViewerLayout(
-      root,
-      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
-      GEMELO,
-    );
-    const selectionPanel = createLod1SelectionPanel(root, { onClear: vi.fn() });
-    const statsPanel = createLod1StatsPanel(root);
-    const selectionToggle = root.querySelector<HTMLButtonElement>("#lod1-panel-toggle");
-    const statsToggle = root.querySelector<HTMLButtonElement>("#lod1-stats-toggle");
-    const selectionContainer = root.querySelector<HTMLElement>("#lod1-selection");
-    const statsContainer = root.querySelector<HTMLElement>("#lod1-stats-panel");
+  it("muestra la calidad del ámbito y omite los excluidos si no constan", () => {
+    const { root, dashboard } = montarDashboard();
+    const calidad = resumirCalidadLod1Ambito(sampleCollection(), "noroeste");
+    const lista = () => root.querySelector("#gemelo-calidad-lista")?.textContent ?? "";
 
-    expect(root.querySelector("#menu-edificios")).toBeNull();
-    expect(selectionToggle?.getAttribute("aria-controls")).toBe("lod1-selection");
-    expect(statsToggle?.getAttribute("aria-controls")).toBe("lod1-stats-panel");
-
-    selectionPanel.setEnabled(true);
-    expect(selectionContainer?.hidden).toBe(false);
-    expect(selectionToggle?.getAttribute("aria-expanded")).toBe("true");
-    expect(statsContainer?.hidden).toBe(true);
-
-    statsToggle?.click();
-    expect(statsPanel.isOpen()).toBe(true);
-    expect(statsContainer?.hidden).toBe(false);
-    expect(statsToggle?.getAttribute("aria-expanded")).toBe("true");
-    expect(selectionContainer?.hidden).toBe(false);
-    expect(selectionToggle?.getAttribute("aria-expanded")).toBe("true");
-
-    selectionToggle?.click();
-    expect(selectionPanel.isOpen()).toBe(false);
-    expect(selectionContainer?.hidden).toBe(true);
-    expect(selectionToggle?.getAttribute("aria-expanded")).toBe("false");
-    expect(statsPanel.isOpen()).toBe(true);
-    expect(statsContainer?.hidden).toBe(false);
-
-    selectionToggle?.click();
-    expect(selectionPanel.isOpen()).toBe(true);
-    expect(selectionContainer?.hidden).toBe(false);
-    expect(statsPanel.isOpen()).toBe(true);
-
-    statsToggle?.click();
-    expect(statsPanel.isOpen()).toBe(false);
-    expect(statsContainer?.hidden).toBe(true);
-    expect(selectionContainer?.hidden).toBe(false);
-  });
-
-  it("Escape solo cierra el panel con el foco dentro de él", () => {
-    const root = document.createElement("div");
-    document.body.appendChild(root);
-    renderViewerLayout(
-      root,
-      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
-      GEMELO,
-    );
-    const panel = createLod1StatsPanel(root);
-    root.querySelector<HTMLButtonElement>("#lod1-stats-toggle")?.click();
-    const escape = () => new KeyboardEvent("keydown", { key: "Escape", bubbles: true });
-
-    document.body.dispatchEvent(escape());
-    root.querySelector("#cordoba-map")?.dispatchEvent(escape());
-    expect(panel.isOpen()).toBe(true);
-
-    root.querySelector("#lod1-stats-close")?.dispatchEvent(escape());
-    expect(panel.isOpen()).toBe(false);
-    root.remove();
-  });
-
-  it("show abre sin avisar ni mover el foco", () => {
-    const root = document.createElement("div");
-    renderViewerLayout(
-      root,
-      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
-      GEMELO,
-    );
-    const onOpen = vi.fn();
-    const panel = createLod1StatsPanel(root, { onOpen });
-    panel.show();
-
-    expect(panel.isOpen()).toBe(true);
-    expect(onOpen).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(document.body);
-  });
-
-  it("muestra el universo del ámbito y omite los excluidos si no constan", () => {
-    const root = document.createElement("div");
-    renderViewerLayout(
-      root,
-      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
-      GEMELO,
-    );
-    const panel = createLod1StatsPanel(root);
-    const universe = () =>
-      root.querySelector("#lod1-stats-universe")?.textContent ?? "";
-
-    panel.update(sampleSummary(), LOD1_AMBITO_NOROESTE);
-    expect(universe()).toContain("Excluidos por falta de altimetría: 7.");
-    expect(universe()).toContain("Con altura de calidad «baja»: 3.");
-    expect(universe()).toContain("no es el límite oficial del distrito");
-    expect(root.querySelector("#lod1-stats-charts")?.textContent).toContain(
-      "1 de 3 edificios tiene inmuebles residenciales.",
+    dashboard.update(sampleSummary(), LOD1_AMBITO_NOROESTE, calidad);
+    expect(lista()).toContain("Edificios publicados: 3.");
+    expect(lista()).toContain("Excluidos por falta de altimetría: 7.");
+    expect(lista()).toContain("Con altura de calidad «baja»: 3 (100 %).");
+    expect(lista()).toContain("Sin año de construcción: 1.");
+    expect(lista()).toContain("Sin uso declarado: 0.");
+    expect(lista()).toContain("no es el límite oficial del distrito");
+    expect(root.querySelector('[data-kpi="inmuebles"]')?.textContent).toContain(
+      "1 de 3 edificios tiene inmuebles residenciales",
     );
 
     const sinDato: Lod1Ambito = {
       ...LOD1_AMBITO_NOROESTE,
       id: "santa-cruz",
       nombre: "Santa Cruz",
+      fuente: "DERA T07_07_NucleosUrbanos_pol",
     };
     delete sinDato.excluidos;
-    panel.update(sampleSummary(), sinDato);
-    expect(universe()).not.toContain("Excluidos");
-    expect(universe()).not.toContain("límite oficial");
-    expect(root.querySelector("#lod1-stats-scope")?.textContent).toBe(
-      "Santa Cruz: 3 edificios",
-    );
+    dashboard.update(sampleSummary(), sinDato, calidad);
+    expect(lista()).not.toContain("Excluidos");
+    expect(lista()).not.toContain("límite oficial");
   });
 
-  it("abre, carga, actualiza y cierra con botón, Escape y estado vacío", () => {
-    const root = document.createElement("div");
-    renderViewerLayout(
-      root,
-      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
-      GEMELO,
-    );
-    const onOpen = vi.fn();
-    const panel = createLod1StatsPanel(root, { onOpen });
-    const toggle = root.querySelector<HTMLButtonElement>("#lod1-stats-toggle");
-    const element = root.querySelector<HTMLElement>("#lod1-stats-panel");
-    const closeButton = root.querySelector<HTMLButtonElement>("#lod1-stats-close");
-    const scope = root.querySelector<HTMLElement>("#lod1-stats-scope");
-    const kpis = root.querySelector<HTMLElement>("#lod1-stats-kpis");
-    const charts = root.querySelector<HTMLElement>("#lod1-stats-charts");
-    const details = root.querySelector<HTMLElement>("#lod1-stats-table-details");
-    const table = root.querySelector<HTMLElement>("#lod1-stats-table");
+  it("carga sin ceros, actualiza, informa del fallo y del ámbito vacío", () => {
+    const { root, dashboard, chart } = montarDashboard();
+    const kpis = root.querySelector<HTMLElement>("#gemelo-kpis")!;
+    const detalles = () =>
+      Array.from(root.querySelectorAll<HTMLElement>(".gemelo-datos"));
 
-    expect(panel.isOpen()).toBe(false);
-    expect(element?.hidden).toBe(true);
-    expect(charts?.textContent).toContain("Sin edificios en el ámbito.");
+    expect(kpis.textContent).toBe("Cargando datos de la capa LOD1…");
+    expect(root.querySelector(".gemelo-graficos")?.textContent).not.toContain("0 ");
+    expect(detalles().every((item) => item.hidden)).toBe(true);
 
-    toggle?.click();
-    expect(panel.isOpen()).toBe(true);
-    expect(element?.hidden).toBe(false);
-    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
-    expect(onOpen).toHaveBeenCalledTimes(1);
-
-    panel.setLoading();
-    expect(scope?.textContent).toContain("Cargando datos de la capa LOD1");
-    expect(kpis?.childElementCount).toBe(0);
-    expect(charts?.textContent).toContain("Cargando datos de la capa LOD1");
-    expect(details?.hidden).toBe(true);
-
-    panel.setError("No se pudieron cargar los datos del piloto LOD1.");
-    expect(scope?.textContent).toBe("Resumen no disponible");
-    expect(charts?.textContent).toContain(
-      "No se pudieron cargar los datos del piloto LOD1.",
-    );
-
-    const summary = sampleSummary();
-    panel.update(summary, LOD1_AMBITO_NOROESTE);
-    expect(scope?.textContent).toBe("Noroeste (zona piloto): 3 edificios");
-    const cards = Array.from(kpis?.querySelectorAll(".lod1-stats-kpi") ?? []);
-    expect(cards).toHaveLength(3);
-    expect(cards[0]?.textContent).toContain("Edificios");
-    expect(cards[0]?.textContent).toContain("3");
-    expect(cards[1]?.textContent).toContain("Inmuebles residenciales");
-    expect(cards[1]?.textContent).toContain("4");
-    expect(cards[1]?.textContent).toContain("Mediana 2");
-    expect(cards[2]?.textContent).toContain("Altura");
-    expect(cards[2]?.textContent).toContain("8 m");
-    expect(cards[2]?.textContent).toContain("Máx. 12 m");
-
-    const chartSections = Array.from(
-      charts?.querySelectorAll(".lod1-stats-chart") ?? [],
-    );
-    expect(
-      chartSections.map((section) => section.querySelector("h3")?.textContent),
-    ).toEqual([
-      "Uso prioritario",
-      "Inmuebles residenciales por tramos",
-      "Fecha de construcción",
-    ]);
-    const useRows = Array.from(
-      chartSections[0]?.querySelectorAll(".lod1-stats-bar-row") ?? [],
-    );
-    expect(useRows).toHaveLength(3);
-    expect(useRows[0]?.getAttribute("aria-label")).toContain("Comercio: 1 edificios");
-    expect(
-      useRows[0]?.querySelector<HTMLElement>(".lod1-stats-bar-fill")?.style
-        .background ?? "",
-    ).toContain("rgba(198, 118, 58");
-    expect(chartSections[2]?.textContent).toContain(
-      "Fecha de construcción entre 2001 y 2012 · mediana 2007",
-    );
-    expect(chartSections[2]?.textContent).toContain(
-      "Catastro informa solo el año de construcción.",
-    );
-    expect(chartSections[2]?.textContent).toContain("Sin dato: 1 edificios");
-    expect(chartSections[2]?.textContent).not.toContain("administrativa");
-    expect(charts?.textContent).not.toContain("Fecha de edición");
-
-    const svgs = Array.from(
-      charts?.querySelectorAll<SVGSVGElement>(".lod1-stats-svg") ?? [],
-    );
-    expect(svgs).toHaveLength(2);
-    expect(svgs[0]?.querySelectorAll("rect.lod1-stats-svg-bar")).toHaveLength(3);
-    expect(svgs[1]?.querySelectorAll("rect.lod1-stats-svg-bar")).toHaveLength(2);
-    expect(svgs[0]?.querySelectorAll("circle.lod1-stats-svg-empty-bar")).toHaveLength(
-      6,
-    );
-    expect(svgs[1]?.querySelectorAll("circle.lod1-stats-svg-empty-bar")).toHaveLength(
-      1,
-    );
-    expect(svgs[1]?.querySelectorAll("text.lod1-stats-svg-label")).toHaveLength(3);
-    expect(svgs[1]?.textContent).toContain("2000");
-    expect(svgs[1]?.textContent).toContain("2020");
-    expect(svgs[1]?.getAttribute("aria-label")).toContain("mediana");
-
-    expect(details?.hidden).toBe(false);
-    const tables = Array.from(table?.querySelectorAll("table") ?? []);
-    expect(tables).toHaveLength(3);
-    expect(tables[0]?.querySelector("caption")?.textContent).toBe("Uso prioritario");
-    expect(tables[1]?.querySelectorAll("tbody tr")).toHaveLength(9);
-    expect(tables[1]?.textContent).toContain("Sin dato");
-    expect(tables[2]?.querySelector("caption")?.textContent).toBe(
-      "Fecha de construcción",
-    );
-    expect(
-      Array.from(tables[2]?.querySelectorAll("thead th") ?? []).map(
-        (cell) => cell.textContent,
-      ),
-    ).toEqual(["Década", "Edificios"]);
-    expect(tables[2]?.querySelectorAll("tbody tr")).toHaveLength(4);
-    expect(tables[2]?.textContent).toContain("2000–2009");
-    expect(tables[2]?.textContent).toContain("Sin dato");
-
-    panel.update(
-      summarizeLod1Ambito({ type: "FeatureCollection", features: [] }, "noroeste"),
+    dashboard.update(
+      sampleSummary(),
       LOD1_AMBITO_NOROESTE,
+      resumirCalidadLod1Ambito(sampleCollection(), "noroeste"),
     );
-    expect(scope?.textContent).toBe("Noroeste (zona piloto): 0 edificios");
-    expect(charts?.textContent).toContain("Sin edificios en el ámbito.");
-    expect(charts?.querySelector(".lod1-stats-svg")).toBeNull();
-    expect(table?.childElementCount).toBe(0);
-    expect(details?.hidden).toBe(true);
-
-    closeButton?.click();
-    expect(panel.isOpen()).toBe(false);
-    expect(element?.hidden).toBe(true);
-    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
-
-    toggle?.click();
-    element?.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    const cards = Array.from(kpis.querySelectorAll(".gemelo-kpi"), (card) =>
+      Array.from(card.querySelectorAll("dt, strong, span"), (n) => n.textContent),
     );
-    expect(panel.isOpen()).toBe(false);
-    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(cards).toEqual([
+      ["Edificios", "3", "En el ámbito"],
+      [
+        "Inmuebles residenciales",
+        "4",
+        "1 de 3 edificios tiene inmuebles residenciales",
+      ],
+      ["Altura mediana", "8 m", "Máx. 12 m"],
+      ["Año mediano", "2007", "1 edificio sin año"],
+    ]);
+    const usos = chart("use").querySelectorAll<HTMLElement>(".gemelo-bar");
+    expect(usos).toHaveLength(3);
+    expect(usos[0]?.textContent).toBe("Comercio1");
+    expect(
+      usos[0]
+        ?.querySelector<HTMLElement>(".gemelo-bar-fill")
+        ?.style.getPropertyValue("--bar-color"),
+    ).toContain("rgba(198, 118, 58");
+    const tablas = Array.from(root.querySelectorAll(".gemelo-datos table"));
+    expect(tablas.map((table) => table.querySelector("caption")?.textContent)).toEqual([
+      "Edificios por uso prioritario",
+      "Edificios e inmuebles por tramo de inmuebles residenciales",
+      "Edificios por década de construcción",
+    ]);
+    expect(tablas[1]?.querySelectorAll("tbody tr")).toHaveLength(9);
+    expect(tablas[1]?.textContent).toContain("Sin dato");
+    expect(tablas[2]?.textContent).toContain("2000–2009");
+    expect(detalles().every((item) => !item.hidden)).toBe(true);
 
-    panel.open();
-    expect(panel.isOpen()).toBe(true);
-    panel.close();
-    expect(panel.isOpen()).toBe(false);
+    const reintentar = vi.fn();
+    dashboard.setError("No se pudieron cargar los datos.", reintentar);
+    expect(kpis.textContent).toContain("No se pudieron cargar los datos.");
+    expect(kpis.querySelector(".gemelo-kpi")).toBeNull();
+    expect(chart("use").textContent).toContain("Datos no disponibles.");
+    kpis.querySelector("button")?.click();
+    expect(reintentar).toHaveBeenCalledTimes(1);
+
+    const vacia: Lod1Collection = { type: "FeatureCollection", features: [] };
+    dashboard.update(
+      summarizeLod1Ambito(vacia, "noroeste"),
+      LOD1_AMBITO_NOROESTE,
+      resumirCalidadLod1Ambito(vacia, "noroeste"),
+    );
+    expect(chart("use").textContent).toContain("Sin edificios en el ámbito.");
+    expect(root.querySelector(".gemelo-datos table")).toBeNull();
+    expect(detalles().every((item) => item.hidden)).toBe(true);
   });
 });
 

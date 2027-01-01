@@ -219,8 +219,8 @@ async function abrir(
     ultimaCapa,
     pulsarEdificio,
     enlace,
-    resumen: () => elemento("#lod1-stats-panel"),
-    universo: () => elemento("#lod1-stats-scope").textContent,
+    /** Cifra del indicador «Edificios»: el universo del ámbito activo. */
+    universo: () => elemento('.gemelo-kpi[data-kpi="edificios"] strong').textContent,
     aviso: () => elemento("#lod1-frame-warning"),
   };
 }
@@ -232,31 +232,35 @@ afterEach(() => {
 });
 
 describe("Gemelo urbano: ámbito de análisis", { timeout: 20_000 }, () => {
-  it("abre con el primer ámbito y el Resumen visible sin mover el foco", async () => {
+  it("abre con el primer ámbito, sus indicadores y sin mover el foco", async () => {
     const visor = await abrir();
 
     expect(visor.select.value).toBe("noroeste");
-    expect(visor.resumen().hidden).toBe(false);
-    expect(visor.universo()).toBe("Noroeste (zona piloto): 2 edificios");
+    expect(visor.universo()).toBe("2");
     expect(document.activeElement).toBe(document.body);
     expect(visor.ultimaCapa()[3]?.ambitoId).toBe("noroeste");
-    expect(visor.mapa.fitBounds).not.toHaveBeenCalled();
+    // Sin `cam`, encuadra el ámbito al terminar la carga, sin animación.
+    expect(visor.mapa.fitBounds).toHaveBeenCalledTimes(1);
+    expect(visor.mapa.fitBounds.mock.calls[0]![1]).toMatchObject({ duration: 0 });
     expect(visor.enlace().has("ambito")).toBe(false);
   });
 
-  it("en pantalla estrecha el Resumen empieza cerrado y se abre con su botón", async () => {
+  it("en pantalla estrecha, al seleccionar se hace visible la ficha", async () => {
     const visor = await abrir("", { movil: true });
+    const ficha = visor.elemento("#lod1-selection");
+    ficha.scrollIntoView = vi.fn();
 
-    expect(visor.resumen().hidden).toBe(true);
-    visor.elemento("#lod1-stats-toggle").click();
-    expect(visor.resumen().hidden).toBe(false);
-    expect(visor.universo()).toBe("Noroeste (zona piloto): 2 edificios");
+    visor.pulsarEdificio("N1");
+
+    expect(ficha.hidden).toBe(false);
+    expect(ficha.scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
   });
 
   it("al cambiar de ámbito centra, actualiza, atenúa y limpia la selección", async () => {
     const visor = await abrir("tema=construction");
     visor.pulsarEdificio("N1");
     visor.select.focus();
+    visor.mapa.fitBounds.mockClear();
     const anuncios: string[] = [];
     new MutationObserver(() => anuncios.push(visor.status.textContent!)).observe(
       visor.status,
@@ -274,7 +278,7 @@ describe("Gemelo urbano: ámbito de análisis", { timeout: 20_000 }, () => {
     ]);
     // Sin `essential`, MapLibre omite la animación con movimiento reducido.
     expect(opciones).not.toHaveProperty("essential");
-    expect(visor.universo()).toBe("Santa Cruz: 1 edificios");
+    expect(visor.universo()).toBe("1");
     expect(visor.ultimaCapa()[1]).toBeNull();
     expect(visor.ultimaCapa()[3]).toMatchObject({
       ambitoId: "santa-cruz",
@@ -283,8 +287,8 @@ describe("Gemelo urbano: ámbito de análisis", { timeout: 20_000 }, () => {
     });
     expect(visor.elemento("#lod1-selection-fields").childElementCount).toBe(0);
     expect(anuncios).toEqual(["Vista centrada en Santa Cruz."]);
-    // Solo la región de estado anuncia: el universo del Resumen no es otra.
-    expect(visor.elemento("#lod1-stats-scope").hasAttribute("aria-live")).toBe(false);
+    // Solo la región de estado anuncia: los indicadores no son otra.
+    expect(visor.elemento("#gemelo-kpis").closest("[aria-live]")).toBeNull();
     expect(document.activeElement).toBe(visor.select);
     expect(visor.enlace().get("ambito")).toBe("santa-cruz");
 
@@ -292,10 +296,10 @@ describe("Gemelo urbano: ámbito de análisis", { timeout: 20_000 }, () => {
     expect(visor.mapa.fitBounds).toHaveBeenCalledTimes(2);
   });
 
-  it("mover el mapa o cambiar de vista no recalcula ni redibuja el Resumen", async () => {
+  it("mover el mapa o cambiar de vista no recalcula ni redibuja las cifras", async () => {
     const calculo = vi.spyOn(stats, "summarizeLod1Ambito");
     const visor = await abrir();
-    const kpi = visor.elemento("#lod1-stats-kpis").firstElementChild;
+    const kpi = visor.elemento("#gemelo-kpis").firstElementChild;
     calculo.mockClear();
 
     visor.mapa.encuadre = caja(-4.63);
@@ -304,13 +308,12 @@ describe("Gemelo urbano: ámbito de análisis", { timeout: 20_000 }, () => {
     visor.elemento('.view-button[data-view="3d"]').click();
 
     expect(calculo).not.toHaveBeenCalled();
-    expect(visor.elemento("#lod1-stats-kpis").firstElementChild).toBe(kpi);
-    expect(visor.universo()).toBe("Noroeste (zona piloto): 2 edificios");
+    expect(visor.elemento("#gemelo-kpis").firstElementChild).toBe(kpi);
+    expect(visor.universo()).toBe("2");
   });
 
-  it("avisa fuera del ámbito aunque se vean otros y con «Edificios» cerrado", async () => {
+  it("avisa fuera del ámbito aunque se vean otros y con la ficha cerrada", async () => {
     const visor = await abrir();
-    visor.elemento("#lod1-panel-toggle").click();
     expect(visor.elemento("#lod1-selection").hidden).toBe(true);
 
     visor.mapa.encuadre = caja(-4.63);
@@ -341,24 +344,25 @@ describe("Gemelo urbano: ámbito de análisis", { timeout: 20_000 }, () => {
     expect(calculo).not.toHaveBeenCalled();
   });
 
-  it("Escape en el mapa o en la ficha no cierra el Resumen", async () => {
+  it("Escape cierra la ficha con el foco en el mapa o en la ficha", async () => {
     const visor = await abrir();
-    visor.pulsarEdificio("N1");
     const escape = () => new KeyboardEvent("keydown", { key: "Escape", bubbles: true });
+    const ficha = visor.elemento("#lod1-selection");
 
-    visor.elemento("#cordoba-map").dispatchEvent(escape());
-    visor.elemento("#lod1-selection-fields").dispatchEvent(escape());
-    expect(visor.resumen().hidden).toBe(false);
-
-    visor.elemento("#lod1-stats-close").dispatchEvent(escape());
-    expect(visor.resumen().hidden).toBe(true);
+    for (const origen of ["#cordoba-map", "#lod1-selection-fields"]) {
+      visor.pulsarEdificio("N1");
+      expect(ficha.hidden).toBe(false);
+      visor.elemento(origen).dispatchEvent(escape());
+      expect(ficha.hidden).toBe(true);
+      expect(visor.ultimaCapa()[1]).toBeNull();
+    }
   });
 
   it("`ambito` sin `cam` activa y centra ese ámbito", async () => {
     const visor = await abrir("ambito=santa-cruz");
 
     expect(visor.select.value).toBe("santa-cruz");
-    expect(visor.universo()).toBe("Santa Cruz: 1 edificios");
+    expect(visor.universo()).toBe("1");
     expect(visor.mapa.fitBounds).toHaveBeenCalledTimes(1);
     // La cámara aún no ha llegado: no se avisa hasta `moveend`.
     expect(visor.aviso().hidden).toBe(true);
@@ -379,7 +383,7 @@ describe("Gemelo urbano: ámbito de análisis", { timeout: 20_000 }, () => {
     expect(visor.status.textContent).toContain(
       "El ámbito del enlace no está disponible.",
     );
-    expect(visor.mapa.fitBounds).not.toHaveBeenCalled();
+    expect(visor.mapa.fitBounds).toHaveBeenCalledTimes(1);
     expect(visor.enlace().has("ambito")).toBe(false);
   });
 

@@ -156,14 +156,14 @@ const FICHA_VISTA_AEREA: FichaAplicacion = {
 
 const FICHA_GEMELO: FichaAplicacion = {
   resumen:
-    "Aplicación para analizar los edificios de Córdoba: volúmenes LOD1 de Catastro con temáticas, resumen estadístico por ámbito y ficha del edificio, junto con el catálogo de datos abiertos y las mediciones en planta como contexto. Es la semilla del gemelo urbano y hoy cubre tres ámbitos.",
+    "Aplicación para analizar los edificios de Córdoba: volúmenes LOD1 de Catastro con temáticas, indicadores y gráficos por ámbito y ficha del edificio, junto con el catálogo de datos abiertos y las mediciones en planta como contexto. Es la semilla del gemelo urbano y hoy cubre tres ámbitos.",
   quePermite: `${EDIFICIOS_NOROESTE.contenidoFicha.quePermite} Además permite superponer capas del catálogo de datos abiertos y medir en planta en 2D.`,
   comoSeUsa: [
     "La aplicación se abre con la capa de edificios LOD1 activa en 3D; cambia a 2D para ver las huellas en vista cenital.",
-    "Haz clic en un edificio para leer sus atributos en el panel Edificios, con enlaces a la referencia catastral y a la imagen de fachada.",
-    "Cambia la temática entre Uso prioritario, Inmuebles residenciales y Construcción para recolorear los edificios y su leyenda.",
-    "Elige un ámbito en el panel Edificios y pulsa Resumen para ver sus estadísticas, que no cambian al mover el mapa; despliega «Ver datos en tabla» para la alternativa tabular.",
-    "Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona.",
+    "Haz clic en un edificio para abrir su ficha sobre el mapa, con enlaces a la referencia catastral y a la imagen de fachada.",
+    "Pulsa «Ver en el mapa» en un gráfico (uso prioritario, inmuebles residenciales o década de construcción) para colorear los edificios con esa temática.",
+    "Elige un ámbito en la cabecera: los indicadores y gráficos resumen ese ámbito y no cambian al mover el mapa; cada gráfico tiene su «Ver datos en tabla».",
+    "Usa «Centrar en el ámbito», junto al zoom del mapa, para volver a encuadrarlo.",
     "Usa el buscador, el mapa base, Catálogo y Mediciones (en 2D) como en el Explorador. Para ver el territorio sin edificios, usa el Explorador.",
     "Pulsa Compartir para copiar un enlace a la vista actual: encuadre, giro e inclinación, mapa base, capas del catálogo, temática y ámbito.",
   ],

@@ -82,12 +82,23 @@ Cuaderno y Origen comparten el cromo editorial de la portada: la misma cabecera 
 - Un único visor estático con **Explorar** como estado inicial limpio: mapa navegable en 2D y 3D sin navegación entre aplicaciones ni recarga de página. La cabecera muestra solo la marca.
 - La barra única reúne buscador, selector 2D/3D, selector de mapa base, menú desplegable **Mediciones**, menú desplegable **Capas** y enlace **Ficha**. El menú Mediciones agrupa coordenadas, distancia, longitud y área en 2D y la consulta PNOA 3D; solo muestra las herramientas de la vista activa. Las acciones y resultados se muestran en un panel contextual independiente.
 - **Capacidades del visor**: Mediciones y Edificios 3D. El menú Capas ofrece controles independientes para las teselas 3D PNOA (activas por defecto en 3D, deshabilitadas con explicación en 2D) y para la capa de edificios LOD1 del piloto Noroeste (2D/3D, inactiva por defecto y bajo demanda). Ambas capas pueden convivir en 3D como contexto visual, sin co-registro vertical ni mediciones combinadas; el datum vertical permanece sin verificar.
-- Con LOD1 activo aparecen los botones plegables **Edificios** y **Resumen**, con temáticas, leyenda, ficha catastral de 14 campos, enlaces al Catastro y a la fachada, centrado en el ámbito activo y aviso cuando ese ámbito queda fuera de la vista. El Resumen describe el ámbito elegido, no el encuadre: muestra nombre, edificios, excluidos y altura de calidad «baja», y empieza abierto a más de 740 px. Los edificios de los demás ámbitos se ven atenuados. El ámbito de Noroeste se rotula «Noroeste (zona piloto)».
 - La portada presenta las capacidades del visor con enlaces canónicos y fichas; `ficha.html` sin parámetro muestra la ficha general del visor único y `ficha.html?app=<id>` conserva las fichas por capacidad. Las URLs antiguas `?app=` se normalizan a URLs canónicas (`?cap=`, `?capa=`, `?view=`).
 - Vista inicial 2D de Córdoba con controles MapLibre, mapa base PNOA por defecto y estado accesible.
 - El modo 3D carga las teselas PNOA bajo demanda.
 - La cámara parte de la configuración de Explorar o del piloto LOD1 cuando se abre con `capa=lod1`, pero no impone límites geográficos: la delimitación de áreas demostrativas sigue pendiente.
 - En móvil, la cabecera y la barra se reorganizan sin franja de aplicaciones; los menús y paneles se apilan sobre el mapa, los controles táctiles mantienen al menos 44 px y la ficha pasa a icono.
+
+## Gemelo urbano como dashboard
+
+Composición propia (`docs/specs/gemelo-dashboard.md`, #268). Está implementada la entrega A, composiciones ancha y media; la estrecha, con panel plegable, es la entrega B y está pendiente.
+
+- **Cabecera:** marca, `h1` «Gemelo urbano», selector de ámbito y enlaces al Explorador, la Vista aérea 3D y la ficha.
+- **Indicadores:** edificios, inmuebles residenciales, altura mediana y año mediano del ámbito elegido. No cambian al mover el mapa.
+- **Mapa:** barra de herramientas en su propia fila, encima del mapa; paneles y ficha del edificio sobre el mapa, sin tapar indicadores ni gráficos. Mide al menos 420 px de alto.
+- **Gráficos:** uso prioritario, inmuebles residenciales y década de construcción. Solo uno da color al mapa («En el mapa»); los otros usan `--contour-strong`. El gráfico activo es la leyenda, salvo en construcción, que lleva la suya porque décadas y clases no coinciden.
+- **Calidad y cobertura:** siempre a la vista, sin desplegar.
+- **Más de 1.100 px:** gráficos en una columna a la derecha. **De 741 a 1.100 px:** gráficos debajo. **740 px o menos (provisional):** una columna que se desplaza, con la ficha debajo del mapa.
+- Los edificios de los demás ámbitos se ven atenuados. Noroeste se rotula «Noroeste (zona piloto)».
 
 ## Paleta cartográfica
 

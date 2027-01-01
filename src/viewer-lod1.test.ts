@@ -8,6 +8,8 @@ import {
   crearEstadoVisor,
 } from "./viewer-capabilities";
 import { renderViewerLayout } from "./viewer";
+import { setupGemeloDashboard } from "./viewer-gemelo-dashboard";
+import { createLod1Dashboard } from "./viewer-lod1-stats";
 import {
   createLod1Layer,
   createLod1SelectionPanel,
@@ -525,13 +527,13 @@ describe("selection formatting", () => {
     const labels = attributes.map((attribute) => attribute.label);
     expect(labels).toEqual([
       "Referencia catastral",
-      "Ámbito",
       "Uso prioritario",
       "Fecha de construcción",
-      "Inmuebles",
-      "Inmuebles residenciales",
-      "Plantas sobre rasante",
       "Altura",
+      "Plantas sobre rasante",
+      "Inmuebles residenciales",
+      "Ámbito",
+      "Inmuebles",
       "Superficie de huella",
       "Superficie construida",
       "Imagen de fachada",
@@ -553,6 +555,7 @@ describe("selection formatting", () => {
       label: "Altura",
       value: "8 m",
       help: LOD1_HEIGHT_HELP,
+      note: "Calidad: baja",
     });
     expect(attributes).toContainEqual({
       label: "Superficie de huella",
@@ -613,7 +616,7 @@ describe("selection formatting", () => {
 });
 
 describe("renderViewerLayout del piloto LOD1 en 2D", () => {
-  it("muestra Edificios y Resumen sin el desplegable de selección", () => {
+  it("compone ficha, indicadores y gráficos sin paneles Edificios ni Resumen", () => {
     const root = document.createElement("div");
     renderViewerLayout(
       root,
@@ -623,23 +626,19 @@ describe("renderViewerLayout del piloto LOD1 en 2D", () => {
 
     expect(root.querySelector("#menu-edificios")).toBeNull();
     expect(root.querySelector("#lod1-select-toggle")).toBeNull();
-    const group = root.querySelector<HTMLElement>('.tool-group[data-menu="edificios"]');
-    expect(group?.hidden).toBe(false);
-    const toggle = root.querySelector<HTMLButtonElement>("#lod1-panel-toggle");
-    expect(toggle?.getAttribute("aria-controls")).toBe("lod1-selection");
-    expect(
-      root
-        .querySelector<HTMLButtonElement>("#lod1-stats-toggle")
-        ?.getAttribute("aria-controls"),
-    ).toBe("lod1-stats-panel");
+    expect(root.querySelector("#lod1-panel-toggle")).toBeNull();
+    expect(root.querySelector("#lod1-stats-toggle")).toBeNull();
+    expect(root.querySelector("#lod1-stats-panel")).toBeNull();
     const stack = root.querySelector(".viewer-tool-stack");
     expect(stack?.querySelector("#viewer-search-panel")).not.toBeNull();
     expect(stack?.querySelector("#basemap-panel")).not.toBeNull();
     expect(
       root.querySelector("#basemap-toggle")?.closest(".viewer-toolbar"),
     ).not.toBeNull();
-    expect(stack?.querySelector("#lod1-selection")).not.toBeNull();
-    expect(root.querySelector("#lod1-stats-panel")).not.toBeNull();
+    expect(
+      root.querySelector("#lod1-selection")?.closest(".gemelo-escenario"),
+    ).not.toBeNull();
+    expect(root.querySelector("#gemelo-indicadores")).not.toBeNull();
     expect(
       root
         .querySelector<HTMLButtonElement>('.view-button[data-view="2d"]')
@@ -684,7 +683,7 @@ describe("createLod1Layer opciones de convivencia con PNOA 3D", () => {
 });
 
 describe("createLod1SelectionPanel", () => {
-  it("ofrece una acción accesible para centrar en un ámbito", () => {
+  it("ofrece centrar en el ámbito y el selector con sus avisos", () => {
     const root = document.createElement("div");
     renderViewerLayout(
       root,
@@ -692,8 +691,12 @@ describe("createLod1SelectionPanel", () => {
       GEMELO,
     );
     const onCenter = vi.fn();
-    const panel = createLod1SelectionPanel(root, { onClear: vi.fn(), onCenter });
-    panel.setEnabled(true);
+    const gemelo = setupGemeloDashboard(root, {} as never, {
+      onAmbitoChange: vi.fn(),
+      onCenter,
+      onCerrarFicha: vi.fn(),
+    });
+    gemelo.habilitar(true);
     const centerButton = root.querySelector<HTMLButtonElement>(
       '[data-lod1-action="center"]',
     );
@@ -701,16 +704,13 @@ describe("createLod1SelectionPanel", () => {
 
     expect(centerButton?.getAttribute("aria-label")).toBe("Centrar en el ámbito");
     expect(centerButton?.textContent?.trim()).toBe("");
-    expect(
-      centerButton?.closest(".lod1-ambito-controls")?.querySelector("select"),
-    ).not.toBeNull();
     expect(root.querySelector("label[for=lod1-ambito-select]")?.textContent).toBe(
       "Ámbito",
     );
     expect(warning?.textContent).toContain("queda fuera de la vista");
     expect(warning?.hidden).toBe(true);
 
-    panel.setAmbitos(
+    gemelo.setAmbitos(
       [
         { ...NOROESTE_TEST, id: "noroeste" },
         {
@@ -740,40 +740,40 @@ describe("createLod1SelectionPanel", () => {
     expect(notice?.hidden).toBe(false);
     expect(notice?.textContent).toBe("Ámbitos no disponibles: Pol. Ind. Las Quemadas.");
 
-    panel.setAmbito("santa-cruz");
+    gemelo.setAmbito("santa-cruz");
     expect(select?.value).toBe("santa-cruz");
     centerButton?.click();
     expect(onCenter).toHaveBeenCalledTimes(1);
     expect(root.querySelector(".lod1-note")).toBeNull();
   });
 
-  it("shows attributes, clears the selection and collapses from the toolbar", () => {
+  it("muestra los atributos y el botón Cerrar pide cerrar la ficha", () => {
     const root = document.createElement("div");
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
       GEMELO,
     );
-    const onClear = vi.fn();
-    const panel = createLod1SelectionPanel(root, { onClear });
+    const onClose = vi.fn();
+    const panel = createLod1SelectionPanel(root, { onClose });
     const selection = describeLod1Building(sampleFeature());
-
-    expect(root.querySelector("#menu-edificios")).toBeNull();
-    expect(root.querySelector("#lod1-select-toggle")).toBeNull();
-    const toggle = root.querySelector<HTMLButtonElement>("#lod1-panel-toggle");
-    expect(toggle?.getAttribute("aria-controls")).toBe("lod1-selection");
-    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
-
-    panel.setEnabled(true);
-    panel.show(selection);
-
     const container = root.querySelector<HTMLElement>("#lod1-selection");
     const fields = root.querySelector<HTMLElement>("#lod1-selection-fields");
-    expect(root.querySelector('[data-lod1-action="clear"]')).toBeNull();
+    const closeButton = root.querySelector<HTMLButtonElement>(
+      '[data-lod1-action="close"]',
+    );
+
+    // Sin la capa activa no se abre.
+    panel.show(selection);
+    expect(container?.hidden).toBe(true);
+
+    panel.setEnabled(true);
+    expect(container?.hidden).toBe(true);
+    panel.show(selection);
+
     expect(container?.hidden).toBe(false);
-    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
     expect(panel.isOpen()).toBe(true);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(13);
+    expect(fields?.querySelectorAll("dt")).toHaveLength(12);
     expect(fields?.textContent).toContain("Referencia catastral");
     expect(fields?.textContent).toContain("1234567AB1234A");
     expect(fields?.textContent).toContain("1969");
@@ -793,68 +793,23 @@ describe("createLod1SelectionPanel", () => {
     expect(facadeLink?.href).toBe(selection.facadeImageUrl);
     expect(facadeLink?.getAttribute("target")).toBe("_blank");
     expect(facadeLink?.getAttribute("rel")).toBe("noopener noreferrer");
-    expect(root.querySelector("#lod1-catastro-link")).toBeNull();
 
-    // Escape deselecciona (y avisa una sola vez); sin selección no hace nada.
-    container?.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-    );
-    expect(onClear).toHaveBeenCalledTimes(1);
-    expect(fields?.querySelectorAll("dt")).toHaveLength(0);
-    expect(fields?.querySelectorAll("a")).toHaveLength(0);
-    container?.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-    );
-    expect(onClear).toHaveBeenCalledTimes(1);
-
-    // El botón «Cerrar» del panel pliega todo el panel y deselecciona.
-    const closeButton = root.querySelector<HTMLButtonElement>(
-      '[data-lod1-action="close"]',
-    );
     expect(closeButton?.getAttribute("aria-label")).toBe(
-      "Cerrar el panel de edificios",
+      "Cerrar la ficha del edificio",
     );
-    panel.show(selection);
     closeButton?.click();
-    expect(container?.hidden).toBe(true);
-    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
-    expect(panel.isOpen()).toBe(false);
-    expect(onClear).toHaveBeenCalledTimes(2);
-    expect(document.activeElement === toggle || !toggle?.isConnected).toBe(true);
-    panel.setOpen(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
 
-    // Cerrar el panel con su botón también deselecciona.
-    panel.show(selection);
-    toggle?.click();
+    panel.clear();
     expect(container?.hidden).toBe(true);
-    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
-    expect(panel.isOpen()).toBe(false);
-    expect(onClear).toHaveBeenCalledTimes(3);
     expect(fields?.querySelectorAll("dt")).toHaveLength(0);
+    // Sin edificio, «Cerrar» no hace nada.
+    closeButton?.click();
+    expect(onClose).toHaveBeenCalledTimes(1);
 
     panel.show(selection);
-    expect(container?.hidden).toBe(false);
-    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
-    expect(panel.isOpen()).toBe(true);
-
-    toggle?.click();
-    expect(container?.hidden).toBe(true);
-    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
-    expect(panel.isOpen()).toBe(false);
-
-    toggle?.click();
-    expect(container?.hidden).toBe(false);
-    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
-    expect(panel.isOpen()).toBe(true);
-
-    panel.setOpen(false);
-    expect(container?.hidden).toBe(true);
-    panel.setOpen(true);
-    expect(container?.hidden).toBe(false);
-
     panel.setEnabled(false);
     expect(container?.hidden).toBe(true);
-    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
     expect(panel.isOpen()).toBe(false);
   });
 
@@ -870,34 +825,27 @@ describe("createLod1SelectionPanel", () => {
     expect(selection.topZ).toBe(feature.properties.top_z);
   });
 
-  it("anuncia la selección en una región oculta y devuelve la orientación al limpiar", () => {
+  it("encabeza la ficha con la referencia catastral si no hay dirección", () => {
     const root = document.createElement("div");
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
       GEMELO,
     );
-    const panel = createLod1SelectionPanel(root, { onClear: vi.fn() });
+    const panel = createLod1SelectionPanel(root, { onClose: vi.fn() });
     panel.setEnabled(true);
-    const orientation = root.querySelector<HTMLElement>("#lod1-selection-status");
-    const announcement = root.querySelector<HTMLElement>(
-      "#lod1-selection-announcement",
-    );
-    expect(orientation?.hidden).toBe(false);
-    expect(orientation?.textContent).toContain("Selecciona un edificio");
-    expect(announcement?.getAttribute("role")).toBe("status");
-    expect(announcement?.getAttribute("aria-live")).toBe("polite");
-    expect(announcement?.classList.contains("visually-hidden")).toBe(true);
-
     panel.show(describeLod1Building(sampleFeature()));
-    expect(announcement?.textContent).toBe("Edificio 1234567AB1234A seleccionado.");
-    expect(orientation?.hidden).toBe(true);
-    expect(root.textContent).not.toContain("seleccionado.Haz");
-    expect(orientation?.textContent).not.toContain("seleccionado");
 
-    panel.clear();
-    expect(announcement?.textContent).toBe("");
-    expect(orientation?.hidden).toBe(false);
+    expect(root.querySelector("#lod1-selection-kicker")?.textContent).toBe(
+      "Referencia catastral",
+    );
+    expect(root.querySelector("#lod1-selection-heading")?.textContent).toBe(
+      "1234567AB1234A",
+    );
+    // La selección la anuncia la región de estado del visor, no la ficha.
+    expect(
+      root.querySelector("#lod1-selection-fields")?.closest("[aria-live]"),
+    ).toBeNull();
   });
 
   it("ofrece la ayuda de «Altura» como tooltip del propio rótulo con texto literal", () => {
@@ -913,7 +861,7 @@ describe("createLod1SelectionPanel", () => {
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
       GEMELO,
     );
-    const panel = createLod1SelectionPanel(root, { onClear: vi.fn() });
+    const panel = createLod1SelectionPanel(root, { onClose: vi.fn() });
     panel.setEnabled(true);
     panel.show(describeLod1Building(sampleFeature()));
 
@@ -979,7 +927,7 @@ describe("createLod1SelectionPanel", () => {
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
       GEMELO,
     );
-    const panel = createLod1SelectionPanel(root, { onClear: vi.fn() });
+    const panel = createLod1SelectionPanel(root, { onClose: vi.fn() });
     panel.setEnabled(true);
     panel.show(describeLod1Building(sampleFeature()));
 
@@ -1036,38 +984,15 @@ describe("createLod1SelectionPanel", () => {
     root.remove();
   });
 
-  it("renders the use legend in the LOD1 panel", () => {
+  it("marca la temática activa en los gráficos y pinta la leyenda de construcción", () => {
     const root = document.createElement("div");
     renderViewerLayout(
       root,
       crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
       GEMELO,
     );
-
-    const swatches = root.querySelectorAll(".lod1-legend-swatch");
-    expect(swatches).toHaveLength(7);
-    expect(root.textContent).toContain("Residencial");
-    expect(root.textContent).toContain("Servicios públicos");
-    expect(root.textContent).toContain("Sin uso declarado");
-  });
-
-  it("switches the thematic legend between use, dwellings and construction", () => {
-    const root = document.createElement("div");
-    renderViewerLayout(
-      root,
-      crearEstadoVisor({ vista: "3d", capaActiva: { "lod1-noroeste": true } }),
-      GEMELO,
-    );
-    const onClear = vi.fn();
     const onThemeChange = vi.fn();
-    const panel = createLod1SelectionPanel(root, { onClear, onThemeChange });
-    const collection: Lod1Collection = {
-      type: "FeatureCollection",
-      features: [0, 1, 1, 3, 12, 20, 319].map((dwellings, index) =>
-        sampleFeature({ building_id: `B${index}`, dwellings }),
-      ),
-    };
-    const scale = lod1DwellingScale(collection);
+    const dashboard = createLod1Dashboard(root, { onThemeChange });
     const constructionCollection: Lod1Collection = {
       type: "FeatureCollection",
       features: [2001, 2001, 2001, 2003, 2007, 2012, 2015, 2026].map(
@@ -1075,55 +1000,43 @@ describe("createLod1SelectionPanel", () => {
           sampleFeature({ building_id: `E${index}`, construction_year }),
       ),
     };
-    const themeButtons = root.querySelectorAll("[data-lod1-theme]");
-    expect(themeButtons).toHaveLength(3);
-    panel.setLegend(lod1Legend("dwellings", scale));
+    const boton = (tema: string): HTMLButtonElement =>
+      root.querySelector<HTMLButtonElement>(`[data-lod1-theme="${tema}"]`)!;
+    const pulsados = (): string[] =>
+      ["use", "dwellings", "construction"].map((tema) =>
+        boton(tema).getAttribute("aria-pressed")!,
+      );
+    const leyenda = root.querySelector<HTMLElement>("#gemelo-leyenda")!;
 
-    const title = root.querySelector<HTMLElement>("#lod1-legend-title");
-    const list = root.querySelector<HTMLElement>("#lod1-legend-list");
-    const useButton = root.querySelector<HTMLButtonElement>('[data-lod1-theme="use"]');
-    const dwellingsButton = root.querySelector<HTMLButtonElement>(
-      '[data-lod1-theme="dwellings"]',
-    );
-    const constructionButton = root.querySelector<HTMLButtonElement>(
-      '[data-lod1-theme="construction"]',
-    );
-    expect(constructionButton?.textContent).toBe("Construcción");
-    expect(useButton?.textContent).toBe("Uso");
-    expect(useButton?.getAttribute("aria-label")).toBe("Uso prioritario");
-    expect(dwellingsButton?.textContent).toBe("Residenciales");
-    expect(dwellingsButton?.getAttribute("aria-label")).toBe("Inmuebles residenciales");
+    expect(root.querySelectorAll("[data-lod1-theme]")).toHaveLength(3);
     expect(root.querySelector('[data-lod1-theme="edition"]')).toBeNull();
-    const legend = root.querySelector<HTMLDetailsElement>("details.lod1-legend");
-    expect(legend).not.toBeNull();
-    expect(legend?.open).toBe(false);
-    expect(legend?.querySelector("summary")?.textContent).toContain("Ver leyenda");
-    expect(legend?.querySelector("#lod1-legend-title")).not.toBeNull();
-    expect(title?.textContent).toBe("Nº de inmuebles residenciales");
-    expect(list?.querySelectorAll("li")).toHaveLength(8);
-    expect(list?.textContent).toContain("0 inmuebles residenciales");
-    expect(list?.textContent).toContain("21–319");
-    expect(dwellingsButton?.getAttribute("aria-pressed")).toBe("false");
+    expect(pulsados()).toEqual(["true", "false", "false"]);
+    expect(boton("use").textContent).toBe("En el mapa");
+    expect(boton("use").getAttribute("aria-label")).toBe("En el mapa: Uso prioritario");
+    expect(boton("dwellings").textContent).toBe("Ver en el mapa");
+    expect(leyenda.hidden).toBe(true);
 
-    useButton?.click();
-    expect(onThemeChange).toHaveBeenCalledWith("use");
-    expect(useButton?.getAttribute("aria-pressed")).toBe("true");
-    expect(dwellingsButton?.getAttribute("aria-pressed")).toBe("false");
-
-    dwellingsButton?.click();
+    dashboard.setLegend(
+      lod1Legend("construction", null, lod1ConstructionScale(constructionCollection)),
+    );
+    boton("dwellings").click();
     expect(onThemeChange).toHaveBeenCalledWith("dwellings");
-    expect(dwellingsButton?.getAttribute("aria-pressed")).toBe("true");
+    expect(pulsados()).toEqual(["false", "true", "false"]);
+    expect(leyenda.hidden).toBe(true);
 
-    const constructionScale = lod1ConstructionScale(constructionCollection);
-    panel.setLegend(lod1Legend("construction", scale, constructionScale));
-    expect(title?.textContent).toContain("Fecha de construcción");
-    expect(list?.querySelectorAll("li")).toHaveLength(7);
-    expect(list?.textContent).toContain("2001");
-    expect(list?.textContent).toContain("2016–2026");
-    constructionButton?.click();
+    boton("construction").click();
     expect(onThemeChange).toHaveBeenCalledWith("construction");
-    expect(constructionButton?.getAttribute("aria-pressed")).toBe("true");
-    expect(dwellingsButton?.getAttribute("aria-pressed")).toBe("false");
+    expect(pulsados()).toEqual(["false", "false", "true"]);
+    expect(leyenda.hidden).toBe(false);
+    expect(leyenda.querySelector("#gemelo-leyenda-titulo")?.textContent).toBe(
+      "Fecha de construcción",
+    );
+    // Siete rangos y «Sin dato» si hay edificios sin año.
+    const items = leyenda.querySelectorAll("li");
+    expect(items).toHaveLength(7);
+    expect(leyenda.textContent).toContain("2001");
+    expect(leyenda.textContent).toContain("2016–2026");
+    expect(leyenda.querySelectorAll(".lod1-legend-swatch")).toHaveLength(7);
   });
 });
 

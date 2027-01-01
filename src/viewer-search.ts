@@ -77,6 +77,8 @@ export type ViewerSearchController = {
   close: () => void;
   closePopup: () => void;
   setView: (view: "2d" | "3d") => void;
+  /** Vuelve a mirar si el resultado vigente tiene ficha de edificio. */
+  actualizarFicha: () => void;
 };
 
 export type ViewerSearchOptions = {
@@ -88,6 +90,12 @@ export type ViewerSearchOptions = {
   cobertura?: Bbox;
   /** Aviso cuando un resultado queda fuera de la cobertura. */
   onFueraDeCobertura?: (mensaje: string) => void;
+  /** Gemelo urbano: ofrece la ficha del edificio que coincide con el resultado. */
+  fichaEdificio?: {
+    /** Identificador del edificio publicado con esos 14 caracteres, si lo hay. */
+    buscar: (referencia: string) => string | null;
+    abrir: (buildingId: string, control: HTMLElement) => void;
+  };
 };
 
 export function candidateSourceForQuery(query: string): "text" | "cadastral" {
@@ -534,7 +542,12 @@ export function setupViewerSearch(
     !resultDetail ||
     !resultClear
   ) {
-    return { close: () => {}, closePopup: () => {}, setView: () => {} };
+    return {
+      close: () => {},
+      closePopup: () => {},
+      setView: () => {},
+      actualizarFicha: () => {},
+    };
   }
 
   let candidates: GeoCandidate[] = [];
@@ -587,8 +600,34 @@ export function setupViewerSearch(
     return true;
   };
 
+  let fichaButton: HTMLButtonElement | null = null;
+  const actualizarFicha = (): void => {
+    const ficha = options.fichaEdificio;
+    if (!ficha) return;
+    const referencia = selected ? cadastralReferenceOf(selected) : "";
+    const edificio = referencia ? ficha.buscar(referencia.slice(0, 14)) : null;
+    if (!edificio) {
+      fichaButton?.remove();
+      fichaButton = null;
+      return;
+    }
+    if (!fichaButton) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "viewer-search-ficha";
+      button.textContent = "Ver ficha del edificio";
+      button.addEventListener("click", () =>
+        ficha.abrir(button.dataset.edificio!, button),
+      );
+      resultCard.append(button);
+      fichaButton = button;
+    }
+    fichaButton.dataset.edificio = edificio;
+  };
+
   const setSelected = (result: GeoSearchResult | null): void => {
     selected = result;
+    actualizarFicha();
     options.onResultChange?.(result);
   };
 
@@ -1009,5 +1048,6 @@ export function setupViewerSearch(
       if (view === "3d") closePopup();
       map.getCanvas().style.cursor = "";
     },
+    actualizarFicha,
   };
 }

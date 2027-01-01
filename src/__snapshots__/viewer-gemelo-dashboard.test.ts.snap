@@ -1,0 +1,303 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`el shell del Gemelo no toca las otras aplicaciones > Explorador conserva su marcado 1`] = `
+"
+    <main class="viewer-shell">
+      <header class="viewer-header">
+        <a class="viewer-brand" href="./" aria-label="Volver a la portada">Qurtuba GeoHub</a>
+      </header>
+      <section class="viewer-map-area" aria-label="Visor geográfico de Córdoba">
+        <div class="viewer-map" id="cordoba-map" aria-label="Mapa navegable de Córdoba"></div>
+        <div class="viewer-tools">
+          
+    <div class="viewer-tool-dock">
+      
+    <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
+      
+    <button type="button" class="viewer-search-toggle" id="viewer-search-toggle" aria-expanded="false" aria-controls="viewer-search-panel" aria-label="Abrir buscador geográfico" title="Buscar">
+      <svg class="viewer-search-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span class="viewer-search-toggle-label">Buscar</span>
+    </button>
+  
+      
+      <button type="button" class="tool-button basemap-toggle" id="basemap-toggle" aria-expanded="false" aria-controls="basemap-panel" aria-label="Elegir mapa base" title="Mapa base"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"></path><path d="M9 3v15M15 6v15"></path></svg><span class="tool-label">Mapa base</span></button>
+      
+    <button type="button" class="tool-button" id="catalog-toggle" aria-expanded="false" aria-controls="catalog-panel" aria-label="Abrir catálogo de datos" title="Catálogo"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c0-1 3.6-2 8-2s8 1 8 2-3.600 2-8 2-8-1-8-2Z"></path><path d="M4 5v7c0 1 3.600 2 8 2s8-1 8-2V5M4 12v7c0 1 3.600 2 8 2s8-1 8-2v-7"></path></svg><span class="tool-label">Catálogo</span></button>
+    <button type="button" class="tool-button" id="catalog-layers-toggle" aria-expanded="false" aria-controls="catalog-layers-panel" aria-label="Capas cargadas del catálogo" title="Capas cargadas"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 13 9 5 9-5"></path></svg><span class="tool-label">Cargadas</span><span class="catalog-count" id="catalog-layers-count" hidden=""></span></button>
+  
+      
+    <div class="tool-group" data-menu="mediciones">
+      <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-mediciones" aria-label="Mediciones" title="Mediciones">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 14-14 4 4L7 21z"></path><path d="m7 13 2 2M10 10l2 2M13 7l2 2"></path></svg><span class="tool-group-label">Mediciones</span>
+      </button>
+    </div>
+      
+      <button type="button" class="tool-button" id="share-toggle" aria-expanded="false" aria-controls="share-panel" aria-label="Compartir esta vista" title="Compartir"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path></svg><span class="tool-label">Compartir</span></button>
+      
+      <a class="viewer-app-sheet-link" href="./ficha.html?app=explorador" aria-label="Ficha: Explorador">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg><span class="viewer-app-sheet-label">Ficha</span>
+      </a>
+    </div>
+  
+      <div class="viewer-tool-stack">
+        
+    <section class="viewer-search" id="viewer-search-panel" aria-label="Búsqueda geográfica" hidden="">
+      <form class="viewer-search-form" role="search" novalidate="">
+        <label class="visually-hidden" for="viewer-search-input">Buscar dirección, lugar, referencia catastral o coordenadas</label>
+        <div class="viewer-search-field">
+          <svg class="viewer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+          <input id="viewer-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="viewer-search-results" aria-expanded="false" placeholder="Buscar dirección, lugar o coordenadas" autocomplete="off" spellcheck="false">
+          <button type="button" id="viewer-search-help-toggle" class="viewer-search-icon-button" aria-expanded="false" aria-controls="viewer-search-help" aria-label="Mostrar ayuda de búsqueda" title="Ayuda">?</button>
+          <button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
+          <button type="button" id="viewer-search-panel-close" class="viewer-search-icon-button" aria-label="Cerrar buscador" title="Cerrar buscador">×</button>
+        </div>
+        <div id="viewer-search-help" class="viewer-search-help" role="region" aria-label="Ejemplos de búsqueda" tabindex="-1" hidden="">
+          <p class="viewer-search-help-title">Ejemplos</p>
+          <dl>
+            <dt>Dirección o lugar</dt><dd><code>Calle Plata 2</code> · <code>Plaza de las Tendillas</code></dd>
+            <dt>Portal</dt><dd><code>Avenida de Medina Azahara 1</code></dd>
+            <dt>Referencia catastral</dt><dd><code>6250102UG4965S</code></dd>
+            <dt>WGS84 (EPSG:4326)</dt><dd>Longitud, latitud: <code>-4.7794, 37.8847</code></dd>
+            <dt>UTM 30N (EPSG:25830)</dt><dd>X (Este), Y (Norte): <code>343522.9, 4194514.7</code></dd>
+          </dl>
+          <p class="viewer-search-help-note">No inviertas el orden de los ejes. La búsqueda se limita al término municipal de Córdoba.</p>
+        </div>
+        <ul id="viewer-search-results" class="viewer-search-results" role="listbox" aria-label="Sugerencias de búsqueda" hidden=""></ul>
+      </form>
+      <p id="viewer-search-status" class="viewer-search-status" role="status" aria-live="polite"></p>
+    </section>
+  
+        
+    <section class="basemap-panel" id="basemap-panel" role="group" aria-label="Mapa base" hidden="">
+      <div class="panel-head"><p class="basemap-panel-title">Elige el mapa base</p><button type="button" class="panel-close" data-panel-close="basemap-panel" aria-label="Cerrar el selector de mapa base" title="Cerrar el selector de mapa base"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+      <div class="basemap-options">
+        
+          <button type="button" class="basemap-option" data-basemap="pnoa" aria-pressed="true">
+            <span class="basemap-option-name">Ortofoto PNOA</span>
+            <span class="basemap-option-detail">Imagen aérea del IGN</span>
+          </button>
+          <button type="button" class="basemap-option" data-basemap="osm" aria-pressed="false">
+            <span class="basemap-option-name">OpenStreetMap</span>
+            <span class="basemap-option-detail">Calles y lugares</span>
+          </button>
+          <button type="button" class="basemap-option" data-basemap="ign-base" aria-pressed="false">
+            <span class="basemap-option-name">Mapa Base IGN</span>
+            <span class="basemap-option-detail">Cartografía oficial del IGN/CNIG</span>
+          </button>
+      </div>
+    </section>
+  
+        
+    <section class="catalog-panel" id="catalog-panel" role="group" aria-label="Catálogo de datos" hidden="">
+      <div class="panel-head"><p class="basemap-panel-title">Catálogo de datos</p><button type="button" class="panel-close" data-panel-close="catalog-panel" aria-label="Cerrar el catálogo de datos" title="Cerrar el catálogo de datos"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+      <form class="catalog-form" id="catalog-form" role="search">
+        <label class="visually-hidden" for="catalog-q">Buscar conjuntos de datos</label>
+        <input id="catalog-q" name="q" type="search" placeholder="Buscar conjuntos de datos" autocomplete="off">
+        <details class="catalog-filters">
+          <summary>Filtros</summary>
+          <div class="catalog-filters-grid" id="catalog-filters-grid"></div>
+          <button type="button" class="catalog-clear" id="catalog-clear">Limpiar filtros</button>
+        </details>
+      </form>
+      <p class="catalog-count-text" id="catalog-results-count" role="status" aria-live="polite"></p>
+      <div class="catalog-results" id="catalog-results"></div>
+    </section>
+    <section class="catalog-panel" id="catalog-layers-panel" role="group" aria-label="Capas cargadas del catálogo" hidden="">
+      <div class="panel-head"><p class="basemap-panel-title">Capas cargadas</p><button type="button" class="panel-close" data-panel-close="catalog-layers-panel" aria-label="Cerrar el panel de capas cargadas" title="Cerrar el panel de capas cargadas"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+      <div id="catalog-layers-list"></div>
+    </section>
+  
+        
+    <section class="share-panel" id="share-panel" role="group" aria-label="Compartir vista" hidden="">
+      <div class="panel-head"><p class="basemap-panel-title">Compartir vista</p><button type="button" class="panel-close" data-panel-close="share-panel" aria-label="Cerrar el panel de compartir" title="Cerrar el panel de compartir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+      <label class="share-label" for="share-url">Enlace a esta vista</label>
+      <input class="share-url" id="share-url" type="text" readonly="" spellcheck="false">
+      <div class="share-actions">
+        <button type="button" class="share-action" id="share-copy"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg><span>Copiar enlace</span></button>
+        <button type="button" class="share-action" id="share-send" hidden=""><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path></svg><span>Enviar</span></button>
+      </div>
+      <p class="share-feedback" id="share-feedback" role="status" aria-live="polite"></p>
+      <p class="share-note">El enlace conserva el encuadre y los ajustes principales del mapa. Lo que se ve puede variar según la pantalla y los datos publicados. No incluye la simbología personalizada de las capas, mediciones, selecciones ni búsquedas.</p>
+    </section>
+  
+        <div class="viewer-menu-panels">
+    <div class="tool-group-panel" id="menu-mediciones" role="group" aria-label="Herramientas de Mediciones" hidden="">
+      <div class="panel-head"><p class="basemap-panel-title">Mediciones</p><button type="button" class="panel-close" data-panel-close="menu-mediciones" aria-label="Cerrar el menú de mediciones" title="Cerrar el menú de mediciones"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+      <div class="tool-group-items" id="measurement-tools-2d" role="group" aria-label="Medición 2D"><button type="button" class="tool-button" data-measure-mode="coordinate" aria-pressed="false" aria-label="Consultar coordenadas" title="Coord."><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg><span class="tool-label">Coord.</span></button><button type="button" class="tool-button" data-measure-mode="distance" aria-pressed="false" aria-label="Medir distancia" title="Dist."><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="6" r="2"></circle><path d="m7.5 16.5 9-9"></path></svg><span class="tool-label">Dist.</span></button><button type="button" class="tool-button" data-measure-mode="line" aria-pressed="false" aria-label="Medir longitud" title="Long."><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 9 9l6 5 6-8"></path><circle cx="3" cy="18" r="1.5"></circle><circle cx="21" cy="6" r="1.5"></circle></svg><span class="tool-label">Long.</span></button><button type="button" class="tool-button" data-measure-mode="polygon" aria-pressed="false" aria-label="Medir área" title="Área"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8 11 4l8 3-2 10-9 2z"></path></svg><span class="tool-label">Área</span></button></div>
+      
+    </div></div>
+        
+    <div id="viewer-search-selected" class="viewer-search-selected" aria-live="polite" hidden="">
+      <button type="button" id="viewer-search-selected-open" class="viewer-search-selected-copy" aria-label="Abrir el buscador para cambiar la selección">
+        <strong id="viewer-search-selected-title"></strong>
+        <span id="viewer-search-selected-detail"></span>
+      </button>
+      <div class="viewer-search-selected-actions">
+        <button type="button" id="viewer-search-selected-copy-action" class="viewer-search-icon-action" aria-label="Copiar datos del resultado" title="Copiar datos del resultado">
+          <svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>
+        </button>
+        <a id="viewer-search-selected-catastro" class="viewer-search-icon-action viewer-search-catastro" href="https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCBusqueda.aspx" target="_blank" rel="noopener noreferrer" aria-label="Buscar en la Sede Electrónica del Catastro" title="Buscar en la Sede Electrónica del Catastro" hidden="">
+          <svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V9l6-4 6 4v12"></path><path d="M10 21v-6h4v6"></path></svg>
+        </a>
+        <button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado">×</button>
+      </div>
+      <p id="viewer-search-selected-feedback" class="visually-hidden" role="status" aria-live="polite"></p>
+    </div>
+  
+        <div class="viewer-tool-context">
+      <div class="tool-context" id="measurement-context" hidden="">
+        <p class="tool-result tool-result-main" id="measurement-result" role="status" aria-live="polite">Selecciona una herramienta para empezar.</p>
+        <div class="tool-actions" role="group" aria-label="Acciones de medición 2D">
+          <button type="button" data-measure-action="finish" disabled=""><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg><span>Terminar</span></button>
+          <button type="button" data-measure-action="undo" disabled=""><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg><span>Deshacer</span></button>
+          <button type="button" data-measure-action="cancel"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m9 9 6 6M15 9l-6 6"></path></svg><span>Cancelar</span></button>
+          <button type="button" data-measure-action="clear"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6"></path><path d="M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg><span>Limpiar</span></button>
+        </div>
+        <div class="tool-copy">
+          <button type="button" data-measure-action="copy" disabled=""><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg><span>Copiar coord.</span></button>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+  
+          <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">
+            Cargando mapa base…
+          </p>
+        </div>
+        
+        
+        
+      </section>
+    </main>
+  "
+`;
+
+exports[`el shell del Gemelo no toca las otras aplicaciones > Vista aérea 3D conserva su marcado 1`] = `
+"
+    <main class="viewer-shell">
+      <header class="viewer-header">
+        <a class="viewer-brand" href="./" aria-label="Volver a la portada">Qurtuba GeoHub</a>
+      </header>
+      <section class="viewer-map-area" aria-label="Visor geográfico de Córdoba">
+        <div class="viewer-map" id="cordoba-map" aria-label="Mapa navegable de Córdoba"></div>
+        <div class="viewer-tools">
+          
+    <div class="viewer-tool-dock">
+      
+    <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
+      
+    <button type="button" class="viewer-search-toggle" id="viewer-search-toggle" aria-expanded="false" aria-controls="viewer-search-panel" aria-label="Abrir buscador geográfico" title="Buscar">
+      <svg class="viewer-search-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span class="viewer-search-toggle-label">Buscar</span>
+    </button>
+  
+      
+      
+      
+      
+    <div class="tool-group" data-menu="consulta">
+      <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-consulta" aria-label="Consulta" title="Consulta">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 14-14 4 4L7 21z"></path><path d="m7 13 2 2M10 10l2 2M13 7l2 2"></path></svg><span class="tool-group-label">Consulta</span>
+      </button>
+    </div>
+      
+      <button type="button" class="tool-button" id="share-toggle" aria-expanded="false" aria-controls="share-panel" aria-label="Compartir esta vista" title="Compartir"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path></svg><span class="tool-label">Compartir</span></button>
+      
+      <a class="viewer-app-sheet-link" href="./ficha.html?app=vista-aerea-3d" aria-label="Ficha: Vista aérea 3D">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg><span class="viewer-app-sheet-label">Ficha</span>
+      </a>
+    </div>
+  
+      <div class="viewer-tool-stack">
+        
+    <section class="viewer-search" id="viewer-search-panel" aria-label="Búsqueda geográfica" hidden="">
+      <form class="viewer-search-form" role="search" novalidate="">
+        <label class="visually-hidden" for="viewer-search-input">Buscar dirección, lugar, referencia catastral o coordenadas</label>
+        <div class="viewer-search-field">
+          <svg class="viewer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+          <input id="viewer-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="viewer-search-results" aria-expanded="false" placeholder="Buscar dirección, lugar o coordenadas" autocomplete="off" spellcheck="false">
+          <button type="button" id="viewer-search-help-toggle" class="viewer-search-icon-button" aria-expanded="false" aria-controls="viewer-search-help" aria-label="Mostrar ayuda de búsqueda" title="Ayuda">?</button>
+          <button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
+          <button type="button" id="viewer-search-panel-close" class="viewer-search-icon-button" aria-label="Cerrar buscador" title="Cerrar buscador">×</button>
+        </div>
+        <div id="viewer-search-help" class="viewer-search-help" role="region" aria-label="Ejemplos de búsqueda" tabindex="-1" hidden="">
+          <p class="viewer-search-help-title">Ejemplos</p>
+          <dl>
+            <dt>Dirección o lugar</dt><dd><code>Calle Plata 2</code> · <code>Plaza de las Tendillas</code></dd>
+            <dt>Portal</dt><dd><code>Avenida de Medina Azahara 1</code></dd>
+            <dt>Referencia catastral</dt><dd><code>6250102UG4965S</code></dd>
+            <dt>WGS84 (EPSG:4326)</dt><dd>Longitud, latitud: <code>-4.7794, 37.8847</code></dd>
+            <dt>UTM 30N (EPSG:25830)</dt><dd>X (Este), Y (Norte): <code>343522.9, 4194514.7</code></dd>
+          </dl>
+          <p class="viewer-search-help-note">No inviertas el orden de los ejes. La búsqueda se limita al término municipal de Córdoba.</p>
+        </div>
+        <ul id="viewer-search-results" class="viewer-search-results" role="listbox" aria-label="Sugerencias de búsqueda" hidden=""></ul>
+      </form>
+      <p id="viewer-search-status" class="viewer-search-status" role="status" aria-live="polite"></p>
+    </section>
+  
+        
+        
+        
+    <section class="share-panel" id="share-panel" role="group" aria-label="Compartir vista" hidden="">
+      <div class="panel-head"><p class="basemap-panel-title">Compartir vista</p><button type="button" class="panel-close" data-panel-close="share-panel" aria-label="Cerrar el panel de compartir" title="Cerrar el panel de compartir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+      <label class="share-label" for="share-url">Enlace a esta vista</label>
+      <input class="share-url" id="share-url" type="text" readonly="" spellcheck="false">
+      <div class="share-actions">
+        <button type="button" class="share-action" id="share-copy"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg><span>Copiar enlace</span></button>
+        <button type="button" class="share-action" id="share-send" hidden=""><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"></path></svg><span>Enviar</span></button>
+      </div>
+      <p class="share-feedback" id="share-feedback" role="status" aria-live="polite"></p>
+      <p class="share-note">El enlace conserva el encuadre y los ajustes principales del mapa. Lo que se ve puede variar según la pantalla y los datos publicados. No incluye la simbología personalizada de las capas, mediciones, selecciones ni búsquedas.</p>
+    </section>
+  
+        <div class="viewer-menu-panels">
+    <div class="tool-group-panel" id="menu-consulta" role="group" aria-label="Herramientas de Consulta" hidden="">
+      <div class="panel-head"><p class="basemap-panel-title">Consulta</p><button type="button" class="panel-close" data-panel-close="menu-consulta" aria-label="Cerrar el menú de consulta" title="Cerrar el menú de consulta"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+      <div class="tool-group-items" id="pnoa-coordinate-tools-3d" role="group" aria-label="Consulta PNOA 3D"><button type="button" class="tool-button" id="pnoa-coordinate-toggle" aria-expanded="false" aria-controls="pnoa-coordinate-context" aria-label="Consultar coordenadas PNOA 3D" title="Consulta"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"></path><path d="M4 7.5 12 12l8-4.5M12 12v9"></path></svg><span class="tool-label">Consulta</span></button><p class="tool-hint" id="pnoa-coordinate-unavailable" role="note" hidden=""></p></div>
+    </div></div>
+        
+    <div id="viewer-search-selected" class="viewer-search-selected" aria-live="polite" hidden="">
+      <button type="button" id="viewer-search-selected-open" class="viewer-search-selected-copy" aria-label="Abrir el buscador para cambiar la selección">
+        <strong id="viewer-search-selected-title"></strong>
+        <span id="viewer-search-selected-detail"></span>
+      </button>
+      <div class="viewer-search-selected-actions">
+        <button type="button" id="viewer-search-selected-copy-action" class="viewer-search-icon-action" aria-label="Copiar datos del resultado" title="Copiar datos del resultado">
+          <svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>
+        </button>
+        <a id="viewer-search-selected-catastro" class="viewer-search-icon-action viewer-search-catastro" href="https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCBusqueda.aspx" target="_blank" rel="noopener noreferrer" aria-label="Buscar en la Sede Electrónica del Catastro" title="Buscar en la Sede Electrónica del Catastro" hidden="">
+          <svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V9l6-4 6 4v12"></path><path d="M10 21v-6h4v6"></path></svg>
+        </a>
+        <button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado">×</button>
+      </div>
+      <p id="viewer-search-selected-feedback" class="visually-hidden" role="status" aria-live="polite"></p>
+    </div>
+  
+        <div class="viewer-tool-context">
+      <div class="tool-context" id="pnoa-coordinate-context" hidden="">
+        <div class="panel-head"><p class="basemap-panel-title">Consulta</p><button type="button" class="panel-close" data-panel-close="pnoa-coordinate-context" aria-label="Cerrar la consulta" title="Cerrar la consulta"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+        <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de consulta PNOA 3D">
+          <button type="button" data-pnoa-action="copy" disabled=""><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg><span>Copiar</span></button>
+          <button type="button" data-pnoa-action="clear"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6"></path><path d="M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg><span>Limpiar</span></button>
+        </div>
+        <p class="tool-result" id="pnoa-coordinate-result" role="status" aria-live="polite">Haz clic en la malla 3D para consultar una intersección.</p>
+      </div>
+    </div>
+      </div>
+    </div>
+  
+          <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">
+            Cargando mapa base…
+          </p>
+        </div>
+        
+        
+        <div class="viewer-service-error" id="viewer-service-error" role="alert" hidden="">
+          <p>No se pudo cargar la malla 3D del IGN. El resto de la aplicación sigue disponible.</p>
+          <p><a href="./ficha.html?app=vista-aerea-3d">Consulta la ficha</a> para ver la zona cubierta, la fuente y las limitaciones.</p>
+        </div>
+        
+      </section>
+    </main>
+  "
+`;

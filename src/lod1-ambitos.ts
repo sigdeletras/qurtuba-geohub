@@ -44,7 +44,7 @@ export const LOD1_AMBITO_NOROESTE: Lod1Ambito = {
   id: "noroeste",
   nombre: "Noroeste (zona piloto)",
   tipo: "cabecera-distrito",
-  fuente: "Delimitación manual del piloto",
+  fuente: "Delimitación manual del piloto (no es el límite oficial del distrito)",
   geojson: "./data/lod1/noroeste.geojson",
   manifest: "./data/lod1/noroeste.manifest.json",
   bbox: [-4.807073, 37.882373, -4.783499, 37.898174],

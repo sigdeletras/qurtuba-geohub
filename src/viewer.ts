@@ -84,12 +84,14 @@ import type {
 } from "./viewer-lod1";
 import {
   buildLod1StatsPoints,
-  createLod1StatsPanel,
+  createLod1Dashboard,
+  lod1FeatureCenter,
   lod1PointInBounds,
+  resumirCalidadLod1Ambito,
   summarizeLod1Ambito,
-  type Lod1StatsPanel,
   type Lod1StatsPoint,
 } from "./viewer-lod1-stats";
+import { renderGemeloLayout, setupGemeloDashboard } from "./viewer-gemelo-dashboard";
 import type { PnoaCoordinateTools } from "./viewer-3d";
 import { setupViewerSearch, type ViewerSearchController } from "./viewer-search";
 import {
@@ -105,11 +107,6 @@ import {
   setupToolMenus,
   setupToolbarLayout,
 } from "./viewer-chrome";
-import {
-  renderLod1SelectionPanel,
-  renderLod1StatsPanel,
-  renderLod1ToolbarControls,
-} from "./viewer-lod1-chrome";
 import { calcularCamaraVista, type EncuadreMapa } from "./viewer-camera";
 import { leerVista, serializarVista, type Camara } from "./viewer-share";
 import {
@@ -181,8 +178,6 @@ function renderFichaLink(app: ComposicionVisor): string {
 }
 
 function renderToolDock(estado: EstadoVisor, app: ComposicionVisor): string {
-  const lod1Activo =
-    tieneModulo(app, "lod1") && Boolean(estado.capaActiva["lod1-noroeste"]);
   const toolbar = `
     <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
       ${tieneModulo(app, "buscador") ? renderSearchToggle() : ""}
@@ -193,7 +188,7 @@ function renderToolDock(estado: EstadoVisor, app: ComposicionVisor): string {
         mediciones: tieneModulo(app, "mediciones-2d"),
         consulta: tieneModulo(app, "consulta-pnoa"),
       })}
-      ${lod1Activo ? renderLod1ToolbarControls() : ""}
+      ${/* Las aplicaciones con LOD1 componen su propio shell. */ ""}
       ${renderShareToggle()}
       ${renderFichaLink(app)}
     </div>
@@ -209,13 +204,13 @@ function renderToolDock(estado: EstadoVisor, app: ComposicionVisor): string {
         ${renderSharePanel()}
         <div class="viewer-menu-panels">${renderMenuPanel(estado.vista, app)}</div>
         ${tieneModulo(app, "buscador") ? renderSelectedResult() : ""}
-        ${renderContextPanels(lod1Activo, app)}
+        ${renderContextPanels(app)}
       </div>
     </div>
   `;
 }
 
-function renderContextPanels(lod1Activo: boolean, app: ComposicionVisor): string {
+function renderContextPanels(app: ComposicionVisor): string {
   const hasMeasurement2d =
     tieneModulo(app, "mediciones-2d") &&
     getHerramientasDeMenu(MEDICIONES, "mediciones", "2d").length > 0;
@@ -252,10 +247,6 @@ function renderContextPanels(lod1Activo: boolean, app: ComposicionVisor): string
         <p class="tool-result" id="pnoa-coordinate-result" role="status" aria-live="polite">Haz clic en la malla 3D para consultar una intersección.</p>
       </div>
     `);
-  }
-
-  if (lod1Activo) {
-    paneles.push(renderLod1SelectionPanel());
   }
 
   return paneles.length > 0
@@ -308,8 +299,14 @@ export function renderViewerLayout(
   estado: EstadoVisor = crearEstadoVisor(),
   app: ComposicionVisor,
 ): HTMLDivElement {
-  const lod1Activo =
-    tieneModulo(app, "lod1") && Boolean(estado.capaActiva["lod1-noroeste"]);
+  if (tieneModulo(app, "lod1")) {
+    root.innerHTML = renderGemeloLayout(estado, app, {
+      menuPanels: renderMenuPanel(estado.vista, app),
+      contextPanels: renderContextPanels(app),
+      fichaLink: renderFichaLink(app),
+    });
+    return contenedorDelMapa(root);
+  }
   const aviso = estado.mensaje
     ? `<p class="viewer-notice" id="viewer-notice" role="status" aria-live="polite">${estado.mensaje}</p>`
     : "";
@@ -328,16 +325,19 @@ export function renderViewerLayout(
         </div>
         ${aviso}
         ${tieneModulo(app, "pnoa-3d") ? renderErrorServicio(app) : ""}
-        ${renderLod1StatsPanel(lod1Activo)}
+        ${""}
       </section>
     </main>
   `;
 
+  return contenedorDelMapa(root);
+}
+
+function contenedorDelMapa(root: HTMLElement): HTMLDivElement {
   const mapContainer = root.querySelector<HTMLDivElement>("#cordoba-map");
   if (!mapContainer) {
     throw new Error("No se encontró el contenedor del mapa.");
   }
-
   return mapContainer;
 }
 
@@ -346,6 +346,12 @@ const ESPERA_TESELAS_MS = 5000;
 
 /** Plazo sin ninguna tesela visible aunque el servicio no devuelva errores (petición colgada). */
 const ESPERA_SIN_RESPUESTA_MS = 20_000;
+
+const NOMBRE_TEMATICA: Record<Lod1ColorMode, string> = {
+  use: "Uso prioritario",
+  dwellings: "Inmuebles residenciales",
+  construction: "Década de construcción",
+};
 
 /** Con este ancho, el panel de capas taparía el mapa. */
 const PANTALLA_ESTRECHA = "(max-width: 740px)";
@@ -374,6 +380,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   const conMapasBase = tieneModulo(app, "mapas-base");
   const conCatalogo = tieneModulo(app, "catalogo");
   const conMediciones = tieneModulo(app, "mediciones-2d");
+  const conLod1 = tieneModulo(app, "lod1");
   const cobertura = app.cobertura?.bbox;
   const estadoInicial = resolverEstadoAplicacion(app, window.location.search);
   const searchInicial = window.location.search;
@@ -464,8 +471,9 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   const capaActiva: Record<CapaId, boolean> = { ...estadoInicial.capaActiva };
   let activeView: Vista = estadoInicial.vista;
   let searchController: ViewerSearchController | null = null;
-  let lod1StatsUi: Lod1StatsPanel | undefined;
   let lod1Ui: Lod1SelectionPanel | undefined;
+  /** Control que abrió la ficha; sin él, el foco vuelve al mapa. */
+  let fichaAbridor: HTMLElement | null = null;
   let catalogPanels: PanelesCatalogo | null = null;
   let catalogPopup: PopupCatalogo | null = null;
   let tablaAtributos: ControladorTabla | null = null;
@@ -477,13 +485,15 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     onOpen: () => {
       searchController?.close();
       basemapUi?.close();
-      lod1StatsUi?.close();
       catalogPanels?.close();
       sharePanel?.close();
     },
   });
 
-  const toolbarLayout = setupToolbarLayout(root);
+  // La barra del Gemelo va sobre el mapa y salta de línea: no tiene modo compacto.
+  if (!conLod1) {
+    setupToolbarLayout(root);
+  }
 
   const initialBasemap = enlace.base ?? DEFAULT_BASEMAP_ID;
 
@@ -588,7 +598,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         onOpen: () => {
           toolMenus.close();
           searchController?.close();
-          lod1StatsUi?.close();
           catalogPanels?.close();
           sharePanel?.close();
         },
@@ -792,17 +801,29 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     overlay.setProps({ layers });
   }
 
+  /** Los gráficos hacen de leyenda salvo el de construcción, que lleva la del mapa. */
   function actualizarLeyendaLod1(): void {
-    if (!lod1Ui || !lod1Api) {
+    if (!lod1Api) {
       return;
     }
-    lod1Ui.setTheme(lod1ColorMode);
-    lod1Ui.setLegend(
-      lod1Api.lod1Legend(lod1ColorMode, lod1DwellingScale, lod1ConstructionScale),
+    dashboard?.setLegend(
+      lod1Api.lod1Legend("construction", lod1DwellingScale, lod1ConstructionScale),
     );
   }
 
-  function seleccionarEdificio(buildingId: string | null): void {
+  function cambiarTematica(mode: Lod1ColorMode): void {
+    if (mode === lod1ColorMode) {
+      return;
+    }
+    lod1ColorMode = mode;
+    actualizarCapaLod1();
+    status.textContent = `Temática del mapa: ${NOMBRE_TEMATICA[mode]}.`;
+  }
+
+  function seleccionarEdificio(
+    buildingId: string | null,
+    origen: { abridor?: HTMLElement } = {},
+  ): void {
     if (pnoaCoordinateTools?.isQueryActive()) {
       return;
     }
@@ -815,6 +836,12 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     if (feature && lod1Ui && lod1Api) {
       lod1Ui.show(lod1Api.describeLod1Building(feature, estadoDireccionLod1()));
       status.textContent = `Edificio ${feature.properties.building_id} seleccionado.`;
+      fichaAbridor = origen.abridor ?? null;
+      gemelo?.revelarFicha();
+      gemelo?.mostrarEnMapa(lod1FeatureCenter(feature));
+      if (origen.abridor) {
+        gemelo?.enfocarFicha();
+      }
     } else {
       lod1Ui?.clear();
       if (!buildingId && lod1Api && capaActiva["lod1-noroeste"]) {
@@ -822,6 +849,16 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       }
     }
     actualizarCapaLod1();
+  }
+
+  function cerrarFicha(): void {
+    if (!lod1SelectedId || !lod1Ui?.isOpen()) {
+      return;
+    }
+    const devolverFoco = gemelo?.prepararCierreDeFicha(fichaAbridor);
+    fichaAbridor = null;
+    seleccionarEdificio(null);
+    devolverFoco?.();
   }
 
   function estadoDireccionLod1(): "pending" | "unavailable" {
@@ -904,7 +941,30 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     actualizarCapasOverlay();
   }
 
+  const dashboard = conLod1
+    ? createLod1Dashboard(root, { onThemeChange: cambiarTematica })
+    : undefined;
+  dashboard?.setTheme(lod1ColorMode);
+  const gemelo = conLod1
+    ? setupGemeloDashboard(root, map, {
+        onAmbitoChange: (ambitoId) => cambiarAmbito(ambitoId),
+        onCenter: () => centrarEnAmbito(),
+        onCerrarFicha: () => cerrarFicha(),
+      })
+    : undefined;
+  const fichaEdificio = {
+    buscar: (referencia: string): string | null =>
+      (lod1Ui &&
+        lod1Collection?.features.find(
+          (item) => item.properties.building_id.slice(0, 14) === referencia,
+        )?.properties.building_id) ||
+      null,
+    abrir: (buildingId: string, abridor: HTMLElement): void =>
+      seleccionarEdificio(buildingId, { abridor }),
+  };
+
   searchController = setupViewerSearch(root, map, {
+    ...(conLod1 ? { fichaEdificio } : {}),
     initialView: estadoInicial.vista,
     cobertura,
     onFueraDeCobertura: (mensaje) => {
@@ -915,7 +975,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       avisarBusqueda(null);
       toolMenus.close();
       basemapUi?.close();
-      lod1StatsUi?.close();
       catalogPanels?.close();
       sharePanel?.close();
     },
@@ -954,44 +1013,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       });
     }
     return lod1LoadPromise;
-  }
-
-  function montarUiLod1(): void {
-    const toolbar = root.querySelector<HTMLElement>(".viewer-toolbar");
-    if (toolbar && !root.querySelector("#lod1-panel-toggle")) {
-      const fichaLink = toolbar.querySelector<HTMLElement>(".viewer-app-sheet-link");
-      if (fichaLink) {
-        fichaLink.insertAdjacentHTML("beforebegin", renderLod1ToolbarControls());
-      } else {
-        toolbar.insertAdjacentHTML("beforeend", renderLod1ToolbarControls());
-      }
-      toolbarLayout.update();
-    }
-    const context = root.querySelector<HTMLElement>(".viewer-tool-context");
-    if (context && !root.querySelector("#lod1-selection")) {
-      context.insertAdjacentHTML("beforeend", renderLod1SelectionPanel());
-    }
-    const mapArea = root.querySelector<HTMLElement>(".viewer-map-area");
-    if (mapArea && !root.querySelector("#lod1-stats-panel")) {
-      mapArea.insertAdjacentHTML("beforeend", renderLod1StatsPanel(true));
-    }
-    if (!lod1StatsUi && root.querySelector("#lod1-stats-panel")) {
-      lod1StatsUi = createLod1StatsPanel(root, {
-        onOpen: () => abrirResumenLod1(),
-      });
-    }
-  }
-
-  function desmontarUiLod1(): void {
-    lod1StatsUi = undefined;
-    lod1Ui?.setEnabled(false);
-    lod1Ui = undefined;
-    root.querySelector("#lod1-panel-toggle")?.closest(".tool-group")?.remove();
-    root.querySelector("#lod1-panel-toggle")?.remove();
-    root.querySelector("#lod1-stats-toggle")?.remove();
-    root.querySelector("#lod1-frame-warning")?.remove();
-    root.querySelector("#lod1-selection")?.remove();
-    root.querySelector("#lod1-stats-panel")?.remove();
   }
 
   function boundsActuales(): {
@@ -1037,85 +1058,49 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     return lod1Ambitos.loaded.find((item) => item.id === lod1AmbitoActivo);
   }
 
-  /** Solo al abrir el panel, al terminar la carga y al cambiar de ámbito. */
+  /** Solo al terminar la carga y al cambiar de ámbito. */
   function actualizarResumenLod1(): void {
     const ambito = ambitoActivo();
-    if (
-      !capaActiva["lod1-noroeste"] ||
-      !lod1StatsUi?.isOpen() ||
-      !lod1Collection ||
-      !ambito
-    ) {
+    if (!capaActiva["lod1-noroeste"] || !lod1Collection || !ambito) {
       return;
     }
-    lod1StatsUi.update(
+    dashboard?.update(
       summarizeLod1Ambito(lod1Collection, ambito.id, {
         dwellingScale: lod1DwellingScale,
         constructionScale: lod1ConstructionScale,
       }),
       ambito,
+      resumirCalidadLod1Ambito(lod1Collection, ambito.id),
     );
   }
 
-  function abrirResumenLod1(): void {
-    if (!capaActiva["lod1-noroeste"]) {
-      return;
-    }
-    searchController?.close();
-    basemapUi?.close();
-    sharePanel?.close();
-    if (lod1Collection && lod1AmbitoActivo) {
-      actualizarResumenLod1();
-      return;
-    }
-    lod1StatsUi?.setLoading();
-    const token = lod1Token;
-    void asegurarLod1Cargado().then(
-      () => {
-        if (token !== lod1Token || !capaActiva["lod1-noroeste"]) {
-          return;
-        }
-        actualizarResumenLod1();
-        actualizarAvisoEncuadreLod1();
-      },
-      (error: unknown) => {
-        console.error("No se pudo cargar el resumen del LOD1.", error);
-        if (capaActiva["lod1-noroeste"]) {
-          lod1StatsUi?.setError(
-            "No se pudieron cargar los datos del LOD1. Comprueba la conexión.",
-          );
-          status.textContent =
-            "No se pudieron cargar los datos del LOD1. Comprueba la conexión.";
-        }
-      },
-    );
-  }
-
-  /** Centra en el ámbito activo y lo anuncia. MapLibre omite la animación con movimiento reducido. */
-  function centrarEnAmbito(): void {
+  /**
+   * Centra en el ámbito activo, descontando lo que tapa el mapa, y lo anuncia.
+   * MapLibre omite la animación con movimiento reducido.
+   */
+  function centrarEnAmbito(inmediato = false): void {
     const ambito = ambitoActivo();
-    if (!capaActiva["lod1-noroeste"] || !ambito) {
+    if (!capaActiva["lod1-noroeste"] || !ambito || !gemelo) {
       return;
     }
     status.textContent = `Vista centrada en ${ambito.nombre}.`;
-    if (ambito.id !== "noroeste") {
-      const [west, south, east, north] = ambito.bbox;
-      map.fitBounds(
-        [
-          [west, south],
-          [east, north],
-        ],
-        { padding: 40, maxZoom: 17, bearing: 0, pitch: activeView === "3d" ? 55 : 0 },
-      );
-      return;
-    }
-    const destino = configEfectiva("lod1-noroeste", activeView);
-    map.easeTo({
-      center: destino.centro,
-      zoom: destino.zoom,
-      pitch: destino.pitch ?? 0,
-      bearing: destino.bearing ?? 0,
-    });
+    // El piloto conserva el giro y la inclinación de su configuración por vista.
+    const propia =
+      ambito.id === "noroeste" ? configEfectiva("lod1-noroeste", activeView) : null;
+    const [west, south, east, north] = ambito.bbox;
+    map.fitBounds(
+      [
+        [west, south],
+        [east, north],
+      ],
+      {
+        padding: gemelo.paddingDeEncuadre(),
+        maxZoom: 17,
+        bearing: propia?.bearing ?? 0,
+        pitch: activeView === "3d" ? (propia?.pitch ?? 55) : 0,
+        ...(inmediato ? { duration: 0 } : {}),
+      },
+    );
   }
 
   function cambiarAmbito(ambitoId: string): void {
@@ -1140,48 +1125,19 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     if (!api) {
       return;
     }
-    if (!lod1Ui) {
-      lod1Ui = api.createLod1SelectionPanel(root, {
-        onClear: () => {
-          lod1SelectedId = null;
-          actualizarCapaLod1();
-          status.textContent = "Selección de edificio limpiada.";
-        },
-        onThemeChange: (mode: Lod1ColorMode) => {
-          lod1ColorMode = mode;
-          actualizarLeyendaLod1();
-          actualizarCapaLod1();
-        },
-        onCenter: () => centrarEnAmbito(),
-        onAmbitoChange: (ambitoId) => cambiarAmbito(ambitoId),
-      });
-      lod1Ui.setEnabled(true);
-      lod1Ui.setAmbitos(lod1Ambitos.loaded, lod1Ambitos.unavailable);
-      if (lod1AmbitoActivo) {
-        lod1Ui.setAmbito(lod1AmbitoActivo);
-      }
-      lod1Ui.setAddressStatus(
-        lod1AddressState === "ready" || lod1AddressState === "unavailable"
-          ? lod1AddressState
-          : "pending",
-      );
-      actualizarLeyendaLod1();
-      if (lod1SelectedId && lod1Collection) {
-        const feature = lod1Collection.features.find(
-          (item) => item.properties.building_id === lod1SelectedId,
-        );
-        if (feature) {
-          lod1Ui.show(api.describeLod1Building(feature, estadoDireccionLod1()));
-        } else {
-          lod1SelectedId = null;
-        }
-      }
+    lod1Ui ??= api.createLod1SelectionPanel(root, { onClose: () => cerrarFicha() });
+    lod1Ui.setEnabled(true);
+    gemelo?.setAmbitos(lod1Ambitos.loaded, lod1Ambitos.unavailable);
+    if (lod1AmbitoActivo) {
+      gemelo?.setAmbito(lod1AmbitoActivo);
     }
-    if (!lod1StatsUi) {
-      lod1StatsUi = createLod1StatsPanel(root, {
-        onOpen: () => abrirResumenLod1(),
-      });
-    }
+    gemelo?.habilitar(true);
+    lod1Ui.setAddressStatus(
+      lod1AddressState === "ready" || lod1AddressState === "unavailable"
+        ? lod1AddressState
+        : "pending",
+    );
+    actualizarLeyendaLod1();
   }
 
   async function cargarYMostrarLod1(
@@ -1204,7 +1160,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       if (!api || !collection) {
         return;
       }
-      montarUiLod1();
       asegurarOverlay(() => api.createLod1Overlay());
       crearControlesLod1();
       const avisoAmbito =
@@ -1212,10 +1167,11 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
           ? "El ámbito del enlace no está disponible."
           : null;
       lod1AmbitoPendiente = undefined;
-      // La cámara por defecto encuadra Noroeste; con `cam` manda el enlace.
-      const centrar = !camaraEnlace && lod1AmbitoActivo !== "noroeste";
+      // Con `cam` manda el enlace; las capas del enlace conservan su encuadre del piloto.
+      const centrar =
+        !camaraEnlace && (lod1AmbitoActivo !== "noroeste" || refsEnlace.length === 0);
       if (centrar) {
-        centrarEnAmbito();
+        centrarEnAmbito(true);
       }
       actualizarCapaLod1();
       actualizarResumenLod1();
@@ -1227,6 +1183,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         activeView === "3d"
           ? `LOD1 cargado: ${collection.features.length} edificios de ${lod1Ambitos.loaded.length} ámbitos. Haz clic en un volumen para consultar la ficha del edificio.`
           : `LOD1 cargado: ${collection.features.length} edificios de ${lod1Ambitos.loaded.length} ámbitos en vista cenital. Haz clic en un edificio para consultar su ficha.`;
+      searchController?.actualizarFicha();
       status.textContent = [mensajePrevio, avisoAmbito, estadoCargado]
         .filter(Boolean)
         .join(" ");
@@ -1239,17 +1196,26 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       capaActiva["lod1-noroeste"] = false;
       lod1Layer = undefined;
       lod1SelectedId = null;
-      desmontarUiLod1();
+      lod1Ui?.setEnabled(false);
+      gemelo?.habilitar(false);
       sincronizarAtribucion(activeView);
       actualizarCapasOverlay();
       const mensajeError =
-        "No se pudieron cargar los edificios LOD1. Recarga la página para reintentarlo; el resto del visor sigue disponible.";
+        "No se pudieron cargar los edificios LOD1. Puedes reintentarlo; el resto del visor sigue disponible.";
       status.textContent = mensajePrevio
         ? `${mensajePrevio} ${mensajeError}`
         : mensajeError;
-      sumarAvisos([mensajeError]);
-      mostrarAviso();
+      dashboard?.setError(mensajeError, reintentarLod1);
     }
+  }
+
+  /** Repite la carga sin recargar la página. */
+  function reintentarLod1(): void {
+    capaActiva["lod1-noroeste"] = true;
+    sincronizarAtribucion(activeView);
+    dashboard?.setLoading();
+    status.textContent = "Cargando LOD1…";
+    void cargarYMostrarLod1(++lod1Token);
   }
 
   async function asegurarPnoa3D(): Promise<void> {
@@ -1424,12 +1390,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       }
     }
     if (capaActiva["lod1-noroeste"]) {
-      montarUiLod1();
-      // En pantallas anchas el Resumen empieza abierto, sin mover el foco.
-      if (!window.matchMedia?.(PANTALLA_ESTRECHA).matches) {
-        lod1StatsUi?.show();
-        lod1StatsUi?.setLoading();
-      }
       const token = ++lod1Token;
       status.textContent = "Cargando LOD1…";
       void cargarYMostrarLod1(token, estadoInicial.mensaje);
@@ -1601,7 +1561,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       toolMenus.close();
       searchController?.close();
       basemapUi?.close();
-      lod1StatsUi?.close();
       catalogPanels?.close();
     },
     crearEnlace: () =>
@@ -1813,7 +1772,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
             toolMenus.close();
             searchController?.close();
             basemapUi?.close();
-            lod1StatsUi?.close();
             sharePanel?.close();
           },
         });

@@ -53,7 +53,7 @@ La ficha inicial puede ser breve. Los resultados del análisis posterior se aña
 
 ## OPEN RTA — Registro de Turismo de Andalucía
 
-**Estado:** Integrado (parcial): registros del municipio de Córdoba con coordenadas dentro del término, por categorías (Issue #308, `docs/specs/alta-catalogo-openrta.md`). Actualización diaria (`docs/specs/captura-programada-openrta.md`) en implantación: la entrega A añade el workflow que mantiene la rama `datos/openrta` (`docs/development/actualizacion-openrta.md`), pendiente de su primera ejecución; hasta la entrega B el sitio publica la copia de `master`, actualizada a mano con `capture-openrta` y `publish-openrta`.  
+**Estado:** Integrado (parcial): registros del municipio de Córdoba con coordenadas dentro del término, por categorías (Issue #308, `docs/specs/alta-catalogo-openrta.md`). Actualización diaria (`docs/specs/captura-programada-openrta.md`): el workflow `actualizar-openrta.yml` mantiene la rama `datos/openrta` y el despliegue publica sus datos (`docs/development/actualizacion-openrta.md`). Pendiente de comprobar en el sitio publicado, con las ejecuciones programadas y con la validación independiente.  
 **Organismo productor:** Junta de Andalucía  
 **Temática:** Turismo  
 **Ámbito de interés:** Municipio de Córdoba  

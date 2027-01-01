@@ -2,7 +2,7 @@
 
 Operación de `.github/workflows/actualizar-openrta.yml` según el [ADR 0014](../adr/0014-actualizacion-programada-de-datos.md) y la [especificación](../specs/captura-programada-openrta.md).
 
-**Estado:** entrega A. El workflow mantiene la rama `datos/openrta`, pero el sitio publica todavía la copia de `master`: `deploy-pages.yml` empezará a usar la rama con la entrega B.
+El workflow mantiene la rama `datos/openrta` y todo despliegue publica el código de `master` con los datos de esa rama. Los GeoJSON de OPEN RTA versionados en `master` son una muestra para desarrollo y pruebas: no se publican.
 
 ## Qué hace
 
@@ -11,6 +11,8 @@ Cada día a las 06:17 (hora de Madrid):
 1. `capturar` aplica la última versión válida de la rama a `public/data/catalogo/` (solo en el runner) y consulta `lastUpdateData`. Si la fecha y la configuración de generación no han cambiado, termina sin descargar nada. Si han cambiado, captura, valida, exporta y verifica.
 2. `guardar` sustituye la rama por un único commit sin historial.
 3. `desplegar` lanza `deploy-pages.yml` sobre `master`.
+
+`deploy-pages.yml`, lo lance este workflow o un cambio en `master`, descarga la rama en una carpeta aparte y ejecuta `aplicar` antes de construir. El resumen de la ejecución muestra la fecha de los datos, el commit de `datos/openrta` y el SHA-256 de cada recurso.
 
 La configuración de generación es `data-pipeline/sources/openrta/catalogo.json` y `territorial/openrta.py`: si cambian en `master`, la siguiente ejecución regenera los datos.
 
@@ -50,6 +52,17 @@ Si una categoría con menos de 50 entidades se queda sin registros, no hay fallo
 
 Si `guardar` termina bien y `desplegar` falla, volver a ejecutar ese trabajo.
 
+## Cuando el despliegue falla por los datos
+
+Si falla el paso «Apply the OPEN RTA data branch», no se construye nada: el sitio publicado sigue en línea, pero tampoco se publican los cambios de código hasta resolverlo. No hay alternativa automática a la copia de `master`.
+
+| Mensaje                                                         | Qué hacer                                                                                                   |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `couldn't find remote ref refs/heads/datos/openrta`             | La rama no existe: lanzar «Actualizar OPEN RTA» sobre `master`, que la crea y despliega.                    |
+| `no es una categoría de la lista curada`                        | Se ha retirado una categoría en `master`: lanzar «Actualizar OPEN RTA», que regenera los datos y despliega. |
+| Otro error de verificación (`sha256`, `bytes`, `no permitido`…) | La rama está alterada o dañada y el workflow tampoco la acepta: ver «Recuperar la rama».                    |
+| Error de red o de GitHub al descargar la rama                   | Volver a ejecutar el despliegue.                                                                            |
+
 ## Recuperar la rama
 
 Si la rama no supera la verificación, o hay que partir de cero:
@@ -59,7 +72,7 @@ git push origin --delete datos/openrta
 gh workflow run actualizar-openrta.yml --ref master
 ```
 
-Sin rama, la referencia para las caídas y la fecha es la copia de `master`, más antigua: puede hacer falta `aceptar_caida`. Tras la entrega B, no se puede desplegar mientras la rama no exista; el sitio publicado sigue en línea.
+Sin rama, la referencia para las caídas y la fecha es la copia de `master`, más antigua: puede hacer falta `aceptar_caida`. No se puede desplegar mientras la rama no exista; el sitio publicado sigue en línea. Al terminar, el workflow lanza el despliegue.
 
 Comprobar el contenido de la rama desde una copia de `master`:
 
@@ -118,6 +131,6 @@ Si la fuente ya lo ha retirado, basta con lanzar el workflow con `forzar`. Si no
 
 Además:
 
-- **Hasta la entrega B**, y siempre en la copia de muestra y su historial, el registro sigue en `master`: retirarlo con una PR.
+- El registro sigue en la copia de muestra de `master` y en su historial, aunque no se publique: retirarlo con una PR.
 - El commit sustituido puede seguir accesible en GitHub por su identificador durante un tiempo. Para purgarlo hay que pedirlo a GitHub Support.
 - No reactivar la tarea hasta que la fuente haya retirado el registro: una nueva fecha o `forzar` lo publicarían otra vez.

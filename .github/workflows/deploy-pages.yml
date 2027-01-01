@@ -26,6 +26,31 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      # ADR 0014: código de este checkout y datos de OPEN RTA de su rama. Si la
+      # rama falta o no supera la verificación, no hay despliegue.
+      - name: Apply the OPEN RTA data branch
+        shell: bash
+        run: |
+          datos="$RUNNER_TEMP/datos-openrta"
+          git init --quiet "$datos"
+          git -C "$datos" fetch --quiet --no-tags --depth=1 \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/datos/openrta
+          git -C "$datos" checkout --quiet --detach FETCH_HEAD
+          commit="$(git -C "$datos" rev-parse --verify HEAD)"
+          aplicado="$(node scripts/datos-openrta.mjs aplicar \
+            --datos "$datos" --catalogo public/data/catalogo)"
+          huellas="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).recursos.map((r) => `| ${r.id} | ${r.sha256} |`).join("\n")' "$datos/dataset.json")"
+          {
+            echo "## OPEN RTA: datos del despliegue"
+            echo
+            echo "- $aplicado"
+            echo "- Commit de \`datos/openrta\`: $commit"
+            echo
+            echo "| Recurso | SHA-256 |"
+            echo "| --- | --- |"
+            echo "$huellas"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Install dependencies
         run: npm ci
 

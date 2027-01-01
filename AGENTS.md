@@ -78,6 +78,7 @@ El mantenedor puede pedir expresamente que un Issue L0 o L1 aprobado se lleve ha
 - La arquitectura v1 es estática: no introduzcas servidor propio ni base de datos salvo una decisión nueva y documentada.
 - Todas las modificaciones se realizan en una rama específica y se proponen mediante Pull Request hacia `master`.
 - No realices commits directos a `master`, no integres PR y no ejecutes cambios destructivos sin autorización expresa del mantenedor.
+- Única excepción a la norma de PR, limitada a los datos ([ADR 0014](docs/adr/0014-actualizacion-programada-de-datos.md)): la rama `datos/openrta` la escribe solo el workflow `actualizar-openrta.yml` y no se integra en `master`. Los agentes no la modifican a mano.
 
 ## Calidad de código
 

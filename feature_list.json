@@ -2169,7 +2169,7 @@
       "alta-catalogo-espand",
       "explorar-tema-visor"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Captura completa de la API y publicación reproducible en EPSG:4326, con todos los puntos dentro del término municipal.",
       "Correcciones del separador decimal marcadas y descartes por categoría y motivo que cuadran con los registros recibidos.",
@@ -2183,9 +2183,10 @@
       "3.468 publicados en 9 recursos (6.239.679 B); 450 sin coordenadas, 7 exteriores, 0 mal formados; 4 corregidos (VUT/CO/00838, VTAR/CO/00260, VUT/CO/00869, VUT/CO/01716). Desviación máxima de reproyección 0,007 m. Dos publicaciones seguidas con SHA-256 idénticos.",
       "Comprobación independiente sin importar openrta.py: recuentos por tipo, puntos dentro del término, 72 campos iguales al origen, correcciones marcadas y resto de index.json sin cambios.",
       "ruff check, ruff format --check, mypy src, pytest (401), npm run check (755 tests), npm run build y ./init.sh superados.",
-      "Chromium con GPU a 375 y 1280 px: temática Turismo, ficha con 9 descargas, carga, ocultar, tabla y popup por teclado en las 9 capas, sin errores de consola ni desplazamiento horizontal; viviendas cargada en unos 1,2 s en local. Sin probar: móvil real, lector de pantalla, Firefox y Safari."
+      "Chromium con GPU a 375 y 1280 px: temática Turismo, ficha con 9 descargas, carga, ocultar, tabla y popup por teclado en las 9 capas, sin errores de consola ni desplazamiento horizontal; viviendas cargada en unos 1,2 s en local. Sin probar: móvil real, lector de pantalla, Firefox y Safari.",
+      "2027-01-01, validación independiente L2 con feature-validator (agente separado): accept, confirmada por el mantenedor. Captura nueva idéntica byte a byte a la original (SHA-256 2b7f2de1…3d25); publicación repetida en copia temporal con los mismos SHA-256. Script propio: 3.468 publicados, 450 sin coordenadas y 7 exteriores, cuadran por tipo; 72 campos iguales en valor y tipo; 0 puntos fuera del término; 4 correcciones marcadas; desviación máxima 0,007 m. Fallos del escenario 7 provocados sin cambios en datos ni índice. Nueve capas, ficha y temática comprobadas en Chromium a 375 y 1280 px. ./init.sh, gates de Python (401 tests), npm run check (766 tests, en copia limpia) y npm run build superados. Hallazgos no bloqueantes, trasladados a captura-programada-openrta: registros con una sola coordenada fuera del umbral del 2 %, captura antigua aceptada, escritura no transaccional y cambios de tipo no detectados. Sin probar: móvil real, lector de pantalla, Firefox y Safari."
     ],
-    "notes": "Nivel L2. Issue #308, unidad 1 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. Especificación docs/specs/alta-catalogo-openrta.md, aprobada por el mantenedor, con decisiones de alcance del 2027-01-01. Pendiente de validación independiente L2. Se publican todos los campos por decisión del mantenedor; base legal de la republicación sin verificar."
+    "notes": "Nivel L2. Issue #308, unidad 1 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. Especificación docs/specs/alta-catalogo-openrta.md, aprobada por el mantenedor, con decisiones de alcance del 2027-01-01. Validación independiente L2: accept. Se publican todos los campos por decisión del mantenedor; base legal de la republicación sin verificar."
   },
   {
     "id": "captura-programada-openrta",
@@ -2226,6 +2227,9 @@
       "npm run check, npm run build y ./init.sh en verde."
     ],
     "evidence": [],
-    "notes": "Nivel L1. Issue #317: https://github.com/sigdeletras/qurtuba-geohub/issues/317. Alcance ampliado al Explorador por el mantenedor el 2027-01-01. Especificación docs/specs/cargar-tematica-panel.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-01."
-  }
+    "notes": [
+      "Nivel L1. Issue #317: https://github.com/sigdeletras/qurtuba-geohub/issues/317. Alcance ampliado al Explorador por el mantenedor el 2027-01-01. Especificación docs/specs/cargar-tematica-panel.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-01.",
+      "Nivel L2. Issue #308, unidad 2 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. ADR docs/adr/0014-actualizacion-programada-de-datos.md aceptado el 2027-01-01. Especificación docs/specs/captura-programada-openrta.md aprobada el 2027-01-01. Dependencia alta-catalogo-openrta accepted. La entrega A incluye las correcciones H1 a H4 de su validación; implementación pendiente de autorización."
+    ]  
+}
 ]

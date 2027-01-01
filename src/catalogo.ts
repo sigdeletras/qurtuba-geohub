@@ -44,6 +44,7 @@ const ICONOS: Record<string, string> = {
   "medio-fisico": '<path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/>',
   economia: '<path d="M4 20h16M7 20v-7M12 20V6M17 20v-10"/>',
   energia: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
+  turismo: '<path d="M4 8h16v11H4zM9 8V5h6v3M8 8v11M16 8v11"/>',
   servicios:
     '<path d="M12 21s-6-5.500-6-11a6 6 0 0 1 12 0c0 5.500-6 11-6 11zM12 7.500v5M9.500 10h5"/>',
 };

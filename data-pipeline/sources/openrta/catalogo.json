@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.0",
+  "fuente": {
+    "productor": "Junta de Andalucía",
+    "ambito": [
+      "Municipio de Córdoba"
+    ],
+    "fuente_url": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta",
+    "api_url": "https://datos.juntadeandalucia.es/api/v0/openrta",
+    "licencia": {
+      "id": "CC-BY-4.0",
+      "nombre": "Creative Commons Reconocimiento 4.0",
+      "url": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta",
+      "estado": "verified",
+      "verificada_por": "mantenedor",
+      "fecha_verificacion": "2027-01-01"
+    },
+    "atribucion": "Fuente: OPEN RTA, Registro de Turismo de Andalucía. Junta de Andalucía"
+  },
+  "consulta": {
+    "provincia": "CÓRDOBA",
+    "municipio": "CÓRDOBA",
+    "size": 10000
+  },
+  "tema": {
+    "id": "turismo",
+    "nombre": "Turismo",
+    "descripcion": "Alojamientos y servicios turísticos inscritos en el Registro de Turismo de Andalucía.",
+    "icono": "turismo",
+    "inspire": "Usos del suelo (Anexo III)"
+  },
+  "dataset": {
+    "id": "openrta-cordoba",
+    "titulo": "Oferta turística registrada (OPEN RTA)",
+    "descripcion": "Alojamientos y servicios turísticos del municipio de Córdoba inscritos en el Registro de Turismo de Andalucía, por categoría. La inscripción no demuestra actividad. La exactitud de la posición no está evaluada, varios registros comparten punto y algunas coordenadas se han corregido. Los registros sin coordenadas no se muestran, entre ellos todos los guías de turismo y la restauración. No se deben sumar a las capas de alojamiento y oficinas de turismo de DERA, que cubren parte de la misma realidad.",
+    "temas": [
+      "turismo"
+    ],
+    "color": "#235ccd"
+  },
+  "categorias": [
+    {
+      "id": "viviendas-uso-turistico",
+      "tipos": [
+        46
+      ],
+      "nombre": "Viviendas de uso turístico",
+      "descripcion": "Viviendas de uso turístico inscritas. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada."
+    },
+    {
+      "id": "establecimientos-hoteleros",
+      "tipos": [
+        1
+      ],
+      "nombre": "Establecimientos hoteleros",
+      "descripcion": "Hoteles, hostales, pensiones y otros establecimientos hoteleros inscritos. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada."
+    },
+    {
+      "id": "viviendas-turisticas-alojamiento-rural",
+      "tipos": [
+        11
+      ],
+      "nombre": "Viviendas turísticas de alojamiento rural",
+      "descripcion": "Viviendas turísticas de alojamiento rural inscritas. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada."
+    },
+    {
+      "id": "apartamentos-turisticos",
+      "tipos": [
+        2
+      ],
+      "nombre": "Apartamentos turísticos",
+      "descripcion": "Apartamentos turísticos inscritos. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada."
+    },
+    {
+      "id": "casas-rurales",
+      "tipos": [
+        4
+      ],
+      "nombre": "Casas rurales",
+      "descripcion": "Casas rurales inscritas. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada."
+    },
+    {
+      "id": "agencias-viajes",
+      "tipos": [
+        6,
+        13
+      ],
+      "nombre": "Agencias de viajes y sucursales",
+      "descripcion": "Agencias de viajes y sucursales inscritas. Solo una pequeña parte de las inscritas tiene coordenadas: no representan al sector. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada."
+    },
+    {
+      "id": "oficinas-turismo",
+      "tipos": [
+        7
+      ],
+      "nombre": "Oficinas de turismo",
+      "descripcion": "Oficinas de turismo inscritas. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada."
+    },
+    {
+      "id": "campamentos-turismo",
+      "tipos": [
+        3
+      ],
+      "nombre": "Campamentos de turismo",
+      "descripcion": "Campamentos de turismo inscritos. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada."
+    },
+    {
+      "id": "puntos-informacion-turistica",
+      "tipos": [
+        12
+      ],
+      "nombre": "Puntos de información turística",
+      "descripcion": "Puntos de información turística inscritos. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada."
+    }
+  ],
+  "campos": [
+    "active_tourism_activities",
+    "activity_start_date",
+    "block",
+    "catastral_ref",
+    "categories",
+    "category_id",
+    "coord_x",
+    "coord_y",
+    "core_id",
+    "description",
+    "domicile_complement",
+    "door",
+    "email",
+    "establishment_address",
+    "father_id",
+    "fixed_mobile_ind",
+    "floor",
+    "group",
+    "group_id",
+    "holder",
+    "id",
+    "ind_office_tour_integrated_network",
+    "ind_pub_open_rta",
+    "km",
+    "km_num",
+    "languages",
+    "locality",
+    "maximum_capacity_camp",
+    "mobile",
+    "modalities",
+    "modality_id",
+    "municipalities",
+    "municipality_id",
+    "name",
+    "np_camping_plots",
+    "np_fixed_installations",
+    "num_camping_plots",
+    "num_fixed_installations",
+    "numbering_type",
+    "object_type_id",
+    "objects_type_id",
+    "online_ind",
+    "phone",
+    "portal",
+    "postal_code",
+    "private_use_ind",
+    "province_id",
+    "provinces",
+    "rating_num",
+    "registration_code",
+    "registration_date",
+    "rental_type_ind",
+    "road_code",
+    "road_name",
+    "road_type_id",
+    "rtadseg_presentation_date",
+    "rtadseg_verif_result",
+    "rtadseg_verification_date",
+    "shared_ind",
+    "spec_list",
+    "specialties",
+    "srid",
+    "staircase",
+    "state_present_rtadseg",
+    "state_verif_rtadseg",
+    "surface_fixed_installations",
+    "tot_gen_places",
+    "tot_gen_ua",
+    "total_camp_sites",
+    "tourism_office_ownership",
+    "url",
+    "zonal_specific_ind"
+  ],
+  "campos_contacto": [
+    "email",
+    "phone",
+    "mobile"
+  ],
+  "umbrales": {
+    "coordenadas_anomalas_max": 0.02,
+    "perdida_max": 0.2,
+    "perdida_minimo_entidades": 50
+  }
+}

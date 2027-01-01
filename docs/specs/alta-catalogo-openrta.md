@@ -33,6 +33,7 @@ Cuando analizo el turismo en Córdoba, quiero ver por separado las viviendas de 
 6. Se crea la temática **«Turismo»**.
 7. La publicación se detiene con más de un 2 % de coordenadas anómalas, o si una categoría de 50 o más registros pierde más del 20 %.
 8. La actualización será diaria y programada (unidad 2).
+9. Los valores de la fuente se publican tal como están en el original, incluido un correo electrónico que figura en el campo `url` de un registro. La salvaguarda de contacto se limita a `email`, `phone` y `mobile`.
 
 Las decisiones 3 y 4 se tomaron tras avisar de que los datos pueden identificar a personas físicas y viviendas concretas. La base legal de la republicación no está verificada (ver Riesgos).
 

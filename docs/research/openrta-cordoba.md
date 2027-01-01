@@ -176,9 +176,14 @@ Encaja con la arquitectura estática del ADR 0001 (tareas programadas que public
 
 Al afectar a coordenadas y a datos potencialmente personales, la integración debe clasificarse como L2, con Issue y especificación propios.
 
+## Licencia y decisiones
+
+Licencia leída en la [ficha oficial](https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta) el 2027-01-01: CC BY 4.0. La ficha no indica texto de atribución ni condiciones sobre datos personales, y no se ha localizado un aviso legal específico.
+
+El mantenedor decidió el 2027-01-01, y así lo recoge la [especificación](../specs/alta-catalogo-openrta.md), publicar todos los campos y el nombre en todas las categorías, un recurso por categoría (agencias y sucursales juntas), corregir las coordenadas sin separador decimal marcándolas, excluir las exteriores y crear la temática «Turismo». Estas decisiones sustituyen a las propuestas anteriores de este documento sobre campos personales y registros anómalos.
+
 ## Pendiente
 
-- Decidir el tratamiento de los 11 registros anómalos y de los campos con posibles datos personales.
+- Verificar la base legal de la republicación de los datos que pueden identificar a personas físicas.
 - Evaluar la exactitud posicional, por ejemplo contra portales de CDAU o parcelas catastrales.
 - Comprobar la estabilidad de identificadores y cómo se reflejan las bajas, comparando dos capturas.
-- Volver a verificar licencia y atribución en la ficha oficial: no se ha revisado en este análisis.

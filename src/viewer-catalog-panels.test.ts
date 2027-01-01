@@ -77,7 +77,7 @@ describe("panel Catálogo del visor", () => {
 
   it("busca y filtra con recuento anunciado", () => {
     const { root } = montar();
-    expect(root.querySelectorAll(".catalog-dataset")).toHaveLength(28);
+    expect(root.querySelectorAll(".catalog-dataset")).toHaveLength(29);
     const q = root.querySelector<HTMLInputElement>("#catalog-q")!;
     q.value = "taxi";
     q.dispatchEvent(new Event("input", { bubbles: true }));

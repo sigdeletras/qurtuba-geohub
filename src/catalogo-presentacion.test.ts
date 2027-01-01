@@ -105,7 +105,7 @@ describe("capas principales por tema", () => {
     expect(Object.keys(PRINCIPALES).sort()).toEqual(
       catalogo.temas.map((tema) => tema.id).sort(),
     );
-    expect(Object.values(PRINCIPALES).flat()).toHaveLength(61);
+    expect(Object.values(PRINCIPALES).flat()).toHaveLength(63);
     for (const [tema, refs] of Object.entries(PRINCIPALES)) {
       const delTema = new Set(recursosDe(catalogo, tema).map(({ ref }) => ref));
       expect(

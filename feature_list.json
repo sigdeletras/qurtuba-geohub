@@ -2164,7 +2164,7 @@
       "alta-catalogo-espand",
       "explorar-tema-visor"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Captura completa de la API y publicación reproducible en EPSG:4326, con todos los puntos dentro del término municipal.",
       "Correcciones del separador decimal marcadas y descartes por categoría y motivo que cuadran con los registros recibidos.",
@@ -2173,8 +2173,14 @@
       "Temática Turismo, ficha y visor con las nueve categorías, a 375 y 1280 px.",
       "Gates de Python, npm run check, npm run build y ./init.sh; validación independiente L2 con feature-validator."
     ],
-    "evidence": [],
-    "notes": "Nivel L2. Issue #308, unidad 1 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. Especificación docs/specs/alta-catalogo-openrta.md, con decisiones de alcance del 2027-01-01 y aprobación pendiente en su PR. Se publican todos los campos por decisión del mantenedor; base legal de la republicación sin verificar."
+    "evidence": [
+      "2027-01-01, rama feat/308-catalogo-openrta, implementado con claude-sonnet-5-6. Captura real: consultado 2027-01-01T11:55:54Z, lastUpdateData 2026-12-28T19:17:54.000Z, 3.925 registros, 6.537.205 B, SHA-256 2b7f2de112c0711288d9a52441b358ca0f278cbc153a3c3180ae2ab32d1c3d25.",
+      "3.468 publicados en 9 recursos (6.239.679 B); 450 sin coordenadas, 7 exteriores, 0 mal formados; 4 corregidos (VUT/CO/00838, VTAR/CO/00260, VUT/CO/00869, VUT/CO/01716). Desviación máxima de reproyección 0,007 m. Dos publicaciones seguidas con SHA-256 idénticos.",
+      "Comprobación independiente sin importar openrta.py: recuentos por tipo, puntos dentro del término, 72 campos iguales al origen, correcciones marcadas y resto de index.json sin cambios.",
+      "ruff check, ruff format --check, mypy src, pytest (401), npm run check (755 tests), npm run build y ./init.sh superados.",
+      "Chromium con GPU a 375 y 1280 px: temática Turismo, ficha con 9 descargas, carga, ocultar, tabla y popup por teclado en las 9 capas, sin errores de consola ni desplazamiento horizontal; viviendas cargada en unos 1,2 s en local. Sin probar: móvil real, lector de pantalla, Firefox y Safari."
+    ],
+    "notes": "Nivel L2. Issue #308, unidad 1 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. Especificación docs/specs/alta-catalogo-openrta.md, aprobada por el mantenedor, con decisiones de alcance del 2027-01-01. Pendiente de validación independiente L2. Se publican todos los campos por decisión del mantenedor; base legal de la republicación sin verificar."
   },
   {
     "id": "captura-programada-openrta",

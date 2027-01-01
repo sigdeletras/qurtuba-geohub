@@ -76,6 +76,21 @@ describe("conservarDera", () => {
     ]);
   });
 
+  it("conserva los datasets openrta-* y su temática", () => {
+    const resultado = conservarDera(
+      {
+        temas: [tema("turismo")],
+        datasets: [dataset("openrta-cordoba", ["turismo"])],
+      },
+      [],
+      [],
+    );
+    expect(resultado.datasets.map((d: { id: string }) => d.id)).toEqual([
+      "openrta-cordoba",
+    ]);
+    expect(resultado.temas.map((t: { id: string }) => t.id)).toEqual(["turismo"]);
+  });
+
   it("falla si un dataset municipal usa el prefijo reservado", () => {
     expect(() =>
       conservarDera(anterior, [], [dataset("dera-hidrografia", [])]),

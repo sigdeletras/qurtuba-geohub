@@ -1,5 +1,5 @@
 // Descarga manual (local) de los GeoJSON municipales del catálogo y genera
-// public/data/catalogo/index.json, conservando los datasets dera-*, cdau-* y espand-*.
+// public/data/catalogo/index.json, conservando los datasets dera-*, cdau-*, espand-* y openrta-*.
 // No se ejecuta en el build ni en CI.
 // Uso: node scripts/catalogo-datos.mjs
 import { createHash } from "node:crypto";
@@ -338,8 +338,8 @@ for (const { id, origen, recursos: publicables } of repartirConjuntos(
   });
 }
 
-// Los datasets dera-*, cdau-* y espand-* los publica `qurtuba-extract-territory`
-// (`publish`, `publish-cdau`, `publish-espand`): se conservan, con sus temas, del índice anterior.
+// Los datasets dera-*, cdau-*, espand-* y openrta-* los publica `qurtuba-extract-territory`
+// (`publish`, `publish-cdau`, `publish-espand`, `publish-openrta`): se conservan, con sus temas, del índice anterior.
 let anterior = null;
 try {
   anterior = JSON.parse(await readFile(resolve(salida, "index.json"), "utf8"));

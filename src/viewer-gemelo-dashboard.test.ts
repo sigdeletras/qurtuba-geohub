@@ -9,6 +9,7 @@ import { parseAmbitosRegistry, toAmbitoRef } from "./lod1-ambitos";
 import { renderViewer, renderViewerLayout } from "./viewer";
 import { crearEstadoVisor } from "./viewer-capabilities";
 import {
+  PANTALLA_ESTRECHA,
   desplazamientoParaVer,
   paddingDeEncuadre,
   type Caja,
@@ -51,6 +52,7 @@ vi.mock("maplibre-gl", () => {
     jumpTo = vi.fn();
     easeTo = vi.fn();
     fitBounds = vi.fn();
+    resize = vi.fn();
     project = vi.fn(() => ({ x: 400, y: 300 }));
     getBounds = () => ({
       getWest: () => -180,
@@ -85,6 +87,7 @@ vi.mock("maplibre-gl", () => {
 });
 
 type Mapa = {
+  resize: ReturnType<typeof vi.fn>;
   canvas: HTMLCanvasElement;
   on: ReturnType<typeof vi.fn>;
   easeTo: ReturnType<typeof vi.fn>;
@@ -738,12 +741,12 @@ describe("Gemelo urbano como dashboard", { timeout: 20_000 }, () => {
   });
 });
 
-/** `matchMedia` que emite `change` al cruzar los 740 px. */
+/** `matchMedia` que emite `change` al entrar o salir de la composición estrecha. */
 function simularPantalla(inicial: boolean) {
   let estrecha = inicial;
   const oyentes = new Set<() => void>();
   vi.stubGlobal("matchMedia", (consulta: string) => {
-    const esEstrecha = consulta === "(max-width: 740px)";
+    const esEstrecha = consulta === PANTALLA_ESTRECHA;
     return {
       get matches() {
         return esEstrecha && estrecha;
@@ -788,6 +791,27 @@ describe("composición estrecha (criterios 8, 9 y 10)", { timeout: 20_000 }, () 
     const ids = Array.from(root.querySelectorAll("[id]"), (nodo) => nodo.id);
     expect(new Set(ids).size).toBe(ids.length);
   };
+
+  it("usa la misma condición en CSS, con el móvil apaisado incluido", () => {
+    const css = readFileSync(resolve("src/style.css"), "utf8").replace(/\s+/g, " ");
+
+    expect(PANTALLA_ESTRECHA).toContain("(max-height: 500px) and (pointer: coarse)");
+    expect(css).toContain(`@media ${PANTALLA_ESTRECHA} {`);
+  });
+
+  it("ajusta el mapa al recolocar los bloques, antes de cargar los edificios", () => {
+    simularPantalla(true);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise(() => {})),
+    );
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+
+    renderViewer(root, GEMELO);
+
+    expect((mapas.creados.at(-1) as Mapa).resize).toHaveBeenCalled();
+  });
 
   it("empieza plegado en «Resumen», con indicadores y calidad en el panel", async () => {
     const visor = await estrecha();

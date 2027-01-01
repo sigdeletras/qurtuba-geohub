@@ -35,8 +35,12 @@ export type PiezasGemelo = {
   fichaLink: string;
 };
 
-/** Composición estrecha; coincide con la regla de `style.css`. */
-const PANTALLA_ESTRECHA = "(max-width: 740px)";
+/**
+ * Composición estrecha; coincide con la regla de `style.css`. Incluye el móvil apaisado:
+ * el mapa de la composición media llenaría la pantalla y no dejaría desplazar la página.
+ */
+export const PANTALLA_ESTRECHA =
+  "(max-width: 740px), (max-height: 500px) and (pointer: coarse)";
 
 const TOOLS_ICON = `<svg ${SVG_ATTRS}><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>`;
 
@@ -503,6 +507,8 @@ function setupPanelEstrecho(
   };
 
   componer(Boolean(media?.matches));
+  // El mapa se creó con los bloques aún sin recolocar, cuando su contenedor no tenía ancho.
+  if (estrecha) map.resize?.();
   media?.addEventListener?.("change", () => componer(media.matches));
 
   return {

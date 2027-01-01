@@ -90,14 +90,17 @@ Cuaderno y Origen comparten el cromo editorial de la portada: la misma cabecera 
 
 ## Gemelo urbano como dashboard
 
-Composición propia (`docs/specs/gemelo-dashboard.md`, #268). Está implementada la entrega A, composiciones ancha y media; la estrecha, con panel plegable, es la entrega B y está pendiente.
+Composición propia (`docs/specs/gemelo-dashboard.md`, #268), implementada en tres anchos. Capturas: [escritorio](docs/design/screens/gemelo-dashboard-real-escritorio.png), [escritorio con ficha](docs/design/screens/gemelo-dashboard-real-escritorio-ficha.png) y [móvil](docs/design/screens/gemelo-dashboard-real-movil.png) (ortofoto PNOA · IGN, CC BY 4.0 SCNE).
 
 - **Cabecera:** marca, `h1` «Gemelo urbano», selector de ámbito y enlaces al Explorador, la Vista aérea 3D y la ficha.
 - **Indicadores:** edificios, inmuebles residenciales, altura mediana y año mediano del ámbito elegido. No cambian al mover el mapa.
 - **Mapa:** barra de herramientas en su propia fila, encima del mapa; paneles y ficha del edificio sobre el mapa, sin tapar indicadores ni gráficos. Mide al menos 420 px de alto.
 - **Gráficos:** uso prioritario, inmuebles residenciales y década de construcción. Solo uno da color al mapa («En el mapa»); los otros usan `--contour-strong`. El gráfico activo es la leyenda, salvo en construcción, que lleva la suya porque décadas y clases no coinciden.
 - **Calidad y cobertura:** siempre a la vista, sin desplegar.
-- **Más de 1.100 px:** gráficos en una columna a la derecha. **De 741 a 1.100 px:** gráficos debajo. **740 px o menos (provisional):** una columna que se desplaza, con la ficha debajo del mapa.
+- **Más de 1.100 px:** gráficos en una columna a la derecha. **De 741 a 1.100 px:** gráficos debajo.
+- **740 px o menos:** la aplicación ocupa la pantalla y solo se desplaza el contenido del panel inferior. El panel tiene dos vistas, «Resumen» y «Edificio», y dos estados, plegado (los cuatro indicadores o la cabecera de la ficha) y ampliado. Con 500 px de alto o menos es lateral. Ampliado deja al mapa al menos el 40 % del alto, o del ancho si es lateral.
+  - Sobre el mapa: «Buscar» y «Herramientas» (agrupa el resto) a la izquierda; zoom y «Centrar en el ámbito» a la derecha. Abrir una herramienta pliega el panel y ampliarlo la cierra.
+  - Un selector (Uso, Residenciales, Construcción) cambia a la vez el gráfico visible y el mapa. Los enlaces de la cabecera pasan a «Menú».
 - Los edificios de los demás ámbitos se ven atenuados. Noroeste se rotula «Noroeste (zona piloto)».
 
 ## Paleta cartográfica

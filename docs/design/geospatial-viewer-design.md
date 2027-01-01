@@ -192,7 +192,7 @@ La arquitectura estática de la v1 no ofrece consultas dinámicas de servidor ni
 - La línea temporal solo puede ofrecer periodos para los que existan observaciones o agregados publicados. Las instantáneas periódicas no deben presentarse como histórico continuo ni como tiempo real.
 - En móvil y para accesibilidad, ofrecer una alternativa textual o tabular a los indicadores y a los elementos esenciales del mapa.
 
-**Primera aplicación (spec `gemelo-dashboard`, #268):** el Gemelo urbano reúne indicadores, gráficos y mapa por ámbito. Límites actuales: los gráficos no filtran (#269), no hay dimensión temporal ni comparación entre ámbitos, y la composición móvil con panel plegable está pendiente (entrega B).
+**Primera aplicación (spec `gemelo-dashboard`, #268):** el Gemelo urbano reúne indicadores, gráficos y mapa por ámbito. Límites actuales: los gráficos no filtran (#269) y no hay dimensión temporal ni comparación entre ámbitos. Con 740 px o menos usa un panel inferior con dos vistas y dos estados, sin gestos de arrastre.
 
 Fuera de ese caso, este patrón queda como **propuesta de diseño**. No está aprobado como composición predeterminada. Su adopción debe justificarse en una feature SDD concreta, según la capacidad y los datos disponibles en el área demostrativa.
 

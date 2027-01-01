@@ -112,6 +112,8 @@ Los capítulos alternan fondo papel y niebla, salvo Laboratorio en el burdeos de
 
 La portada no incluye un bloque biográfico ni una ficha del impulsor. El origen profesional se enlaza desde la navegación y el pie, y se menciona una sola vez dentro del texto del proyecto con una referencia breve y natural.
 
+> Nota (2027-01-01, #321): por decisión del mantenedor, esa referencia es una frase que nombra a Patricio Soriano Castro, con enlace a Origen y sin foto. El pie lo nombra también con enlace a Origen. Siguen sin haber sección propia ni ficha en la portada, y Geoinnova solo se menciona en Origen.
+
 Texto de hero orientativo:
 
 > **Comprender Córdoba a través de sus (geo)datos.**
@@ -140,6 +142,8 @@ Reglas:
 - No formular la página desde negaciones defensivas ni desde comparaciones con un CV o un portafolio.
 - El origen cordobés se expresa con naturalidad, sin iconografía turística ni folclórica.
 - La presentación debe poder mantenerse si se incorporan colaboradores.
+
+> Nota (2027-01-01, #321): por decisión del mantenedor, la página se escribe en primera persona (el texto orientativo anterior, en tercera persona, queda superado en ese punto). Incluye una única foto circular del autor en Trayectoria, integrada en el párrafo de presentación. Sigue sin firma, logotipo personal ni currículum.
 
 ### 4.7 Laboratorio e IA
 
@@ -180,6 +184,8 @@ Alinear `DESIGN.md`, `docs/design/brand-brief.md` y la interfaz con «archivo y 
 - No incorporar imágenes de smart city, ilustraciones futuristas ni fotografía de autor como decoración.
 - Reutilizar tokens existentes; no añadir paletas ni tipografías.
 - Comprobar responsive, contraste, teclado, foco y lectura en móvil.
+
+> Nota (2027-01-01, #321): como excepción decidida por el mantenedor, `origen.html` incluye una foto circular del autor (§4.6). No hay foto en la cabecera ni en la portada, ni firma o logotipo personal.
 
 ### 4.10 Referencias de gemelos digitales
 

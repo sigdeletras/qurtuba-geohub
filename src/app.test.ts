@@ -463,7 +463,7 @@ describe("renderApp", () => {
       "Memoria de método y aprendizaje.",
     );
     expect(paragraphs.map((p) => text(p))).toEqual([
-      "Es la sección editorial de Qurtuba GeoHub. Recoge metodologías, experiencias profesionales, decisiones técnicas, formación y aplicaciones de la IA a los SIG con contexto y fuentes. Por ahora contiene una pieza de demostración.",
+      "Es la sección editorial de Qurtuba GeoHub. Recoge metodologías, experiencias profesionales, decisiones técnicas, formación y aplicaciones de la IA a los SIG con contexto y fuentes.",
     ]);
     expect(links).toHaveLength(1);
     expect(links[0]?.getAttribute("href")).toBe("./cuaderno/");

@@ -2002,6 +2002,8 @@
       "2027-01-01: con el panel ampliado el mapa conserva el 41,8 % del alto a 375 × 667 y 420 × 667 px; con panel lateral, entre el 41,8 % y el 48,9 % del ancho. Medido en Chromium.",
       "2027-01-01: foco, Escape, exclusión entre herramientas y panel y cruce entre composiciones comprobados en Chromium. Gemelo ancho y medio, Explorador y Vista aérea 3D sin cambios respecto a master.",
       "2027-01-01: entrega B integrada mediante la PR #312 (merge b05fa6a).",
+      "2027-01-01: primera validación independiente (42d946f), revise: con cam en la composición estrecha el lienzo no llenaba su contenedor. Corregido en la PR #324, con el móvil apaisado (#323).",
+      "2027-01-01: segunda validación independiente (2b03e3c), revise: el toque que selecciona un edificio también lo deseleccionaba o pulsaba «Centrar». Corregido en la rama fix/268-toque-movil: 0 selecciones perdidas en 36 toques (375 × 667, 844 × 390 y 393 × 852 en 3D), frente a 21 sin la corrección. Chromium con emulación táctil.",
       "Pendiente: lector de pantalla, móvil real, Firefox y Safari (mantenedor) y validación independiente."
     ],
     "notes": "Nivel L2. Issue #268: https://github.com/sigdeletras/qurtuba-geohub/issues/268. Especificación docs/specs/gemelo-dashboard.md aprobada por el mantenedor el 2026-12-30. Unidad 2 de 3; absorbe #211 y #234."

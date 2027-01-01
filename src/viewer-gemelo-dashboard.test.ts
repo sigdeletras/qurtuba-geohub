@@ -1029,6 +1029,83 @@ describe("composición estrecha (criterios 8, 9 y 10)", { timeout: 20_000 }, () 
     expect(visor.el(".gemelo-shell").dataset.panel).toBe("plegado");
   });
 
+  describe("selección con una pulsación en el mapa", () => {
+    /** El edificio se selecciona al soltar; el `click` llega después. */
+    async function pulsacion() {
+      const visor = await estrecha();
+      vi.useFakeTimers();
+      const emitir = (tipo: string, destino: Element = visor.mapa.canvas): void => {
+        destino.dispatchEvent(new MouseEvent(tipo, { bubbles: true }));
+      };
+      return {
+        ...visor,
+        emitir,
+        soltarSobre(edificio: string): void {
+          emitir("pointerdown");
+          emitir("pointerup");
+          visor.pulsar(edificio);
+        },
+      };
+    }
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("no mueve nada hasta que llega su click, y entonces selecciona", async () => {
+      const visor = await pulsacion();
+      const clickEnMapa = vi.fn(() => visor.estado());
+      visor.mapa.canvas.addEventListener("click", clickEnMapa);
+
+      visor.soltarSobre(EDIFICIO_N);
+      expect(visor.estado()).toBe("resumen plegado");
+      expect(visor.ficha.hidden).toBe(true);
+
+      visor.emitir("click");
+      // El mapa atiende el click con la composición que se pulsó.
+      expect(clickEnMapa).toHaveReturnedWith("resumen plegado");
+      expect(visor.estado()).toBe("edificio ampliado");
+      expect(visor.ficha.hidden).toBe(false);
+      expect(visor.el("#viewer-status").textContent).toContain(EDIFICIO_N);
+    });
+
+    it("selecciona aunque el click no llegue", async () => {
+      const visor = await pulsacion();
+
+      visor.soltarSobre(EDIFICIO_N);
+      vi.advanceTimersByTime(500);
+
+      expect(visor.estado()).toBe("edificio ampliado");
+    });
+
+    it("no amplía el panel en mitad de una segunda pulsación", async () => {
+      const visor = await pulsacion();
+
+      visor.soltarSobre(EDIFICIO_N);
+      vi.advanceTimersByTime(300);
+      visor.emitir("pointerdown");
+      vi.advanceTimersByTime(1000);
+      expect(visor.estado()).toBe("resumen plegado");
+
+      visor.emitir("pointerup");
+      visor.emitir("click");
+      expect(visor.estado()).toBe("edificio ampliado");
+    });
+
+    it("una pulsación fuera del mapa no retrasa la selección", async () => {
+      const visor = await pulsacion();
+
+      // Un arrastre anterior en el mapa, sin click, tampoco deja la espera activa.
+      visor.emitir("pointerdown");
+      visor.emitir("pointerup");
+      visor.emitir("pointerdown", visor.ampliar);
+      visor.emitir("pointerup", visor.ampliar);
+      visor.pulsar(EDIFICIO_N);
+
+      expect(visor.estado()).toBe("edificio ampliado");
+    });
+  });
+
   it("midiendo, seleccionar no cambia el tamaño del mapa", async () => {
     const visor = await estrecha();
     visor.elegirHerramienta('[aria-controls="menu-mediciones"]');

@@ -2001,6 +2001,7 @@
       "2027-01-01: entrega B (composición estrecha) en la rama feat/gemelo-dashboard-b, delegada en sonnet (claude-sonnet-5-6, effort high) y revisada por el coordinador (claude-opus-5-6). Sin escalado.",
       "2027-01-01: con el panel ampliado el mapa conserva el 41,8 % del alto a 375 × 667 y 420 × 667 px; con panel lateral, entre el 41,8 % y el 48,9 % del ancho. Medido en Chromium.",
       "2027-01-01: foco, Escape, exclusión entre herramientas y panel y cruce entre composiciones comprobados en Chromium. Gemelo ancho y medio, Explorador y Vista aérea 3D sin cambios respecto a master.",
+      "2027-01-01: entrega B integrada mediante la PR #312 (merge b05fa6a).",
       "Pendiente: lector de pantalla, móvil real, Firefox y Safari (mantenedor) y validación independiente."
     ],
     "notes": "Nivel L2. Issue #268: https://github.com/sigdeletras/qurtuba-geohub/issues/268. Especificación docs/specs/gemelo-dashboard.md aprobada por el mantenedor el 2026-12-30. Unidad 2 de 3; absorbe #211 y #234."

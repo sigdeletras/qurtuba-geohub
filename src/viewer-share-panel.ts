@@ -1,8 +1,8 @@
 /** Botón y panel «Compartir» de la barra del visor. */
 import { renderPanelHead } from "./panel-close";
-import { ACTION_ICONS, SVG_ATTRS } from "./viewer-chrome";
+import { icono } from "./viewer-icons";
 
-const SHARE_ICON = `<svg ${SVG_ATTRS}><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>`;
+const SHARE_ICON = icono("share");
 
 export function renderShareToggle(): string {
   return `<button type="button" class="tool-button" id="share-toggle" aria-expanded="false" aria-controls="share-panel" aria-label="Compartir esta vista" title="Compartir">${SHARE_ICON}<span class="tool-label">Compartir</span></button>`;
@@ -15,7 +15,7 @@ export function renderSharePanel(): string {
       <label class="share-label" for="share-url">Enlace a esta vista</label>
       <input class="share-url" id="share-url" type="text" readonly spellcheck="false">
       <div class="share-actions">
-        <button type="button" class="share-action" id="share-copy">${ACTION_ICONS.copy}<span>Copiar enlace</span></button>
+        <button type="button" class="share-action" id="share-copy">${icono("copy")}<span>Copiar enlace</span></button>
         <button type="button" class="share-action" id="share-send" hidden>${SHARE_ICON}<span>Enviar</span></button>
       </div>
       <p class="share-feedback" id="share-feedback" role="status" aria-live="polite"></p>

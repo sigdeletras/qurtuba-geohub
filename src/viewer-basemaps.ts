@@ -1,5 +1,6 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { renderPanelHead } from "./panel-close";
+import { icono } from "./viewer-icons";
 import { IGN_BASE_WMTS_URL, OSM_TILES_URL, PNOA_WMS_URL } from "./viewer-sources";
 
 export const BASEMAP_IDS = ["pnoa", "osm", "ign-base"] as const;
@@ -123,11 +124,8 @@ export function applyBasemap(map: BasemapMap, id: BasemapId): BasemapDefinition 
   return basemap;
 }
 
-const BASEMAP_ICON =
-  '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15M15 6v15"/></svg>';
-
 export function renderBasemapToggle(): string {
-  return `<button type="button" class="tool-button basemap-toggle" id="basemap-toggle" aria-expanded="false" aria-controls="basemap-panel" aria-label="Elegir mapa base" title="Mapa base">${BASEMAP_ICON}<span class="tool-label">Mapa base</span></button>`;
+  return `<button type="button" class="tool-button basemap-toggle" id="basemap-toggle" aria-expanded="false" aria-controls="basemap-panel" aria-label="Elegir mapa base" title="Mapa base">${icono("base-map")}<span class="tool-label">Mapa base</span></button>`;
 }
 
 export function renderBasemapPanel(selected: BasemapId = DEFAULT_BASEMAP_ID): string {

@@ -248,6 +248,24 @@ Cada recurso de terceros que se incorpore deberá registrar origen, licencia y a
 
 La opción preferente es crear SVG propios tomando como referencia principios de consistencia. Si se reutiliza un recurso externo, se revisará su licencia individual y la compatibilidad con la distribución del proyecto antes de incorporarlo.
 
+### 6.8. Convención adoptada en los controles del visor
+
+Adoptada con el Issue [#304](https://github.com/sigdeletras/qurtuba-geohub/issues/304) ([especificación](../specs/iconografia-visor.md)). Concreta las propuestas de los apartados 6.2, 6.3 y 6.5 para los controles existentes; no aprueba el resto de este documento.
+
+- Formato: módulo TypeScript `src/viewer-icons.ts`, con SVG propios en línea. `icono(id, clase)` devuelve el SVG y `IconoId` reúne los identificadores semánticos en kebab-case.
+- Geometría: `viewBox` de 24 × 24, sin relleno, `stroke="currentColor"`, trazo de 2 y extremos y uniones redondeados.
+- Accesibilidad: `aria-hidden="true"` y `focusable="false"`; el nombre accesible lo aporta el botón.
+- Tamaño: lo fija la clase CSS, sin atributos `width` ni `height`. 18 px en barra, paneles y buscador; 16 px en filas del catálogo y tabla; 20 px en «Centrar».
+- Un dibujo por concepto: `src/viewer-icons.test.ts` comprueba la convención, que no haya trazados repetidos y que los módulos del visor no definan SVG propios.
+
+Excepciones, fuera del catálogo:
+
+- el icono «Herramientas» del Gemelo urbano, propio de su composición;
+- las formas y muestras de simbología, que son leyenda cartográfica (`viewBox` de 16);
+- los glifos de texto «?» de la ayuda del buscador y «⌖» de sus sugerencias;
+- los controles nativos de MapLibre;
+- los iconos editoriales de las páginas que no son del visor.
+
 ## 7. Configuración y reutilización
 
 ### 7.1. Principio

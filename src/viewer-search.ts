@@ -7,6 +7,7 @@ import {
 import { CATASTRO_SEARCH_URL, cadastralParcelUrl } from "./catastro";
 import { ajustarAlBbox, puntoEnBbox, type Bbox } from "./viewer-apps";
 import { devolverFocoAlCerrar, encajarPopup } from "./viewer-popup";
+import { icono } from "./viewer-icons";
 import {
   cartoTypeLabel,
   isCadastralReference,
@@ -61,12 +62,6 @@ export function createPopupHoverControl(
   };
   return { cancel, schedule };
 }
-
-export const COPY_ICON =
-  '<svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>';
-
-export const CATASTRO_ICON =
-  '<svg class="viewer-search-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V9l6-4 6 4v12"></path><path d="M10 21v-6h4v6"></path></svg>';
 
 export type PopupRow = {
   label: string;
@@ -473,7 +468,7 @@ export function createResultPopupContent(result: GeoSearchResult): ResultPopupPa
   const copyButton = document.createElement("button");
   copyButton.type = "button";
   copyButton.className = "viewer-search-popup-action";
-  copyButton.innerHTML = `${COPY_ICON}<span data-copy-label>Copiar</span>`;
+  copyButton.innerHTML = `${icono("copy", "viewer-search-action-icon")}<span data-copy-label>Copiar</span>`;
   copyButton.setAttribute("aria-label", "Copiar datos del resultado");
   copyButton.title = "Copiar datos del resultado";
 
@@ -481,7 +476,7 @@ export function createResultPopupContent(result: GeoSearchResult): ResultPopupPa
   catastroLink.className = "viewer-search-popup-action viewer-search-catastro";
   catastroLink.target = "_blank";
   catastroLink.rel = "noopener noreferrer";
-  catastroLink.innerHTML = `${CATASTRO_ICON}<span>Catastro</span>`;
+  catastroLink.innerHTML = `${icono("cadastre", "viewer-search-action-icon")}<span>Catastro</span>`;
   applyCadastralLink(catastroLink, result);
 
   const feedback = document.createElement("p");

@@ -12,15 +12,15 @@ export function renderComoSeConstruye(root: HTMLElement): void {
     <main>
       <section class="chapter chapter--paper build-hero" aria-labelledby="build-title">
         <p class="eyebrow">Método de trabajo</p>
-        <h1 id="build-title">Una plataforma geoespacial, construida con IA y criterio humano.</h1>
+        <h1 id="build-title">Cómo se construye Qurtuba GeoHub con ayuda de la IA.</h1>
         <p class="hero-copy">
-          Qurtuba GeoHub se desarrolla mediante un proceso de ingeniería de
-          software apoyado en agentes de IA. La dirección técnica, las decisiones
-          y la responsabilidad sobre el resultado siguen siendo humanas.
+          Los agentes de IA ayudan a analizar, programar, documentar y probar
+          Qurtuba GeoHub. La dirección técnica, las decisiones y la
+          responsabilidad sobre el resultado son de una persona.
         </p>
         <p class="hero-status">
           <span class="status-indicator" aria-hidden="true"></span>
-          Método actual de construcción · Supervisión humana · Validación continua
+          Supervisión humana · Pruebas automáticas en cada cambio
         </p>
       </section>
 
@@ -43,30 +43,30 @@ export function renderComoSeConstruye(root: HTMLElement): void {
           <div class="lab-primary__content">
             <p class="eyebrow">Línea principal · Método actual</p>
             <h3>Desarrollo agéntico</h3>
-            <p>Qurtuba GeoHub se está construyendo con el apoyo activo de la inteligencia artificial mediante un enfoque de desarrollo agéntico.</p>
-            <p>Los agentes participan en distintas fases de ingeniería de software: análisis, especificación, planificación, programación, documentación y validación.</p>
-            <p>La dirección técnica, las decisiones y la supervisión del proceso corresponden a una persona. La revisión y la validación final siguen siendo humanas.</p>
+            <p>La programación de Qurtuba GeoHub se apoya en agentes de IA, un enfoque conocido como desarrollo agéntico.</p>
+            <p>Los agentes participan en el análisis, la especificación, la planificación, la programación, la documentación y la validación.</p>
+            <p>Una persona lleva la dirección técnica, decide y supervisa el proceso. También hace la revisión y la validación final.</p>
           </div>
           <aside class="lab-note" aria-labelledby="lab-note-title">
-            <h3 id="lab-note-title">Criterio y supervisión humana.</h3>
-            <p>La IA amplía la capacidad de trabajo, pero no sustituye el conocimiento geográfico, el criterio técnico ni la responsabilidad sobre el resultado.</p>
+            <h3 id="lab-note-title">Lo que depende de una persona.</h3>
+            <p>El conocimiento geográfico, el criterio técnico y la responsabilidad sobre el resultado.</p>
           </aside>
         </div>
         <div class="lab-secondary-grid">
           <article class="lab-secondary-card">
             <p class="eyebrow">Experimentación y transferencia</p>
             <h3>IA aplicada a SIG y análisis geográfico</h3>
-            <p>Investigación y experimentación con datos ráster y vectoriales, análisis territorial, automatización de procesos SIG y herramientas geoespaciales. Una línea de aprendizaje y transferencia profesional, no una capacidad que se dé por integrada en Qurtuba.</p>
+            <p>Pruebas con datos ráster y vectoriales, análisis territorial, automatización de procesos SIG y herramientas geoespaciales. Es una línea de aprendizaje y transferencia profesional que no forma parte de las funciones de Qurtuba.</p>
           </article>
           <article class="lab-secondary-card">
             <p class="eyebrow">Línea exploratoria</p>
             <h3>IA integrada en la plataforma</h3>
-            <p>Investigación sobre posibles aplicaciones para consultar, interpretar y explotar información geoespacial. Su desarrollo dependerá de casos de uso justificados y de evaluar utilidad, coste, privacidad y mantenimiento. No hay funcionalidades de IA comprometidas ni asistentes conversacionales en producción.</p>
+            <p>Estudio de posibles usos de la IA para consultar, interpretar y aprovechar información geoespacial. Solo se desarrollarán si hay casos de uso justificados, tras valorar su utilidad, coste, privacidad y mantenimiento. No hay funcionalidades de IA comprometidas ni asistentes conversacionales en producción.</p>
           </article>
           <aside class="lab-note" aria-labelledby="notebook-note-title">
             <h3 id="notebook-note-title">Criterio editorial del Cuaderno.</h3>
-            <p>No publica automáticamente actividad de redes sociales, no reproduce artículos completos sin revisar derechos y edición y no se convierte en un diario de commits. Cada texto debe aportar conocimiento reutilizable.</p>
-            <p>El primer artículo cuenta el origen del proyecto. El Cuaderno crecerá con metodologías, casos y aprendizajes del proyecto.</p>
+            <p>Cada artículo debe contar algo útil para otras personas. No se vuelca actividad de redes sociales ni listas de commits, y antes de reproducir un artículo completo se revisan los derechos y la edición.</p>
+            <p>El primer artículo cuenta el origen del proyecto. Después llegarán metodologías, casos y aprendizajes.</p>
           </aside>
         </div>
       </section>
@@ -74,7 +74,7 @@ export function renderComoSeConstruye(root: HTMLElement): void {
       <section class="chapter chapter--mist build-cycle" data-chapter="02" id="ciclo" aria-labelledby="cycle-title">
         <header class="chapter-head"><p class="eyebrow">De la necesidad a la mejora</p></header>
         <div class="chapter-grid chapter-grid--intro">
-          <h2 id="cycle-title">Un ciclo de trabajo definido y verificable.</h2>
+          <h2 id="cycle-title">Los pasos de cada cambio.</h2>
           <p class="section-intro">Cada cambio parte de una necesidad concreta, se acota antes de programar y termina con evidencias que permiten revisarlo.</p>
         </div>
         <div class="build-flow" role="group" aria-label="Flujo de desarrollo en seis etapas">
@@ -151,29 +151,29 @@ export function renderComoSeConstruye(root: HTMLElement): void {
       <section class="chapter chapter--paper build-environment" data-chapter="03" id="entorno" aria-labelledby="environment-title">
         <header class="chapter-head"><p class="eyebrow">El entorno de trabajo</p></header>
         <div class="chapter-grid chapter-grid--intro">
-          <h2 id="environment-title">Un contexto compartido, no una instrucción aislada.</h2>
-          <p class="section-intro">Los agentes no trabajan únicamente con una petición. Se apoyan en un entorno preparado para conocer el proyecto, respetar sus límites y comprobar los cambios.</p>
+          <h2 id="environment-title">Con qué trabajan los agentes.</h2>
+          <p class="section-intro">Además de la petición, los agentes disponen de un entorno preparado para conocer el proyecto, respetar sus límites y comprobar los cambios.</p>
         </div>
         <div class="build-environment-grid">
           <article><span class="card-number">01</span><h3>Instrucciones y límites</h3><p>Reglas del repositorio, convenciones, alcance permitido y decisiones que no deben modificarse sin autorización.</p></article>
           <article><span class="card-number">02</span><h3>Contexto y documentación</h3><p>Visión del proyecto, modelo de dominio, especificaciones, ADR y documentación técnica pertinente para cada tarea.</p></article>
           <article><span class="card-number">03</span><h3>Procedimientos y herramientas</h3><p>Skills especializadas, scripts y herramientas de desarrollo seleccionadas según el trabajo que se va a realizar.</p></article>
-          <article><span class="card-number">04</span><h3>Controles de calidad</h3><p>Pruebas, hooks y workflows de integración continua que aportan comprobaciones repetibles sobre el código.</p></article>
+          <article><span class="card-number">04</span><h3>Controles de calidad</h3><p>Pruebas, hooks y workflows de integración continua que comprueban el código de la misma forma cada vez.</p></article>
         </div>
-        <p class="build-note">Este conjunto suele denominarse <strong>harness</strong>: el entorno de instrucciones, contexto, herramientas y controles que encuadra el trabajo de los agentes. No depende de un proveedor o modelo concreto.</p>
+        <p class="build-note">Este conjunto de instrucciones, contexto, herramientas y controles suele llamarse <strong>harness</strong>. No depende de un proveedor o modelo concreto.</p>
       </section>
 
       <section class="chapter chapter--dark build-supervision" data-chapter="04" id="supervision" aria-labelledby="supervision-title">
         <header class="chapter-head"><p class="eyebrow">Responsabilidad y control</p></header>
         <div class="chapter-grid chapter-grid--principles">
-          <h2 id="supervision-title">La IA participa. La responsabilidad no se delega.</h2>
-          <p class="chapter-deck">La automatización ayuda a ejecutar tareas y repetir controles, pero no sustituye el criterio profesional ni la revisión del producto.</p>
+          <h2 id="supervision-title">Las decisiones las toma una persona.</h2>
+          <p class="chapter-deck">La automatización sirve para ejecutar tareas y repetir controles. El criterio profesional y la revisión del producto siguen siendo necesarios.</p>
         </div>
         <div class="build-supervision-grid">
           <div><h3>Decisiones humanas</h3><ul><li>Definir prioridades y alcance.</li><li>Aprobar especificaciones e inicio de implementación.</li><li>Valorar los resultados y aceptar los cambios.</li><li>Revisar y decidir la integración de cada Pull Request.</li></ul></div>
           <div><h3>Verificaciones técnicas</h3><ul><li>Lint, formato, tipos, tests y compilación.</li><li>Integración continua sobre cada propuesta.</li><li>Comprobaciones funcionales y de accesibilidad.</li><li>Validación geoespacial de CRS, unidades, geometrías, precisión y resultados cuando proceda.</li></ul></div>
         </div>
-        <p class="build-note build-note-dark">Una CI correcta demuestra que han pasado sus controles automatizados; no certifica por sí sola la validez territorial de los datos ni el comportamiento completo de la interfaz.</p>
+        <p class="build-note build-note-dark">Si la integración continua termina bien, se han superado los controles automáticos. La validez territorial de los datos y el comportamiento completo de la interfaz se comprueban aparte.</p>
         <div class="build-references">
           <p>Documentación del método:</p>
           <a class="text-link" href="${REPOSITORIO_URL}/blob/master/docs/ai-development.md">Desarrollo agéntico e IA en Qurtuba</a>

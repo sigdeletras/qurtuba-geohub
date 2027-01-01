@@ -57,6 +57,18 @@
 
 ## Registro de sesiones
 
+### Sesión 135
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegación.
+- Objetivo: el móvil apaisado en el Gemelo urbano (Issue #323, L0), detectado al validar `gemelo-dashboard` (#268). Rama `fix/gemelo-movil-apaisado`.
+- Resultado: las pantallas táctiles de 500 px de alto o menos usan la composición estrecha con panel lateral, aunque pasen de 740 px de ancho. Con la composición media, el mapa llenaba la pantalla y no dejaba desplazar la página. Regla actualizada en la especificación y en `DESIGN.md`.
+- Incluye la corrección de un defecto de #268: en la composición estrecha, al abrir un enlace con `cam`, el lienzo del mapa no llenaba su hueco. El mapa se creaba antes de recolocar los bloques, con el contenedor sin ancho. Sin corregirlo, este cambio lo habría extendido al móvil apaisado.
+- Navegador (Chromium con GPU, emulación táctil), con y sin `cam`, en 2D y 3D: 844 × 390, 932 × 430, 667 × 375, 568 × 320 y 412 × 915 px. Con el panel ampliado, el mapa conserva entre el 42,1 % y el 63,5 % del ancho en apaisado. A 768 × 1024 y 1280 × 720 px la geometría no cambia.
+- Limitación: sin móvil real, Safari ni lector de pantalla.
+- Siguiente tarea: revalidar `gemelo-dashboard` (#268) en otra sesión. La validación sobre `42d946f` dio `revise` por el defecto del lienzo.
+
 ### Sesión 134
 
 - Fecha: 2027-01-01

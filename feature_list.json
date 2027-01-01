@@ -1984,7 +1984,7 @@
       "enriquecimiento-lod1-portales",
       "compartir-vista"
     ],
-    "status": "in_progress",
+    "status": "passing",
     "verification": [
       "Ámbito, cuatro indicadores y mapa visibles a 1280 × 720 px sin abrir paneles.",
       "Inmuebles por tramo de los tres ámbitos iguales a la tabla de referencia de la especificación, recalculada con un script independiente.",
@@ -1997,7 +1997,11 @@
       "2027-01-01: entrega A (composiciones ancha y media) en la rama feat/gemelo-dashboard-a, delegada en sonnet (claude-sonnet-5-6, effort high) y revisada y corregida por el coordinador (claude-opus-5-6). Sin escalado.",
       "2027-01-01: tabla del criterio 4 y concentración de Noroeste (137 edificios, 9.454 inmuebles, 59 %) recalculadas con un script de Python independiente: coinciden. GeoJSON y manifiestos conservan su sha256.",
       "2027-01-01: Chromium con GPU en ocho tamaños, de 320 a 1440 px, en 2D y 3D: sin desplazamiento horizontal, controles de 44 px y sin errores propios en consola. Explorador y Vista aérea 3D idénticos a master.",
-      "Pendiente: entrega B (criterio 9 y composición estrecha de los criterios 2, 7 y 8), lector de pantalla, móvil real y validación independiente."
+      "2027-01-01: entrega A integrada mediante la PR #310 (merge 0609eb0).",
+      "2027-01-01: entrega B (composición estrecha) en la rama feat/gemelo-dashboard-b, delegada en sonnet (claude-sonnet-5-6, effort high) y revisada por el coordinador (claude-opus-5-6). Sin escalado.",
+      "2027-01-01: con el panel ampliado el mapa conserva el 41,8 % del alto a 375 × 667 y 420 × 667 px; con panel lateral, entre el 41,8 % y el 48,9 % del ancho. Medido en Chromium.",
+      "2027-01-01: foco, Escape, exclusión entre herramientas y panel y cruce entre composiciones comprobados en Chromium. Gemelo ancho y medio, Explorador y Vista aérea 3D sin cambios respecto a master.",
+      "Pendiente: lector de pantalla, móvil real, Firefox y Safari (mantenedor) y validación independiente."
     ],
     "notes": "Nivel L2. Issue #268: https://github.com/sigdeletras/qurtuba-geohub/issues/268. Especificación docs/specs/gemelo-dashboard.md aprobada por el mantenedor el 2026-12-30. Unidad 2 de 3; absorbe #211 y #234."
   },

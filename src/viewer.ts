@@ -485,6 +485,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       basemapUi?.close();
       catalogPanels?.close();
       sharePanel?.close();
+      gemelo?.plegarPanel();
     },
   });
 
@@ -598,6 +599,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
           searchController?.close();
           catalogPanels?.close();
           sharePanel?.close();
+          gemelo?.plegarPanel();
         },
         onSelect: (id: BasemapId) => {
           if (estiloListo) {
@@ -833,15 +835,17 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       : undefined;
     if (feature && lod1Ui && lod1Api) {
       lod1Ui.show(lod1Api.describeLod1Building(feature, estadoDireccionLod1()));
-      status.textContent = `Edificio ${feature.properties.building_id} seleccionado.`;
       fichaAbridor = origen.abridor ?? null;
-      gemelo?.revelarFicha();
+      gemelo?.alSeleccionarEdificio();
+      // Después: cerrar la tabla de atributos también se anuncia.
+      status.textContent = `Edificio ${feature.properties.building_id} seleccionado.`;
       gemelo?.mostrarEnMapa(lod1FeatureCenter(feature));
       if (origen.abridor) {
         gemelo?.enfocarFicha();
       }
     } else {
       lod1Ui?.clear();
+      gemelo?.alDeseleccionar();
       if (!buildingId && lod1Api && capaActiva["lod1-noroeste"]) {
         status.textContent = "Selección de edificio limpiada.";
       }
@@ -857,6 +861,16 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     fichaAbridor = null;
     seleccionarEdificio(null);
     devolverFoco?.();
+  }
+
+  /** El panel estrecho y las herramientas no se ven a la vez. */
+  function cerrarHerramientas(incluirTabla: boolean): void {
+    toolMenus.close();
+    searchController?.close();
+    basemapUi?.close();
+    catalogPanels?.close();
+    sharePanel?.close();
+    if (incluirTabla) tablaAtributos?.cerrar();
   }
 
   function estadoDireccionLod1(): "pending" | "unavailable" {
@@ -948,6 +962,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         onAmbitoChange: (ambitoId) => cambiarAmbito(ambitoId),
         onCenter: () => centrarEnAmbito(),
         onCerrarFicha: () => cerrarFicha(),
+        onCerrarHerramientas: cerrarHerramientas,
       })
     : undefined;
   const fichaEdificio = {
@@ -975,6 +990,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       basemapUi?.close();
       catalogPanels?.close();
       sharePanel?.close();
+      gemelo?.plegarPanel();
     },
     onResultChange: (result) => {
       searchResult = result;
@@ -1106,6 +1122,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       return;
     }
     lod1AmbitoActivo = ambitoId;
+    if (lod1SelectedId) gemelo?.alDeseleccionar();
     lod1SelectedId = null;
     lod1Ui?.clear();
     // Hasta que la cámara llegue, el aviso no se puede evaluar.
@@ -1560,6 +1577,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       searchController?.close();
       basemapUi?.close();
       catalogPanels?.close();
+      gemelo?.plegarPanel();
     },
     crearEnlace: () =>
       new URL(
@@ -1729,7 +1747,10 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
             onMensaje: (mensaje) => {
               status.textContent = mensaje;
             },
-            onCambio: () => catalogPanels?.refrescar(),
+            onCambio: () => {
+              catalogPanels?.refrescar();
+              if (tablaAtributos?.abiertaRef()) gemelo?.plegarPanel();
+            },
             devolverFoco: (ref) => catalogPanels?.enfocarTabla(ref),
           });
         }
@@ -1771,6 +1792,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
             searchController?.close();
             basemapUi?.close();
             sharePanel?.close();
+            gemelo?.plegarPanel();
           },
         });
         abrirCapasIniciales(catalogo, gestor);

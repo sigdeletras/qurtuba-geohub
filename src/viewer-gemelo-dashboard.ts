@@ -1,7 +1,8 @@
 /**
  * Composición del Gemelo urbano como dashboard (spec `gemelo-dashboard`): shell propio,
- * selector de ámbito, ficha sobre el mapa y coordinación con las herramientas. El
- * Explorador y la Vista aérea 3D siguen usando `renderViewerLayout`.
+ * selector de ámbito, ficha sobre el mapa, panel inferior en pantallas estrechas y
+ * coordinación con las herramientas. El Explorador y la Vista aérea 3D
+ * siguen usando `renderViewerLayout`.
  */
 import type { Map as MapLibreMap, PaddingOptions } from "maplibre-gl";
 import { formatAmbito, type Lod1Ambito } from "./lod1-ambitos";
@@ -16,6 +17,7 @@ import {
   renderSearchToggle,
   renderSelectedResult,
   renderViewControl,
+  SVG_ATTRS,
 } from "./viewer-chrome";
 import {
   renderLod1Calidad,
@@ -33,8 +35,10 @@ export type PiezasGemelo = {
   fichaLink: string;
 };
 
-/** Con este ancho, la ficha va en el flujo, debajo del mapa. */
+/** Composición estrecha; coincide con la regla de `style.css`. */
 const PANTALLA_ESTRECHA = "(max-width: 740px)";
+
+const TOOLS_ICON = `<svg ${SVG_ATTRS}><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>`;
 
 export function renderGemeloLayout(
   estado: EstadoVisor,
@@ -46,15 +50,16 @@ export function renderGemeloLayout(
     : "";
   // El orden del DOM es el de tabulación y el de lectura en una sola columna.
   return `
-    <main class="gemelo-shell">
+    <main class="gemelo-shell" data-vista="resumen" data-panel="plegado">
       <header class="gemelo-header">
         <a class="viewer-brand" href="./" aria-label="Volver a la portada">Qurtuba GeoHub</a>
         <h1 class="gemelo-title">Gemelo urbano</h1>
+        <button type="button" class="gemelo-boton gemelo-menu" aria-expanded="false" aria-controls="gemelo-enlaces">Menú</button>
         <div class="gemelo-ambito">
           <label for="lod1-ambito-select">Ámbito</label>
           <select id="lod1-ambito-select" disabled></select>
         </div>
-        <nav class="gemelo-enlaces" aria-label="Otras aplicaciones y ficha">
+        <nav class="gemelo-enlaces" id="gemelo-enlaces" aria-label="Otras aplicaciones y ficha">
           <a class="gemelo-enlace" href="./visor.html">Explorador</a>
           <a class="gemelo-enlace" href="./vista-aerea-3d.html">Vista aérea 3D</a>
           ${piezas.fichaLink}
@@ -66,14 +71,17 @@ export function renderGemeloLayout(
           <h2 class="visually-hidden" id="gemelo-mapa-heading">Mapa</h2>
           <div class="viewer-toolbar gemelo-toolbar" role="group" aria-label="Herramientas del visor">
             ${tieneModulo(app, "buscador") ? renderSearchToggle() : ""}
-            ${tieneModulo(app, "mapas-base") ? renderBasemapToggle() : ""}
-            ${tieneModulo(app, "catalogo") ? renderCatalogoToggles() : ""}
-            ${renderMenuButtons({
-              mediciones: tieneModulo(app, "mediciones-2d"),
-              consulta: false,
-            })}
-            ${renderShareToggle()}
-            ${tieneModulo(app, "selector-vista") ? renderViewControl(estado.vista) : ""}
+            <button type="button" class="tool-button gemelo-herramientas-toggle" aria-expanded="false" aria-controls="gemelo-herramientas">${TOOLS_ICON}<span class="tool-label">Herramientas</span></button>
+            <div class="gemelo-herramientas" id="gemelo-herramientas">
+              ${tieneModulo(app, "mapas-base") ? renderBasemapToggle() : ""}
+              ${tieneModulo(app, "catalogo") ? renderCatalogoToggles() : ""}
+              ${renderMenuButtons({
+                mediciones: tieneModulo(app, "mediciones-2d"),
+                consulta: false,
+              })}
+              ${renderShareToggle()}
+              ${tieneModulo(app, "selector-vista") ? renderViewControl(estado.vista) : ""}
+            </div>
           </div>
           <div class="gemelo-escenario">
             <section class="viewer-map-area" aria-label="Visor geográfico de Córdoba">
@@ -97,12 +105,22 @@ export function renderGemeloLayout(
               ${renderLod1ControlesMapa()}
               ${aviso}
             </section>
+            <div class="gemelo-panel-barra">
+              <div class="gemelo-panel-vistas" role="group" aria-label="Contenido del panel">
+                <button type="button" class="gemelo-boton" data-panel-vista="resumen" aria-pressed="true">Resumen</button>
+                <button type="button" class="gemelo-boton" data-panel-vista="edificio" aria-pressed="false">Edificio</button>
+              </div>
+              <button type="button" class="gemelo-boton" data-panel-ampliar aria-expanded="false" aria-controls="lod1-selection gemelo-resumen">Ampliar</button>
+            </div>
             ${renderLod1Ficha()}
+            <p class="gemelo-sin-seleccion">Para ver sus datos, selecciona un edificio en el mapa o búscalo con «Buscar» por dirección o referencia catastral.</p>
           </div>
         </section>
         ${renderLod1Calidad(`./ficha.html?app=${app.id}`)}
       </div>
-      ${renderLod1Graficos()}
+      <div class="gemelo-resumen" id="gemelo-resumen">
+        ${renderLod1Graficos()}
+      </div>
     </main>
   `;
 }
@@ -168,6 +186,8 @@ export function paddingDeEncuadre(
 const MARGEN_EDIFICIO = 24;
 /** Junto a un panel hace falta más: lo que se mide es el centro del edificio. */
 const MARGEN_PANEL = 60;
+/** En estrecha, la escala y la atribución ocupan la franja inferior del mapa. */
+const MARGEN_CONTROLES = 48;
 
 /**
  * Desplazamiento respecto al centro del mapa donde hay que llevar un punto para que se
@@ -178,12 +198,13 @@ export function desplazamientoParaVer(
   ancho: number,
   alto: number,
   tapados: readonly Caja[],
+  margenInferior: number = MARGEN_EDIFICIO,
 ): [number, number] | null {
   if (ancho <= 0 || alto <= 0) {
     return null;
   }
   const maxX = ancho - MARGEN_EDIFICIO;
-  const maxY = alto - MARGEN_EDIFICIO;
+  const maxY = alto - margenInferior;
   const dentro = x >= MARGEN_EDIFICIO && x <= maxX && y >= MARGEN_EDIFICIO && y <= maxY;
   const oculto = tapados.some(
     (caja) =>
@@ -224,8 +245,12 @@ export type ControladorGemelo = {
   paddingDeEncuadre: () => Required<PaddingOptions>;
   /** Desplaza la cámara lo necesario para que el punto no quede oculto. */
   mostrarEnMapa: (punto: [number, number]) => void;
-  /** Tras seleccionar: en pantalla estrecha la ficha está debajo del mapa. */
-  revelarFicha: () => void;
+  /** En estrecha muestra «Edificio», amplía el panel y cierra las herramientas. */
+  alSeleccionarEdificio: () => void;
+  /** Al quedar sin selección, el panel vuelve a «Resumen». */
+  alDeseleccionar: () => void;
+  /** Al abrir una herramienta, que en estrecha necesita el mapa. */
+  plegarPanel: () => void;
   enfocarFicha: () => void;
   /**
    * Se llama antes de cerrar la ficha; la función que devuelve lleva el foco al control
@@ -233,6 +258,281 @@ export type ControladorGemelo = {
    */
   prepararCierreDeFicha: (abridor: HTMLElement | null) => () => void;
 };
+
+type VistaPanel = "resumen" | "edificio";
+
+type PanelEstrecho = {
+  esEstrecha: () => boolean;
+  alSeleccionar: () => void;
+  alDeseleccionar: () => void;
+  plegar: () => void;
+  /** Cierra el menú desplegado y le devuelve el foco; `false` si no había ninguno. */
+  cerrarMenu: () => boolean;
+};
+
+function buscador(root: HTMLElement) {
+  return <T extends HTMLElement = HTMLElement>(selector: string): T => {
+    const node = root.querySelector<T>(selector);
+    if (!node) {
+      throw new Error("No se encontró la composición del Gemelo urbano.");
+    }
+    return node;
+  };
+}
+
+/**
+ * Composición estrecha: panel con dos vistas, menús «Herramientas» y «Menú» y traslado
+ * de los bloques que cambian de sitio. La presentación la resuelve CSS a partir de
+ * `data-vista`, `data-panel` y `aria-expanded`.
+ */
+function setupPanelEstrecho(
+  root: HTMLElement,
+  map: MapLibreMap,
+  /** Cierra las herramientas abiertas y, si se pide, la tabla de atributos. */
+  cerrarHerramientas: (incluirTabla: boolean) => void,
+): PanelEstrecho {
+  const consulta = buscador(root);
+  const shell = consulta(".gemelo-shell");
+  const indicadores = consulta("#gemelo-indicadores");
+  const principal = consulta(".gemelo-principal");
+  const calidad = consulta(".gemelo-calidad");
+  const resumen = consulta("#gemelo-resumen");
+  const graficos = consulta(".gemelo-graficos");
+  const ficha = consulta("#lod1-selection");
+  const ambito = consulta(".gemelo-ambito");
+  const barra = consulta(".gemelo-panel-barra");
+  const ampliar = consulta<HTMLButtonElement>("[data-panel-ampliar]");
+  const vistas = Array.from(
+    barra.querySelectorAll<HTMLButtonElement>("[data-panel-vista]"),
+  );
+  const botonMenu = consulta<HTMLButtonElement>(".gemelo-menu");
+  const enlaces = consulta("#gemelo-enlaces");
+  const botonHerramientas = consulta<HTMLButtonElement>(".gemelo-herramientas-toggle");
+  const herramientas = consulta("#gemelo-herramientas");
+
+  let estrecha = false;
+  let vista: VistaPanel = "resumen";
+  let ampliado = false;
+
+  const pintar = (): void => {
+    shell.dataset.vista = vista;
+    shell.dataset.panel = ampliado ? "ampliado" : "plegado";
+    for (const boton of vistas) {
+      boton.setAttribute("aria-pressed", String(boton.dataset.panelVista === vista));
+    }
+    ampliar.setAttribute("aria-expanded", String(ampliado));
+    ampliar.textContent = ampliado ? "Plegar" : "Ampliar";
+  };
+
+  const abierto = (boton: HTMLElement): boolean =>
+    boton.getAttribute("aria-expanded") === "true";
+  const desplegar = (boton: HTMLElement, valor: boolean): void =>
+    boton.setAttribute("aria-expanded", String(valor));
+
+  const plegar = (): void => {
+    if (!estrecha) return;
+    ampliado = false;
+    pintar();
+  };
+
+  /** Lleva el foco al panel que abre ese control, si está abierto. */
+  const enfocarPanel = (control: HTMLElement): boolean => {
+    const id = abierto(control) ? control.getAttribute("aria-controls") : null;
+    const panel = id ? root.querySelector<HTMLElement>(`#${id}`) : null;
+    if (!panel) return false;
+    if (!panel.contains(document.activeElement)) {
+      panel.tabIndex = -1;
+      panel.focus();
+    }
+    return true;
+  };
+
+  // En estrecha, las herramientas agrupadas no se ven con el menú cerrado: cuando un
+  // panel les devuelve el foco, este va al panel abierto o a «Herramientas».
+  for (const control of herramientas.querySelectorAll<HTMLButtonElement>("button")) {
+    const enfocar = control.focus.bind(control);
+    control.focus = (opciones) => {
+      if (!estrecha || abierto(botonHerramientas)) enfocar(opciones);
+      else if (!enfocarPanel(control)) botonHerramientas.focus(opciones);
+    };
+  }
+
+  // Se ejecuta después del manejador de la herramienta elegida, que ya abrió su panel.
+  herramientas.addEventListener("click", (event) => {
+    const control =
+      event.target instanceof Element ? event.target.closest("button") : null;
+    if (!control || !abierto(botonHerramientas)) return;
+    desplegar(botonHerramientas, false);
+    if (!enfocarPanel(control)) botonHerramientas.focus();
+  });
+
+  botonHerramientas.addEventListener("click", () => {
+    const abrir = !abierto(botonHerramientas);
+    if (abrir) {
+      cerrarHerramientas(false);
+      plegar();
+    }
+    desplegar(botonHerramientas, abrir);
+  });
+
+  botonMenu.addEventListener("click", () => {
+    desplegar(botonMenu, !abierto(botonMenu));
+  });
+
+  const menus = [
+    [botonHerramientas, herramientas],
+    [botonMenu, enlaces],
+  ] as const;
+
+  root.addEventListener("click", (event) => {
+    const ruta = event.composedPath();
+    for (const [boton, menu] of menus) {
+      if (!ruta.includes(boton) && !ruta.includes(menu)) desplegar(boton, false);
+    }
+  });
+
+  for (const boton of vistas) {
+    boton.addEventListener("click", () => {
+      vista = boton.dataset.panelVista === "edificio" ? "edificio" : "resumen";
+      pintar();
+    });
+  }
+
+  ampliar.addEventListener("click", () => {
+    ampliado = !ampliado;
+    if (ampliado) cerrarHerramientas(true);
+    pintar();
+  });
+
+  const herramientaAbierta = (): boolean =>
+    root.querySelector(
+      '.gemelo-toolbar [aria-expanded="true"]:not(.gemelo-herramientas-toggle), .catalog-table-panel',
+    ) !== null;
+
+  /** Control visible que sustituye, en la composición actual, al que tenía el foco. */
+  const equivalente = (foco: HTMLElement): HTMLElement | null => {
+    if (!estrecha) {
+      const tema = foco.dataset.tematica;
+      if (tema) return consulta(`[data-lod1-theme="${tema}"]`);
+      if (foco === botonHerramientas) return herramientas.querySelector("button");
+      if (foco === botonMenu) return enlaces.querySelector("a");
+      if (!barra.contains(foco)) return foco;
+      if (foco.dataset.panelVista !== "edificio") return indicadores;
+      return ficha.hidden ? map.getCanvas() : consulta("#lod1-selection-heading");
+    }
+    const grafico = foco.closest<HTMLElement>(".gemelo-chart");
+    if (
+      grafico &&
+      (foco.matches("[data-lod1-theme]") || !grafico.classList.contains("is-active"))
+    ) {
+      foco = consulta(`[data-tematica="${grafico.dataset.tema}"]`);
+    }
+    // Con la ficha a la vista y el panel ampliado, la tarjeta del buscador se oculta.
+    if (ampliado && !ficha.hidden && foco.closest("#viewer-search-selected")) {
+      return consulta("#lod1-selection-heading");
+    }
+    if (herramientas.contains(foco)) return botonHerramientas;
+    if (enlaces.contains(foco)) return botonMenu;
+    const oculto =
+      !ampliado &&
+      (graficos.contains(foco) ||
+        calidad.contains(foco) ||
+        (ficha.contains(foco) && foco.closest(".lod1-ficha") !== null));
+    return oculto
+      ? (vistas.find((boton) => boton.dataset.panelVista === vista) ?? null)
+      : foco;
+  };
+
+  const media = window.matchMedia?.(PANTALLA_ESTRECHA);
+  /** Control que perdió el foco porque CSS ya aplicaba la otra composición. */
+  let perdido: HTMLElement | null = null;
+  root.addEventListener("focusout", (event) => {
+    if (media && media.matches !== estrecha && event.target instanceof HTMLElement) {
+      perdido = event.target;
+    }
+  });
+  root.addEventListener("focusin", () => {
+    perdido = null;
+  });
+
+  const midiendo = (): boolean =>
+    root.querySelector('[data-measure-mode][aria-pressed="true"]') !== null;
+  /** El último toque fue un punto de medición, aunque haya terminado la medida. */
+  let toqueDeMedicion = false;
+  root.addEventListener(
+    "pointerdown",
+    (event) => {
+      toqueDeMedicion =
+        event.target instanceof Element &&
+        event.target.closest("#cordoba-map") !== null &&
+        midiendo();
+    },
+    true,
+  );
+
+  const componer = (valor: boolean): void => {
+    if (valor === estrecha) return;
+    const activo = document.activeElement;
+    const foco =
+      activo instanceof HTMLElement && activo !== document.body ? activo : perdido;
+    estrecha = valor;
+    if (estrecha) {
+      if (!ficha.hidden) {
+        vista = "edificio";
+        ampliado = true;
+      }
+      // El foco manda: si estaba en un bloque del resumen, se sigue viendo.
+      if (foco && [indicadores, graficos, calidad].some((n) => n.contains(foco))) {
+        vista = "resumen";
+        ampliado ||= !indicadores.contains(foco);
+      }
+      if (herramientaAbierta()) ampliado = false;
+      resumen.prepend(indicadores);
+      resumen.append(calidad);
+      botonMenu.after(enlaces);
+    } else {
+      principal.before(indicadores);
+      principal.append(calidad);
+      ambito.after(enlaces);
+    }
+    for (const [boton] of menus) desplegar(boton, false);
+    pintar();
+    // Mover un nodo le quita el foco.
+    const destino = foco && equivalente(foco);
+    if (destino && destino !== document.activeElement) destino.focus();
+  };
+
+  componer(Boolean(media?.matches));
+  media?.addEventListener?.("change", () => componer(media.matches));
+
+  return {
+    esEstrecha: () => estrecha,
+    alSeleccionar: () => {
+      if (!estrecha) return;
+      vista = "edificio";
+      desplegar(botonHerramientas, false);
+      // Midiendo, cada toque añade un punto: el mapa no cambia de tamaño.
+      if (!midiendo() && !toqueDeMedicion) {
+        ampliado = true;
+        cerrarHerramientas(true);
+      }
+      toqueDeMedicion = false;
+      pintar();
+    },
+    alDeseleccionar: () => {
+      vista = "resumen";
+      pintar();
+    },
+    plegar,
+    cerrarMenu: () => {
+      const menu = menus.find(([boton]) => abierto(boton));
+      if (!menu) return false;
+      desplegar(menu[0], false);
+      menu[0].focus();
+      return true;
+    },
+  };
+}
 
 export function setupGemeloDashboard(
   root: HTMLElement,
@@ -242,15 +542,11 @@ export function setupGemeloDashboard(
     onCenter: () => void;
     /** Cierra la ficha si hay un edificio seleccionado. */
     onCerrarFicha: () => void;
+    /** Cierra las herramientas abiertas y, si se pide, la tabla de atributos. */
+    onCerrarHerramientas: (incluirTabla: boolean) => void;
   },
 ): ControladorGemelo {
-  const consulta = <T extends HTMLElement = HTMLElement>(selector: string): T => {
-    const node = root.querySelector<T>(selector);
-    if (!node) {
-      throw new Error("No se encontró la composición del Gemelo urbano.");
-    }
-    return node;
-  };
+  const consulta = buscador(root);
   const select = consulta<HTMLSelectElement>("#lod1-ambito-select");
   const centrar = consulta<HTMLButtonElement>('[data-lod1-action="center"]');
   const aviso = consulta("#lod1-ambitos-notice");
@@ -259,10 +555,11 @@ export function setupGemeloDashboard(
 
   select.addEventListener("change", () => options.onAmbitoChange(select.value));
   centrar.addEventListener("click", () => options.onCenter());
+  const panel = setupPanelEstrecho(root, map, options.onCerrarHerramientas);
 
   /**
-   * Escape cierra primero la herramienta abierta (cada una con su manejador) y después
-   * la ficha. Se mira en captura, antes de que ningún manejador cambie el estado.
+   * Escape cierra primero la herramienta o el menú abiertos (cada uno con su manejador)
+   * y después la ficha. Se mira en captura, antes de que ningún manejador cambie el estado.
    */
   let ocupado = false;
   window.addEventListener(
@@ -282,12 +579,10 @@ export function setupGemeloDashboard(
     true,
   );
   window.addEventListener("keydown", (event) => {
-    if (
-      event.key === "Escape" &&
-      root.isConnected &&
-      !event.defaultPrevented &&
-      !ocupado
-    ) {
+    if (event.key !== "Escape" || !root.isConnected || event.defaultPrevented) {
+      return;
+    }
+    if (!panel.cerrarMenu() && !ocupado) {
       options.onCerrarFicha();
     }
   });
@@ -296,7 +591,7 @@ export function setupGemeloDashboard(
   const superpuestos = (): Caja[] =>
     Array.from(
       root.querySelectorAll<HTMLElement>(
-        "#lod1-selection, .viewer-tool-stack > *, .viewer-menu-panels > *, .viewer-tool-context > *, .catalog-table-panel",
+        ".gemelo-toolbar, #lod1-selection, .viewer-tool-stack > *, .viewer-menu-panels > *, .viewer-tool-context > *, .catalog-table-panel",
       ),
     )
       .filter(
@@ -306,6 +601,28 @@ export function setupGemeloDashboard(
       )
       .map((node) => node.getBoundingClientRect())
       .filter((caja) => caja.right > caja.left && caja.bottom > caja.top);
+
+  const desplazar = (punto: [number, number]): void => {
+    if (typeof map.project !== "function") return;
+    const limites = mapa.getBoundingClientRect();
+    const posicion = map.project(punto);
+    const offset = desplazamientoParaVer(
+      [posicion.x, posicion.y],
+      limites.width,
+      limites.height,
+      superpuestos()
+        .filter((caja) => caja.top < limites.bottom && caja.bottom > limites.top)
+        .map((caja) => ({
+          left: caja.left - limites.left,
+          top: caja.top - limites.top,
+          right: caja.right - limites.left,
+          bottom: caja.bottom - limites.top,
+        })),
+      panel.esEstrecha() ? MARGEN_CONTROLES : undefined,
+    );
+    // `offset` y no `padding`: el margen persistiría y alteraría «Compartir».
+    if (offset) map.easeTo({ center: punto, offset });
+  };
 
   return {
     setAmbitos: (cargados, noDisponibles) => {
@@ -333,34 +650,29 @@ export function setupGemeloDashboard(
     habilitar: (habilitado) => {
       select.disabled = !habilitado;
       centrar.disabled = !habilitado;
+      // El error de carga se explica en el resumen.
+      if (!habilitado) panel.alDeseleccionar();
     },
-    paddingDeEncuadre: () =>
-      paddingDeEncuadre(mapa.getBoundingClientRect(), superpuestos()),
+    paddingDeEncuadre: () => {
+      // En estrecha el alto del mapa depende del contenido del panel.
+      if (panel.esEstrecha()) map.resize?.();
+      return paddingDeEncuadre(mapa.getBoundingClientRect(), superpuestos());
+    },
     mostrarEnMapa: (punto) => {
-      if (typeof map.project !== "function") return;
-      const limites = mapa.getBoundingClientRect();
-      const posicion = map.project(punto);
-      const offset = desplazamientoParaVer(
-        [posicion.x, posicion.y],
-        limites.width,
-        limites.height,
-        superpuestos()
-          .filter((caja) => caja.top < limites.bottom && caja.bottom > limites.top)
-          .map((caja) => ({
-            left: caja.left - limites.left,
-            top: caja.top - limites.top,
-            right: caja.right - limites.left,
-            bottom: caja.bottom - limites.top,
-          })),
-      );
-      // `offset` y no `padding`: el margen persistiría y alteraría «Compartir».
-      if (offset) map.easeTo({ center: punto, offset });
-    },
-    revelarFicha: () => {
-      if (window.matchMedia?.(PANTALLA_ESTRECHA).matches) {
-        ficha.scrollIntoView?.({ block: "nearest" });
+      if (!panel.esEstrecha()) {
+        desplazar(punto);
+        return;
       }
+      // El mapa acaba de cambiar de tamaño. Se espera a que terminen los demás
+      // manejadores del clic, que consultan el mapa en la posición pulsada.
+      queueMicrotask(() => {
+        map.resize?.();
+        desplazar(punto);
+      });
     },
+    alSeleccionarEdificio: panel.alSeleccionar,
+    alDeseleccionar: panel.alDeseleccionar,
+    plegarPanel: panel.plegar,
     enfocarFicha: () => {
       ficha.querySelector<HTMLElement>("#lod1-selection-heading")?.focus();
     },

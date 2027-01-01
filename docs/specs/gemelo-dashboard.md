@@ -6,7 +6,7 @@
 - Issue: [#268 — Gemelo urbano como dashboard territorial, en escritorio y móvil](https://github.com/sigdeletras/qurtuba-geohub/issues/268)
 - area: `gemelo-digital`
 - depends_on: [`gemelo-ambito-analisis`, `enriquecimiento-lod1-portales`, `compartir-vista`]
-- status: `in_progress` (entrega A implementada; entrega B pendiente)
+- status: `passing` (entregas A y B implementadas; pendiente de validación independiente)
 - nivel: L2 (rediseño transversal de una aplicación; sin cambios de geometría, CRS, datum, datos ni pipeline)
 - estado de especificación: aprobada por el mantenedor el 2026-12-30, junto con la composición de la maqueta y las decisiones de la sección «Decisiones del mantenedor»
 - absorbe: #211 y #234
@@ -231,10 +231,10 @@ Dos entregas, cada una con su PR. La feature no se acepta hasta completar ambas.
 
 **B. Composición estrecha**
 
-- [ ] Panel con dos vistas, plegado y ampliado; variante lateral.
-- [ ] Menú «Herramientas» y apertura exclusiva.
-- [ ] Visibilidad del edificio y conservación del estado entre composiciones.
-- [ ] Retirar código y estilos sin uso; documentación, capturas y evidencias.
+- [x] Panel con dos vistas, plegado y ampliado; variante lateral.
+- [x] Menú «Herramientas» y apertura exclusiva.
+- [x] Visibilidad del edificio y conservación del estado entre composiciones.
+- [x] Retirar código y estilos sin uso; documentación, capturas y evidencias.
 
 ## Verificación
 

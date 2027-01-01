@@ -737,3 +737,295 @@ describe("Gemelo urbano como dashboard", { timeout: 20_000 }, () => {
     expect(visor.mapa.easeTo).not.toHaveBeenCalled();
   });
 });
+
+/** `matchMedia` que emite `change` al cruzar los 740 px. */
+function simularPantalla(inicial: boolean) {
+  let estrecha = inicial;
+  const oyentes = new Set<() => void>();
+  vi.stubGlobal("matchMedia", (consulta: string) => {
+    const esEstrecha = consulta === "(max-width: 740px)";
+    return {
+      get matches() {
+        return esEstrecha && estrecha;
+      },
+      addEventListener: (_tipo: string, oyente: () => void) => {
+        if (esEstrecha) oyentes.add(oyente);
+      },
+      removeEventListener: () => {},
+    };
+  });
+  return (valor: boolean): void => {
+    estrecha = valor;
+    for (const oyente of oyentes) oyente();
+  };
+}
+
+describe("composición estrecha (criterios 8, 9 y 10)", { timeout: 20_000 }, () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  async function estrecha(opciones: Opciones = {}) {
+    const cambiar = simularPantalla(true);
+    const visor = await abrir(opciones);
+    const shell = visor.el(".gemelo-shell");
+    return {
+      ...visor,
+      cambiar,
+      estado: (): string => `${shell.dataset.vista} ${shell.dataset.panel}`,
+      herramientas: visor.el<HTMLButtonElement>(".gemelo-herramientas-toggle"),
+      ampliar: visor.el<HTMLButtonElement>("[data-panel-ampliar]"),
+      elegirHerramienta(selector: string): void {
+        visor.el(".gemelo-herramientas-toggle").click();
+        visor.el(selector).click();
+      },
+    };
+  }
+
+  const sinIdsRepetidos = (root: HTMLElement): void => {
+    const ids = Array.from(root.querySelectorAll("[id]"), (nodo) => nodo.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  };
+
+  it("empieza plegado en «Resumen», con indicadores y calidad en el panel", async () => {
+    const visor = await estrecha();
+    const resumen = visor.el("#gemelo-resumen");
+
+    expect(visor.estado()).toBe("resumen plegado");
+    expect(resumen.firstElementChild).toBe(visor.el("#gemelo-indicadores"));
+    expect(resumen.lastElementChild).toBe(visor.el(".gemelo-calidad"));
+    expect(visor.ampliar.textContent).toBe("Ampliar");
+    expect(visor.ampliar.getAttribute("aria-expanded")).toBe("false");
+    // El menú de enlaces sigue al botón que lo abre.
+    expect(visor.el(".gemelo-menu").nextElementSibling).toBe(
+      visor.el("#gemelo-enlaces"),
+    );
+    sinIdsRepetidos(visor.root);
+  });
+
+  it("al seleccionar muestra «Edificio» ampliado y cierra la herramienta", async () => {
+    const visor = await estrecha();
+    visor.elegirHerramienta("#basemap-toggle");
+    const caja = (bottom: number) =>
+      ({ left: 0, top: 0, right: 375, bottom, width: 375, height: bottom }) as DOMRect;
+    visor.el("#cordoba-map").getBoundingClientRect = () => caja(280);
+    visor.mapa.project.mockReturnValue({ x: 100, y: 270 });
+
+    visor.pulsar(EDIFICIO_N);
+
+    expect(visor.estado()).toBe("edificio ampliado");
+    expect(visor.el("#basemap-panel").hidden).toBe(true);
+    // Espera a los demás manejadores del clic antes de mover la cámara.
+    await Promise.resolve();
+    expect(visor.mapa.easeTo).toHaveBeenLastCalledWith(
+      expect.objectContaining({ offset: [-87.5, 92] }),
+    );
+  });
+
+  it("cambiar de vista o plegar no borra selección, ámbito ni temática", async () => {
+    const visor = await estrecha();
+    visor.el('[data-tematica="construction"]').click();
+    visor.pulsar(EDIFICIO_N);
+
+    visor.el('[data-panel-vista="resumen"]').click();
+    visor.ampliar.click();
+
+    expect(visor.estado()).toBe("resumen plegado");
+    expect(visor.ficha.hidden).toBe(false);
+    expect(visor.ultimaCapa()[1]).toBe(EDIFICIO_N);
+    expect(visor.ultimaCapa()[3]?.colorMode).toBe("construction");
+    expect(visor.el<HTMLSelectElement>("#lod1-ambito-select").value).toBe("noroeste");
+
+    visor.el('[data-panel-vista="edificio"]').click();
+    visor.ampliar.click();
+    visor.el('[data-lod1-action="close"]').click();
+
+    // Cerrar la ficha vuelve a «Resumen» y conserva el tamaño del panel.
+    expect(visor.estado()).toBe("resumen ampliado");
+    expect(visor.ficha.hidden).toBe(true);
+  });
+
+  it("abrir una herramienta pliega el panel, y ampliarlo la cierra", async () => {
+    const visor = await estrecha();
+    visor.ampliar.click();
+    visor.herramientas.click();
+    expect(visor.estado()).toBe("resumen plegado");
+    expect(visor.herramientas.getAttribute("aria-expanded")).toBe("true");
+
+    visor.el("#basemap-toggle").click();
+    expect(visor.herramientas.getAttribute("aria-expanded")).toBe("false");
+
+    visor.ampliar.click();
+    expect(visor.el("#basemap-panel").hidden).toBe(true);
+    expect(visor.estado()).toBe("resumen ampliado");
+
+    visor.el("#viewer-search-toggle").click();
+    expect(visor.estado()).toBe("resumen plegado");
+  });
+
+  it("lleva el foco al panel elegido y de vuelta a «Herramientas»", async () => {
+    const visor = await estrecha();
+    const panel = visor.el("#basemap-panel");
+
+    visor.elegirHerramienta("#basemap-toggle");
+    expect(document.activeElement).toBe(panel);
+
+    panel.querySelector<HTMLElement>(".panel-close")!.click();
+    expect(panel.hidden).toBe(true);
+    expect(document.activeElement).toBe(visor.herramientas);
+
+    visor.elegirHerramienta('[aria-controls="menu-mediciones"]');
+    expect(document.activeElement).toBe(visor.el("#menu-mediciones"));
+    visor.escape(visor.el("#menu-mediciones"));
+    expect(visor.el("#menu-mediciones").hidden).toBe(true);
+    expect(document.activeElement).toBe(visor.herramientas);
+
+    visor.elegirHerramienta('.view-button[data-view="3d"]');
+    expect(visor.herramientas.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(visor.herramientas);
+  });
+
+  it("Escape cierra el menú o la herramienta antes que la ficha", async () => {
+    const visor = await estrecha();
+    visor.pulsar(EDIFICIO_N);
+    visor.herramientas.click();
+
+    visor.escape(visor.herramientas);
+    expect(visor.herramientas.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(visor.herramientas);
+    expect(visor.ficha.hidden).toBe(false);
+
+    visor.elegirHerramienta("#share-toggle");
+    visor.escape(document.body);
+    expect(visor.el("#share-panel").hidden).toBe(true);
+    expect(visor.ficha.hidden).toBe(false);
+
+    const menu = visor.el<HTMLButtonElement>(".gemelo-menu");
+    menu.click();
+    visor.escape(menu);
+    expect(menu.getAttribute("aria-expanded")).toBe("false");
+    expect(visor.ficha.hidden).toBe(false);
+
+    visor.escape(document.body);
+    expect(visor.ficha.hidden).toBe(true);
+    // Abrir la herramienta había plegado el panel; cerrar la ficha lo conserva.
+    expect(visor.estado()).toBe("resumen plegado");
+  });
+
+  it("el selector cambia a la vez gráfico y mapa, y anuncia una vez", async () => {
+    const visor = await estrecha();
+    const boton = visor.el<HTMLButtonElement>('[data-tematica="dwellings"]');
+    const anuncios: string[] = [];
+    const status = visor.el("#viewer-status");
+    new MutationObserver(() => anuncios.push(status.textContent!)).observe(status, {
+      childList: true,
+    });
+    visor.ampliar.click();
+    boton.focus();
+
+    boton.click();
+    boton.click();
+    await Promise.resolve();
+
+    expect(visor.ultimaCapa()[3]?.colorMode).toBe("dwellings");
+    expect(document.activeElement).toBe(boton);
+    expect(boton.getAttribute("aria-pressed")).toBe("true");
+    expect(visor.root.querySelectorAll('[data-tematica][aria-pressed="true"]')).toEqual(
+      expect.objectContaining({ length: 1 }),
+    );
+    expect(visor.el('[data-lod1-theme="dwellings"]').getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    expect(anuncios).toEqual(["Temática del mapa: Inmuebles residenciales."]);
+  });
+
+  it("al cruzar los 740 px conserva estado y foco, sin duplicar nada", async () => {
+    const cambiar = simularPantalla(false);
+    const visor = await abrir();
+    const shell = visor.el(".gemelo-shell");
+    const indicadores = visor.el("#gemelo-indicadores");
+    const calidad = visor.el(".gemelo-calidad");
+    const orden = (): string[] =>
+      Array.from(shell.querySelectorAll("*"), (nodo) => nodo.outerHTML.split(">")[0]!);
+    const ancha = orden().length;
+    visor.el<HTMLButtonElement>('[data-unidad="inmuebles"]').click();
+    const verEnElMapa = visor.el<HTMLButtonElement>('[data-lod1-theme="dwellings"]');
+    verEnElMapa.click();
+    verEnElMapa.focus();
+
+    cambiar(true);
+
+    expect(shell.dataset.vista).toBe("resumen");
+    expect(shell.dataset.panel).toBe("ampliado");
+    expect(document.activeElement).toBe(visor.el('[data-tematica="dwellings"]'));
+    expect(indicadores.parentElement).toBe(visor.el("#gemelo-resumen"));
+    sinIdsRepetidos(visor.root);
+    expect(orden()).toHaveLength(ancha);
+
+    cambiar(false);
+
+    expect(document.activeElement).toBe(verEnElMapa);
+    expect(indicadores.nextElementSibling).toBe(visor.el(".gemelo-principal"));
+    expect(calidad).toBe(visor.el(".gemelo-principal").lastElementChild);
+    expect(visor.el(".gemelo-ambito").nextElementSibling).toBe(
+      visor.el("#gemelo-enlaces"),
+    );
+    expect(visor.ultimaCapa()[3]?.colorMode).toBe("dwellings");
+    expect(visor.el('[data-unidad="inmuebles"]').getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+
+    // Con un edificio seleccionado y el foco en las herramientas.
+    visor.pulsar(EDIFICIO_N);
+    visor.el("#basemap-toggle").focus();
+
+    cambiar(true);
+
+    expect(shell.dataset.vista).toBe("edificio");
+    expect(shell.dataset.panel).toBe("ampliado");
+    expect(document.activeElement).toBe(visor.el(".gemelo-herramientas-toggle"));
+
+    cambiar(false);
+
+    expect(document.activeElement).toBe(visor.el("#basemap-toggle"));
+    expect(visor.ficha.hidden).toBe(false);
+  });
+
+  it("una herramienta abierta sigue abierta, con el panel plegado", async () => {
+    const cambiar = simularPantalla(false);
+    const visor = await abrir();
+    visor.pulsar(EDIFICIO_N);
+    visor.el("#basemap-toggle").click();
+
+    cambiar(true);
+
+    expect(visor.el("#basemap-panel").hidden).toBe(false);
+    expect(visor.el(".gemelo-shell").dataset.panel).toBe("plegado");
+  });
+
+  it("midiendo, seleccionar no cambia el tamaño del mapa", async () => {
+    const visor = await estrecha();
+    visor.elegirHerramienta('[aria-controls="menu-mediciones"]');
+    visor.el('[data-measure-mode="distance"]').click();
+
+    visor.pulsar(EDIFICIO_N);
+
+    expect(visor.estado()).toBe("edificio plegado");
+  });
+
+  it("el error de carga queda a la vista con el panel plegado", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const visor = await estrecha({ falla: () => true });
+    visor.el('[data-panel-vista="edificio"]').click();
+
+    await vi.waitFor(
+      () => expect(visor.root.querySelector(".gemelo-error button")).not.toBeNull(),
+      { timeout: 10_000 },
+    );
+
+    expect(visor.estado()).toBe("resumen plegado");
+    expect(visor.el(".gemelo-error").closest("#gemelo-resumen")).not.toBeNull();
+  });
+});

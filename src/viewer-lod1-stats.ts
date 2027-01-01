@@ -692,6 +692,10 @@ export function createLod1Dashboard(
     (typeof graficos)[number],
   ];
   let unidad: Unidad = "edificios";
+  /** Selector de la composición estrecha, equivalente a «Ver en el mapa». */
+  const selector = Array.from(
+    root.querySelectorAll<HTMLButtonElement>("[data-tematica]"),
+  );
 
   /** Sustituye gráficos y calidad por un mensaje: nunca ceros sin datos. */
   const vaciar = (mensaje: string): void => {
@@ -715,9 +719,18 @@ export function createLod1Dashboard(
       boton.textContent = texto;
     }
     leyenda.hidden = mode !== "construction";
+    for (const boton of selector) {
+      boton.setAttribute("aria-pressed", String(boton.dataset.tematica === mode));
+    }
   };
 
-  for (const { tema, boton } of graficos) {
+  for (const { tema, boton } of [
+    ...graficos,
+    ...selector.map((boton) => ({
+      tema: boton.dataset.tematica as Lod1ColorMode,
+      boton,
+    })),
+  ]) {
     boton.addEventListener("click", () => {
       setTheme(tema);
       options.onThemeChange(tema);

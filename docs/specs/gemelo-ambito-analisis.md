@@ -12,6 +12,8 @@
 - origen: «Informe de evolución funcional y rediseño del Gemelo urbano» (2026-12-30) y decisiones del mantenedor de la misma fecha
 - skill: `feature-spec`
 
+> **Nota de vigencia (2027-01-01):** `docs/specs/gemelo-dashboard.md` (#268) sustituye la presentación: el Resumen y el panel «Edificios» dejan de ser paneles flotantes y sus contenidos pasan a la página. Las cifras, el ámbito activo y las reglas de los enlaces siguen vigentes.
+
 La evolución del Gemelo urbano se reparte en tres unidades. Esta especificación define la **unidad 1** por completo y fija el marco de las otras dos, que tendrán su propia especificación.
 
 | Unidad | Resultado | Especificación |

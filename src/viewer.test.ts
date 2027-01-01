@@ -826,14 +826,14 @@ describe("avisos visibles", () => {
     // Precarga del módulo diferido: su importación no cuenta en la espera del aviso.
     await import("./viewer-lod1");
     const { root, estiloCargado } = abrirVisor(GEMELO, "/gemelo.html?view=2d");
-    expect(root.querySelector("#viewer-notice")).toBeNull();
+    expect(root.querySelector("#gemelo-indicadores .gemelo-error")).toBeNull();
     vi.stubGlobal(
       "fetch",
       vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
     );
     estiloCargado();
     await vi.waitFor(() =>
-      expect(root.querySelector("#viewer-notice")?.textContent).toContain(
+      expect(root.querySelector("#gemelo-indicadores")?.textContent).toContain(
         "No se pudieron cargar los edificios LOD1",
       ),
     );

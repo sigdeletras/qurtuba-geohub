@@ -375,7 +375,7 @@ describe("diseño de cada aplicación", () => {
     expect(root.querySelector("#pnoa-coordinate-tools-3d")).toBeNull();
     expect(root.querySelector("#pnoa-coordinate-context")).toBeNull();
     expect(root.querySelector("#lod1-selection")).not.toBeNull();
-    expect(root.querySelector("#lod1-stats-panel")).not.toBeNull();
+    expect(root.querySelector("#gemelo-indicadores")).not.toBeNull();
     expect(root.querySelector(".view-switch")).not.toBeNull();
     expect(root.querySelector(".viewer-app-sheet-link")?.getAttribute("href")).toBe(
       "./ficha.html?app=gemelo-urbano",

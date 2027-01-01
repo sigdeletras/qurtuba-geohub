@@ -159,7 +159,7 @@ describe("carga combinada de ámbitos", () => {
     );
     expect(ids).toEqual(["A1:a", "A2:a", "B1:b"]);
     const selection = describeLod1Building(load.collection.features[2]!);
-    expect(formatLod1Attributes(selection)[1]).toEqual({
+    expect(formatLod1Attributes(selection)).toContainEqual({
       label: "Ámbito",
       value: "B · polígono industrial",
       note: "Fuente: DERA",

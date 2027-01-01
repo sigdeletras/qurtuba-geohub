@@ -69,6 +69,19 @@
 - Limitación: al abrirse, la tabla sigue sin mostrar filas en horizontal hasta pulsar «Ampliar»; lo mismo ocurre en el Gemelo urbano a 375 × 667. Sin móvil real, Firefox ni Safari.
 - Siguiente tarea: revisión e integración de la PR por el mantenedor.
 
+### Sesión 143
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegación. Esta sesión no escribió el código validado.
+- Objetivo: completar la tercera validación independiente de `gemelo-dashboard` (Issue #268, L2) en lo que la sesión 142 no detallaba, sobre `d9e252a`. Sin cambios de código.
+- Resultado: `accept`, sin hallazgos bloqueantes.
+- Evidencia: `./init.sh` en verde. Chromium con GPU y emulación táctil a 375 × 667, 393 × 852 y 844 × 390, en 2D y 3D: 57 de 59 toques seleccionan y amplían el panel. Los otros dos son el primer toque con el navegador recién abierto, que repetido funcionó, y un punto de prueba situado sobre el botón de zoom. 12 de 12 toques en un hueco deseleccionan. Distancia, área y coordenadas funcionan con el panel plegado. El lienzo es igual a su contenedor en 8 tamaños (H1) y el móvil apaisado usa el panel lateral (#323). Con ratón, la ficha abre en menos de 50 ms a 768, 1000 y 1280 px. Buscador, teclado, cambio de composición, carga parcial, error y reintento correctos. Cifras del criterio 4 iguales a las recalculadas con Python.
+- Hallazgos sin bloquear: en móvil, el doble toque cambia o pierde la selección en 12 de 12 pruebas (Issue #341); una pulsación de 220 ms no selecciona y una de 150 ms sí; al medir en vertical, el mapa cambia entre 20 y 25 px de alto si se toca un edificio, sin alterar la medida.
+- Por confirmar por el mantenedor: el texto de la atribución está plegado tras su botón, que siempre se ve. El criterio 8 pide que la atribución sea «siempre visible». Ya era así desde la PR #155.
+- Sin comprobar: lector de pantalla, móvil real, Firefox, Safari, zoom del 200 %, movimiento reducido y anuncio único de los cambios.
+- Siguiente tarea: `gemelo-filtros` (#269), cuando el mantenedor autorice implementarla.
+
 ### Sesión 142
 
 - Fecha: 2027-01-01

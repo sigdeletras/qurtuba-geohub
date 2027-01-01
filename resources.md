@@ -53,7 +53,7 @@ La ficha inicial puede ser breve. Los resultados del análisis posterior se aña
 
 ## OPEN RTA — Registro de Turismo de Andalucía
 
-**Estado:** Integrado (parcial): registros del municipio de Córdoba con coordenadas dentro del término, por categorías (Issue #308, `docs/specs/alta-catalogo-openrta.md`). Actualización manual con `capture-openrta` y `publish-openrta`; la captura diaria está pendiente.  
+**Estado:** Integrado (parcial): registros del municipio de Córdoba con coordenadas dentro del término, por categorías (Issue #308, `docs/specs/alta-catalogo-openrta.md`). Actualización manual con `capture-openrta` y `publish-openrta`; la captura diaria está especificada y sin implementar (`docs/specs/captura-programada-openrta.md`).  
 **Organismo productor:** Junta de Andalucía  
 **Temática:** Turismo  
 **Ámbito de interés:** Municipio de Córdoba  
@@ -67,15 +67,15 @@ Estructura real, cobertura y calidad documentadas en [`docs/research/openrta-cor
 
 - **Integrado (2027-01-01):** dataset `openrta-cordoba` con 9 categorías y 3.468 registros (datos del 2026-12-28). Quedan fuera 450 sin coordenadas y 7 exteriores al término; 4 coordenadas sin separador decimal se publican corregidas y marcadas. Se publican los 72 campos de la fuente.
 
-- Córdoba: 3.925 registros; 3.475 con coordenadas (EPSG:25830) y 3.464 dentro del término municipal.
+- Córdoba: 3.925 registros; 3.475 con coordenadas (EPSG:25830) y 3.464 dentro del término municipal antes de corregir el separador decimal.
 - **Criterio de incorporación:** solo registros con coordenadas. Guías de turismo y restauración quedan excluidos porque ninguno las tiene.
-- Resueltos los puntos 1, 2, 3 y 7 del análisis pendiente; parcialmente, el 4 y el 5.
+- Resueltos los puntos 1, 2, 3, 7 y 8 del análisis inicial; parcialmente, el 4, el 5 y el 6. Siguen sin comprobar la exactitud posicional, la base legal de la republicación y la estabilidad de los identificadores.
 
 ### Descripción
 
 OPEN RTA proporciona información del Registro de Turismo de Andalucía sobre viviendas con fines turísticas y la oferta de servicios turísticos de Andalucía. El portal identifica, entre otros contenidos, establecimientos y servicios turísticos inscritos, informes de oferta turística, declaraciones de interés turístico y municipios turísticos.
 
-Se registra como posible fuente para incorporar al catálogo información de la oferta turística correspondiente al municipio de Córdoba. La selección de registros, el contenido definitivo del dataset y su utilidad geoespacial quedan pendientes de análisis.
+El catálogo incorpora la parte correspondiente al municipio de Córdoba, con la selección descrita arriba.
 
 ### Fuentes y acceso
 
@@ -84,7 +84,7 @@ Se registra como posible fuente para incorporar al catálogo información de la 
 - [API: descarga completa](https://datos.juntadeandalucia.es/api/v0/openrta/all).
 - [API: fecha de última actualización](https://datos.juntadeandalucia.es/api/v0/openrta/search/lastUpdateData).
 
-La documentación de la API describe operaciones de descarga completa, búsqueda, consulta individual, recuento y consulta de la última actualización. También expone valores auxiliares para filtros, entre ellos provincias y municipios. La consulta filtrada por municipio deberá contrastarse con los parámetros y valores admitidos por la versión vigente de la API.
+La documentación de la API describe operaciones de descarga completa, búsqueda, consulta individual, recuento y consulta de la última actualización. También expone valores auxiliares para filtros, entre ellos provincias y municipios. La consulta filtrada por municipio se ha comprobado con la API real.
 
 ### Información conocida inicialmente
 
@@ -105,7 +105,7 @@ Estos datos describen la ficha y documentación del proveedor. Antes de integrar
 - Explorar relaciones con el parque residencial y los edificios LOD1, manteniendo identificada la metodología de asociación y su nivel de fiabilidad.
 - Ofrecer una fuente complementaria a los datos municipales para conocer la actividad turística de la ciudad.
 
-### Análisis pendiente
+### Análisis previsto inicialmente
 
 1. **Estructura y contenido:** inspeccionar respuestas reales de la API y documentar los tipos de registro, atributos, identificadores y posibles diferencias entre tipologías.
 2. **Filtrado municipal:** verificar cómo seleccionar Córdoba mediante los filtros de provincia y municipio, comprobar los códigos utilizados y contrastar el resultado con una consulta independiente.
@@ -117,11 +117,9 @@ Estos datos describen la ficha y documentación del proveedor. Antes de integrar
 8. **Modelo de publicación:** determinar si procede publicar un único GeoJSON municipal con tipologías diferenciadas o varios recursos, conservando los atributos y la trazabilidad de origen.
 9. **Relación con otros datos:** estudiar la asignación a barrios y distritos y la posible asociación con edificios, sin confundir coincidencia espacial con identificación inequívoca del inmueble.
 
-### Posible integración (no aprobada)
+### Integración
 
-Si el análisis confirma su adecuación, se podría incorporar como fuente externa en el pipeline de datos, capturar una selección municipal reproducible, generar una distribución geográfica derivada y documentar su procedencia. La transformación a GeoJSON, los controles de calidad y la publicación deberán definirse en una especificación propia.
-
-La integración deberá respetar las responsabilidades de los componentes existentes: registro curado de fuentes, recolector, metadatos de procedencia y mecanismo de publicación. La inclusión de OPEN RTA en este documento no autoriza todavía su alta en el registro operativo ni la ejecución de esos procesos.
+Aprobada e implementada según `docs/specs/alta-catalogo-openrta.md` (Issue #308). La actualización automática sigue el ADR 0014 y su propia especificación. Cualquier ampliación, como indicadores por barrio o asociación con edificios, requiere un Issue nuevo.
 
 ### Referencias iniciales
 

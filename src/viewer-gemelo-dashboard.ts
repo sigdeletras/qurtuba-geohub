@@ -249,6 +249,11 @@ export type ControladorGemelo = {
   paddingDeEncuadre: () => Required<PaddingOptions>;
   /** Desplaza la cámara lo necesario para que el punto no quede oculto. */
   mostrarEnMapa: (punto: [number, number]) => void;
+  /**
+   * Ejecuta la selección hecha en el mapa cuando ha pasado el `click` de la pulsación.
+   * Ampliar el panel o mover la cámara antes lo llevaría a otro control o a un hueco.
+   */
+  trasPulsacion: (accion: () => void) => void;
   /** En estrecha muestra «Edificio», amplía el panel y cierra las herramientas. */
   alSeleccionarEdificio: () => void;
   /** Al quedar sin selección, el panel vuelve a «Resumen». */
@@ -262,6 +267,9 @@ export type ControladorGemelo = {
    */
   prepararCierreDeFicha: (abridor: HTMLElement | null) => () => void;
 };
+
+/** Margen para el `click` de una pulsación; no siempre llega. */
+const ESPERA_CLICK_MS = 500;
 
 type VistaPanel = "resumen" | "edificio";
 
@@ -281,6 +289,54 @@ function buscador(root: HTMLElement) {
       throw new Error("No se encontró la composición del Gemelo urbano.");
     }
     return node;
+  };
+}
+
+/**
+ * El edificio se selecciona al soltar, antes del `click` de la misma pulsación. Devuelve
+ * una función que aplaza la acción hasta que el mapa lo atiende, o hasta que vence el plazo.
+ */
+function esperarClick(root: HTMLElement): (accion: () => void) => void {
+  let esperando = false;
+  let pendiente: (() => void) | null = null;
+  let temporizador: number | undefined;
+  const terminar = (): void => {
+    window.clearTimeout(temporizador);
+    esperando = false;
+    const accion = pendiente;
+    pendiente = null;
+    accion?.();
+  };
+  // Otra pulsación antes del plazo aplaza lo pendiente: nada se mueve bajo el dedo.
+  root.addEventListener(
+    "pointerdown",
+    () => {
+      window.clearTimeout(temporizador);
+      esperando = false;
+    },
+    true,
+  );
+  for (const tipo of ["pointerup", "pointercancel"] as const) {
+    root.addEventListener(
+      tipo,
+      (event) => {
+        const enMapa =
+          event.target instanceof Element &&
+          event.target.closest("#cordoba-map") !== null;
+        if (!enMapa && !pendiente) return;
+        esperando = true;
+        window.clearTimeout(temporizador);
+        temporizador = window.setTimeout(terminar, ESPERA_CLICK_MS);
+      },
+      true,
+    );
+  }
+  // En burbuja: el mapa ya ha atendido el `click` en la posición pulsada.
+  root.addEventListener("click", terminar);
+
+  return (accion) => {
+    if (esperando) pendiente = accion;
+    else accion();
   };
 }
 
@@ -561,6 +617,7 @@ export function setupGemeloDashboard(
 
   select.addEventListener("change", () => options.onAmbitoChange(select.value));
   centrar.addEventListener("click", () => options.onCenter());
+  const trasPulsacion = esperarClick(root);
   const panel = setupPanelEstrecho(root, map, options.onCerrarHerramientas);
 
   /**
@@ -676,6 +733,7 @@ export function setupGemeloDashboard(
         desplazar(punto);
       });
     },
+    trasPulsacion,
     alSeleccionarEdificio: panel.alSeleccionar,
     alDeseleccionar: panel.alDeseleccionar,
     plegarPanel: panel.plegar,

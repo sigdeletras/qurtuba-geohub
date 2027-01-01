@@ -939,7 +939,10 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     lod1Layer = lod1Api.createLod1Layer(
       lod1Collection,
       lod1SelectedId,
-      seleccionarEdificio,
+      (buildingId) => {
+        if (gemelo) gemelo.trasPulsacion(() => seleccionarEdificio(buildingId));
+        else seleccionarEdificio(buildingId);
+      },
       {
         colorMode: lod1ColorMode,
         dwellingScale: lod1DwellingScale,

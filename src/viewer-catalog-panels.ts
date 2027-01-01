@@ -40,17 +40,13 @@ import {
 } from "./viewer-catalog-symbols";
 import type { Recurso } from "./catalogo-data";
 import { renderPanelHead } from "./panel-close";
+import { icono } from "./viewer-icons";
 import type { ControladorTabla } from "./viewer-catalog-table";
-
-const ICONO_CATALOGO =
-  '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c0-1 3.6-2 8-2s8 1 8 2-3.600 2-8 2-8-1-8-2Z"/><path d="M4 5v7c0 1 3.600 2 8 2s8-1 8-2V5M4 12v7c0 1 3.600 2 8 2s8-1 8-2v-7"/></svg>';
-const ICONO_CAPAS =
-  '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>';
 
 export function renderCatalogoToggles(): string {
   return `
-    <button type="button" class="tool-button" id="catalog-toggle" aria-expanded="false" aria-controls="catalog-panel" aria-label="Abrir catálogo de datos" title="Catálogo">${ICONO_CATALOGO}<span class="tool-label">Catálogo</span></button>
-    <button type="button" class="tool-button" id="catalog-layers-toggle" aria-expanded="false" aria-controls="catalog-layers-panel" aria-label="Recursos cargados del catálogo" title="Recursos cargados">${ICONO_CAPAS}<span class="tool-label">Cargados</span><span class="catalog-count" id="catalog-layers-count" hidden></span></button>
+    <button type="button" class="tool-button" id="catalog-toggle" aria-expanded="false" aria-controls="catalog-panel" aria-label="Abrir catálogo de datos" title="Catálogo">${icono("data-catalog")}<span class="tool-label">Catálogo</span></button>
+    <button type="button" class="tool-button" id="catalog-layers-toggle" aria-expanded="false" aria-controls="catalog-layers-panel" aria-label="Recursos cargados del catálogo" title="Recursos cargados">${icono("map-layers")}<span class="tool-label">Cargados</span><span class="catalog-count" id="catalog-layers-count" hidden></span></button>
   `;
 }
 
@@ -147,20 +143,10 @@ export function renderResultados(
     .join("");
 }
 
-const svgIcono = (trazos: string): string =>
-  `<svg class="catalog-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${trazos}</svg>`;
-const ICONO_ASA = svgIcono(
-  '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
-);
-const ICONO_INFO = svgIcono(
-  '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
-);
-const ICONO_TABLA = svgIcono(
-  '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
-);
-const ICONO_QUITAR = svgIcono(
-  '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
-);
+const ICONO_ASA = icono("reorder", "catalog-icon");
+const ICONO_INFO = icono("info", "catalog-icon");
+const ICONO_TABLA = icono("attribute-table", "catalog-icon");
+const ICONO_QUITAR = icono("remove", "catalog-icon");
 
 /**
  * Posición final de la capa arrastrada: nº de filas restantes cuyo centro
@@ -201,6 +187,7 @@ const TRAZOS_FORMA: Record<FormaPunto, string> = {
   triangulo: '<path d="M8 1.5 15 13.5H1Z"/>',
   rombo: '<path d="M8 1 15 8 8 15 1 8Z"/>',
 };
+// Leyenda cartográfica, no iconografía de interfaz: queda fuera del catálogo.
 const dibujoForma = (forma: FormaPunto): string =>
   `<svg viewBox="0 0 16 16" focusable="false">${TRAZOS_FORMA[forma]}</svg>`;
 

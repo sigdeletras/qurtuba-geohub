@@ -12,7 +12,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Explorador conserv
 <div class="viewer-tool-dock">
 <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
 <button type="button" class="viewer-search-toggle" id="viewer-search-toggle" aria-expanded="false" aria-controls="viewer-search-panel" aria-label="Abrir buscador geográfico" title="Buscar">
-<svg class="viewer-search-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span class="viewer-search-toggle-label">Buscar</span>
+<svg class="viewer-search-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span class="viewer-search-toggle-label">Buscar</span>
 </button>
 <button type="button" class="tool-button basemap-toggle" id="basemap-toggle" aria-expanded="false" aria-controls="basemap-panel" aria-label="Elegir mapa base" title="Mapa base"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"></path><path d="M9 3v15M15 6v15"></path></svg><span class="tool-label">Mapa base</span></button>
 <button type="button" class="tool-button" id="catalog-toggle" aria-expanded="false" aria-controls="catalog-panel" aria-label="Abrir catálogo de datos" title="Catálogo"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c0-1 3.6-2 8-2s8 1 8 2-3.600 2-8 2-8-1-8-2Z"></path><path d="M4 5v7c0 1 3.600 2 8 2s8-1 8-2V5M4 12v7c0 1 3.600 2 8 2s8-1 8-2v-7"></path></svg><span class="tool-label">Catálogo</span></button>
@@ -32,7 +32,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Explorador conserv
 <form class="viewer-search-form" role="search" novalidate="">
 <label class="visually-hidden" for="viewer-search-input">Buscar dirección, lugar, referencia catastral o coordenadas</label>
 <div class="viewer-search-field">
-<svg class="viewer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+<svg class="viewer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
 <input id="viewer-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="viewer-search-results" aria-expanded="false" placeholder="Buscar dirección, lugar o coordenadas" autocomplete="off" spellcheck="false">
 <button type="button" id="viewer-search-help-toggle" class="viewer-search-icon-button" aria-expanded="false" aria-controls="viewer-search-help" aria-label="Mostrar ayuda de búsqueda" title="Ayuda">?</button>
 <button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
@@ -54,7 +54,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Explorador conserv
 <p id="viewer-search-status" class="viewer-search-status" role="status" aria-live="polite"></p>
 </section>
 <section class="basemap-panel" id="basemap-panel" role="group" aria-label="Mapa base" hidden="">
-<div class="panel-head"><p class="basemap-panel-title">Elige el mapa base</p><button type="button" class="panel-close" data-panel-close="basemap-panel" aria-label="Cerrar el selector de mapa base" title="Cerrar el selector de mapa base"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="panel-head"><p class="basemap-panel-title">Elige el mapa base</p><button type="button" class="panel-close" data-panel-close="basemap-panel" aria-label="Cerrar el selector de mapa base" title="Cerrar el selector de mapa base"><svg class="panel-close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
 <div class="basemap-options">
 <button type="button" class="basemap-option" data-basemap="pnoa" aria-pressed="true">
 <span class="basemap-option-name">Ortofoto PNOA</span>
@@ -71,7 +71,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Explorador conserv
 </div>
 </section>
 <section class="catalog-panel" id="catalog-panel" role="group" aria-label="Catálogo de datos" hidden="">
-<div class="panel-head"><p class="basemap-panel-title">Catálogo de datos</p><button type="button" class="panel-close" data-panel-close="catalog-panel" aria-label="Cerrar el catálogo de datos" title="Cerrar el catálogo de datos"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="panel-head"><p class="basemap-panel-title">Catálogo de datos</p><button type="button" class="panel-close" data-panel-close="catalog-panel" aria-label="Cerrar el catálogo de datos" title="Cerrar el catálogo de datos"><svg class="panel-close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
 <form class="catalog-form" id="catalog-form" role="search">
 <label class="visually-hidden" for="catalog-q">Buscar conjuntos de datos</label>
 <input id="catalog-q" name="q" type="search" placeholder="Buscar conjuntos de datos" autocomplete="off">
@@ -85,11 +85,11 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Explorador conserv
 <div class="catalog-results" id="catalog-results"></div>
 </section>
 <section class="catalog-panel" id="catalog-layers-panel" role="group" aria-label="Recursos cargados del catálogo" hidden="">
-<div class="panel-head"><p class="basemap-panel-title">Recursos cargados</p><button type="button" class="panel-close" data-panel-close="catalog-layers-panel" aria-label="Cerrar el panel de recursos cargados" title="Cerrar el panel de recursos cargados"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="panel-head"><p class="basemap-panel-title">Recursos cargados</p><button type="button" class="panel-close" data-panel-close="catalog-layers-panel" aria-label="Cerrar el panel de recursos cargados" title="Cerrar el panel de recursos cargados"><svg class="panel-close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
 <div id="catalog-layers-list"></div>
 </section>
 <section class="share-panel" id="share-panel" role="group" aria-label="Compartir vista" hidden="">
-<div class="panel-head"><p class="basemap-panel-title">Compartir vista</p><button type="button" class="panel-close" data-panel-close="share-panel" aria-label="Cerrar el panel de compartir" title="Cerrar el panel de compartir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="panel-head"><p class="basemap-panel-title">Compartir vista</p><button type="button" class="panel-close" data-panel-close="share-panel" aria-label="Cerrar el panel de compartir" title="Cerrar el panel de compartir"><svg class="panel-close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
 <label class="share-label" for="share-url">Enlace a esta vista</label>
 <input class="share-url" id="share-url" type="text" readonly="" spellcheck="false">
 <div class="share-actions">
@@ -101,7 +101,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Explorador conserv
 </section>
 <div class="viewer-menu-panels">
 <div class="tool-group-panel" id="menu-mediciones" role="group" aria-label="Herramientas de Mediciones" hidden="">
-<div class="panel-head"><p class="basemap-panel-title">Mediciones</p><button type="button" class="panel-close" data-panel-close="menu-mediciones" aria-label="Cerrar el menú de mediciones" title="Cerrar el menú de mediciones"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="panel-head"><p class="basemap-panel-title">Mediciones</p><button type="button" class="panel-close" data-panel-close="menu-mediciones" aria-label="Cerrar el menú de mediciones" title="Cerrar el menú de mediciones"><svg class="panel-close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
 <div class="tool-group-items" id="measurement-tools-2d" role="group" aria-label="Medición 2D"><button type="button" class="tool-button" data-measure-mode="coordinate" aria-pressed="false" aria-label="Consultar coordenadas" title="Coord."><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg><span class="tool-label">Coord.</span></button><button type="button" class="tool-button" data-measure-mode="distance" aria-pressed="false" aria-label="Medir distancia" title="Dist."><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="6" r="2"></circle><path d="m7.5 16.5 9-9"></path></svg><span class="tool-label">Dist.</span></button><button type="button" class="tool-button" data-measure-mode="line" aria-pressed="false" aria-label="Medir longitud" title="Long."><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 9 9l6 5 6-8"></path><circle cx="3" cy="18" r="1.5"></circle><circle cx="21" cy="6" r="1.5"></circle></svg><span class="tool-label">Long.</span></button><button type="button" class="tool-button" data-measure-mode="polygon" aria-pressed="false" aria-label="Medir área" title="Área"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8 11 4l8 3-2 10-9 2z"></path></svg><span class="tool-label">Área</span></button></div>
 </div></div>
 <div id="viewer-search-selected" class="viewer-search-selected" aria-live="polite" hidden="">
@@ -157,7 +157,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Vista aérea 3D co
 <div class="viewer-tool-dock">
 <div class="viewer-toolbar" role="group" aria-label="Herramientas del visor">
 <button type="button" class="viewer-search-toggle" id="viewer-search-toggle" aria-expanded="false" aria-controls="viewer-search-panel" aria-label="Abrir buscador geográfico" title="Buscar">
-<svg class="viewer-search-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span class="viewer-search-toggle-label">Buscar</span>
+<svg class="viewer-search-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span class="viewer-search-toggle-label">Buscar</span>
 </button>
 <div class="tool-group" data-menu="consulta">
 <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-consulta" aria-label="Consulta" title="Consulta">
@@ -174,7 +174,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Vista aérea 3D co
 <form class="viewer-search-form" role="search" novalidate="">
 <label class="visually-hidden" for="viewer-search-input">Buscar dirección, lugar, referencia catastral o coordenadas</label>
 <div class="viewer-search-field">
-<svg class="viewer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+<svg class="viewer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
 <input id="viewer-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="viewer-search-results" aria-expanded="false" placeholder="Buscar dirección, lugar o coordenadas" autocomplete="off" spellcheck="false">
 <button type="button" id="viewer-search-help-toggle" class="viewer-search-icon-button" aria-expanded="false" aria-controls="viewer-search-help" aria-label="Mostrar ayuda de búsqueda" title="Ayuda">?</button>
 <button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
@@ -196,7 +196,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Vista aérea 3D co
 <p id="viewer-search-status" class="viewer-search-status" role="status" aria-live="polite"></p>
 </section>
 <section class="share-panel" id="share-panel" role="group" aria-label="Compartir vista" hidden="">
-<div class="panel-head"><p class="basemap-panel-title">Compartir vista</p><button type="button" class="panel-close" data-panel-close="share-panel" aria-label="Cerrar el panel de compartir" title="Cerrar el panel de compartir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="panel-head"><p class="basemap-panel-title">Compartir vista</p><button type="button" class="panel-close" data-panel-close="share-panel" aria-label="Cerrar el panel de compartir" title="Cerrar el panel de compartir"><svg class="panel-close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
 <label class="share-label" for="share-url">Enlace a esta vista</label>
 <input class="share-url" id="share-url" type="text" readonly="" spellcheck="false">
 <div class="share-actions">
@@ -208,7 +208,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Vista aérea 3D co
 </section>
 <div class="viewer-menu-panels">
 <div class="tool-group-panel" id="menu-consulta" role="group" aria-label="Herramientas de Consulta" hidden="">
-<div class="panel-head"><p class="basemap-panel-title">Consulta</p><button type="button" class="panel-close" data-panel-close="menu-consulta" aria-label="Cerrar el menú de consulta" title="Cerrar el menú de consulta"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="panel-head"><p class="basemap-panel-title">Consulta</p><button type="button" class="panel-close" data-panel-close="menu-consulta" aria-label="Cerrar el menú de consulta" title="Cerrar el menú de consulta"><svg class="panel-close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
 <div class="tool-group-items" id="pnoa-coordinate-tools-3d" role="group" aria-label="Consulta PNOA 3D"><button type="button" class="tool-button" id="pnoa-coordinate-toggle" aria-expanded="false" aria-controls="pnoa-coordinate-context" aria-label="Consultar coordenadas PNOA 3D" title="Consulta"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"></path><path d="M4 7.5 12 12l8-4.5M12 12v9"></path></svg><span class="tool-label">Consulta</span></button><p class="tool-hint" id="pnoa-coordinate-unavailable" role="note" hidden=""></p></div>
 </div></div>
 <div id="viewer-search-selected" class="viewer-search-selected" aria-live="polite" hidden="">
@@ -229,7 +229,7 @@ exports[`el shell del Gemelo no toca las otras aplicaciones > Vista aérea 3D co
 </div>
 <div class="viewer-tool-context">
 <div class="tool-context" id="pnoa-coordinate-context" hidden="">
-<div class="panel-head"><p class="basemap-panel-title">Consulta</p><button type="button" class="panel-close" data-panel-close="pnoa-coordinate-context" aria-label="Cerrar la consulta" title="Cerrar la consulta"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="panel-head"><p class="basemap-panel-title">Consulta</p><button type="button" class="panel-close" data-panel-close="pnoa-coordinate-context" aria-label="Cerrar la consulta" title="Cerrar la consulta"><svg class="panel-close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
 <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de consulta PNOA 3D">
 <button type="button" data-pnoa-action="copy" disabled=""><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg><span>Copiar</span></button>
 <button type="button" data-pnoa-action="clear"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6"></path><path d="M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg><span>Limpiar</span></button>

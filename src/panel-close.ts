@@ -1,4 +1,5 @@
 import { enfocarControl } from "./viewer-focus";
+import { icono } from "./viewer-icons";
 
 /**
  * Botón «Cerrar» común a los paneles flotantes del visor. No tiene lógica propia:
@@ -6,16 +7,13 @@ import { enfocarControl } from "./viewer-focus";
  * `aria-controls`), de modo que cada panel se cierra con su mecanismo habitual, y el
  * foco vuelve a ese control.
  */
-const CLOSE_ICON =
-  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-
 export function renderPanelHead(
   title: string,
   panelId: string,
   accessibleName: string,
 ): string {
   const label = `Cerrar ${accessibleName}`;
-  return `<div class="panel-head"><p class="basemap-panel-title">${title}</p><button type="button" class="panel-close" data-panel-close="${panelId}" aria-label="${label}" title="${label}">${CLOSE_ICON}</button></div>`;
+  return `<div class="panel-head"><p class="basemap-panel-title">${title}</p><button type="button" class="panel-close" data-panel-close="${panelId}" aria-label="${label}" title="${label}">${icono("close", "panel-close-icon")}</button></div>`;
 }
 
 export function bindPanelClose(root: HTMLElement): void {

@@ -1229,6 +1229,18 @@ main {
   flex: none;
 }
 
+.panel-close-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.gemelo-centrar-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
 .tool-label {
   white-space: nowrap;
 }

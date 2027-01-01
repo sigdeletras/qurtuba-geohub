@@ -6,6 +6,7 @@ import {
   type CapaCatalogo,
 } from "./viewer-catalog-layers";
 import { textoAtributo } from "./viewer-catalog-popup";
+import { icono } from "./viewer-icons";
 
 // ---- Lógica pura ----------------------------------------------------------
 
@@ -402,8 +403,8 @@ export function crearResalte(map: MapaResalte): Resalte {
 const svg = (trazos: string): string =>
   `<svg class="catalog-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${trazos}</svg>`;
 const ICONO_LUPA = svg('<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>');
-const ICONO_CERRAR = svg('<path d="M6 6l12 12M18 6 6 18"/>');
-const ICONO_AMPLIAR = svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>');
+const ICONO_CERRAR = icono("close", "catalog-icon");
+const ICONO_AMPLIAR = icono("expand", "catalog-icon");
 
 const ALTO_MINIMO = 120;
 const altoMinimo = (): number => (esTactil() ? ALTO_MINIMO_TACTIL : ALTO_MINIMO);

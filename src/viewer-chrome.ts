@@ -1,52 +1,28 @@
-import { COPY_ICON, CATASTRO_ICON } from "./viewer-search";
+import { atributosSvg, icono } from "./viewer-icons";
 import type { Herramienta, Vista } from "./viewer-capabilities";
 
 /** Elementos de interfaz comunes del visor, independientes de la aplicación que los compone. */
 
-export const TOOL_ICONS: Record<string, string> = {
-  coordinate:
-    '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>',
-  distance:
-    '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="m7.5 16.5 9-9"/></svg>',
-  line: '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 9 9l6 5 6-8"/><circle cx="3" cy="18" r="1.5"/><circle cx="21" cy="6" r="1.5"/></svg>',
-  polygon:
-    '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8 11 4l8 3-2 10-9 2z"/></svg>',
-  "pnoa-coordinate":
-    '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>',
-  "seleccionar-edificio":
-    '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>',
+const TOOL_ICONS: Record<string, string> = {
+  coordinate: icono("measure-coordinate"),
+  distance: icono("measure-distance"),
+  line: icono("measure-length"),
+  polygon: icono("measure-area"),
+  "pnoa-coordinate": icono("query-coordinate-3d"),
 };
 
-export const SVG_ATTRS =
-  'class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+/** Para los SVG propios de una composición, que quedan fuera del catálogo. */
+export const SVG_ATTRS = atributosSvg("tool-icon");
 
-export const VIEW_ICONS: Record<Vista, string> = {
-  "2d": `<svg ${SVG_ATTRS}><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>`,
-  "3d": `<svg ${SVG_ATTRS}><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>`,
+const VIEW_ICONS: Record<Vista, string> = {
+  "2d": icono("view-2d"),
+  "3d": icono("view-3d"),
 };
-
-export const ACTION_ICONS = {
-  finish: `<svg ${SVG_ATTRS}><path d="m5 12 5 5 9-10"/></svg>`,
-  undo: `<svg ${SVG_ATTRS}><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>`,
-  cancel: `<svg ${SVG_ATTRS}><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>`,
-  clear: `<svg ${SVG_ATTRS}><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>`,
-  copy: `<svg ${SVG_ATTRS}><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>`,
-} as const;
-
-export const MEASURE_ICON = `<svg ${SVG_ATTRS}><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>`;
-
-export const LAYERS_ICON = `<svg ${SVG_ATTRS}><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>`;
-
-export const SHEET_ICON =
-  '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
-
-export const SEARCH_ICON =
-  '<svg class="viewer-search-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>';
 
 export function renderSearchToggle(): string {
   return `
     <button type="button" class="viewer-search-toggle" id="viewer-search-toggle" aria-expanded="false" aria-controls="viewer-search-panel" aria-label="Abrir buscador geográfico" title="Buscar">
-      ${SEARCH_ICON}<span class="viewer-search-toggle-label">Buscar</span>
+      ${icono("search", "viewer-search-toggle-icon")}<span class="viewer-search-toggle-label">Buscar</span>
     </button>
   `;
 }
@@ -57,7 +33,7 @@ export function renderSearchPanel(): string {
       <form class="viewer-search-form" role="search" novalidate>
         <label class="visually-hidden" for="viewer-search-input">Buscar dirección, lugar, referencia catastral o coordenadas</label>
         <div class="viewer-search-field">
-          <svg class="viewer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+          ${icono("search", "viewer-search-icon")}
           <input id="viewer-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="viewer-search-results" aria-expanded="false" placeholder="Buscar dirección, lugar o coordenadas" autocomplete="off" spellcheck="false">
           <button type="button" id="viewer-search-help-toggle" class="viewer-search-icon-button" aria-expanded="false" aria-controls="viewer-search-help" aria-label="Mostrar ayuda de búsqueda" title="Ayuda">?</button>
           <button type="button" id="viewer-search-clear" class="viewer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button>
@@ -90,10 +66,10 @@ export function renderSelectedResult(): string {
       </button>
       <div class="viewer-search-selected-actions">
         <button type="button" id="viewer-search-selected-copy-action" class="viewer-search-icon-action" aria-label="Copiar datos del resultado" title="Copiar datos del resultado">
-          ${COPY_ICON}
+          ${icono("copy", "viewer-search-action-icon")}
         </button>
         <a id="viewer-search-selected-catastro" class="viewer-search-icon-action viewer-search-catastro" href="https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCBusqueda.aspx" target="_blank" rel="noopener noreferrer" aria-label="Buscar en la Sede Electrónica del Catastro" title="Buscar en la Sede Electrónica del Catastro" hidden>
-          ${CATASTRO_ICON}
+          ${icono("cadastre", "viewer-search-action-icon")}
         </a>
         <button type="button" id="viewer-search-result-clear" aria-label="Quitar resultado del mapa" title="Quitar resultado">×</button>
       </div>
@@ -133,7 +109,7 @@ export function renderMenuButtons(
     ? `
     <div class="tool-group" data-menu="mediciones">
       <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-mediciones" aria-label="Mediciones" title="Mediciones">
-        ${MEASURE_ICON}<span class="tool-group-label">Mediciones</span>
+        ${icono("measure")}<span class="tool-group-label">Mediciones</span>
       </button>
     </div>`
     : "";
@@ -141,7 +117,7 @@ export function renderMenuButtons(
     ? `
     <div class="tool-group" data-menu="consulta">
       <button type="button" class="tool-group-toggle" aria-expanded="false" aria-controls="menu-consulta" aria-label="Consulta" title="Consulta">
-        ${MEASURE_ICON}<span class="tool-group-label">Consulta</span>
+        ${icono("measure")}<span class="tool-group-label">Consulta</span>
       </button>
     </div>`
     : "";

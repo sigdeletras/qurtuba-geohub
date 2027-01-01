@@ -53,13 +53,21 @@ La ficha inicial puede ser breve. Los resultados del análisis posterior se aña
 
 ## OPEN RTA — Registro de Turismo de Andalucía
 
-**Estado:** Candidato  
+**Estado:** En análisis  
 **Organismo productor:** Junta de Andalucía  
 **Temática:** Turismo y actividad económica  
 **Ámbito de interés:** Municipio de Córdoba  
 **Tipo de recurso:** API REST y descargas masivas  
 **Identificador interno propuesto:** `openrta`  
 **Dataset municipal potencial:** Oferta turística registrada de Córdoba
+
+### Resultado del análisis de la API (2027-01-01)
+
+Estructura real, cobertura y calidad documentadas en [`docs/research/openrta-cordoba.md`](docs/research/openrta-cordoba.md).
+
+- Córdoba: 3.925 registros; 3.475 con coordenadas (EPSG:25830) y 3.464 dentro del término municipal.
+- **Criterio de incorporación:** solo registros con coordenadas. Guías de turismo y restauración quedan excluidos porque ninguno las tiene.
+- Resueltos los puntos 1, 2, 3 y 7 del análisis pendiente; parcialmente, el 4 y el 5.
 
 ### Descripción
 

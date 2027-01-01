@@ -88,7 +88,7 @@ describe("renderComoSeConstruye", () => {
       "No publica automáticamente actividad de redes sociales, no reproduce artículos completos sin revisar derechos y edición y no se convierte en un diario de commits. Cada texto debe aportar conocimiento reutilizable.",
     );
     expect(text(note)).toContain(
-      "Una pieza de demostración publicada y un flujo editorial en evolución. El Cuaderno crecerá con metodologías, casos y aprendizajes del proyecto.",
+      "El primer artículo cuenta el origen del proyecto. El Cuaderno crecerá con metodologías, casos y aprendizajes del proyecto.",
     );
   });
 

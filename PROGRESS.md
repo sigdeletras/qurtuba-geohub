@@ -58,6 +58,18 @@
 
 ## Registro de sesiones
 
+### Sesión 140
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegación.
+- Objetivo: publicar el primer artículo del Cuaderno (Issue #329, L0 pedido por el mantenedor). Rama `feat/cuaderno-primer-articulo`.
+- Resultado: «Por qué he construido Qurtuba GeoHub» queda como único artículo publicado; «Córdoba en capas» pasa a `draft`. Portada, «Cómo se construye Qurtuba» y README dejan de citar una pieza de demostración.
+- Decisión del mantenedor: el artículo cita a Geoinnova y DevExpert, y declara que Qurtuba es una iniciativa personal, no oficial.
+- Evidencia: lint, formato, tipos, tests y build en verde. Chromium sobre la compilación: artículo, índice del Cuaderno, portada y «Cómo se construye» a 375 y 1280 px, sin desbordamientos ni imágenes rotas.
+- Limitación: la captura del Gemelo urbano es la de la portada y puede ser anterior al panel actual. Sin lector de pantalla, móvil real, Firefox ni Safari.
+- Siguiente tarea: revisión e integración de la PR por el mantenedor, ajustando fecha y cifras si el lanzamiento se retrasa.
+
 ### Sesión 139
 
 - Fecha: 2027-01-01

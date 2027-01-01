@@ -196,8 +196,140 @@ def test_capture_failures_keep_previous_capture(
     capture(tmp_path, base_records())
     before = snapshot(tmp_path / "out")
     with pytest.raises(PublishError, match=message):
-        run_openrta_capture(CaptureConfig(CATALOG, tmp_path / "out"), opener=opener)
+        run_openrta_capture(
+            CaptureConfig(CATALOG, tmp_path / "out"),
+            opener=opener,
+            sleep=lambda _: None,
+        )
     assert snapshot(tmp_path / "out") == before
+
+
+SECRET = "NombreReservado"
+# Respuestas completas que no son UTF-8 o JSON válido.
+INVALID = [
+    f'{{"date": "{SECRET}'.encode(),
+    b"\xff" + SECRET.encode(),
+]
+
+
+def sequence_opener(
+    position: str,
+    bad: list[bytes],
+    content_type: str = "application/json",
+) -> tuple[Any, list[str]]:
+    """Devuelve ``bad`` en las primeras respuestas de la petición ``position``."""
+    calls: list[str] = []
+    pending = list(bad)
+
+    def opener(request: urllib.request.Request, timeout: float) -> Response:
+        if request.full_url.endswith("/lastUpdateData"):
+            name = "final" if "search" in calls else "inicial"
+            good = json.dumps(UPDATE).encode()
+        else:
+            name, good = "search", payload(base_records())
+        calls.append(name)
+        if name == position and pending:
+            return Response(pending.pop(0), content_type)
+        return Response(good)
+
+    return opener, calls
+
+
+@pytest.mark.parametrize("position", ["inicial", "search", "final"])
+@pytest.mark.parametrize("bad", INVALID)
+def test_invalid_response_is_downloaded_again(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], position: str, bad: bytes
+) -> None:
+    waits: list[float] = []
+    opener, calls = sequence_opener(position, [bad, bad])
+    info = run_openrta_capture(
+        CaptureConfig(CATALOG, tmp_path), opener=opener, sleep=waits.append
+    )
+    assert (tmp_path / openrta.RAW_NAME).read_bytes() == payload(base_records())
+    assert info["bytes"] == len(payload(base_records()))
+    assert calls.count(position) == 3
+    assert waits == [2.0, 4.0]
+    log = capsys.readouterr().err
+    assert f"intento 2 de 3, {len(bad)} bytes" in log
+    assert "application/json" in log and SECRET not in log
+
+
+@pytest.mark.parametrize(
+    ("position", "what"),
+    [
+        ("inicial", "lastUpdateData"),
+        ("search", "La respuesta de búsqueda"),
+        ("final", "lastUpdateData"),
+    ],
+)
+def test_always_invalid_response_fails_and_keeps_previous_capture(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], position: str, what: str
+) -> None:
+    capture(tmp_path, base_records(extra=1))
+    before = snapshot(tmp_path / "out")
+    opener, calls = sequence_opener(position, INVALID[:1] * 4)
+    with pytest.raises(PublishError) as error:
+        run_openrta_capture(
+            CaptureConfig(CATALOG, tmp_path / "out"),
+            opener=opener,
+            sleep=lambda _: None,
+        )
+    assert calls.count(position) == 3
+    assert snapshot(tmp_path / "out") == before
+    message = str(error.value)
+    assert message.startswith(f"{what} no es JSON")
+    assert f"intento 3 de 3, {len(INVALID[0])} bytes" in message
+    assert "tipo de contenido application/json" in message
+    log = capsys.readouterr().err
+    assert log.count(f"{what}: respuesta no válida") == 3
+    assert SECRET not in message + log
+
+
+@pytest.mark.parametrize(("budget", "attempts"), [(1.0, 1), (3.0, 2)])
+def test_invalid_response_retries_respect_the_deadline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, budget: float, attempts: int
+) -> None:
+    monkeypatch.setattr(openrta, "MAX_TOTAL_SECONDS", budget)
+    waits: list[float] = []
+    opener, calls = sequence_opener("search", INVALID[:1] * 4)
+    with pytest.raises(PublishError, match=f"intento {attempts} de 3"):
+        run_openrta_capture(
+            CaptureConfig(CATALOG, tmp_path), opener=opener, sleep=waits.append
+        )
+    assert calls.count("search") == attempts
+    assert waits == [2.0][: attempts - 1]
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        b'{"hits": 1}',
+        payload(base_records(), total=5000),
+        b'{"hits": NaN}',
+    ],
+)
+def test_parsed_or_rejected_response_is_not_retried(tmp_path: Path, bad: bytes) -> None:
+    waits: list[float] = []
+    opener, calls = sequence_opener("search", [bad])
+    with pytest.raises(PublishError):
+        run_openrta_capture(
+            CaptureConfig(CATALOG, tmp_path), opener=opener, sleep=waits.append
+        )
+    assert calls.count("search") == 1 and not waits
+
+
+def test_content_type_from_the_server_is_sanitized(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    opener, _ = sequence_opener(
+        "search", INVALID[:1] * 3, "application/x\n::error::inyectado"
+    )
+    with pytest.raises(PublishError, match="no reconocido") as error:
+        run_openrta_capture(
+            CaptureConfig(CATALOG, tmp_path), opener=opener, sleep=lambda _: None
+        )
+    output = str(error.value) + capsys.readouterr().err
+    assert "::" not in output and "inyectado" not in output
 
 
 @pytest.mark.parametrize(

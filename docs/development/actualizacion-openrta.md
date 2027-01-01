@@ -35,6 +35,8 @@ Desde otra rama solo se ejecuta `capturar`: sirve para probar sin escribir.
 
 El resumen de la ejecución muestra la fecha de la fuente, los recuentos por categoría y los avisos.
 
+Si una respuesta de la API llega completa pero no es JSON válido, la captura la descarga de nuevo, hasta tres respuestas por petición y dentro del límite global de 300 s. El log indica de cada respuesta no válida la petición, el intento, el tamaño y el tipo de contenido, nunca el contenido. Una respuesta HTML declarada como tal, una respuesta vacía, un JSON con otra estructura o incompleto y un cambio de `lastUpdateData` durante la captura no se reintentan.
+
 ## Cuando falla
 
 GitHub envía un correo a quien modificó por última vez la programación. Un fallo no cambia la rama ni el sitio.
@@ -46,6 +48,7 @@ GitHub envía un correo a quien modificó por última vez la programación. Un f
 | `estructura de la API ha cambiado`, `ya no es de tipo`, `contacto`, `srid` | Requiere decisión y PR sobre `catalogo.json` u `openrta.py`.                 |
 | `La captura es del … y los datos publicados, del …`                        | La fuente ha retrocedido. El workflow no lo acepta: ver «Recuperar la rama». |
 | `No se ha podido sustituir datos/openrta`                                  | Alguien cambió la rama durante la ejecución. Lanzar de nuevo.                |
+| `no es JSON válido`                                                        | Ya se ha reintentado: relanzar el workflow.                                  |
 | Error de API o de red                                                      | Esperar a la siguiente ejecución o lanzarla a mano.                          |
 
 Si una categoría con menos de 50 entidades se queda sin registros, no hay fallo: se retira del dataset y el resumen lo avisa. Con 50 o más, la ejecución falla salvo con `aceptar_caida`.

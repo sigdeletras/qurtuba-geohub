@@ -149,6 +149,7 @@ En Node, para no añadir Python al despliegue:
 
 - `capture-openrta --known-update <fecha>`: si `lastUpdateData` coincide, termina con éxito sin descargar los registros ni escribir la captura.
 - `publish-openrta`: retirada de categorías vacías según la decisión 2 y recuento cero en `_check_drop`. El informe y la salida las mencionan.
+- Añadido tras las pruebas en Actions, a petición del mantenedor (2027-01-01): una respuesta completa que no es UTF-8 o JSON válido se descarga de nuevo, hasta tres respuestas por petición y dentro del límite global de 300 s, con diagnóstico sin contenido. La ejecución 53185023972 falló así en la búsqueda y la siguiente, con el mismo commit, funcionó. Los demás fallos siguen deteniendo la captura a la primera.
 
 ### Correcciones derivadas de la validación de la unidad 1
 
@@ -225,7 +226,7 @@ Entrega A:
 Entrega B:
 
 7. [x] Despliegue combinado y actualización de `AGENTS.md`.
-8. [ ] PR B. Tras el merge, comprobar el sitio publicado.
+8. [x] PR B. Tras el merge, comprobar el sitio publicado.
 9. [ ] Observar al menos dos ejecuciones programadas y registrar evidencias.
 
 ## Verification Plan

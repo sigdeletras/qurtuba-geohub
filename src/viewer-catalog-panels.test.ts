@@ -15,6 +15,7 @@ import {
   indiceDestinoArrastre,
   setupPanelesCatalogo,
 } from "./viewer-catalog-panels";
+import { crearTablaAtributos } from "./viewer-catalog-table";
 import { mapaFalso } from "./viewer-catalog-test-support";
 
 const catalogo = JSON.parse(
@@ -235,6 +236,61 @@ describe("panel Catálogo del visor", () => {
       false,
     );
     expect(document.activeElement).toBe(icono());
+  });
+
+  it("cerrar la tabla con su botón deja abierto el panel y el foco en el icono", () => {
+    const root = document.createElement("div");
+    root.innerHTML =
+      renderCatalogoToggles() + renderCatalogoPaneles() + "<main></main>";
+    document.body.append(root);
+    const mapa = root.querySelector("main")!;
+    const gestor = {
+      capas: () => [{ ref: TAXI, visible: true, estilo: { ...ESTILO } }],
+      estaCargando: () => false,
+      estadoDescarga: () => "lista" as const,
+      datos: () => ({ type: "FeatureCollection", features: [] }),
+    } as unknown as GestorCapasCatalogo;
+    const tabla = crearTablaAtributos({
+      contenedor: mapa,
+      obtenerDatos: () => ({ type: "FeatureCollection", features: [] }),
+      nombreCapa: () => "Taxi",
+      limitesVista: () => null,
+      alMoverMapa: () => () => undefined,
+      irAEntidad: vi.fn(),
+      limpiarResalte: vi.fn(),
+      onMensaje: vi.fn(),
+      onCambio: () => paneles.refrescar(),
+      devolverFoco: (ref) => paneles.enfocarTabla(ref),
+    });
+    const paneles = setupPanelesCatalogo(root, catalogo, gestor, { tabla });
+    const icono = () =>
+      root.querySelector<HTMLButtonElement>('[data-catalog-action="tabla"]')!;
+    const panel = root.querySelector<HTMLElement>("#catalog-layers-panel")!;
+    const cerrarTabla = () =>
+      root.querySelector<HTMLButtonElement>("[data-tabla-cerrar]")!.click();
+
+    paneles.abrirCapas();
+    icono().click();
+    cerrarTabla();
+    expect(tabla.abiertaRef()).toBeNull();
+    expect(panel.hidden).toBe(false);
+    expect(document.activeElement).toBe(icono());
+
+    // También si el panel se había cerrado mientras la tabla seguía abierta.
+    icono().click();
+    paneles.close();
+    cerrarTabla();
+    expect(panel.hidden).toBe(false);
+    expect(document.activeElement).toBe(icono());
+
+    // Un clic fuera, incluido el interior de la tabla, lo sigue cerrando.
+    icono().click();
+    root.querySelector<HTMLElement>(".catalog-table-panel")!.click();
+    expect(panel.hidden).toBe(true);
+    paneles.abrirCapas();
+    mapa.click();
+    expect(panel.hidden).toBe(true);
+    root.remove();
   });
 
   it("mantiene abierto el panel al reordenar aunque se repinte la lista", async () => {

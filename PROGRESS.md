@@ -56,6 +56,18 @@
 
 ## Registro de sesiones
 
+### Sesión 131
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegar.
+- Objetivo: corregir el foco perdido al cerrar la tabla de atributos con su botón (Issue #290, L0 confirmado por el mantenedor; hallazgo S2 de la sesión 124).
+- Resultado: al cerrar la tabla con Intro, Espacio o clic, el panel «Capas cargadas» queda abierto y el foco vuelve al botón de tabla de la capa. El clic del botón ya no cuenta como clic exterior en `src/viewer-catalog-panels.ts`. Escape y el clic exterior no cambian.
+- Evidencia: test nuevo en `src/viewer-catalog-panels.test.ts`, que falla sin la corrección; `./init.sh` en verde; Chromium en `visor.html` (320, 375, 768 y 1280 px) y `gemelo.html` (320 y 1280 px), sin errores de página. La web publicada, sin la corrección, reproduce el fallo.
+- Limitación: sin lector de pantalla real, Firefox ni Safari.
+- También: el Issue #295 (rutas locales en los manifiestos LOD1) quedó cerrado con la PR #299 (merge `ac2aa1e`, 2026-12-31).
+- Siguiente tarea: `gemelo-dashboard` (#268). Por decisión del mantenedor (2027-01-01), va antes que la normalización de iconos (#304).
+
 ### Sesión 130
 
 - Fecha: 2026-12-31

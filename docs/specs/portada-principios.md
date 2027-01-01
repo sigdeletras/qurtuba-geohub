@@ -36,6 +36,8 @@ Cuando llego al final de la portada, quiero entender con qué criterios se trata
 
 Textos literales del Issue. No se corrigen ni se resumen.
 
+> Nota (2027-01-01, #334): el mantenedor aprobó una versión impersonal. Los textos vigentes están en `src/app.ts`; los titulares y párrafos de esta tabla quedan como registro de la entrega original (#259).
+
 | Elemento | Texto |
 |---|---|
 | Etiqueta | `Principios` en el HTML; `.eyebrow` la muestra como «PRINCIPIOS». Sin número: el mantenedor retiró la etiqueta numerada tras la PR #261 |

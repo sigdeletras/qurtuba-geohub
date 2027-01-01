@@ -47,6 +47,7 @@ La portada no incluye un bloque biográfico. Por decisión del mantenedor (2027-
 
 Reglas de la portada:
 
+- Voz (#334): la portada se escribe en impersonal y trata de «tú» a quien lee; solo Origen usa la primera persona del singular. No se usa «nosotros», porque es una iniciativa personal. La plataforma no «declara», «apuesta» ni «aporta valor»: se dice qué hay y qué falta. Se evitan «no es solo…», los titulares en dos mitades contrapuestas y las aclaraciones sobre lo que algo no es, salvo que informen de un límite real.
 - El gemelo digital no se presenta como capítulo propio ni como sinónimo de visor 3D.
 - La línea de IA aplicada a SIG se describe como experimentación y transferencia, nunca como funcionalidad desplegada.
 - La página `origen.html` es una ficha editorial sobria, escrita en primera persona, con enlaces integrados en el texto; incluye una única foto circular del autor en Trayectoria, integrada en el párrafo de presentación, que la rodea; no incluye firma, logotipo personal, currículum exhaustivo ni métricas efímeras.

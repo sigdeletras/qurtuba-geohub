@@ -58,6 +58,17 @@
 
 ## Registro de sesiones
 
+### Sesión 141
+
+- Fecha: 2027-01-01
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegación.
+- Objetivo: unificar la voz de la portada en impersonal y quitar construcciones propias de IA, tras una revisión externa (Issue #334, L0). Rama `feat/portada-voz-impersonal`.
+- Resultado: textos de la portada y una frase de «Cómo se construye» reescritos; regla de voz en `DESIGN.md`; nota en `docs/specs/portada-principios.md`; test que impide la primera persona del plural en la portada.
+- Evidencia: `npm run build` en verde. En la primera pasada de `npm run check`, 831 de 833 tests; los 2 restantes (`lod1-ambitos`, `viewer`) agotaron el tiempo y pasan al ejecutar sus archivos aparte. Chromium a 375 y 1280 px, sin desbordamientos ni errores.
+- Limitación: sin lector de pantalla, móvil real, Firefox ni Safari.
+- Siguiente tarea: revisión e integración de la PR por el mantenedor; valorar la misma revisión de estilo en «Cómo se construye» y Origen.
+
 ### Sesión 139
 
 - Fecha: 2027-01-01

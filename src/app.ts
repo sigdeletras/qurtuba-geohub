@@ -19,7 +19,7 @@ const AMBITOS = [
     numero: "01",
     titulo: "Datos",
     descripcion:
-      "Catálogo de datos abiertos, ya disponible, con la fuente, la procedencia y la licencia de cada conjunto; y observatorio, con estadísticas y calidad de los datos, todavía pendiente.",
+      "Catálogo de datos abiertos, ya disponible, con la fuente, la procedencia y la licencia de cada conjunto. El observatorio, con estadísticas y calidad de los datos, está pendiente.",
   },
   {
     numero: "02",
@@ -33,7 +33,7 @@ const AMBITOS = [
     numero: "03",
     titulo: "Analizar",
     descripcion:
-      "Indicadores, estadísticas y análisis espacial para construir conocimiento territorial con método explicable.",
+      "Indicadores, estadísticas y análisis espacial para entender mejor el territorio, con los métodos explicados.",
   },
   {
     numero: "04",
@@ -47,7 +47,7 @@ const AMBITOS = [
     numero: "05",
     titulo: "Cuaderno",
     descripcion:
-      "Memoria editorial de metodologías, decisiones técnicas, formación y transferencia de conocimiento.",
+      "Artículos sobre metodología, decisiones técnicas, formación y experiencia profesional.",
     enlace: "./cuaderno/",
     enlaceTexto: "Abrir la sección editorial",
   },
@@ -61,7 +61,7 @@ const PRINCIPIOS = [
     numero: "01",
     titulo: "Apertura y reutilización.",
     texto:
-      "Utilizamos información geográfica pública y favorecemos su consulta y reutilización, respetando las licencias y condiciones de cada fuente.",
+      "Uso de información geográfica pública, con facilidades para consultarla y reutilizarla, y respeto a las licencias y condiciones de cada fuente.",
     icono:
       '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5M12 15v2"/>',
   },
@@ -69,7 +69,7 @@ const PRINCIPIOS = [
     numero: "02",
     titulo: "Transparencia y trazabilidad.",
     texto:
-      "Documentamos la procedencia de los datos, sus características y los procesos aplicados para transformarlos o generar nuevos resultados.",
+      "Documentación de la procedencia de los datos, sus características y los procesos aplicados para transformarlos o generar nuevos resultados.",
     icono:
       '<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h8.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H17"/>',
   },
@@ -77,14 +77,14 @@ const PRINCIPIOS = [
     numero: "03",
     titulo: "Interoperabilidad.",
     texto:
-      "Apostamos por estándares, formatos y tecnologías que facilitan compartir, conectar y utilizar la información en diferentes herramientas.",
+      "Estándares, formatos y tecnologías que permiten compartir, conectar y usar la información en distintas herramientas.",
     icono: '<path d="M4 8h16M16 4l4 4-4 4M20 16H4M8 12l-4 4 4 4"/>',
   },
   {
     numero: "04",
     titulo: "Calidad y reproducibilidad.",
     texto:
-      "Aplicamos métodos documentados y verificables, y diferenciamos la información original de las estimaciones y los resultados derivados.",
+      "Métodos documentados y verificables, con una distinción clara entre la información original, las estimaciones y los resultados derivados.",
     icono: '<path d="M3 6l2 2 3.5-4M3 13l2 2 3.5-4M12 6h9M12 13h9M3 20h18"/>',
   },
 ] as const;
@@ -136,7 +136,7 @@ function renderCapacidadesVisor(): string {
     <section class="subchapter apps" aria-labelledby="capacidades-visor-title">
       <div class="subchapter-head">
         <p class="eyebrow">Aplicaciones</p>
-        <h3 id="capacidades-visor-title">Cada aplicación, para una tarea.</h3>
+        <h3 id="capacidades-visor-title">Una aplicación para cada tarea.</h3>
       </div>
       <p class="section-intro apps-intro">
         Consulta los datos abiertos de Córdoba en el
@@ -187,9 +187,7 @@ export function renderApp(
         <p class="eyebrow">Córdoba · datos abiertos · información geoespacial</p>
         <h1 id="hero-title">Comprender Córdoba a través de sus (geo)datos.</h1>
         <p class="hero-copy">
-          Una plataforma abierta para explorar, analizar y experimentar con
-          información geoespacial de Córdoba. Un laboratorio de datos
-          territoriales y desarrollo progresivo del
+          Una plataforma abierta para explorar y analizar información geoespacial de Córdoba, experimentar con ella y avanzar hacia su
           <a
             class="text-link"
             href="https://datos.gob.es/es/blog/gemelos-digitales-urbanos-y-datos-abiertos"
@@ -223,24 +221,20 @@ export function renderApp(
           <div class="chapter-lead">
             <h2 id="proyecto-title">Un laboratorio abierto de datos territoriales.</h2>
             <blockquote class="pull-quote">
-              Un gemelo digital urbano no es solo una vista en 3D.
+              Un gemelo digital urbano empieza por sus datos.
             </blockquote>
           </div>
           <div class="prose">
             <p>
               Qurtuba GeoHub reúne información geoespacial sobre la ciudad de
               Córdoba (España) para facilitar su consulta, comparación y
-              reutilización. El proyecto conecta datos abiertos publicados por
-              entidades públicas, representación cartográfica, análisis
-              territorial y experimentación tecnológica.
+              reutilización. Incluye datos abiertos de entidades públicas, mapas, análisis territorial y experimentos tecnológicos.
             </p>
             <p>
               Un gemelo digital urbano requiere datos de calidad, metadatos de
               procedencia (su origen, fecha y licencia), interoperabilidad (que
               distintos sistemas puedan compartirlos), dimensión temporal y herramientas para
-              consultar y analizar la ciudad. La plataforma aporta valor antes
-              de alcanzar ese horizonte y declara con claridad qué capacidades
-              existen en cada momento.
+              consultar y analizar la ciudad. Ese es el horizonte. Mientras tanto, ya hay herramientas útiles, y en cada una se indica qué está disponible y qué no.
             </p>
             <p class="origin-reference">
               Qurtuba GeoHub es una iniciativa independiente de
@@ -256,11 +250,9 @@ export function renderApp(
           <p class="eyebrow">Modelo de plataforma</p>
         </header>
         <div class="chapter-grid chapter-grid--intro">
-          <h2 id="plataforma-title">Cinco ámbitos, un mismo territorio.</h2>
+          <h2 id="plataforma-title">Cinco ámbitos de trabajo.</h2>
           <p class="section-intro">
-            Estos ámbitos organizan la
-            plataforma sin exigir que todas las capacidades estén disponibles a
-            la vez.
+            La plataforma se organiza en estos cinco ámbitos. No todos están igual de avanzados.
           </p>
         </div>
         <div class="scope-grid">${renderAmbitos()}</div>
@@ -274,10 +266,7 @@ export function renderApp(
           <h2 id="laboratorio-title">IA en Qurtuba</h2>
           <div class="chapter-summary">
             <p class="section-intro">
-              La inteligencia artificial forma parte de cómo construimos Qurtuba,
-              con dirección y validación humanas, y abre nuevas posibilidades de
-              experimentación en el ámbito geoespacial. No hay funcionalidades de
-              IA comprometidas ni asistentes conversacionales en producción.
+              Qurtuba se construye con ayuda de la inteligencia artificial, bajo dirección y validación humanas. El proyecto sirve también para explorar sus posibilidades en el ámbito geoespacial. Por ahora no hay asistentes conversacionales en producción ni funciones de IA comprometidas.
             </p>
             <a class="text-link" href="./como-se-construye.html">Cómo se construye Qurtuba →</a>
           </div>
@@ -291,8 +280,7 @@ export function renderApp(
         <div class="chapter-grid chapter-grid--intro">
           <h2 id="capacidades-title">Lo que ya puedes hacer.</h2>
           <p class="section-intro">
-            Aquí encuentras las capacidades que ya puedes usar y las
-            aplicaciones publicadas.
+            Estas son las secciones y aplicaciones publicadas hasta ahora.
           </p>
         </div>
         <div class="capability-grid">
@@ -300,9 +288,7 @@ export function renderApp(
             ${estadoTarjeta(ESTADO_ELEMENTOS.cuaderno)}
             <h3>Sección editorial</h3>
             <p>
-              Publica metodologías, experiencias, decisiones técnicas,
-              formación y aplicaciones profesionales de la IA a los SIG. No es
-              un blog corporativo ni un registro automático de actividad.
+              Artículos sobre metodología, experiencias, decisiones técnicas, formación y uso profesional de la IA en los SIG.
             </p>
             <a class="card-link" href="./cuaderno/">Abrir la sección editorial</a>
           </article>
@@ -327,7 +313,7 @@ export function renderApp(
           <p class="eyebrow">Cuaderno</p>
         </header>
         <div class="chapter-grid chapter-grid--intro">
-          <h2 id="cuaderno-title">Memoria de método y aprendizaje.</h2>
+          <h2 id="cuaderno-title">Método y aprendizajes del proyecto.</h2>
           <div class="chapter-summary">
             <p class="section-intro">
               Es la sección editorial de Qurtuba GeoHub. Recoge metodologías,
@@ -345,21 +331,21 @@ export function renderApp(
           <p class="eyebrow">Principios</p>
         </header>
         <div class="chapter-grid chapter-grid--intro">
-          <h2 id="principios-title">Datos abiertos, conocimiento compartido.</h2>
+          <h2 id="principios-title">Cómo se trabaja con los datos.</h2>
           <div class="chapter-summary">
             <p class="chapter-deck">
-              Qurtuba GeoHub se construye sobre una idea: la información geográfica pública puede ayudarnos a comprender mejor el territorio cuando es accesible, está documentada y podemos conocer cómo se ha obtenido.
+              La información geográfica pública ayuda a comprender mejor el territorio cuando es accesible, está documentada y se sabe cómo se ha obtenido. De esa idea parte Qurtuba GeoHub.
             </p>
             <p class="chapter-deck">
-              Trabajamos con tecnologías abiertas y métodos reproducibles, haciendo visibles tanto las posibilidades como los límites de los datos.
+              Las tecnologías abiertas y los métodos reproducibles permiten ver tanto las posibilidades como los límites de los datos.
             </p>
           </div>
         </div>
         <ol class="principles-list" role="list">${renderPrincipios()}</ol>
         <div class="principles-closing">
-          <h3>Conocer también los límites de la información.</h3>
+          <h3>Los límites de la información.</h3>
           <p>
-            Los datos públicos no siempre están completos, actualizados o disponibles con el detalle necesario. Por eso, hacemos visibles sus limitaciones y explicamos qué se puede —y qué no se puede— concluir a partir de ellos.
+            Los datos públicos no siempre están completos, actualizados o disponibles con el detalle necesario. Por eso se indican sus limitaciones y se explica qué se puede concluir a partir de ellos y qué no.
           </p>
         </div>
       </section>

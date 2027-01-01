@@ -37,7 +37,7 @@ export function renderComoSeConstruye(root: HTMLElement): void {
         <header class="chapter-head"><p class="eyebrow">Línea transversal · Laboratorio y Cuaderno</p></header>
         <div class="chapter-grid chapter-grid--intro">
           <h2 id="ai-lines-title">Tres líneas de trabajo con IA.</h2>
-          <p class="section-intro">La inteligencia artificial forma parte de cómo construimos Qurtuba y abre nuevas posibilidades de experimentación en el ámbito geoespacial.</p>
+          <p class="section-intro">La inteligencia artificial forma parte de la construcción de Qurtuba y abre nuevas posibilidades de experimentación en el ámbito geoespacial.</p>
         </div>
         <div class="lab-primary">
           <div class="lab-primary__content">

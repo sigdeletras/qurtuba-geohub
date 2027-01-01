@@ -2208,5 +2208,30 @@
       "2027-01-01, entrega A (rama feat/308-captura-diaria-a), en local: correcciones H1 a H4, --known-update, retirada de categorías vacías, scripts/datos-openrta.mjs, workflow actualizar-openrta.yml y guía de operación. publish-openrta con la captura real reproduce byte a byte los datos versionados; capture-openrta --known-update real termina sin descargar los registros. Bloques run: del workflow ejecutados contra un remoto Git local: primera ejecución, sin cambios, actualización, forzar, lease obsoleto, fallos, retirada de categorías y un solo commit tras cada escritura. Sin probar en GitHub Actions."
     ],
     "notes": "Nivel L2. Issue #308, unidad 2 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. ADR docs/adr/0014-actualizacion-programada-de-datos.md aceptado el 2027-01-01. Especificación docs/specs/captura-programada-openrta.md aprobada el 2027-01-01. Dependencia alta-catalogo-openrta accepted. La entrega A incluye las correcciones H1 a H4 de su validación; implementada y pendiente de integrar y de su primera ejecución en Actions. Falta la entrega B (despliegue combinado y AGENTS.md)."
-  }
+  },
+  {
+    "id": "cargar-tematica-panel",
+    "area": "visor",
+    "title": "Cargar una temática completa desde el panel Catálogo",
+    "user_visible_behavior": "En el Explorador y en el Gemelo urbano, el visitante elige una temática en el panel Catálogo y la carga o la retira entera con un botón: capas principales visibles y el resto apagadas y sin descargar, sin mover la cámara ni alterar lo ya cargado.",
+    "depends_on": [
+      "explorar-tema-visor",
+      "gemelo-dashboard"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Las 15 temáticas se cargan con el orden y la visibilidad de capasDeTema, y solo se descargan las principales.",
+      "Lo ya cargado conserva posición, visibilidad y simbología; una carga individual en curso no se duplica ni queda incoherente.",
+      "Cargar o quitar no mueve la cámara; en el Gemelo se conservan ámbito, selección e indicadores.",
+      "Un fallo parcial se anuncia y permite reintentar; quitar una temática no afecta a las demás.",
+      "Un solo anuncio por acción y enlace compartido que reproduce la lista en ambas aplicaciones.",
+      "Teclado, foco y anchos de 320, 375, 768 y 1280 px en ambas aplicaciones, sin errores propios en consola.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": [
+      "Nivel L1. Issue #317: https://github.com/sigdeletras/qurtuba-geohub/issues/317. Alcance ampliado al Explorador por el mantenedor el 2027-01-01. Especificación docs/specs/cargar-tematica-panel.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-01.",
+      "Nivel L2. Issue #308, unidad 2 de 2: https://github.com/sigdeletras/qurtuba-geohub/issues/308. ADR docs/adr/0014-actualizacion-programada-de-datos.md aceptado el 2027-01-01. Especificación docs/specs/captura-programada-openrta.md aprobada el 2027-01-01. Dependencia alta-catalogo-openrta accepted. La entrega A incluye las correcciones H1 a H4 de su validación; implementación pendiente de autorización."
+    ]  
+}
 ]

@@ -2249,7 +2249,7 @@
       "visor-toolbar",
       "separacion-tres-aplicaciones"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Catálogo único en src/viewer-icons.ts, con identificadores semánticos, sin trazados repetidos y con la convención SVG comprobada por tests.",
       "Los módulos del visor no definen otros SVG de interfaz, salvo las excepciones documentadas.",
@@ -2265,7 +2265,7 @@
       "2027-01-01: comprobados en Chromium filas y tabla de atributos, resultado de búsqueda, mapas base PNOA, OpenStreetMap e IGN, ficha LOD1 del Gemelo y Explorador a 640 × 400 px con densidad 2 (equivalente a zoom del 200 %). Sin comprobar: lector de pantalla, móvil real, Firefox y Safari."
     ],
     "notes": [
-      "Nivel L1, confirmado por el mantenedor el 2027-01-01. Issue #304: https://github.com/sigdeletras/qurtuba-geohub/issues/304. Especificación docs/specs/iconografia-visor.md, aprobada por el mantenedor el 2027-01-01. Integrada en master mediante la PR #328 (merge 0b787b9, 2027-01-01), antes de que gemelo-dashboard (#268) quedase accepted. El mantenedor aprobó el icono de Consulta el 2027-01-01."
+      "Nivel L1, confirmado por el mantenedor el 2027-01-01. Issue #304: https://github.com/sigdeletras/qurtuba-geohub/issues/304. Especificación docs/specs/iconografia-visor.md, aprobada por el mantenedor el 2027-01-01. Integrada en master mediante la PR #328 (merge 0b787b9, 2027-01-01), antes de que gemelo-dashboard (#268) quedase accepted. El mantenedor aprobó el icono de Consulta el 2027-01-01. Feature aceptada por el mantenedor el 2027-01-01, sin validación independiente (no obligatoria en L1)."
     ]
   }
 ]

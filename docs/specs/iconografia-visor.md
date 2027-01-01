@@ -6,7 +6,7 @@
 - Issue: [#304](https://github.com/sigdeletras/qurtuba-geohub/issues/304)
 - area: `visor`
 - depends_on: [`visor-toolbar`, `separacion-tres-aplicaciones`]
-- status: `passing`
+- status: `accepted`
 - nivel: L1, confirmado por el mantenedor el 2027-01-01 (sin cambios de lógica, datos, dependencias ni arquitectura)
 - estado de especificación: aprobada por el mantenedor el 2027-01-01
 - skill: `feature-spec`

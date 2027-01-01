@@ -1,10 +1,6 @@
 /** Marcado de los bloques LOD1 del Gemelo urbano: indicadores, gráficos, calidad y ficha. */
 
-const CENTER_ICON =
-  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
-
-const CLOSE_ICON =
-  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+import { icono } from "./viewer-icons";
 
 export function renderLod1Indicadores(): string {
   return `
@@ -19,7 +15,7 @@ export function renderLod1Indicadores(): string {
 /** Botón «Centrar en el ámbito» y aviso de ámbito fuera de la vista, sobre el mapa. */
 export function renderLod1ControlesMapa(): string {
   return `
-    <button type="button" class="gemelo-centrar" data-lod1-action="center" aria-label="Centrar en el ámbito" title="Centrar en el ámbito" disabled>${CENTER_ICON}</button>
+    <button type="button" class="gemelo-centrar" data-lod1-action="center" aria-label="Centrar en el ámbito" title="Centrar en el ámbito" disabled>${icono("center-scope", "gemelo-centrar-icon")}</button>
     <p class="lod1-frame-warning" id="lod1-frame-warning" role="status" aria-live="polite" hidden>El ámbito elegido queda fuera de la vista. Usa «Centrar en el ámbito» para volver a él.</p>
   `;
 }
@@ -32,7 +28,7 @@ export function renderLod1Ficha(): string {
           <p class="gemelo-ficha-kicker" id="lod1-selection-kicker"></p>
           <h2 class="lod1-selection-heading" id="lod1-selection-heading" tabindex="-1"></h2>
         </div>
-        <button type="button" class="panel-close" data-lod1-action="close" aria-label="Cerrar la ficha del edificio" title="Cerrar la ficha del edificio">${CLOSE_ICON}</button>
+        <button type="button" class="panel-close" data-lod1-action="close" aria-label="Cerrar la ficha del edificio" title="Cerrar la ficha del edificio">${icono("close", "panel-close-icon")}</button>
       </header>
       <div class="lod1-ficha" id="lod1-selection-fields"></div>
     </aside>

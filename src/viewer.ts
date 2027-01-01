@@ -10,6 +10,7 @@ import type { Layer } from "@deck.gl/core";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./style.css";
 import { bindPanelClose, renderPanelHead } from "./panel-close";
+import { icono } from "./viewer-icons";
 import {
   MEDICIONES,
   configEfectiva,
@@ -95,8 +96,6 @@ import { renderGemeloLayout, setupGemeloDashboard } from "./viewer-gemelo-dashbo
 import type { PnoaCoordinateTools } from "./viewer-3d";
 import { setupViewerSearch, type ViewerSearchController } from "./viewer-search";
 import {
-  ACTION_ICONS,
-  SHEET_ICON,
   colapsarControlAtribucion,
   renderMenuButtons,
   renderSearchPanel,
@@ -173,7 +172,7 @@ function renderFichaLink(app: ComposicionVisor): string {
   const nombre = app.nombre ?? app.id;
   return `
       <a class="viewer-app-sheet-link" href="${href}" aria-label="Ficha: ${nombre}">
-        ${SHEET_ICON}<span class="viewer-app-sheet-label">Ficha</span>
+        ${icono("app-sheet")}<span class="viewer-app-sheet-label">Ficha</span>
       </a>`;
 }
 
@@ -223,13 +222,13 @@ function renderContextPanels(app: ComposicionVisor): string {
       <div class="tool-context" id="measurement-context" hidden>
         <p class="tool-result tool-result-main" id="measurement-result" role="status" aria-live="polite">Selecciona una herramienta para empezar.</p>
         <div class="tool-actions" role="group" aria-label="Acciones de medición 2D">
-          <button type="button" data-measure-action="finish" disabled>${ACTION_ICONS.finish}<span>Terminar</span></button>
-          <button type="button" data-measure-action="undo" disabled>${ACTION_ICONS.undo}<span>Deshacer</span></button>
-          <button type="button" data-measure-action="cancel">${ACTION_ICONS.cancel}<span>Cancelar</span></button>
-          <button type="button" data-measure-action="clear">${ACTION_ICONS.clear}<span>Limpiar</span></button>
+          <button type="button" data-measure-action="finish" disabled>${icono("finish")}<span>Terminar</span></button>
+          <button type="button" data-measure-action="undo" disabled>${icono("undo")}<span>Deshacer</span></button>
+          <button type="button" data-measure-action="cancel">${icono("cancel")}<span>Cancelar</span></button>
+          <button type="button" data-measure-action="clear">${icono("remove")}<span>Limpiar</span></button>
         </div>
         <div class="tool-copy">
-          <button type="button" data-measure-action="copy" disabled>${ACTION_ICONS.copy}<span>Copiar coord.</span></button>
+          <button type="button" data-measure-action="copy" disabled>${icono("copy")}<span>Copiar coord.</span></button>
         </div>
       </div>
     `);
@@ -240,8 +239,8 @@ function renderContextPanels(app: ComposicionVisor): string {
       <div class="tool-context" id="pnoa-coordinate-context" hidden>
         ${renderPanelHead("Consulta", "pnoa-coordinate-context", "la consulta")}
         <div class="tool-actions tool-actions-3d" role="group" aria-label="Acciones de consulta PNOA 3D">
-          <button type="button" data-pnoa-action="copy" disabled>${ACTION_ICONS.copy}<span>Copiar</span></button>
-          <button type="button" data-pnoa-action="clear">${ACTION_ICONS.clear}<span>Limpiar</span></button>
+          <button type="button" data-pnoa-action="copy" disabled>${icono("copy")}<span>Copiar</span></button>
+          <button type="button" data-pnoa-action="clear">${icono("remove")}<span>Limpiar</span></button>
         </div>
         <p class="tool-result" id="pnoa-coordinate-result" role="status" aria-live="polite">Haz clic en la malla 3D para consultar una intersección.</p>
       </div>

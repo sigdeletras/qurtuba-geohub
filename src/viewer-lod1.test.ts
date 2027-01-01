@@ -695,6 +695,7 @@ describe("createLod1SelectionPanel", () => {
       onAmbitoChange: vi.fn(),
       onCenter,
       onCerrarFicha: vi.fn(),
+      onCerrarHerramientas: vi.fn(),
     });
     gemelo.habilitar(true);
     const centerButton = root.querySelector<HTMLButtonElement>(

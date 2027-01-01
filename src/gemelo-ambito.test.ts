@@ -245,15 +245,15 @@ describe("Gemelo urbano: ámbito de análisis", { timeout: 20_000 }, () => {
     expect(visor.enlace().has("ambito")).toBe(false);
   });
 
-  it("en pantalla estrecha, al seleccionar se hace visible la ficha", async () => {
+  it("en pantalla estrecha, al seleccionar muestra «Edificio» ampliado", async () => {
     const visor = await abrir("", { movil: true });
-    const ficha = visor.elemento("#lod1-selection");
-    ficha.scrollIntoView = vi.fn();
+    const shell = visor.elemento(".gemelo-shell");
 
     visor.pulsarEdificio("N1");
 
-    expect(ficha.hidden).toBe(false);
-    expect(ficha.scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+    expect(visor.elemento("#lod1-selection").hidden).toBe(false);
+    expect(shell.dataset.vista).toBe("edificio");
+    expect(shell.dataset.panel).toBe("ampliado");
   });
 
   it("al cambiar de ámbito centra, actualiza, atenúa y limpia la selección", async () => {

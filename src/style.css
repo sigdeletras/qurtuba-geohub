@@ -1847,6 +1847,10 @@ main {
   flex-wrap: wrap;
 }
 
+.gemelo-shell .viewer-search-selected-copy {
+  min-height: 44px;
+}
+
 .viewer-search-ficha,
 .gemelo-boton {
   min-width: 44px;
@@ -1922,11 +1926,6 @@ main {
   display: none;
 }
 
-/* La tabla de atributos ocupa la parte baja del mapa. */
-.gemelo-escenario:has(.has-tabla) .gemelo-ficha {
-  max-height: 45%;
-}
-
 .gemelo-shell .catalog-table-panel {
   z-index: 4;
 }
@@ -1937,15 +1936,22 @@ main {
   transition-property: none;
 }
 
-/* Con la ficha abierta, los paneles de herramientas se abren a su derecha. */
-.gemelo-escenario:has(> .gemelo-ficha:not([hidden])) .viewer-tools {
-  left: calc(320px + 1.25rem);
-  max-width: calc(100% - 320px - 5.75rem);
-}
+@media (min-width: 741px) {
+  /* La tabla de atributos ocupa la parte baja del mapa. */
+  .gemelo-escenario:has(.has-tabla) .gemelo-ficha {
+    max-height: 45%;
+  }
 
-.gemelo-escenario:has(> .gemelo-ficha:not([hidden])) .lod1-frame-warning {
-  left: calc(320px + 1.25rem);
-  max-width: min(28rem, calc(100% - 320px - 5.75rem));
+  /* Con la ficha abierta, los paneles de herramientas se abren a su derecha. */
+  .gemelo-escenario:has(> .gemelo-ficha:not([hidden])) .viewer-tools {
+    left: calc(320px + 1.25rem);
+    max-width: calc(100% - 320px - 5.75rem);
+  }
+
+  .gemelo-escenario:has(> .gemelo-ficha:not([hidden])) .lod1-frame-warning {
+    left: calc(320px + 1.25rem);
+    max-width: min(28rem, calc(100% - 320px - 5.75rem));
+  }
 }
 
 .gemelo-ficha-cabecera {
@@ -2053,9 +2059,13 @@ main {
   display: none;
 }
 
+.gemelo-resumen {
+  grid-area: graficos;
+  min-width: 0;
+}
+
 .gemelo-graficos {
   display: grid;
-  grid-area: graficos;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
@@ -2243,9 +2253,11 @@ main {
     .gemelo-toolbar,
     .gemelo-ficha,
     .gemelo-calidad,
-    .gemelo-graficos
+    .gemelo-graficos,
+    .gemelo-panel-barra
   )
   :focus-visible,
+.gemelo-shell .viewer-tool-stack [tabindex="-1"]:focus-visible,
 .gemelo-indicadores:focus-visible,
 .gemelo-centrar:focus-visible,
 .viewer-search-ficha:focus-visible {
@@ -2272,43 +2284,403 @@ main {
   }
 }
 
+/* Hacia dentro: el contenedor de los paneles recorta lo que sobresale. */
+.gemelo-shell .viewer-tool-stack [tabindex="-1"]:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Controles propios de la composición estrecha. */
+.gemelo-menu,
+.gemelo-herramientas-toggle,
+.gemelo-panel-barra,
+.gemelo-tematicas,
+.gemelo-sin-seleccion {
+  display: none;
+}
+
+.gemelo-herramientas {
+  display: contents;
+}
+
 /*
- * Estrecha, provisional hasta la entrega B: una columna, el mapa menor que la ventana
- * para poder desplazar la página fuera de él y la ficha debajo, en el flujo.
+ * Estrecha: la aplicación ocupa la pantalla y solo se desplaza el contenido del panel.
+ * Los contenedores del mapa se disuelven para que mapa, barra, ficha y resumen sean
+ * celdas de la misma rejilla, sin duplicar el documento.
  */
 @media (max-width: 740px) {
+  /* `relative`: los rótulos ocultos no alargan la página. */
   .gemelo-shell {
-    --mapa-alto: min(max(60dvh, 260px), 100dvh - 80px);
+    position: relative;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
+    overflow: clip;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "cabecera"
+      "mapa"
+      "barra"
+      "panel";
+    align-content: stretch;
+    gap: 0;
+  }
+
+  /* El mínimo deja sin solaparse los controles de la derecha en pantallas bajas. */
+  .gemelo-shell[data-panel="ampliado"] {
+    grid-template-rows: auto max(42dvh, 252px) auto minmax(0, 1fr);
+  }
+
+  .gemelo-principal,
+  .gemelo-mapa,
+  .gemelo-escenario {
+    display: contents;
+  }
+
+  .gemelo-header {
+    position: relative;
+    min-height: 0;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+  }
+
+  /* El rótulo cede el sitio: «Menú» se queda en la primera fila. */
+  .gemelo-title {
+    min-width: 0;
+    flex: 1 1 0;
+    font-size: 0.95rem;
+    line-height: 1.15;
+  }
+
+  .gemelo-menu {
+    display: inline-block;
+    margin-left: auto;
+  }
+
+  .gemelo-menu[aria-expanded="true"] {
+    border-color: var(--signal);
+    background: var(--signal);
+    color: var(--paper);
+  }
+
+  .gemelo-ambito {
+    flex: 1 0 100%;
+  }
+
+  .gemelo-ambito select {
+    flex: 1;
   }
 
   .gemelo-enlaces {
-    margin-left: 0;
+    position: absolute;
+    z-index: 8;
+    top: 3rem;
+    right: 0.5rem;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    box-shadow: var(--elevation-menu);
+  }
+
+  .gemelo-menu[aria-expanded="true"] ~ .gemelo-enlaces {
+    display: flex;
+  }
+
+  .gemelo-shell .viewer-map-area {
+    grid-area: mapa;
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+
+  .gemelo-shell .viewer-map {
+    height: 100%;
+  }
+
+  /* Sobre el mapa, arriba a la izquierda; deja libres los controles de la derecha. */
+  .gemelo-toolbar {
+    position: relative;
+    z-index: 5;
+    max-width: calc(100% - 4.25rem);
+    grid-area: mapa;
+    flex-wrap: nowrap;
+    align-self: start;
+    justify-self: start;
+    margin: 0.5rem 0 0 0.5rem;
+  }
+
+  .gemelo-shell:has(.catalog-table-panel.is-ampliada) .gemelo-toolbar {
+    visibility: hidden;
+  }
+
+  .gemelo-toolbar .viewer-search-toggle {
+    width: auto;
+    padding-inline: 0.5rem;
+  }
+
+  .gemelo-toolbar .viewer-search-toggle-label {
+    display: inline;
+  }
+
+  .gemelo-herramientas-toggle {
+    display: inline-flex;
+  }
+
+  .gemelo-herramientas {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    display: none;
+    box-sizing: border-box;
+    width: min(19rem, calc(100vw - 1rem));
+    max-height: calc(100dvh - 8rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.25rem;
+    overflow-y: auto;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    box-shadow: var(--elevation-menu);
+  }
+
+  .gemelo-herramientas-toggle[aria-expanded="true"] + .gemelo-herramientas {
+    display: grid;
+  }
+
+  .gemelo-herramientas > .tool-button,
+  .gemelo-herramientas .tool-group-toggle {
+    flex: 1;
+    justify-content: flex-start;
+    padding-inline: 0.5rem;
+  }
+
+  .gemelo-herramientas .view-switch {
+    grid-column: 1 / -1;
+  }
+
+  .gemelo-herramientas .view-button {
+    flex: 1;
+  }
+
+  /* Los paneles se abren bajo la barra y no salen del mapa: se desplazan dentro. */
+  .gemelo-shell .viewer-tools {
+    top: 3.75rem;
+    left: 0.5rem;
+    max-width: calc(100% - 4.25rem);
+    max-height: calc(100% - 7rem);
+  }
+
+  /* Bajo el zoom y sobre la atribución también con el mapa bajo. */
+  .gemelo-centrar {
+    top: 148px;
+  }
+
+  /* Con la ficha a la vista y el panel ampliado, la tarjeta taparía el edificio. */
+  .gemelo-shell[data-panel="ampliado"]
+    .gemelo-escenario:has(> .gemelo-ficha:not([hidden]))
+    .viewer-search-selected {
+    display: none;
+  }
+
+  .gemelo-panel-barra {
+    display: flex;
+    min-width: 0;
+    grid-area: barra;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-bottom: 1px solid var(--color-line);
+    background: var(--paper);
+  }
+
+  .gemelo-panel-vistas {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .gemelo-panel-barra .gemelo-boton {
+    padding-inline: 0.5rem;
+  }
+
+  .gemelo-resumen,
+  .gemelo-ficha,
+  .gemelo-sin-seleccion {
+    min-width: 0;
+    min-height: 0;
+    grid-area: panel;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .gemelo-resumen {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .gemelo-resumen > * {
+    grid-area: auto;
+  }
+
+  .gemelo-ficha {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    max-height: none;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .gemelo-sin-seleccion {
+    display: block;
+    margin: 0;
+    padding: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  /* Nunca se ven «Resumen» y «Edificio» a la vez. */
+  .gemelo-shell[data-vista="resumen"] :is(.gemelo-ficha, .gemelo-sin-seleccion),
+  .gemelo-shell[data-vista="edificio"] .gemelo-resumen,
+  .gemelo-ficha:not([hidden]) + .gemelo-sin-seleccion {
+    display: none;
   }
 
   .gemelo-kpis-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .gemelo-ficha {
-    position: static;
-    width: 100%;
-    max-height: none;
-    margin-top: 0.5rem;
-    overflow: visible;
+  .gemelo-calidad-lista {
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   }
 
-  .gemelo-escenario:has(.has-tabla) .gemelo-ficha {
-    max-height: none;
+  .gemelo-tematicas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
   }
 
-  .gemelo-escenario:has(> .gemelo-ficha:not([hidden])) .lod1-frame-warning {
-    left: 0.75rem;
-    max-width: calc(100% - 4.5rem);
+  .gemelo-tematicas .gemelo-boton {
+    padding-inline: 0.25rem;
   }
 
-  .gemelo-escenario:has(> .gemelo-ficha:not([hidden])) .viewer-tools {
-    left: max(0.5rem, env(safe-area-inset-left));
-    max-width: calc(100% - 3.25rem);
+  .gemelo-chart:not(.is-active),
+  .gemelo-chart [data-lod1-theme] {
+    display: none;
+  }
+
+  /* Ampliado: indicadores compactos, para que el gráfico asome bajo ellos. */
+  .gemelo-shell[data-panel="ampliado"] .gemelo-kpis-list {
+    gap: 0.25rem;
+  }
+
+  .gemelo-shell[data-panel="ampliado"] .gemelo-kpi {
+    padding: 0.25rem 0.5rem;
+  }
+
+  .gemelo-shell[data-panel="ampliado"] .gemelo-kpi strong {
+    font-size: 1.1rem;
+  }
+
+  .gemelo-shell[data-panel="ampliado"] .gemelo-kpi :is(dt, span) {
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+
+  /* Plegado: los cuatro indicadores en una fila o la cabecera de la ficha. */
+  .gemelo-shell[data-panel="plegado"] .gemelo-resumen > :not(.gemelo-indicadores),
+  .gemelo-shell[data-panel="plegado"] .gemelo-ficha > .lod1-ficha,
+  .gemelo-shell[data-panel="plegado"] .gemelo-kpi span {
+    display: none;
+  }
+
+  .gemelo-shell[data-panel="plegado"] #gemelo-kpis {
+    min-height: 4rem;
+  }
+
+  .gemelo-shell[data-panel="plegado"] .gemelo-kpis-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .gemelo-shell[data-panel="plegado"] .gemelo-kpi {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.25rem;
+  }
+
+  .gemelo-shell[data-panel="plegado"] .gemelo-kpi dt {
+    font-size: 0.66rem;
+    line-height: 1.2;
+  }
+
+  .gemelo-shell[data-panel="plegado"] .gemelo-kpi strong {
+    font-size: min(1.05rem, 4.6vw);
+  }
+}
+
+/* Estrecha y baja: el panel pasa a un lateral. */
+@media (max-width: 740px) and (max-height: 500px) {
+  .gemelo-shell,
+  .gemelo-shell[data-panel="ampliado"] {
+    grid-template-columns: minmax(0, 1fr) min(240px, 40%);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "cabecera cabecera"
+      "mapa barra"
+      "mapa panel";
+  }
+
+  .gemelo-shell[data-panel="ampliado"] {
+    grid-template-columns: minmax(0, 1fr) min(340px, 58%);
+  }
+
+  .gemelo-header {
+    flex-wrap: nowrap;
+  }
+
+  .gemelo-title {
+    flex: none;
+  }
+
+  .gemelo-menu {
+    margin-left: 0;
+  }
+
+  .gemelo-ambito {
+    flex: 1 1 0;
+    justify-content: flex-end;
+  }
+
+  .gemelo-ambito select {
+    flex: 0 1 18rem;
+  }
+
+  .gemelo-shell .viewer-map-area {
+    border-width: 0 1px 0 0;
+  }
+
+  /* Los tres botones caben en una fila también con 227 px. */
+  .gemelo-panel-barra,
+  .gemelo-panel-barra .gemelo-boton {
+    padding-inline: 0.3rem;
+  }
+
+  .gemelo-shell[data-panel="plegado"] .gemelo-kpis-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

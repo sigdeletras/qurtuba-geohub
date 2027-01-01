@@ -82,6 +82,11 @@ export function renderLod1Graficos(): string {
   return `
     <section class="gemelo-graficos" aria-labelledby="gemelo-graficos-heading">
       <h2 class="visually-hidden" id="gemelo-graficos-heading">Distribución del parque edificado</h2>
+      <div class="gemelo-tematicas" role="group" aria-label="Temática del mapa">
+        <button type="button" class="gemelo-boton" data-tematica="use">Uso</button>
+        <button type="button" class="gemelo-boton" data-tematica="dwellings">Residenciales</button>
+        <button type="button" class="gemelo-boton" data-tematica="construction">Construcción</button>
+      </div>
       ${renderGrafico("use", "Uso prioritario")}
       ${renderGrafico("dwellings", "Inmuebles residenciales", {
         columnas: true,

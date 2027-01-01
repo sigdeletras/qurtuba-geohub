@@ -3927,6 +3927,19 @@ main {
   margin-top: 1.25rem;
 }
 
+/* El texto de presentación rodea la foto. */
+.author-photo {
+  float: left;
+  width: clamp(112px, 12vw, 150px);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0.4rem clamp(1rem, 2vw, 1.5rem) 0.5rem 0;
+  border-radius: 50%;
+  object-fit: cover;
+  shape-outside: circle(50%);
+  shape-margin: 1rem;
+}
+
 .scope-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -4270,6 +4283,7 @@ main {
 
 .text-link:focus-visible,
 .footer-col a:focus-visible,
+.footer-mission a:focus-visible,
 .footer-wordmark:focus-visible,
 .footer-top-link:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -4317,6 +4331,12 @@ main {
   color: var(--green-300);
   font-size: 0.95rem;
   line-height: 1.6;
+}
+
+.footer-mission a {
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .footer-status {

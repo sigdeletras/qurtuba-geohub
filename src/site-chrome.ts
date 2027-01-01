@@ -86,8 +86,8 @@ export function renderSiteFooter(homeHref: string, base = "./"): string {
           <div class="footer-brand">
             <a class="wordmark footer-wordmark" href="${homeHref}">Qurtuba GeoHub</a>
             <p class="footer-mission">
-              Iniciativa abierta sobre Córdoba, impulsada desde la experiencia
-              profesional y comunitaria.
+              Iniciativa abierta sobre Córdoba, creada por
+              <a href="${base}origen.html">Patricio Soriano Castro</a>.
             </p>
             <p class="footer-status">
               <span class="status-indicator" aria-hidden="true"></span>

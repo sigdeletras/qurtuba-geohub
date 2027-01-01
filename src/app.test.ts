@@ -440,6 +440,18 @@ describe("renderApp", () => {
     expect(root.querySelector(".site-nav")?.textContent).toContain("Origen");
   });
 
+  it("names the author with a link to Origen and no photo in Proyecto", () => {
+    const root = render();
+    const reference = root.querySelector("#proyecto .origin-reference");
+
+    expect(text(reference)).toBe(
+      "Qurtuba GeoHub es una iniciativa independiente de Patricio Soriano Castro, geógrafo y desarrollador SIG. Conoce su origen y enfoque profesional.",
+    );
+    expect(text(reference?.querySelector("strong"))).toBe("Patricio Soriano Castro");
+    expect(root.querySelector("#proyecto img")).toBeNull();
+    expect(reference?.querySelector("a")?.getAttribute("href")).toBe("./origen.html");
+  });
+
   it("summarises Cuaderno as an editorial memory and links to it", () => {
     const root = render();
     const notebook = root.querySelector("#cuaderno");
@@ -618,7 +630,7 @@ describe("renderApp", () => {
     const footer = root.querySelector(".site-footer");
 
     expect(text(footer)).toContain(
-      "impulsada desde la experiencia profesional y comunitaria",
+      "Iniciativa abierta sobre Córdoba, creada por Patricio Soriano Castro.",
     );
     expect(text(footer)).toContain("Datos abiertos");
     expect(text(footer)).not.toContain("Geoinnova");
@@ -628,6 +640,7 @@ describe("renderApp", () => {
       ),
     ).toEqual([
       "#inicio",
+      "./origen.html",
       "./visor.html",
       "./gemelo.html",
       "./vista-aerea-3d.html",

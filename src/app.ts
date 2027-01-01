@@ -243,9 +243,9 @@ export function renderApp(
               existen en cada momento.
             </p>
             <p class="origin-reference">
-              Conoce el
-              <a class="text-link" href="./origen.html">origen y el enfoque profesional</a>
-              de esta iniciativa.
+              Qurtuba GeoHub es una iniciativa independiente de
+              <strong>Patricio Soriano Castro</strong>, geógrafo y desarrollador SIG.
+              Conoce su <a class="text-link" href="./origen.html">origen y enfoque profesional</a>.
             </p>
           </div>
         </div>

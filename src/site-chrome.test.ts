@@ -165,6 +165,15 @@ describe("menú de la cabecera", () => {
 
 describe("renderSiteFooter", () => {
   for (const base of ["./", "/qurtuba-geohub/"]) {
+    it(`names the author with a link to Origen with base ${base}`, () => {
+      const root = document.createElement("div");
+      root.innerHTML = renderSiteFooter("#inicio", base);
+      const enlace = root.querySelector(".footer-mission a");
+
+      expect(enlace?.textContent).toBe("Patricio Soriano Castro");
+      expect(enlace?.getAttribute("href")).toBe(`${base}origen.html`);
+    });
+
     it(`keeps GitHub out of the Proyecto column with base ${base}`, () => {
       const root = document.createElement("div");
       root.innerHTML = renderSiteFooter("#inicio", base);

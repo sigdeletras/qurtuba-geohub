@@ -981,6 +981,10 @@ export function setupPanelesCatalogo(
     ) {
       return;
     }
+    // Cerrar la tabla de atributos devuelve el foco a este panel: no es un clic exterior.
+    if (ruta.some((n) => n instanceof Element && n.hasAttribute("data-tabla-cerrar"))) {
+      return;
+    }
     close();
   });
 

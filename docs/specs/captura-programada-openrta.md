@@ -5,7 +5,7 @@
 - `id`: `captura-programada-openrta`
 - `area`: `datos`
 - `depends_on`: `alta-catalogo-openrta` (`accepted` el 2027-01-01)
-- `status`: `not_started`
+- `status`: `in_progress`
 - Issue: [#308](https://github.com/sigdeletras/qurtuba-geohub/issues/308), unidad 2 de 2
 - ADR: [0014](../adr/0014-actualizacion-programada-de-datos.md), aceptado el 2027-01-01
 - Nivel: **L2**, por publicar sin revisión previa, escribir en el repositorio desde un workflow y cambiar el despliegue.
@@ -215,16 +215,16 @@ Ninguno previsto: la ficha ya muestra la fecha de actualización. Hay que compro
 
 Entrega A:
 
-1. [ ] Ejecutar `./init.sh` y crear la rama.
-2. [ ] Correcciones H1 a H4, `--known-update`, categorías vacías y `_check_drop`, con tests.
-3. [ ] `datos-openrta.mjs`, con tests de ida y vuelta, alteración y rutas no permitidas.
-4. [ ] Comprobar el comportamiento de la interfaz sin una categoría.
-5. [ ] Workflow de actualización y guía de operación.
-6. [ ] PR A. Tras el merge, el mantenedor lanza la primera ejecución.
+1. [x] Ejecutar `./init.sh` y crear la rama.
+2. [x] Correcciones H1 a H4, `--known-update`, categorías vacías y `_check_drop`, con tests.
+3. [x] `datos-openrta.mjs`, con tests de ida y vuelta, alteración y rutas no permitidas.
+4. [x] Comprobar el comportamiento de la interfaz sin una categoría.
+5. [x] Workflow de actualización y guía de operación.
+6. [x] PR A. Tras el merge, el mantenedor lanza la primera ejecución.
 
 Entrega B:
 
-7. [ ] Despliegue combinado y actualización de `AGENTS.md`.
+7. [x] Despliegue combinado y actualización de `AGENTS.md`.
 8. [ ] PR B. Tras el merge, comprobar el sitio publicado.
 9. [ ] Observar al menos dos ejecuciones programadas y registrar evidencias.
 

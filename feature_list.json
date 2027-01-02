@@ -2277,5 +2277,29 @@
     "notes": [
       "Nivel L1, confirmado por el mantenedor el 2027-01-01. Issue #304: https://github.com/sigdeletras/qurtuba-geohub/issues/304. Especificación docs/specs/iconografia-visor.md, aprobada por el mantenedor el 2027-01-01. Integrada en master mediante la PR #328 (merge 0b787b9, 2027-01-01), antes de que gemelo-dashboard (#268) quedase accepted. El mantenedor aprobó el icono de Consulta el 2027-01-01. Feature aceptada por el mantenedor el 2027-01-01, sin validación independiente (no obligatoria en L1)."
     ]
+  },
+  {
+    "id": "indicadores-recursos-ambito",
+    "area": "gemelo-digital",
+    "title": "Indicadores de recursos del catálogo por ámbito en el Gemelo urbano",
+    "user_visible_behavior": "En el Gemelo urbano, al cargar recursos del catálogo, una tarjeta muestra cuánto hay de cada uno en el ámbito activo (paradas de autobús y de taxi, aparcabicis, metros de carril bici y superficie de zonas verdes), con unidad, fuente y fecha, y el mapa dibuja el límite del ámbito.",
+    "depends_on": [
+      "gemelo-dashboard",
+      "cargar-tematica-panel"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Las cifras de los tres ámbitos coinciden con un cálculo independiente que no comparte código ni bibliotecas geométricas con el pipeline.",
+      "Las cifras cambian con el ámbito y no con el encuadre, la vista ni la temática.",
+      "Un recurso sin indicador no muestra cifra; cero, sin registros y no calculado se distinguen.",
+      "El límite del ámbito se dibuja solo con recursos cargados y es el usado en el cálculo.",
+      "Un test falla si cambia un recurso o una frontera sin regenerar los indicadores.",
+      "Teclado y composiciones ancha, media y estrecha, sin errores propios en consola; Explorador y Vista aérea 3D sin cambios.",
+      "Checks de Python, npm run check, npm run build y ./init.sh en verde; validación independiente en otra sesión."
+    ],
+    "evidence": [],
+    "notes": [
+      "Nivel L2. Issue #318: https://github.com/sigdeletras/qurtuba-geohub/issues/318. Especificación docs/specs/indicadores-recursos-ambito.md, aprobada por el mantenedor el 2027-01-02. Se implementa después de gemelo-filtros (#269) y cargar-tematica-panel (#317), en dos entregas: datos e interfaz."
+    ]
   }
 ]

@@ -981,8 +981,15 @@ export function createLod1ZonaLayers(
   ];
 }
 
+/** Duración máxima de una pulsación que selecciona; deck.gl la limita a 250 ms. */
+export const PULSACION_MAX_MS = 1000;
+
 export function createLod1Overlay(): MapboxOverlay {
-  return new MapboxOverlay({ interleaved: true, layers: [] as Layer[] });
+  return new MapboxOverlay({
+    interleaved: true,
+    layers: [] as Layer[],
+    eventRecognizerOptions: { click: { time: PULSACION_MAX_MS } },
+  });
 }
 
 function uniqueSorted(values: readonly (string | null)[]): string[] {

@@ -1097,6 +1097,63 @@ describe("composición estrecha (criterios 8, 9 y 10)", { timeout: 20_000 }, () 
       expect(visor.estado()).toBe("edificio ampliado");
     });
 
+    describe("doble toque", () => {
+      async function conToque() {
+        const visor = await pulsacion();
+        const bajar = (destino: Element, x: number, tipo = "touch"): void => {
+          const evento = new MouseEvent("pointerdown", {
+            bubbles: true,
+            clientX: x,
+            clientY: 100,
+          });
+          Object.defineProperty(evento, "pointerType", { value: tipo });
+          destino.dispatchEvent(evento);
+        };
+        const recibido = vi.fn();
+        for (const tipo of ["pointerdown", "pointerup", "click"]) {
+          visor.mapa.canvas.addEventListener(tipo, recibido);
+        }
+        bajar(visor.mapa.canvas, 100);
+        visor.emitir("pointerup");
+        visor.pulsar(EDIFICIO_N);
+        visor.emitir("click");
+        expect(visor.estado()).toBe("edificio ampliado");
+        recibido.mockClear();
+        return { ...visor, bajar, recibido };
+      }
+
+      it("descarta el segundo toque, también sobre el panel", async () => {
+        const visor = await conToque();
+
+        vi.advanceTimersByTime(90);
+        visor.bajar(visor.mapa.canvas, 105);
+        visor.emitir("pointerup");
+        visor.emitir("click");
+        expect(visor.recibido).not.toHaveBeenCalled();
+
+        vi.advanceTimersByTime(90);
+        visor.bajar(visor.ampliar, 105);
+        visor.emitir("click", visor.ampliar);
+        expect(visor.estado()).toBe("edificio ampliado");
+      });
+
+      it("atiende un toque posterior, uno en otro sitio y el ratón", async () => {
+        const visor = await conToque();
+
+        visor.bajar(visor.mapa.canvas, 180);
+        expect(visor.recibido).toHaveBeenCalledTimes(1);
+
+        const otro = await conToque();
+        vi.advanceTimersByTime(600);
+        otro.bajar(otro.mapa.canvas, 100);
+        expect(otro.recibido).toHaveBeenCalledTimes(1);
+
+        const raton = await conToque();
+        raton.bajar(raton.mapa.canvas, 100, "mouse");
+        expect(raton.recibido).toHaveBeenCalledTimes(1);
+      });
+    });
+
     it("una pulsación fuera del mapa no retrasa la selección", async () => {
       const visor = await pulsacion();
 

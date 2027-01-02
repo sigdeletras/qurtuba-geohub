@@ -5589,6 +5589,10 @@ button.gemelo-bar-cuerpo[aria-pressed="true"],
 .cat-theme:focus-visible,
 .cat-theme__map:focus-visible,
 .cat-card a:focus-visible,
+.cat-card summary:focus-visible,
+.cat-compare summary:focus-visible,
+.cat-table-scroll:focus-visible,
+.cat-resource h3:focus-visible,
 .cat-sheet a:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
@@ -5812,9 +5816,70 @@ button.gemelo-bar-cuerpo[aria-pressed="true"],
   gap: var(--space-2);
 }
 
+.cat-matches {
+  margin: var(--space-3) 0;
+  overflow-wrap: anywhere;
+}
+
+.cat-card .cat-matches__title {
+  margin: 0;
+  font-weight: 650;
+}
+
+.cat-matches ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.cat-matches li a {
+  display: block;
+  width: fit-content;
+  padding: var(--space-1) 0;
+}
+
+.cat-matches summary,
+.cat-compare summary {
+  width: fit-content;
+  padding: var(--space-1) 0;
+  color: var(--signal-strong);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.cat-resource--buscado {
+  border: 2px solid var(--signal-strong);
+}
+
+.cat-resource {
+  scroll-margin-top: var(--space-4);
+}
+
+.cat-resource .cat-resource__mark {
+  margin: 0 0 var(--space-1);
+  color: var(--signal-strong);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.cat-source {
+  overflow-wrap: anywhere;
+}
+
+.cat-meta dd p {
+  margin: var(--space-1) 0 0;
+}
+
+.cat-compare {
+  margin-top: var(--space-6);
+}
+
+.cat-table-scroll {
+  overflow-x: auto;
+}
+
 .cat-table {
   width: 100%;
-  margin-top: var(--space-6);
+  margin-top: var(--space-3);
   border-collapse: collapse;
   font-size: 0.88rem;
 }
@@ -5875,11 +5940,6 @@ button.gemelo-bar-cuerpo[aria-pressed="true"],
   .cat-meta div {
     grid-template-columns: 1fr;
     gap: var(--space-1);
-  }
-
-  .cat-table {
-    display: block;
-    overflow-x: auto;
   }
 }
 

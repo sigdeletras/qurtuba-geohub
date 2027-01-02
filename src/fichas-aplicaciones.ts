@@ -621,7 +621,7 @@ const VISTA_AEREA: FichaAplicacion = {
   },
   historial: historialDe("vista-aerea-3d"),
   planificado: [],
-  enEstudio: [{ texto: "Medir sobre las fachadas de los edificios.", idea: "ID-036" }],
+  enEstudio: [{ texto: "Medir sobre las fachadas de los edificios.", idea: "ID-037" }],
 };
 
 const FICHAS: Record<AplicacionId, FichaAplicacion> = {

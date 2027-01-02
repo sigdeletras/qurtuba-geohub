@@ -35,8 +35,8 @@ Para añadir una idea, usa el siguiente código libre y crea su fila. Los códig
 | ID-019 | Artículos: aplicaciones disponibles | Por decidir | No iniciada | `cuaderno` | — | — |
 | ID-020 | Mejorar las descripciones de los datasets | Por decidir | No iniciada | `catalogo` | `data-quality` | #185 resumió la presentación de los textos, no su contenido |
 | ID-021 | Acceso «Ver en el visor» desde el catálogo | Aceptada | Implementada | `catalogo` | `ux` | «Visualizar en el visor» en cada recurso (`src/catalogo.ts`) y tema completo en #293 |
-| ID-022 | Orden y jerarquía de los metadatos | Por decidir | No iniciada | `catalogo` | `ux` | — |
-| ID-023 | Visibilidad de la fecha del dato | Por decidir | Parcial | `catalogo` | `ux`, `data-quality` | La fecha de actualización ya aparece en el listado y la ficha. Falta destacarla y distinguirla de otras fechas |
+| ID-022 | Orden y jerarquía de los metadatos | Por decidir | Implementada | `catalogo` | `ux` | #357: la ficha muestra primero productor, fecha, licencia y ámbito (`docs/specs/catalogo-ficha-busqueda.md`) |
+| ID-023 | Visibilidad de la fecha del dato | Por decidir | Implementada | `catalogo` | `ux`, `data-quality` | #357: listado y ficha etiquetan la fecha según la fuente y la ficha la explica. El panel Catálogo de los visores no cambia |
 | ID-024 | Gemelo urbano: filtros | Aceptada | En curso | `gemelo` | — | #269. Filtros desde los gráficos integrados (PR #348); falta la zona dibujada |
 | ID-025 | Gemelo urbano: carga de capas temáticas | Aceptada | Especificada | `explorador`, `gemelo` | — | #317, `docs/specs/cargar-tematica-panel.md` |
 | ID-026 | Gemelo urbano: contadores de recursos cargados | Aceptada | Especificada | `gemelo` | — | #318, `docs/specs/indicadores-recursos-ambito.md` |
@@ -49,7 +49,8 @@ Para añadir una idea, usa el siguiente código libre y crea su fila. Los códig
 | ID-033 | Canal de YouTube | Por decidir | No iniciada | `plataforma` | — | — |
 | ID-034 | Comunidad en Discord | Por decidir | No iniciada | `plataforma` | — | — |
 | ID-035 | Evaluación del flujo de desarrollo agéntico | Por decidir | No iniciada | `plataforma` | `automation` | Prevista para después de publicar la v1 |
-| ID-036 | Vista aérea 3D: mediciones sobre fachada | Por decidir | No iniciada | `visor-3d` | — | Publicada como «En estudio» en la ficha de la aplicación (#351) |
+| ID-036 | Piloto LOD2 y recreación realista con Claude y Blender | Por decidir | No iniciada | `gemelo`, `plataforma` | `data-quality` | Relacionadas: ID-006, ID-032 y #180 |
+| ID-037 | Vista aérea 3D: mediciones sobre fachada | Por decidir | No iniciada | `visor-3d` | — | Publicada como «En estudio» en la ficha de la aplicación (#351) |
 
 ## ID-001 · Ficha municipal de Córdoba
 
@@ -337,6 +338,35 @@ La evaluación se realizará después de disponer de una v1 publicada y de un vo
 
 **Estado:** idea de evaluación posterior al lanzamiento de la v1. No modifica el flujo de desarrollo vigente ni aprueba nuevas skills, modelos, herramientas o automatizaciones.
 
-## ID-036 · Mediciones sobre fachada
+## ID-036 · Piloto LOD2 y recreación realista con Claude y Blender
+
+Experimento de **Laboratorio** para reconstruir en LOD2 (edificios con la forma de sus cubiertas) una plaza o manzana del casco histórico a partir de datos públicos, y usar ese modelo en Blender, con asistencia de Claude, para producir una recreación realista. Ámbito inicial propuesto: la plaza de la Corredera y su entorno.
+
+**Alcance propuesto:**
+
+- Generar el LOD2 con las huellas de Catastro INSPIRE y la nube de puntos PNOA-LiDAR, por ejemplo con [roofer](https://github.com/3DBAG/roofer), conservando coordenadas, alturas y referencia catastral.
+- Preparar en Blender la escena, los materiales y las cámaras, y obtener un vídeo corto.
+- Publicar en Cuaderno un artículo con el método, las fuentes y las limitaciones.
+
+**Interés:** el valor principal está en el modelo georreferenciado y en un método abierto y reproducible, no solo en el vídeo. El LOD2 podría servir después para estudiar sombras y soleamiento, potencial solar de cubiertas o impacto visual. Llevarlo al Gemelo urbano sería una fase posterior e independiente, de nivel L2.
+
+**Limitaciones y cautelas:**
+
+- Ni Catastro ni PNOA describen las fachadas. Lo que se complete con fotografías, reglas o IA debe rotularse como recreación.
+- Falta confirmar que las hojas de la tercera cobertura LiDAR (5 puntos/m² o más) están disponibles para Córdoba.
+- Hay que comprobar la compatibilidad vertical entre fuentes y las licencias de los productos derivados.
+
+**Fuera de alcance:** el casco histórico completo y Unreal Engine. Una experiencia interactiva de Unreal en la web requeriría en la práctica un servidor con GPU, incompatible con la arquitectura estática (ADR 0001).
+
+**Criterio para parar:** si las cubiertas LOD2 no mejoran claramente el LOD1 actual al contrastarlas con la ortofoto y el LiDAR, se documenta el aprendizaje y se cierra.
+
+**Estado:** idea exploratoria. No autoriza su implementación ni incorpora dependencias o cambios de arquitectura.
+
+**Referencias:**
+
+- [IGN — PNOA-LiDAR, tercera cobertura](https://pnoa.ign.es/pnoa-lidar/tercera-cobertura).
+- [Anthropic — Claude for Creative Work (conector de Blender)](https://www.anthropic.com/news/claude-for-creative-work).
+
+## ID-037 · Mediciones sobre fachada
 
 Valorar herramientas propias para medir sobre las fachadas en la Vista aérea 3D, que declaren qué garantía ofrecen.

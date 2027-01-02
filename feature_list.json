@@ -2333,7 +2333,7 @@
     ],
     "evidence": [
       "2027-01-02: implementada en la rama feat/351-fichas-aplicaciones (commit b4ea98a) en modo autónomo por un subagente sonnet (claude-sonnet-5-6, effort medium). ./init.sh ejecutado por el coordinador (claude-opus-5-6) tras integrar master: en verde. El paquete publicado no contiene feature_list.json.",
-      "2027-01-02: pruebas de los criterios en src/fichas-aplicaciones.test.ts y src/ficha.test.ts. Texto visible: Explorador 307 palabras, Gemelo urbano 441 y Vista aérea 3D 304 (sin contar las listas de «Vistas y herramientas»), con un máximo de 25 por elemento.",
+      "2027-01-02: pruebas de los criterios en src/fichas-aplicaciones.test.ts y src/ficha.test.ts. Texto visible: Explorador 317 palabras, Gemelo urbano 450 y Vista aérea 3D 314 (sin contar las listas de «Vistas y herramientas»), con un máximo de 25 por elemento.",
       "2027-01-02: en Chromium, las tres fichas, la general, un identificador desconocido y dos enlaces antiguos a 320, 375, 768 y 1280 px: sin desbordamiento, errores de consola ni peticiones externas; desplegables y enlace al historial con teclado. Sin comprobar: lector de pantalla, móvil real, Firefox y Safari."
     ],
     "notes": [
@@ -2361,6 +2361,58 @@
     "evidence": [],
     "notes": [
       "Nivel L1. Issue #354: https://github.com/sigdeletras/qurtuba-geohub/issues/354. Especificación docs/specs/ficha-catalogo.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Se implementa después de fichas-aplicaciones (#351), cuyos componentes reutiliza."
+    ]
+  },
+  {
+    "id": "catalogo-ficha-busqueda",
+    "area": "catalogo",
+    "title": "Ficha de conjunto de datos más clara y búsqueda que señala el recurso",
+    "user_visible_behavior": "La ficha de un conjunto de datos muestra primero productor, fecha con su significado, licencia y ámbito, y deja plegada la tabla de recursos. La búsqueda indica qué recursos coinciden y enlaza a ellos.",
+    "depends_on": [
+      "catalogo-conjuntos-tematicos",
+      "alta-catalogo-openrta"
+    ],
+    "status": "passing",
+    "verification": [
+      "Productor, fecha, licencia y ámbito aparecen antes de los recursos.",
+      "Cada tarjeta conserva sus datos y acciones y añade el origen; la tabla queda plegada y completa.",
+      "Cada conjunto explica qué representa su fecha según la fuente; un test falla si falta alguno.",
+      "Las búsquedas de la especificación señalan los recursos previstos y enlazan a ellos con foco.",
+      "Los conjuntos devueltos, su orden, los filtros y las direcciones actuales no cambian, tampoco en los visores.",
+      "Teclado y anchos de 320, 375, 768 y 1280 px, sin errores en consola.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [
+      "2027-01-02: ./init.sh en verde antes y después del cambio; npm run check (51 archivos, 956 pruebas) y npm run build en verde.",
+      "Vitest: src/catalogo.test.ts (orden de la ficha, tarjetas y tabla plegada, fecha, búsquedas de la especificación con el índice real, enlace y foco) y src/catalogo-fechas.test.ts (29 conjuntos con significado).",
+      "Chromium (Playwright) contra npm run preview a 320, 375, 768 y 1280 px: fichas DERA · Servicios, Ecopuntos y OPEN RTA y búsquedas farmacia, centro, agua y dera, sin desbordamiento ni errores de consola; teclado, recarga, «Volver», Atrás y Adelante comprobados.",
+      "No se han tocado los visores, filtrarDatasets, public/data/, data-pipeline/, scripts/, docs/adr/ ni package*.json. Panel Catálogo de los visores no comprobado en navegador: su código no cambia y sus pruebas pasan."
+    ],
+    "notes": [
+      "Nivel L1. Issue #357: https://github.com/sigdeletras/qurtuba-geohub/issues/357. Especificación docs/specs/catalogo-ficha-busqueda.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02."
+    ]
+  },
+  {
+    "id": "cronologia",
+    "area": "desarrollo",
+    "title": "Cronología del desarrollo de cada componente",
+    "user_visible_behavior": "El mantenedor puede invocar la skill cronologia, elegir un componente de la plataforma y ver en orden cronológico sus Issues, especificaciones y PR, sus relaciones con otros trabajos y las incoherencias entre el backlog y GitHub.",
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Se puede elegir cada uno de los seis componentes o verlos todos.",
+      "Cada hito tiene fecha y enlace, y cada asociación indica si es declarada o inferida.",
+      "Todas las PR integradas aparecen en un trabajo, en el grupo del componente o sin asociar.",
+      "Las dependencias y el trabajo compartido se muestran por separado.",
+      "Sin GitHub hay resultado con avisos; el script no escribe en el repositorio ni en GitHub.",
+      "El cronograma HTML funciona con teclado y sin red, a 320, 375, 768 y 1280 px, con tabla equivalente.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": [
+      "Nivel L1, confirmado por el mantenedor el 2027-01-02. Issue #361: https://github.com/sigdeletras/qurtuba-geohub/issues/361. Especificación docs/specs/cronologia.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Dos entregas: A, datos; B, cronograma HTML."
     ]
   }
 ]

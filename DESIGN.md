@@ -108,6 +108,14 @@ Composición propia (`docs/specs/gemelo-dashboard.md`, #268), implementada en tr
   - Un selector (Uso, Residenciales, Construcción) cambia a la vez el gráfico visible y el mapa. Los enlaces de la cabecera pasan a «Menú».
 - Los edificios de los demás ámbitos se ven atenuados. Noroeste se rotula «Noroeste (zona piloto)».
 
+## Ficha de conjunto de datos y búsqueda del catálogo
+
+Especificación: `docs/specs/catalogo-ficha-busqueda.md` (#357).
+
+- **Orden de la ficha:** título, descripción y temáticas; «Datos esenciales» (productor, fecha, licencia y ámbito); «Recursos disponibles», con una tarjeta por recurso y la tabla comparativa plegada; y «Más información» (atribución, fuente, formato e INSPIRE).
+- **Fecha:** significa algo distinto según la fuente. Se muestra siempre con su etiqueta, y en la ficha con su explicación (`src/catalogo-fechas.ts`). Un conjunto nuevo registra ahí el significado. Sin dato: «Fecha no disponible». El panel Catálogo de los visores todavía muestra «Actualizado».
+- **Recurso buscado:** la búsqueda enlaza hasta tres recursos coincidentes y pliega el resto. La ficha lleva el foco a la tarjeta enlazada y la marca con borde y el texto «Recurso buscado», sin depender solo del color.
+
 ## Paleta cartográfica
 
 Colores de las capas del catálogo sobre el mapa. Son independientes de los colores de la interfaz y no se usan como tokens de ella. Se definen en `src/catalogo-presentacion.ts`.

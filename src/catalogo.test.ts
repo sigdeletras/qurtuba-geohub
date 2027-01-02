@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   contarCatalogo,
   contarPorTema,
@@ -13,6 +13,7 @@ import {
   resumirTexto,
   filtrarDatasets,
   filtrosDesdeUrl,
+  recursosCoincidentes,
   urlCatalogo,
   urlVisorRecurso,
   urlVisorTema,
@@ -401,7 +402,7 @@ describe("interfaz del catálogo", () => {
     );
     expect(descarga?.hasAttribute("download")).toBe(true);
     expect(descarga?.getAttribute("href")).toMatch(/^\.\/data\/catalogo\/.+\.geojson$/);
-    expect(root.querySelector(".cat-table")).not.toBeNull();
+    expect(root.querySelector(".cat-compare:not([open]) .cat-table")).not.toBeNull();
     expect(root.textContent).toContain("CC-BY-3.0");
     expect(root.textContent).toContain("Fuente original");
     expect(root.querySelector(".cat-transform")).toBeNull();
@@ -432,7 +433,7 @@ describe("interfaz del catálogo", () => {
     for (const texto of [dataset.licencia.id, dataset.atribucion, "Fuente original"]) {
       expect(root.textContent).toContain(texto);
     }
-    expect(root.querySelector(".cat-table")).not.toBeNull();
+    expect(root.querySelector(".cat-compare:not([open]) .cat-table")).not.toBeNull();
   });
 
   it("la ficha del conjunto retirado avisa de que no existe", async () => {
@@ -469,7 +470,7 @@ describe("interfaz del catálogo", () => {
       "Fuente: Instituto de Estadística y Cartografía de Andalucía",
     );
     expect(root.textContent).toContain("derivados");
-    expect(root.querySelector(".cat-table")).not.toBeNull();
+    expect(root.querySelector(".cat-compare:not([open]) .cat-table")).not.toBeNull();
   });
 
   it("la ficha resume las descripciones largas y permite desplegarlas completas", () => {
@@ -581,8 +582,275 @@ describe("contenedores y papeleras", () => {
     expect(
       root.querySelector(".cat-resource .secondary-link")?.getAttribute("href"),
     ).toBe(`./${recurso.archivo}`);
-    expect(root.querySelector(".cat-table")).not.toBeNull();
+    expect(root.querySelector(".cat-compare:not([open]) .cat-table")).not.toBeNull();
   });
+});
+
+const porId = (id: string) => catalogo.datasets.find((d) => d.id === id)!;
+
+describe("ficha: orden y recursos", () => {
+  const terminos = (root: HTMLElement, titulo: string) =>
+    [...root.querySelectorAll(`[aria-labelledby="${titulo}"] dt`)].map(
+      (dt) => dt.textContent,
+    );
+
+  it("muestra los datos esenciales antes de los recursos y sin repetirlos", () => {
+    const root = document.createElement("div");
+    for (const dataset of catalogo.datasets) {
+      renderFichaDataset(root, catalogo, dataset, "./catalogo.html");
+      expect(terminos(root, "cat-datos-title")).toEqual([
+        "Productor",
+        "Fecha",
+        "Licencia",
+        "Ámbito territorial",
+      ]);
+      expect(terminos(root, "cat-meta-title")).toEqual([
+        "Atribución",
+        "Fuente original",
+        "Formato",
+        "Referencia INSPIRE",
+      ]);
+      expect(
+        [...root.querySelectorAll(".cat-sheet h2")].map((h2) => h2.textContent),
+        dataset.id,
+      ).toEqual(["Datos esenciales", "Recursos disponibles", "Más información"]);
+      expect(root.querySelectorAll("h1")).toHaveLength(1);
+      expect(root.querySelectorAll(".cat-resource h3")).toHaveLength(
+        dataset.recursos.length,
+      );
+    }
+  });
+
+  it("añade a cada tarjeta el enlace a su origen y pliega la tabla de seis columnas", () => {
+    const root = document.createElement("div");
+    const dataset = porId("dera-servicios");
+    renderFichaDataset(root, catalogo, dataset, "./catalogo.html");
+    root.querySelectorAll(".cat-resource").forEach((tarjeta, i) => {
+      const recurso = dataset.recursos[i]!;
+      const origen = tarjeta.querySelector<HTMLAnchorElement>(".cat-source");
+      expect(origen?.textContent).toBe(`Origen de ${recurso.nombre}`);
+      expect(origen?.getAttribute("href")).toBe(recurso.url_origen);
+    });
+    const plegado = root.querySelector<HTMLDetailsElement>("details.cat-compare")!;
+    expect(plegado.open).toBe(false);
+    expect(plegado.querySelector("summary")?.textContent).toBe(
+      "Comparar los recursos en una tabla",
+    );
+    expect(plegado.querySelectorAll("thead th")).toHaveLength(6);
+    expect(plegado.querySelectorAll("tbody tr")).toHaveLength(34);
+  });
+
+  it("explica la fecha en la ficha y la etiqueta en el listado", () => {
+    const root = document.createElement("div");
+    renderFichaDataset(root, catalogo, porId("dera-servicios"), "./catalogo.html");
+    const datos = root.querySelector('[aria-labelledby="cat-datos-title"]')!;
+    expect(datos.textContent).toContain("DERA actualizado: 18/06/2026");
+    expect(datos.textContent).toContain(
+      "Última actualización de DERA en conjunto. Algunos recursos usan fuentes anteriores",
+    );
+    renderListado(root, catalogo, filtrosDesdeUrl("?q=farmacia"));
+    expect(root.querySelector(".cat-card__meta")?.textContent).toContain(
+      "DERA actualizado: 18/06/2026",
+    );
+  });
+
+  it("avisa de la fecha no disponible, sin explicación", () => {
+    const root = document.createElement("div");
+    const sinFecha = { ...porId("ecopuntos"), actualizado: null };
+    renderFichaDataset(root, catalogo, sinFecha, "./catalogo.html");
+    const datos = root.querySelector('[aria-labelledby="cat-datos-title"]')!;
+    expect(datos.textContent).toContain("Fecha no disponible");
+    expect(datos.querySelector("dd p")).toBeNull();
+    renderListado(root, { ...catalogo, datasets: [sinFecha] }, filtrosDesdeUrl(""));
+    expect(root.querySelector(".cat-card__meta")?.textContent).toContain(
+      "Fecha no disponible",
+    );
+  });
+});
+
+describe("recursos que coinciden con la búsqueda", () => {
+  const senalados = (id: string, texto: string) =>
+    recursosCoincidentes(porId(id), texto)?.recursos.map((r) => r.nombre) ?? [];
+  const conSenalados = (texto: string) =>
+    filtrarDatasets(catalogo, { texto })
+      .filter((d) => recursosCoincidentes(d, texto))
+      .map((d) => d.id);
+
+  it.each(["farmacia", "farmacias córdoba", "farmacias dera"])(
+    "«%s» señala solo Farmacias",
+    (texto) => {
+      expect(conSenalados(texto)).toEqual(["dera-servicios"]);
+      expect(senalados("dera-servicios", texto)).toEqual(["Farmacias"]);
+    },
+  );
+
+  it("«museo», «paradas de taxi» y «parada autobús» señalan los recursos previstos", () => {
+    expect(conSenalados("museo")).toEqual(["patrimonio-cultura", "dera-servicios"]);
+    expect(senalados("patrimonio-cultura", "museo")).toEqual(["Museos"]);
+    expect(senalados("dera-servicios", "museo")).toEqual(["Museos"]);
+
+    expect(conSenalados("paradas de taxi")).toEqual(["movilidad-aparcamiento"]);
+    expect(senalados("movilidad-aparcamiento", "paradas de taxi")).toEqual([
+      "Paradas de Taxi",
+    ]);
+
+    expect(conSenalados("parada autobús")).toEqual(["dera-transportes-comunicaciones"]);
+    expect(senalados("dera-transportes-comunicaciones", "parada autobús")).toEqual([
+      "Paradas de autobús",
+    ]);
+    expect(
+      filtrarDatasets(catalogo, { texto: "parada autobús" }).map((d) => d.id),
+    ).toContain("movilidad-aparcamiento");
+  });
+
+  it("«agua» distingue las coincidencias por nombre de las de la descripción", () => {
+    const hidrografia = recursosCoincidentes(porId("dera-hidrografia"), "agua");
+    expect(hidrografia?.por).toBe("nombre");
+    expect(hidrografia?.recursos.map((r) => r.nombre)).toEqual([
+      "Masas de agua",
+      "Captaciones de agua",
+      "Conducciones de agua",
+      "Depósitos de agua",
+    ]);
+    const medio = recursosCoincidentes(porId("dera-medio-fisico"), "agua");
+    expect(medio?.por).toBe("descripcion");
+    expect(medio?.recursos.map((r) => r.nombre)).toEqual([
+      "Precipitaciones",
+      "Temperaturas",
+      "Acuíferos",
+    ]);
+  });
+
+  it("no señala nada con «dera», sin texto o en conjuntos de un solo recurso", () => {
+    expect(filtrarDatasets(catalogo, { texto: "dera" }).length).toBeGreaterThan(0);
+    expect(conSenalados("dera")).toEqual([]);
+    expect(conSenalados("   ")).toEqual([]);
+    expect(
+      recursosCoincidentes(porId("transporte-taxi"), "paradas de taxi"),
+    ).toBeNull();
+    const root = document.createElement("div");
+    renderListado(root, catalogo, filtrosDesdeUrl("?tema=hidrografia"));
+    expect(root.querySelector(".cat-matches")).toBeNull();
+  });
+
+  it("muestra tres, pliega el resto y enlaza conservando los filtros", () => {
+    const root = document.createElement("div");
+    const filtros = filtrosDesdeUrl("?q=agua&tema=hidrografia");
+    renderListado(root, catalogo, filtros);
+    const caja = root.querySelector(".cat-matches")!;
+    expect(caja.querySelector("p")?.textContent).toBe("Recursos que coinciden:");
+    expect(caja.querySelectorAll(":scope > ul a")).toHaveLength(3);
+    const resto = caja.querySelector<HTMLDetailsElement>("details")!;
+    expect(resto.open).toBe(false);
+    expect(resto.querySelector("summary")?.textContent).toBe("Ver otro");
+    expect(resto.querySelectorAll("a")).toHaveLength(1);
+    const centro = document.createElement("div");
+    renderListado(centro, catalogo, filtrosDesdeUrl("?q=centro"));
+    expect(
+      [...centro.querySelectorAll(".cat-matches summary")].map((s) => s.textContent),
+    ).toContain("Ver otros 3");
+    const enlace = caja.querySelector("a")!;
+    expect(enlace.hasAttribute("data-nav")).toBe(true);
+    expect(enlace.getAttribute("href")).toBe(
+      urlCatalogo(filtros, "dera-hidrografia", "t03-02-masaagua"),
+    );
+  });
+
+  it("rotula las coincidencias por descripción y escapa los nombres", () => {
+    const base = porId("dera-medio-fisico");
+    const dataset = {
+      ...base,
+      recursos: base.recursos.map((recurso, i) =>
+        i === 0 ? { ...recurso, nombre: "<b>x</b>", descripcion: "zzz" } : recurso,
+      ),
+    };
+    const root = document.createElement("div");
+    const conDataset = { ...catalogo, datasets: [dataset] };
+    renderListado(root, conDataset, filtrosDesdeUrl("?q=zzz"));
+    expect(root.querySelector(".cat-matches p")?.textContent).toBe(
+      "Mencionado en la descripción de:",
+    );
+    expect(root.querySelector(".cat-matches b")).toBeNull();
+    expect(root.querySelector(".cat-matches a")?.textContent).toBe("<b>x</b>");
+    renderFichaDataset(root, conDataset, dataset, "./catalogo.html");
+    expect(root.querySelector(".cat-sheet b")).toBeNull();
+  });
+
+  it("añade el recurso a la dirección solo dentro de una ficha", () => {
+    expect(urlCatalogo({ texto: "farmacia" }, "dera-servicios", "f1")).toBe(
+      "./catalogo.html?dataset=dera-servicios&recurso=f1&q=farmacia",
+    );
+    expect(urlCatalogo({}, undefined, "f1")).toBe("./catalogo.html");
+  });
+});
+
+describe("enlace al recurso", () => {
+  const dataset = porId("dera-servicios");
+  const farmacias = dataset.recursos.find((r) => r.nombre === "Farmacias")!;
+
+  const abrir = async (search: string) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, json: async () => catalogo })),
+    );
+    window.history.replaceState(null, "", `/catalogo.html${search}`);
+    const root = document.createElement("div");
+    document.body.append(root);
+    await iniciarCatalogo(root);
+    return root;
+  };
+
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = vi.fn();
+    window.scrollTo = vi.fn();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = "";
+    window.history.replaceState(null, "", "/");
+  });
+
+  const comprobarFoco = (root: HTMLElement) => {
+    const tarjeta = root.querySelector(".cat-resource--buscado")!;
+    expect(tarjeta.querySelector("h3")?.textContent).toBe("Farmacias");
+    expect(tarjeta.textContent).toContain("Recurso buscado");
+    expect(document.activeElement).toBe(tarjeta.querySelector("h3"));
+    expect(tarjeta.scrollIntoView).toHaveBeenCalled();
+    expect(root.querySelectorAll(".cat-resource--buscado")).toHaveLength(1);
+  };
+
+  it("al activar el enlace abre la ficha con el foco en la tarjeta y permite volver", async () => {
+    const root = await abrir("?q=farmacia");
+    root.querySelector<HTMLAnchorElement>(".cat-matches a")!.click();
+    expect(window.location.search).toBe(
+      `?dataset=dera-servicios&recurso=${farmacias.id}&q=farmacia`,
+    );
+    comprobarFoco(root);
+    expect(root.querySelector(".cat-back")?.getAttribute("href")).toBe(
+      "./catalogo.html?q=farmacia",
+    );
+    root.querySelector<HTMLAnchorElement>(".cat-back")!.click();
+    expect(root.querySelector<HTMLInputElement>("#cat-q")?.value).toBe("farmacia");
+  });
+
+  it("al cargar directamente la dirección lleva el foco a la tarjeta", async () => {
+    const root = await abrir(`?dataset=dera-servicios&recurso=${farmacias.id}`);
+    comprobarFoco(root);
+  });
+
+  it.each(["no-existe", '"]<img src=x>', "t04-02-masaagua"])(
+    "ignora el recurso desconocido %s",
+    async (valor) => {
+      const root = await abrir(
+        `?dataset=dera-servicios&recurso=${encodeURIComponent(valor)}`,
+      );
+      expect(root.querySelectorAll(".cat-resource")).toHaveLength(34);
+      expect(root.querySelector(".cat-resource--buscado")).toBeNull();
+      expect(root.querySelector("img[src=x]")).toBeNull();
+      expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    },
+  );
 });
 
 describe("contadores del catálogo", () => {

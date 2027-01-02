@@ -2321,7 +2321,7 @@
     "depends_on": [
       "separacion-tres-aplicaciones"
     ],
-    "status": "not_started",
+    "status": "passing",
     "verification": [
       "Se conservan los seis apartados y todas las limitaciones, fuentes y licencias, visibles o en «Detalle técnico».",
       "El texto visible cumple los límites de extensión y no usa los términos técnicos excluidos; el mantenedor confirma que se entiende.",
@@ -2331,7 +2331,11 @@
       "Teclado y anchos de 320, 375, 768 y 1280 px, sin errores en consola ni peticiones externas.",
       "npm run check, npm run build y ./init.sh en verde."
     ],
-    "evidence": [],
+    "evidence": [
+      "2027-01-02: implementada en la rama feat/351-fichas-aplicaciones (commit b4ea98a) en modo autónomo por un subagente sonnet (claude-sonnet-5-6, effort medium). ./init.sh ejecutado por el coordinador (claude-opus-5-6) tras integrar master: en verde. El paquete publicado no contiene feature_list.json.",
+      "2027-01-02: pruebas de los criterios en src/fichas-aplicaciones.test.ts y src/ficha.test.ts. Texto visible: Explorador 315 palabras, Gemelo urbano 449 y Vista aérea 3D 313, con un máximo de 25 por elemento.",
+      "2027-01-02: en Chromium, las tres fichas, la general, un identificador desconocido y dos enlaces antiguos a 320, 375, 768 y 1280 px: sin desbordamiento, errores de consola ni peticiones externas; desplegables y enlace al historial con teclado. Sin comprobar: lector de pantalla, móvil real, Firefox y Safari."
+    ],
     "notes": [
       "Nivel L1. Issue #351: https://github.com/sigdeletras/qurtuba-geohub/issues/351. Especificación docs/specs/fichas-aplicaciones.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Conviene hacerlo después de la entrega B de gemelo-filtros y antes de cargar-tematica-panel."
     ]

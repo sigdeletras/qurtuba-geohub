@@ -116,6 +116,15 @@ Especificación: `docs/specs/catalogo-ficha-busqueda.md` (#357).
 - **Fecha:** significa algo distinto según la fuente. Se muestra siempre con su etiqueta, y en la ficha con su explicación (`src/catalogo-fechas.ts`). Un conjunto nuevo registra ahí el significado. Sin dato: «Fecha no disponible». El panel Catálogo de los visores todavía muestra «Actualizado».
 - **Recurso buscado:** la búsqueda enlaza hasta tres recursos coincidentes y pliega el resto. La ficha lleva el foco a la tarjeta enlazada y la marca con borde y el texto «Recurso buscado», sin depender solo del color.
 
+### Descripciones del catálogo
+
+Las descripciones de conjuntos y recursos municipales están en `src/catalogo-textos.ts`, no en el índice (spec `catalogo-descripciones`); cada alta necesita su texto y un test lo exige.
+
+- Una idea por frase, 25 palabras como máximo y sin siglas sin explicar.
+- Describen lo que hay en los datos, sin afirmar vigencia, cobertura ni calidad, y sin cifras que cambien al actualizar.
+- El uso empieza por infinitivo en minúscula, es una posibilidad y solo se ve en la ficha («Puede servir para…»). No cuenta en la búsqueda.
+- Las advertencias o la procedencia del texto del índice no se pierden: se muestran completas debajo.
+
 ## Paleta cartográfica
 
 Colores de las capas del catálogo sobre el mapa. Son independientes de los colores de la interfaz y no se usan como tokens de ella. Se definen en `src/catalogo-presentacion.ts`.

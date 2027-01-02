@@ -63,6 +63,17 @@
 
 ## Registro de sesiones
 
+### Sesión 152
+
+- Fecha: 2027-01-02
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelos: implementación con Claude Sonnet 5.6 (`claude-sonnet-5-6`), delegada por el agente coordinador.
+- Objetivo: `catalogo-descripciones` (Issue #371, L1). Rama `feat/371-descripciones`.
+- Resultado: los 29 conjuntos y los 36 recursos municipales tienen texto llano; la ficha añade el posible uso, conserva las tres advertencias y avisa del ámbito en las 13 fichas de DERA. La búsqueda suma los textos nuevos a los del índice, sin los usos. `catalogo-descripciones` pasa a `passing`; ID-020 queda en «Parcial».
+- Evidencia: `./init.sh`, `npm run check` y `npm run build` en verde; Chromium de 320 a 1280 px sin errores ni desbordamiento. Detalle en `feature_list.json`.
+- Limitación: sin lector de pantalla, Firefox ni Safari.
+- Siguiente tarea: revisión e integración de la PR; el mantenedor lee los textos.
+
 ### Sesión 151
 
 - Fecha: 2027-01-02

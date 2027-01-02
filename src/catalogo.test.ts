@@ -26,6 +26,7 @@ import {
   renderFichaDataset,
   renderListado,
 } from "./catalogo";
+import { textoConjunto, textoRecurso } from "./catalogo-textos";
 
 const raiz = process.cwd();
 const catalogo = JSON.parse(
@@ -256,9 +257,10 @@ describe("filtros", () => {
   });
 
   it("busca por texto ignorando tildes y mayúsculas", () => {
+    // El segundo entra por el texto de «Fuentes y jardines», que remite al primero.
     expect(
       filtrarDatasets(catalogo, { texto: "FUENTES para beber" }).map((d) => d.id),
-    ).toEqual(["fuentes-de-agua-para-beber"]);
+    ).toEqual(["fuentes-de-agua-para-beber", "patrimonio-cultura"]);
     expect(filtrarDatasets(catalogo, { texto: "taxi" }).map((d) => d.id)).toEqual([
       "movilidad-aparcamiento",
       "transporte-taxi",
@@ -988,5 +990,214 @@ describe("contadores del catálogo", () => {
     expect(aviso).toHaveBeenCalled();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+});
+
+describe("descripciones llanas", () => {
+  const ficha = (dataset: Catalogo["datasets"][number]) => {
+    const root = document.createElement("div");
+    renderFichaDataset(root, catalogo, dataset, "./catalogo.html");
+    return root;
+  };
+  const AVISO =
+    "Las descripciones de los recursos son de la fuente y pueden hablar de toda Andalucía. Los datos publicados aquí son solo del término municipal de Córdoba.";
+
+  it("el listado muestra la descripción sin el uso y la ficha, las dos cosas", () => {
+    const root = document.createElement("div");
+    renderListado(root, catalogo, filtrosDesdeUrl(""));
+    const tarjetas = [...root.querySelectorAll(".cat-card")];
+    catalogo.datasets.forEach((dataset, i) => {
+      const { texto, uso } = textoConjunto(dataset.id)!;
+      expect(tarjetas[i]!.querySelector("p")?.textContent, dataset.id).toBe(texto);
+      expect(tarjetas[i]!.textContent).not.toContain("Puede servir para");
+      expect(ficha(dataset).querySelector(".hero-copy")?.textContent, dataset.id).toBe(
+        `${texto} Puede servir para ${uso}.`,
+      );
+    });
+  });
+
+  it("cada tarjeta municipal muestra su texto y el resto, el de la fuente", () => {
+    let llanos = 0;
+    for (const dataset of catalogo.datasets) {
+      const tarjetas = [...ficha(dataset).querySelectorAll(".cat-resource")];
+      dataset.recursos.forEach((recurso, i) => {
+        const llano = textoRecurso(dataset.id, recurso.id);
+        const parrafo = tarjetas[i]!.querySelector("h3 ~ p, h3 ~ details");
+        if (llano) {
+          llanos++;
+          expect(parrafo?.textContent, recurso.id).toBe(llano);
+        } else if (parrafo?.matches("details")) {
+          expect(parrafo.querySelector(".cat-desc__full")?.textContent).toBe(
+            recurso.descripcion,
+          );
+        } else {
+          expect(parrafo?.textContent, recurso.id).toBe(recurso.descripcion);
+        }
+      });
+    }
+    expect(llanos).toBe(36);
+  });
+
+  it.each([
+    ["openrta-cordoba", null],
+    ["contenedores-papeleras", "contenedores-papeleras-visualizacion"],
+    ["ecoparques", "ecoparques-puntos"],
+  ])("conserva a la vista la advertencia de %s", (datasetId, recursoId) => {
+    const dataset = porId(datasetId);
+    const original = recursoId
+      ? dataset.recursos.find((r) => r.id === recursoId)!.descripcion
+      : dataset.descripcion;
+    const notas = [...ficha(dataset).querySelectorAll("p.cat-note")].filter(
+      (p) => p.textContent === original,
+    );
+    expect(notas).toHaveLength(1);
+    expect(notas[0]!.closest("details")).toBeNull();
+    expect(notas[0]!.previousElementSibling?.textContent).toContain(
+      recursoId ? textoRecurso(datasetId, recursoId)! : textoConjunto(datasetId)!.texto,
+    );
+    const root = document.createElement("div");
+    renderListado(root, catalogo, filtrosDesdeUrl(""));
+    expect(root.textContent).not.toContain(original);
+  });
+
+  it("avisa del ámbito solo en las 13 fichas de DERA, antes de los recursos", () => {
+    const conAviso = catalogo.datasets.filter((dataset) =>
+      ficha(dataset).textContent!.includes(AVISO),
+    );
+    expect(conAviso.map((d) => d.id)).toEqual(dera.map((d) => d.id));
+    expect(conAviso).toHaveLength(13);
+    const lista = ficha(dera[0]!).querySelector(".cat-resources")!;
+    expect(lista.previousElementSibling?.textContent).toBe(AVISO);
+  });
+
+  it("sin texto registrado muestra el del índice", () => {
+    const base = porId("ecoparques");
+    const dataset = {
+      ...base,
+      id: "conjunto-nuevo",
+      descripcion: "Del índice.",
+      recursos: [{ ...base.recursos[0]!, descripcion: "Recurso del índice." }],
+    };
+    const root = ficha(dataset);
+    expect(root.querySelector(".hero-copy")?.textContent).toBe("Del índice.");
+    expect(root.textContent).toContain("Recurso del índice.");
+    expect(root.textContent).not.toContain("Puede servir para");
+    renderListado(root, { ...catalogo, datasets: [dataset] }, filtrosDesdeUrl(""));
+    expect(root.querySelector(".cat-card p")?.textContent).toBe("Del índice.");
+  });
+});
+
+describe("búsqueda con las descripciones llanas", () => {
+  const resultado = (texto: string) => {
+    const datasets = filtrarDatasets(catalogo, { texto });
+    return {
+      conjuntos: datasets.map((d) => d.id),
+      senalados: Object.fromEntries(
+        datasets.flatMap((d) => {
+          const hallado = recursosCoincidentes(d, texto);
+          return hallado
+            ? [[d.id, [hallado.por, ...hallado.recursos.map((r) => r.id)]]]
+            : [];
+        }),
+      ),
+    };
+  };
+  const farmacia = {
+    conjuntos: ["dera-servicios"],
+    senalados: { "dera-servicios": ["nombre", "t12-04-farmacia"] },
+  };
+
+  // Resultados calculados con la lógica anterior, solo con los textos del índice.
+  it.each([
+    ["farmacia", farmacia],
+    ["farmacias córdoba", farmacia],
+    ["farmacias dera", farmacia],
+    [
+      "museo",
+      {
+        conjuntos: ["patrimonio-cultura", "dera-servicios"],
+        senalados: {
+          "patrimonio-cultura": ["nombre", "museos"],
+          "dera-servicios": ["nombre", "t12-20-museo"],
+        },
+      },
+    ],
+    [
+      "paradas de taxi",
+      {
+        conjuntos: ["movilidad-aparcamiento", "transporte-taxi"],
+        senalados: { "movilidad-aparcamiento": ["nombre", "paradas-de-taxi"] },
+      },
+    ],
+    [
+      "parada autobús",
+      {
+        conjuntos: ["dera-transportes-comunicaciones", "movilidad-aparcamiento"],
+        senalados: {
+          "dera-transportes-comunicaciones": ["nombre", "t09-09-paradaautobus"],
+        },
+      },
+    ],
+    [
+      "agua",
+      {
+        conjuntos: [
+          "fuentes-de-agua-para-beber",
+          "dera-hidrografia",
+          "dera-infraestructuras-energeticas-medioambientales",
+          "dera-medio-fisico",
+          "dera-tejido-economico-productivo",
+        ],
+        senalados: {
+          "dera-hidrografia": [
+            "nombre",
+            "t03-02-masaagua",
+            "t03-07-captacion",
+            "t03-08-conduccion",
+            "t03-09-deposito",
+          ],
+          "dera-infraestructuras-energeticas-medioambientales": [
+            "nombre",
+            "t10-27-edar",
+            "t10-29-etap",
+          ],
+          "dera-medio-fisico": [
+            "descripcion",
+            "t04-07-precipitaciones",
+            "t04-08-temperatura",
+            "t04-12-acuifero",
+          ],
+          "dera-tejido-economico-productivo": [
+            "descripcion",
+            "t08-06-industriaagroalimentaria",
+            "t08-10-cotospesca",
+          ],
+        },
+      },
+    ],
+    [
+      "dera",
+      {
+        conjuntos: [...dera.map((d) => d.id), "openrta-cordoba"],
+        senalados: {},
+      },
+    ],
+  ])("«%s» da lo mismo que antes", (texto, esperado) => {
+    expect(resultado(texto)).toEqual(esperado);
+  });
+
+  it("«horario» encuentra además los textos nuevos", () => {
+    const { conjuntos, senalados } = resultado("horario");
+    expect(conjuntos).toHaveLength(4);
+    expect(senalados).toMatchObject({
+      "movilidad-aparcamiento": ["descripcion", "zona-azul"],
+      "equipamientos-municipales": ["descripcion", "oficinas-de-atencion"],
+      ecoparques: ["descripcion", "ecoparques-puntos"],
+    });
+  });
+
+  it("una palabra que solo está en un uso no da resultado", () => {
+    expect(textoConjunto("patrimonio-cultura")!.uso).toContain("preparar");
+    expect(filtrarDatasets(catalogo, { texto: "preparar" })).toEqual([]);
   });
 });

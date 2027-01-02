@@ -33,7 +33,7 @@ Para añadir una idea, usa el siguiente código libre y crea su fila. Los códig
 | ID-017 | Artículo: buscador con CartoCiudad | Por decidir | Parcial | `cuaderno` | — | Borrador sin publicar: `content/cuaderno/buscador-cordoba-cartociudad.md` |
 | ID-018 | Artículo: catálogo y tratamiento de las fuentes | Por decidir | No iniciada | `cuaderno` | — | — |
 | ID-019 | Artículos: aplicaciones disponibles | Por decidir | No iniciada | `cuaderno` | — | — |
-| ID-020 | Mejorar las descripciones de los datasets | Por decidir | No iniciada | `catalogo` | `data-quality` | #185 resumió la presentación de los textos, no su contenido. #371, especificación propuesta de la primera entrega: `docs/specs/catalogo-descripciones.md` |
+| ID-020 | Mejorar las descripciones de los datasets | Por decidir | Parcial | `catalogo` | `data-quality` | #185 resumió la presentación de los textos, no su contenido. #371: los 29 conjuntos y los 36 recursos municipales tienen texto nuevo (`docs/specs/catalogo-descripciones.md`). Pendientes los recursos de DERA, CDAU, ESPAND y OPEN RTA |
 | ID-021 | Acceso «Ver en el visor» desde el catálogo | Aceptada | Implementada | `catalogo` | `ux` | «Visualizar en el visor» en cada recurso (`src/catalogo.ts`) y tema completo en #293 |
 | ID-022 | Orden y jerarquía de los metadatos | Aceptada | Implementada | `catalogo` | `ux` | #357: la ficha muestra primero productor, fecha, licencia y ámbito (`docs/specs/catalogo-ficha-busqueda.md`) |
 | ID-023 | Visibilidad de la fecha del dato | Aceptada | Implementada | `catalogo` | `ux`, `data-quality` | #357: listado y ficha etiquetan la fecha según la fuente y la ficha la explica. El panel Catálogo de los visores no cambia |

@@ -18,8 +18,8 @@ function palabras(texto: string): number {
 
 /**
  * Lo que se lee sin desplegar nada. Quedan fuera los encabezados (repiten los
- * nombres de las tareas), «Vistas y herramientas», el historial, los próximos
- * pasos y los enlaces de acción.
+ * nombres de las tareas), las listas de «Vistas y herramientas» (no su nota), el
+ * historial, los próximos pasos y los enlaces de acción.
  */
 function textoVisible(id: string): string[] {
   const root = document.createElement("div");
@@ -34,7 +34,7 @@ function textoVisible(id: string): string[] {
       ".eyebrow",
       ".sheet-actions",
       ".sheet-version",
-      '[aria-labelledby="sheet-vistas-title"]',
+      '[aria-labelledby="sheet-vistas-title"] ul',
       '[aria-labelledby="sheet-historial"]',
       '[aria-labelledby="sheet-proximos"]',
     ].join(","),
@@ -133,7 +133,6 @@ describe("claridad del texto visible", () => {
     const elementos = textoVisible(id);
     const total = elementos.reduce((suma, texto) => suma + palabras(texto), 0);
 
-    console.log(id, total);
     expect(total).toBeGreaterThanOrEqual(200);
     expect(total).toBeLessThanOrEqual(450);
     for (const texto of elementos) {

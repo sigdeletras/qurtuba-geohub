@@ -97,7 +97,7 @@ const CAMBIOS: CambioPublicado[] = [
     "novedad",
     GEM,
     [310, 312],
-    "Panel de cifras y gráficos de cada zona, también en el móvil.",
+    "Panel de cifras y gráficos de cada ámbito, también en el móvil.",
   ),
   cambio(
     "2027-01-01",
@@ -139,7 +139,7 @@ const CAMBIOS: CambioPublicado[] = [
     "novedad",
     GEM,
     [300],
-    "Las cifras se calculan para cada zona y no cambian al mover el mapa.",
+    "Las cifras se calculan para cada ámbito y no cambian al mover el mapa.",
   ),
   cambio(
     "2026-12-30",
@@ -211,7 +211,7 @@ const CAMBIOS: CambioPublicado[] = [
     [167, 172],
     "Se pueden cargar datos del catálogo en el mapa.",
   ),
-  cambio("2026-12-14", "novedad", GEM, [127], "Edificios en 3D de la zona Noroeste."),
+  cambio("2026-12-14", "novedad", GEM, [127], "Edificios en 3D del Noroeste."),
   cambio("2026-12-14", "novedad", MAPAS, [129], "Se puede elegir el mapa de fondo."),
   cambio(
     "2026-12-14",
@@ -343,7 +343,7 @@ const EXPLORADOR: FichaAplicacion = {
   alcance: {
     visible: [
       "Cubre todo el municipio de Córdoba.",
-      "Es un mapa plano: no muestra edificios ni fotografías en 3D.",
+      "Es un mapa plano: no tiene edificios en 3D ni fotografías en 3D.",
       "Para eso están el Gemelo urbano y la Vista aérea 3D.",
     ],
     detalle: [
@@ -391,32 +391,32 @@ const EXPLORADOR: FichaAplicacion = {
 };
 
 const GEMELO: FichaAplicacion = {
-  resumen: "Cifras, gráficos y datos de los edificios de tres zonas de Córdoba.",
+  resumen: "Cifras, gráficos y datos de edificios en tres ámbitos (áreas) de Córdoba.",
   tareas: [
     {
       titulo: "Resumir un ámbito",
       modulos: ["lod1"],
       pasos: [
-        "Elige una zona en «Ámbito»: cifras y gráficos pasan a describirla.",
-        "«Centrar en el ámbito» te lleva a ella.",
+        "En «Ámbito», elige uno: cifras y gráficos lo describen.",
+        "«Centrar en el ámbito» te lleva a él.",
       ],
     },
     {
       titulo: "Filtrar edificios desde los gráficos",
       modulos: ["lod1"],
       pasos: [
-        "Pulsa barras de «Uso prioritario» o «Inmuebles residenciales», o elige años en «Desde» y «Hasta».",
-        "El mapa destaca los que cumplen.",
-        "Quita un filtro con su etiqueta, o todos con «Quitar filtros».",
+        "En el móvil, pulsa «Ampliar» y elige gráfico: «Uso», «Residenciales» o «Construcción».",
+        "Pulsa barras de «Uso prioritario» o «Inmuebles residenciales», o elige «Desde» y «Hasta».",
+        "Verás los que cumplen. Quita filtros con sus etiquetas o «Quitar filtros».",
       ],
     },
     {
       titulo: "Filtrar edificios por una zona",
       modulos: ["lod1"],
       pasos: [
-        "En «2D», pulsa «Filtrar por zona», marca de 3 a 20 puntos y pulsa «Terminar».",
-        "Sin ratón, mueve el mapa con las flechas y añade puntos con Intro.",
-        "Quítala con la etiqueta «Zona dibujada» o «Quitar filtros».",
+        "En «2D», pulsa «Filtrar por zona», marca de 3 a 20 puntos y «Terminar».",
+        "Con teclado, mueve el mapa con flechas y añade puntos con Intro.",
+        "Quítala con «Zona dibujada» o «Quitar filtros».",
       ],
     },
     {
@@ -424,27 +424,27 @@ const GEMELO: FichaAplicacion = {
       modulos: ["lod1"],
       pasos: [
         "Pulsa «Ver en el mapa» en un gráfico.",
-        "En el móvil, elige «Uso», «Residenciales» o «Construcción».",
+        "En el móvil, tras «Ampliar», basta elegir gráfico.",
       ],
     },
     {
       titulo: "Consultar un edificio",
       modulos: ["lod1"],
       pasos: [
-        "Pulsa un edificio para ver su uso, año y altura.",
-        "Su ficha enlaza al Catastro (registro oficial de inmuebles) y a la fachada.",
+        "Pulsa un edificio: verás uso, año de construcción y altura.",
+        "Su ficha enlaza al Catastro (registro oficial de inmuebles) y a la foto de fachada.",
       ],
     },
     {
       titulo: "Alternar entre 2D y 3D",
       modulos: ["selector-vista"],
-      pasos: ["«2D» los muestra desde arriba y «3D», con volumen."],
+      pasos: ["«2D» muestra desde arriba; «3D», con volumen."],
     },
     {
       titulo: "Añadir datos del catálogo",
       modulos: ["catalogo"],
       pasos: [
-        "Pulsa «Catálogo» y «Cargar» junto a un recurso, es decir, una capa de datos.",
+        "Pulsa «Catálogo» y «Cargar» junto a un recurso (capa de datos).",
         "En «Cargados» puedes ocultarlo o ver su tabla.",
       ],
     },
@@ -453,7 +453,7 @@ const GEMELO: FichaAplicacion = {
       modulos: ["mediciones-2d"],
       pasos: [
         "En «2D», pulsa «Mediciones» y «Coord.», «Dist.», «Long.» o «Área».",
-        "Marca los puntos; en longitud y área, acaba con «Terminar».",
+        "Marca los puntos; longitud y área acaban con «Terminar».",
       ],
     },
     {
@@ -464,22 +464,22 @@ const GEMELO: FichaAplicacion = {
     {
       titulo: "Cambiar el mapa base",
       modulos: ["mapas-base"],
-      pasos: ["Pulsa «Mapa base» y elige el fondo."],
+      pasos: ["Elige el fondo en «Mapa base»."],
     },
     {
       titulo: "Compartir la vista",
       modulos: [],
       pasos: [
-        "Pulsa «Compartir» y «Copiar enlace»: incluye filtros y zona, no tus medidas.",
+        "Pulsa «Compartir» y «Copiar enlace»: incluye filtros y zona, no medidas, búsquedas ni colores.",
       ],
     },
   ],
   notaHerramientas:
-    "Cada gráfico ofrece «Ver datos en tabla». En el móvil, casi todas las herramientas están en «Herramientas».",
+    "Cada gráfico ofrece «Ver datos en tabla». En el móvil, casi todo está en «Herramientas».",
   alcance: {
     visible: [
-      "Cubre el Noroeste (zona piloto), Santa Cruz y el polígono Las Quemadas.",
-      "Incluye 2.198 edificios. Faltan 12, porque no hay datos de su altura.",
+      "Cubre el Noroeste (piloto), el núcleo de Santa Cruz y el polígono Las Quemadas.",
+      "Incluye 2.198 edificios. Faltan 12, sin datos de altura.",
       "El Noroeste se delimitó a mano: no es el distrito oficial.",
     ],
     detalle: [
@@ -494,10 +494,10 @@ const GEMELO: FichaAplicacion = {
   },
   datos: {
     visible: [
-      "Edificios: Catastro, con licencia propia.",
+      "Edificios: Catastro, licencia propia.",
       "Alturas: Instituto Geográfico Nacional (IGN), CC BY 4.0.",
       "Direcciones y barrios: Junta de Andalucía, CC BY 4.0.",
-      "Fondos: fotos PNOA y mapa del IGN (CC BY 4.0) y OpenStreetMap (ODbL 1.0).",
+      "Fondos: PNOA e IGN (CC BY 4.0), OpenStreetMap (ODbL 1.0).",
       "Catálogo: cada recurso indica autor y licencia.",
     ],
     detalle: [
@@ -512,14 +512,14 @@ const GEMELO: FichaAplicacion = {
   },
   limitaciones: {
     visible: [
-      "Los volúmenes son aproximados: no dibujan tejados ni patios.",
+      "Los volúmenes son aproximados: sin tejados ni patios detallados.",
       "El terreno se dibuja plano: no sirven para medir alturas con precisión.",
       "No está comprobado desde qué nivel se miden las alturas: no las combines con la Vista aérea 3D.",
-      "No es información oficial: no acredita la situación física, jurídica ni económica de un inmueble.",
-      "Las cifras no son una estadística oficial; los datos se publican para validarlos.",
-      "Con filtros, un gráfico puede sumar más que el total de edificios.",
+      "No es información ni estadística oficial y no acredita la situación física, jurídica ni económica de un inmueble.",
+      "Los datos se publican para validarlos.",
+      "Con filtros, las barras pueden sumar más que la cifra de edificios.",
       "Una zona cuenta los edificios cuyo centro queda dentro.",
-      "Las medidas son sobre el plano: no tienen en cuenta cuestas ni alturas.",
+      "Las medidas sobre el plano no tienen en cuenta cuestas ni alturas.",
     ],
     detalle: [
       LOD1_DATUM_NOTE,
@@ -535,7 +535,7 @@ const GEMELO: FichaAplicacion = {
     PLANIFICADO_TEMATICA,
     {
       texto:
-        "Ver cuánto hay en cada zona de los datos cargados, como paradas o carril bici.",
+        "Ver cuánto hay en cada ámbito de los datos cargados, como paradas o carril bici.",
       feature: "indicadores-recursos-ambito",
     },
     PLANIFICADO_DISTANCIA,
@@ -606,7 +606,7 @@ const VISTA_AEREA: FichaAplicacion = {
   limitaciones: {
     visible: [
       "La «Z devuelta por PNOA 3D» no es una altitud: no uses ese número como altura.",
-      "No se sabe en qué unidad está ni desde qué nivel se mide.",
+      "No se ha comprobado en qué unidad está ni desde qué nivel se mide.",
       "La consulta no mide: no da distancias, superficies ni alturas.",
       "Hoy no se pueden medir fachadas.",
       "Si el servicio del IGN falla, la aplicación avisa y el modelo puede no verse.",

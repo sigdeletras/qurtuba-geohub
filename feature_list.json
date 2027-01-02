@@ -2330,5 +2330,29 @@
     "notes": [
       "Nivel L1. Issue #351: https://github.com/sigdeletras/qurtuba-geohub/issues/351. Especificación docs/specs/fichas-aplicaciones.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Conviene hacerlo después de la entrega B de gemelo-filtros y antes de cargar-tematica-panel."
     ]
+  },
+  {
+    "id": "catalogo-ficha-busqueda",
+    "area": "catalogo",
+    "title": "Ficha de conjunto de datos más clara y búsqueda que señala el recurso",
+    "user_visible_behavior": "La ficha de un conjunto de datos muestra primero productor, fecha con su significado, licencia y ámbito, y deja plegada la tabla de recursos. La búsqueda indica qué recursos coinciden y enlaza a ellos.",
+    "depends_on": [
+      "catalogo-conjuntos-tematicos",
+      "alta-catalogo-openrta"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Productor, fecha, licencia y ámbito aparecen antes de los recursos.",
+      "Cada tarjeta conserva sus datos y acciones y añade el origen; la tabla queda plegada y completa.",
+      "Cada conjunto explica qué representa su fecha según la fuente; un test falla si falta alguno.",
+      "Las búsquedas de la especificación señalan los recursos previstos y enlazan a ellos con foco.",
+      "Los conjuntos devueltos, su orden, los filtros y las direcciones actuales no cambian, tampoco en los visores.",
+      "Teclado y anchos de 320, 375, 768 y 1280 px, sin errores en consola.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": [
+      "Nivel L1. Issue #357: https://github.com/sigdeletras/qurtuba-geohub/issues/357. Especificación docs/specs/catalogo-ficha-busqueda.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02."
+    ]
   }
 ]

@@ -1,0 +1,267 @@
+{
+  "id": "openrta-cordoba",
+  "titulo": "Oferta turística registrada (OPEN RTA)",
+  "descripcion": "Alojamientos y servicios turísticos del municipio de Córdoba inscritos en el Registro de Turismo de Andalucía, por categoría. La inscripción no demuestra actividad. La exactitud de la posición no está evaluada, varios registros comparten punto y algunas coordenadas se han corregido. Los registros sin coordenadas no se muestran, entre ellos todos los guías de turismo y la restauración. No se deben sumar a las capas de alojamiento y oficinas de turismo de DERA, que cubren parte de la misma realidad.",
+  "temas": [
+    "turismo"
+  ],
+  "productor": "Junta de Andalucía",
+  "ambito": [
+    "Municipio de Córdoba"
+  ],
+  "actualizado": "2026-12-28",
+  "licencia": {
+    "id": "CC-BY-4.0",
+    "nombre": "Creative Commons Atribución 4.0",
+    "url": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta"
+  },
+  "atribucion": "Fuente: OPEN RTA, Registro de Turismo de Andalucía. Junta de Andalucía",
+  "fuente_url": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta",
+  "formato": "GeoJSON",
+  "color": "#235ccd",
+  "recursos": [
+    {
+      "id": "viviendas-uso-turistico",
+      "nombre": "Viviendas de uso turístico",
+      "descripcion": "Viviendas de uso turístico inscritas. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada.",
+      "formato": "GeoJSON",
+      "archivo": "data/catalogo/openrta/openrta-cordoba/viviendas-uso-turistico.geojson",
+      "url_origen": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta",
+      "bytes": 5739764,
+      "sha256": "8c56763be9fe5e1664ab48e56bac1afb1201b32acb01a9e9d8b2b27301319b3e",
+      "entidades": 3192,
+      "geometria": [
+        "Point"
+      ],
+      "bbox": [
+        -4.927842,
+        37.734215,
+        -4.631537,
+        37.994643
+      ],
+      "transformaciones": [
+        "Consulta del 2027-01-02 a la API de OPEN RTA para el municipio de Córdoba; datos actualizados el 2026-12-28.",
+        "Selección por object_type_id 46: 3192 de 3213 registros. Descartados: 20 sin coordenadas, 0 mal formados y 1 exteriores al término municipal (DERA, T13_01_TerminoMunicipal).",
+        "Separador decimal restituido en 3 registros, marcados con coordenada_corregida; coord_x y coord_y conservan el valor original.",
+        "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 7 decimales.",
+        "Atributos de la fuente conservados sin cambios. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+      ]
+    },
+    {
+      "id": "establecimientos-hoteleros",
+      "nombre": "Establecimientos hoteleros",
+      "descripcion": "Hoteles, hostales, pensiones y otros establecimientos hoteleros inscritos. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada.",
+      "formato": "GeoJSON",
+      "archivo": "data/catalogo/openrta/openrta-cordoba/establecimientos-hoteleros.geojson",
+      "url_origen": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta",
+      "bytes": 206971,
+      "sha256": "870b6788d5d8347e739634afde02c09a1006547e8d4e6f5abb7c1bf3a3b5d934",
+      "entidades": 115,
+      "geometria": [
+        "Point"
+      ],
+      "bbox": [
+        -4.857376,
+        37.732601,
+        -4.636694,
+        37.950828
+      ],
+      "transformaciones": [
+        "Consulta del 2027-01-02 a la API de OPEN RTA para el municipio de Córdoba; datos actualizados el 2026-12-28.",
+        "Selección por object_type_id 1: 115 de 116 registros. Descartados: 0 sin coordenadas, 0 mal formados y 1 exteriores al término municipal (DERA, T13_01_TerminoMunicipal).",
+        "Separador decimal restituido en 0 registros, marcados con coordenada_corregida; coord_x y coord_y conservan el valor original.",
+        "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 7 decimales.",
+        "Atributos de la fuente conservados sin cambios. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+      ]
+    },
+    {
+      "id": "viviendas-turisticas-alojamiento-rural",
+      "nombre": "Viviendas turísticas de alojamiento rural",
+      "descripcion": "Viviendas turísticas de alojamiento rural inscritas. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada.",
+      "formato": "GeoJSON",
+      "archivo": "data/catalogo/openrta/openrta-cordoba/viviendas-turisticas-alojamiento-rural.geojson",
+      "url_origen": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta",
+      "bytes": 137033,
+      "sha256": "a2f4f1c1c3565ca2ccbccb78f0d329980cf27d9306c68bba200bf6525e0fd08d",
+      "entidades": 75,
+      "geometria": [
+        "Point"
+      ],
+      "bbox": [
+        -4.928246,
+        37.830765,
+        -4.666355,
+        38.007857
+      ],
+      "transformaciones": [
+        "Consulta del 2027-01-02 a la API de OPEN RTA para el municipio de Córdoba; datos actualizados el 2026-12-28.",
+        "Selección por object_type_id 11: 75 de 82 registros. Descartados: 4 sin coordenadas, 0 mal formados y 3 exteriores al término municipal (DERA, T13_01_TerminoMunicipal).",
+        "Separador decimal restituido en 1 registros, marcados con coordenada_corregida; coord_x y coord_y conservan el valor original.",
+        "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 7 decimales.",
+        "Atributos de la fuente conservados sin cambios. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+      ]
+    },
+    {
+      "id": "apartamentos-turisticos",
+      "nombre": "Apartamentos turísticos",
+      "descripcion": "Apartamentos turísticos inscritos. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada.",
+      "formato": "GeoJSON",
+      "archivo": "data/catalogo/openrta/openrta-cordoba/apartamentos-turisticos.geojson",
+      "url_origen": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta",
+      "bytes": 124846,
+      "sha256": "2f03e6d87f4a4f1626b4d0f6cc242b05a2d07c309124f21f689debf6615c1bde",
+      "entidades": 69,
+      "geometria": [
+        "Point"
+      ],
+      "bbox": [
+        -4.814107,
+        37.870368,
+        -4.744595,
+        37.937667
+      ],
+      "transformaciones": [
+        "Consulta del 2027-01-02 a la API de OPEN RTA para el municipio de Córdoba; datos actualizados el 2026-12-28.",
+        "Selección por object_type_id 2: 69 de 70 registros. Descartados: 1 sin coordenadas, 0 mal formados y 0 exteriores al término municipal (DERA, T13_01_TerminoMunicipal).",
+        "Separador decimal restituido en 0 registros, marcados con coordenada_corregida; coord_x y coord_y conservan el valor original.",
+        "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 7 decimales.",
+        "Atributos de la fuente conservados sin cambios. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+      ]
+    },
+    {
+      "id": "casas-rurales",
+      "nombre": "Casas rurales",
+      "descripcion": "Casas rurales inscritas. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada.",
+      "formato": "GeoJSON",
+      "archivo": "data/catalogo/openrta/openrta-cordoba/casas-rurales.geojson",
+      "url_origen": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta",
+      "bytes": 19684,
+      "sha256": "1046692a75256d7fead9219bf87a872d56e0595b84324f875eaeaf0fff35e880",
+      "entidades": 11,
+      "geometria": [
+        "Point"
+      ],
+      "bbox": [
+        -4.937377,
+        37.827537,
+        -4.771019,
+        37.969713
+      ],
+      "transformaciones": [
+        "Consulta del 2027-01-02 a la API de OPEN RTA para el municipio de Córdoba; datos actualizados el 2026-12-28.",
+        "Selección por object_type_id 4: 11 de 13 registros. Descartados: 1 sin coordenadas, 0 mal formados y 1 exteriores al término municipal (DERA, T13_01_TerminoMunicipal).",
+        "Separador decimal restituido en 0 registros, marcados con coordenada_corregida; coord_x y coord_y conservan el valor original.",
+        "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 7 decimales.",
+        "Atributos de la fuente conservados sin cambios. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+      ]
+    },
+    {
+      "id": "agencias-viajes",
+      "nombre": "Agencias de viajes y sucursales",
+      "descripcion": "Agencias de viajes y sucursales inscritas. Solo una pequeña parte de las inscritas tiene coordenadas: no representan al sector. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada.",
+      "formato": "GeoJSON",
+      "archivo": "data/catalogo/openrta/openrta-cordoba/agencias-viajes.geojson",
+      "url_origen": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta",
+      "bytes": 3680,
+      "sha256": "f3423daa13c403b494e7c3c078baab07d12ef35ef2f7e9a78aca9097ae091e1a",
+      "entidades": 2,
+      "geometria": [
+        "Point"
+      ],
+      "bbox": [
+        -4.795849,
+        37.874679,
+        -4.780919,
+        37.887247
+      ],
+      "transformaciones": [
+        "Consulta del 2027-01-02 a la API de OPEN RTA para el municipio de Córdoba; datos actualizados el 2026-12-28.",
+        "Selección por object_type_id 6, 13: 2 de 14 registros. Descartados: 11 sin coordenadas, 0 mal formados y 1 exteriores al término municipal (DERA, T13_01_TerminoMunicipal).",
+        "Separador decimal restituido en 0 registros, marcados con coordenada_corregida; coord_x y coord_y conservan el valor original.",
+        "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 7 decimales.",
+        "Atributos de la fuente conservados sin cambios. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+      ]
+    },
+    {
+      "id": "oficinas-turismo",
+      "nombre": "Oficinas de turismo",
+      "descripcion": "Oficinas de turismo inscritas. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada.",
+      "formato": "GeoJSON",
+      "archivo": "data/catalogo/openrta/openrta-cordoba/oficinas-turismo.geojson",
+      "url_origen": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta",
+      "bytes": 3884,
+      "sha256": "622d7b22a4967acb1d8b5827bd5dd926bf4c48f2efcec0fbd7081d276b7f3c3c",
+      "entidades": 2,
+      "geometria": [
+        "Point"
+      ],
+      "bbox": [
+        -4.778998,
+        37.877955,
+        -4.778939,
+        37.878025
+      ],
+      "transformaciones": [
+        "Consulta del 2027-01-02 a la API de OPEN RTA para el municipio de Córdoba; datos actualizados el 2026-12-28.",
+        "Selección por object_type_id 7: 2 de 2 registros. Descartados: 0 sin coordenadas, 0 mal formados y 0 exteriores al término municipal (DERA, T13_01_TerminoMunicipal).",
+        "Separador decimal restituido en 0 registros, marcados con coordenada_corregida; coord_x y coord_y conservan el valor original.",
+        "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 7 decimales.",
+        "Atributos de la fuente conservados sin cambios. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+      ]
+    },
+    {
+      "id": "campamentos-turismo",
+      "nombre": "Campamentos de turismo",
+      "descripcion": "Campamentos de turismo inscritos. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada.",
+      "formato": "GeoJSON",
+      "archivo": "data/catalogo/openrta/openrta-cordoba/campamentos-turismo.geojson",
+      "url_origen": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta",
+      "bytes": 1932,
+      "sha256": "c1b64b564e71738460e2d3752c8996dac3816f21532b78befbd89ebe1e35cd75",
+      "entidades": 1,
+      "geometria": [
+        "Point"
+      ],
+      "bbox": [
+        -4.813623,
+        37.959847,
+        -4.813623,
+        37.959847
+      ],
+      "transformaciones": [
+        "Consulta del 2027-01-02 a la API de OPEN RTA para el municipio de Córdoba; datos actualizados el 2026-12-28.",
+        "Selección por object_type_id 3: 1 de 1 registros. Descartados: 0 sin coordenadas, 0 mal formados y 0 exteriores al término municipal (DERA, T13_01_TerminoMunicipal).",
+        "Separador decimal restituido en 0 registros, marcados con coordenada_corregida; coord_x y coord_y conservan el valor original.",
+        "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 7 decimales.",
+        "Atributos de la fuente conservados sin cambios. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+      ]
+    },
+    {
+      "id": "puntos-informacion-turistica",
+      "nombre": "Puntos de información turística",
+      "descripcion": "Puntos de información turística inscritos. La inscripción no demuestra actividad y la exactitud de la posición no está evaluada.",
+      "formato": "GeoJSON",
+      "archivo": "data/catalogo/openrta/openrta-cordoba/puntos-informacion-turistica.geojson",
+      "url_origen": "https://www.juntadeandalucia.es/datosabiertos/portal/dataset/openrta",
+      "bytes": 1885,
+      "sha256": "25cbf6dd3c6914332802d3ea34e7db7c599269d5e69e5f2160a2951eeb73300e",
+      "entidades": 1,
+      "geometria": [
+        "Point"
+      ],
+      "bbox": [
+        -4.779553,
+        37.884293,
+        -4.779553,
+        37.884293
+      ],
+      "transformaciones": [
+        "Consulta del 2027-01-02 a la API de OPEN RTA para el municipio de Córdoba; datos actualizados el 2026-12-28.",
+        "Selección por object_type_id 12: 1 de 1 registros. Descartados: 0 sin coordenadas, 0 mal formados y 0 exteriores al término municipal (DERA, T13_01_TerminoMunicipal).",
+        "Separador decimal restituido en 0 registros, marcados con coordenada_corregida; coord_x y coord_y conservan el valor original.",
+        "Reproyección de EPSG:25830 (ETRS89 / UTM 30N) a EPSG:4326 (WGS84), con 7 decimales.",
+        "Atributos de la fuente conservados sin cambios. Versión del pipeline: qurtuba-geohub-data 0.1.0."
+      ]
+    }
+  ]
+}

@@ -234,3 +234,53 @@ Revisar las fichas para orientarlas más claramente a lo que el usuario puede ha
 - Valorar la creación o activación de un canal de YouTube.
 - Valorar un canal o espacio de comunidad en Discord.
 
+
+
+## Evaluación y mejora del flujo de desarrollo agéntico
+
+Tras el lanzamiento de la primera versión estable de Qurtuba GeoHub, realizar una evaluación retrospectiva del proceso de desarrollo asistido por IA para identificar mejoras en la metodología SDD, la selección de herramientas y modelos, la organización del trabajo y los mecanismos de control. El análisis debe abarcar el ciclo completo, no solo la calidad del código generado.
+
+**Objetivo:** convertir la experiencia acumulada durante la construcción de la v1 en evidencias y propuestas concretas para que las siguientes iteraciones sean más eficientes, previsibles y mantenibles, sin reducir la calidad técnica, la trazabilidad ni la supervisión humana.
+
+### Ámbitos de análisis
+
+- **Skills y procedimientos:** inventariar las skills que han intervenido, cuándo se han utilizado y qué aportación han tenido. Detectar usos innecesarios, solapamientos, carencias y tareas repetitivas que podrían justificar una nueva skill o la mejora de una existente. Distinguir entre skills disponibles, invocadas y realmente útiles.
+- **Modelos y proveedores:** identificar los modelos utilizados en cada tipo de tarea y valorar su idoneidad para análisis, especificación, programación, depuración, revisión, validación y documentación. Considerar calidad del resultado, correcciones humanas, latencia, límites de contexto, disponibilidad y coste. No atribuir un resultado a un modelo si no existe registro fiable de esa utilización.
+- **Flujo de desarrollo:** reconstruir las fases efectivas desde el registro del Issue hasta la integración de la PR. Localizar esperas, bloqueos, retrabajo, cambios de alcance, validaciones repetidas, dependencias y pasos que hayan ralentizado o detenido el trabajo.
+- **Issues:** evaluar la claridad y suficiencia de sus descripciones, contexto, alcance, exclusiones, criterios de aceptación, dependencias y evidencias. Identificar qué información inicial evita preguntas e iteraciones posteriores y qué contenido resulta redundante.
+- **Pull Requests:** analizar tipologías, tamaño, número de archivos y cambios, duración hasta la integración, rondas de revisión, correcciones solicitadas, fallos de CI y causas de bloqueo. Valorar si la granularidad de las PR facilita la revisión humana y el trabajo de los agentes.
+- **GitHub como soporte del desarrollo agéntico:** revisar el aprovechamiento de Issues, formularios, etiquetas, Projects, PR, plantillas, GitHub Actions, checks, artefactos, búsquedas, enlaces de trazabilidad y automatizaciones. Identificar capacidades infrautilizadas y automatizaciones seguras que reduzcan coordinación manual.
+- **Validación y control humano:** comprobar qué defectos detectan los tests y la CI, cuáles aparecen en revisión humana o validación independiente y cuáles llegan a fases posteriores. Evaluar la relación entre nivel L0/L1/L2, controles aplicados y resultados.
+- **Documentación y continuidad:** valorar la trazabilidad entre Issue, feature_list.json, especificación, ADR, PR y PROGRESS.md; detectar duplicidades, información desactualizada y pérdidas de contexto entre sesiones.
+
+### Método y evidencias
+
+Construir una línea base a partir de la información disponible en GitHub y en los registros de desarrollo: Issues y sus eventos, PR y revisiones, commits, ejecuciones de Actions, incidencias de CI, estados del backlog, documentación y registros de uso de agentes o skills cuando existan. Combinar métricas cuantitativas con una revisión cualitativa de una muestra representativa de tareas sencillas, features convencionales y cambios complejos.
+
+Indicadores posibles:
+
+- Tiempo transcurrido entre apertura, autorización, inicio de implementación, primera PR, resolución de bloqueos y merge.
+- Tiempo de espera frente a tiempo de trabajo activo, cuando pueda distinguirse con evidencia.
+- Número de iteraciones de implementación y revisión, comentarios de cambios y actualizaciones de PR.
+- Frecuencia y duración de fallos de CI, causas recurrentes y número de ejecuciones hasta superar los checks.
+- Tamaño y distribución de las PR por tipología y nivel de cambio.
+- Skills y modelos utilizados por tarea, tasa de reutilización y valoración de utilidad, si hay registros suficientes.
+- Retrabajo atribuible a requisitos incompletos, especificaciones ambiguas, errores de implementación o validaciones insuficientes.
+
+Las métricas deben interpretarse con contexto: el tiempo de una PR puede incluir esperas humanas, y el tamaño de un diff no representa por sí solo su complejidad. No se debe equiparar actividad registrada con esfuerzo real ni inventar tiempos, costes o atribuciones que no puedan reconstruirse. Si faltan datos, señalar la limitación y proponer una instrumentación ligera para las siguientes iteraciones, evitando registrar cada interacción rutinaria.
+
+### Resultados esperados
+
+- Diagnóstico del flujo actual, con fortalezas, fricciones y causas principales de bloqueo o retrabajo.
+- Matriz de adecuación de modelos y herramientas por tipo de tarea, basada en evidencias y con sus limitaciones.
+- Inventario de skills utilizadas y propuestas justificadas de creación, consolidación o retirada.
+- Recomendaciones para mejorar formularios y plantillas de Issues y PR, así como los criterios de aceptación y la información de validación.
+- Propuestas de mejora en GitHub: etiquetas, vistas de Projects, automatizaciones, workflows, checks y trazabilidad entre artefactos.
+- Ajustes propuestos al procedimiento SDD y a la clasificación L0/L1/L2, sin rebajar controles de calidad ni aprobación humana.
+- Hoja de ruta priorizada de mejoras, diferenciando cambios de bajo esfuerzo, experimentos y decisiones que requieran revisión o ADR.
+
+### Criterios de aplicación
+
+La evaluación se realizará después de disponer de una v1 publicada y de un volumen de trabajo suficiente para observar patrones. Las recomendaciones no se aplicarán automáticamente: se contrastarán con el mantenedor y, cuando afecten a procedimientos normativos, arquitectura, permisos o controles, se tramitarán mediante la documentación, Issue y PR correspondientes. Las conclusiones deberán distinguir datos observados, interpretaciones e hipótesis.
+
+**Estado:** idea de evaluación posterior al lanzamiento de la v1. No modifica el flujo de desarrollo vigente ni aprueba nuevas skills, modelos, herramientas o automatizaciones.

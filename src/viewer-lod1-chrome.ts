@@ -21,6 +21,7 @@ export function renderLod1Filtros(): string {
       <p class="gemelo-filtros-cuenta" data-filtros-cuenta></p>
       <p class="gemelo-filtros-vacio" data-filtros-vacio hidden>Ningún edificio cumple todos los filtros.</p>
       <ul class="gemelo-filtros-lista" data-filtros-lista></ul>
+      <p class="gemelo-nota gemelo-filtros-zona" data-filtros-zona hidden>Se incluyen los edificios cuyo punto central está dentro de la zona. La huella de un edificio puede quedar parcialmente fuera.</p>
       <button type="button" class="gemelo-boton" data-filtros-quitar>Quitar filtros</button>
     </section>
   `;

@@ -8,12 +8,13 @@ export function renderShareToggle(): string {
   return `<button type="button" class="tool-button" id="share-toggle" aria-expanded="false" aria-controls="share-panel" aria-label="Compartir esta vista" title="Compartir">${SHARE_ICON}<span class="tool-label">Compartir</span></button>`;
 }
 
-export function renderSharePanel(): string {
+/** Con `conZona` (Gemelo urbano) reserva el aviso de que el enlace lleva la zona. */
+export function renderSharePanel({ conZona = false } = {}): string {
   return `
     <section class="share-panel" id="share-panel" role="group" aria-label="Compartir vista" hidden>
       ${renderPanelHead("Compartir vista", "share-panel", "el panel de compartir")}
       <label class="share-label" for="share-url">Enlace a esta vista</label>
-      <input class="share-url" id="share-url" type="text" readonly spellcheck="false">
+      <input class="share-url" id="share-url" type="text" readonly spellcheck="false">${conZona ? `<p class="share-note share-zona" id="share-zona" hidden>El enlace incluye la zona dibujada.</p>` : ""}
       <div class="share-actions">
         <button type="button" class="share-action" id="share-copy">${icono("copy")}<span>Copiar enlace</span></button>
         <button type="button" class="share-action" id="share-send" hidden>${SHARE_ICON}<span>Enviar</span></button>
@@ -31,6 +32,8 @@ export function setupSharePanel(
   options: {
     /** Enlace absoluto con el estado actual del visor. */
     crearEnlace: () => string;
+    /** El enlace lleva una zona dibujada. */
+    incluyeZona?: () => boolean;
     /** Se llama antes de abrir: el resto de paneles aún conserva su estado. */
     onOpen?: () => void;
   },
@@ -53,9 +56,16 @@ export function setupSharePanel(
     }
   };
 
+  const avisoZona = root.querySelector<HTMLElement>("#share-zona");
+
   const actualizar = (): string => {
     const enlace = options.crearEnlace();
     field.value = enlace;
+    if (avisoZona) {
+      avisoZona.hidden = !options.incluyeZona?.();
+      if (avisoZona.hidden) copy.removeAttribute("aria-describedby");
+      else copy.setAttribute("aria-describedby", avisoZona.id);
+    }
     return enlace;
   };
 

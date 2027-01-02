@@ -626,8 +626,11 @@ export function setupViewerSearch(
     options.onResultChange?.(result);
   };
 
+  /** Midiendo o dibujando una zona, los puntos del mapa no abren el popup. */
   const measurementActive = (): boolean =>
-    root.querySelector('[data-measure-mode][aria-pressed="true"]') !== null;
+    root.querySelector(
+      '[data-measure-mode][aria-pressed="true"], #zona-panel.is-dibujando',
+    ) !== null;
 
   const openPopup = (encajar = false): void => {
     if (!selected || activeView === "3d" || measurementActive()) return;

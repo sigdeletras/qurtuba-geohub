@@ -2,23 +2,45 @@
  * Filtros del Gemelo urbano (spec `gemelo-filtros`): modelo y reglas. Lógica pura, sin
  * DOM ni mapa; el estado lo guarda `viewer.ts`.
  */
+import {
+  centroideUtm30,
+  isValidSimplePolygon,
+  projectCoordinates,
+  projectToUtm30,
+  puntoEnPoligono,
+  type GeometriaPoligonal,
+  type MeasurementCoordinate,
+  type ProjectedCoordinate,
+} from "./viewer-geometry";
 import { LOD1_USE_LEGEND, isLod1Use, type Lod1Use } from "./viewer-lod1-legend";
 import { lod1Clase, type Lod1DwellingScale } from "./viewer-lod1-scale";
 
 /** Rango de décadas seguidas, cada una por su primer año (1990 y 2000: 1990–2009). */
 export type Lod1Decadas = { desde: number; hasta: number };
 
+/** Vértices `[lon, lat]` de la zona dibujada, con 6 decimales y sin repetir el primero. */
+export type Lod1Zona = readonly MeasurementCoordinate[];
+
+export const LOD1_ZONA_MINIMO = 3;
+export const LOD1_ZONA_MAXIMO = 20;
+
 export type Lod1Filtros = {
   usos: readonly Lod1Use[];
   /** Tramos de inmuebles residenciales, por su `categoria`. */
   tramos: readonly string[];
   decadas: Lod1Decadas | null;
+  zona: Lod1Zona | null;
 };
 
-export const LOD1_SIN_FILTROS: Lod1Filtros = { usos: [], tramos: [], decadas: null };
+export const LOD1_SIN_FILTROS: Lod1Filtros = {
+  usos: [],
+  tramos: [],
+  decadas: null,
+  zona: null,
+};
 
 /** Nombres de los parámetros del enlace, en el orden en que se escriben. */
-export const LOD1_FILTRO_CLAVES = ["uso", "inmuebles", "construccion"] as const;
+export const LOD1_FILTRO_CLAVES = ["uso", "inmuebles", "construccion", "zona"] as const;
 
 export type Lod1FiltroClave = (typeof LOD1_FILTRO_CLAVES)[number];
 
@@ -33,8 +55,59 @@ type Propiedades = {
 
 export function hayFiltros(filtros: Lod1Filtros): boolean {
   return (
-    filtros.usos.length > 0 || filtros.tramos.length > 0 || filtros.decadas !== null
+    filtros.usos.length > 0 ||
+    filtros.tramos.length > 0 ||
+    filtros.decadas !== null ||
+    filtros.zona !== null
   );
+}
+
+/** El enlace lleva 6 decimales: los vértices se redondean así al ponerlos. */
+export function redondearVertice([
+  lon,
+  lat,
+]: MeasurementCoordinate): MeasurementCoordinate {
+  return [Number(lon.toFixed(6)), Number(lat.toFixed(6))];
+}
+
+/** Por qué no vale una zona, para el dibujo y el enlace; `null` si vale. */
+export function motivoZonaNoValida(vertices: Lod1Zona): string | null {
+  if (vertices.length < LOD1_ZONA_MINIMO) {
+    return `La zona necesita al menos ${LOD1_ZONA_MINIMO} vértices.`;
+  }
+  if (vertices.length > LOD1_ZONA_MAXIMO) {
+    return `La zona admite como máximo ${LOD1_ZONA_MAXIMO} vértices.`;
+  }
+  try {
+    vertices.forEach(projectToUtm30);
+  } catch {
+    return "Hay vértices fuera de la zona de trabajo (UTM 30N).";
+  }
+  if (new Set(vertices.map((vertice) => vertice.join())).size < vertices.length) {
+    return "Hay vértices repetidos.";
+  }
+  return isValidSimplePolygon([...vertices])
+    ? null
+    : "Los lados se cruzan o la zona no tiene superficie.";
+}
+
+/** Centroide de cada huella, calculado una sola vez, al aplicar la primera zona. */
+const centroides = new WeakMap<GeometriaPoligonal, ProjectedCoordinate>();
+const zonasProyectadas = new WeakMap<Lod1Zona, ProjectedCoordinate[]>();
+
+/** Regla 7: dentro de la zona si lo está el centroide de la huella. */
+function dentroDeZona(geometry: GeometriaPoligonal, zona: Lod1Zona): boolean {
+  let centroide = centroides.get(geometry);
+  if (!centroide) {
+    centroide = centroideUtm30(geometry);
+    centroides.set(geometry, centroide);
+  }
+  let vertices = zonasProyectadas.get(zona);
+  if (!vertices) {
+    vertices = projectCoordinates([...zona]);
+    zonasProyectadas.set(zona, vertices);
+  }
+  return puntoEnPoligono(centroide, vertices);
 }
 
 /** Los usos no reconocidos cuentan como «sin uso declarado», como en el gráfico. */
@@ -100,13 +173,13 @@ export function lod1TramoDe(
 
 /**
  * Dentro de un filtro las categorías se suman; entre filtros se cruzan. `excluir` deja
- * fuera el filtro propio de un gráfico.
+ * fuera el filtro propio de un gráfico. La zona no es de ningún gráfico: se aplica siempre.
  */
 export function cumpleFiltros(
-  properties: Propiedades,
+  { geometry, properties }: { geometry: GeometriaPoligonal; properties: Propiedades },
   filtros: Lod1Filtros,
   tramos: readonly Lod1Tramo[],
-  excluir?: Lod1FiltroClave,
+  excluir?: Exclude<Lod1FiltroClave, "zona">,
 ): boolean {
   if (
     excluir !== "uso" &&
@@ -124,7 +197,8 @@ export function cumpleFiltros(
     const { desde, hasta } = filtros.decadas;
     if (year === null || year < desde || year > hasta + 9) return false;
   }
-  return true;
+  // Al final: es la comprobación más cara.
+  return !filtros.zona || dentroDeZona(geometry, filtros.zona);
 }
 
 /** Añade la categoría o, si ya estaba, la quita. */
@@ -186,6 +260,21 @@ function leerDecadas(texto: string, decadas: readonly number[]): Lod1Decadas | n
     : null;
 }
 
+/** Número decimal sin exponente ni huecos. */
+const DECIMAL = /^-?\d+(\.\d+)?$/;
+
+function leerZona(texto: string): Lod1Zona | null {
+  const partes = texto.split(",");
+  if (partes.length % 2 !== 0 || !partes.every((parte) => DECIMAL.test(parte))) {
+    return null;
+  }
+  const vertices: MeasurementCoordinate[] = [];
+  for (let i = 0; i < partes.length; i += 2) {
+    vertices.push(redondearVertice([Number(partes[i]), Number(partes[i + 1])]));
+  }
+  return motivoZonaNoValida(vertices) === null ? vertices : null;
+}
+
 /** Valida cada parámetro por separado: uno con algo no válido se ignora entero. */
 export function leerLod1Filtros(
   texto: Lod1FiltrosTexto,
@@ -210,8 +299,9 @@ export function leerLod1Filtros(
     ),
   );
   const decadas = leer("construccion", (valor) => leerDecadas(valor, opciones.decadas));
+  const zona = leer("zona", leerZona);
   return {
-    filtros: { usos: usos ?? [], tramos: tramos ?? [], decadas },
+    filtros: { usos: usos ?? [], tramos: tramos ?? [], decadas, zona },
     invalidos,
   };
 }
@@ -232,6 +322,11 @@ export function serializarLod1Filtros(
   if (marcados.length > 0) texto.inmuebles = marcados.join(",");
   if (filtros.decadas) {
     texto.construccion = `${filtros.decadas.desde}-${filtros.decadas.hasta + 9}`;
+  }
+  if (filtros.zona) {
+    texto.zona = filtros.zona
+      .flatMap((vertice) => vertice.map((valor) => valor.toFixed(6)))
+      .join(",");
   }
   return texto;
 }

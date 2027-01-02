@@ -165,7 +165,7 @@ const FICHA_GEMELO: FichaAplicacion = {
     "Elige un ámbito en la cabecera: los indicadores y gráficos resumen ese ámbito y no cambian al mover el mapa; cada gráfico tiene su «Ver datos en tabla».",
     "Usa «Centrar en el ámbito», junto al zoom del mapa, para volver a encuadrarlo.",
     "Usa el buscador, el mapa base, Catálogo y Mediciones (en 2D) como en el Explorador. Para ver el territorio sin edificios, usa el Explorador.",
-    "Pulsa Compartir para copiar un enlace a la vista actual: encuadre, giro e inclinación, mapa base, recursos del catálogo, temática y ámbito.",
+    "Pulsa Compartir para copiar un enlace a la vista actual: encuadre, giro e inclinación, mapa base, recursos del catálogo, temática, ámbito y filtros, incluida la zona dibujada.",
   ],
   alcance: [
     ...EDIFICIOS_NOROESTE.contenidoFicha.alcance.filter(

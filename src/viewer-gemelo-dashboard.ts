@@ -29,6 +29,7 @@ import {
   renderLod1Indicadores,
 } from "./viewer-lod1-chrome";
 import { renderSharePanel, renderShareToggle } from "./viewer-share-panel";
+import { renderZoneCross, renderZonePanel, renderZoneToggle } from "./viewer-zone-draw";
 
 /** Fragmentos comunes que compone `viewer.ts` para las tres aplicaciones. */
 export type PiezasGemelo = {
@@ -86,6 +87,7 @@ export function renderGemeloLayout(
                 mediciones: tieneModulo(app, "mediciones-2d"),
                 consulta: false,
               })}
+              ${renderZoneToggle()}
               ${renderShareToggle()}
               ${tieneModulo(app, "selector-vista") ? renderViewControl(estado.vista) : ""}
             </div>
@@ -98,10 +100,11 @@ export function renderGemeloLayout(
                     ${tieneModulo(app, "buscador") ? renderSearchPanel() : ""}
                     ${tieneModulo(app, "mapas-base") ? renderBasemapPanel() : ""}
                     ${tieneModulo(app, "catalogo") ? renderCatalogoPaneles() : ""}
-                    ${renderSharePanel()}
+                    ${renderSharePanel({ conZona: true })}
                     <div class="viewer-menu-panels">${piezas.menuPanels}</div>
                     ${tieneModulo(app, "buscador") ? renderSelectedResult() : ""}
                     ${piezas.contextPanels}
+                    ${renderZonePanel()}
                   </div>
                 </div>
                 <p class="viewer-status visually-hidden" id="viewer-status" role="status" aria-live="polite">
@@ -109,6 +112,7 @@ export function renderGemeloLayout(
                 </p>
               </div>
               <div class="viewer-map" id="cordoba-map" aria-label="Mapa navegable de Córdoba"></div>
+              ${renderZoneCross()}
               ${renderLod1ControlesMapa()}
               ${renderLod1AvisoFiltros()}
               ${aviso}
@@ -406,7 +410,11 @@ function setupPanelEstrecho(
     const id = abierto(control) ? control.getAttribute("aria-controls") : null;
     const panel = id ? root.querySelector<HTMLElement>(`#${id}`) : null;
     if (!panel) return false;
-    if (!panel.contains(document.activeElement)) {
+    // Al empezar a dibujar la zona, el foco ya está en el mapa.
+    if (
+      !panel.contains(document.activeElement) &&
+      document.activeElement !== map.getCanvas()
+    ) {
       panel.tabIndex = -1;
       panel.focus();
     }

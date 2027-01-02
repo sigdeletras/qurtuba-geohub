@@ -43,6 +43,10 @@ const TRAZOS = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
   "attribute-table":
     '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  "draw-zone":
+    '<path d="M8 6h8M18 7l-1 10M14 18l-6-2M6 14V8"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="16" cy="19" r="2"/><circle cx="6" cy="16" r="2"/>',
+  "add-center-vertex":
+    '<circle cx="12" cy="12" r="2"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',
   expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
 } as const;
 

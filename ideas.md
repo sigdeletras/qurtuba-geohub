@@ -35,8 +35,8 @@ Para añadir una idea, usa el siguiente código libre y crea su fila. Los códig
 | ID-019 | Artículos: aplicaciones disponibles | Por decidir | No iniciada | `cuaderno` | — | — |
 | ID-020 | Mejorar las descripciones de los datasets | Por decidir | No iniciada | `catalogo` | `data-quality` | #185 resumió la presentación de los textos, no su contenido |
 | ID-021 | Acceso «Ver en el visor» desde el catálogo | Aceptada | Implementada | `catalogo` | `ux` | «Visualizar en el visor» en cada recurso (`src/catalogo.ts`) y tema completo en #293 |
-| ID-022 | Orden y jerarquía de los metadatos | Por decidir | No iniciada | `catalogo` | `ux` | #357, especificación propuesta: `docs/specs/catalogo-ficha-busqueda.md` |
-| ID-023 | Visibilidad de la fecha del dato | Por decidir | Parcial | `catalogo` | `ux`, `data-quality` | La fecha de actualización ya aparece en el listado y la ficha. Falta destacarla y distinguirla de otras fechas. #357, especificación propuesta: `docs/specs/catalogo-ficha-busqueda.md` |
+| ID-022 | Orden y jerarquía de los metadatos | Por decidir | Implementada | `catalogo` | `ux` | #357: la ficha muestra primero productor, fecha, licencia y ámbito (`docs/specs/catalogo-ficha-busqueda.md`) |
+| ID-023 | Visibilidad de la fecha del dato | Por decidir | Implementada | `catalogo` | `ux`, `data-quality` | #357: listado y ficha etiquetan la fecha según la fuente y la ficha la explica. El panel Catálogo de los visores no cambia |
 | ID-024 | Gemelo urbano: filtros | Aceptada | En curso | `gemelo` | — | #269. Filtros desde los gráficos integrados (PR #348); falta la zona dibujada |
 | ID-025 | Gemelo urbano: carga de capas temáticas | Aceptada | Especificada | `explorador`, `gemelo` | — | #317, `docs/specs/cargar-tematica-panel.md` |
 | ID-026 | Gemelo urbano: contadores de recursos cargados | Aceptada | Especificada | `gemelo` | — | #318, `docs/specs/indicadores-recursos-ambito.md` |

@@ -13,7 +13,7 @@ import {
   filtrarDatasets,
   filtrosDesdeUrl,
   formatearBytes,
-  formatearFecha,
+  recursosCoincidentes,
   urlCatalogo,
   urlVisorRecurso,
   urlVisorTema,
@@ -24,6 +24,7 @@ import {
   type Recurso,
   type Tema,
 } from "./catalogo-data";
+import { significadoFecha, textoFecha } from "./catalogo-fechas";
 import { renderSiteFooter } from "./footer";
 import { renderSiteHeader } from "./site-chrome";
 
@@ -115,6 +116,35 @@ function renderTemas(catalogo: Catalogo, filtros: Filtros): string {
     .join("");
 }
 
+const COINCIDENCIAS_VISIBLES = 3;
+
+function renderCoincidencias(dataset: Dataset, filtros: Filtros): string {
+  const coincidencias = recursosCoincidentes(dataset, filtros.texto);
+  if (!coincidencias) return "";
+  const enlaces = coincidencias.recursos.map(
+    (recurso) =>
+      `<li><a href="${urlCatalogo(filtros, dataset.id, recurso.id)}" data-nav>${escapar(recurso.nombre)}</a></li>`,
+  );
+  const resto = enlaces.slice(COINCIDENCIAS_VISIBLES);
+  const titulo =
+    coincidencias.por === "nombre"
+      ? "Recursos que coinciden:"
+      : "Mencionado en la descripción de:";
+  return `
+      <div class="cat-matches">
+        <p class="cat-matches__title">${titulo}</p>
+        <ul>${enlaces.slice(0, COINCIDENCIAS_VISIBLES).join("")}</ul>${
+          resto.length > 0
+            ? `
+        <details>
+          <summary>${resto.length === 1 ? "Ver otro" : `Ver otros ${resto.length}`}</summary>
+          <ul>${resto.join("")}</ul>
+        </details>`
+            : ""
+        }
+      </div>`;
+}
+
 function renderTarjetaDataset(
   catalogo: Catalogo,
   dataset: Dataset,
@@ -127,11 +157,11 @@ function renderTarjetaDataset(
   return `
     <li class="cat-card">
       <h3><a href="${urlCatalogo(filtros, dataset.id)}" data-nav>${escapar(dataset.titulo)}</a></h3>
-      <p>${escapar(dataset.descripcion)}</p>
+      <p>${escapar(dataset.descripcion)}</p>${renderCoincidencias(dataset, filtros)}
       <ul class="cat-chips" aria-label="Temáticas">${temas}</ul>
       <p class="cat-card__meta">
         ${escapar(dataset.productor)} · ${n} ${n === 1 ? "recurso" : "recursos"} ·
-        Actualizado ${formatearFecha(dataset.actualizado)}
+        ${textoFecha(dataset)}
       </p>
     </li>`;
 }
@@ -270,12 +300,17 @@ function renderDescripcion(texto: string): string {
         </details>`;
 }
 
-function renderRecurso(dataset: Dataset, recurso: Recurso): string {
+function renderRecurso(dataset: Dataset, recurso: Recurso, buscado: boolean): string {
   const geometria = recurso.geometria.join(", ");
   return `
-    <li class="cat-resource">
-      <div>
-        <h3>${escapar(recurso.nombre)}</h3>
+    <li class="cat-resource${buscado ? " cat-resource--buscado" : ""}">
+      <div>${
+        buscado
+          ? `
+        <p class="cat-resource__mark" id="cat-recurso-buscado">Recurso buscado</p>`
+          : ""
+      }
+        <h3 tabindex="-1"${buscado ? ' aria-describedby="cat-recurso-buscado"' : ""}>${escapar(recurso.nombre)}</h3>
         ${renderDescripcion(recurso.descripcion)}
         <p class="cat-card__meta">
           ${escapar(recurso.formato)} · ${escapar(geometria)} ·
@@ -285,6 +320,7 @@ function renderRecurso(dataset: Dataset, recurso: Recurso): string {
       <div class="cat-resource__actions">
         <a class="primary-link" href="${urlVisorRecurso(dataset.id, recurso.id)}">Visualizar en el visor</a>
         <a class="secondary-link" href="./${escapar(recurso.archivo)}" download>Descargar GeoJSON</a>
+        <a class="secondary-link cat-source" href="${escapar(recurso.url_origen)}" rel="noopener">Origen de ${escapar(recurso.nombre)}</a>
       </div>
     </li>`;
 }
@@ -298,19 +334,24 @@ function renderTablaRecursos(dataset: Dataset): string {
           <td>${escapar(recurso.geometria.join(", "))}</td>
           <td>${recurso.entidades.toLocaleString("es-ES")}</td>
           <td>${formatearBytes(recurso.bytes)}</td>
-          <td><a href="${escapar(recurso.url_origen)}" rel="noopener">Origen</a></td>
+          <td><a href="${escapar(recurso.url_origen)}" rel="noopener" aria-label="Origen de ${escapar(recurso.nombre)}">Origen</a></td>
           <td><code class="cat-hash" title="SHA-256">${escapar(recurso.sha256.slice(0, 12))}…</code></td>
         </tr>`,
     )
     .join("");
   return `
+    <details class="cat-compare">
+      <summary>Comparar los recursos en una tabla</summary>
+      <div class="cat-table-scroll" role="region" aria-label="Tabla de recursos" tabindex="0">
     <table class="cat-table">
       <caption class="visually-hidden">Recursos del conjunto de datos ${escapar(dataset.titulo)}</caption>
       <thead>
         <tr><th scope="col">Recurso</th><th scope="col">Geometría</th><th scope="col">Entidades</th><th scope="col">Tamaño</th><th scope="col">Fuente original</th><th scope="col">SHA-256</th></tr>
       </thead>
       <tbody>${filas}</tbody>
-    </table>`;
+    </table>
+      </div>
+    </details>`;
 }
 
 export function renderFichaDataset(
@@ -318,12 +359,14 @@ export function renderFichaDataset(
   catalogo: Catalogo,
   dataset: Dataset,
   volver: string,
+  recursoBuscado: string | null = null,
 ): void {
   const temas = nombresTemas(catalogo, dataset);
   const inspire = [...new Set(temas.map((tema) => tema.inspire))].join("; ");
   const derivado = dataset.recursos.some(
     (recurso) => (recurso.transformaciones?.length ?? 0) > 0,
   );
+  const fecha = dataset.actualizado ? significadoFecha(dataset.id) : null;
   root.innerHTML = `
     ${renderCabecera()}
     <main class="cat-main">
@@ -336,21 +379,31 @@ export function renderFichaDataset(
           .map((tema) => `<li class="cat-chip">${escapar(tema.nombre)}</li>`)
           .join("")}</ul>
 
+        <section class="cat-section" aria-labelledby="cat-datos-title">
+          <h2 id="cat-datos-title">Datos esenciales</h2>
+          <dl class="cat-meta">
+            <div><dt>Productor</dt><dd>${escapar(dataset.productor)}</dd></div>
+            <div><dt>Fecha</dt><dd>${textoFecha(dataset)}${
+              fecha ? `<p class="cat-note">${escapar(fecha.explicacion)}</p>` : ""
+            }</dd></div>
+            <div><dt>Licencia</dt><dd><a href="${escapar(dataset.licencia.url)}" rel="noopener">${escapar(dataset.licencia.nombre)} (${escapar(dataset.licencia.id)})</a></dd></div>
+            <div><dt>Ámbito territorial</dt><dd>${escapar(dataset.ambito.join(" · "))}</dd></div>
+          </dl>
+        </section>
+
         <section class="cat-section" aria-labelledby="cat-recursos-title">
           <h2 id="cat-recursos-title">Recursos disponibles</h2>
           <ul class="cat-resources">${dataset.recursos
-            .map((recurso) => renderRecurso(dataset, recurso))
+            .map((recurso) =>
+              renderRecurso(dataset, recurso, recurso.id === recursoBuscado),
+            )
             .join("")}</ul>
           ${renderTablaRecursos(dataset)}
         </section>
 
         <section class="cat-section" aria-labelledby="cat-meta-title">
-          <h2 id="cat-meta-title">Metadatos</h2>
+          <h2 id="cat-meta-title">Más información</h2>
           <dl class="cat-meta">
-            <div><dt>Productor</dt><dd>${escapar(dataset.productor)}</dd></div>
-            <div><dt>Ámbito territorial</dt><dd>${escapar(dataset.ambito.join(" · "))}</dd></div>
-            <div><dt>Fecha de actualización</dt><dd>${formatearFecha(dataset.actualizado)}</dd></div>
-            <div><dt>Licencia</dt><dd><a href="${escapar(dataset.licencia.url)}" rel="noopener">${escapar(dataset.licencia.nombre)} (${escapar(dataset.licencia.id)})</a></dd></div>
             <div><dt>Atribución</dt><dd>${escapar(dataset.atribucion)}</dd></div>
             <div><dt>Fuente original</dt><dd><a href="${escapar(dataset.fuente_url)}" rel="noopener">${escapar(dataset.fuente_url)}</a></dd></div>
             <div><dt>Formato</dt><dd>${escapar(dataset.formato)}</dd></div>
@@ -417,8 +470,16 @@ export async function iniciarCatalogo(root: HTMLElement): Promise<void> {
         return;
       }
       vistaListado = false;
-      renderFichaDataset(root, catalogo, dataset, urlCatalogo(filtros));
-      window.scrollTo(0, 0);
+      // El valor de la URL solo se compara con los id del conjunto.
+      const recursoId = new URLSearchParams(search).get("recurso");
+      renderFichaDataset(root, catalogo, dataset, urlCatalogo(filtros), recursoId);
+      const tarjeta = root.querySelector<HTMLElement>(".cat-resource--buscado");
+      if (tarjeta) {
+        tarjeta.querySelector("h3")?.focus({ preventScroll: true });
+        tarjeta.scrollIntoView({ block: "start", behavior: "instant" });
+      } else {
+        window.scrollTo(0, 0);
+      }
       return;
     }
     if (vistaListado) {

@@ -79,7 +79,7 @@ Resultados simulados con el índice del 2027-01-02:
 | museo | Patrimonio y cultura: Museos. DERA · Servicios: Museos |
 | paradas de taxi | Movilidad y aparcamiento: Paradas de Taxi |
 | parada autobús | DERA · Transportes y comunicaciones: Paradas de autobús. Movilidad y aparcamiento aparece sin recursos señalados |
-| agua | DERA · Hidrografía: 4 por nombre (tres y «Ver otros 1»). DERA · Medio físico: 3 por descripción |
+| agua | DERA · Hidrografía: 4 por nombre (tres y «Ver otro»). DERA · Medio físico: 3 por descripción |
 | dera | Ninguno: la palabra está en el título |
 
 ### 4. Enlace al recurso

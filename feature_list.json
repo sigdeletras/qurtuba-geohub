@@ -2020,7 +2020,7 @@
     "depends_on": [
       "gemelo-dashboard"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Indicadores y gráficos iguales a los valores de referencia de la especificación, recalculados con un script independiente.",
       "Las zonas de referencia A (121 edificios) y B (264) usan el centroide de la huella, no el centro envolvente.",
@@ -2041,7 +2041,12 @@
       "2027-01-02: edificios destacados por la capa iguales al indicador, contados por edificio, en 2D y 3D con zona: 121, 106, 264 y 41. Las 10 filas de referencia, con y sin zona, se reproducen desde un enlace; ocho valores de zona no válidos se ignoran con aviso.",
       "2027-01-02: Chromium con GPU a 320, 375, 768, 1100, 1280 y 844 × 390 px, y a 640 × 450 px como equivalente a un zoom del 200 %, sobre PNOA y OpenStreetMap: dibujo con ratón, toque emulado y teclado, sin desplazamiento horizontal, sin errores en consola y sin que la zona aparezca en ninguna petición. Con movimiento reducido el dibujo funciona igual.",
       "2027-01-02: Mediciones da los mismos resultados que en master en el Explorador y en el Gemelo urbano; el marcado y las medidas del Explorador y de la Vista aérea 3D no cambian. GeoJSON, manifiestos, pipeline y dependencias, sin cambios.",
-      "2027-01-02: entre terminar la zona y ver el resultado pasan de 104 a 114 ms la primera vez y de 51 a 89 ms las siguientes (1280 px, Intel UHD 630, build). ./init.sh en verde antes y después."
+      "2027-01-02: entre terminar la zona y ver el resultado pasan de 104 a 114 ms la primera vez y de 51 a 89 ms las siguientes (1280 px, Intel UHD 630, build). ./init.sh en verde antes y después.",
+      "2027-01-02: entrega B integrada mediante la PR #355 (merge 171383b).",
+      "2027-01-02: validación independiente L2 de las dos entregas sobre 171383b, accept, confirmada por el mantenedor. ./init.sh, 932 tests de Vitest y CI en verde. Las 10 filas del criterio 2 y las clases del criterio 8 coinciden con un script propio (shapely y pyproj) y, las 10 filas, con la aplicación en 2D y 3D, donde los edificios destacados, leídos de los colores enviados a la GPU, son los del indicador. 24 de 24 enlaces correctos, válidos y no válidos. Zona completa solo con teclado y con toque emulado. Sin solapes del panel de dibujo a 320 × 568, 375 × 812 y 844 × 390.",
+      "2027-01-02: en la misma validación, comparación con 202882d, anterior a la PR #348: el Explorador y la Vista aérea 3D conservan marcado, medidas y estilos a 1280 y 375 px, y Mediciones da las mismas distancias y superficies. GeoJSON y manifiestos con el mismo sha256 y sin dependencias nuevas.",
+      "Observaciones no bloqueantes: en un arranque, el primer filtro tardó 1,9 s, y 127 y 133 ms en otros dos; una página se cerró con tres navegadores a la vez y no se repitió aislada ni tras 160 filtros seguidos, sin causa conocida; en anchura grande, una ficha abierta tapa parte del mapa al dibujar. La PR #356 (toques, #341 y #343) se integró después de 171383b y no entra en esta validación.",
+      "Pendiente del mantenedor: móvil real, lector de pantalla y Safari. En Firefox solo se han comprobado abrir un enlace y dibujar una zona con ratón. Cerrar la zona tocando el primer vértice solo se ha probado con ratón."
     ],
     "notes": "Nivel L2. Issue #269: https://github.com/sigdeletras/qurtuba-geohub/issues/269. Especificación docs/specs/gemelo-filtros.md aprobada por el mantenedor el 2026-12-30. Unidad 3 de 3. Dos entregas: gráficos y zona dibujada."
   },
@@ -2329,6 +2334,29 @@
     "evidence": [],
     "notes": [
       "Nivel L1. Issue #351: https://github.com/sigdeletras/qurtuba-geohub/issues/351. Especificación docs/specs/fichas-aplicaciones.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Conviene hacerlo después de la entrega B de gemelo-filtros y antes de cargar-tematica-panel."
+    ]
+  },
+  {
+    "id": "ficha-catalogo",
+    "area": "catalogo",
+    "title": "Ficha propia del catálogo de datos",
+    "user_visible_behavior": "El catálogo tiene su ficha en ficha.html?app=catalogo, con la misma estructura que las de las aplicaciones: qué permite, cómo se usa, alcance, fuentes, límites, versión, historial de cambios y próximos pasos. Se enlaza desde el catálogo, la portada y la ficha general.",
+    "depends_on": [
+      "fichas-aplicaciones"
+    ],
+    "status": "not_started",
+    "verification": [
+      "La ficha muestra los ocho apartados comunes y las seis tareas, con los nombres de los controles del catálogo.",
+      "Las cifras salen del índice del catálogo; un test falla si aparece un productor o una licencia que la ficha no recoge.",
+      "La versión se calcula a partir del historial, que empieza el 2026-12-17.",
+      "«En estudio» contiene solo las ideas confirmadas, y «Planificado» se comprueba contra feature_list.json.",
+      "APLICACIONES mantiene tres entradas y las fichas existentes no cambian.",
+      "Teclado y anchos de 320, 375, 768 y 1280 px, sin errores en consola ni peticiones externas.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": [
+      "Nivel L1. Issue #354: https://github.com/sigdeletras/qurtuba-geohub/issues/354. Especificación docs/specs/ficha-catalogo.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Se implementa después de fichas-aplicaciones (#351), cuyos componentes reutiliza."
     ]
   }
 ]

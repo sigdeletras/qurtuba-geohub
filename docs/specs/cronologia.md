@@ -6,7 +6,7 @@
 - Issue: [#361](https://github.com/sigdeletras/qurtuba-geohub/issues/361)
 - area: `desarrollo`
 - depends_on: [`bootstrap-tecnico`]
-- status: `passing`
+- status: `accepted`, por decisión del mantenedor el 2027-01-02
 - nivel: L1, confirmado por el mantenedor el 2027-01-02 (herramienta interna de solo lectura; sin cambios de producto, datos, dependencias ni arquitectura)
 - estado de especificación: decisiones de alcance confirmadas por el mantenedor el 2027-01-02; la especificación se aprueba con la integración de su PR
 - skill: `feature-spec`
@@ -261,8 +261,8 @@ Confirmadas el 2027-01-02:
 
 ## Lista para la validación
 
-- [ ] Los 13 criterios se cumplen y tienen evidencia.
-- [ ] Los recuentos de PR cuadran con `gh pr list`.
-- [ ] No hay escrituras en GitHub ni en el repositorio.
-- [ ] No hay dependencias nuevas ni cambios fuera de los archivos previstos.
-- [ ] Los gates terminan bien y `feature_list.json` y `PROGRESS.md` están actualizados.
+- [x] Los 13 criterios se cumplen y tienen evidencia.
+- [x] Los recuentos de PR cuadran con `gh pr list`.
+- [x] No hay escrituras en GitHub ni en el repositorio.
+- [x] No hay dependencias nuevas ni cambios fuera de los archivos previstos.
+- [x] Los gates terminan bien y `feature_list.json` y `PROGRESS.md` están actualizados.

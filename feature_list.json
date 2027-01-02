@@ -2330,5 +2330,28 @@
     "notes": [
       "Nivel L1. Issue #351: https://github.com/sigdeletras/qurtuba-geohub/issues/351. Especificación docs/specs/fichas-aplicaciones.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Conviene hacerlo después de la entrega B de gemelo-filtros y antes de cargar-tematica-panel."
     ]
+  },
+  {
+    "id": "ficha-catalogo",
+    "area": "catalogo",
+    "title": "Ficha propia del catálogo de datos",
+    "user_visible_behavior": "El catálogo tiene su ficha en ficha.html?app=catalogo, con la misma estructura que las de las aplicaciones: qué permite, cómo se usa, alcance, fuentes, límites, versión, historial de cambios y próximos pasos. Se enlaza desde el catálogo, la portada y la ficha general.",
+    "depends_on": [
+      "fichas-aplicaciones"
+    ],
+    "status": "not_started",
+    "verification": [
+      "La ficha muestra los ocho apartados comunes y las seis tareas, con los nombres de los controles del catálogo.",
+      "Las cifras salen del índice del catálogo; un test falla si aparece un productor o una licencia que la ficha no recoge.",
+      "La versión se calcula a partir del historial, que empieza el 2026-12-17.",
+      "«En estudio» contiene solo las ideas confirmadas, y «Planificado» se comprueba contra feature_list.json.",
+      "APLICACIONES mantiene tres entradas y las fichas existentes no cambian.",
+      "Teclado y anchos de 320, 375, 768 y 1280 px, sin errores en consola ni peticiones externas.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": [
+      "Nivel L1. Issue #354: https://github.com/sigdeletras/qurtuba-geohub/issues/354. Especificación docs/specs/ficha-catalogo.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Se implementa después de fichas-aplicaciones (#351), cuyos componentes reutiliza."
+    ]
   }
 ]

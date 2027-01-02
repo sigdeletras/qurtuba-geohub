@@ -2,7 +2,55 @@
 
 Notas breves de posibles funcionalidades, fuentes de datos y experimentos para Qurtuba Geohub. Este documento es un espacio de captura: incluir una idea aquí no implica que esté aprobada, priorizada ni planificada. Cuando alguna madure, se valorará su paso a un Issue y, si corresponde, al backlog de funcionalidades.
 
-## Ficha municipal de Córdoba
+## Índice y seguimiento
+
+Cada idea tiene un código fijo (`ID-001`, `ID-002`…) que se repite junto a su texto. La decisión, el estado y la clasificación se anotan solo en esta tabla. Revisada el 2027-01-02.
+
+- **Decisión** (la toma el mantenedor): `Por decidir`, `Aceptada`, `Aplazada` o `Descartada`. Aceptar una idea no autoriza a implementarla: sigue haciendo falta su Issue y el procedimiento habitual.
+- **Estado**: `No iniciada`, `Especificada` (especificación redactada, sin código), `En curso`, `Parcial` (una parte ya existe, sin trabajo en marcha para el resto) o `Implementada`.
+- **Área** y **Tema**: valores de las etiquetas `area:` y `topic:` de los Issues, según [sus reglas](docs/development/issue-labels.md). El tema queda vacío (—) si ninguno aporta información.
+
+Para añadir una idea, usa el siguiente código libre y crea su fila. Los códigos no se reutilizan ni se renumeran, aunque la idea se descarte.
+
+| Código | Idea | Decisión | Estado | Área | Tema | Referencias y notas |
+|---|---|---|---|---|---|---|
+| ID-001 | Ficha municipal de Córdoba (SIMA) | Por decidir | No iniciada | `catalogo`, `plataforma` | — | — |
+| ID-002 | Datos de movilidad y transporte | Por decidir | Parcial | `catalogo` | — | Publicadas redes y paradas (portal municipal y DERA). Faltan líneas, horarios (GTFS) y datos dinámicos |
+| ID-003 | Cuadro de mando y mapa de movilidad con Big Data | Por decidir | No iniciada | `catalogo`, `plataforma` | `data-quality` | — |
+| ID-004 | Datos satelitales de Copernicus | Por decidir | No iniciada | `catalogo` | `data-quality` | — |
+| ID-005 | Apartado de skills geoespaciales | Por decidir | No iniciada | `plataforma` | `automation` | — |
+| ID-006 | Modelos IFC de edificios (ref. BIMizer) | Por decidir | No iniciada | `gemelo` | `data-quality` | El LOD1 actual no genera IFC |
+| ID-007 | Inventario de capas y trazabilidad (ref. MAPISTORIA) | Por decidir | Parcial | `catalogo`, `explorador`, `gemelo` | `data-quality` | La ficha ya muestra productor, licencia, atribución, origen y fecha. Faltan el inventario de fuentes y la comprobación de disponibilidad |
+| ID-008 | Tratamiento visual de capas temáticas (ref. EveryCityMap) | Por decidir | No iniciada | `explorador` | `ux` | — |
+| ID-009 | Cargar servicios WMS | Por decidir | No iniciada | `explorador` | — | — |
+| ID-010 | Impresión y exportación a PDF | Por decidir | No iniciada | `explorador` | — | — |
+| ID-011 | Descarga del proyecto para QGIS | Por decidir | No iniciada | `explorador` | — | — |
+| ID-012 | Rutas de arquitectura contemporánea | Por decidir | No iniciada | `plataforma` | — | — |
+| ID-013 | Comparador de ortofotografías históricas | Por decidir | No iniciada | `plataforma` | `data-quality` | — |
+| ID-014 | Población por barrios | Por decidir | No iniciada | `catalogo`, `gemelo` | — | Relacionada: #180 |
+| ID-015 | Evaluación conjunta de las ideas de aplicaciones | Por decidir | No iniciada | `plataforma` | — | Relacionadas: #157, #197 |
+| ID-016 | Artículo: identidad visual | Por decidir | No iniciada | `cuaderno` | — | — |
+| ID-017 | Artículo: buscador con CartoCiudad | Por decidir | Parcial | `cuaderno` | — | Borrador sin publicar: `content/cuaderno/buscador-cordoba-cartociudad.md` |
+| ID-018 | Artículo: catálogo y tratamiento de las fuentes | Por decidir | No iniciada | `cuaderno` | — | — |
+| ID-019 | Artículos: aplicaciones disponibles | Por decidir | No iniciada | `cuaderno` | — | — |
+| ID-020 | Mejorar las descripciones de los datasets | Por decidir | No iniciada | `catalogo` | `data-quality` | #185 resumió la presentación de los textos, no su contenido |
+| ID-021 | Acceso «Ver en el visor» desde el catálogo | Aceptada | Implementada | `catalogo` | `ux` | «Visualizar en el visor» en cada recurso (`src/catalogo.ts`) y tema completo en #293 |
+| ID-022 | Orden y jerarquía de los metadatos | Por decidir | No iniciada | `catalogo` | `ux` | — |
+| ID-023 | Visibilidad de la fecha del dato | Por decidir | Parcial | `catalogo` | `ux`, `data-quality` | La fecha de actualización ya aparece en el listado y la ficha. Falta destacarla y distinguirla de otras fechas |
+| ID-024 | Gemelo urbano: filtros | Aceptada | En curso | `gemelo` | — | #269. Filtros desde los gráficos integrados (PR #348); falta la zona dibujada |
+| ID-025 | Gemelo urbano: carga de capas temáticas | Aceptada | Especificada | `explorador`, `gemelo` | — | #317, `docs/specs/cargar-tematica-panel.md` |
+| ID-026 | Gemelo urbano: contadores de recursos cargados | Aceptada | Especificada | `gemelo` | — | #318, `docs/specs/indicadores-recursos-ambito.md` |
+| ID-027 | Análisis por distancias | Aceptada | En curso | `explorador`, `gemelo` | — | #225. Red y cálculo aceptados; falta la herramienta, `docs/specs/area-influencia-herramienta.md` |
+| ID-028 | Propuestas de uso y relaciones entre recursos | Por decidir | No iniciada | `catalogo` | `ux` | Relacionada: #160 |
+| ID-029 | Mallas de población del IECA | Por decidir | No iniciada | `catalogo` | — | — |
+| ID-030 | Servicios WFS como tipo de recurso | Por decidir | No iniciada | `catalogo` | — | — |
+| ID-031 | Fichas de aplicaciones: versión, historial y próximos pasos | Aceptada | Especificada | `plataforma` | `ux` | #351. Especificación en la PR #352, pendiente de integrar |
+| ID-032 | Vídeos cortos de difusión | Por decidir | No iniciada | `plataforma` | — | — |
+| ID-033 | Canal de YouTube | Por decidir | No iniciada | `plataforma` | — | — |
+| ID-034 | Comunidad en Discord | Por decidir | No iniciada | `plataforma` | — | — |
+| ID-035 | Evaluación del flujo de desarrollo agéntico | Por decidir | No iniciada | `plataforma` | `automation` | Prevista para después de publicar la v1 |
+
+## ID-001 · Ficha municipal de Córdoba
 
 Incorporar información de la ficha municipal del SIMA (IECA) como fuente para ofrecer una ficha sintética de Córdoba, con indicadores actualizados y contenidos del tipo «¿Sabías que...?» .
 
@@ -10,13 +58,13 @@ Incorporar información de la ficha municipal del SIMA (IECA) como fuente para o
 
 **Recurso:** [Ficha municipal de Córdoba — SIMA (código 14021)](https://www.juntadeandalucia.es/institutodeestadisticaycartografia/sima/ficha.htm?mun=14021).
 
-## Datos de movilidad y transporte
+## ID-002 · Datos de movilidad y transporte
 
 Incorporar progresivamente datos estáticos y dinámicos sobre movilidad y transporte en Córdoba. Explorar fuentes que permitan integrar redes, paradas, líneas, horarios, incidencias y, cuando exista disponibilidad, posiciones o tiempos estimados en tiempo real.
 
 **Posible evolución para el laboratorio:** combinar información de transporte con el visor para explorar cobertura y accesibilidad, visualizar servicios y analizar patrones de movilidad. Valorar formatos interoperables como GTFS para información estática y GTFS-RT u otras API para información dinámica, según lo que ofrezca cada operador o fuente.
 
-**Análisis de movilidad con Big Data:** estudiar específicamente los conjuntos publicados por el Ministerio de Transportes en su portal Open Data de movilidad para extraer los registros o indicadores correspondientes a Córdoba y su entorno. A partir de ellos, explorar la creación de:
+**ID-003 · Análisis de movilidad con Big Data:** estudiar específicamente los conjuntos publicados por el Ministerio de Transportes en su portal Open Data de movilidad para extraer los registros o indicadores correspondientes a Córdoba y su entorno. A partir de ellos, explorar la creación de:
 
 - **Cuadro de mando de movilidad:** indicadores agregados y gráficos sobre volumen y evolución temporal de los desplazamientos, distribución por periodos, relaciones origen-destino y otras dimensiones disponibles en los datos. La selección final dependerá de las variables, periodos y niveles de desagregación realmente publicados.
 - **Mapa temático de apoyo:** representación cartográfica de los flujos de movilidad asociados a Córdoba, por ejemplo mediante relaciones origen-destino, mapas de flujos o coropletas, según la geometría y granularidad espacial disponible. El mapa podría permitir seleccionar ámbitos y consultar los indicadores relacionados en el cuadro de mando.
@@ -35,7 +83,7 @@ El catálogo Hermes RTIG se incorpora como fuente externa para descubrir posible
 
 La disponibilidad de API, formatos, cobertura, frecuencia de actualización, condiciones de uso y posibilidad de reutilización está pendiente de revisión para cada recurso.
 
-## Explotación y presentación de datos satelitales de Copernicus
+## ID-004 · Explotación y presentación de datos satelitales de Copernicus
 
 Explorar la incorporación de datos de observación de la Tierra del programa Copernicus como fuente para análisis territoriales y ambientales de Córdoba. La idea contempla tanto la explotación de imágenes y productos satelitales como la presentación de resultados comprensibles dentro de Qurtuba GeoHub.
 
@@ -59,7 +107,7 @@ La propuesta debe distinguir entre imágenes originales, productos procesados y 
 - [Documentación de openEO](https://openeo.org/documentation/).
 - [SatIndex para QGIS](https://plugins.qgis.org/plugins/satindex/).
 
-## Módulo o apartado de skills geoespaciales
+## ID-005 · Módulo o apartado de skills geoespaciales
 
 Valorar la creación de un módulo o apartado específico para reunir, documentar y presentar *skills* especializadas en tareas geoespaciales. El objetivo sería mostrar cómo se pueden estructurar procedimientos y conocimiento SIG reutilizable para asistir en trabajos de análisis, preparación de datos, desarrollo y publicación de información geográfica.
 
@@ -77,7 +125,7 @@ La primera skill que se incorporaría como referencia es **gis-grill**, ya dispo
 
 El apartado podría encajar en el ámbito **Laboratorio**, como recurso de experimentación y transferencia de conocimiento. Su ubicación, alcance y posible integración funcional quedan pendientes de valorar. En una primera fase bastaría con una ficha descriptiva y enlaces al repositorio externo, sin duplicar ni modificar sus archivos.
 
-## BIMizer: exploración de edificios 3D y generación de modelos IFC
+## ID-006 · BIMizer: exploración de edificios 3D y generación de modelos IFC
 
 Analizar como referencia [BIMizer](https://bimizer.org/), una aplicación web que permite localizar edificios en un mapa 3D, consultar la procedencia de la información y descargar un modelo exterior en IFC cuando está disponible. Su propuesta combina geometría catastral, datos de elevación y cartografía abierta para ofrecer una representación tridimensional de referencia del entorno construido.
 
@@ -116,7 +164,7 @@ La generación de volúmenes o IFC exigiría comprobar la cobertura y calidad de
 - [IGN — PNOA LiDAR y productos derivados](https://pnoa.ign.es/pnoa-lidar/).
 - [Modelizer — modelado BIM asistido por IA](https://modelizer.xyz/).
 
-## MAPISTORIA: inventario de capas y trazabilidad de fuentes
+## ID-007 · MAPISTORIA: inventario de capas y trazabilidad de fuentes
 
 Analizar [MAPISTORIA](https://mapistoria.com/) como referencia para la agregación y visualización de información territorial procedente de múltiples administraciones y proveedores. Su principal interés para Qurtuba GeoHub es la forma en que documenta la procedencia de cada capa y hace visible el estado de sus datos, además de integrarlos en un visor común.
 
@@ -169,7 +217,7 @@ La idea complementa el enfoque del catálogo municipal simplificado: comenzar co
 - [MAPISTORIA — Qué es y cómo documenta sus datos](https://mapistoria.com/que-es?temas=1).
 - [MAPISTORIA — Visor territorial](https://mapistoria.com/mapa?temas=1).
 
-## Reconstrucción visual de capas temáticas de la ciudad
+## ID-008 · Reconstrucción visual de capas temáticas de la ciudad
 
 Explorar como referencia visual una aplicación que permite contemplar la ciudad mediante distintas capas temáticas, con un tratamiento gráfico muy cuidado. El interés principal es el nivel visual y la forma de combinar capas y temas sobre el territorio.
 
@@ -184,44 +232,47 @@ Registro de ideas y tareas para revisar. Su inclusión no implica aprobación, p
 
 ### Herramientas nuevas para el visor
 
-- Incorporar una opción para cargar servicios WMS.
-- Valorar una herramienta de impresión y exportación a PDF.
-- Valorar herramientas de descarga del proyecto para QGIS.
+- **ID-009** · Incorporar una opción para cargar servicios WMS.
+- **ID-010** · Valorar una herramienta de impresión y exportación a PDF.
+- **ID-011** · Valorar herramientas de descarga del proyecto para QGIS.
 
 ### Aplicaciones y experiencias temáticas
 
-- **Rutas de arquitectura contemporánea:** aplicación de narrativa cartográfica para recorrer y conocer ejemplos de arquitectura contemporánea en Córdoba, con Rafael de la Hoz como posible caso inicial.
-- **Comparador de ortofotografías históricas:** aplicación para comparar ortofotografías de distintas fechas y explorar la georreferenciación de cartografía histórica (por ejemplo, el mapa de los franceses y el denominado mapa del Casañal; nombres y fuentes pendientes de confirmar).
-- **Población por barrios:** aplicación basada en datos municipales de población desagregados por barrios. Valorar su posterior integración como temática o indicador en el gemelo urbano 3D.
-- Revisar y evaluar conjuntamente las ideas de aplicaciones ya registradas, atendiendo a disponibilidad de datos, interés territorial, viabilidad técnica y encaje con el catálogo.
+- **ID-012** · **Rutas de arquitectura contemporánea:** aplicación de narrativa cartográfica para recorrer y conocer ejemplos de arquitectura contemporánea en Córdoba, con Rafael de la Hoz como posible caso inicial.
+- **ID-013** · **Comparador de ortofotografías históricas:** aplicación para comparar ortofotografías de distintas fechas y explorar la georreferenciación de cartografía histórica (por ejemplo, el mapa de los franceses y el denominado mapa del Casañal; nombres y fuentes pendientes de confirmar).
+- **ID-014** · **Población por barrios:** aplicación basada en datos municipales de población desagregados por barrios. Valorar su posterior integración como temática o indicador en el gemelo urbano 3D.
+- **ID-015** · Revisar y evaluar conjuntamente las ideas de aplicaciones ya registradas, atendiendo a disponibilidad de datos, interés territorial, viabilidad técnica y encaje con el catálogo.
 
 ### Artículos para el Cuaderno
 
 Preparar artículos que documenten y expliquen:
-- La identidad visual de Qurtuba GeoHub.
-- El buscador geográfico basado en CartoCiudad.
-- El catálogo de datos y el tratamiento de las fuentes.
-- Cada una de las aplicaciones actualmente disponibles.
+- **ID-016** · La identidad visual de Qurtuba GeoHub.
+- **ID-017** · El buscador geográfico basado en CartoCiudad.
+- **ID-018** · El catálogo de datos y el tratamiento de las fuentes.
+- **ID-019** · Cada una de las aplicaciones actualmente disponibles.
 
 ### Catálogo de datos
 
-- Revisar y mejorar las descripciones de los datasets, incorporando contexto y posibilidades de uso.
-- Añadir un acceso explícito del tipo «Ver en el visor» cuando exista una capa asociada.
-- Revisar el orden y la jerarquía visual de los metadatos en las fichas.
-- Dar mayor visibilidad a la fecha del dato o de actualización, diferenciándola de otras fechas cuando sea necesario.
+- **ID-020** · Revisar y mejorar las descripciones de los datasets, incorporando contexto y posibilidades de uso.
+- **ID-021** · Añadir un acceso explícito del tipo «Ver en el visor» cuando exista una capa asociada.
+- **ID-022** · Revisar el orden y la jerarquía visual de los metadatos en las fichas.
+- **ID-023** · Dar mayor visibilidad a la fecha del dato o de actualización, diferenciándola de otras fechas cuando sea necesario.
 
 ### Evolutivos pendientes
 
-- **Gemelo urbano:** revisar filtros, carga de capas temáticas y contadores de recursos cargados.
-- **Análisis por distancias:** revisar el cálculo y la presentación de resultados basados en distancias.
-- **Catálogo:** estudiar propuestas de usos agrupadas por temáticas y relaciones entre recursos, para facilitar la exploración de conjuntos relacionados.
+- **Gemelo urbano:**
+  - **ID-024** · Revisar filtros.
+  - **ID-025** · Revisar la carga de capas temáticas.
+  - **ID-026** · Revisar los contadores de recursos cargados.
+- **ID-027** · **Análisis por distancias:** revisar el cálculo y la presentación de resultados basados en distancias.
+- **ID-028** · **Catálogo:** estudiar propuestas de usos agrupadas por temáticas y relaciones entre recursos, para facilitar la exploración de conjuntos relacionados.
 
 ### Nuevos recursos de datos
 
-- Mallas de población del IECA.
-- Servicios WFS como posible tipo de recurso a incorporar o documentar. Identificar servicios concretos, cobertura, licencia y condiciones de acceso antes de su alta.
+- **ID-029** · Mallas de población del IECA.
+- **ID-030** · Servicios WFS como posible tipo de recurso a incorporar o documentar. Identificar servicios concretos, cobertura, licencia y condiciones de acceso antes de su alta.
 
-### Fichas de aplicaciones
+### ID-031 · Fichas de aplicaciones
 
 Revisar las fichas para orientarlas más claramente a lo que el usuario puede hacer con cada aplicación. Valorar la incorporación de:
 - Código o identificador de versión.
@@ -230,13 +281,13 @@ Revisar las fichas para orientarlas más claramente a lo que el usuario puede ha
 
 ### Difusión y comunidad
 
-- Preparar vídeos cortos para mostrar funcionalidades, datos y casos de uso.
-- Valorar la creación o activación de un canal de YouTube.
-- Valorar un canal o espacio de comunidad en Discord.
+- **ID-032** · Preparar vídeos cortos para mostrar funcionalidades, datos y casos de uso.
+- **ID-033** · Valorar la creación o activación de un canal de YouTube.
+- **ID-034** · Valorar un canal o espacio de comunidad en Discord.
 
 
 
-## Evaluación y mejora del flujo de desarrollo agéntico
+## ID-035 · Evaluación y mejora del flujo de desarrollo agéntico
 
 Tras el lanzamiento de la primera versión estable de Qurtuba GeoHub, realizar una evaluación retrospectiva del proceso de desarrollo asistido por IA para identificar mejoras en la metodología SDD, la selección de herramientas y modelos, la organización del trabajo y los mecanismos de control. El análisis debe abarcar el ciclo completo, no solo la calidad del código generado.
 

@@ -17,6 +17,8 @@ El procedimiento se aplica de forma proporcional al nivel del cambio. No todas l
 | Bug o incidencia | Corregir un comportamiento incorrecto o una regresión. |
 | Tarea técnica | Mantenimiento, refactorización, deuda técnica, infraestructura o calidad interna. |
 
+Cada formulario asigna su tipo y `status: needs-triage`. Los agentes no usan los formularios: crean los Issues con la skill `crear-issue`.
+
 La persona solicitante describe el problema y el resultado deseado. No necesita anticipar la arquitectura ni la solución. El mantenedor puede completar o aclarar la información durante el triage.
 
 ## Clasificación y selección del proceso
@@ -39,6 +41,8 @@ Los cambios con riesgo para la corrección de CRS, datum horizontal o vertical, 
 
 Crear el Issue mediante el formulario correspondiente, salvo corrección documental trivial de L0 que pueda trazarse claramente en la PR. Incluir contexto, usuarios afectados, resultado esperado y evidencias disponibles. Indicar expresamente los datos desconocidos.
 
+Un Issue creado por un agente nace con sus etiquetas, mediante la skill `crear-issue` y según las [reglas de etiquetado](issue-labels.md).
+
 ### 2. Triage y clasificación
 
 El mantenedor:
@@ -48,14 +52,9 @@ El mantenedor:
 - Propone L0, L1 o L2 y anota el motivo en el Issue o en la planificación vinculada.
 - Consulta `docs/development/change-planning.md` y los ADR pertinentes.
 - Decide si solicita información, archiva, pasa a análisis o autoriza la preparación del trabajo.
+- Corrige las etiquetas si hace falta, decide prioridad y estado, y retira `status: needs-triage`.
 
-Etiquetas sugeridas:
-
-- Tipo: `type: feature`, `type: enhancement`, `type: bug`, `type: technical`.
-- Estado: `status: needs-triage`, `status: needs-analysis`, `status: needs-spec-review`, `status: approved-for-implementation`, `status: in-progress`, `status: blocked`.
-- Prioridad: `priority: low`, `priority: medium`, `priority: high`.
-
-Las etiquetas son una convención; deben existir en GitHub antes de utilizarlas. No se presupone que estén creadas ni que disparen automatizaciones.
+Las familias de etiquetas, sus reglas y quién asigna cada una están en [Etiquetas de los Issues](issue-labels.md). Ninguna etiqueta dispara automatizaciones.
 
 ### 3. Análisis y especificación según el nivel
 
@@ -153,6 +152,7 @@ node .agents/skills/feature-flow/scripts/collect.mjs --pr
 | `feature-flow` | Dashboard HTML local e interactivo con la fase inferida de la unidad de trabajo y bloque Mermaid reducido para la PR; solo lectura y orientativo. |
 | `feature-validator` | Validación independiente obligatoria en L2; proporcional y justificada en L1; no automática en L0. |
 | `harness-starter` | Bootstrap o mantenimiento explícitamente solicitado del harness. |
+| `crear-issue` | Creación de cualquier Issue por un agente, con sus etiquetas. |
 
 Las skills complementan las instrucciones del repositorio. No autorizan cambios ni pueden rebajar ADR, gates o controles humanos.
 
@@ -181,6 +181,6 @@ El nivel L0/L1/L2 es una clasificación de planificación, no un estado de imple
 
 ## Implantación y automatización
 
-El procedimiento actual es manual: el mantenedor realiza el triage, propone/aprueba el nivel, mantiene el backlog, revisa los artefactos y autoriza la implementación. No se presupone automatización de clasificación, etiquetas ni lanzamiento de agentes.
+El procedimiento actual es manual: el mantenedor realiza el triage, propone/aprueba el nivel, mantiene el backlog, revisa los artefactos y autoriza la implementación. La única asistencia es el etiquetado inicial de los Issues que crean los agentes, descrito en [Etiquetas de los Issues](issue-labels.md). No hay clasificación automática de niveles ni lanzamiento de agentes.
 
 La asistencia al análisis y cualquier automatización futura son evoluciones independientes. Antes de habilitarlas se definirán permisos, eventos, protección frente a prompt injection, límites de ejecución, manejo de fallos y revisión de resultados. Ninguna automatización podrá omitir las fases y límites establecidos aquí.

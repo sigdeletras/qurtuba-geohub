@@ -115,6 +115,8 @@ Antes de terminar una sesión de implementación, actualiza `PROGRESS.md` y, cua
 ## Gestión del trabajo mediante GitHub Issues
 
 - Usa los formularios de `.github/ISSUE_TEMPLATE/` para registrar funcionalidades, mejoras, bugs y tareas técnicas.
+- Crea los Issues solo con la skill `crear-issue` (`.agents/skills/crear-issue/SKILL.md`), que los etiqueta al crearlos. No uses `gh issue create` ni otra vía. Reglas en `docs/development/issue-labels.md`.
+- No asignes `status: approved-for-implementation` por iniciativa propia, ni prioridades u otros estados sin indicación expresa del mantenedor.
 - Trata el Issue como entrada y registro de trazabilidad, no como especificación aprobada ni como autorización automática para programar.
 - Sigue el procedimiento de `docs/development/github-issue-workflow.md`.
 - Aplica el nivel L0/L1/L2 antes de definir los artefactos y controles necesarios. Las unidades L1 y L2 deben estar registradas en `feature_list.json` y disponer de especificación versionada; L0 sigue el procedimiento ligero descrito en la guía. No conviertas Issues amplios en features-épica.

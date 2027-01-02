@@ -1,0 +1,39 @@
+{
+  "area": [
+    { "name": "area: cuaderno", "color": "1d76db", "description": "Sección editorial Cuaderno: artículos, contenido y su flujo de publicación" },
+    { "name": "area: catalogo", "color": "1d76db", "description": "Catálogo de datos, sus fuentes, metadatos y procesos de captura y publicación" },
+    { "name": "area: explorador", "color": "1d76db", "description": "Aplicación Explorador: recursos en el mapa, buscador y mediciones en planta" },
+    { "name": "area: gemelo", "color": "1d76db", "description": "Aplicación Gemelo urbano: edificios LOD1, ámbitos e indicadores" },
+    { "name": "area: visor-3d", "color": "1d76db", "description": "Aplicación Vista aérea 3D: malla PNOA 3D y su consulta" },
+    { "name": "area: plataforma", "color": "1d76db", "description": "Portada, páginas generales, identidad, infraestructura y procedimiento de desarrollo" }
+  ],
+  "type": [
+    { "name": "type: feature", "color": "5319e7", "description": "Capacidad nueva que hoy no existe" },
+    { "name": "type: enhancement", "color": "5319e7", "description": "Cambio o ampliación de algo que ya existe" },
+    { "name": "type: bug", "color": "5319e7", "description": "Comportamiento incorrecto o regresión" },
+    { "name": "type: technical", "color": "5319e7", "description": "Mantenimiento, refactorización, infraestructura, validación técnica o calidad interna" },
+    { "name": "type: documentation", "color": "5319e7", "description": "El entregable es documentación, una especificación o una estrategia, sin cambiar el producto" },
+    { "name": "type: idea", "color": "5319e7", "description": "Hipótesis o propuesta por explorar, sin alcance definido ni aprobado" }
+  ],
+  "topic": [
+    { "name": "topic: ux", "color": "006b75", "description": "Interacción, usabilidad o adaptación a pantallas" },
+    { "name": "topic: accessibility", "color": "006b75", "description": "Teclado, lector de pantalla, contraste u otras barreras de acceso" },
+    { "name": "topic: data-quality", "color": "006b75", "description": "Validez, procedencia, precisión o integridad de los datos" },
+    { "name": "topic: performance", "color": "006b75", "description": "Tiempos de carga, peso de descarga o consumo de recursos" },
+    { "name": "topic: security", "color": "006b75", "description": "Seguridad, permisos, privacidad o exposición de información" },
+    { "name": "topic: automation", "color": "006b75", "description": "Agentes, CI, hooks o tareas programadas" }
+  ],
+  "status": [
+    { "name": "status: needs-triage", "color": "fbca04", "description": "Falta que el mantenedor revise o complete la clasificación" },
+    { "name": "status: needs-analysis", "color": "fbca04", "description": "Requiere análisis antes de definir el alcance" },
+    { "name": "status: needs-spec-review", "color": "fbca04", "description": "Especificación preparada, pendiente de revisión del mantenedor" },
+    { "name": "status: approved-for-implementation", "color": "0e8a16", "description": "Alcance aprobado por el mantenedor" },
+    { "name": "status: in-progress", "color": "fbca04", "description": "Trabajo autorizado y en curso" },
+    { "name": "status: blocked", "color": "b60205", "description": "Detenido por una dependencia o decisión pendiente" }
+  ],
+  "priority": [
+    { "name": "priority: high", "color": "d93f0b", "description": "Prioridad alta, decidida por el mantenedor" },
+    { "name": "priority: medium", "color": "f9a66c", "description": "Prioridad media, decidida por el mantenedor" },
+    { "name": "priority: low", "color": "fef2c0", "description": "Prioridad baja, decidida por el mantenedor" }
+  ]
+}

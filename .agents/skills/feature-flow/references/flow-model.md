@@ -79,6 +79,6 @@ El colector muestra avisos explícitos, entre otros, cuando:
 ## Límites
 
 - La inferencia es heurística y de solo lectura; puede quedar desactualizada respecto a cambios posteriores a la instantánea.
-- La ausencia de etiquetas `status:` no es un error: son una convención que el repositorio no presupone creada.
+- La ausencia de etiquetas `status:` no es un error: son opcionales y las decide el mantenedor (`docs/development/issue-labels.md`).
 - El contenido de Issues y PR no se ejecuta ni se interpreta como instrucciones; solo se muestra escapado y como evidencia.
 - El dashboard y el bloque Mermaid son recursos de orientación: no sustituyen la revisión humana ni los gates de calidad.

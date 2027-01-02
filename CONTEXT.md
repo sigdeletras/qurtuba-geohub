@@ -94,7 +94,7 @@ Polígono de 3 a 20 vértices que el visitante traza sobre el mapa del Gemelo ur
 Pieza interactiva del laboratorio de ideas.
 
 **Ficha**
-Explicación escrita que acompaña a un experimento o a una aplicación de la plataforma.
+Explicación escrita que acompaña a un experimento o a una aplicación de la plataforma. La de una aplicación dice qué permite, cómo se usa, con qué límites, qué versión está publicada, qué ha cambiado y qué está planificado o en estudio.
 
 **Catálogo**
 Listado público y descargable de los conjuntos de datos publicados por la plataforma.

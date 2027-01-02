@@ -24,7 +24,7 @@ describe("renderFicha", () => {
     ).toContain("PNOA");
     expect(
       root.querySelector('[aria-labelledby="sheet-limitaciones"]')?.textContent,
-    ).toContain("planimétricas");
+    ).toContain("no tienen en cuenta cuestas ni alturas");
     expect(root.querySelector("#sheet-vistas-title")?.textContent).toBe(
       "Vistas y herramientas",
     );
@@ -41,7 +41,7 @@ describe("renderFicha", () => {
     )?.textContent;
     expect(vistas).toContain("Vista 2D");
     expect(vistas).not.toContain("Vista 3D");
-    expect(vistas).not.toContain("Teselas 3D PNOA");
+    expect(vistas).not.toContain("Modelo fotográfico");
     expect(root.textContent).not.toContain("Capacidad del visor");
     expect(document.title).toBe("Explorador · Qurtuba GeoHub");
   });
@@ -59,11 +59,91 @@ describe("renderFicha", () => {
     ).toContain(LOD1_DATUM_NOTE);
     expect(
       root.querySelector('[aria-labelledby="sheet-vistas-title"]')?.textContent,
-    ).toContain("Edificios LOD1");
+    ).toContain("Edificios en 3D");
     expect(
       root.querySelector('[aria-labelledby="sheet-alcance"]')?.textContent,
     ).not.toContain("excluyentes");
     expect(document.title).toBe("Gemelo urbano · Qurtuba GeoHub");
+  });
+
+  it.each(["explorador", "gemelo-urbano", "vista-aerea-3d"])(
+    "renders the eight sections of %s in order, with its tasks",
+    (id) => {
+      const root = render(id);
+      const secciones = [...root.querySelectorAll("article h2")].map(
+        (titulo) => titulo.textContent,
+      );
+      const permite = [
+        ...root.querySelectorAll('[aria-labelledby="sheet-que-permite"] li'),
+      ];
+      const usa = [
+        ...root.querySelectorAll('[aria-labelledby="sheet-como-se-usa"] h3'),
+      ];
+
+      expect(secciones).toEqual([
+        "Qué permite",
+        "Cómo se usa",
+        "Vistas y herramientas",
+        "Alcance",
+        "Datos y procedencia",
+        "Limitaciones",
+        "Historial de cambios",
+        "Próximos pasos",
+      ]);
+      expect(usa.map((h3) => h3.textContent)).toEqual(
+        permite.map((li) => li.textContent),
+      );
+    },
+  );
+
+  it("keeps the technical text folded and the key warnings visible", () => {
+    const visible = (id: string): string => {
+      const root = render(id);
+      root.querySelectorAll("details").forEach((nodo) => nodo.remove());
+      return root.textContent ?? "";
+    };
+
+    expect(visible("explorador")).toContain("Las medidas se toman sobre el plano");
+    expect(visible("gemelo-urbano")).toContain("Los volúmenes son aproximados");
+    expect(visible("vista-aerea-3d")).toContain("no es una altitud");
+    for (const details of render("gemelo-urbano").querySelectorAll("details")) {
+      expect(details.open).toBe(false);
+      expect(details.querySelector("summary")).not.toBeNull();
+    }
+  });
+
+  it("shows the version, dated history and descriptive links", () => {
+    const root = render("gemelo-urbano");
+    const enlace = root.querySelector('a[href="#sheet-historial"]');
+    const historial = root.querySelector('[aria-labelledby="sheet-historial"]')!;
+
+    expect(root.querySelector(".sheet-version")?.textContent).toMatch(
+      /^Versión \d{4}\.\d{2}\.\d{2} · Historial de cambios$/,
+    );
+    expect(enlace).not.toBeNull();
+    expect(root.querySelector("#sheet-historial")).not.toBeNull();
+    expect(historial.querySelector("time")?.getAttribute("datetime")).toMatch(
+      /^\d{4}-\d{2}-\d{2}$/,
+    );
+    expect(historial.querySelector('a[href$="/pull/348"]')?.textContent).toBe(
+      "PR #348",
+    );
+    expect(historial.textContent).toContain("un único visor");
+  });
+
+  it("separates planned work from ideas", () => {
+    const proximos = render("vista-aerea-3d").querySelector(
+      '[aria-labelledby="sheet-proximos"]',
+    )!;
+
+    expect([...proximos.querySelectorAll("h3")].map((h3) => h3.textContent)).toEqual([
+      "Planificado",
+      "En estudio",
+    ]);
+    expect(proximos.textContent).toContain("Sin fecha comprometida");
+    expect(proximos.textContent).toContain("Ideas sin aprobar");
+    expect(proximos.textContent).toContain("Nada planificado por ahora.");
+    expect(proximos.textContent).toContain("fachadas");
   });
 
   it("keeps the previous capability ids resolving to their application", () => {
@@ -89,6 +169,8 @@ describe("renderFicha", () => {
     expect(
       lista?.querySelectorAll('a[href="./ficha.html?app=explorador"]').length,
     ).toBe(1);
+    expect(lista?.textContent?.match(/Versión \d{4}\.\d{2}\.\d{2}/g)).toHaveLength(3);
+    expect(root.querySelector(".sheet-task")?.textContent).toContain("en 3D");
     expect(document.title).toBe("Aplicaciones · Qurtuba GeoHub");
   });
 

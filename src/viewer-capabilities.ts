@@ -32,10 +32,10 @@ export type Ambito = { tipo: "municipal" };
 
 export type ContenidoFicha = {
   quePermite: string;
-  comoSeUsa: string[];
-  alcance: string[];
-  datos: string[];
-  limitaciones: string[];
+  comoSeUsa?: string[];
+  alcance?: string[];
+  datos?: string[];
+  limitaciones?: string[];
 };
 
 export type Capa = {
@@ -307,48 +307,10 @@ export const EDIFICIOS_NOROESTE: Capacidad = {
     },
   },
   ambito: { tipo: "municipal" },
+  // El resto de la ficha pública está en `fichas-aplicaciones.ts`.
   contenidoFicha: {
     quePermite:
       "Navegar por la muestra de los tres ámbitos en 3D o en vista cenital 2D, identificar los edificios por uso prioritario, inmuebles residenciales o fecha de construcción, consultar indicadores y gráficos de cada ámbito, abrir su parcela en la Sede del Catastro y su imagen de fachada, y consultar su referencia catastral, inmuebles, plantas, altura y superficies.",
-    comoSeUsa: [
-      "Abre el menú Capas del visor y activa «Edificios LOD1»; la capa se carga bajo demanda, se muestra extruida en 3D o como huellas en vista cenital en 2D y su activación desactiva las teselas 3D PNOA.",
-      "Cambia el mapa base desde la barra de herramientas entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG sin perder la selección.",
-      "Haz clic en un edificio para seleccionarlo y abrir su ficha sobre el mapa.",
-      "Pulsa «Ver en el mapa» en un gráfico (uso prioritario, inmuebles residenciales o década de construcción) para colorear los edificios con esa temática.",
-      "Los indicadores y los gráficos por uso prioritario, inmuebles residenciales y década de construcción resumen el ámbito elegido en la cabecera.",
-      "Para filtrar, marca barras de uso prioritario o de inmuebles residenciales y elige décadas en «Desde» y «Hasta» (en pantallas anchas, también pulsando sus barras): el mapa destaca los edificios que cumplen, atenúa el resto del ámbito y los indicadores describen los que cumplen.",
-      "Cada gráfico aplica los demás filtros, pero no el suyo, para que puedas añadir categorías: por eso sus barras pueden sumar más que el indicador de edificios.",
-      "En vista 2D, «Filtrar por zona» dibuja una zona de 3 a 20 vértices: pulsa en el mapa para ponerlos y termina con «Terminar» o pulsando el primero. Con teclado, mueve el mapa con las flechas, pon el vértice del centro con Intro y deshaz con Retroceso; «Añadir vértice en el centro» hace lo mismo con el dedo.",
-      "Se incluyen los edificios cuyo punto central está dentro de la zona, así que una huella puede quedar parcialmente fuera. La zona se cruza con los demás filtros y se ve también en 3D.",
-      "Quita los filtros con sus etiquetas o con «Quitar filtros»; cambiar de ámbito también los quita. «Compartir» incluye en el enlace los filtros activos y la zona dibujada, que no se envía a ningún servicio.",
-      "Elige un ámbito y usa «Centrar en el ámbito» para ir a su zona si el encuadre actual no contiene edificios.",
-      "Abre la referencia catastral o la imagen de fachada para consultar el edificio en el Catastro.",
-      "Haz clic fuera de los edificios, pulsa Escape o cierra la ficha para deseleccionar.",
-      "Cambia a 2D para ver la capa de edificios en vista cenital, sin extrusión, o vuelve a 3D para recuperar los volúmenes; la temática y la selección se conservan.",
-    ],
-    alcance: [
-      "Tres ámbitos: el 05 Distrito NOROESTE (delimitación manual de trabajo, no el límite administrativo oficial), el núcleo secundario de Santa Cruz y el Pol. Ind. Las Quemadas (polígonos DERA). La ficha indica el ámbito de cada edificio.",
-      "Un volumen por edificio: 2.198 con altimetría válida de 2.210 candidatos (1.370 de 1.377 en Noroeste, 386 de 387 en Santa Cruz y 442 de 446 en Las Quemadas); 12 quedan fuera por no tener ninguna parte con altura y cota.",
-      "La huella es la del Building del Catastro y la altura se agrega de sus 9.295 partes enlazadas (8.162 con altimetría válida: 5.689 de 6.722 en Noroeste, 992 de 1.053 en Santa Cruz y 1.481 de 1.520 en Las Quemadas).",
-      "El color representa el uso del edificio; en la temática de inmuebles residenciales, siete clases por cuantiles con una rampa cálida, y en la de fecha de construcción, siete clases alineadas con las décadas (hasta 1949, 1950–1969, 1970–1979, 1980–1989, 1990–1999, 2000–2009 y desde 2010) con una rampa fría; la calidad de la altura se indica solo en la ficha.",
-      "Los indicadores y gráficos se calculan en el navegador con todos los edificios publicados del ámbito elegido; no incluyen los 12 edificios excluidos por falta de altimetría ni constituyen una estadística oficial.",
-      "La capa LOD1 y las teselas 3D PNOA son excluyentes: al activar una se desactiva la otra, porque usan sistemas de renderizado y formatos que no coinciden visualmente.",
-    ],
-    datos: [
-      "Building de Catastro para huella, uso, superficies, inmuebles, fecha de construcción (el año del campo `beginning` de Catastro INSPIRE; Catastro informa solo el año) y enlaces al Catastro y a la imagen de fachada, y BuildingPart enriquecida con alturas y cotas derivadas de MDT02 (IGN/CNIG).",
-      "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE (mapa base por defecto).",
-      "OpenStreetMap Standard Tile Layer, datos © OpenStreetMap contributors, ODbL 1.0, conforme a la política de uso de teselas de OSM.",
-      "Mapa Base del IGN/CNIG (WMTS IGNBaseTodo), con licencia CC BY 4.0.",
-      "Teselas 3D PNOA publicadas por IDEE, si la capa correspondiente está activa en 3D.",
-      "GeoJSON estático generado a partir de un GeoPackage de validación.",
-    ],
-    limitaciones: [
-      LOD1_DATUM_NOTE,
-      "La reutilización de Catastro y MDT02 está aceptada por el mantenedor y su evidencia consta en los manifiestos del LOD1. La capa transforma los datos del Catastro: no sustituye a sus productos ni tiene fehaciencia sobre las circunstancias físicas, jurídicas o económicas de los inmuebles; las cotas derivan del MDT02 (obra derivada, CC-BY 4.0 scne.es). Se ofrece para validación.",
-      "La volumetría es aproximada: no modela cubiertas, cuerpos interiores ni patios detallados.",
-      "La extrusión relativa no incorpora la pendiente del terreno y no sustituye a un levantamiento.",
-      "No se permiten mediciones métricas combinadas entre LOD1 y PNOA 3D.",
-    ],
   },
 };
 

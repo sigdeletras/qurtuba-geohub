@@ -44,11 +44,12 @@ Para añadir una idea, usa el siguiente código libre y crea su fila. Los códig
 | ID-028 | Propuestas de uso y relaciones entre recursos | Por decidir | No iniciada | `catalogo` | `ux` | Relacionada: #160 |
 | ID-029 | Mallas de población del IECA | Por decidir | No iniciada | `catalogo` | — | — |
 | ID-030 | Servicios WFS como tipo de recurso | Por decidir | No iniciada | `catalogo` | — | — |
-| ID-031 | Fichas de aplicaciones: versión, historial y próximos pasos | Aceptada | Especificada | `plataforma` | `ux` | #351. Especificación en la PR #352, pendiente de integrar |
+| ID-031 | Fichas de aplicaciones: versión, historial y próximos pasos | Aceptada | En curso | `plataforma` | `ux` | #351, `docs/specs/fichas-aplicaciones.md` |
 | ID-032 | Vídeos cortos de difusión | Por decidir | No iniciada | `plataforma` | — | — |
 | ID-033 | Canal de YouTube | Por decidir | No iniciada | `plataforma` | — | — |
 | ID-034 | Comunidad en Discord | Por decidir | No iniciada | `plataforma` | — | — |
 | ID-035 | Evaluación del flujo de desarrollo agéntico | Por decidir | No iniciada | `plataforma` | `automation` | Prevista para después de publicar la v1 |
+| ID-036 | Vista aérea 3D: mediciones sobre fachada | Por decidir | No iniciada | `visor-3d` | — | Publicada como «En estudio» en la ficha de la aplicación (#351) |
 
 ## ID-001 · Ficha municipal de Córdoba
 
@@ -335,3 +336,7 @@ Las métricas deben interpretarse con contexto: el tiempo de una PR puede inclui
 La evaluación se realizará después de disponer de una v1 publicada y de un volumen de trabajo suficiente para observar patrones. Las recomendaciones no se aplicarán automáticamente: se contrastarán con el mantenedor y, cuando afecten a procedimientos normativos, arquitectura, permisos o controles, se tramitarán mediante la documentación, Issue y PR correspondientes. Las conclusiones deberán distinguir datos observados, interpretaciones e hipótesis.
 
 **Estado:** idea de evaluación posterior al lanzamiento de la v1. No modifica el flujo de desarrollo vigente ni aprueba nuevas skills, modelos, herramientas o automatizaciones.
+
+## ID-036 · Mediciones sobre fachada
+
+Valorar herramientas propias para medir sobre las fachadas en la Vista aérea 3D, que declaren qué garantía ofrecen.

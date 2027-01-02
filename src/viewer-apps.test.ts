@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getFichaAplicacion } from "./fichas-aplicaciones";
 import { renderViewerLayout } from "./viewer";
 import {
   APLICACIONES,
@@ -177,12 +178,13 @@ describe("publicación y fichas", () => {
   });
 
   it("ninguna ficha habla del visor único", () => {
-    expect(JSON.stringify(APLICACIONES)).not.toMatch(/visor único/i);
+    const textos = APLICACIONES.map((app) => [app, getFichaAplicacion(app.id)]);
+    expect(JSON.stringify(textos)).not.toMatch(/visor único/i);
   });
 
   it("cada aplicación publicada tiene ficha", () => {
     for (const app of getAplicacionesDisponibles()) {
-      expect(app.ficha, app.id).toBeDefined();
+      expect(getFichaAplicacion(app.id).tareas.length, app.id).toBeGreaterThan(0);
     }
   });
 

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { enrichCollection } from "./lod1-enrichment";
-import { EDIFICIOS_NOROESTE } from "./viewer-capabilities";
+import { getFichaAplicacion } from "./fichas-aplicaciones";
 import {
   LOD1_AMBITO_NOROESTE,
   formatAmbito,
@@ -341,13 +341,15 @@ describe("ámbito tras el enriquecimiento", () => {
   });
 });
 
-describe("cifras de la ficha de la capacidad Edificios 3D", () => {
-  const alcance = EDIFICIOS_NOROESTE.contenidoFicha.alcance.join(" ");
+describe("cifras de la ficha pública del Gemelo urbano", () => {
+  const { visible, detalle = [] } = getFichaAplicacion("gemelo-urbano").alcance;
+  const alcance = [...visible, ...detalle].join(" ");
 
   it("no presenta como de toda la capa las cifras solo de Noroeste", () => {
     expect(alcance).not.toContain("sus 6.722 partes enlazadas (5.689");
     expect(alcance).toContain("9.295 partes enlazadas (8.162 con altimetría válida");
     expect(alcance).toContain("2.198 con altimetría válida de 2.210 candidatos");
     expect(alcance).toContain("12 edificios excluidos");
+    expect(alcance).toContain("Incluye 2.198 edificios. Faltan 12");
   });
 });

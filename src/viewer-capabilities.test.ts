@@ -118,8 +118,7 @@ describe("registro de capacidades y capas", () => {
     expect(LOD1_DATUM_NOTE).toContain("sin co-registro vertical");
     expect(LOD1_DATUM_NOTE).toContain("mediciones combinadas");
     expect(PNOA_UNAVAILABLE_MESSAGE).toContain("Teselas 3D PNOA");
-    expect(EDIFICIOS_NOROESTE.contenidoFicha.limitaciones).toContain(LOD1_DATUM_NOTE);
-    expect(MEDICIONES.contenidoFicha.limitaciones.join(" ")).toContain(
+    expect(MEDICIONES.contenidoFicha.limitaciones?.join(" ")).toContain(
       "valor bruto del servicio",
     );
   });

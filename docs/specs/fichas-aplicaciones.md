@@ -111,6 +111,7 @@ Contenido inicial, comprobado con la fecha de integración de cada PR:
 | 2027-01-01 | Novedad: oferta turística de OPEN RTA en el catálogo | #313 | ✓ | ✓ | |
 | 2027-01-01 | Mejora: iconos comunes en los controles | #328 | ✓ | ✓ | ✓ |
 | 2026-12-31 | Novedad: abrir un tema completo desde el catálogo | #297 | ✓ | | |
+| 2026-12-31 | Mejora: cada recurso del catálogo tiene su propio color y símbolo | #297 | ✓ | ✓ | |
 | 2026-12-31 | Novedad: indicadores calculados por ámbito | #300 | | ✓ | |
 | 2026-12-30 | Corrección: foco, tamaño de los controles táctiles y avisos | #272, #284 | ✓ | ✓ | ✓ |
 | 2026-12-28 | Novedad: compartir la vista mediante enlace | #230 | ✓ | ✓ | ✓ |
@@ -240,13 +241,13 @@ Hay interfaz, según `DESIGN.md`: se usan los estilos `.sheet-*` y los tokens ac
 
 ## Tareas de implementación
 
-- [ ] 1. Comprobar qué PR se han integrado desde `665e655` y ejecutar `./init.sh`.
-- [ ] 2. Crear `fichas-aplicaciones.ts` con tipos, funciones y pruebas (criterios 2, 4, 6, 7 y 8).
-- [ ] 3. Reescribir las tres fichas, empezando por la del Gemelo, la más densa. El mantenedor las lee en la PR. Comparar cada texto con el actual (criterios 3, 4 y 5).
-- [ ] 4. Completar historial y próximos pasos.
-- [ ] 5. Cambiar `ficha.ts` y estilos (criterios 1, 9, 10 y 11).
-- [ ] 6. Limpiar textos sin uso en `viewer-apps.ts` y `viewer-capabilities.ts`.
-- [ ] 7. Documentación, navegador y evidencias (criterios 11, 12 y 13).
+- [x] 1. Comprobar qué PR se han integrado desde `665e655` y ejecutar `./init.sh`.
+- [x] 2. Crear `fichas-aplicaciones.ts` con tipos, funciones y pruebas (criterios 2, 4, 6, 7 y 8).
+- [x] 3. Reescribir las tres fichas, empezando por la del Gemelo, la más densa. El mantenedor las lee en la PR. Comparar cada texto con el actual (criterios 3, 4 y 5).
+- [x] 4. Completar historial y próximos pasos.
+- [x] 5. Cambiar `ficha.ts` y estilos (criterios 1, 9, 10 y 11).
+- [x] 6. Limpiar textos sin uso en `viewer-apps.ts` y `viewer-capabilities.ts`.
+- [x] 7. Documentación, navegador y evidencias (criterios 11, 12 y 13).
 
 ## Verificación
 

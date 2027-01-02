@@ -1,5 +1,4 @@
 import {
-  EDIFICIOS_NOROESTE,
   resolverEstadoVisor,
   type ConfiguracionVista,
   type EstadoVisor,
@@ -69,17 +68,6 @@ export type Aplicacion = {
   modulos: ModuloId[];
   /** Zona a la que se limita la cámara y la búsqueda; sin valor, todo el municipio. */
   cobertura?: CoberturaPnoa;
-  /** Contenido de su ficha informativa (`ficha.html?app=<id>`). */
-  ficha?: FichaAplicacion;
-};
-
-export type FichaAplicacion = {
-  resumen: string;
-  quePermite: string;
-  comoSeUsa: string[];
-  alcance: string[];
-  datos: string[];
-  limitaciones: string[];
 };
 
 /** Lo mínimo que necesita el visor para componerse; toda `Aplicacion` lo cumple. */
@@ -90,103 +78,6 @@ export type ComposicionVisor = {
   modulos: readonly ModuloId[];
   /** Zona a la que se limita la cámara y la búsqueda; sin valor, todo el municipio. */
   cobertura?: CoberturaPnoa;
-};
-
-const FICHA_EXPLORADOR: FichaAplicacion = {
-  resumen:
-    "Mapa 2D de Córdoba para consultar el catálogo de datos abiertos, superponer recursos y medir en planta.",
-  quePermite:
-    "Localizar direcciones, lugares y referencias catastrales; elegir el mapa base; superponer recursos del catálogo de datos abiertos con su tabla de atributos y su estilo; y medir coordenadas, distancias, longitudes y superficies en 2D.",
-  comoSeUsa: [
-    "Usa el buscador o los controles del mapa para navegar y localizar el territorio.",
-    "Elige el mapa base entre la ortofoto PNOA, OpenStreetMap y el Mapa Base del IGN/CNIG.",
-    "Abre Catálogo para buscar y filtrar datos abiertos, añadir sus recursos al mapa y consultar su tabla; Cargados muestra los recursos activos, su orden y su estilo.",
-    "Desde una temática del catálogo, «Ver en el mapa» abre el tema completo: sus recursos principales visibles y los demás apagados, que se descargan al activarlos.",
-    "Abre Mediciones para consultar coordenadas y medir distancias, longitudes y superficies en 2D.",
-    "Pulsa Compartir para copiar un enlace a la vista actual (encuadre, mapa base, recursos, su orden y cuáles están ocultos) y guardarlo o enviarlo.",
-    "Consulta la ficha del Explorador desde la barra del visor.",
-  ],
-  alcance: [
-    "Ámbito municipal de Córdoba; no se limita la navegación a un barrio o área demostrativa.",
-    "Solo vista 2D: los edificios en 3D están en el Gemelo urbano y la malla fotográfica en la Vista aérea 3D.",
-    "Las mediciones 2D usan una proyección local ETRS89 / UTM 30N (EPSG:25830) adaptada al entorno urbano de Córdoba.",
-  ],
-  datos: [
-    "Ortofotografía PNOA del IGN, con licencia CC BY 4.0 y atribución al SCNE (mapa base por defecto).",
-    "OpenStreetMap Standard Tile Layer, datos © OpenStreetMap contributors, ODbL 1.0.",
-    "Mapa Base del IGN/CNIG (WMTS IGNBaseTodo), con licencia CC BY 4.0.",
-    "Recursos del catálogo de datos abiertos, cada uno con su procedencia y licencia en su ficha y en la atribución del mapa.",
-    "CartoCiudad y Sede Electrónica del Catastro para el buscador y los enlaces catastrales.",
-  ],
-  limitaciones: [
-    "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen.",
-    "Los resultados de medición, la simbología personalizada de los recursos (colores, transparencia, forma y tamaño de punto, tramas y etiquetas), las selecciones y las búsquedas no se guardan ni viajan en el enlace compartido.",
-    "Lo que se ve al abrir un enlace puede variar según el tamaño de la pantalla y si los datos publicados han cambiado.",
-  ],
-};
-
-const FICHA_VISTA_AEREA: FichaAplicacion = {
-  resumen:
-    "Vista fotográfica en 3D de la zona de Córdoba cubierta por la malla PNOA del IGN, para mirar la ciudad tal como se ve desde el aire.",
-  quePermite:
-    "Navegar en 3D por la malla fotográfica, localizar direcciones y referencias catastrales dentro de la zona cubierta y consultar la coordenada de intersección con la malla.",
-  comoSeUsa: [
-    "Gira, inclina y acerca el mapa con el ratón, el teclado o los gestos táctiles; la cámara no sale de la zona cubierta.",
-    "Usa el buscador para ir a una dirección. Si el resultado queda fuera de la zona cubierta, la aplicación lo indica y te lleva al punto de la cobertura más cercano.",
-    "Abre Consulta y haz clic sobre la malla para obtener la coordenada de intersección; puedes copiarla.",
-    "Pulsa Compartir para copiar un enlace a la posición actual de la cámara. Lo que se ve al abrirlo puede variar según la pantalla y la edición de la malla.",
-    "Si la malla no carga, esta ficha recoge la cobertura, la fuente y las limitaciones como alternativa textual.",
-  ],
-  alcance: [
-    `Zona cubierta: bloque municipal ${COBERTURA_PNOA_CORDOBA.bloque} del IGN; rectángulo aproximado [${COBERTURA_PNOA_CORDOBA.bbox.join(", ")}] (EPSG:4326: oeste, sur, este, norte), verificado el ${COBERTURA_PNOA_CORDOBA.verificado}.`,
-    "Solo vista 3D, sobre un fondo neutro: no hay mapas base, catálogo, edificios LOD1 ni mediciones en planta.",
-    "La cobertura procede de un servicio externo y puede cambiar cuando el IGN publique una nueva edición.",
-  ],
-  datos: [
-    `Teselas 3D PNOA publicadas por IDEE (${COBERTURA_PNOA_CORDOBA.fuente}).`,
-    "CartoCiudad y Sede Electrónica del Catastro para el buscador y los enlaces catastrales.",
-  ],
-  limitaciones: [
-    "El valor Z devuelto por la consulta es la «Z devuelta por PNOA 3D»: un valor bruto del servicio, sin unidad ni datum vertical verificados. No es una altitud ni sirve para mediciones verticales.",
-    "La consulta no es una medición: no ofrece distancias, áreas ni alturas.",
-    "El servicio del IGN puede no estar disponible; en ese caso la aplicación lo indica y el resto de la interfaz sigue operativa.",
-    "Las mediciones sobre fachada podrán llegar más adelante, con herramientas propias que declararán su garantía.",
-  ],
-};
-
-const FICHA_GEMELO: FichaAplicacion = {
-  resumen:
-    "Aplicación para analizar los edificios de Córdoba: volúmenes LOD1 de Catastro con temáticas, indicadores y gráficos por ámbito y ficha del edificio, junto con el catálogo de datos abiertos y las mediciones en planta como contexto. Es la semilla del gemelo urbano y hoy cubre tres ámbitos.",
-  quePermite: `${EDIFICIOS_NOROESTE.contenidoFicha.quePermite} Además permite superponer recursos del catálogo de datos abiertos y medir en planta en 2D.`,
-  comoSeUsa: [
-    "La aplicación se abre con la capa de edificios LOD1 activa en 3D; cambia a 2D para ver las huellas en vista cenital.",
-    "Haz clic en un edificio para abrir su ficha sobre el mapa, con enlaces a la referencia catastral y a la imagen de fachada.",
-    "Pulsa «Ver en el mapa» en un gráfico (uso prioritario, inmuebles residenciales o década de construcción) para colorear los edificios con esa temática.",
-    "Elige un ámbito en la cabecera: los indicadores y gráficos resumen ese ámbito y no cambian al mover el mapa; cada gráfico tiene su «Ver datos en tabla».",
-    "Usa «Centrar en el ámbito», junto al zoom del mapa, para volver a encuadrarlo.",
-    "Usa el buscador, el mapa base, Catálogo y Mediciones (en 2D) como en el Explorador. Para ver el territorio sin edificios, usa el Explorador.",
-    "Pulsa Compartir para copiar un enlace a la vista actual: encuadre, giro e inclinación, mapa base, recursos del catálogo, temática, ámbito y filtros, incluida la zona dibujada.",
-  ],
-  alcance: [
-    ...EDIFICIOS_NOROESTE.contenidoFicha.alcance.filter(
-      (item) => !item.includes("excluyentes"),
-    ),
-    "No incluye las teselas 3D PNOA, que se ven en la aplicación Vista aérea 3D; el LOD1 se muestra sobre el mapa base, sin co-registro con ellas.",
-    "Los recursos del catálogo se superponen a los edificios como contexto.",
-  ],
-  datos: [
-    ...EDIFICIOS_NOROESTE.contenidoFicha.datos.filter(
-      (item) => !item.includes("Teselas 3D PNOA"),
-    ),
-    "Recursos del catálogo de datos abiertos, cada uno con su procedencia y licencia.",
-  ],
-  limitaciones: [
-    ...EDIFICIOS_NOROESTE.contenidoFicha.limitaciones.filter(
-      (item) => !item.includes("mediciones métricas combinadas"),
-    ),
-    "Las mediciones 2D son planimétricas: no incorporan altura, pendiente ni volumen, y no están disponibles en la vista 3D.",
-    "El enlace compartido no incluye el edificio seleccionado, la simbología personalizada de los recursos, las mediciones ni las búsquedas, y lo que se ve puede variar según la pantalla y los datos publicados.",
-  ],
 };
 
 export const APLICACIONES: readonly Aplicacion[] = [
@@ -200,7 +91,6 @@ export const APLICACIONES: readonly Aplicacion[] = [
     vistas: ["2d"],
     vistaInicial: "2d",
     modulos: ["buscador", "mapas-base", "mediciones-2d", "catalogo"],
-    ficha: FICHA_EXPLORADOR,
   },
   {
     id: "gemelo-urbano",
@@ -219,7 +109,6 @@ export const APLICACIONES: readonly Aplicacion[] = [
       "catalogo",
       "lod1",
     ],
-    ficha: FICHA_GEMELO,
   },
   {
     id: "vista-aerea-3d",
@@ -232,7 +121,6 @@ export const APLICACIONES: readonly Aplicacion[] = [
     vistaInicial: "3d",
     modulos: ["buscador", "pnoa-3d", "consulta-pnoa"],
     cobertura: COBERTURA_PNOA_CORDOBA,
-    ficha: FICHA_VISTA_AEREA,
   },
 ];
 
@@ -264,13 +152,14 @@ export function urlFichaAplicacion(id: AplicacionId): string {
 
 export const ETIQUETA_MODULO: Record<ModuloId, string> = {
   buscador: "Buscador de direcciones, lugares y referencias catastrales",
-  "selector-vista": "Selector de vista 2D y 3D",
-  "mapas-base": "Mapas base (PNOA, OpenStreetMap y Mapa Base del IGN/CNIG)",
-  "mediciones-2d": "Mediciones 2D: coordenadas, distancia, longitud y área",
-  catalogo: "Catálogo de datos abiertos, con tabla de atributos y estilo",
-  lod1: "Edificios LOD1 con temáticas, ficha del edificio y resumen por ámbito",
-  "pnoa-3d": "Teselas 3D PNOA",
-  "consulta-pnoa": "Consulta de coordenadas sobre las teselas 3D PNOA",
+  "selector-vista": "Cambio entre mapa plano (2D) y volumen (3D)",
+  "mapas-base": "Elección del mapa de fondo",
+  "mediciones-2d":
+    "Medidas sobre el plano: puntos, distancias, longitudes y superficies",
+  catalogo: "Catálogo de datos abiertos, con tablas y colores",
+  lod1: "Edificios en 3D, con gráficos, filtros y datos de cada uno",
+  "pnoa-3d": "Modelo fotográfico en 3D de la ciudad",
+  "consulta-pnoa": "Consulta de coordenadas sobre el modelo en 3D",
 };
 
 export function tieneModulo(

@@ -397,7 +397,7 @@ const GEMELO: FichaAplicacion = {
       titulo: "Resumir un ámbito",
       modulos: ["lod1"],
       pasos: [
-        "En «Ámbito», elige uno: cifras y gráficos lo describen.",
+        "Elige un «Ámbito»: cifras y gráficos lo describen.",
         "«Centrar en el ámbito» te lleva a él.",
       ],
     },
@@ -405,7 +405,7 @@ const GEMELO: FichaAplicacion = {
       titulo: "Filtrar edificios desde los gráficos",
       modulos: ["lod1"],
       pasos: [
-        "En el móvil, pulsa «Ampliar» y elige gráfico: «Uso», «Residenciales» o «Construcción».",
+        "En el móvil, pulsa «Ampliar» y elige «Uso», «Residenciales» o «Construcción».",
         "Pulsa barras de «Uso prioritario» o «Inmuebles residenciales», o elige «Desde» y «Hasta».",
         "Verás los que cumplen. Quita filtros con sus etiquetas o «Quitar filtros».",
       ],
@@ -414,8 +414,8 @@ const GEMELO: FichaAplicacion = {
       titulo: "Filtrar edificios por una zona",
       modulos: ["lod1"],
       pasos: [
-        "En «2D», pulsa «Filtrar por zona», marca de 3 a 20 puntos y «Terminar».",
-        "Con teclado, mueve el mapa con flechas y añade puntos con Intro.",
+        "En «2D», pulsa «Filtrar por zona», marca de 3 a 20 puntos y pulsa «Terminar».",
+        "Con teclado, mueve el mapa con flechas y marca con Intro.",
         "Quítala con «Zona dibujada» o «Quitar filtros».",
       ],
     },
@@ -424,7 +424,7 @@ const GEMELO: FichaAplicacion = {
       modulos: ["lod1"],
       pasos: [
         "Pulsa «Ver en el mapa» en un gráfico.",
-        "En el móvil, tras «Ampliar», basta elegir gráfico.",
+        "En el móvil, pulsa «Ampliar» y elige un gráfico.",
       ],
     },
     {
@@ -438,7 +438,7 @@ const GEMELO: FichaAplicacion = {
     {
       titulo: "Alternar entre 2D y 3D",
       modulos: ["selector-vista"],
-      pasos: ["«2D» muestra desde arriba; «3D», con volumen."],
+      pasos: ["«2D» los muestra desde arriba; «3D», con volumen."],
     },
     {
       titulo: "Añadir datos del catálogo",
@@ -453,7 +453,7 @@ const GEMELO: FichaAplicacion = {
       modulos: ["mediciones-2d"],
       pasos: [
         "En «2D», pulsa «Mediciones» y «Coord.», «Dist.», «Long.» o «Área».",
-        "Marca los puntos; longitud y área acaban con «Terminar».",
+        "Marca los puntos y, en longitud y área, pulsa «Terminar».",
       ],
     },
     {

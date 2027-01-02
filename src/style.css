@@ -347,7 +347,9 @@ main {
 .outline-link:focus-visible,
 .secondary-link:focus-visible,
 .wordmark:focus-visible,
-.card-link:focus-visible {
+.card-link:focus-visible,
+.sheet a:focus-visible,
+.sheet summary:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -3292,9 +3294,72 @@ button.gemelo-bar-cuerpo[aria-pressed="true"],
   margin-top: 0.4rem;
 }
 
+.sheet-section-ancha {
+  grid-column: 1 / -1;
+}
+
+.sheet-version {
+  margin: 0.85rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.sheet-version a,
+.sheet-section a {
+  color: var(--color-accent);
+  overflow-wrap: anywhere;
+}
+
+.sheet-tareas,
+.sheet-proximos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2.5rem;
+}
+
+.sheet-tarea h3,
+.sheet-entrada h3,
+.sheet-proximos h3 {
+  color: inherit;
+  font-size: 0.95rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.sheet-refs {
+  white-space: nowrap;
+}
+
+.sheet-section .sheet-nota {
+  margin: 0.75rem 0;
+  font-size: 0.85rem;
+}
+
+.sheet-detalle {
+  margin-top: 0.75rem;
+}
+
+.sheet-detalle summary {
+  min-height: 44px;
+  padding-block: 0.65rem;
+  color: var(--color-accent);
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.sheet-detalle ul {
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 700px) {
-  .sheet-grid {
+  .sheet-tareas,
+  .sheet-proximos {
     grid-template-columns: 1fr;
+  }
+
+  .sheet-grid {
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
 

@@ -10,6 +10,7 @@
 - nivel: L1 (mejora una página existente; sin cambios de datos, CRS, mediciones, pipeline, dependencias ni arquitectura)
 - estado de especificación: decisiones de alcance confirmadas por el mantenedor el 2027-01-02; la especificación se aprueba con la integración de su PR
 - skill: `feature-spec`
+- cambios del 2027-01-02, fijados en el Issue #351 aprobado: la regla de `AGENTS.md` (P5) sale de esta feature, el mantenedor lee los textos en la PR y el filtro por zona dibujada (#355, ya integrado) pasa de «Planificado» al historial
 
 ## Objetivo
 
@@ -25,6 +26,7 @@ Según el mantenedor (2027-01-02), las fichas tienen mucha información y sus ap
 - Versionar los datos: cada recurso ya declara su fecha. La actualización diaria de OPEN RTA no cambia la versión.
 - Etiquetas de Git, GitHub Releases, cambios en `package.json` o un historial generado desde los commits.
 - Fechas de entrega para lo planificado.
+- Modificar `AGENTS.md`: la regla de P5 se tramita en otra PR.
 - Eliminar `EDIFICIOS_NOROESTE.contenidoFicha`, salvo la parte que deje de usarse (ver «Enfoque técnico»).
 
 **Parada:** si hace falta una dependencia, una petición de red desde la ficha o cambiar un ADR, detenerse y consultar.
@@ -79,7 +81,7 @@ Tareas de cada aplicación:
 | Aplicación | Tareas |
 |---|---|
 | Explorador | Encontrar un lugar · Ver datos abiertos en el mapa · Abrir un tema completo · Consultar la tabla y cambiar el estilo de un recurso · Medir en planta · Cambiar el mapa base · Compartir la vista |
-| Gemelo urbano | Resumir un ámbito · Filtrar edificios desde los gráficos · Colorear los edificios por temática · Consultar un edificio · Alternar entre 2D y 3D · Añadir datos del catálogo · Medir en planta · Encontrar un lugar · Cambiar el mapa base · Compartir la vista |
+| Gemelo urbano | Resumir un ámbito · Filtrar edificios desde los gráficos · Filtrar edificios por una zona · Colorear los edificios por temática · Consultar un edificio · Alternar entre 2D y 3D · Añadir datos del catálogo · Medir en planta · Encontrar un lugar · Cambiar el mapa base · Compartir la vista |
 | Vista aérea 3D | Recorrer la ciudad en 3D · Encontrar un lugar en la zona cubierta · Consultar una coordenada · Compartir la vista |
 
 Cada tarea tiene de uno a tres pasos.
@@ -100,6 +102,8 @@ Contenido inicial, comprobado con la fecha de integración de cada PR:
 
 | Fecha | Cambio | PR | Explorador | Gemelo | Vista aérea |
 |---|---|---|---|---|---|
+| 2027-01-02 | Corrección: el doble toque y la pulsación larga seleccionan el edificio correcto | #356 | | ✓ | |
+| 2027-01-02 | Novedad: filtrar edificios por una zona dibujada | #355 | | ✓ | |
 | 2027-01-02 | Novedad: filtrar edificios desde los gráficos | #348 | | ✓ | |
 | 2027-01-02 | Corrección: la tabla muestra filas con el móvil apaisado | #340 | ✓ | ✓ | |
 | 2027-01-01 | Novedad: panel de indicadores y gráficos por ámbito, también en móvil | #310, #312 | | ✓ | |
@@ -107,6 +111,7 @@ Contenido inicial, comprobado con la fecha de integración de cada PR:
 | 2027-01-01 | Novedad: oferta turística de OPEN RTA en el catálogo | #313 | ✓ | ✓ | |
 | 2027-01-01 | Mejora: iconos comunes en los controles | #328 | ✓ | ✓ | ✓ |
 | 2026-12-31 | Novedad: abrir un tema completo desde el catálogo | #297 | ✓ | | |
+| 2026-12-31 | Mejora: cada recurso del catálogo tiene su propio color y símbolo | #297 | ✓ | ✓ | |
 | 2026-12-31 | Novedad: indicadores calculados por ámbito | #300 | | ✓ | |
 | 2026-12-30 | Corrección: foco, tamaño de los controles táctiles y avisos | #272, #284 | ✓ | ✓ | ✓ |
 | 2026-12-28 | Novedad: compartir la vista mediante enlace | #230 | ✓ | ✓ | ✓ |
@@ -139,7 +144,7 @@ Una lista vacía se sustituye por «Nada planificado por ahora.» o «Ninguna id
 | Aplicación | Planificado | En estudio |
 |---|---|---|
 | Explorador | Cargar una temática completa desde el panel Catálogo (`cargar-tematica-panel`) · Ver qué hay a una distancia a pie (`area-influencia-herramienta`) | Añadir servicios WMS · Imprimir y exportar a PDF · Descargar un proyecto para QGIS |
-| Gemelo urbano | Filtrar por una zona dibujada (`gemelo-filtros`) · Cargar una temática completa (`cargar-tematica-panel`) · Indicadores de recursos por ámbito (`indicadores-recursos-ambito`) · Ver qué hay a una distancia a pie (`area-influencia-herramienta`) | Población por barrios |
+| Gemelo urbano | Cargar una temática completa (`cargar-tematica-panel`) · Indicadores de recursos por ámbito (`indicadores-recursos-ambito`) · Ver qué hay a una distancia a pie (`area-influencia-herramienta`) | Población por barrios |
 | Vista aérea 3D | — | Mediciones sobre fachada |
 
 La frase «Las mediciones sobre fachada podrán llegar más adelante…» pasa de las limitaciones de la Vista aérea 3D a «En estudio». En limitaciones queda que hoy no se pueden hacer.
@@ -152,7 +157,7 @@ La frase «Las mediciones sobre fachada podrán llegar más adelante…» pasa d
 
 1. **Apartados.** Given `ficha.html?app=<id>` de cada aplicación, Then aparecen los ocho apartados en el orden del diseño, y «Qué permite» y «Cómo se usa» recogen las tareas del apartado 2 con los mismos nombres.
 2. **Cobertura.** Given el registro de aplicaciones, Then cada módulo de una aplicación está asociado al menos a una de sus tareas, y ninguna tarea cita un módulo que la aplicación no tiene. Un test lo impide.
-3. **Filtros del Gemelo.** Given la ficha del Gemelo urbano, Then explica cómo filtrar desde los gráficos y cómo quitar los filtros.
+3. **Filtros del Gemelo.** Given la ficha del Gemelo urbano, Then explica cómo filtrar desde los gráficos y por una zona dibujada, y cómo quitar los filtros.
 4. **Claridad.** Un test comprueba, en el texto visible de las tres fichas, el máximo de 25 palabras por elemento, el total de 200 a 450 palabras y la ausencia de los términos excluidos. Antes de integrar, el mantenedor lee las tres fichas y confirma que se entienden.
 5. **Sin pérdidas.** Given las limitaciones, el alcance y las fuentes actuales, Then todas siguen en la ficha, visibles o en «Detalle técnico», incluidas `LOD1_DATUM_NOTE` y las licencias. Quedan visibles que las medidas son en planta, que los volúmenes son aproximados y que la Z de PNOA no es una altitud.
 6. **Versión.** Given un historial, Then la versión coincide con su fecha más reciente, y añadir una entrada la actualiza sin tocar otro archivo.
@@ -227,7 +232,7 @@ Hay interfaz, según `DESIGN.md`: se usan los estilos `.sheet-*` y los tokens ac
 
 ## Documentación duradera
 
-- `AGENTS.md`: una línea en «Definition of Done»: si el cambio se nota en una aplicación, se actualiza su ficha (tareas, historial y próximos pasos) en la misma PR. Es un cambio normativo, confirmado por el mantenedor (P5).
+- `AGENTS.md`: no se modifica. La regla de P5 se tramita en otra PR.
 - `DESIGN.md`: describir la estructura de la ficha; su línea actual sobre `ficha.html` habla del «visor único», anterior al ADR 0012.
 - `CONTEXT.md`: revisar el término «Ficha», que hoy se refiere a los experimentos.
 - `ideas.md`: enlazar la idea con esta especificación.
@@ -236,13 +241,13 @@ Hay interfaz, según `DESIGN.md`: se usan los estilos `.sheet-*` y los tokens ac
 
 ## Tareas de implementación
 
-- [ ] 1. Comprobar qué PR se han integrado desde `665e655` y ejecutar `./init.sh`.
-- [ ] 2. Crear `fichas-aplicaciones.ts` con tipos, funciones y pruebas (criterios 2, 4, 6, 7 y 8).
-- [ ] 3. Reescribir primero la ficha del Gemelo, la más densa, y mostrársela al mantenedor; después, las otras dos. Comparar cada texto con el actual (criterios 3, 4 y 5).
-- [ ] 4. Completar historial y próximos pasos.
-- [ ] 5. Cambiar `ficha.ts` y estilos (criterios 1, 9, 10 y 11).
-- [ ] 6. Limpiar textos sin uso en `viewer-apps.ts` y `viewer-capabilities.ts`.
-- [ ] 7. Documentación, navegador y evidencias (criterios 11, 12 y 13).
+- [x] 1. Comprobar qué PR se han integrado desde `665e655` y ejecutar `./init.sh`.
+- [x] 2. Crear `fichas-aplicaciones.ts` con tipos, funciones y pruebas (criterios 2, 4, 6, 7 y 8).
+- [x] 3. Reescribir las tres fichas, empezando por la del Gemelo, la más densa. El mantenedor las lee en la PR. Comparar cada texto con el actual (criterios 3, 4 y 5).
+- [x] 4. Completar historial y próximos pasos.
+- [x] 5. Cambiar `ficha.ts` y estilos (criterios 1, 9, 10 y 11).
+- [x] 6. Limpiar textos sin uso en `viewer-apps.ts` y `viewer-capabilities.ts`.
+- [x] 7. Documentación, navegador y evidencias (criterios 11, 12 y 13).
 
 ## Verificación
 
@@ -260,7 +265,7 @@ Nombres de pruebas por criterio, salida de los comandos, tabla de correspondenci
 
 - **Historial desactualizado (medio).** Ningún test detecta un cambio visible sin entrada. Lo mitigan la línea en `AGENTS.md` y el test de «Planificado», que obliga a tocar la ficha al terminar una feature planificada.
 - **Expectativas (medio).** Publicar ideas puede leerse como promesa. Lo mitigan el texto de «En estudio» y la ausencia de fechas.
-- **Coincidencia con otras tareas (medio).** #269 (entrega B), #317 y #318 cambian los textos de la ficha. Conviene implementar esto después de la entrega B de #269 y antes de #317.
+- **Coincidencia con otras tareas (medio).** #269 (entrega B), #317 y #318 cambian los textos de la ficha. La entrega B de #269 ya está integrada (#355). Conviene implementar esto antes de #317.
 - **Pérdida de advertencias (medio).** Lo cubre el criterio 5.
 - **Simplificar hasta ser inexacto (medio).** Una frase más llana puede decir algo falso. El texto técnico se conserva en «Detalle técnico» y el mantenedor revisa las dos versiones.
 
@@ -272,7 +277,7 @@ Confirmadas el 2027-01-02 mediante cuestionario:
 - **P2. Inicio del historial.** El 2026-12-06, con un resumen del visor anterior a la separación.
 - **P3. Ideas que se publican.** WMS, impresión y PDF, proyecto para QGIS, mediciones sobre fachada y población por barrios. La ampliación de los edificios 3D a más barrios (#180) no se publica.
 - **P4. Enlaces del historial.** A la PR de cada cambio.
-- **P5. Mantenimiento.** Se añade la regla a `AGENTS.md` al implementar esta feature.
+- **P5. Mantenimiento.** Se añade la regla a `AGENTS.md` en una PR aparte, después de esta feature.
 - **P6. Detalle técnico.** Plegado dentro de cada apartado.
 
 ## Modelo recomendado para implementar

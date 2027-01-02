@@ -44,12 +44,13 @@ Para añadir una idea, usa el siguiente código libre y crea su fila. Los códig
 | ID-028 | Propuestas de uso y relaciones entre recursos | Por decidir | No iniciada | `catalogo` | `ux` | Relacionada: #160 |
 | ID-029 | Mallas de población del IECA | Por decidir | No iniciada | `catalogo` | — | — |
 | ID-030 | Servicios WFS como tipo de recurso | Por decidir | No iniciada | `catalogo` | — | — |
-| ID-031 | Fichas de aplicaciones: versión, historial y próximos pasos | Aceptada | Especificada | `plataforma` | `ux` | #351. Especificación en la PR #352, pendiente de integrar |
+| ID-031 | Fichas de aplicaciones: versión, historial y próximos pasos | Aceptada | En curso | `plataforma` | `ux` | #351, `docs/specs/fichas-aplicaciones.md` |
 | ID-032 | Vídeos cortos de difusión | Por decidir | No iniciada | `plataforma` | — | — |
 | ID-033 | Canal de YouTube | Por decidir | No iniciada | `plataforma` | — | — |
 | ID-034 | Comunidad en Discord | Por decidir | No iniciada | `plataforma` | — | — |
 | ID-035 | Evaluación del flujo de desarrollo agéntico | Por decidir | No iniciada | `plataforma` | `automation` | Prevista para después de publicar la v1 |
 | ID-036 | Piloto LOD2 y recreación realista con Claude y Blender | Por decidir | No iniciada | `gemelo`, `plataforma` | `data-quality` | Relacionadas: ID-006, ID-032 y #180 |
+| ID-037 | Vista aérea 3D: mediciones sobre fachada | Por decidir | No iniciada | `visor-3d` | — | Publicada como «En estudio» en la ficha de la aplicación (#351) |
 
 ## ID-001 · Ficha municipal de Córdoba
 
@@ -365,3 +366,7 @@ Experimento de **Laboratorio** para reconstruir en LOD2 (edificios con la forma 
 
 - [IGN — PNOA-LiDAR, tercera cobertura](https://pnoa.ign.es/pnoa-lidar/tercera-cobertura).
 - [Anthropic — Claude for Creative Work (conector de Blender)](https://www.anthropic.com/news/claude-for-creative-work).
+
+## ID-037 · Mediciones sobre fachada
+
+Valorar herramientas propias para medir sobre las fachadas en la Vista aérea 3D, que declaren qué garantía ofrecen.

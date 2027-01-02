@@ -6,7 +6,7 @@
 - Issue: [#269 — Filtrar los edificios del Gemelo urbano desde los gráficos y por zona dibujada](https://github.com/sigdeletras/qurtuba-geohub/issues/269)
 - area: `gemelo-digital`
 - depends_on: [`gemelo-dashboard`]
-- status: `passing` (entregas A y B implementadas; falta la validación independiente)
+- status: `accepted` (validación independiente L2 del 2027-01-02 sobre `171383b`, confirmada por el mantenedor)
 - nivel: L2 (cambia el universo de las cifras e incorpora una selección espacial; sin cambios de geometría, CRS, datum, datos ni pipeline)
 - estado de especificación: aprobada por el mantenedor el 2026-12-30, junto con las ocho decisiones de la sección «Decisiones»
 - skill: `feature-spec`
@@ -272,11 +272,11 @@ Aprobadas por el mantenedor el 2026-12-30 junto con este documento:
 
 ## Lista del validador
 
-- [ ] Se cumplen los 12 criterios y las 8 reglas.
-- [ ] Los valores de los criterios 2 y 8 se reproducen de forma independiente, incluida la zona B.
-- [ ] Edificios destacados e indicador coinciden, también con huellas de varias partes.
-- [ ] Un enlace copiado reproduce las mismas cifras; los no válidos avisan.
-- [ ] Se puede filtrar por gráficos y zona sin ratón.
-- [ ] Mediciones, el Explorador y la Vista aérea 3D no cambian.
-- [ ] GeoJSON y manifiestos conservan su sha256; no hay dependencias nuevas ni peticiones con la zona.
-- [ ] La validación se hizo en una sesión distinta a la de implementación.
+- [x] Se cumplen los 12 criterios y las 8 reglas.
+- [x] Los valores de los criterios 2 y 8 se reproducen de forma independiente, incluida la zona B.
+- [x] Edificios destacados e indicador coinciden, también con huellas de varias partes.
+- [x] Un enlace copiado reproduce las mismas cifras; los no válidos avisan.
+- [x] Se puede filtrar por gráficos y zona sin ratón.
+- [x] Mediciones, el Explorador y la Vista aérea 3D no cambian.
+- [x] GeoJSON y manifiestos conservan su sha256; no hay dependencias nuevas ni peticiones con la zona.
+- [x] La validación se hizo en una sesión distinta a la de implementación.

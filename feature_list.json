@@ -2436,7 +2436,7 @@
     "depends_on": [
       "catalogo-ficha-busqueda"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Los 29 conjuntos y los 36 recursos municipales muestran los textos aprobados; un test falla si falta alguno o sobra una entrada.",
       "El texto de la fuente y las advertencias actuales siguen visibles en la ficha.",
@@ -2450,7 +2450,9 @@
       "2027-01-02: ./init.sh en verde antes y después; npm run check (997 pruebas Vitest y 44 de Node) y npm run build en verde.",
       "Pruebas: src/catalogo-textos.test.ts (cobertura de 29 conjuntos y 36 recursos, 25 palabras, sin texto registrado) y los bloques «descripciones llanas» y «búsqueda con las descripciones llanas» de src/catalogo.test.ts. Los 65 textos del anexo, comparados uno a uno con un script, coinciden.",
       "Las ocho búsquedas del apartado 5 dan lo mismo que antes. «fuentes para beber» añade patrimonio-cultura, detrás de fuentes-de-agua-para-beber, por el texto nuevo de «Fuentes y jardines».",
-      "Chromium contra npm run preview a 320, 375, 768 y 1280 px: sin desbordamiento, errores de consola ni saltos de encabezado; foco visible al tabular; panel Catálogo de visor.html con «farmacia», DERA · Servicios."
+      "Chromium contra npm run preview a 320, 375, 768 y 1280 px: sin desbordamiento, errores de consola ni saltos de encabezado; foco visible al tabular; panel Catálogo de visor.html con «farmacia», DERA · Servicios.",
+      "2027-01-02: integrada mediante la PR #376 (merge 8b39f0f), con CI en verde. Aceptada por el mantenedor el mismo día, sin validación independiente, no obligatoria en L1.",
+      "Sin comprobar: lector de pantalla, Firefox, Safari y móvil real."
     ],
     "notes": [
       "Nivel L1. Issue #371: https://github.com/sigdeletras/qurtuba-geohub/issues/371. Especificación docs/specs/catalogo-descripciones.md. Primera entrega de ID-020; las capas principales de DERA quedan para otra."

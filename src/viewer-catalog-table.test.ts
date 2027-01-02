@@ -9,6 +9,7 @@ import {
   ANCHO_COLUMNA_MAX,
   ANCHO_COLUMNA_MIN,
   ANCHO_COLUMNA_MIN_TACTIL,
+  PANTALLA_AMPLIABLE,
   anchoParaTexto,
   crearTablaAtributos,
   limitarAncho,
@@ -444,6 +445,15 @@ describe("panel inferior de la tabla de atributos", () => {
     ).toBe(true);
     boton.click();
     expect(boton.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("ofrece ampliar con la misma condición en CSS, móvil apaisado incluido", () => {
+    const css = readFileSync(resolve("src/style.css"), "utf8").replace(/\s+/g, " ");
+
+    expect(PANTALLA_AMPLIABLE).toContain("(max-height: 500px) and (pointer: coarse)");
+    expect(css).toContain(
+      `@media ${PANTALLA_AMPLIABLE} { .catalog-table-expand { display: inline-flex`,
+    );
   });
 
   describe("anchos de columna y texto completo", () => {

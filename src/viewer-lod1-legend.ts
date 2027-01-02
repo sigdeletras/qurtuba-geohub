@@ -9,11 +9,6 @@ export type Lod1Use =
 
 export type RgbaColor = [number, number, number, number];
 
-export type Lod1LegendItem = {
-  label: string;
-  color: string;
-};
-
 export const SELECTED_FILL: RgbaColor = [0, 229, 255, 245];
 
 export const LOD1_USE_COLORS: Record<Lod1Use, RgbaColor> = {
@@ -88,11 +83,4 @@ export function lod1UseLabel(use: string): string {
 export function rgbaCss(color: RgbaColor): string {
   const [red, green, blue, alpha] = color;
   return `rgba(${red}, ${green}, ${blue}, ${alpha / 255})`;
-}
-
-export function lod1UseLegendItems(): Lod1LegendItem[] {
-  return LOD1_USE_LEGEND.map(({ use, label }) => ({
-    label,
-    color: rgbaCss(LOD1_USE_COLORS[use]),
-  }));
 }

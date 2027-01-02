@@ -5,14 +5,9 @@ import {
   DWELLING_COLORS,
   DWELLING_NO_DATA_COLOR,
   DWELLING_ZERO_COLOR,
-  CONSTRUCTION_COLORS,
-  CONSTRUCTION_NO_DATA_COLOR,
   SELECTED_FILL,
   lod1UseColor,
   lod1UseLabel,
-  lod1UseLegendItems,
-  rgbaCss,
-  type Lod1LegendItem,
   type RgbaColor,
 } from "./viewer-lod1-legend";
 import { cadastralParcelUrl } from "./catastro";
@@ -39,20 +34,13 @@ import {
   type Lod1Portal,
 } from "./lod1-enrichment";
 import {
+  lod1Clase,
   lod1ConstructionColor,
-  lod1ConstructionScale,
   lod1DwellingScale,
-  type Lod1ConstructionScale,
   type Lod1DwellingScale,
 } from "./viewer-lod1-scale";
 
-export {
-  lod1ConstructionColor,
-  lod1ConstructionScale,
-  lod1DwellingScale,
-  type Lod1ConstructionScale,
-  type Lod1DwellingScale,
-};
+export { lod1ConstructionColor, lod1DwellingScale, type Lod1DwellingScale };
 
 /** Año mínimo aceptado de `construction_year` (cuatro dígitos), como en el pipeline. */
 export const LOD1_CONSTRUCTION_YEAR_MIN = 1000;
@@ -150,11 +138,6 @@ export type Lod1Selection = {
 
 export type Lod1ColorMode = "use" | "dwellings" | "construction";
 
-export type Lod1Legend = {
-  title: string;
-  items: Lod1LegendItem[];
-};
-
 export type Lod1Attribute = {
   label: string;
   value: string;
@@ -173,6 +156,8 @@ export type Lod1SelectionPanel = {
   /** Actualiza las direcciones de la ficha abierta sin rehacer el resto. */
   update: (selection: Lod1Selection) => void;
   setAddressStatus: (status: Lod1AddressStatus | "ready") => void;
+  /** Nota del edificio seleccionado que no cumple los filtros activos. */
+  setFueraDeFiltros: (fuera: boolean) => void;
   clear: () => void;
 };
 
@@ -702,83 +687,7 @@ export function lod1DwellingColor(
   if (dwellings === null || !scale || dwellings < 0) {
     return DWELLING_NO_DATA_COLOR;
   }
-  for (let index = 0; index < scale.breaks.length; index += 1) {
-    const limit = scale.breaks[index];
-    if (limit !== undefined && dwellings <= limit) {
-      return DWELLING_COLORS[index] ?? DWELLING_NO_DATA_COLOR;
-    }
-  }
-  return DWELLING_COLORS[scale.breaks.length] ?? DWELLING_NO_DATA_COLOR;
-}
-
-function dwellingRangeLabel(low: number, high: number): string {
-  return low === high ? String(low) : `${low}–${high}`;
-}
-
-export function lod1DwellingLegendItems(
-  scale: Lod1DwellingScale | null,
-): Lod1LegendItem[] {
-  if (!scale) {
-    return [];
-  }
-  const items: Lod1LegendItem[] = [];
-  if (scale.hasZero) {
-    items.push({
-      label: "0 inmuebles residenciales",
-      color: rgbaCss(DWELLING_ZERO_COLOR),
-    });
-  }
-  for (let index = 0; index < DWELLING_COLORS.length; index += 1) {
-    const previousLimit = scale.breaks[index - 1];
-    const low = previousLimit === undefined ? scale.min : previousLimit + 1;
-    const high = scale.breaks[index] ?? scale.max;
-    const color = DWELLING_COLORS[index] ?? DWELLING_NO_DATA_COLOR;
-    items.push({ label: dwellingRangeLabel(low, high), color: rgbaCss(color) });
-  }
-  if (scale.hasMissing) {
-    items.push({ label: "Sin dato", color: rgbaCss(DWELLING_NO_DATA_COLOR) });
-  }
-  return items;
-}
-
-export function lod1ConstructionLegendItems(
-  scale: Lod1ConstructionScale | null,
-): Lod1LegendItem[] {
-  if (!scale) {
-    return [];
-  }
-  const items: Lod1LegendItem[] = [];
-  for (let index = 0; index < CONSTRUCTION_COLORS.length; index += 1) {
-    const previousLimit = scale.breaks[index - 1];
-    const low = previousLimit === undefined ? scale.min : previousLimit + 1;
-    const high = scale.breaks[index] ?? scale.max;
-    const color = CONSTRUCTION_COLORS[index] ?? CONSTRUCTION_NO_DATA_COLOR;
-    items.push({ label: dwellingRangeLabel(low, high), color: rgbaCss(color) });
-  }
-  if (scale.hasMissing) {
-    items.push({ label: "Sin dato", color: rgbaCss(CONSTRUCTION_NO_DATA_COLOR) });
-  }
-  return items;
-}
-
-export function lod1Legend(
-  mode: Lod1ColorMode,
-  dwellingScale: Lod1DwellingScale | null = null,
-  constructionScale: Lod1ConstructionScale | null = null,
-): Lod1Legend {
-  if (mode === "dwellings") {
-    return {
-      title: "Nº de inmuebles residenciales",
-      items: lod1DwellingLegendItems(dwellingScale),
-    };
-  }
-  if (mode === "construction") {
-    return {
-      title: "Fecha de construcción",
-      items: lod1ConstructionLegendItems(constructionScale),
-    };
-  }
-  return { title: "Uso prioritario", items: lod1UseLegendItems() };
+  return DWELLING_COLORS[lod1Clase(dwellings, scale.breaks)] ?? DWELLING_NO_DATA_COLOR;
 }
 
 export function lod1FillColor(
@@ -786,7 +695,6 @@ export function lod1FillColor(
   selectedId: string | null,
   colorMode: Lod1ColorMode = "use",
   dwellingScale: Lod1DwellingScale | null = null,
-  constructionScale: Lod1ConstructionScale | null = null,
 ): RgbaColor {
   if (properties.building_id === selectedId) {
     return SELECTED_FILL;
@@ -795,7 +703,7 @@ export function lod1FillColor(
     return lod1DwellingColor(properties.dwellings, dwellingScale);
   }
   if (colorMode === "construction") {
-    return lod1ConstructionColor(properties.construction_year, constructionScale);
+    return lod1ConstructionColor(properties.construction_year);
   }
   return lod1UseColor(properties.use);
 }
@@ -830,6 +738,66 @@ export const LOD1_ALFA_OTRO_AMBITO = { "2d": 0.5, "3d": 0.25 } as const;
 
 const LOD1_LINE_COLOR: RgbaColor = [46, 62, 52, 90];
 
+/**
+ * Edificios del ámbito que no cumplen los filtros: gris neutro sin color temático. En 3D
+ * con menos alfa, por la misma acumulación que en los de otro ámbito.
+ */
+const LOD1_RELLENO_NO_CUMPLE: Record<"2d" | "3d", RgbaColor> = {
+  "2d": [200, 200, 200, 150],
+  "3d": [200, 200, 200, 70],
+};
+const LOD1_LINEA_NO_CUMPLE: RgbaColor = [110, 110, 110, 130];
+/** Borde de los que cumplen; en 3D el ancho no se aplica y los distingue el color. */
+const LOD1_LINEA_CUMPLE: RgbaColor = [16, 26, 20, 235];
+/** En metros, con mínimo fino: de lejos no tapa el color de los edificios pequeños. */
+const LOD1_ANCHO_CUMPLE = 2;
+const LOD1_ANCHO_MINIMO_PX = 0.4;
+
+type ListaDeDibujo = {
+  ambitoId: string | null;
+  destacados: ReadonlySet<string> | null;
+  data: Lod1PolygonFeature[];
+  version: number;
+};
+
+/**
+ * Lista de dibujo de cada colección. Solo se rehace al cambiar los filtros o el ámbito:
+ * con la misma lista, deck.gl no vuelve a teselar al seleccionar o cambiar de temática.
+ */
+const listasDeDibujo = new WeakMap<Lod1Collection, ListaDeDibujo>();
+let versionDeLista = 0;
+
+/** La capa no tiene prueba de profundidad: los que cumplen van al final. */
+function listaDeDibujo(
+  collection: Lod1Collection,
+  ambitoId: string | null,
+  destacados: ReadonlySet<string> | null,
+): ListaDeDibujo {
+  const previa = listasDeDibujo.get(collection);
+  // Sin filtros el orden no depende del ámbito.
+  if (
+    previa &&
+    previa.destacados === destacados &&
+    (!destacados || previa.ambitoId === ambitoId)
+  ) {
+    return previa;
+  }
+  const partes = lod1RenderFeatures(collection);
+  const cumple = (feature: Lod1PolygonFeature): boolean =>
+    destacados!.has(feature.properties.building_id);
+  versionDeLista += 1;
+  const lista: ListaDeDibujo = {
+    ambitoId,
+    destacados,
+    data: destacados
+      ? [...partes.filter((parte) => !cumple(parte)), ...partes.filter(cumple)]
+      : partes,
+    version: versionDeLista,
+  };
+  listasDeDibujo.set(collection, lista);
+  return lista;
+}
+
 export function createLod1Layer(
   collection: Lod1Collection,
   selectedId: string | null,
@@ -837,26 +805,29 @@ export function createLod1Layer(
   options: {
     colorMode?: Lod1ColorMode;
     dwellingScale?: Lod1DwellingScale | null;
-    constructionScale?: Lod1ConstructionScale | null;
     extruded?: boolean;
     pickable?: boolean;
     overTiles?: boolean;
     /** Ámbito activo: los edificios de los demás se atenúan. */
     ambitoId?: string | null;
+    /** Con filtros, los edificios del ámbito que los cumplen; sin filtros, `null`. */
+    destacados?: ReadonlySet<string> | null;
   } = {},
 ): PolygonLayer<Lod1PolygonFeature> {
   const colorMode = options.colorMode ?? "use";
   const dwellingScale = options.dwellingScale ?? null;
-  const constructionScale = options.constructionScale ?? null;
   const extruded = options.extruded ?? true;
   const pickable = options.pickable ?? true;
   const overTiles = options.overTiles ?? true;
   const ambitoId = options.ambitoId ?? null;
+  const destacados = options.destacados ?? null;
   const alfaOtroAmbito = LOD1_ALFA_OTRO_AMBITO[extruded ? "3d" : "2d"];
+  const lista = listaDeDibujo(collection, ambitoId, destacados);
   const ambitoTrigger = ambitoId ? `${ambitoId}:${alfaOtroAmbito}` : "";
   const fillTrigger = `${colorMode}|${selectedId ?? ""}|${
     dwellingScale ? dwellingScale.breaks.join(",") : ""
-  }|${constructionScale ? constructionScale.breaks.join(",") : ""}|${ambitoTrigger}`;
+  }|${ambitoTrigger}`;
+  const filtrosTrigger = destacados ? `|filtros:${lista.version}` : "";
   const atenuar = (color: RgbaColor, properties: Lod1BuildingProperties): RgbaColor => {
     if (
       !ambitoId ||
@@ -868,9 +839,17 @@ export function createLod1Layer(
     const [red, green, blue, alpha] = color;
     return [red, green, blue, Math.round(alpha * alfaOtroAmbito)];
   };
+  const cumple = (properties: Lod1BuildingProperties): boolean =>
+    Boolean(destacados?.has(properties.building_id));
+  /** Del ámbito activo y fuera de los filtros; el seleccionado conserva su aspecto. */
+  const descartado = (properties: Lod1BuildingProperties): boolean =>
+    destacados !== null &&
+    properties.ambito?.id === ambitoId &&
+    properties.building_id !== selectedId &&
+    !cumple(properties);
   return new PolygonLayer<Lod1PolygonFeature>({
     id: "lod1-noroeste",
-    data: lod1RenderFeatures(collection),
+    data: lista.data,
     pickable,
     extruded,
     ...(overTiles
@@ -887,18 +866,27 @@ export function createLod1Layer(
     getPolygon: (feature) => feature.geometry.coordinates as unknown as number[][][],
     getElevation: (feature) => feature.properties.height_m,
     getFillColor: (feature) =>
-      atenuar(
-        lod1FillColor(
-          feature.properties,
-          selectedId,
-          colorMode,
-          dwellingScale,
-          constructionScale,
-        ),
-        feature.properties,
-      ),
-    getLineColor: (feature) => atenuar(LOD1_LINE_COLOR, feature.properties),
-    lineWidthMinPixels: 1,
+      descartado(feature.properties)
+        ? LOD1_RELLENO_NO_CUMPLE[extruded ? "3d" : "2d"]
+        : atenuar(
+            lod1FillColor(feature.properties, selectedId, colorMode, dwellingScale),
+            feature.properties,
+          ),
+    getLineColor: (feature) => {
+      if (descartado(feature.properties)) return LOD1_LINEA_NO_CUMPLE;
+      return cumple(feature.properties)
+        ? LOD1_LINEA_CUMPLE
+        : atenuar(LOD1_LINE_COLOR, feature.properties);
+    },
+    // Sin filtros no se tocan los anchos: la capa queda como antes.
+    ...(destacados
+      ? {
+          getLineWidth: (feature: Lod1PolygonFeature) =>
+            cumple(feature.properties) ? LOD1_ANCHO_CUMPLE : 1,
+          lineWidthMaxPixels: 3,
+        }
+      : {}),
+    lineWidthMinPixels: destacados ? LOD1_ANCHO_MINIMO_PX : 1,
     elevationScale: 1,
     material: {
       ambient: 0.55,
@@ -911,8 +899,9 @@ export function createLod1Layer(
       return true;
     },
     updateTriggers: {
-      getFillColor: fillTrigger,
-      getLineColor: `${ambitoTrigger}|${selectedId ?? ""}`,
+      getFillColor: `${fillTrigger}${filtrosTrigger}`,
+      getLineColor: `${ambitoTrigger}|${selectedId ?? ""}${filtrosTrigger}`,
+      ...(destacados ? { getLineWidth: filtrosTrigger } : {}),
     },
   });
 }
@@ -1390,6 +1379,11 @@ export function createLod1SelectionPanel(
     '[data-lod1-action="close"]',
   );
   const addressNotice = root.querySelector<HTMLElement>("#lod1-address-notice");
+  // Fuera de los campos de la ficha: sobrevive a la llegada tardía de las direcciones.
+  const filterNote = root.querySelector<HTMLElement>("#lod1-selection-filtro");
+  const setFueraDeFiltros = (fuera: boolean): void => {
+    if (filterNote) filterNote.hidden = !fuera;
+  };
 
   if (!panel || !fields) {
     throw new Error("No se encontró la ficha LOD1 del visor.");
@@ -1400,6 +1394,7 @@ export function createLod1SelectionPanel(
 
   const clear = (): void => {
     fields.replaceChildren();
+    setFueraDeFiltros(false);
     shownBuildingId = null;
     panel.hidden = true;
   };
@@ -1477,6 +1472,7 @@ export function createLod1SelectionPanel(
       addressNotice.textContent =
         status === "unavailable" ? `${LOD1_ADDRESS_UNAVAILABLE_MESSAGE}.` : "";
     },
+    setFueraDeFiltros,
     clear,
   };
 }

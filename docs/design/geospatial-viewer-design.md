@@ -161,7 +161,9 @@ Puede encajar en el Laboratorio de ideas o en piezas editoriales. No debe conver
 
 La arquitectura estática de la v1 no ofrece consultas dinámicas de servidor ni cruces complejos (ADR 0001). Los dashboards iniciales deben trabajar con agregados o distribuciones generadas previamente. No introducir una API, base de datos o motor analítico en tiempo de ejecución sin revisar la arquitectura mediante ADR.
 
-**Excepción (spec `gemelo-ambito-analisis`, #263):** el Gemelo urbano calcula en el navegador recuentos y medianas por ámbito sobre los edificios LOD1 ya descargados. No cubre otros datos, cruces ni consultas. Se revisa si los edificios publicados superan 10.000 o si el cálculo tarda más de 50 ms en un móvil de gama media (umbrales orientativos, sin medición previa).
+**Excepción (spec `gemelo-ambito-analisis`, #263):** el Gemelo urbano calcula en el navegador recuentos y medianas por ámbito sobre los edificios LOD1 ya descargados. No cubre otros datos, cruces ni consultas, salvo los filtros del Gemelo. Se revisa si los edificios publicados superan 10.000 o si el cálculo tarda más de 50 ms en un móvil de gama media (umbrales orientativos, sin medición previa).
+
+**Filtros enlazados (spec `gemelo-filtros`, #269):** los gráficos del Gemelo urbano filtran los edificios. Dentro de un gráfico las categorías se suman; entre gráficos se cruzan. Indicadores y mapa aplican todos los filtros; cada gráfico, todos menos el suyo, para poder añadir categorías. Los edificios que no cumplen se atenúan, no se ocultan, y «N de M edificios» queda siempre a la vista.
 
 ### 4.9 Dashboard territorial 3D con indicadores y dimensión temporal
 
@@ -192,7 +194,7 @@ La arquitectura estática de la v1 no ofrece consultas dinámicas de servidor ni
 - La línea temporal solo puede ofrecer periodos para los que existan observaciones o agregados publicados. Las instantáneas periódicas no deben presentarse como histórico continuo ni como tiempo real.
 - En móvil y para accesibilidad, ofrecer una alternativa textual o tabular a los indicadores y a los elementos esenciales del mapa.
 
-**Primera aplicación (spec `gemelo-dashboard`, #268):** el Gemelo urbano reúne indicadores, gráficos y mapa por ámbito. Límites actuales: los gráficos no filtran (#269) y no hay dimensión temporal ni comparación entre ámbitos. Con 740 px o menos usa un panel inferior con dos vistas y dos estados, sin gestos de arrastre.
+**Primera aplicación (spec `gemelo-dashboard`, #268):** el Gemelo urbano reúne indicadores, gráficos y mapa por ámbito. Los gráficos filtran por uso, inmuebles residenciales y décadas de construcción. Límites actuales: no se puede filtrar por una zona dibujada (#269, entrega B) y no hay dimensión temporal ni comparación entre ámbitos. Con 740 px o menos usa un panel inferior con dos vistas y dos estados, sin gestos de arrastre.
 
 Fuera de ese caso, este patrón queda como **propuesta de diseño**. No está aprobado como composición predeterminada. Su adopción debe justificarse en una feature SDD concreta, según la capacidad y los datos disponibles en el área demostrativa.
 

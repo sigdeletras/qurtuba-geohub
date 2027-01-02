@@ -6,7 +6,7 @@
 - Issue: [#269 — Filtrar los edificios del Gemelo urbano desde los gráficos y por zona dibujada](https://github.com/sigdeletras/qurtuba-geohub/issues/269)
 - area: `gemelo-digital`
 - depends_on: [`gemelo-dashboard`]
-- status: `not_started`
+- status: `in_progress` (entrega A implementada; falta la entrega B)
 - nivel: L2 (cambia el universo de las cifras e incorpora una selección espacial; sin cambios de geometría, CRS, datum, datos ni pipeline)
 - estado de especificación: aprobada por el mantenedor el 2026-12-30, junto con las ocho decisiones de la sección «Decisiones»
 - skill: `feature-spec`
@@ -213,12 +213,12 @@ Dos entregas, cada una con su PR. La feature no se acepta hasta completar ambas.
 
 **A. Gráficos**
 
-- [ ] Confirmar que `gemelo-dashboard` está `accepted`, volver a inspeccionar el código y ejecutar `./init.sh`.
-- [ ] Modelo y cálculo, con los valores sin zona del criterio 2 como tests.
-- [ ] Escala de años por décadas y retirada de su leyenda.
-- [ ] Barras, listas de décadas, etiquetas y estado vacío.
-- [ ] Atenuación y orden en el mapa; nota de la ficha.
-- [ ] Enlace, foco, anuncios y composición estrecha.
+- [x] Confirmar que `gemelo-dashboard` está `accepted`, volver a inspeccionar el código y ejecutar `./init.sh`.
+- [x] Modelo y cálculo, con los valores sin zona del criterio 2 como tests.
+- [x] Escala de años por décadas y retirada de su leyenda.
+- [x] Barras, listas de décadas, etiquetas y estado vacío.
+- [x] Atenuación y orden en el mapa; nota de la ficha.
+- [x] Enlace, foco, anuncios y composición estrecha.
 
 **B. Zona dibujada**
 

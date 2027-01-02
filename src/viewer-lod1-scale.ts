@@ -12,18 +12,10 @@ export type Lod1DwellingScale = {
   hasMissing: boolean;
 };
 
-export type Lod1ConstructionScale = {
-  breaks: number[];
-  min: number;
-  max: number;
-  hasMissing: boolean;
-};
-
 type ScaleBuildingCollection = {
   features: Array<{
     properties: {
       dwellings: number | null;
-      construction_year: number | null;
     };
   }>;
 };
@@ -89,55 +81,25 @@ export function lod1DwellingScale(
 }
 
 /**
- * Cortes de cuantiles para el año de construcción del edificio.
- *
- * Usa la misma separación en siete clases que la temática de viviendas: seis
- * cortes calculados sobre los años válidos publicados y elevados al entero
- * estrictamente creciente más próximo cuando los cuantiles brutos se repiten.
- * Los edificios sin año no participan en el cálculo (`hasMissing`).
+ * Cortes de año, cada uno el último de su clase: las siete clases se alinean con las
+ * décadas del gráfico y son comunes a los tres ámbitos.
  */
-export function lod1ConstructionScale(
-  collection: ScaleBuildingCollection,
-): Lod1ConstructionScale | null {
-  const years: number[] = [];
-  let hasMissing = false;
-  for (const feature of collection.features) {
-    const year = feature.properties.construction_year;
-    if (year === null || !Number.isFinite(year)) {
-      hasMissing = true;
-      continue;
-    }
-    years.push(year);
-  }
-  if (years.length === 0) {
-    return null;
-  }
-  years.sort((a, b) => a - b);
-  const rawBreaks: number[] = [];
-  for (let index = 1; index < CLASS_COUNT; index += 1) {
-    const position = Math.floor((index * (years.length - 1)) / CLASS_COUNT);
-    rawBreaks.push(years[position] ?? 0);
-  }
-  return {
-    breaks: strictlyIncreasingBreaks(rawBreaks),
-    min: years[0] ?? 0,
-    max: years[years.length - 1] ?? 0,
-    hasMissing,
-  };
+export const LOD1_CONSTRUCTION_BREAKS: readonly number[] = [
+  1949, 1969, 1979, 1989, 1999, 2009,
+];
+
+/** Clase de un valor: el primer corte que no supera o, si supera todos, la última. */
+export function lod1Clase(value: number, breaks: readonly number[]): number {
+  const index = breaks.findIndex((limit) => value <= limit);
+  return index === -1 ? breaks.length : index;
 }
 
-export function lod1ConstructionColor(
-  year: number | null,
-  scale: Lod1ConstructionScale | null,
-): RgbaColor {
-  if (year === null || !Number.isFinite(year) || !scale) {
+export function lod1ConstructionColor(year: number | null): RgbaColor {
+  if (year === null || !Number.isFinite(year)) {
     return CONSTRUCTION_NO_DATA_COLOR;
   }
-  for (let index = 0; index < scale.breaks.length; index += 1) {
-    const limit = scale.breaks[index];
-    if (limit !== undefined && year <= limit) {
-      return CONSTRUCTION_COLORS[index] ?? CONSTRUCTION_NO_DATA_COLOR;
-    }
-  }
-  return CONSTRUCTION_COLORS[scale.breaks.length] ?? CONSTRUCTION_NO_DATA_COLOR;
+  return (
+    CONSTRUCTION_COLORS[lod1Clase(year, LOD1_CONSTRUCTION_BREAKS)] ??
+    CONSTRUCTION_NO_DATA_COLOR
+  );
 }

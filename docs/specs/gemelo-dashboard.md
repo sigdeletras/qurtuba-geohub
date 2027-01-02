@@ -14,6 +14,8 @@
 
 Es la unidad 2 de 3 de la evolución del Gemelo urbano. La unidad 1 (`docs/specs/gemelo-ambito-analisis.md`) define qué cuentan las cifras; esta define cómo se presentan. La unidad 3 (#269) convertirá los gráficos en filtros combinables.
 
+**Vigencia:** la entrega A de [gemelo-filtros](gemelo-filtros.md) (#269) sustituye tres puntos de este documento. Las barras se pulsan para filtrar. Con filtros activos, indicadores y gráficos describen los edificios que cumplen, no el ámbito completo. Los colores de construcción siguen las décadas, así que su gráfico hace de leyenda y solo queda aparte la entrada «Sin dato» (criterio 3).
+
 ## Objetivo
 
 El visitante elige un ámbito y ve juntos sus indicadores, la distribución del parque edificado y el mapa. Puede cambiar de temática y consultar un edificio sin perder la información del ámbito. En móvil accede a lo mismo sin que el mapa desaparezca.

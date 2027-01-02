@@ -1,0 +1,31 @@
+{
+  "featuresSinIssue": {
+    "bootstrap-tecnico": ["plataforma"],
+    "portada-publica-inicial": ["plataforma"],
+    "definir-areas-demostrativas": ["plataforma"],
+    "pagina-estado": ["plataforma"],
+    "alerta-mantenedor": ["plataforma"],
+    "experimento-laboratorio": ["plataforma"],
+    "ficha-experimento": ["plataforma"],
+    "desplegar-estaticos": ["plataforma"],
+    "registro-referencias-gemelos-digitales": ["plataforma"],
+    "guia-diseno-visores-geoespaciales": ["plataforma"],
+    "flujo-issues-sdd": ["plataforma"],
+    "registro-fuentes": ["catalogo"],
+    "validar-registro-fuentes": ["catalogo"],
+    "catalogo-listado": ["catalogo"],
+    "catalogo-descarga": ["catalogo"],
+    "catalogo-metadatos": ["catalogo"],
+    "caracterizacion-recursos": ["catalogo"],
+    "productos-analiticos-catalogo": ["catalogo"],
+    "observatorio-catalogo": ["catalogo"],
+    "lod1-catastral": ["gemelo"],
+    "lod1-interactivo": ["gemelo"],
+    "indicador-iot-visor": ["gemelo"],
+    "teselas-pnoa-lidar": ["visor-3d"],
+    "dataset-visible-visor": ["explorador"],
+    "visor-navegacion-3d": ["explorador", "gemelo", "visor-3d"],
+    "seleccionar-feed-iot": [],
+    "instantaneas-iot": []
+  }
+}

@@ -150,6 +150,7 @@ node .agents/skills/feature-flow/scripts/collect.mjs --pr
 | `build-brief` | Descubrimiento significativo cuando hay incertidumbre de producto o dominio; normalmente L2. |
 | `feature-spec` | Especificación breve de L1 y especificación SDD completa de cada unidad L2. No es requisito automático de L0. |
 | `feature-flow` | Dashboard HTML local e interactivo con la fase inferida de la unidad de trabajo y bloque Mermaid reducido para la PR; solo lectura y orientativo. |
+| `cronologia` | Cronología de solo lectura de cada componente y sus relaciones, desde Git, GitHub y `feature_list.json`. |
 | `feature-validator` | Validación independiente obligatoria en L2; proporcional y justificada en L1; no automática en L0. |
 | `harness-starter` | Bootstrap o mantenimiento explícitamente solicitado del harness. |
 | `crear-issue` | Creación de cualquier Issue por un agente, con sus etiquetas. |

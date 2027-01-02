@@ -2398,7 +2398,7 @@
     "depends_on": [
       "bootstrap-tecnico"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Se puede elegir cada uno de los seis componentes o verlos todos.",
       "Cada hito tiene fecha y enlace, y cada asociación indica si es declarada o inferida.",
@@ -2416,7 +2416,8 @@
       "Entrega A integrada mediante la PR #368 (merge 70beae0, 2027-01-02).",
       "Entrega B implementada el 2027-01-02 en la rama feat/361-cronologia-html: assets/cronograma.html y modo HTML del script, con 24 pruebas en total.",
       "Entrega B en Chromium con datos reales, a 320, 375, 640, 768 y 1280 px: sin desbordamiento de página, errores de consola ni peticiones, y contraste de texto de al menos 4,5:1. Gráfico, tabla y modelo coinciden en las 49 combinaciones de componente y estado. Teclado, relaciones con filtro activo, página sin GitHub y datos hostiles, correctos.",
-      "Sin probar: lector de pantalla, Firefox y Safari."
+      "Sin probar: lector de pantalla, Firefox y Safari.",
+      "Entrega B integrada mediante la PR #372 (merge 0f7a810, 2027-01-02). Aceptada por el mantenedor el 2027-01-02, sin validación independiente, que no es obligatoria en L1."
     ],
     "notes": [
       "Nivel L1, confirmado por el mantenedor el 2027-01-02. Issue #361: https://github.com/sigdeletras/qurtuba-geohub/issues/361. Especificación docs/specs/cronologia.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Dos entregas: A, datos; B, cronograma HTML."

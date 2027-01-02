@@ -32,7 +32,7 @@ export type FichaAplicacion = {
   resumen: string;
   tareas: Tarea[];
   /** Aclaración sobre dónde están las herramientas. */
-  notaHerramientas?: string;
+  notaHerramientas?: string[];
   alcance: Apartado;
   datos: Apartado;
   limitaciones: Apartado;
@@ -340,6 +340,10 @@ const EXPLORADOR: FichaAplicacion = {
       pasos: ["Pulsa «Compartir» y después «Copiar enlace»."],
     },
   ],
+  notaHerramientas: [
+    "En el móvil los botones solo muestran iconos. De arriba abajo: Buscar, Mapa base, Catálogo, Cargados, Mediciones, Compartir y Ficha.",
+    "«Tabla de atributos» e «Información» son iconos también en escritorio: una tabla y una «i».",
+  ],
   alcance: {
     visible: [
       "Cubre todo el municipio de Córdoba.",
@@ -371,7 +375,7 @@ const EXPLORADOR: FichaAplicacion = {
   limitaciones: {
     visible: [
       "Las medidas se toman sobre el plano: no tienen en cuenta cuestas ni alturas.",
-      "Las medidas, búsquedas, selecciones y cambios de colores no se guardan.",
+      "Las medidas, búsquedas, selecciones y estilos de recursos no se guardan.",
       "El enlace que compartes tampoco los incluye.",
       "Un enlace puede verse distinto según la pantalla o si los datos han cambiado.",
     ],
@@ -391,14 +395,14 @@ const EXPLORADOR: FichaAplicacion = {
 };
 
 const GEMELO: FichaAplicacion = {
-  resumen: "Cifras, gráficos y datos de edificios en tres ámbitos (áreas) de Córdoba.",
+  resumen: "Datos y gráficos de edificios en tres ámbitos (áreas) de Córdoba.",
   tareas: [
     {
       titulo: "Resumir un ámbito",
       modulos: ["lod1"],
       pasos: [
         "Elige un «Ámbito»: cifras y gráficos lo describen.",
-        "«Centrar en el ámbito» te lleva a él.",
+        "«Centrar en el ámbito», junto al zoom, te lleva a él.",
       ],
     },
     {
@@ -407,7 +411,7 @@ const GEMELO: FichaAplicacion = {
       pasos: [
         "En el móvil, pulsa «Ampliar» y elige «Uso», «Residenciales» o «Construcción».",
         "Pulsa barras de «Uso prioritario» o «Inmuebles residenciales», o elige «Desde» y «Hasta».",
-        "Verás los que cumplen. Quita filtros con sus etiquetas o «Quitar filtros».",
+        "Quita filtros con sus etiquetas o «Quitar filtros».",
       ],
     },
     {
@@ -423,7 +427,7 @@ const GEMELO: FichaAplicacion = {
       titulo: "Colorear los edificios por temática",
       modulos: ["lod1"],
       pasos: [
-        "Pulsa «Ver en el mapa» en un gráfico.",
+        "En pantalla grande, pulsa «Ver en el mapa» en un gráfico.",
         "En el móvil, pulsa «Ampliar» y elige un gráfico.",
       ],
     },
@@ -470,12 +474,14 @@ const GEMELO: FichaAplicacion = {
       titulo: "Compartir la vista",
       modulos: [],
       pasos: [
-        "Pulsa «Compartir» y «Copiar enlace»: incluye filtros y zona, no medidas, búsquedas ni colores.",
+        "Pulsa «Compartir» y «Copiar enlace»: incluye ámbito, temática, filtros y zona.",
+        "No incluye medidas, búsquedas ni estilos de recursos.",
       ],
     },
   ],
-  notaHerramientas:
+  notaHerramientas: [
     "Cada gráfico ofrece «Ver datos en tabla». En el móvil, casi todo está en «Herramientas».",
+  ],
   alcance: {
     visible: [
       "Cubre el Noroeste (piloto), el núcleo de Santa Cruz y el polígono Las Quemadas.",
@@ -515,11 +521,11 @@ const GEMELO: FichaAplicacion = {
       "Los volúmenes son aproximados: sin tejados ni patios detallados.",
       "El terreno se dibuja plano: no sirven para medir alturas con precisión.",
       "No está comprobado desde qué nivel se miden las alturas: no las combines con la Vista aérea 3D.",
-      "No es información ni estadística oficial y no acredita la situación física, jurídica ni económica de un inmueble.",
-      "Los datos se publican para validarlos.",
+      "Son datos en validación, no información ni estadística oficial.",
+      "No acreditan la situación física, jurídica ni económica de un inmueble.",
       "Con filtros, las barras pueden sumar más que la cifra de edificios.",
       "Una zona cuenta los edificios cuyo centro queda dentro.",
-      "Las medidas sobre el plano no tienen en cuenta cuestas ni alturas.",
+      "Las medidas no tienen en cuenta cuestas ni alturas.",
     ],
     detalle: [
       LOD1_DATUM_NOTE,
@@ -577,9 +583,12 @@ const VISTA_AEREA: FichaAplicacion = {
       titulo: "Compartir la vista",
       modulos: [],
       pasos: [
-        "Pulsa «Compartir» y «Copiar enlace» para guardar el punto desde el que miras.",
+        "Pulsa «Compartir» y «Copiar enlace»: guarda el lugar, el zoom, el giro y la inclinación.",
       ],
     },
+  ],
+  notaHerramientas: [
+    "En el móvil los botones solo muestran iconos. De arriba abajo: Buscar, Consulta, Compartir y Ficha.",
   ],
   alcance: {
     visible: [

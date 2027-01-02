@@ -75,7 +75,7 @@ function renderPasos(tareas: Tarea[]): string {
   return `<div class="sheet-tareas">${bloques.join("")}</div>`;
 }
 
-function renderHerramientas(aplicacion: Aplicacion, nota?: string): string {
+function renderHerramientas(aplicacion: Aplicacion, notas: string[] = []): string {
   const vistas = aplicacion.vistas.map((vista) => `Vista ${vista.toUpperCase()}`);
   const herramientas = aplicacion.modulos.map((modulo) => ETIQUETA_MODULO[modulo]);
   return renderSeccion(
@@ -85,7 +85,7 @@ function renderHerramientas(aplicacion: Aplicacion, nota?: string): string {
       ${renderLista(vistas)}
       <h3>Herramientas</h3>
       ${renderLista(herramientas)}
-      ${nota ? `<p class="sheet-nota">${nota}</p>` : ""}`,
+      ${notas.map((nota) => `<p class="sheet-nota">${nota}</p>`).join("")}`,
   );
 }
 

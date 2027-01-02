@@ -2333,7 +2333,7 @@
     ],
     "evidence": [
       "2027-01-02: implementada en la rama feat/351-fichas-aplicaciones (commit b4ea98a) en modo autónomo por un subagente sonnet (claude-sonnet-5-6, effort medium). ./init.sh ejecutado por el coordinador (claude-opus-5-6) tras integrar master: en verde. El paquete publicado no contiene feature_list.json.",
-      "2027-01-02: pruebas de los criterios en src/fichas-aplicaciones.test.ts y src/ficha.test.ts. Texto visible: Explorador 317 palabras, Gemelo urbano 450 y Vista aérea 3D 314 (sin contar las listas de «Vistas y herramientas»), con un máximo de 25 por elemento.",
+      "2027-01-02: pruebas de los criterios en src/fichas-aplicaciones.test.ts y src/ficha.test.ts. Texto visible: Explorador 352 palabras, Gemelo urbano 449 y Vista aérea 3D 332, con un máximo de 25 por elemento. Método: se cuentan los párrafos y elementos de lista visibles sin desplegar; quedan fuera el «Detalle técnico», los encabezados (incluidos los nombres de las tareas), la línea de versión, las listas de «Vistas y herramientas» (sus notas sí cuentan), el historial de cambios, los próximos pasos y los enlaces de acción.",
       "2027-01-02: en Chromium, las tres fichas, la general, un identificador desconocido y dos enlaces antiguos a 320, 375, 768 y 1280 px: sin desbordamiento, errores de consola ni peticiones externas; desplegables y enlace al historial con teclado. Sin comprobar: lector de pantalla, móvil real, Firefox y Safari."
     ],
     "notes": [

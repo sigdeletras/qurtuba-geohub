@@ -126,6 +126,17 @@ describe("tareas de las fichas", () => {
     expect(pasos[1]).toContain("«Terminar»");
     expect(pasos[1]).toContain("«Quitar filtros»");
   });
+
+  it("dice que el enlace del Gemelo urbano lleva la temática", () => {
+    const texto = getFichaAplicacion("gemelo-urbano")
+      .tareas.find((tarea) => tarea.titulo === "Compartir la vista")!
+      .pasos.join(" ");
+
+    expect(texto).toMatch(/incluye[^.]*temática/);
+    // Lo que no viaja es el estilo de los recursos, no los colores del mapa.
+    expect(texto).not.toMatch(/colores/i);
+    expect(texto).toContain("estilos de recursos");
+  });
 });
 
 describe("claridad del texto visible", () => {

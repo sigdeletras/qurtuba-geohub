@@ -374,7 +374,7 @@ export function lod1Destacados(
   const tramos = lod1Tramos(dwellingScale);
   return new Set(
     edificiosDelAmbito(collection, ambitoId)
-      .filter((feature) => cumpleFiltros(feature.properties, filtros, tramos))
+      .filter((feature) => cumpleFiltros(feature, filtros, tramos))
       .map((feature) => feature.properties.building_id),
   );
 }
@@ -388,11 +388,9 @@ export function summarizeLod1Filtros(
 ): Lod1Filtrado {
   const features = edificiosDelAmbito(collection, ambitoId);
   const tramos = lod1Tramos(contexto.dwellingScale);
-  const resumir = (excluir?: Lod1FiltroClave): Lod1StatsSummary =>
+  const resumir = (excluir?: Exclude<Lod1FiltroClave, "zona">): Lod1StatsSummary =>
     summarizeLod1Edificios(
-      features.filter((feature) =>
-        cumpleFiltros(feature.properties, filtros, tramos, excluir),
-      ),
+      features.filter((feature) => cumpleFiltros(feature, filtros, tramos, excluir)),
       contexto,
     );
   return {
@@ -753,6 +751,7 @@ export function createLod1Dashboard(
   const avisoFiltros = consulta("#gemelo-filtros-aviso");
   const etiquetas = consulta("[data-filtros-lista]");
   const sinResultados = consulta("[data-filtros-vacio]");
+  const notaZona = consulta("[data-filtros-zona]");
   const listaDesde = consulta<HTMLSelectElement>('[data-decada="desde"]');
   const listaHasta = consulta<HTMLSelectElement>('[data-decada="hasta"]');
   const sinAnioFuera = consulta("#gemelo-sin-anio-fuera");
@@ -1014,6 +1013,10 @@ export function createLod1Dashboard(
         (actuales) => ({ ...actuales, decadas: null }),
       ]);
     }
+    if (filtros.zona) {
+      marcados.push(["Zona dibujada", (actuales) => ({ ...actuales, zona: null })]);
+    }
+    notaZona.hidden = !filtros.zona;
     etiquetas.replaceChildren(
       ...marcados.map(([nombre, quitar], indice) => {
         const boton = element("button", "gemelo-boton gemelo-etiqueta");

@@ -65,6 +65,7 @@ Estado en `206660f`.
 | Centrar en el ámbito | `center-scope` | `viewer-lod1-chrome.ts` |
 | Reordenar, información, tabla | `reorder`, `info`, `attribute-table` | `viewer-catalog-panels.ts` |
 | Ampliar la tabla | `expand` | `viewer-catalog-table.ts` |
+| Filtrar por zona, vértice en el centro (añadidos con `gemelo-filtros`, #269) | `draw-zone`, `add-center-vertex` | `viewer-zone-draw.ts` |
 
 Sin uso aparente: `LAYERS_ICON` no se importa en `src/`, y `TOOL_ICONS["seleccionar-edificio"]` no llega a pintarse, porque los menús solo muestran herramientas de Mediciones. Confirmarlo y no migrarlos.
 

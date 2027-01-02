@@ -18,12 +18,14 @@ import {
   cumpleFiltros,
   elegirDecada,
   leerLod1Filtros,
+  motivoZonaNoValida,
   lod1Decadas,
   lod1TramoDe,
   lod1Tramos,
   pulsarDecada,
   serializarLod1Filtros,
   type Lod1Filtros,
+  type Lod1Zona,
 } from "./viewer-lod1-filters";
 import { CONSTRUCTION_COLORS, SELECTED_FILL } from "./viewer-lod1-legend";
 import { lod1ConstructionColor } from "./viewer-lod1-scale";
@@ -160,6 +162,153 @@ describe("valores de referencia sin zona (criterio 2)", () => {
   });
 });
 
+const ZONA_A: Lod1Zona = [
+  [-4.722072, 37.905805],
+  [-4.713818, 37.906928],
+  [-4.711143, 37.902122],
+  [-4.718941, 37.900011],
+];
+const ZONA_B: Lod1Zona = [
+  [-4.78776, 37.89798],
+  [-4.7827, 37.89736],
+  [-4.78297, 37.89321],
+  [-4.78773, 37.89303],
+];
+
+describe("valores de referencia con zona (criterio 2)", () => {
+  it.each<[string, string, Partial<Lod1Filtros>, Array<number>]>([
+    // edificios, inmuebles, con inmuebles, altura mediana y máxima, año mediano, sin año
+    ["Zona A", "las-quemadas", { zona: ZONA_A }, [121, 0, 0, 7.79, 13.84, 1992, 0]],
+    [
+      "Zona A, Industrial",
+      "las-quemadas",
+      { zona: ZONA_A, usos: ["industrial"] },
+      [106, 0, 0, 7.785, 13.84, 1992, 0],
+    ],
+    [
+      "Zona A, Industrial, 1990–2009",
+      "las-quemadas",
+      { zona: ZONA_A, usos: ["industrial"], decadas: { desde: 1990, hasta: 2000 } },
+      [71, 0, 0, 8, 13.84, 1994, 0],
+    ],
+    [
+      "Noroeste, zona B",
+      "noroeste",
+      { zona: ZONA_B },
+      [264, 1119, 253, 10.19, 18.48, 1977.5, 0],
+    ],
+    [
+      "Noroeste, zona B, Residencial, 1960–1979",
+      "noroeste",
+      { zona: ZONA_B, usos: ["residential"], decadas: { desde: 1960, hasta: 1970 } },
+      [41, 309, 41, 10.56, 14.7, 1966, 0],
+    ],
+  ])("%s", (_nombre, ambito, cambios, esperado) => {
+    const { todos } = resumir(ambito, cambios);
+
+    expect([
+      todos.edificios,
+      todos.dwellingsTotal,
+      todos.residentialBuildings,
+      Number(todos.heightMedian!.toFixed(6)),
+      todos.heightMax,
+      todos.constructions.medianYear,
+      todos.constructions.missing,
+    ]).toEqual(esperado);
+    // Lo que destaca el mapa es lo que cuenta el indicador.
+    expect(lod1Destacados(coleccion, ambito, filtros(cambios), escala).size).toBe(
+      esperado[0],
+    );
+  });
+
+  it("la zona se aplica a todos los gráficos", () => {
+    const { uso, inmuebles, construccion } = resumir("noroeste", { zona: ZONA_B });
+
+    for (const universo of [uso, inmuebles, construccion]) {
+      expect(universo.edificios).toBe(264);
+    }
+  });
+});
+
+describe("validez de la zona (criterio 9)", () => {
+  const circulo = (n: number): Lod1Zona =>
+    Array.from({ length: n }, (_, i) => [
+      Number((-4.8 + 0.01 * Math.cos((2 * Math.PI * i) / n)).toFixed(6)),
+      Number((37.89 + 0.01 * Math.sin((2 * Math.PI * i) / n)).toFixed(6)),
+    ]);
+  const cuadrado: Lod1Zona = [
+    [-4.8, 37.89],
+    [-4.79, 37.89],
+    [-4.79, 37.9],
+    [-4.8, 37.9],
+  ];
+
+  it.each<[string, Lod1Zona]>([
+    ["triángulo", cuadrado.slice(0, 3)],
+    ["cóncava", [...cuadrado.slice(0, 3), [-4.792, 37.892]]],
+    ["20 vértices", circulo(20)],
+  ])("admite una zona %s", (_nombre, zona) => {
+    expect(motivoZonaNoValida(zona)).toBeNull();
+  });
+
+  it.each<[string, Lod1Zona, string]>([
+    ["de 2 vértices", cuadrado.slice(0, 2), "al menos 3"],
+    ["de 21 vértices", circulo(21), "como máximo 20"],
+    ["cruzada", [cuadrado[0]!, cuadrado[2]!, cuadrado[1]!, cuadrado[3]!], "cruzan"],
+    ["repetida", [...cuadrado, cuadrado[0]!], "repetidos"],
+    [
+      "sin superficie",
+      // Vértices casi juntos y en línea: un paralelo largo ya no es recto en UTM.
+      [
+        [-4.8, 37.89],
+        [-4.799999, 37.89],
+        [-4.799998, 37.89],
+      ],
+      "superficie",
+    ],
+    ["fuera de límites", [...cuadrado.slice(0, 2), [1, 37.9]], "fuera"],
+  ])("rechaza una zona %s", (_nombre, zona, motivo) => {
+    expect(motivoZonaNoValida(zona)).toContain(motivo);
+  });
+});
+
+describe("zona en el enlace (criterio 11)", () => {
+  const opciones = { tramos, decadas };
+
+  it("ida y vuelta con 6 decimales", () => {
+    const texto = serializarLod1Filtros(filtros({ zona: ZONA_A }), tramos);
+
+    expect(texto.zona).toBe(
+      "-4.722072,37.905805,-4.713818,37.906928,-4.711143,37.902122,-4.718941,37.900011",
+    );
+    const leido = leerLod1Filtros(texto, opciones);
+    expect(leido.invalidos).toEqual([]);
+    expect(leido.filtros.zona).toEqual(ZONA_A);
+    // Con más decimales se redondea antes de validar.
+    expect(
+      leerLod1Filtros({ zona: "-4.8000001,37.89,-4.79,37.89,-4.79,37.9" }, opciones)
+        .filtros.zona![0],
+    ).toEqual([-4.8, 37.89]);
+  });
+
+  it.each([
+    "",
+    "-4.8,37.89,-4.79,37.89",
+    "-4.8,37.89,-4.79,37.89,-4.79",
+    "-4.8,37.89,-4.79,37.89,-4.79,",
+    "-4.8,37.89,-4.79,37.89,-4.79,3.79e1",
+    "-4.8,37.89,-4.79,37.89,-4.79,norte",
+    "-4.8,37.89,-4.79,37.89,-4.79,37.9,-4.8,37.89",
+    "-4.8,37.89,-4.79,37.9,-4.79,37.89,-4.8,37.9",
+    "-4.8,37.89,-4.79,37.89,7,37.9",
+  ])("ignora entera zona=«%s»", (zona) => {
+    const leido = leerLod1Filtros({ uso: "retail", zona }, opciones);
+
+    expect(leido.invalidos).toEqual(["zona"]);
+    expect(serializarLod1Filtros(leido.filtros, tramos)).toEqual({ uso: "retail" });
+  });
+});
+
 describe("edificios destacados por la capa (criterio 5)", () => {
   it.each<[string, Partial<Lod1Filtros>]>([
     ["noroeste", RESIDENCIAL_O_COMERCIO],
@@ -239,8 +388,17 @@ describe("categorías", () => {
     dwellings: 12 as number | null,
     construction_year: 1999 as number | null,
   };
+  const huella = coleccion.features[0]!.geometry;
+  const conPropiedades = (properties: typeof edificio) => ({
+    geometry: huella,
+    properties,
+  });
   const cumple = (cambios: Partial<Lod1Filtros>, propios = {}) =>
-    cumpleFiltros({ ...edificio, ...propios }, filtros(cambios), tramos);
+    cumpleFiltros(
+      conPropiedades({ ...edificio, ...propios }),
+      filtros(cambios),
+      tramos,
+    );
 
   it("suma dentro de un filtro y cruza entre filtros", () => {
     expect(cumple({ usos: ["industrial", "residential"] })).toBe(true);
@@ -254,7 +412,7 @@ describe("categorías", () => {
     expect(cumple(rango, { construction_year: null })).toBe(false);
     expect(
       cumpleFiltros(
-        { ...edificio, construction_year: null },
+        conPropiedades({ ...edificio, construction_year: null }),
         filtros(rango),
         tramos,
         "construccion",

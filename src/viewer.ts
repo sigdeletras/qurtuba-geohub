@@ -106,6 +106,7 @@ import {
   type Lod1Filtros,
 } from "./viewer-lod1-filters";
 import { renderGemeloLayout, setupGemeloDashboard } from "./viewer-gemelo-dashboard";
+import { createZoneDraw, type ControladorZona } from "./viewer-zone-draw";
 import type { PnoaCoordinateTools } from "./viewer-3d";
 import { setupViewerSearch, type ViewerSearchController } from "./viewer-search";
 import {
@@ -361,6 +362,7 @@ const NOMBRE_FILTRO: Record<Lod1FiltroClave, string> = {
   uso: "uso",
   inmuebles: "inmuebles residenciales",
   construccion: "construcción",
+  zona: "zona",
 };
 
 const NOMBRE_TEMATICA: Record<Lod1ColorMode, string> = {
@@ -503,6 +505,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       basemapUi?.close();
       catalogPanels?.close();
       sharePanel?.close();
+      zonaDraw?.cerrarAviso();
       gemelo?.plegarPanel();
     },
   });
@@ -617,6 +620,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
           searchController?.close();
           catalogPanels?.close();
           sharePanel?.close();
+          zonaDraw?.cerrarAviso();
           gemelo?.plegarPanel();
         },
         onSelect: (id: BasemapId) => {
@@ -637,7 +641,8 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     conMediciones &&
     getHerramientasDeMenu(MEDICIONES, "mediciones", "2d").length > 0
   ) {
-    measurementTools = createMeasurementTools(map, root);
+    // Mediciones y la zona no se dibujan a la vez.
+    measurementTools = createMeasurementTools(map, root, () => zonaDraw?.cancelar());
   }
   if (estadoInicial.vista === "3d") {
     measurementTools?.setEnabled(false);
@@ -675,6 +680,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   let lod1LoadPromise: Promise<void> | null = null;
   let lod1AddressState: "idle" | "pending" | "ready" | "unavailable" = "idle";
   let lod1Enrichment: Lod1EnrichmentController | undefined;
+  let zonaDraw: ControladorZona | undefined;
   let lod1Token = 0;
   let viewToken = 0;
   let vistaInicializada = false;
@@ -817,6 +823,15 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     }
     if (lod1Activa && lod1Layer) {
       layers.push(lod1Layer);
+      // Encima de los edificios, y aparte: un vértice no rehace su capa.
+      if (lod1Api) {
+        layers.push(
+          ...lod1Api.createLod1ZonaLayers(
+            lod1Filtros.zona,
+            zonaDraw?.borrador() ?? null,
+          ),
+        );
+      }
     }
     if (activeView === "3d" && createSearchHighlightLayers) {
       layers.push(...createSearchHighlightLayers(searchResult));
@@ -893,6 +908,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     basemapUi?.close();
     catalogPanels?.close();
     sharePanel?.close();
+    zonaDraw?.cerrarAviso();
     if (incluirTabla) tablaAtributos?.cerrar();
   }
 
@@ -963,6 +979,8 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       lod1Collection,
       lod1SelectedId,
       (buildingId) => {
+        // Dibujando, la pulsación pone un vértice, también la que cierra la zona.
+        if (zonaDraw?.consumeClic()) return;
         if (gemelo) gemelo.trasPulsacion(() => seleccionarEdificio(buildingId));
         else seleccionarEdificio(buildingId);
       },
@@ -994,6 +1012,28 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         onCerrarHerramientas: cerrarHerramientas,
       })
     : undefined;
+  if (conLod1) {
+    zonaDraw = createZoneDraw(root, map, {
+      vista: () => activeView,
+      onInicio: () => {
+        measurementTools?.cancelar();
+        cerrarHerramientas(true);
+        gemelo?.plegarPanel();
+      },
+      onAviso: () => {
+        cerrarHerramientas(false);
+        gemelo?.plegarPanel();
+      },
+      onCambiarA2d: () =>
+        root.querySelector<HTMLButtonElement>('.view-button[data-view="2d"]')?.click(),
+      onBorrador: actualizarCapasOverlay,
+      // Sobre los filtros vigentes al terminar, no al empezar.
+      onTerminar: (zona) => aplicarFiltros({ ...lod1Filtros, zona }),
+      anunciar: (mensaje) => {
+        status.textContent = mensaje;
+      },
+    });
+  }
   const fichaEdificio = {
     buscar: (referencia: string): string | null =>
       (lod1Ui &&
@@ -1019,6 +1059,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       basemapUi?.close();
       catalogPanels?.close();
       sharePanel?.close();
+      zonaDraw?.cerrarAviso();
       gemelo?.plegarPanel();
     },
     onResultChange: (result) => {
@@ -1126,6 +1167,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   /** Fija los filtros y recalcula los edificios que los cumplen; no redibuja. */
   function fijarFiltrosLod1(filtros: Lod1Filtros): void {
     lod1Filtros = filtros;
+    zonaDraw?.setZona(filtros.zona);
     lod1Cumplen =
       hayFiltros(filtros) && lod1Collection && lod1AmbitoActivo
         ? lod1Destacados(lod1Collection, lod1AmbitoActivo, filtros, lod1DwellingScale)
@@ -1220,6 +1262,8 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       return;
     }
     lod1AmbitoActivo = ambitoId;
+    // El anuncio es el del centrado.
+    zonaDraw?.cancelar(false);
     fijarFiltrosLod1(LOD1_SIN_FILTROS);
     if (lod1SelectedId) gemelo?.alDeseleccionar();
     lod1SelectedId = null;
@@ -1246,6 +1290,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       gemelo?.setAmbito(lod1AmbitoActivo);
     }
     gemelo?.habilitar(true);
+    zonaDraw?.setEnabled(true);
     lod1Ui.setAddressStatus(
       lod1AddressState === "ready" || lod1AddressState === "unavailable"
         ? lod1AddressState
@@ -1326,6 +1371,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       lod1SelectedId = null;
       lod1Ui?.setEnabled(false);
       gemelo?.habilitar(false);
+      zonaDraw?.setEnabled(false);
       sincronizarAtribucion(activeView);
       actualizarCapasOverlay();
       const mensajeError =
@@ -1444,6 +1490,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     }
     sincronizarAtribucion(view);
     searchController?.setView(view);
+    const zonaCancelada = zonaDraw?.alCambiarVista(view);
     actualizarGruposVista(view);
     for (const button of modeButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.view === view));
@@ -1480,6 +1527,9 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       : capaActiva["lod1-noroeste"]
         ? "Vista 3D con edificios LOD1."
         : "Vista 3D.";
+    if (zonaCancelada) {
+      status.textContent = `Dibujo de la zona cancelado. ${status.textContent}`;
+    }
     try {
       await (conPnoa ? asegurarPnoa3D() : asegurarOverlay3dSinPnoa());
       if (token !== viewToken || activeView !== "3d") {
@@ -1596,6 +1646,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   });
 
   map.on("click", (event) => {
+    if (zonaDraw?.consumeClic()) return;
     if (!capaActiva["lod1-noroeste"] || !lod1SelectedId || !overlay || !lod1Layer) {
       return;
     }
@@ -1690,8 +1741,13 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       searchController?.close();
       basemapUi?.close();
       catalogPanels?.close();
+      zonaDraw?.cerrarAviso();
       gemelo?.plegarPanel();
     },
+    incluyeZona: () =>
+      lod1FiltrosPendientes
+        ? lod1FiltrosPendientes.zona !== undefined
+        : lod1Filtros.zona !== null,
     crearEnlace: () =>
       new URL(
         serializarVista(app, {
@@ -1874,6 +1930,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         // consume el clic (mediciones, consulta PNOA 3D, selección de edificio LOD1).
         map.on("click", (event) => {
           if (
+            (zonaDraw?.consumeClic() ?? false) ||
             (measurementTools?.isActive() ?? false) ||
             (pnoaCoordinateTools?.isQueryActive() ?? false)
           ) {
@@ -1908,6 +1965,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
             searchController?.close();
             basemapUi?.close();
             sharePanel?.close();
+            zonaDraw?.cerrarAviso();
             gemelo?.plegarPanel();
           },
         });

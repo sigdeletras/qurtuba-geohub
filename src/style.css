@@ -1900,6 +1900,114 @@ main {
   display: none;
 }
 
+/* En su propia línea, detrás de «Quitar filtros». */
+.gemelo-filtros-zona {
+  flex-basis: 100%;
+  order: 1;
+}
+
+/* Zona dibujada: panel de dibujo y cruz central. */
+.zona-panel {
+  width: min(292px, calc(100vw - 4.5rem));
+  margin-top: 0.5rem;
+  gap: 0.35rem;
+  padding: 0.5rem;
+}
+
+.zona-estado {
+  color: var(--color-ink);
+  line-height: 1.3;
+}
+
+/* «Añadir vértice en el centro» ocupa una fila; los otros tres, la segunda. */
+.zona-dibujo {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.zona-dibujo[hidden] {
+  display: none;
+}
+
+.zona-acciones {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.zona-acciones [data-zona-action="add"] {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: 0.4rem;
+}
+
+.zona-acciones button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.zona-cruz {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.zona-cruz[hidden] {
+  display: none;
+}
+
+/* Trazo oscuro con halo claro: se lee sobre la ortofoto y sobre OpenStreetMap. */
+.zona-cruz::before,
+.zona-cruz::after {
+  position: absolute;
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--paper);
+  content: "";
+}
+
+.zona-cruz::before {
+  top: 13px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+}
+
+.zona-cruz::after {
+  top: 0;
+  left: 13px;
+  width: 2px;
+  height: 100%;
+}
+
+/* Los márgenes de la columna dejan pasar la pulsación: sobre el panel también se dibuja. */
+.gemelo-shell .viewer-tool-stack:has(> #zona-panel.is-dibujando) {
+  pointer-events: none;
+}
+
+/* Con `!important`: deck.gl reescribe el cursor del lienzo en cada movimiento. */
+.viewer-map-area:has(#zona-panel.is-dibujando) .maplibregl-canvas {
+  cursor: crosshair !important;
+}
+
+/* Dibujando, el panel baja para no tapar el centro del mapa, salvo con la tabla abierta. */
+.gemelo-shell
+  .viewer-map-area:not(.has-tabla)
+  .viewer-tools:has(#zona-panel.is-dibujando) {
+  top: auto;
+  bottom: 2.5rem;
+  max-height: calc(100% - 3.25rem);
+}
+
+/* Los avisos del pie del mapa quedarían encima del panel de dibujo. */
+.gemelo-shell
+  .viewer-map-area:has(#zona-panel.is-dibujando)
+  :is(.viewer-notice, .lod1-frame-warning) {
+  display: none;
+}
+
 .gemelo-principal {
   display: grid;
   grid-area: principal;
@@ -2657,6 +2765,24 @@ button.gemelo-bar-cuerpo[aria-pressed="true"],
     max-height: calc(100% - 7rem);
   }
 
+  /* El panel de la zona va abajo, también en 3D: el aviso de filtros sigue arriba y la cruz, libre. */
+  .gemelo-shell
+    .viewer-map-area:not(.has-tabla)
+    .viewer-tools:has(#zona-panel:not([hidden])) {
+    top: auto;
+    bottom: 0.5rem;
+    max-height: calc(100% - 4.25rem);
+  }
+
+  .zona-panel {
+    margin-top: 0.25rem;
+    padding: 0.35rem;
+  }
+
+  .zona-estado {
+    font-size: 0.75rem;
+  }
+
   /* Bajo el zoom y sobre la atribución también con el mapa bajo. */
   .gemelo-centrar {
     top: 148px;
@@ -2891,6 +3017,13 @@ button.gemelo-bar-cuerpo[aria-pressed="true"],
 
   .gemelo-shell[data-panel="plegado"] .gemelo-kpi strong {
     font-size: min(1.05rem, 4.6vw);
+  }
+}
+
+/* Dibujando con el panel ampliado, el mapa deja sitio al aviso, la cruz y los botones. */
+@media (max-width: 740px) and (min-height: 501px) {
+  .gemelo-shell[data-panel="ampliado"]:has(#zona-panel.is-dibujando) {
+    grid-template-rows: auto max(42dvh, 340px) auto minmax(0, 1fr);
   }
 }
 

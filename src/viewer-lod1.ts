@@ -1,4 +1,4 @@
-import { PolygonLayer } from "@deck.gl/layers";
+import { PathLayer, PolygonLayer } from "@deck.gl/layers";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import type { Layer, PickingInfo } from "@deck.gl/core";
 import {
@@ -904,6 +904,81 @@ export function createLod1Layer(
       ...(destacados ? { getLineWidth: filtrosTrigger } : {}),
     },
   });
+}
+
+const ZONA_LINEA: RgbaColor = [16, 26, 20, 255];
+const ZONA_HALO: RgbaColor = [255, 255, 255, 235];
+const ZONA_PRIMER_VERTICE: RgbaColor = [255, 196, 0, 255];
+
+type Vertice = [number, number];
+type TrazoZona = { path: Vertice[]; color: RgbaColor; ancho: number };
+
+/** Un punto es un trazo de un centímetro con extremos redondos. */
+const MINIMO_TRAZO = 1e-7;
+
+const TRAZO_INVISIBLE: TrazoZona = {
+  path: [
+    [0, 0],
+    [MINIMO_TRAZO, 0],
+  ],
+  color: [0, 0, 0, 0],
+  ancho: 1,
+};
+
+function trazosDeContorno(vertices: readonly Vertice[]): TrazoZona[] {
+  if (vertices.length < 2) return [];
+  // Con tres vértices o más, el polígono se ve cerrado.
+  const path = vertices.length > 2 ? [...vertices, vertices[0]!] : [...vertices];
+  return [
+    { path, color: ZONA_HALO, ancho: 7 },
+    { path, color: ZONA_LINEA, ancho: 3 },
+  ];
+}
+
+function trazosDeVertice([lon, lat]: Vertice, indice: number): TrazoZona[] {
+  const path: Vertice[] = [
+    [lon, lat],
+    [lon + MINIMO_TRAZO, lat],
+  ];
+  const [color, ancho] = indice === 0 ? [ZONA_PRIMER_VERTICE, 16] : [ZONA_HALO, 9];
+  return [
+    { path, color: ZONA_LINEA, ancho: ancho + 4 },
+    { path, color, ancho },
+  ];
+}
+
+/**
+ * Contorno de la zona aplicada y borrador en curso: línea oscura con halo claro, sin
+ * prueba de profundidad para verse sobre los edificios en 2D y 3D. Todo va en una capa:
+ * su primer dibujo compila shaders y puede parar el mapa cerca de un segundo.
+ */
+export function createLod1ZonaLayers(
+  zona: readonly Vertice[] | null,
+  borrador: readonly Vertice[] | null,
+): Layer[] {
+  const trazos = [
+    ...trazosDeContorno(zona ?? []),
+    ...trazosDeContorno(borrador ?? []),
+    ...(borrador ?? []).flatMap(trazosDeVertice),
+  ];
+  // Ese primer dibujo se adelanta a la apertura del panel, con un trazo que no se ve.
+  if (borrador?.length === 0) trazos.push(TRAZO_INVISIBLE);
+  if (trazos.length === 0) return [];
+  return [
+    new PathLayer<TrazoZona>({
+      id: "zona-dibujada",
+      data: trazos,
+      pickable: false,
+      parameters: { depthCompare: "always", depthWriteEnabled: false },
+      getPath: (trazo) => trazo.path,
+      getColor: (trazo) => trazo.color,
+      getWidth: (trazo) => trazo.ancho,
+      widthUnits: "pixels",
+      billboard: true,
+      jointRounded: true,
+      capRounded: true,
+    }),
+  ];
 }
 
 export function createLod1Overlay(): MapboxOverlay {

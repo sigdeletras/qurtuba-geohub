@@ -6,7 +6,7 @@
 - Issue: [#269 — Filtrar los edificios del Gemelo urbano desde los gráficos y por zona dibujada](https://github.com/sigdeletras/qurtuba-geohub/issues/269)
 - area: `gemelo-digital`
 - depends_on: [`gemelo-dashboard`]
-- status: `in_progress` (entrega A implementada; falta la entrega B)
+- status: `passing` (entregas A y B implementadas; falta la validación independiente)
 - nivel: L2 (cambia el universo de las cifras e incorpora una selección espacial; sin cambios de geometría, CRS, datum, datos ni pipeline)
 - estado de especificación: aprobada por el mantenedor el 2026-12-30, junto con las ocho decisiones de la sección «Decisiones»
 - skill: `feature-spec`
@@ -222,11 +222,11 @@ Dos entregas, cada una con su PR. La feature no se acepta hasta completar ambas.
 
 **B. Zona dibujada**
 
-- [ ] Extraer la geometría con los tests de Mediciones intactos.
-- [ ] Centroide e inclusión, con las zonas A y B como tests.
-- [ ] Dibujo con ratón, táctil y teclado; exclusión con Mediciones, selección y atributos.
-- [ ] Zona en etiquetas, mapa 2D y 3D, y enlace.
-- [ ] Documentación, capturas y evidencias.
+- [x] Extraer la geometría con los tests de Mediciones intactos.
+- [x] Centroide e inclusión, con las zonas A y B como tests.
+- [x] Dibujo con ratón, táctil y teclado; exclusión con Mediciones, selección y atributos.
+- [x] Zona en etiquetas, mapa 2D y 3D, y enlace.
+- [x] Documentación, capturas y evidencias.
 
 ## Verificación
 

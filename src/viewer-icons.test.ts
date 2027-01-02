@@ -35,6 +35,8 @@ const INVENTARIO: IconoId[] = [
   "info",
   "attribute-table",
   "expand",
+  "draw-zone",
+  "add-center-vertex",
 ];
 
 const svgDe = (id: IconoId, clase?: string): SVGElement => {

@@ -23,6 +23,8 @@ import {
   parseLod1Collection,
   type Lod1BuildingFeature,
   type Lod1Collection,
+  PULSACION_MAX_MS,
+  createLod1Overlay,
 } from "./viewer-lod1";
 import {
   CONSTRUCTION_COLORS,
@@ -1010,4 +1012,12 @@ describe("createLod1Layer atenúa los demás ámbitos", () => {
     expect(triggers.getFillColor).not.toBe(enPlanta.getFillColor);
     expect(triggers.getLineColor).not.toBe(enPlanta.getLineColor);
   });
+});
+
+it("acepta pulsaciones lentas: deck.gl descarta las de más de 250 ms si no se le indica", () => {
+  const { _props: props } = createLod1Overlay() as unknown as {
+    _props: { eventRecognizerOptions?: { click?: { time?: number } } };
+  };
+  expect(props.eventRecognizerOptions?.click?.time).toBe(PULSACION_MAX_MS);
+  expect(PULSACION_MAX_MS).toBeGreaterThanOrEqual(800);
 });

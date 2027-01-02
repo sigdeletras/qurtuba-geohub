@@ -60,6 +60,17 @@
 
 ## Registro de sesiones
 
+### Sesión 148
+
+- Fecha: 2027-01-02
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegación.
+- Objetivo: corregir dos fallos al tocar edificios en el Gemelo urbano: el doble toque en móvil (Issue #341) y la pulsación larga (Issue #343), L0. Rama `fix/341-343-toques`.
+- Resultado: en la composición estrecha se descarta el segundo toque de un doble toque que acaba de seleccionar un edificio (menos de 500 ms y 30 px, los márgenes de MapLibre). Una pulsación de hasta 1 s selecciona, con toque o ratón; antes, deck.gl descartaba las de más de 250 ms.
+- Evidencia: Chromium con GPU y emulación táctil. Doble toque a 375 × 667, 393 × 852 y 844 × 390, en 2D y 3D: 24 de 24 conservan el edificio (antes, 4 de 24), y 4 de 4 a 768 × 1024, como antes. Pulsaciones de 100 a 800 ms a 375 × 667 con toque y a 1280 × 720 con ratón, en 2D y 3D: 24 de 24 seleccionan (antes, 7 de 24). Arrastrar, tocar un hueco y dibujar una zona no cambian.
+- Limitación: al medir, una pulsación lenta sobre un edificio abre también su ficha, como ya hacía una rápida. En la composición estrecha, un arrastre que empieza justo después de seleccionar y en el mismo punto también se descarta. Sin móvil real, Firefox ni Safari.
+- Siguiente tarea: revisión e integración de la PR y, después, validación independiente L2 de `gemelo-filtros` (#269).
+
 ### Sesión 147
 
 - Fecha: 2027-01-02

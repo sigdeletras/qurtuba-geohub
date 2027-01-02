@@ -279,6 +279,24 @@ export type ControladorGemelo = {
 /** Margen para el `click` de una pulsación; no siempre llega. */
 const ESPERA_CLICK_MS = 500;
 
+/** Margen de tiempo y distancia de un doble toque, los mismos que usa MapLibre. */
+const DOBLE_TOQUE_MS = 500;
+const EVENTOS_DE_PULSACION = [
+  "pointerdown",
+  "pointermove",
+  "pointerup",
+  "pointercancel",
+  "touchstart",
+  "touchmove",
+  "touchend",
+  "touchcancel",
+  "mousedown",
+  "mouseup",
+  "click",
+  "dblclick",
+] as const;
+const DOBLE_TOQUE_PX = 30;
+
 type VistaPanel = "resumen" | "edificio";
 
 type PanelEstrecho = {
@@ -303,8 +321,50 @@ function buscador(root: HTMLElement) {
 /**
  * El edificio se selecciona al soltar, antes del `click` de la misma pulsación. Devuelve
  * una función que aplaza la acción hasta que el mapa lo atiende, o hasta que vence el plazo.
+ * En estrecha, la selección mueve el mapa: el segundo toque de un doble toque caería en
+ * otro edificio o control, así que se descarta.
  */
-function esperarClick(root: HTMLElement): (accion: () => void) => void {
+function esperarClick(
+  root: HTMLElement,
+  esEstrecha: () => boolean,
+): (accion: () => void) => void {
+  let toque: { x: number; y: number } | null = null;
+  let ultimoToque = -Infinity;
+  let descartando = false;
+  root.addEventListener(
+    "pointerdown",
+    (event) => {
+      descartando =
+        event.pointerType === "touch" &&
+        toque !== null &&
+        esEstrecha() &&
+        performance.now() - ultimoToque < DOBLE_TOQUE_MS &&
+        Math.hypot(event.clientX - toque.x, event.clientY - toque.y) < DOBLE_TOQUE_PX;
+      if (descartando) ultimoToque = performance.now();
+      else {
+        toque =
+          event.pointerType === "touch" ? { x: event.clientX, y: event.clientY } : null;
+        ultimoToque = -Infinity;
+      }
+    },
+    true,
+  );
+  for (const tipo of EVENTOS_DE_PULSACION) {
+    root.addEventListener(
+      tipo,
+      (event) => {
+        if (!descartando) return;
+        if (event.cancelable) event.preventDefault();
+        event.stopImmediatePropagation();
+      },
+      { capture: true, passive: false },
+    );
+  }
+  const ejecutar = (accion: () => void): void => {
+    ultimoToque = performance.now();
+    accion();
+  };
+
   let esperando = false;
   let pendiente: (() => void) | null = null;
   let temporizador: number | undefined;
@@ -313,7 +373,7 @@ function esperarClick(root: HTMLElement): (accion: () => void) => void {
     esperando = false;
     const accion = pendiente;
     pendiente = null;
-    accion?.();
+    if (accion) ejecutar(accion);
   };
   // Otra pulsación antes del plazo aplaza lo pendiente: nada se mueve bajo el dedo.
   root.addEventListener(
@@ -344,7 +404,7 @@ function esperarClick(root: HTMLElement): (accion: () => void) => void {
 
   return (accion) => {
     if (esperando) pendiente = accion;
-    else accion();
+    else ejecutar(accion);
   };
 }
 
@@ -637,7 +697,7 @@ export function setupGemeloDashboard(
 
   select.addEventListener("change", () => options.onAmbitoChange(select.value));
   centrar.addEventListener("click", () => options.onCenter());
-  const trasPulsacion = esperarClick(root);
+  const trasPulsacion = esperarClick(root, () => panel.esEstrecha());
   const panel = setupPanelEstrecho(root, map, options.onCerrarHerramientas);
 
   /**

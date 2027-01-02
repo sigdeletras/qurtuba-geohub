@@ -97,6 +97,8 @@ Visor geoespacial y aplicaciones temáticas: navegación 2D/3D, consulta de enti
 
 Conocimiento territorial: indicadores, estadísticas, análisis espacial, relaciones entre datasets, comparación de ámbitos y evolución temporal cuando existan series fiables. Los escenarios y modelos analíticos son una línea futura sujeta a casos de uso.
 
+La línea de [aplicaciones y análisis temáticos territoriales](./strategy/aplicaciones-analisis-tematicos-territoriales.md) concreta esta orientación: las aplicaciones se derivarán exclusivamente de los recursos públicos efectivamente disponibles y reutilizables en el catálogo. La Agenda Urbana Española servirá como referencia metodológica, no como inventario obligatorio de indicadores. Esta línea está documentada como evolución futura y no implica implementación comprometida.
+
 ### Laboratorio
 
 Experimentación geoespacial y desarrollo tecnológico: prototipos, demostraciones, datos dinámicos, IoT, visualización 3D, pruebas con servicios y modelos e IA aplicada a SIG y análisis geográfico.

@@ -1,7 +1,7 @@
 name: Nueva funcionalidad
 description: Proponer una capacidad nueva para Qurtuba Geohub.
 title: "[Feature]: "
-labels: ["enhancement"]
+labels: ["type: feature", "status: needs-triage"]
 body:
   - type: markdown
     attributes:

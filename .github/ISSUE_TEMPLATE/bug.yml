@@ -1,7 +1,7 @@
 name: Bug o incidencia
 description: Informar de un comportamiento incorrecto o una regresión.
 title: "[Bug]: "
-labels: ["bug"]
+labels: ["type: bug", "status: needs-triage"]
 body:
   - type: textarea
     id: observed

@@ -1,7 +1,7 @@
 name: Mejora o evolución
 description: Modificar o ampliar una funcionalidad existente.
 title: "[Mejora]: "
-labels: ["enhancement"]
+labels: ["type: enhancement", "status: needs-triage"]
 body:
   - type: textarea
     id: current

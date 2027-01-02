@@ -238,7 +238,7 @@ La reducción de tokens nunca debe obtenerse eliminando comprobaciones necesaria
 
 La guía ha sido aprobada mediante la integración de la PR #45. Su aplicación operativa se desarrolla en `AGENTS.md` y `docs/development/github-issue-workflow.md`. Si alguno de esos documentos entra en contradicción con los criterios de clasificación aquí definidos, prevalece esta guía hasta corregir la inconsistencia.
 
-La automatización de etiquetas, clasificación o lanzamiento de agentes queda fuera del alcance actual. El procedimiento es manual y cualquier automatización futura requerirá una evaluación y aprobación independientes.
+Los agentes etiquetan los Issues que crean según [Etiquetas de los Issues](issue-labels.md). La clasificación automática de niveles y el lanzamiento de agentes quedan fuera del alcance actual, y cualquier otra automatización requerirá una evaluación y aprobación independientes.
 
 ## 10. Historial de revisión
 

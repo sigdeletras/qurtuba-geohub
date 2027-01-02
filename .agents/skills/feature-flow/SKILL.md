@@ -89,7 +89,7 @@ Si no se puede asociar una feature o el nivel es ambiguo, el dashboard lo indica
 - **Local**: `feature_list.json`, `PROGRESS.md` (sesión más reciente que mencione la unidad), `docs/specs/`, `docs/adr/`, estado de git (rama, commits, cambios sin confirmar) y la documentación de `docs/development/`.
 - **GitHub (solo lectura, opcional)**: PR de la rama con `gh pr list` (estado, checks, revisión, merge) e Issue con `gh issue view` (estado, etiquetas, cuerpo, URL).
 - **Sin `gh`, sin autenticación o sin red**: la skill sigue funcionando con datos locales; lo remoto queda como «desconocido» y se muestra un aviso. Si `gh` tarda o falla, repite con `--no-gh`.
-- Las etiquetas `status:` son una convención que puede no existir; la detección no depende de ellas.
+- Las etiquetas `status:` son opcionales; la detección no depende de ellas.
 
 ## Referencias
 

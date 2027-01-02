@@ -2,7 +2,7 @@
 
 ## Estado verificable actual
 
-- Filtros del Gemelo urbano (Issue #269, L2, `docs/specs/gemelo-filtros.md`): `gemelo-filtros` en `passing`. Entrega A (gráficos) integrada mediante la PR #348 (merge `41c623a`, 2027-01-02). Entrega B (zona dibujada) implementada en la rama `feat/gemelo-filtros-zona`, pendiente de revisión en su PR. Falta la validación independiente L2 de las dos entregas.
+- Filtros del Gemelo urbano (Issue #269, L2, `docs/specs/gemelo-filtros.md`): `gemelo-filtros` en `accepted` desde el 2027-01-02, tras la validación independiente L2 (`accept`) sobre `171383b`, confirmada por el mantenedor. Entrega A (gráficos) integrada mediante la PR #348 (merge `41c623a`, 2027-01-02) y entrega B (zona dibujada), mediante la PR #355 (merge `171383b`, 2027-01-02). Pendiente: móvil real, lector de pantalla y Safari.
 - Actualización diaria de OPEN RTA (Issue #308, unidad 2, L2, ADR 0014, `docs/specs/captura-programada-openrta.md`, rama `fix/308-reintento-captura`): `captura-programada-openrta` en `in_progress`. Entrega A integrada (PR #322) y rama `datos/openrta` creada y comprobada en Actions. Entrega B integrada (PR #326) y sitio publicado comprobado; `forzar` y las pruebas desde otra rama, hechas. Reintento de respuestas no válidas añadido después, sin probar en Actions. Faltan dos ejecuciones programadas y la validación independiente.
 - OPEN RTA en el catálogo (Issue #308, unidad 1, L2, `docs/specs/alta-catalogo-openrta.md`, rama `feat/308-catalogo-openrta`): `accepted` el 2027-01-01, confirmada por el mantenedor tras la validación independiente L2 (`accept`, sin hallazgos bloqueantes); integrada en `master` mediante la PR #313 (merge `53915f8`). Comandos `capture-openrta` y `publish-openrta`; temática «Turismo»; dataset `openrta-cordoba` con 9 categorías y 3.468 registros (187 recursos en el catálogo). Evidencias en `feature_list.json`. Riesgo abierto: se publican nombres, titulares y direcciones (un `url` contiene un correo) y la base legal de la republicación no está verificada. Unidad 2 `captura-programada-openrta`: ver la entrada anterior.
 - Explorar un tema completo en el visor (Issue #293, L1, `docs/specs/explorar-tema-visor.md`, rama `feat/293-explorar-tema`, modo autónomo): `accepted` el 2026-12-31 e integrada en `master` mediante la PR #297 (merge `687e60d`, 2026-12-31).
@@ -59,6 +59,18 @@
 - Verificación de código (2026-12-15, rama `fix/metadatos-procedencia-recursion`): `pytest` (198 tests, 70 de `test_provenance.py`), `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` completo en verde; ejecución real de `qurtuba-provenance` con 0 escritos y 4 sin cambios.
 
 ## Registro de sesiones
+
+### Sesión 149
+
+- Fecha: 2027-01-02
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegación. Esta sesión no escribió el código validado.
+- Objetivo: validación independiente de `gemelo-filtros` (Issue #269, L2), entregas A y B, sobre `171383b`. Registro en la rama `docs/269-aceptar-gemelo-filtros`.
+- Resultado: `accept`, sin hallazgos bloqueantes, confirmado por el mantenedor; la feature pasa a `accepted`.
+- Evidencia: `./init.sh` y 932 tests de Vitest en verde. Valores de referencia recalculados con un script propio y comprobados en Chromium con GPU, en 2D y 3D. Enlaces, teclado, toque emulado, reparto de clics, composición estrecha y comparación con `202882d`, en `feature_list.json`.
+- Observado, sin bloquear: un primer filtro de 1,9 s en un arranque y un cierre de página con tres navegadores a la vez, ninguno repetido. Con una ficha abierta en anchura grande, parte del mapa queda tapada al dibujar.
+- Limitación: la PR #356 (toques) se integró después de `171383b` y no entra en esta validación. Sin móvil real, lector de pantalla ni Safari; en Firefox solo se probaron un enlace y el dibujo con ratón.
+- Siguiente tarea: el mantenedor integra la PR documental y cierra #269.
 
 ### Sesión 148
 

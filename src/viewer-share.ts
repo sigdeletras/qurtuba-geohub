@@ -8,6 +8,7 @@ import { DEFAULT_BASEMAP_ID, isBasemapId, type BasemapId } from "./viewer-basema
 import type { MenuHerramientas, Vista } from "./viewer-capabilities";
 import { CATALOGO_PARAM, parsearReferencias } from "./viewer-catalog-layers";
 import type { Lod1ColorMode } from "./viewer-lod1";
+import { LOD1_FILTRO_CLAVES, type Lod1FiltrosTexto } from "./viewer-lod1-filters";
 
 /** Cámara en EPSG:4326: posición, zoom, giro e inclinación. */
 export type Camara = {
@@ -29,6 +30,8 @@ export type EstadoCompartido = {
   tema?: Lod1ColorMode;
   /** Ámbito LOD1 activo; `null` si es el primero del registro. */
   ambito?: string | null;
+  /** Filtros LOD1, ya en el texto del enlace. */
+  filtros?: Lod1FiltrosTexto;
   menu?: MenuHerramientas | null;
 };
 
@@ -39,6 +42,8 @@ export type VistaEnlazada = {
   ocultas: string[];
   tema?: Lod1ColorMode;
   ambito?: string;
+  /** Filtros LOD1 sin validar: dependen de los datos que se carguen. */
+  filtros?: Lod1FiltrosTexto;
   /** Temática del catálogo que se abre entera; solo en el Explorador. */
   tematica?: string;
   /** Valores no válidos o ajustados, para anunciarlos. */
@@ -174,6 +179,19 @@ export function leerVista(
         avisos.push("El ámbito del enlace no es válido.");
       }
     }
+    const filtros: Lod1FiltrosTexto = {};
+    for (const clave of LOD1_FILTRO_CLAVES) {
+      const valor = params.get(clave);
+      if (valor !== null) filtros[clave] = valor;
+    }
+    if (Object.keys(filtros).length > 0) {
+      // Aplicados a otro ámbito darían cifras engañosas.
+      if (ambito !== null && !resultado.ambito) {
+        avisos.push("Los filtros del enlace se han ignorado.");
+      } else {
+        resultado.filtros = filtros;
+      }
+    }
   }
 
   return resultado;
@@ -220,6 +238,10 @@ export function serializarVista(
     }
     if (estado.ambito) {
       params.set("ambito", estado.ambito);
+    }
+    for (const clave of LOD1_FILTRO_CLAVES) {
+      const valor = estado.filtros?.[clave];
+      if (valor !== undefined) params.set(clave, valor);
     }
   }
   if (estado.menu === "mediciones" && tieneModulo(app, "mediciones-2d")) {

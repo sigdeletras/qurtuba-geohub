@@ -177,3 +177,40 @@ describe("enlace de la vista", () => {
     expect(leida.avisos).toEqual([]);
   });
 });
+
+describe("filtros LOD1 en el enlace", () => {
+  const filtros = {
+    uso: "industrial,retail",
+    inmuebles: "8-20,21-319",
+    construccion: "1990-2009",
+  };
+  const estado: EstadoCompartido = {
+    camara: CAMARA,
+    vista: "3d",
+    vistaPorDefecto: "3d",
+    ambito: "santa-cruz",
+    filtros,
+  };
+
+  it("viajan tras el ámbito y se leen sin validar", () => {
+    const ruta = serializarVista(GEMELO, estado);
+
+    expect(ruta).toContain(
+      "&ambito=santa-cruz&uso=industrial,retail&inmuebles=8-20,21-319&construccion=1990-2009",
+    );
+    expect(leerVista(buscar(ruta), GEMELO, en3d).filtros).toEqual(filtros);
+    expect(leerVista("?uso=", GEMELO, en3d).filtros).toEqual({ uso: "" });
+  });
+
+  it("solo los usa la aplicación con LOD1", () => {
+    expect(serializarVista(EXPLORADOR, estado)).not.toContain("uso=");
+    expect(leerVista("?uso=retail", EXPLORADOR, en2d).filtros).toBeUndefined();
+  });
+
+  it("se ignoran con aviso si el ámbito no es válido", () => {
+    const vista = leerVista("?ambito=NO_VALIDO&uso=retail", GEMELO, en3d);
+
+    expect(vista.filtros).toBeUndefined();
+    expect(vista.avisos).toContain("Los filtros del enlace se han ignorado.");
+  });
+});

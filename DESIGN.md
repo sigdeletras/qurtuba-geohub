@@ -94,9 +94,11 @@ Cuaderno y Origen comparten el cromo editorial de la portada: la misma cabecera 
 Composición propia (`docs/specs/gemelo-dashboard.md`, #268), implementada en tres anchos. Capturas: [escritorio](docs/design/screens/gemelo-dashboard-real-escritorio.png), [escritorio con ficha](docs/design/screens/gemelo-dashboard-real-escritorio-ficha.png) y [móvil](docs/design/screens/gemelo-dashboard-real-movil.png) (ortofoto PNOA · IGN, CC BY 4.0 SCNE).
 
 - **Cabecera:** marca, `h1` «Gemelo urbano», selector de ámbito y enlaces al Explorador, la Vista aérea 3D y la ficha.
-- **Indicadores:** edificios, inmuebles residenciales, altura mediana y año mediano del ámbito elegido. No cambian al mover el mapa.
+- **Indicadores:** edificios, inmuebles residenciales, altura mediana y año mediano del ámbito elegido. No cambian al mover el mapa. Con filtros describen los edificios que cumplen y lo dicen.
+- **Filtros activos:** entre los indicadores y el mapa, «N de M edificios», una etiqueta por filtro con su botón para quitarlo y «Quitar filtros». Sin filtros no ocupa espacio.
 - **Mapa:** barra de herramientas en su propia fila, encima del mapa; paneles y ficha del edificio sobre el mapa, sin tapar indicadores ni gráficos. Mide al menos 420 px de alto.
-- **Gráficos:** uso prioritario, inmuebles residenciales y década de construcción. Solo uno da color al mapa («En el mapa»); los otros usan `--contour-strong`. El gráfico activo es la leyenda, salvo en construcción, que lleva la suya porque décadas y clases no coinciden.
+- **Gráficos:** uso prioritario, inmuebles residenciales y década de construcción. Solo uno da color al mapa («En el mapa»); los otros usan `--contour-strong`. El gráfico activo es la leyenda; en construcción, las siete clases del mapa agrupan décadas completas y solo «Sin dato» va aparte. Las barras marcadas se distinguen por borde y negrita, no solo por color. Las décadas se eligen también con las listas «Desde» y «Hasta», único control en la composición estrecha.
+- **Edificios que no cumplen los filtros:** gris neutro translúcido, sin color de temática. Los que cumplen se dibujan encima, con el borde más marcado.
 - **Calidad y cobertura:** siempre a la vista, sin desplegar.
 - **Más de 1.100 px:** gráficos en una columna a la derecha. **De 741 a 1.100 px:** gráficos debajo.
 - **740 px o menos, o pantalla táctil de 500 px de alto o menos:** la aplicación ocupa la pantalla y solo se desplaza el contenido del panel inferior. El panel tiene dos vistas, «Resumen» y «Edificio», y dos estados, plegado (los cuatro indicadores o la cabecera de la ficha) y ampliado. Con 500 px de alto o menos es lateral. Ampliado deja al mapa al menos el 40 % del alto, o del ancho si es lateral.

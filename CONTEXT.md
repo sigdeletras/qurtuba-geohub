@@ -81,6 +81,9 @@ Conjunto de lugares situados a una distancia por red dada, o menor, desde un ori
 **Ámbito de análisis**
 Conjunto de edificios publicados sobre el que se calculan las cifras del Gemelo urbano (hoy, Noroeste (zona piloto), Santa Cruz y Pol. Ind. Las Quemadas). El visitante lo elige y no cambia al mover el mapa. No es el encuadre, que es la parte del territorio visible en pantalla, ni un límite administrativo: la delimitación de Noroeste es manual y no coincide por definición con el distrito oficial.
 
+**Filtro**
+Condición que el visitante marca en un gráfico del Gemelo urbano (uso, inmuebles residenciales o décadas de construcción). Actúa dentro del ámbito de análisis: atenúa en el mapa los edificios que no cumplen y recalcula las cifras, sin ocultar edificios. Cambiar de ámbito quita los filtros.
+
 **Zona piloto**
 Área acotada de Córdoba donde se demuestra el 3D y el IoT del MVP (por ejemplo, el casco histórico; zona exacta pendiente).
 

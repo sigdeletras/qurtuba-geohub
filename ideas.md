@@ -176,3 +176,61 @@ Explorar como referencia visual una aplicación que permite contemplar la ciudad
 **Referencia:** [EveryCityMap — Madrid (tema wash, lente mobility)](https://everycitymap.com/studio/madrid?theme=wash&poi=0&lens=mobility#artworkz=VY9BjsMgFEPv4jUThUJJwg1mN5obUEKbr5L8KKBGbZW7F5Zdfuvbfn7jEbZEvMBKAU_5-TvCYnbjRiMEkg9LgP1-e1DYqxaXG-yPaswwnFvdngWiy7C6bbQ0vRyUNr0xg8CLeS5O2XTadLo7SanVqRe4BLdRDWkFVsp-glU1hfleIHaXpoIw81gIoCrOGp2vRyWbeP9jgr26mEIxhSVVcr5QLDNwCLi0Bp__XSYu7UVI-RnrmuP4AA).
 
 **Posible evolución para el laboratorio:** estudiar qué elementos visuales y de interacción podrían trasladarse a Qurtuba GeoHub para representar capas temáticas de Córdoba, siempre respetando la arquitectura estática y los motores aprobados por ADR. La idea queda como inspiración de diseño, pendiente de revisar la aplicación de referencia, sus licencias y sus condiciones de uso; no implica adoptar su tecnología ni copiar su contenido.
+
+
+## Notas rápidas de evolución y contenidos — 2 de enero de 2027
+
+Registro de ideas y tareas para revisar. Su inclusión no implica aprobación, priorización ni compromiso de implementación.
+
+### Herramientas nuevas para el visor
+
+- Incorporar una opción para cargar servicios WMS.
+- Valorar una herramienta de impresión y exportación a PDF.
+- Valorar herramientas de descarga del proyecto para QGIS.
+
+### Aplicaciones y experiencias temáticas
+
+- **Rutas de arquitectura contemporánea:** aplicación de narrativa cartográfica para recorrer y conocer ejemplos de arquitectura contemporánea en Córdoba, con Rafael de la Hoz como posible caso inicial.
+- **Comparador de ortofotografías históricas:** aplicación para comparar ortofotografías de distintas fechas y explorar la georreferenciación de cartografía histórica (por ejemplo, el mapa de los franceses y el denominado mapa del Casañal; nombres y fuentes pendientes de confirmar).
+- **Población por barrios:** aplicación basada en datos municipales de población desagregados por barrios. Valorar su posterior integración como temática o indicador en el gemelo urbano 3D.
+- Revisar y evaluar conjuntamente las ideas de aplicaciones ya registradas, atendiendo a disponibilidad de datos, interés territorial, viabilidad técnica y encaje con el catálogo.
+
+### Artículos para el Cuaderno
+
+Preparar artículos que documenten y expliquen:
+- La identidad visual de Qurtuba GeoHub.
+- El buscador geográfico basado en CartoCiudad.
+- El catálogo de datos y el tratamiento de las fuentes.
+- Cada una de las aplicaciones actualmente disponibles.
+
+### Catálogo de datos
+
+- Revisar y mejorar las descripciones de los datasets, incorporando contexto y posibilidades de uso.
+- Añadir un acceso explícito del tipo «Ver en el visor» cuando exista una capa asociada.
+- Revisar el orden y la jerarquía visual de los metadatos en las fichas.
+- Dar mayor visibilidad a la fecha del dato o de actualización, diferenciándola de otras fechas cuando sea necesario.
+
+### Evolutivos pendientes
+
+- **Gemelo urbano:** revisar filtros, carga de capas temáticas y contadores de recursos cargados.
+- **Análisis por distancias:** revisar el cálculo y la presentación de resultados basados en distancias.
+- **Catálogo:** estudiar propuestas de usos agrupadas por temáticas y relaciones entre recursos, para facilitar la exploración de conjuntos relacionados.
+
+### Nuevos recursos de datos
+
+- Mallas de población del IECA.
+- Servicios WFS como posible tipo de recurso a incorporar o documentar. Identificar servicios concretos, cobertura, licencia y condiciones de acceso antes de su alta.
+
+### Fichas de aplicaciones
+
+Revisar las fichas para orientarlas más claramente a lo que el usuario puede hacer con cada aplicación. Valorar la incorporación de:
+- Código o identificador de versión.
+- Changelog o historial de cambios.
+- Próximos evolutivos e ideas relacionadas, diferenciando claramente lo planificado de lo meramente propuesto.
+
+### Difusión y comunidad
+
+- Preparar vídeos cortos para mostrar funcionalidades, datos y casos de uso.
+- Valorar la creación o activación de un canal de YouTube.
+- Valorar un canal o espacio de comunidad en Discord.
+

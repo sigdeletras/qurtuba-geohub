@@ -50,12 +50,12 @@ Los pasos usan los nombres de los controles actuales de `catalogo.html`:
 
 | Tarea | Controles |
 |---|---|
-| Buscar un conjunto de datos | «Buscar» |
+| Buscar un conjunto de datos | «Buscar»; «Recursos que coinciden», que lleva al recurso dentro de la ficha del conjunto |
 | Filtrar los resultados | «Búsqueda avanzada»: ubicación, temática, productor, licencia y fechas; «Limpiar filtros» |
 | Explorar por temática | Tarjetas de «Temáticas» |
 | Ver los datos en el mapa | «Ver en el mapa», para un tema completo; «Visualizar en el visor», para un recurso |
 | Descargar los datos | «Descargar GeoJSON» |
-| Citar la fuente | «Licencia» y «Atribución», en «Metadatos» |
+| Citar la fuente | «Licencia», en «Datos esenciales», y «Atribución», en «Más información» |
 
 ### 3. Alcance, datos y limitaciones
 
@@ -73,7 +73,7 @@ Un test comprueba que los productores y las licencias de la ficha coinciden con 
 
 **Limitaciones visibles:**
 
-- Cada conjunto tiene su fecha y algunos datos municipales son de 2024: hay que mirarla antes de usarlos.
+- La fecha de cada conjunto no siempre es la de sus datos: conviene leer en su ficha qué significa.
 - Muchos recursos están recortados al municipio o adaptados. Cada recurso indica los cambios; para usos oficiales vale la fuente original.
 - El catálogo depende de lo que publica cada organismo, y puede tener errores u omisiones.
 - Algunos ficheros son grandes: el mayor ocupa unos 30 MB.
@@ -86,6 +86,8 @@ Empieza el 2026-12-17. Fechas de integración comprobadas en GitHub:
 
 | Fecha | Cambio | PR |
 |---|---|---|
+| 2027-01-02 | Novedad: la búsqueda señala qué recurso coincide y enlaza a él | #364 |
+| 2027-01-02 | Mejora: la ficha de cada conjunto muestra primero los datos esenciales y explica su fecha | #364 |
 | 2027-01-01 | Novedad: oferta turística de Andalucía (OPEN RTA), en nueve categorías | #313 |
 | 2026-12-31 | Novedad: abrir un tema completo en el mapa | #297 |
 | 2026-12-31 | Mejora: cifras de temáticas, conjuntos, recursos y organismos | #291 |
@@ -113,7 +115,7 @@ Empieza el 2026-12-17. Fechas de integración comprobadas en GitHub:
 | Grupo | Ideas |
 |---|---|
 | Datos | Líneas, horarios y datos en tiempo real del transporte (ID-002) · Desplazamientos en la ciudad a partir de datos masivos (ID-003) · Imágenes de satélite de Copernicus (ID-004) · Población por barrios (ID-014) · Población en cuadrícula (ID-029) · Conexión directa a servicios de datos, WFS (ID-030) |
-| Mejoras | Descripciones con más contexto (ID-020) · Metadatos mejor ordenados y fecha más visible (ID-022, ID-023) · Propuestas de uso y recursos relacionados (ID-028) |
+| Mejoras | Descripciones con más contexto (ID-020) · Propuestas de uso y recursos relacionados (ID-028) |
 
 Las ideas enlazan a `ideas.md`, salvo que tengan Issue propio. Si alguna se aprueba, implementa o descarta antes, se actualiza.
 
@@ -133,7 +135,7 @@ Las ideas enlazan a `ideas.md`, salvo que tengan Issue propio. Si alguna se apru
 4. **Cifras.** Given un alta de datos en `index.json`, When se compila, Then las cifras de la ficha cambian sin editarla. Si no están disponibles, la ficha se muestra sin ellas.
 5. **Fuentes.** Given un productor o una licencia nuevos en `index.json`, Then falla un test que indica que hay que actualizar la ficha.
 6. **Versión e historial.** La versión es la fecha más reciente del historial, y cada cambio enlaza a su PR.
-7. **Próximos pasos.** «Planificado» muestra «Nada planificado por ahora.» y, si más adelante tiene entradas, cumple la comprobación contra `feature_list.json`. «En estudio» contiene solo las nueve entradas del diseño, en dos grupos; no aparecen ID-001 ni ID-007.
+7. **Próximos pasos.** «Planificado» muestra «Nada planificado por ahora.» y, si más adelante tiene entradas, cumple la comprobación contra `feature_list.json`. «En estudio» contiene solo las ocho entradas del diseño, en dos grupos; no aparecen ID-001 ni ID-007.
 8. **Sin cuarta aplicación.** `APLICACIONES` mantiene tres entradas, y la portada sigue mostrando tres tarjetas de aplicación.
 9. **Enlaces.** Los tres enlaces del apartado 6 llevan a la ficha. Los de las fichas existentes, los alias antiguos y el identificador desconocido se comportan igual.
 10. **Accesibilidad y anchos.** Jerarquía de encabezados sin saltos, teclado y foco visible. Sin desbordamiento horizontal a 320, 375, 768 y 1280 px en las cuatro páginas afectadas, ni errores en consola.
@@ -142,7 +144,7 @@ Las ideas enlazan a `ideas.md`, salvo que tengan Issue propio. Si alguna se apru
 
 ## Investigación del repositorio
 
-Inspeccionado en `master` (`3018f9e`):
+Inspeccionado en `master` (`3018f9e`) y revisado tras integrar #357 (`4c5b230`):
 
 - `src/catalogo.ts`: listado, tarjetas de temática, ficha de conjunto y nombres de los controles.
 - `src/catalogo-data.ts`: `contarCatalogo` y `renderCifrasCatalogo`. `vite.config.ts` calcula `__CIFRAS_CATALOGO__` al compilar y `src/app.ts` lo usa en la portada.
@@ -209,7 +211,7 @@ Nombres de pruebas por criterio, salida de los comandos y capturas de la ficha a
 ## Riesgos
 
 - **Cambios en #351 (medio).** Si su código final difiere, se ajusta el enfoque técnico, no el diseño. La tarea 1 lo comprueba.
-- **Expectativas (medio).** Son nueve entradas en estudio, frente a las pocas de cada aplicación. Lo mitigan los dos grupos y el aviso «Ideas sin aprobar: pueden cambiar o no hacerse».
+- **Expectativas (medio).** Son ocho entradas en estudio, frente a las pocas de cada aplicación. Lo mitigan los dos grupos y el aviso «Ideas sin aprobar: pueden cambiar o no hacerse».
 - **Dos tipos de ficha (bajo).** Un visitante puede confundir la del catálogo con la de un conjunto. Lo mitigan el nombre del enlace y el antetítulo.
 - **Datos personales en OPEN RTA (ajeno).** `PROGRESS.md` registra un riesgo abierto sobre nombres y titulares. Esta ficha no lo resuelve ni publica datos nuevos.
 
@@ -219,7 +221,7 @@ Confirmadas el 2027-01-02:
 
 - El catálogo tiene ficha propia, en lugar de un apartado en `catalogo.html`.
 - El historial empieza el 2026-12-17.
-- Ideas en estudio: ID-002, ID-003, ID-004, ID-014, ID-020, ID-022, ID-023, ID-028, ID-029 e ID-030. No se publican ID-001 ni ID-007.
+- Ideas en estudio: ID-002, ID-003, ID-004, ID-014, ID-020, ID-028, ID-029 e ID-030. No se publican ID-001 ni ID-007. ID-022 e ID-023 también se confirmaron, pero pasan al historial: #357 las implementó el mismo día (PR #364).
 
 - **P1.** El observatorio del catálogo no se publica como planificado.
 - **P2.** La actualización diaria de OPEN RTA no se menciona hasta que esté aceptada.

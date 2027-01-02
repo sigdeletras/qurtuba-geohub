@@ -106,6 +106,49 @@ function textoBuscable(dataset: Dataset, catalogo: Catalogo): string {
   );
 }
 
+export type RecursosCoincidentes = {
+  por: "nombre" | "descripcion";
+  recursos: Recurso[];
+};
+
+/**
+ * Recursos que explican por qué un conjunto responde a la búsqueda. Las palabras
+ * del título, productor o ámbito del conjunto no distinguen un recurso de otro.
+ */
+export function recursosCoincidentes(
+  dataset: Dataset,
+  texto: string,
+): RecursosCoincidentes | null {
+  const palabras = normalizar(texto).split(/\s+/).filter(Boolean);
+  if (palabras.length === 0 || dataset.recursos.length < 2) return null;
+  const contexto = normalizar(
+    [dataset.titulo, dataset.productor, dataset.ambito.join(" ")].join(" "),
+  );
+  const propias = palabras.filter((palabra) => !contexto.includes(palabra));
+  const conTodas = (
+    buscadas: string[],
+    campo: (recurso: Recurso) => string,
+  ): Recurso[] =>
+    dataset.recursos.filter((recurso) => {
+      const valor = normalizar(campo(recurso));
+      return buscadas.every((palabra) => valor.includes(palabra));
+    });
+
+  const porNombre = conTodas(
+    propias.length > 0 ? propias : palabras,
+    (recurso) => recurso.nombre,
+  );
+  if (porNombre.length > 0) return { por: "nombre", recursos: porNombre };
+  if (propias.length === 0) return null;
+  const porDescripcion = conTodas(
+    propias,
+    (recurso) => `${recurso.nombre} ${recurso.descripcion}`,
+  );
+  return porDescripcion.length > 0
+    ? { por: "descripcion", recursos: porDescripcion }
+    : null;
+}
+
 /** Palabras buscadas que aparecen en el título o en el nombre de algún recurso. */
 function coincidenciasEnNombre(dataset: Dataset, palabras: string[]): number {
   const nombres = normalizar(
@@ -254,9 +297,11 @@ export function filtrosDesdeUrl(search: string): Filtros {
 export function urlCatalogo(
   filtros: Partial<Filtros> = {},
   datasetId?: string,
+  recursoId?: string,
 ): string {
   const params = new URLSearchParams();
   if (datasetId) params.set("dataset", datasetId);
+  if (datasetId && recursoId) params.set("recurso", recursoId);
   const mapa: Array<[keyof Filtros, string]> = [
     ["texto", "q"],
     ["tema", "tema"],

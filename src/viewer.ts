@@ -79,19 +79,32 @@ import type {
   Lod1Collection,
   Lod1ColorMode,
   Lod1DwellingScale,
-  Lod1ConstructionScale,
   Lod1EnrichmentController,
   Lod1SelectionPanel,
 } from "./viewer-lod1";
 import {
   buildLod1StatsPoints,
   createLod1Dashboard,
+  lod1Destacados,
   lod1FeatureCenter,
   lod1PointInBounds,
+  lod1ResumenContexto,
   resumirCalidadLod1Ambito,
   summarizeLod1Ambito,
+  summarizeLod1Filtros,
   type Lod1StatsPoint,
 } from "./viewer-lod1-stats";
+import {
+  LOD1_FILTRO_CLAVES,
+  LOD1_SIN_FILTROS,
+  hayFiltros,
+  leerLod1Filtros,
+  lod1Decadas,
+  lod1Tramos,
+  serializarLod1Filtros,
+  type Lod1FiltroClave,
+  type Lod1Filtros,
+} from "./viewer-lod1-filters";
 import { renderGemeloLayout, setupGemeloDashboard } from "./viewer-gemelo-dashboard";
 import type { PnoaCoordinateTools } from "./viewer-3d";
 import { setupViewerSearch, type ViewerSearchController } from "./viewer-search";
@@ -343,6 +356,12 @@ const ESPERA_TESELAS_MS = 5000;
 
 /** Plazo sin ninguna tesela visible aunque el servicio no devuelva errores (petición colgada). */
 const ESPERA_SIN_RESPUESTA_MS = 20_000;
+
+const NOMBRE_FILTRO: Record<Lod1FiltroClave, string> = {
+  uso: "uso",
+  inmuebles: "inmuebles residenciales",
+  construccion: "construcción",
+};
 
 const NOMBRE_TEMATICA: Record<Lod1ColorMode, string> = {
   use: "Uso prioritario",
@@ -645,8 +664,13 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
   let lod1AmbitoActivo: string | null = null;
   /** Primer ámbito del registro: el que se omite en los enlaces. */
   let lod1PrimerAmbito: string | null = null;
+  /** Filtros del enlace sin validar; solo hasta que termina la carga. */
+  let lod1FiltrosPendientes = enlace.filtros;
+  /** Filtros del ámbito activo: la única copia. */
+  let lod1Filtros: Lod1Filtros = LOD1_SIN_FILTROS;
+  /** Edificios que los cumplen, para el mapa y la ficha; `null` sin filtros. */
+  let lod1Cumplen: ReadonlySet<string> | null = null;
   let lod1DwellingScale: Lod1DwellingScale | null = null;
-  let lod1ConstructionScale: Lod1ConstructionScale | null = null;
   let lod1StatsPoints: Lod1StatsPoint[] | null = null;
   let lod1LoadPromise: Promise<void> | null = null;
   let lod1AddressState: "idle" | "pending" | "ready" | "unavailable" = "idle";
@@ -800,13 +824,12 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     overlay.setProps({ layers });
   }
 
-  /** Los gráficos hacen de leyenda salvo el de construcción, que lleva la del mapa. */
+  /** Los gráficos hacen de leyenda; de la del mapa solo queda «Sin dato». */
   function actualizarLeyendaLod1(): void {
-    if (!lod1Api) {
-      return;
-    }
-    dashboard?.setLegend(
-      lod1Api.lod1Legend("construction", lod1DwellingScale, lod1ConstructionScale),
+    dashboard?.setSinAnio(
+      lod1Collection?.features.some(
+        (feature) => feature.properties.construction_year === null,
+      ) ?? false,
     );
   }
 
@@ -834,6 +857,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       : undefined;
     if (feature && lod1Ui && lod1Api) {
       lod1Ui.show(lod1Api.describeLod1Building(feature, estadoDireccionLod1()));
+      actualizarNotaFichaLod1();
       fichaAbridor = origen.abridor ?? null;
       gemelo?.alSeleccionarEdificio();
       // Después: cerrar la tabla de atributos también se anuncia.
@@ -945,18 +969,21 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       {
         colorMode: lod1ColorMode,
         dwellingScale: lod1DwellingScale,
-        constructionScale: lod1ConstructionScale,
         extruded: activeView === "3d",
         pickable: !queryActive,
         overTiles: true,
         ambitoId: lod1AmbitoActivo,
+        destacados: lod1Cumplen,
       },
     );
     actualizarCapasOverlay();
   }
 
   const dashboard = conLod1
-    ? createLod1Dashboard(root, { onThemeChange: cambiarTematica })
+    ? createLod1Dashboard(root, {
+        onThemeChange: cambiarTematica,
+        onFiltrar: (cambio) => aplicarFiltros(cambio(lod1Filtros)),
+      })
     : undefined;
   dashboard?.setTheme(lod1ColorMode);
   const gemelo = conLod1
@@ -1014,7 +1041,6 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
           collection = load.collection;
           lod1Ambitos = { loaded: load.ambitos, unavailable: load.unavailable };
           lod1DwellingScale = api.lod1DwellingScale(collection);
-          lod1ConstructionScale = api.lod1ConstructionScale(collection);
           lod1Collection = collection;
           lod1PrimerAmbito = load.primero;
           lod1AmbitoActivo =
@@ -1074,7 +1100,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     return lod1Ambitos.loaded.find((item) => item.id === lod1AmbitoActivo);
   }
 
-  /** Solo al terminar la carga y al cambiar de ámbito. */
+  /** Solo al terminar la carga y al cambiar de ámbito o de filtros. */
   function actualizarResumenLod1(): void {
     const ambito = ambitoActivo();
     if (!capaActiva["lod1-noroeste"] || !lod1Collection || !ambito) {
@@ -1083,10 +1109,80 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
     dashboard?.update(
       summarizeLod1Ambito(lod1Collection, ambito.id, {
         dwellingScale: lod1DwellingScale,
-        constructionScale: lod1ConstructionScale,
       }),
       ambito,
       resumirCalidadLod1Ambito(lod1Collection, ambito.id),
+      hayFiltros(lod1Filtros)
+        ? summarizeLod1Filtros(
+            lod1Collection,
+            ambito.id,
+            lod1Filtros,
+            lod1ResumenContexto(lod1Collection, lod1DwellingScale),
+          )
+        : undefined,
+    );
+  }
+
+  /** Fija los filtros y recalcula los edificios que los cumplen; no redibuja. */
+  function fijarFiltrosLod1(filtros: Lod1Filtros): void {
+    lod1Filtros = filtros;
+    lod1Cumplen =
+      hayFiltros(filtros) && lod1Collection && lod1AmbitoActivo
+        ? lod1Destacados(lod1Collection, lod1AmbitoActivo, filtros, lod1DwellingScale)
+        : null;
+  }
+
+  function actualizarNotaFichaLod1(): void {
+    const feature = lod1Collection?.features.find(
+      (item) => item.properties.building_id === lod1SelectedId,
+    );
+    lod1Ui?.setFueraDeFiltros(
+      lod1Cumplen !== null &&
+        feature?.properties.ambito?.id === lod1AmbitoActivo &&
+        !lod1Cumplen.has(feature!.properties.building_id),
+    );
+  }
+
+  /** «N de M edificios.» sobre el ámbito activo. */
+  function recuentoFiltradoLod1(): string {
+    const total =
+      lod1Collection?.features.filter(
+        (feature) => feature.properties.ambito?.id === lod1AmbitoActivo,
+      ).length ?? 0;
+    const formato = new Intl.NumberFormat("es-ES", { useGrouping: true });
+    return `${formato.format(lod1Cumplen?.size ?? total)} de ${formato.format(total)} edificios.`;
+  }
+
+  /** Filtrar no mueve la cámara, la temática ni el ámbito. */
+  function aplicarFiltros(filtros: Lod1Filtros): void {
+    fijarFiltrosLod1(filtros);
+    actualizarCapaLod1();
+    actualizarResumenLod1();
+    actualizarNotaFichaLod1();
+    status.textContent = recuentoFiltradoLod1();
+  }
+
+  /** Valida con los datos ya cargados los filtros del enlace; devuelve sus avisos. */
+  function aplicarFiltrosDelEnlace(ambitoDisponible: boolean): string[] {
+    const pendientes = lod1FiltrosPendientes;
+    lod1FiltrosPendientes = undefined;
+    if (!pendientes || !lod1Collection) {
+      return [];
+    }
+    if (!ambitoDisponible) {
+      return [
+        "Los filtros del enlace se han ignorado porque su ámbito no está disponible.",
+      ];
+    }
+    const { minYear, maxYear } = lod1ResumenContexto(lod1Collection, lod1DwellingScale);
+    const { filtros, invalidos } = leerLod1Filtros(pendientes, {
+      tramos: lod1Tramos(lod1DwellingScale),
+      decadas: lod1Decadas(minYear, maxYear),
+    });
+    fijarFiltrosLod1(filtros);
+    return LOD1_FILTRO_CLAVES.filter((clave) => invalidos.includes(clave)).map(
+      (clave) =>
+        `El filtro de ${NOMBRE_FILTRO[clave]} del enlace no es válido y se ha ignorado.`,
     );
   }
 
@@ -1124,6 +1220,7 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
       return;
     }
     lod1AmbitoActivo = ambitoId;
+    fijarFiltrosLod1(LOD1_SIN_FILTROS);
     if (lod1SelectedId) gemelo?.alDeseleccionar();
     lod1SelectedId = null;
     lod1Ui?.clear();
@@ -1183,6 +1280,14 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
         lod1AmbitoPendiente && lod1AmbitoPendiente !== lod1AmbitoActivo
           ? "El ámbito del enlace no está disponible."
           : null;
+      // Sin `ambito`, el enlace se refiere al primero del registro.
+      const avisosFiltros = aplicarFiltrosDelEnlace(
+        (lod1AmbitoPendiente ?? lod1PrimerAmbito) === lod1AmbitoActivo,
+      );
+      if (avisosFiltros.length > 0) {
+        sumarAvisos(avisosFiltros);
+        mostrarAviso();
+      }
       lod1AmbitoPendiente = undefined;
       // Con `cam` manda el enlace; las capas del enlace conservan su encuadre del piloto.
       const centrar =
@@ -1201,7 +1306,13 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
           ? `LOD1 cargado: ${collection.features.length} edificios de ${lod1Ambitos.loaded.length} ámbitos. Haz clic en un volumen para consultar la ficha del edificio.`
           : `LOD1 cargado: ${collection.features.length} edificios de ${lod1Ambitos.loaded.length} ámbitos en vista cenital. Haz clic en un edificio para consultar su ficha.`;
       searchController?.actualizarFicha();
-      status.textContent = [mensajePrevio, avisoAmbito, estadoCargado]
+      status.textContent = [
+        mensajePrevio,
+        avisoAmbito,
+        ...avisosFiltros,
+        estadoCargado,
+        lod1Cumplen ? recuentoFiltradoLod1() : null,
+      ]
         .filter(Boolean)
         .join(" ");
       iniciarEnriquecimientoLod1();
@@ -1596,6 +1707,9 @@ export function renderViewer(root: HTMLElement, app: ComposicionVisor): void {
           ambito:
             lod1AmbitoPendiente ??
             (lod1AmbitoActivo === lod1PrimerAmbito ? null : lod1AmbitoActivo),
+          filtros:
+            lod1FiltrosPendientes ??
+            serializarLod1Filtros(lod1Filtros, lod1Tramos(lod1DwellingScale)),
           menu: menuAlCompartir,
         }),
         window.location.href,

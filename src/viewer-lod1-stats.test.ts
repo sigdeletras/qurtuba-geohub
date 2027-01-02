@@ -9,7 +9,6 @@ import {
   type Lod1BuildingFeature,
   type Lod1Collection,
   type Lod1DwellingScale,
-  type Lod1ConstructionScale,
 } from "./viewer-lod1";
 import {
   DWELLING_COLORS,
@@ -87,17 +86,9 @@ const DWELLING_SCALE: Lod1DwellingScale = {
   hasMissing: true,
 };
 
-const CONSTRUCTION_SCALE: Lod1ConstructionScale = {
-  breaks: [2001, 2002, 2003, 2007, 2012, 2015],
-  min: 2001,
-  max: 2026,
-  hasMissing: true,
-};
-
 function sampleSummary(): Lod1StatsSummary {
   return summarizeLod1Ambito(sampleCollection(), "noroeste", {
     dwellingScale: DWELLING_SCALE,
-    constructionScale: CONSTRUCTION_SCALE,
   });
 }
 
@@ -231,17 +222,17 @@ describe("summarizeLod1Ambito", () => {
       decade: 2000,
       label: "2000–2009",
       count: 1,
-      color: rgbaCss(lod1ConstructionColor(2005, CONSTRUCTION_SCALE)),
+      color: rgbaCss(lod1ConstructionColor(2000)),
     });
     expect(summary.constructions.bars[1]).toMatchObject({
       decade: 2010,
       count: 1,
-      color: rgbaCss(lod1ConstructionColor(2015, CONSTRUCTION_SCALE)),
+      color: rgbaCss(lod1ConstructionColor(2010)),
     });
     expect(summary.constructions.bars[2]).toMatchObject({ decade: 2020, count: 0 });
-    // El último tramo se colorea con el último año del rango de la capa (2020).
+    // Desde 2010 es una sola clase.
     expect(summary.constructions.bars[2]?.color).toBe(
-      rgbaCss(lod1ConstructionColor(2020, CONSTRUCTION_SCALE)),
+      rgbaCss(lod1ConstructionColor(2020)),
     );
   });
 

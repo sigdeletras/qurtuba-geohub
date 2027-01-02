@@ -17,13 +17,9 @@ import {
   describeLod1Building,
   formatLod1Attributes,
   lod1ConstructionColor,
-  lod1ConstructionLegendItems,
-  lod1ConstructionScale,
   lod1DwellingColor,
-  lod1DwellingLegendItems,
   lod1DwellingScale,
   lod1FillColor,
-  lod1Legend,
   parseLod1Collection,
   type Lod1BuildingFeature,
   type Lod1Collection,
@@ -234,7 +230,7 @@ describe("createLod1Layer", () => {
     expect(layer.props.extruded).toBe(true);
     expect(layer.props.pickable).toBe(true);
     expect(layer.props.updateTriggers).toEqual({
-      getFillColor: "use||||",
+      getFillColor: "use|||",
       getLineColor: "|",
     });
 
@@ -262,7 +258,7 @@ describe("createLod1Layer", () => {
     expect(layer.props.stroked).toBe(true);
     expect(layer.props.pickable).toBe(true);
     expect(layer.props.updateTriggers).toEqual({
-      getFillColor: "use||||",
+      getFillColor: "use|||",
       getLineColor: "|",
     });
   });
@@ -343,30 +339,6 @@ describe("createLod1Layer", () => {
     expect(DWELLING_ZERO_COLOR).not.toEqual(DWELLING_COLORS[0]);
     expect(DWELLING_ZERO_COLOR).not.toEqual(DWELLING_NO_DATA_COLOR);
 
-    const legend = lod1Legend("dwellings", scale);
-    expect(legend.title).toBe("Nº de inmuebles residenciales");
-    expect(legend.items).toHaveLength(8);
-    expect(legend.items.map((item) => item.label)).toEqual([
-      "0 inmuebles residenciales",
-      "1",
-      "2",
-      "3",
-      "4",
-      "5–12",
-      "13–20",
-      "21–319",
-    ]);
-    expect(legend.items[0]?.color).toBe(
-      `rgba(${DWELLING_ZERO_COLOR[0]}, ${DWELLING_ZERO_COLOR[1]}, ${DWELLING_ZERO_COLOR[2]}, ${DWELLING_ZERO_COLOR[3] / 255})`,
-    );
-    expect(lod1DwellingLegendItems(scale)).toHaveLength(8);
-    if (!scale) {
-      throw new Error("La escala de viviendas debería existir.");
-    }
-    expect(lod1Legend("dwellings", { ...scale, hasMissing: true }).items).toHaveLength(
-      9,
-    );
-
     const layer = createLod1Layer(collection, null, vi.fn(), {
       colorMode: "dwellings",
       dwellingScale: scale,
@@ -380,117 +352,60 @@ describe("createLod1Layer", () => {
       expect(getFillColor(firstFeature)).toEqual(DWELLING_ZERO_COLOR);
     }
     expect(layer.props.updateTriggers).toEqual({
-      getFillColor: "dwellings||1,2,3,4,12,20||",
+      getFillColor: "dwellings||1,2,3,4,12,20|",
       getLineColor: "|",
     });
   });
 
-  it("colours by construction-year quantile classes with a separate cool ramp", () => {
-    const collection: Lod1Collection = {
-      type: "FeatureCollection",
-      features: [2001, 2001, 2001, 2003, 2007, 2012, 2015, 2026].map(
-        (construction_year, index) =>
-          sampleFeature({ building_id: `E${index}`, construction_year }),
-      ),
-    };
-    const scale = lod1ConstructionScale(collection);
-    expect(scale).not.toBeNull();
-    expect(scale?.breaks).toEqual([2001, 2002, 2003, 2007, 2012, 2015]);
-    expect(scale?.min).toBe(2001);
-    expect(scale?.max).toBe(2026);
-    expect(scale?.hasMissing).toBe(false);
-
-    expect(lod1ConstructionColor(2001, scale)).toEqual(CONSTRUCTION_COLORS[0]);
-    expect(lod1ConstructionColor(2002, scale)).toEqual(CONSTRUCTION_COLORS[1]);
-    expect(lod1ConstructionColor(2003, scale)).toEqual(CONSTRUCTION_COLORS[2]);
-    expect(lod1ConstructionColor(2004, scale)).toEqual(CONSTRUCTION_COLORS[3]);
-    expect(lod1ConstructionColor(2012, scale)).toEqual(CONSTRUCTION_COLORS[4]);
-    expect(lod1ConstructionColor(2015, scale)).toEqual(CONSTRUCTION_COLORS[5]);
-    expect(lod1ConstructionColor(2016, scale)).toEqual(CONSTRUCTION_COLORS[6]);
-    expect(lod1ConstructionColor(null, scale)).toEqual(CONSTRUCTION_NO_DATA_COLOR);
+  it("colours construction years in seven fixed classes aligned with decades", () => {
+    const limites: Array<[number, number]> = [
+      [1900, 0],
+      [1949, 0],
+      [1950, 1],
+      [1969, 1],
+      [1970, 2],
+      [1979, 2],
+      [1980, 3],
+      [1989, 3],
+      [1990, 4],
+      [1999, 4],
+      [2000, 5],
+      [2009, 5],
+      [2010, 6],
+      [2026, 6],
+    ];
+    for (const [year, clase] of limites) {
+      expect(lod1ConstructionColor(year), String(year)).toEqual(
+        CONSTRUCTION_COLORS[clase],
+      );
+    }
+    expect(lod1ConstructionColor(null)).toEqual(CONSTRUCTION_NO_DATA_COLOR);
     expect(CONSTRUCTION_COLORS[0]).not.toEqual(DWELLING_COLORS[0]);
     expect(
       lod1FillColor(
         sampleFeature({ construction_year: 2001 }).properties,
         "1234567AB1234A",
         "construction",
-        null,
-        scale,
       ),
     ).toEqual(SELECTED_FILL);
-    expect(
-      lod1FillColor(
-        sampleFeature({ building_id: "X", construction_year: null }).properties,
-        null,
-        "construction",
-        null,
-        scale,
-      ),
-    ).toEqual(CONSTRUCTION_NO_DATA_COLOR);
 
+    const collection: Lod1Collection = {
+      type: "FeatureCollection",
+      features: [sampleFeature({ construction_year: 2001 })],
+    };
     const layer = createLod1Layer(collection, null, vi.fn(), {
       colorMode: "construction",
-      constructionScale: scale,
     });
     const getFillColor = layer.props.getFillColor as unknown as (
       feature: Lod1BuildingFeature,
     ) => number[];
     expect(getFillColor(collection.features[0] as Lod1BuildingFeature)).toEqual(
-      CONSTRUCTION_COLORS[0],
+      CONSTRUCTION_COLORS[5],
     );
     expect(layer.props.updateTriggers).toEqual({
-      getFillColor: "construction|||2001,2002,2003,2007,2012,2015|",
+      getFillColor: "construction|||",
       getLineColor: "|",
     });
-
-    const legend = lod1Legend("construction", null, scale);
-    expect(legend.title).toBe("Fecha de construcción");
-    expect(legend.items.map((item) => item.label)).toEqual([
-      "2001",
-      "2002",
-      "2003",
-      "2004–2007",
-      "2008–2012",
-      "2013–2015",
-      "2016–2026",
-    ]);
-    expect(lod1ConstructionLegendItems(scale)).toHaveLength(7);
-    if (!scale) {
-      throw new Error("La escala de construcción debería existir.");
-    }
-    const withMissing = lod1Legend("construction", null, {
-      ...scale,
-      hasMissing: true,
-    });
-    expect(withMissing.items).toHaveLength(8);
-    expect(withMissing.items[7]?.label).toBe("Sin dato");
-    expect(withMissing.items[7]?.color).not.toBe(withMissing.items[0]?.color);
-  });
-
-  it("derives the construction cut points from the data and ignores missing years", () => {
-    const years = [
-      1900, 1925, 1950, 1957, 1960, 1965, 1969, 1970, 1973, 1980, 1994, 2001, 2005,
-      2026,
-    ];
-    const collection: Lod1Collection = {
-      type: "FeatureCollection",
-      features: [...years, null, null].map((construction_year, index) =>
-        sampleFeature({ building_id: `Y${index}`, construction_year }),
-      ),
-    };
-    const scale = lod1ConstructionScale(collection);
-
-    expect(scale?.hasMissing).toBe(true);
-    expect(scale?.min).toBe(1900);
-    expect(scale?.max).toBe(2026);
-    expect(scale?.breaks).toHaveLength(6);
-    for (let index = 1; index < (scale?.breaks.length ?? 0); index += 1) {
-      expect(scale?.breaks[index]).toBeGreaterThan(scale?.breaks[index - 1] ?? 0);
-    }
-    expect(lod1ConstructionScale({ features: [] })).toBeNull();
-    expect(
-      lod1ConstructionScale({ features: [sampleFeature({ construction_year: null })] }),
-    ).toBeNull();
   });
 });
 
@@ -985,7 +900,7 @@ describe("createLod1SelectionPanel", () => {
     root.remove();
   });
 
-  it("marca la temática activa en los gráficos y pinta la leyenda de construcción", () => {
+  it("marca la temática activa en los gráficos y deja «Sin dato» en construcción", () => {
     const root = document.createElement("div");
     renderViewerLayout(
       root,
@@ -994,13 +909,6 @@ describe("createLod1SelectionPanel", () => {
     );
     const onThemeChange = vi.fn();
     const dashboard = createLod1Dashboard(root, { onThemeChange });
-    const constructionCollection: Lod1Collection = {
-      type: "FeatureCollection",
-      features: [2001, 2001, 2001, 2003, 2007, 2012, 2015, 2026].map(
-        (construction_year, index) =>
-          sampleFeature({ building_id: `E${index}`, construction_year }),
-      ),
-    };
     const boton = (tema: string): HTMLButtonElement =>
       root.querySelector<HTMLButtonElement>(`[data-lod1-theme="${tema}"]`)!;
     const pulsados = (): string[] =>
@@ -1017,9 +925,7 @@ describe("createLod1SelectionPanel", () => {
     expect(boton("dwellings").textContent).toBe("Ver en el mapa");
     expect(leyenda.hidden).toBe(true);
 
-    dashboard.setLegend(
-      lod1Legend("construction", null, lod1ConstructionScale(constructionCollection)),
-    );
+    dashboard.setSinAnio(true);
     boton("dwellings").click();
     expect(onThemeChange).toHaveBeenCalledWith("dwellings");
     expect(pulsados()).toEqual(["false", "true", "false"]);
@@ -1029,15 +935,12 @@ describe("createLod1SelectionPanel", () => {
     expect(onThemeChange).toHaveBeenCalledWith("construction");
     expect(pulsados()).toEqual(["false", "false", "true"]);
     expect(leyenda.hidden).toBe(false);
-    expect(leyenda.querySelector("#gemelo-leyenda-titulo")?.textContent).toBe(
-      "Fecha de construcción",
-    );
-    // Siete rangos y «Sin dato» si hay edificios sin año.
-    const items = leyenda.querySelectorAll("li");
-    expect(items).toHaveLength(7);
-    expect(leyenda.textContent).toContain("2001");
-    expect(leyenda.textContent).toContain("2016–2026");
-    expect(leyenda.querySelectorAll(".lod1-legend-swatch")).toHaveLength(7);
+    // Las barras son la leyenda de las clases: solo falta «Sin dato».
+    expect(leyenda.querySelectorAll("li")).toHaveLength(1);
+    expect(leyenda.textContent?.trim()).toBe("Sin dato");
+    expect(leyenda.querySelectorAll(".lod1-legend-swatch")).toHaveLength(1);
+    dashboard.setSinAnio(false);
+    expect(leyenda.hidden).toBe(true);
   });
 });
 
@@ -1062,14 +965,6 @@ describe("GeoJSON publicado del piloto", () => {
     );
     expect(years?.filter((year) => year !== null)).toHaveLength(1368);
     expect(years?.filter((year) => year === null)).toHaveLength(2);
-  });
-
-  it("deriva de los datos los cortes de cuantiles del piloto", () => {
-    const collection = parseLod1Collection({ type: "FeatureCollection", ...payload });
-    const scale = lod1ConstructionScale(collection ?? { features: [] });
-
-    expect(scale).toMatchObject({ min: 1900, max: 2026, hasMissing: true });
-    expect(scale?.breaks).toEqual([1957, 1969, 1973, 1994, 2001, 2005]);
   });
 });
 

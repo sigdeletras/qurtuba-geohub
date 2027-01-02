@@ -10,18 +10,28 @@ import {
 } from "./viewer-lod1-legend";
 import {
   lod1ConstructionColor,
-  lod1ConstructionScale,
   lod1DwellingScale,
-  type Lod1ConstructionScale,
   type Lod1DwellingScale,
 } from "./viewer-lod1-scale";
+import {
+  LOD1_SIN_FILTROS,
+  alternar,
+  cumpleFiltros,
+  elegirDecada,
+  hayFiltros,
+  lod1Decade,
+  lod1Decadas,
+  lod1TramoDe,
+  lod1Tramos,
+  lod1UsoDe,
+  pulsarDecada,
+  type Lod1FiltroClave,
+  type Lod1Filtros,
+} from "./viewer-lod1-filters";
+import { PANTALLA_ESTRECHA } from "./viewer-gemelo-dashboard";
+import { icono } from "./viewer-icons";
 import type { Lod1Ambito } from "./lod1-ambitos";
-import type {
-  Lod1BuildingFeature,
-  Lod1Collection,
-  Lod1ColorMode,
-  Lod1Legend,
-} from "./viewer-lod1";
+import type { Lod1BuildingFeature, Lod1Collection, Lod1ColorMode } from "./viewer-lod1";
 
 export type Lod1StatsBounds = {
   west: number;
@@ -110,15 +120,32 @@ export type Lod1Calidad = {
   sinUso: number;
 };
 
+/** Cifras con filtros activos (spec `gemelo-filtros`). */
+export type Lod1Filtrado = {
+  filtros: Lod1Filtros;
+  /** Cumplen todos los filtros: indicadores y concentración. */
+  todos: Lod1StatsSummary;
+  /** Universo de cada gráfico: todos los filtros menos el suyo. */
+  uso: Lod1StatsSummary;
+  inmuebles: Lod1StatsSummary;
+  construccion: Lod1StatsSummary;
+};
+
 /** Indicadores, gráficos y calidad del Gemelo urbano. */
 export type Lod1Dashboard = {
   setLoading: () => void;
   setError: (message: string, onRetry: () => void) => void;
-  update: (summary: Lod1StatsSummary, ambito: Lod1Ambito, calidad: Lod1Calidad) => void;
+  /** `summary` es el del ámbito sin filtros; `filtrado` falta si no hay ninguno. */
+  update: (
+    summary: Lod1StatsSummary,
+    ambito: Lod1Ambito,
+    calidad: Lod1Calidad,
+    filtrado?: Lod1Filtrado,
+  ) => void;
   /** Marca el gráfico que colorea el mapa. */
   setTheme: (mode: Lod1ColorMode) => void;
-  /** Leyenda del mapa para la temática de construcción. */
-  setLegend: (legend: Lod1Legend) => void;
+  /** La leyenda «Sin dato» solo hace falta si la capa tiene edificios sin año. */
+  setSinAnio: (haySinAnio: boolean) => void;
 };
 
 /** Con separador también en los millares de cuatro cifras, como en la especificación. */
@@ -133,6 +160,8 @@ const PERCENT_FORMAT = new Intl.NumberFormat("es-ES", {
 const NO_DATA_MESSAGE = "Sin edificios en el ámbito.";
 const LOADING_MESSAGE = "Cargando datos de la capa LOD1…";
 const UNAVAILABLE_MESSAGE = "Datos no disponibles.";
+const NOTA_TABLA_FILTRADA =
+  "Porcentajes sobre la suma del gráfico, que no aplica su propio filtro.";
 
 /** Edificios con inmuebles a partir de los cuales se describe la concentración. */
 const CONCENTRACION_MINIMO = 100;
@@ -221,45 +250,34 @@ function buildDwellingBins(
   features: Lod1BuildingFeature[],
   scale: Lod1DwellingScale | null,
 ): { bins: Lod1StatsBar[]; missing: number } {
-  const bins: Lod1StatsBar[] = [];
-  const counts: number[] = [];
-  const sums: number[] = [];
-  let missing = 0;
   const hasZeroBin =
     Boolean(scale?.hasZero) ||
     features.some((feature) => feature.properties.dwellings === 0);
-  const positiveStart = hasZeroBin ? 1 : 0;
-  if (hasZeroBin) {
-    bins.push({
-      categoria: "0",
-      label: "0 inmuebles residenciales",
-      shortLabel: "0",
-      count: 0,
-      inmuebles: 0,
-      color: rgbaCss(DWELLING_ZERO_COLOR),
-    });
-    counts.push(0);
-    sums.push(0);
-  }
-  if (scale) {
-    for (let index = 0; index < 7; index += 1) {
-      const previousLimit = scale.breaks[index - 1];
-      const low = previousLimit === undefined ? scale.min : previousLimit + 1;
-      const high = scale.breaks[index] ?? scale.max;
-      const range = dwellingRangeLabel(low, high);
-      bins.push({
-        categoria: low === high ? String(low) : `${low}-${high}`,
-        label:
-          range === "1" ? "1 inmueble residencial" : `${range} inmuebles residenciales`,
-        shortLabel: range,
+  const tramos = lod1Tramos(scale, hasZeroBin);
+  const bins: Lod1StatsBar[] = tramos.map((tramo, index) => {
+    if (tramo.max === 0) {
+      return {
+        categoria: tramo.categoria,
+        label: "0 inmuebles residenciales",
+        shortLabel: "0",
         count: 0,
         inmuebles: 0,
-        color: rgbaCss(DWELLING_COLORS[index] ?? DWELLING_NO_DATA_COLOR),
-      });
-      counts.push(0);
-      sums.push(0);
+        color: rgbaCss(DWELLING_ZERO_COLOR),
+      };
     }
-  }
+    const range = dwellingRangeLabel(tramo.min, tramo.max);
+    const clase = index - (hasZeroBin ? 1 : 0);
+    return {
+      categoria: tramo.categoria,
+      label:
+        range === "1" ? "1 inmueble residencial" : `${range} inmuebles residenciales`,
+      shortLabel: range,
+      count: 0,
+      inmuebles: 0,
+      color: rgbaCss(DWELLING_COLORS[clase] ?? DWELLING_NO_DATA_COLOR),
+    };
+  });
+  let missing = 0;
 
   for (const feature of features) {
     const value = feature.properties.dwellings;
@@ -267,41 +285,14 @@ function buildDwellingBins(
       missing += 1;
       continue;
     }
-    if (value === 0) {
-      if (hasZeroBin) {
-        counts[0] = (counts[0] ?? 0) + 1;
-      }
-      continue;
-    }
-    if (!scale) {
-      continue;
-    }
-    let classIndex = scale.breaks.length;
-    for (let index = 0; index < scale.breaks.length; index += 1) {
-      const limit = scale.breaks[index];
-      if (limit !== undefined && value <= limit) {
-        classIndex = index;
-        break;
-      }
-    }
-    const target = positiveStart + classIndex;
-    counts[target] = (counts[target] ?? 0) + 1;
-    sums[target] = (sums[target] ?? 0) + value;
-  }
-
-  for (let index = 0; index < bins.length; index += 1) {
-    const bin = bins[index];
+    const categoria = lod1TramoDe(value, tramos);
+    const bin = bins.find((item) => item.categoria === categoria);
     if (bin) {
-      bin.count = counts[index] ?? 0;
-      bin.inmuebles = sums[index] ?? 0;
+      bin.count += 1;
+      bin.inmuebles += value;
     }
   }
   return { bins, missing };
-}
-
-/** Primer año de la década de un año (1969 → 1960). */
-export function lod1Decade(year: number): number {
-  return Math.floor(year / 10) * 10;
 }
 
 /**
@@ -331,41 +322,86 @@ function concentracion(
     : null;
 }
 
-/** Escalas y dominio de años de la colección completa, comunes a todo lo que se resume. */
+/** Escala y dominio de años de la colección completa, comunes a todo lo que se resume. */
 export type Lod1ResumenContexto = {
   dwellingScale: Lod1DwellingScale | null;
-  constructionScale: Lod1ConstructionScale | null;
   minYear: number | null;
   maxYear: number | null;
 };
+
+export function lod1ResumenContexto(
+  collection: Lod1Collection,
+  dwellingScale: Lod1DwellingScale | null = lod1DwellingScale(collection),
+): Lod1ResumenContexto {
+  const years = collection.features
+    .map((feature) => feature.properties.construction_year)
+    .filter((year): year is number => year !== null);
+  return {
+    dwellingScale,
+    minYear: years.length > 0 ? Math.min(...years) : null,
+    maxYear: years.length > 0 ? Math.max(...years) : null,
+  };
+}
+
+function edificiosDelAmbito(
+  collection: Lod1Collection,
+  ambitoId: string,
+): Lod1BuildingFeature[] {
+  return collection.features.filter(
+    (feature) => feature.properties.ambito?.id === ambitoId,
+  );
+}
 
 /** Indicadores de los edificios de un ámbito, sin depender del encuadre. */
 export function summarizeLod1Ambito(
   collection: Lod1Collection,
   ambitoId: string,
-  scales: {
-    dwellingScale?: Lod1DwellingScale | null;
-    constructionScale?: Lod1ConstructionScale | null;
-  } = {},
+  scales: { dwellingScale?: Lod1DwellingScale | null } = {},
 ): Lod1StatsSummary {
-  const years = collection.features
-    .map((feature) => feature.properties.construction_year)
-    .filter((year): year is number => year !== null);
   return summarizeLod1Edificios(
-    collection.features.filter((feature) => feature.properties.ambito?.id === ambitoId),
-    {
-      dwellingScale:
-        scales.dwellingScale === undefined
-          ? lod1DwellingScale(collection)
-          : scales.dwellingScale,
-      constructionScale:
-        scales.constructionScale === undefined
-          ? lod1ConstructionScale(collection)
-          : scales.constructionScale,
-      minYear: years.length > 0 ? Math.min(...years) : null,
-      maxYear: years.length > 0 ? Math.max(...years) : null,
-    },
+    edificiosDelAmbito(collection, ambitoId),
+    lod1ResumenContexto(collection, scales.dwellingScale),
   );
+}
+
+/** Edificios del ámbito que cumplen todos los filtros: los que destaca el mapa. */
+export function lod1Destacados(
+  collection: Lod1Collection,
+  ambitoId: string,
+  filtros: Lod1Filtros,
+  dwellingScale: Lod1DwellingScale | null,
+): ReadonlySet<string> {
+  const tramos = lod1Tramos(dwellingScale);
+  return new Set(
+    edificiosDelAmbito(collection, ambitoId)
+      .filter((feature) => cumpleFiltros(feature.properties, filtros, tramos))
+      .map((feature) => feature.properties.building_id),
+  );
+}
+
+/** Resúmenes con filtros: el de todos y el universo de cada gráfico. */
+export function summarizeLod1Filtros(
+  collection: Lod1Collection,
+  ambitoId: string,
+  filtros: Lod1Filtros,
+  contexto: Lod1ResumenContexto,
+): Lod1Filtrado {
+  const features = edificiosDelAmbito(collection, ambitoId);
+  const tramos = lod1Tramos(contexto.dwellingScale);
+  const resumir = (excluir?: Lod1FiltroClave): Lod1StatsSummary =>
+    summarizeLod1Edificios(
+      features.filter((feature) =>
+        cumpleFiltros(feature.properties, filtros, tramos, excluir),
+      ),
+      contexto,
+    );
+  return {
+    filtros,
+    todos: resumir(),
+    uso: resumir("uso"),
+    inmuebles: resumir("inmuebles"),
+    construccion: resumir("construccion"),
+  };
 }
 
 /** Resume la lista de edificios que recibe; no decide cuáles entran. */
@@ -373,7 +409,7 @@ export function summarizeLod1Edificios(
   features: Lod1BuildingFeature[],
   contexto: Lod1ResumenContexto,
 ): Lod1StatsSummary {
-  const { dwellingScale, constructionScale, minYear, maxYear } = contexto;
+  const { dwellingScale, minYear, maxYear } = contexto;
 
   const useCounts = new Map<string, { count: number; label: string }>();
   const dwellingValues: number[] = [];
@@ -386,7 +422,7 @@ export function summarizeLod1Edificios(
 
   for (const feature of features) {
     const properties = feature.properties;
-    const use = isLod1Use(properties.use) ? properties.use : "unknown";
+    const use = lod1UsoDe(properties.use);
     const current = useCounts.get(use);
     if (current) {
       current.count += 1;
@@ -436,19 +472,16 @@ export function summarizeLod1Edificios(
     const decade = lod1Decade(year);
     decadeCounts.set(decade, (decadeCounts.get(decade) ?? 0) + 1);
   }
-  const constructionBars: Lod1StatsConstructionBar[] = [];
-  if (minYear !== null && maxYear !== null) {
-    for (let decade = lod1Decade(minYear); decade <= maxYear; decade += 10) {
-      // El color de la década es el de su año central dentro del rango de la capa.
-      const colorYear = Math.min(Math.max(decade + 5, minYear), maxYear);
-      constructionBars.push({
-        decade,
-        label: `${decade}–${decade + 9}`,
-        count: decadeCounts.get(decade) ?? 0,
-        color: rgbaCss(lod1ConstructionColor(colorYear, constructionScale)),
-      });
-    }
-  }
+  const constructionBars: Lod1StatsConstructionBar[] = lod1Decadas(
+    minYear,
+    maxYear,
+  ).map((decade) => ({
+    decade,
+    label: `${decade}–${decade + 9}`,
+    count: decadeCounts.get(decade) ?? 0,
+    // Los cortes de color caen entre décadas: toda la década es de una clase.
+    color: rgbaCss(lod1ConstructionColor(decade)),
+  }));
 
   return {
     edificios: features.length,
@@ -529,17 +562,24 @@ function createKpi(
   return wrapper;
 }
 
-function createKpis(summary: Lod1StatsSummary): HTMLDListElement {
+/** `publicados` solo llega con filtros: los indicadores describen los que cumplen. */
+function createKpis(
+  summary: Lod1StatsSummary,
+  publicados: number | null,
+): HTMLDListElement {
   const { edificios, residentialBuildings } = summary;
   const { medianYear, missing } = summary.constructions;
-  const sinDatos = summary.dwellingsMedian === null;
+  // Sin edificios que sumar son 0 inmuebles, no un dato ausente.
+  const sinDatos = summary.dwellingsMedian === null && edificios > 0;
   const list = element("dl", "gemelo-kpis-list");
   list.append(
     createKpi(
       "edificios",
       "Edificios",
       NUMBER_FORMAT.format(edificios),
-      "Publicados en el ámbito",
+      publicados === null
+        ? "Publicados en el ámbito"
+        : `de ${NUMBER_FORMAT.format(publicados)} publicados en el ámbito`,
     ),
     createKpi(
       "inmuebles",
@@ -553,9 +593,7 @@ function createKpis(summary: Lod1StatsSummary): HTMLDListElement {
       "altura",
       "Altura mediana",
       formatHeight(summary.heightMedian),
-      summary.heightMax === null
-        ? "Sin datos"
-        : `Máxima: ${formatHeight(summary.heightMax)}`,
+      `Máxima: ${formatHeight(summary.heightMax)}`,
     ),
     createKpi(
       "anio",
@@ -572,32 +610,66 @@ type BarraGrafico = {
   label: string;
   /** Rótulo visible si el completo no cabe bajo la columna. */
   corto?: string;
+  /** Categoría en el nombre accesible del botón. */
+  nombre?: string;
   count: number;
   color: string;
   /** Solo en los tramos de inmuebles. */
   inmuebles?: number;
+  /** `boton` filtra con cualquier entrada; `puntero` solo con él; sin control, nada. */
+  control?: "boton" | "puntero";
+  marcada?: boolean;
 };
 
 type Unidad = "edificios" | "inmuebles";
 
 function createBar(bar: BarraGrafico): HTMLLIElement {
   const item = element("li", "gemelo-bar");
-  item.dataset.categoria = bar.categoria;
-  item.dataset.edificios = String(bar.count);
-  if (bar.inmuebles !== undefined) item.dataset.inmuebles = String(bar.inmuebles);
+  const cuerpo = element(
+    bar.control === "boton" ? "button" : "span",
+    "gemelo-bar-cuerpo",
+  );
+  if (cuerpo instanceof HTMLButtonElement) cuerpo.type = "button";
   const track = element("span", "gemelo-bar-track");
   track.setAttribute("aria-hidden", "true");
-  const fill = element("span", "gemelo-bar-fill");
-  fill.style.setProperty("--bar-color", bar.color);
-  track.append(fill);
-  const label = element("span", "gemelo-bar-label", bar.label);
-  if (bar.corto !== undefined) {
+  track.append(element("span", "gemelo-bar-fill"));
+  cuerpo.append(
+    element("span", "gemelo-bar-label"),
+    track,
+    element("span", "gemelo-bar-value"),
+  );
+  item.append(cuerpo);
+  return item;
+}
+
+/** Pone los datos en una barra ya creada, sin sustituirla: conserva el foco. */
+function actualizarBarra(item: HTMLElement, bar: BarraGrafico): void {
+  item.dataset.categoria = bar.categoria;
+  item.dataset.edificios = String(bar.count);
+  item.dataset.nombre = bar.nombre ?? bar.label;
+  if (bar.inmuebles !== undefined) item.dataset.inmuebles = String(bar.inmuebles);
+  item
+    .querySelector<HTMLElement>(".gemelo-bar-fill")!
+    .style.setProperty("--bar-color", bar.color);
+  const label = item.querySelector<HTMLElement>(".gemelo-bar-label")!;
+  if (bar.corto === undefined) {
+    label.textContent = bar.label;
+  } else {
     const corto = element("span", "gemelo-bar-corto", bar.corto);
     corto.setAttribute("aria-hidden", "true");
     label.replaceChildren(element("span", "visually-hidden", bar.label), corto);
   }
-  item.append(label, track, element("span", "gemelo-bar-value"));
-  return item;
+  const marcada = Boolean(bar.marcada);
+  item.classList.toggle("is-marcada", marcada);
+  // Una barra a cero solo se puede desmarcar.
+  const inerte = bar.count === 0 && !marcada;
+  const boton = item.querySelector("button");
+  if (boton) {
+    boton.setAttribute("aria-pressed", String(marcada));
+    if (inerte) boton.setAttribute("aria-disabled", "true");
+    else boton.removeAttribute("aria-disabled");
+  }
+  item.toggleAttribute("data-pulsable", bar.control === "puntero");
 }
 
 /** Valor y longitud de cada barra en la unidad pedida, sin volver a crearlas. */
@@ -611,13 +683,20 @@ function pintarBarras(list: HTMLElement, unidad: Unidad): void {
   const maximo = Math.max(1, ...items.map((item) => valor(item) ?? 0));
   for (const item of items) {
     const actual = valor(item);
-    item.querySelector<HTMLElement>(".gemelo-bar-value")!.textContent =
-      actual === null ? "—" : NUMBER_FORMAT.format(actual);
+    const texto = actual === null ? "—" : NUMBER_FORMAT.format(actual);
+    item.querySelector<HTMLElement>(".gemelo-bar-value")!.textContent = texto;
     const fill = item.querySelector<HTMLElement>(".gemelo-bar-fill")!;
     const proporcion = (actual ?? 0) / maximo;
     item.style.setProperty("--bar-size", `${proporcion * 100}%`);
     item.style.setProperty("--bar-ratio", String(proporcion));
     fill.hidden = !actual;
+    const singular = unidad === "inmuebles" ? "inmueble" : "edificio";
+    item
+      .querySelector("button")
+      ?.setAttribute(
+        "aria-label",
+        `${item.dataset.nombre}: ${texto} ${actual === 1 ? singular : `${singular}s`}`,
+      );
   }
 }
 
@@ -652,7 +731,11 @@ const TEMAS: readonly Lod1ColorMode[] = ["use", "dwellings", "construction"];
 
 export function createLod1Dashboard(
   root: HTMLElement,
-  options: { onThemeChange: (mode: Lod1ColorMode) => void },
+  options: {
+    onThemeChange: (mode: Lod1ColorMode) => void;
+    /** Recibe el cambio a aplicar sobre los filtros vigentes, que no se guardan aquí. */
+    onFiltrar?: (cambio: (actuales: Lod1Filtros) => Lod1Filtros) => void;
+  },
 ): Lod1Dashboard {
   const consulta = <T extends HTMLElement = HTMLElement>(selector: string): T => {
     const node = root.querySelector<T>(selector);
@@ -666,8 +749,13 @@ export function createLod1Dashboard(
   const calidadLista = consulta("#gemelo-calidad-lista");
   const concentracionTexto = consulta("#gemelo-concentracion");
   const leyenda = consulta("#gemelo-leyenda");
-  const leyendaTitulo = consulta("#gemelo-leyenda-titulo");
-  const leyendaLista = consulta("#gemelo-leyenda-lista");
+  const filaFiltros = consulta("#gemelo-filtros");
+  const avisoFiltros = consulta("#gemelo-filtros-aviso");
+  const etiquetas = consulta("[data-filtros-lista]");
+  const sinResultados = consulta("[data-filtros-vacio]");
+  const listaDesde = consulta<HTMLSelectElement>('[data-decada="desde"]');
+  const listaHasta = consulta<HTMLSelectElement>('[data-decada="hasta"]');
+  const sinAnioFuera = consulta("#gemelo-sin-anio-fuera");
   const unidades = Array.from(
     root.querySelectorAll<HTMLButtonElement>("[data-unidad]"),
   );
@@ -692,6 +780,8 @@ export function createLod1Dashboard(
     (typeof graficos)[number],
   ];
   let unidad: Unidad = "edificios";
+  let tematica: Lod1ColorMode = "use";
+  let haySinAnio = false;
   /** Selector de la composición estrecha, equivalente a «Ver en el mapa». */
   const selector = Array.from(
     root.querySelectorAll<HTMLButtonElement>("[data-tematica]"),
@@ -707,6 +797,15 @@ export function createLod1Dashboard(
     }
     concentracionTexto.hidden = true;
     calidadLista.replaceChildren(element("li", "gemelo-vacio", mensaje));
+    filaFiltros.hidden = true;
+    avisoFiltros.hidden = true;
+    sinAnioFuera.hidden = true;
+    listaDesde.disabled = true;
+    listaHasta.disabled = true;
+  };
+
+  const pintarLeyenda = (): void => {
+    leyenda.hidden = tematica !== "construction" || !haySinAnio;
   };
 
   const setTheme = (mode: Lod1ColorMode): void => {
@@ -718,7 +817,8 @@ export function createLod1Dashboard(
       boton.setAttribute("aria-label", `${texto}: ${titulo}`);
       boton.textContent = texto;
     }
-    leyenda.hidden = mode !== "construction";
+    tematica = mode;
+    pintarLeyenda();
     for (const boton of selector) {
       boton.setAttribute("aria-pressed", String(boton.dataset.tematica === mode));
     }
@@ -744,6 +844,70 @@ export function createLod1Dashboard(
         otro.setAttribute("aria-pressed", String(otro.dataset.unidad === unidad));
       }
       pintarBarras(tramos.barras, unidad);
+    });
+  }
+
+  const filtrar = (cambio: (actuales: Lod1Filtros) => Lod1Filtros): void => {
+    options.onFiltrar?.(cambio);
+  };
+  const enfocarAmbito = (): void => {
+    root.querySelector<HTMLElement>("#lod1-ambito-select")?.focus();
+  };
+
+  /** La barra de categoría que recibe la pulsación; «Sin dato» no filtra. */
+  const barraPulsada = (event: Event, selector: string): HTMLElement | null => {
+    const control =
+      event.target instanceof Element ? event.target.closest(selector) : null;
+    const item = control?.closest<HTMLElement>(".gemelo-bar") ?? null;
+    return item?.dataset.categoria === "sin-dato" ? null : item;
+  };
+  usos.barras.addEventListener("click", (event) => {
+    const item = barraPulsada(event, "button:not([aria-disabled])");
+    const use = item?.dataset.categoria;
+    if (use === undefined) return;
+    filtrar((actuales) => ({
+      ...actuales,
+      usos: alternar(actuales.usos, lod1UsoDe(use)),
+    }));
+  });
+  tramos.barras.addEventListener("click", (event) => {
+    const categoria = barraPulsada(event, "button:not([aria-disabled])")?.dataset
+      .categoria;
+    if (categoria === undefined) return;
+    filtrar((actuales) => ({
+      ...actuales,
+      tramos: alternar(actuales.tramos, categoria),
+    }));
+  });
+  // Trece columnas no dan 44 px: en estrecha solo se usan las listas.
+  decadas.barras.addEventListener("click", (event) => {
+    const item = barraPulsada(event, "[data-pulsable]");
+    if (!item || window.matchMedia?.(PANTALLA_ESTRECHA).matches) return;
+    const decada = Number(item.dataset.categoria);
+    filtrar((actuales) => ({
+      ...actuales,
+      decadas: pulsarDecada(actuales.decadas, decada),
+    }));
+  });
+
+  for (const lista of [listaDesde, listaHasta]) {
+    const lado = lista === listaDesde ? "desde" : "hasta";
+    lista.addEventListener("change", () => {
+      const valor = lista.value === "" ? null : Number(lista.value);
+      const disponibles = Array.from(lista.options)
+        .slice(1)
+        .map((option) => Number(option.value));
+      filtrar((actuales) => ({
+        ...actuales,
+        decadas: elegirDecada(actuales.decadas, lado, valor, disponibles),
+      }));
+    });
+  }
+
+  for (const boton of root.querySelectorAll("[data-filtros-quitar]")) {
+    boton.addEventListener("click", () => {
+      filtrar(() => LOD1_SIN_FILTROS);
+      enfocarAmbito();
     });
   }
 
@@ -774,7 +938,23 @@ export function createLod1Dashboard(
     barras: BarraGrafico[],
     tabla: HTMLTableElement,
   ): void => {
-    grafico.barras.replaceChildren(...barras.map(createBar));
+    const foco = grafico.barras.contains(document.activeElement)
+      ? document.activeElement?.closest<HTMLElement>(".gemelo-bar")?.dataset.categoria
+      : undefined;
+    const previas = Array.from(grafico.barras.children) as HTMLElement[];
+    const iguales =
+      previas.length === barras.length &&
+      barras.every((bar, i) => previas[i]?.dataset.categoria === bar.categoria);
+    const items = iguales ? previas : barras.map(createBar);
+    barras.forEach((bar, i) => actualizarBarra(items[i]!, bar));
+    if (!iguales) {
+      grafico.barras.replaceChildren(...items);
+      // La barra de un uso que no está en el ámbito desaparece al desmarcarla.
+      if (foco !== undefined) {
+        const destino = items.find((item) => item.dataset.categoria === foco);
+        (destino ?? grafico.barras).querySelector("button")?.focus();
+      }
+    }
     pintarBarras(grafico.barras, grafico === tramos ? unidad : "edificios");
     grafico.tabla.replaceChildren(tabla);
     grafico.detalles.hidden = false;
@@ -797,127 +977,271 @@ export function createLod1Dashboard(
     calidadLista.replaceChildren(...lineas.map((linea) => element("li", "", linea)));
   };
 
+  /** Fila de filtros y aviso sobre el mapa, con una etiqueta por categoría. */
+  const pintarFiltros = (
+    summary: Lod1StatsSummary,
+    filtros: Lod1Filtros,
+    cumplen: number,
+  ): void => {
+    const activo = hayFiltros(filtros);
+    filaFiltros.hidden = !activo;
+    avisoFiltros.hidden = !activo;
+    sinResultados.hidden = cumplen !== 0;
+    const cuenta = `${NUMBER_FORMAT.format(cumplen)} de ${NUMBER_FORMAT.format(summary.edificios)} edificios`;
+    for (const texto of root.querySelectorAll("[data-filtros-cuenta]")) {
+      texto.textContent = cuenta;
+    }
+    const { decadas: rango } = filtros;
+    const marcados: Array<[string, (actuales: Lod1Filtros) => Lod1Filtros]> = [
+      ...filtros.usos.map((use): [string, (actuales: Lod1Filtros) => Lod1Filtros] => [
+        summary.uses.find((item) => item.use === use)?.label ?? lod1UseLabel(use),
+        (actuales) => ({ ...actuales, usos: alternar(actuales.usos, use) }),
+      ]),
+      ...filtros.tramos.map(
+        (categoria): [string, (actuales: Lod1Filtros) => Lod1Filtros] => [
+          summary.dwellings.find((bin) => bin.categoria === categoria)?.label ??
+            categoria,
+          (actuales) => ({
+            ...actuales,
+            tramos: alternar(actuales.tramos, categoria),
+          }),
+        ],
+      ),
+    ];
+    if (rango) {
+      marcados.push([
+        `${rango.desde}–${rango.hasta + 9}`,
+        (actuales) => ({ ...actuales, decadas: null }),
+      ]);
+    }
+    etiquetas.replaceChildren(
+      ...marcados.map(([nombre, quitar], indice) => {
+        const boton = element("button", "gemelo-boton gemelo-etiqueta");
+        boton.type = "button";
+        boton.setAttribute("aria-label", `Quitar el filtro ${nombre}`);
+        boton.append(element("span", "", nombre));
+        boton.insertAdjacentHTML("beforeend", icono("close", "gemelo-etiqueta-icono"));
+        boton.addEventListener("click", () => {
+          filtrar(quitar);
+          // A la siguiente; si era la última, a la anterior; sin ninguna, al ámbito.
+          const restantes = etiquetas.querySelectorAll("button");
+          const destino = restantes[indice] ?? restantes[indice - 1];
+          if (destino) destino.focus();
+          else enfocarAmbito();
+        });
+        const item = element("li", "");
+        item.append(boton);
+        return item;
+      }),
+    );
+  };
+
+  /** Las listas no se recrean: conservan el foco. */
+  const pintarDecadas = (
+    barras: readonly Lod1StatsConstructionBar[],
+    rango: Lod1Filtros["decadas"],
+    sinAnio: number,
+  ): void => {
+    const valores = ["", ...barras.map((bar) => String(bar.decade))];
+    for (const lista of [listaDesde, listaHasta]) {
+      const actuales = Array.from(lista.options, (option) => option.value);
+      if (actuales.join() !== valores.join()) {
+        lista.replaceChildren(
+          new Option("Todas", ""),
+          ...barras.map((bar) => new Option(bar.label, String(bar.decade))),
+        );
+      }
+      const elegida = lista === listaDesde ? rango?.desde : rango?.hasta;
+      lista.value = elegida === undefined ? "" : String(elegida);
+      lista.disabled = false;
+    }
+    sinAnioFuera.hidden = !rango;
+    sinAnioFuera.textContent = `${NUMBER_FORMAT.format(sinAnio)} ${
+      sinAnio === 1 ? "edificio sin año queda" : "edificios sin año quedan"
+    } fuera del filtro.`;
+  };
+
   const update = (
     summary: Lod1StatsSummary,
     ambito: Lod1Ambito,
     calidad: Lod1Calidad,
+    filtrado?: Lod1Filtrado,
   ): void => {
-    kpis.replaceChildren(createKpis(summary));
+    const filtros = filtrado?.filtros ?? LOD1_SIN_FILTROS;
+    const filtrando = hayFiltros(filtros);
+    const todos = filtrado?.todos ?? summary;
+    kpis.replaceChildren(createKpis(todos, filtrando ? summary.edificios : null));
     if (summary.edificios === 0) {
       vaciar(NO_DATA_MESSAGE);
       pintarCalidad(calidad, ambito);
       return;
     }
     pintarCalidad(calidad, ambito);
-    const total = summary.edificios;
-    const edificios = (count: number): string[] => [
+    pintarFiltros(summary, filtros, todos.edificios);
+
+    const tabla = (
+      titulo: string,
+      cabeceras: string[],
+      filas: Array<{ celdas: string[]; marcada?: boolean }>,
+    ): HTMLTableElement =>
+      createDataTable(
+        filtrando ? `${titulo}. ${NOTA_TABLA_FILTRADA}` : titulo,
+        filtrando ? [...cabeceras, "En el filtro"] : cabeceras,
+        filas.map(({ celdas, marcada }) =>
+          filtrando ? [...celdas, marcada ? "Sí" : "No"] : celdas,
+        ),
+      );
+    const edificios = (count: number, total: number): string[] => [
       NUMBER_FORMAT.format(count),
       formatShare(count, total),
     ];
 
-    usos.meta.textContent = `${NUMBER_FORMAT.format(total)} edificios`;
+    // Todos los usos del ámbito, en su orden sin filtros, y los marcados que falten.
+    const universoUso = filtrado?.uso ?? summary;
+    const recuentos = new Map(universoUso.uses.map((item) => [item.use, item.count]));
+    const barrasUso: BarraGrafico[] = [
+      ...summary.uses,
+      ...filtros.usos
+        .filter((use) => summary.uses.every((item) => item.use !== use))
+        .map((use) => ({
+          use,
+          label: lod1UseLabel(use),
+          count: 0,
+          color: rgbaCss(lod1UseColor(use)),
+        })),
+    ].map((item) => ({
+      categoria: item.use,
+      label: item.label,
+      count: recuentos.get(item.use) ?? 0,
+      color: item.color,
+      control: "boton",
+      marcada: (filtros.usos as readonly string[]).includes(item.use),
+    }));
+    usos.meta.textContent = `${NUMBER_FORMAT.format(universoUso.edificios)} edificios`;
     pintarGrafico(
       usos,
-      summary.uses.map((item) => ({ categoria: item.use, ...item })),
-      createDataTable(
+      barrasUso,
+      tabla(
         "Edificios por uso prioritario",
         ["Uso prioritario", "Edificios", "Porcentaje"],
-        summary.uses.map((item) => [item.label, ...edificios(item.count)]),
+        barrasUso.map((bar) => ({
+          celdas: [bar.label, ...edificios(bar.count, universoUso.edificios)],
+          marcada: bar.marcada,
+        })),
       ),
     );
 
-    tramos.meta.textContent = `${NUMBER_FORMAT.format(summary.dwellingsTotal)} inmuebles residenciales${
-      summary.dwellingsMedian === null
+    const universoTramos = filtrado?.inmuebles ?? summary;
+    tramos.meta.textContent = `${NUMBER_FORMAT.format(universoTramos.dwellingsTotal)} inmuebles residenciales${
+      universoTramos.dwellingsMedian === null
         ? ""
-        : ` · mediana ${DECIMAL_FORMAT.format(summary.dwellingsMedian)} por edificio`
+        : ` · mediana ${DECIMAL_FORMAT.format(universoTramos.dwellingsMedian)} por edificio`
     }`;
-    const barrasTramos: BarraGrafico[] = summary.dwellings.map((bin) => ({
+    const barrasTramos: BarraGrafico[] = universoTramos.dwellings.map((bin) => ({
       categoria: bin.categoria,
       label: bin.shortLabel ?? bin.label,
+      nombre: bin.label,
       count: bin.count,
       inmuebles: bin.inmuebles,
       color: bin.color,
+      control: "boton",
+      marcada: filtros.tramos.includes(bin.categoria),
     }));
-    const filasTramos = summary.dwellings.map((bin) => [
-      bin.label,
-      ...edificios(bin.count),
-      NUMBER_FORMAT.format(bin.inmuebles),
-    ]);
+    const filasTramos = universoTramos.dwellings.map((bin) => ({
+      celdas: [
+        bin.label,
+        ...edificios(bin.count, universoTramos.edificios),
+        NUMBER_FORMAT.format(bin.inmuebles),
+      ],
+      marcada: filtros.tramos.includes(bin.categoria),
+    }));
+    // «Sin dato» se mantiene, aunque quede a cero, para que las barras no salten.
     if (summary.dwellingsMissing > 0) {
+      const count = universoTramos.dwellingsMissing;
       barrasTramos.push({
         categoria: "sin-dato",
         label: "Sin dato",
-        count: summary.dwellingsMissing,
+        count,
         color: rgbaCss(DWELLING_NO_DATA_COLOR),
       });
-      filasTramos.push(["Sin dato", ...edificios(summary.dwellingsMissing), "—"]);
+      filasTramos.push({
+        celdas: ["Sin dato", ...edificios(count, universoTramos.edificios), "—"],
+        marcada: false,
+      });
     }
     pintarGrafico(
       tramos,
       barrasTramos,
-      createDataTable(
+      tabla(
         "Edificios e inmuebles por tramo de inmuebles residenciales",
         ["Tramo", "Edificios", "Porcentaje", "Inmuebles"],
         filasTramos,
       ),
     );
-    concentracionTexto.hidden = !summary.concentracion;
-    concentracionTexto.textContent = summary.concentracion
-      ? `El 10 % de los edificios con más inmuebles reúne el ${summary.concentracion.porcentaje} % del total.`
+    concentracionTexto.hidden = !todos.concentracion;
+    concentracionTexto.textContent = todos.concentracion
+      ? `El 10 % de los edificios con más inmuebles reúne el ${todos.concentracion.porcentaje} % del total.`
       : "";
 
+    const universoDecadas = filtrado?.construccion ?? summary;
     const { bars, missing, ambitoMinYear, ambitoMaxYear, medianYear } =
-      summary.constructions;
+      universoDecadas.constructions;
     decadas.meta.textContent =
       ambitoMinYear === null || ambitoMaxYear === null
         ? "Sin datos"
         : `Fecha de construcción entre ${ambitoMinYear} y ${ambitoMaxYear}${
             medianYear === null ? "" : ` · mediana ${Math.round(medianYear)}`
           }`;
+    const marcada = (decade: number): boolean =>
+      filtros.decadas !== null &&
+      decade >= filtros.decadas.desde &&
+      decade <= filtros.decadas.hasta;
+    const unica = filtros.decadas?.desde === filtros.decadas?.hasta;
     const barrasDecadas: BarraGrafico[] = bars.map((bar) => ({
       categoria: String(bar.decade),
       label: bar.label,
       corto: String(bar.decade),
       count: bar.count,
       color: bar.color,
+      // La única década elegida se puede quitar aunque esté a cero.
+      control: bar.count > 0 || (unica && marcada(bar.decade)) ? "puntero" : undefined,
+      marcada: marcada(bar.decade),
     }));
-    const filasDecadas = bars.map((bar) => [bar.label, ...edificios(bar.count)]);
-    if (missing > 0) {
+    const filasDecadas = bars.map((bar) => ({
+      celdas: [bar.label, ...edificios(bar.count, universoDecadas.edificios)],
+      marcada: marcada(bar.decade),
+    }));
+    if (summary.constructions.missing > 0) {
       barrasDecadas.push({
         categoria: "sin-dato",
         label: "Sin dato",
         count: missing,
         color: rgbaCss(CONSTRUCTION_NO_DATA_COLOR),
       });
-      filasDecadas.push(["Sin dato", ...edificios(missing)]);
+      filasDecadas.push({
+        celdas: ["Sin dato", ...edificios(missing, universoDecadas.edificios)],
+        marcada: false,
+      });
     }
     pintarGrafico(
       decadas,
       barrasDecadas,
-      createDataTable(
+      tabla(
         "Edificios por década de construcción",
         ["Década", "Edificios", "Porcentaje"],
         filasDecadas,
       ),
     );
+    pintarDecadas(summary.constructions.bars, filtros.decadas, missing);
   };
 
-  const setLegend = (legend: Lod1Legend): void => {
-    leyendaTitulo.textContent = legend.title;
-    leyendaLista.replaceChildren(
-      ...legend.items.map((item) => {
-        const entry = element("li", "");
-        const swatch = element("span", "lod1-legend-swatch");
-        swatch.style.background = item.color;
-        swatch.setAttribute("aria-hidden", "true");
-        entry.append(swatch, item.label);
-        return entry;
-      }),
-    );
+  const setSinAnio = (hay: boolean): void => {
+    haySinAnio = hay;
+    pintarLeyenda();
   };
 
   setTheme("use");
   setLoading();
 
-  return { setLoading, setError, update, setTheme, setLegend };
+  return { setLoading, setError, update, setTheme, setSinAnio };
 }

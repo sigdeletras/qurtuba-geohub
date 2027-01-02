@@ -20,9 +20,11 @@ import {
   SVG_ATTRS,
 } from "./viewer-chrome";
 import {
+  renderLod1AvisoFiltros,
   renderLod1Calidad,
   renderLod1ControlesMapa,
   renderLod1Ficha,
+  renderLod1Filtros,
   renderLod1Graficos,
   renderLod1Indicadores,
 } from "./viewer-lod1-chrome";
@@ -70,6 +72,7 @@ export function renderGemeloLayout(
         </nav>
       </header>
       ${renderLod1Indicadores()}
+      ${renderLod1Filtros()}
       <div class="gemelo-principal">
         <section class="gemelo-mapa" aria-labelledby="gemelo-mapa-heading">
           <h2 class="visually-hidden" id="gemelo-mapa-heading">Mapa</h2>
@@ -107,6 +110,7 @@ export function renderGemeloLayout(
               </div>
               <div class="viewer-map" id="cordoba-map" aria-label="Mapa navegable de Córdoba"></div>
               ${renderLod1ControlesMapa()}
+              ${renderLod1AvisoFiltros()}
               ${aviso}
             </section>
             <div class="gemelo-panel-barra">
@@ -354,6 +358,8 @@ function setupPanelEstrecho(
   const consulta = buscador(root);
   const shell = consulta(".gemelo-shell");
   const indicadores = consulta("#gemelo-indicadores");
+  const filtros = consulta("#gemelo-filtros");
+  const avisoFiltros = consulta("#gemelo-filtros-aviso");
   const principal = consulta(".gemelo-principal");
   const calidad = consulta(".gemelo-calidad");
   const resumen = consulta("#gemelo-resumen");
@@ -476,6 +482,10 @@ function setupPanelEstrecho(
       if (tema) return consulta(`[data-lod1-theme="${tema}"]`);
       if (foco === botonHerramientas) return herramientas.querySelector("button");
       if (foco === botonMenu) return enlaces.querySelector("a");
+      // El aviso sobre el mapa solo se ve en la estrecha.
+      if (avisoFiltros.contains(foco)) {
+        return filtros.querySelector<HTMLElement>("[data-filtros-quitar]");
+      }
       if (!barra.contains(foco)) return foco;
       if (foco.dataset.panelVista !== "edificio") return indicadores;
       return ficha.hidden ? map.getCanvas() : consulta("#lod1-selection-heading");
@@ -496,6 +506,7 @@ function setupPanelEstrecho(
     const oculto =
       !ampliado &&
       (graficos.contains(foco) ||
+        filtros.contains(foco) ||
         calidad.contains(foco) ||
         (ficha.contains(foco) && foco.closest(".lod1-ficha") !== null));
     return oculto
@@ -542,16 +553,17 @@ function setupPanelEstrecho(
         ampliado = true;
       }
       // El foco manda: si estaba en un bloque del resumen, se sigue viendo.
-      if (foco && [indicadores, graficos, calidad].some((n) => n.contains(foco))) {
+      const delResumen = [filtros, indicadores, graficos, calidad];
+      if (foco && delResumen.some((n) => n.contains(foco))) {
         vista = "resumen";
         ampliado ||= !indicadores.contains(foco);
       }
       if (herramientaAbierta()) ampliado = false;
-      resumen.prepend(indicadores);
+      resumen.prepend(filtros, indicadores);
       resumen.append(calidad);
       botonMenu.after(enlaces);
     } else {
-      principal.before(indicadores);
+      principal.before(indicadores, filtros);
       principal.append(calidad);
       ambito.after(enlaces);
     }
@@ -654,7 +666,7 @@ export function setupGemeloDashboard(
   const superpuestos = (): Caja[] =>
     Array.from(
       root.querySelectorAll<HTMLElement>(
-        ".gemelo-toolbar, #lod1-selection, .viewer-tool-stack > *, .viewer-menu-panels > *, .viewer-tool-context > *, .catalog-table-panel",
+        ".gemelo-toolbar, #gemelo-filtros-aviso, #lod1-selection, .viewer-tool-stack > *, .viewer-menu-panels > *, .viewer-tool-context > *, .catalog-table-panel",
       ),
     )
       .filter(

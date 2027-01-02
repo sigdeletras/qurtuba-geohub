@@ -2020,7 +2020,7 @@
     "depends_on": [
       "gemelo-dashboard"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Indicadores y gráficos iguales a los valores de referencia de la especificación, recalculados con un script independiente.",
       "Las zonas de referencia A (121 edificios) y B (264) usan el centroide de la huella, no el centro envolvente.",
@@ -2030,7 +2030,13 @@
       "Mediciones, el Explorador y la Vista aérea 3D no cambian.",
       "npm run check, npm run build, pre-commit y ./init.sh; validación independiente L2 con feature-validator."
     ],
-    "evidence": [],
+    "evidence": [
+      "2027-01-02: entrega A (gráficos) en la rama feat/gemelo-filtros-a, delegada en sonnet (claude-sonnet-5-6, effort high) y revisada y corregida por el coordinador (claude-opus-5-6). Sin escalado. Falta la entrega B (zona dibujada).",
+      "2027-01-02: filas sin zona del criterio 2, gráficos de «Industrial» con 1990–2009 y clases del criterio 8 (249, 336, 311, 216, 398, 553 y 130, más 5 sin año) recalculados con un script de Python que no comparte código con la aplicación: coinciden con la especificación, los tests y el navegador. GeoJSON y manifiestos conservan su sha256.",
+      "2027-01-02: edificios destacados por la capa iguales al indicador, contados por edificio, en ocho combinaciones (por ejemplo, 1.302 edificios en 1.403 partes y 72 en 108). Un enlace copiado da las mismas cifras; los valores no válidos se ignoran con aviso.",
+      "2027-01-02: Chromium con GPU a 320, 375, 768, 1100, 1280 y 844 × 390 px, en 2D y 3D, sobre PNOA y OpenStreetMap: sin desplazamiento horizontal ni errores en consola, y controles de 44 px en la composición estrecha. Ratón, toque emulado y teclado. El Explorador y la Vista aérea 3D conservan el mismo marcado y medidas que master.",
+      "2027-01-02: entre marcar una barra y ver el resultado pasan de 62 a 118 ms en escritorio (13 medidas, 11 por debajo de 100 ms; Intel UHD 630, servidor de desarrollo)."
+    ],
     "notes": "Nivel L2. Issue #269: https://github.com/sigdeletras/qurtuba-geohub/issues/269. Especificación docs/specs/gemelo-filtros.md aprobada por el mantenedor el 2026-12-30. Unidad 3 de 3. Dos entregas: gráficos y zona dibujada."
   },
   {

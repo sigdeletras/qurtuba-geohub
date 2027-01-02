@@ -2,6 +2,7 @@
 
 ## Estado verificable actual
 
+- Filtros del Gemelo urbano (Issue #269, L2, `docs/specs/gemelo-filtros.md`, rama `feat/gemelo-filtros-a`): `gemelo-filtros` en `in_progress`. Entrega A (filtros desde los gráficos, atenuación en el mapa, colores por décadas y enlace) implementada y pendiente de revisión en su PR. Falta la entrega B (zona dibujada) y, con las dos, la validación independiente.
 - Actualización diaria de OPEN RTA (Issue #308, unidad 2, L2, ADR 0014, `docs/specs/captura-programada-openrta.md`, rama `fix/308-reintento-captura`): `captura-programada-openrta` en `in_progress`. Entrega A integrada (PR #322) y rama `datos/openrta` creada y comprobada en Actions. Entrega B integrada (PR #326) y sitio publicado comprobado; `forzar` y las pruebas desde otra rama, hechas. Reintento de respuestas no válidas añadido después, sin probar en Actions. Faltan dos ejecuciones programadas y la validación independiente.
 - OPEN RTA en el catálogo (Issue #308, unidad 1, L2, `docs/specs/alta-catalogo-openrta.md`, rama `feat/308-catalogo-openrta`): `accepted` el 2027-01-01, confirmada por el mantenedor tras la validación independiente L2 (`accept`, sin hallazgos bloqueantes); integrada en `master` mediante la PR #313 (merge `53915f8`). Comandos `capture-openrta` y `publish-openrta`; temática «Turismo»; dataset `openrta-cordoba` con 9 categorías y 3.468 registros (187 recursos en el catálogo). Evidencias en `feature_list.json`. Riesgo abierto: se publican nombres, titulares y direcciones (un `url` contiene un correo) y la base legal de la republicación no está verificada. Unidad 2 `captura-programada-openrta`: ver la entrada anterior.
 - Explorar un tema completo en el visor (Issue #293, L1, `docs/specs/explorar-tema-visor.md`, rama `feat/293-explorar-tema`, modo autónomo): `accepted` el 2026-12-31 e integrada en `master` mediante la PR #297 (merge `687e60d`, 2026-12-31).
@@ -57,6 +58,20 @@
 - Verificación de código (2026-12-15, rama `fix/metadatos-procedencia-recursion`): `pytest` (198 tests, 70 de `test_provenance.py`), `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` completo en verde; ejecución real de `qurtuba-provenance` con 0 escritos y 4 sin cambios.
 
 ## Registro de sesiones
+
+### Sesión 145
+
+- Fecha: 2027-01-02
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelos: implementación con Claude Sonnet 5.6 (`claude-sonnet-5-6`, effort high); coordinación, revisión y pruebas con Claude Opus 5.6 (`claude-opus-5-6`). Sin escalado.
+- Objetivo: entrega A (gráficos) de `gemelo-filtros` (Issue #269, L2). Rama `feat/gemelo-filtros-a`.
+- Resultado: las barras de uso, inmuebles residenciales y décadas filtran los edificios; indicadores, gráficos, mapa, ficha y enlace comparten los filtros. Los colores de construcción siguen las décadas.
+- Correcciones del coordinador: el borde de los edificios que cumplen tapaba su color visto de lejos, los atenuados apenas se veían sobre PNOA, el aviso de la composición estrecha tocaba la barra de herramientas y, sin resultados, los inmuebles decían «Sin datos» en vez de 0.
+- Evidencia: `./init.sh` en verde antes y después (885 tests de frontend). Contraste con Python, recuento de destacados, seis tamaños de pantalla y tiempos, en `feature_list.json`.
+- Decisiones que la especificación no fija: elegir una sola década en «Desde» o «Hasta» extiende el rango hasta el extremo del gráfico; «Todas» en cualquiera de las dos quita el filtro; las listas permiten elegir décadas sin edificios.
+- Limitaciones: en 3D, deck.gl no aplica el grosor del borde, solo su color. El edificio seleccionado que no cumple puede quedar tapado en parte por un vecino que cumple.
+- Sin comprobar: móvil real, lector de pantalla, Firefox y Safari.
+- Siguiente tarea: entrega B (zona dibujada) en otra PR, cuando se integre la A. Incluye las capturas de `README.md` y `DESIGN.md`.
 
 ### Sesión 144
 

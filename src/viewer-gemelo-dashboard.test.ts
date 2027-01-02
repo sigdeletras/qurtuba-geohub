@@ -171,7 +171,6 @@ describe("cifras por tramo de inmuebles (criterio 4)", () => {
       }));
     const contexto: Lod1ResumenContexto = {
       dwellingScale: null,
-      constructionScale: null,
       minYear: null,
       maxYear: null,
     };
@@ -818,7 +817,11 @@ describe("composición estrecha (criterios 8, 9 y 10)", { timeout: 20_000 }, () 
     const resumen = visor.el("#gemelo-resumen");
 
     expect(visor.estado()).toBe("resumen plegado");
-    expect(resumen.firstElementChild).toBe(visor.el("#gemelo-indicadores"));
+    // La fila de filtros va delante, oculta mientras no hay filtros.
+    const filtros = visor.el("#gemelo-filtros");
+    expect(resumen.firstElementChild).toBe(filtros);
+    expect(filtros.hidden).toBe(true);
+    expect(filtros.nextElementSibling).toBe(visor.el("#gemelo-indicadores"));
     expect(resumen.lastElementChild).toBe(visor.el(".gemelo-calidad"));
     expect(visor.ampliar.textContent).toBe("Ampliar");
     expect(visor.ampliar.getAttribute("aria-expanded")).toBe("false");
@@ -991,7 +994,9 @@ describe("composición estrecha (criterios 8, 9 y 10)", { timeout: 20_000 }, () 
     cambiar(false);
 
     expect(document.activeElement).toBe(verEnElMapa);
-    expect(indicadores.nextElementSibling).toBe(visor.el(".gemelo-principal"));
+    const filtros = visor.el("#gemelo-filtros");
+    expect(indicadores.nextElementSibling).toBe(filtros);
+    expect(filtros.nextElementSibling).toBe(visor.el(".gemelo-principal"));
     expect(calidad).toBe(visor.el(".gemelo-principal").lastElementChild);
     expect(visor.el(".gemelo-ambito").nextElementSibling).toBe(
       visor.el("#gemelo-enlaces"),

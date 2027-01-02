@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Qurtuba GeoHub · cronología del desarrollo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #ffffff;
+        --mist: #f6f8f6;
+        --ink: #0b1b13;
+        --muted: #52645a;
+        --line: #dde5df;
+        --line-soft: #edf2ee;
+        --signal: #0b7a4b;
+        --signal-soft: #e7f3ec;
+        --signal-ink: #064d2f;
+        --warning: #8a5a12;
+        --serie-azul: #5d7fa3;
+        --serie-ocre: #c9a227;
+        --font-ui: "Inter", ui-sans-serif, system-ui, sans-serif;
+        --font-display: "Montserrat", "Inter", ui-sans-serif, system-ui, sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+        --dia: 28px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font-family: var(--font-ui);
+        line-height: 1.5;
+        overflow-wrap: break-word;
+      }
+
+      .pagina {
+        max-width: 76rem;
+        margin: 0 auto;
+        padding: 16px;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-display);
+        line-height: 1.25;
+        margin: 0 0 8px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      h2 {
+        font-size: 1.25rem;
+        margin-top: 32px;
+      }
+
+      h3 {
+        font-size: 1.1rem;
+      }
+
+      h4 {
+        font-size: 1rem;
+        margin-top: 16px;
+      }
+
+      p {
+        margin: 0 0 8px;
+      }
+
+      a {
+        color: var(--signal-ink);
+        text-underline-offset: 2px;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--signal);
+        outline-offset: 2px;
+      }
+
+      .salto {
+        position: absolute;
+        left: -999rem;
+      }
+
+      .salto:focus {
+        position: static;
+        display: inline-block;
+        padding: 10px 0;
+      }
+
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .dato {
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+      }
+
+      .nota {
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+
+      .filtros {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .filtros label {
+        display: grid;
+        gap: 4px;
+        flex: 1 1 14rem;
+        max-width: 22rem;
+        font-weight: 600;
+      }
+
+      select,
+      .boton {
+        min-height: 44px;
+        width: 100%;
+        padding: 8px 12px;
+        font: inherit;
+        color: var(--ink);
+        background: var(--paper);
+        border: 1px solid var(--muted);
+        border-radius: 8px;
+      }
+
+      .boton {
+        width: auto;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      #estado {
+        margin-top: 8px;
+        font-weight: 600;
+      }
+
+      .avisos {
+        margin-top: 16px;
+        padding: 8px 12px;
+        border-left: 4px solid var(--warning);
+        background: var(--mist);
+      }
+
+      .avisos h2 {
+        margin-top: 0;
+        font-size: 1rem;
+      }
+
+      ul,
+      ol {
+        padding-left: 1.25rem;
+        margin: 0 0 8px;
+      }
+
+      li {
+        margin-bottom: 4px;
+      }
+
+      .leyenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        padding: 0;
+        list-style: none;
+        font-size: 0.875rem;
+      }
+
+      .leyenda li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+      }
+
+      .muestra-barra {
+        width: 28px;
+        height: 12px;
+        background: var(--signal-soft);
+        border: 1px solid var(--signal);
+        border-radius: 4px;
+      }
+
+      .muestra-linea {
+        width: 0;
+        height: 18px;
+        border-left: 2px dashed var(--ink);
+      }
+
+      .grupo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 4px;
+        font: 500 0.75rem/1 var(--font-mono);
+        color: var(--paper);
+        background: var(--ink);
+        border: 1px solid var(--paper);
+        border-radius: 10px;
+      }
+
+      .marca-svg {
+        display: block;
+        width: 13px;
+        height: 13px;
+        flex: none;
+      }
+
+      .grafico {
+        container-type: inline-size;
+        max-height: 70vh;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        scroll-padding-top: 56px;
+      }
+
+      .lienzo {
+        --nombre: 18rem;
+        width: max-content;
+        min-width: 100%;
+      }
+
+      .eje,
+      .fila {
+        display: grid;
+        grid-template-columns: var(--nombre) var(--ancho);
+      }
+
+      .eje {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: var(--mist);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .eje-titulo {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        padding: 8px;
+        font-weight: 600;
+        background: var(--mist);
+        border-right: 1px solid var(--line);
+      }
+
+      .eje-dias {
+        position: relative;
+        height: 52px;
+        font: 0.75rem/1.2 var(--font-mono);
+      }
+
+      .eje-dias span {
+        position: absolute;
+        white-space: nowrap;
+      }
+
+      .eje-dia {
+        top: 18px;
+        width: var(--dia);
+        text-align: center;
+      }
+
+      .eje-mes {
+        top: 2px;
+        padding-left: 4px;
+      }
+
+      .eje-adr {
+        top: 35px;
+        padding-left: 4px;
+        border-left: 2px dashed var(--ink);
+        font-weight: 500;
+      }
+
+      .filas {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .fila {
+        margin: 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .nombre {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: var(--paper);
+        border-right: 1px solid var(--line);
+      }
+
+      .nombre button {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 44px;
+        padding: 4px 8px;
+        font: inherit;
+        font-size: 0.875rem;
+        line-height: 1.35;
+        text-align: left;
+        color: var(--ink);
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+
+      .nombre button:focus-visible {
+        outline-offset: -3px;
+      }
+
+      .nombre small {
+        display: block;
+        color: var(--muted);
+        font: 0.75rem/1.4 var(--font-mono);
+      }
+
+      .nombre button[aria-current="true"] {
+        background: var(--signal-soft);
+        box-shadow: inset 4px 0 0 var(--signal);
+        font-weight: 600;
+      }
+
+      .pista {
+        position: relative;
+        min-height: 40px;
+        cursor: pointer;
+        background: repeating-linear-gradient(
+          90deg,
+          var(--line-soft) 0 1px,
+          transparent 1px var(--dia)
+        );
+      }
+
+      .linea-adr {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-left: 2px dashed var(--ink);
+      }
+
+      .barra {
+        position: absolute;
+        top: calc(50% - 12px);
+        height: 24px;
+        background: var(--signal-soft);
+        border: 1px solid var(--signal);
+        border-radius: 4px;
+      }
+
+      .marca {
+        position: absolute;
+        top: 50%;
+        display: flex;
+        transform: translate(-50%, -50%);
+      }
+
+      @container (max-width: 40rem) {
+        .eje,
+        .fila {
+          display: block;
+          width: var(--ancho);
+        }
+
+        .eje-titulo {
+          display: none;
+        }
+
+        .nombre {
+          width: 100cqi;
+          border-right: 0;
+        }
+      }
+
+      .detalle {
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .detalle dl {
+        display: grid;
+        grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
+        gap: 4px 12px;
+        margin: 0 0 8px;
+      }
+
+      .detalle dt {
+        font-weight: 600;
+      }
+
+      .detalle dd {
+        margin: 0;
+      }
+
+      .hitos {
+        padding: 0;
+        list-style: none;
+      }
+
+      .hitos li {
+        display: grid;
+        grid-template-columns: 16px minmax(0, 1fr);
+        gap: 8px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .hitos .marca-svg {
+        margin-top: 6px;
+      }
+
+      .relaciones {
+        padding: 0;
+        list-style: none;
+      }
+
+      .relaciones .boton {
+        width: 100%;
+      }
+
+      summary {
+        min-height: 44px;
+        padding: 10px 0;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .tabla {
+        container-type: inline-size;
+        max-height: 70vh;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        scroll-padding-top: 48px;
+      }
+
+      table {
+        width: 100%;
+        min-width: 38rem;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+      }
+
+      caption {
+        text-align: left;
+      }
+
+      th,
+      td {
+        padding: 6px 8px;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--mist);
+      }
+
+      tbody th {
+        padding: 8px 0;
+        background: var(--signal-soft);
+      }
+
+      tbody th div {
+        position: sticky;
+        left: 0;
+        width: min(100cqi, 60rem);
+        padding: 0 8px;
+      }
+
+      td.dato {
+        white-space: nowrap;
+      }
+
+      .recuentos li {
+        margin-bottom: 2px;
+      }
+
+      footer {
+        margin-top: 32px;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pagina">
+      <a class="salto" href="#cronograma">Saltar al cronograma</a>
+      <header>
+        <h1>Cronología del desarrollo</h1>
+        <p class="nota" id="referencia"></p>
+      </header>
+      <noscript
+        ><p>Esta página necesita JavaScript para dibujar la cronología.</p></noscript
+      >
+      <main>
+        <form class="filtros" id="filtros">
+          <label
+            >Componente
+            <select id="componente"></select
+          ></label>
+          <label
+            >Estado
+            <select id="filtro-estado"></select
+          ></label>
+        </form>
+        <p id="estado" role="status" aria-live="polite"></p>
+        <section class="avisos" id="avisos" aria-labelledby="t-avisos" hidden>
+          <h2 id="t-avisos">Avisos</h2>
+          <ul></ul>
+        </section>
+
+        <section aria-labelledby="cronograma">
+          <h2 id="cronograma" tabindex="-1">Cronograma</h2>
+          <ul class="leyenda" id="leyenda" aria-label="Leyenda"></ul>
+          <p class="nota">
+            La barra va de la primera a la última PR integrada. Una barra larga no mide
+            esfuerzo ni duración del trabajo: puede haber días sin actividad. El Issue
+            se marca aparte.
+          </p>
+          <p class="nota" id="texto-adr"></p>
+          <p class="nota">
+            Con teclado: las flechas, Inicio y Fin recorren los trabajos; Intro abre el
+            detalle.
+          </p>
+          <div
+            class="grafico"
+            id="grafico"
+            role="region"
+            aria-label="Cronograma por días, con desplazamiento"
+            tabindex="0"
+          >
+            <div class="lienzo" id="lienzo">
+              <div class="eje" aria-hidden="true">
+                <div class="eje-titulo">Trabajo</div>
+                <div class="eje-dias" id="eje"></div>
+              </div>
+              <ul class="filas" id="filas" aria-label="Trabajos"></ul>
+            </div>
+          </div>
+          <p id="vacio" hidden>Ningún trabajo cumple los filtros.</p>
+        </section>
+
+        <section aria-labelledby="t-detalle">
+          <h2 id="t-detalle">Detalle del trabajo</h2>
+          <p class="nota" id="sin-seleccion">
+            Selecciona un trabajo para ver sus hitos, enlaces y relaciones.
+          </p>
+          <div class="detalle" id="detalle" hidden></div>
+        </section>
+
+        <section aria-labelledby="t-tabla">
+          <h2 id="t-tabla">Tabla equivalente</h2>
+          <details id="d-tabla">
+            <summary id="s-tabla"></summary>
+            <a class="salto" href="#t-otras">Saltar la tabla</a>
+            <div
+              class="tabla"
+              role="region"
+              aria-label="Tabla de trabajos e hitos, con desplazamiento"
+              tabindex="0"
+            >
+              <table id="tabla">
+                <caption class="sr">
+                  Trabajos e hitos con los filtros elegidos
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Hito</th>
+                    <th scope="col">Enlace</th>
+                    <th scope="col">Asociación</th>
+                  </tr>
+                </thead>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <section aria-labelledby="t-otras">
+          <h2 id="t-otras" tabindex="-1">PR fuera de los trabajos</h2>
+          <p class="nota">El filtro por estado no se aplica a estas PR.</p>
+          <details>
+            <summary id="s-otras"></summary>
+            <ul id="otras"></ul>
+          </details>
+          <details>
+            <summary id="s-sin"></summary>
+            <ul id="sin"></ul>
+          </details>
+        </section>
+
+        <section aria-labelledby="t-recuentos">
+          <h2 id="t-recuentos">Recuentos</h2>
+          <ul class="recuentos" id="recuentos"></ul>
+        </section>
+
+        <section aria-labelledby="t-incoherencias">
+          <h2 id="t-incoherencias">Incoherencias</h2>
+          <p class="nota">
+            Son avisos para revisar. El filtro por estado no se aplica a esta lista.
+          </p>
+          <ul id="incoherencias"></ul>
+        </section>
+      </main>
+      <footer class="nota" id="pie"></footer>
+    </div>
+
+    <script type="application/json" id="datos">
+      __CRONOLOGIA_DATOS__
+    </script>
+    <script>
+      "use strict";
+      __CRONOLOGIA_LOGICA__;
+
+      const ADR_FECHA = "2026-12-30";
+      const ADR_TEXTO =
+        "Línea discontinua, 30-12-2026: aceptación del ADR 0012. El visor único se separa en tres aplicaciones: Explorador, Gemelo urbano y Vista aérea 3D.";
+      const DIA = 28;
+      const COMPONENTES = {
+        explorador: "Explorador",
+        gemelo: "Gemelo urbano",
+        "visor-3d": "Vista aérea 3D",
+        catalogo: "Catálogo",
+        cuaderno: "Cuaderno",
+        plataforma: "Plataforma",
+      };
+      const ESTADOS = {
+        accepted: "Feature aceptada",
+        passing: "Feature verificada (passing)",
+        in_progress: "Feature en curso",
+        not_started: "Feature sin empezar",
+        blocked: "Feature bloqueada",
+        closed: "Issue cerrado",
+        open: "Issue abierto",
+        desconocido: "Estado desconocido",
+      };
+      const MESES = "ene feb mar abr may jun jul ago sep oct nov dic".split(" ");
+      // Forma de cada hito: trazado SVG, relleno y borde.
+      const FORMAS = {
+        "Issue abierto": ["M6 1 L11.5 11 H0.5 Z", "#fff", "var(--ink)"],
+        "Issue cerrado": ["M1.5 1.5 H10.5 V10.5 H1.5 Z", "var(--ink)", "var(--ink)"],
+        Especificación: [
+          "M6 0.5 L11.5 6 L6 11.5 L0.5 6 Z",
+          "var(--serie-azul)",
+          "var(--ink)",
+        ],
+        "PR integrada": [
+          "M6 1 a5 5 0 1 0 0.01 0 Z",
+          "var(--signal)",
+          "var(--signal-ink)",
+        ],
+        Corrección: [
+          "M3 0.8 L6 3.8 L9 0.8 L11.2 3 L8.2 6 L11.2 9 L9 11.2 L6 8.2 L3 11.2 L0.8 9 L3.8 6 L0.8 3 Z",
+          "var(--serie-ocre)",
+          "var(--ink)",
+        ],
+      };
+
+      const modelo = JSON.parse(document.getElementById("datos").textContent);
+      const $ = (id) => document.getElementById(id);
+      const porId = new Map(modelo.trabajos.map((w) => [w.id, w]));
+      const nombreComponente = (id) => COMPONENTES[id] ?? id;
+      const nombreEstado = (id) => ESTADOS[id] ?? id;
+      const fechaTexto = (f) => f.split("-").reverse().join("-");
+      const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+
+      let seleccionado = null;
+      let foco = null;
+
+      function el(tag, props = {}, ...hijos) {
+        const nodo = document.createElement(tag);
+        for (const [clave, valor] of Object.entries(props)) {
+          if (clave === "text") nodo.textContent = valor;
+          else if (clave === "className") nodo.className = valor;
+          else nodo.setAttribute(clave, valor);
+        }
+        nodo.append(...hijos.filter((h) => h !== null && h !== ""));
+        return nodo;
+      }
+
+      function forma(hito) {
+        const ns = "http://www.w3.org/2000/svg";
+        const [d, fill, stroke] = FORMAS[hito] ?? FORMAS["PR integrada"];
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 12 12");
+        svg.setAttribute("class", "marca-svg");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        const trazo = document.createElementNS(ns, "path");
+        trazo.setAttribute("d", d);
+        trazo.setAttribute("stroke-width", "1.2");
+        trazo.style.fill = fill;
+        trazo.style.stroke = stroke;
+        svg.append(trazo);
+        return svg;
+      }
+
+      // Solo direcciones https del modelo; el resto queda como texto.
+      function enlace(url, texto) {
+        return typeof url === "string" && url.startsWith("https://")
+          ? el("a", { href: url, rel: "noopener noreferrer", text: texto })
+          : el("span", { text: texto });
+      }
+
+      const referencia = (h) => (h.numero ? `#${h.numero}` : "commit");
+      const asociacion = (a) =>
+        `${a.tipo}${a.regla ? `, regla ${a.regla}` : ""}: ${a.detalle}`;
+      const componentesDe = (item) =>
+        item.componentes.length
+          ? item.componentes.map(nombreComponente).join(", ")
+          : item.componenteEstado === "desconocido"
+            ? "componente desconocido"
+            : "sin componente";
+      const tramo = (w) =>
+        w.sinPr
+          ? "sin PR integradas"
+          : `PR del ${fechaTexto(w.inicio)} al ${fechaTexto(w.fin)}`;
+
+      const rango = rangoDias(modelo.trabajos, ADR_FECHA);
+      const dias = rango.ultimo - rango.primero + 1;
+
+      function dibujarEje() {
+        const eje = $("eje");
+        $("lienzo").style.setProperty("--ancho", `${dias * DIA}px`);
+        let mes = null;
+        for (let i = 0; i < dias; i += 1) {
+          const fecha = new Date((rango.primero + i) * 86400000);
+          const numero = el("span", {
+            className: "eje-dia",
+            text: String(fecha.getUTCDate()),
+          });
+          numero.style.left = `${i * DIA}px`;
+          eje.append(numero);
+          if (fecha.getUTCMonth() !== mes) {
+            mes = fecha.getUTCMonth();
+            const rotulo = el("span", {
+              className: "eje-mes",
+              text: `${MESES[mes]} ${fecha.getUTCFullYear()}`,
+            });
+            rotulo.style.left = `${i * DIA}px`;
+            eje.append(rotulo);
+          }
+        }
+        const adr = el("span", { className: "eje-adr", text: "ADR 0012" });
+        adr.style.left = `${(diaNumero(ADR_FECHA) - rango.primero) * DIA}px`;
+        eje.append(adr);
+      }
+
+      function dibujarLeyenda() {
+        const lista = $("leyenda");
+        for (const hito of Object.keys(FORMAS)) {
+          lista.append(el("li", {}, forma(hito), hito));
+        }
+        lista.append(
+          el(
+            "li",
+            {},
+            el("span", { className: "grupo", "aria-hidden": "true", text: "3" }),
+            "Varios hitos el mismo día (número)",
+          ),
+          el(
+            "li",
+            {},
+            el("span", { className: "muestra-barra", "aria-hidden": "true" }),
+            "De la primera a la última PR",
+          ),
+          el(
+            "li",
+            {},
+            el("span", { className: "muestra-linea", "aria-hidden": "true" }),
+            "Aceptación del ADR 0012",
+          ),
+        );
+      }
+
+      // Resumen visible bajo el título: en pantallas estrechas la barra puede quedar fuera.
+      function meta(w) {
+        const dia = (f) => fechaTexto(f).slice(0, 5);
+        return [
+          w.issue ? `#${w.issue.numero}` : null,
+          nombreEstado(w.estado),
+          w.sinPr
+            ? "sin PR integradas"
+            : w.inicio === w.fin
+              ? `PR el ${dia(w.inicio)}`
+              : `PR del ${dia(w.inicio)} al ${dia(w.fin)}`,
+          w.hitos.length ? null : "sin hitos",
+        ]
+          .filter(Boolean)
+          .join(" · ");
+      }
+
+      // Desplaza la escala hasta el primer hito del trabajo si no se ve.
+      function mostrarEnEscala(w) {
+        if (!w.hitos.length) return;
+        const grafico = $("grafico");
+        const estrecho = grafico.clientWidth <= 640;
+        const nombre = estrecho ? 0 : $("filas").querySelector(".nombre").offsetWidth;
+        const x = (diaNumero(w.inicio ?? w.hitos[0].fecha) - rango.primero) * DIA;
+        const visible = grafico.clientWidth - nombre;
+        if (x < grafico.scrollLeft || x + DIA > grafico.scrollLeft + visible) {
+          grafico.scrollLeft = Math.max(0, x - DIA);
+        }
+      }
+
+      function fila(w, indice) {
+        const x = (dia) => (dia - rango.primero) * DIA;
+        const resumen = el("span", {
+          className: "sr",
+          id: `resumen-${indice}`,
+          text: `${tramo(w)}; ${plural(w.hitos.length, "hito", "hitos")}.`,
+        });
+        const boton = el(
+          "button",
+          {
+            type: "button",
+            "data-id": w.id,
+            tabindex: "-1",
+            "aria-describedby": resumen.id,
+          },
+          w.titulo,
+          el("small", { text: meta(w) }),
+        );
+        const pista = el("div", { className: "pista", "aria-hidden": "true" });
+        const adr = el("span", { className: "linea-adr" });
+        adr.style.left = `${x(diaNumero(ADR_FECHA))}px`;
+        pista.append(adr);
+        const b = barraDe(w, rango.primero);
+        if (b) {
+          const barra = el("span", { className: "barra" });
+          barra.style.left = `${b.desde * DIA + 1}px`;
+          barra.style.width = `${b.dias * DIA - 2}px`;
+          pista.append(barra);
+        }
+        for (const grupo of agruparHitos(w.hitos)) {
+          const centro = x(diaNumero(grupo.fecha)) + DIA / 2;
+          const detalle = (h) => `${fechaTexto(h.fecha)} · ${h.hito} ${referencia(h)}`;
+          if (grupo.agrupado) {
+            const marca = el(
+              "span",
+              { className: "marca", title: grupo.hitos.map(detalle).join("\n") },
+              el("span", { className: "grupo", text: String(grupo.hitos.length) }),
+            );
+            marca.style.left = `${centro}px`;
+            pista.append(marca);
+            continue;
+          }
+          grupo.hitos.forEach((h, i) => {
+            const marca = el(
+              "span",
+              { className: "marca", title: detalle(h) },
+              forma(h.hito),
+            );
+            const desvio = grupo.hitos.length === 2 ? (i ? 7 : -7) : 0;
+            marca.style.left = `${centro + desvio}px`;
+            pista.append(marca);
+          });
+        }
+        pista.addEventListener("click", () => seleccionar(w.id, true));
+        return el(
+          "li",
+          { className: "fila" },
+          el("div", { className: "nombre" }, boton, resumen),
+          pista,
+        );
+      }
+
+      const botones = () => [...$("filas").querySelectorAll("button")];
+
+      function marcarFoco(id) {
+        foco = id;
+        const lista = botones();
+        const actual = lista.find((b) => b.dataset.id === id) ?? lista[0];
+        for (const b of lista) {
+          b.tabIndex = b === actual ? 0 : -1;
+          if (b.dataset.id === seleccionado) b.setAttribute("aria-current", "true");
+          else b.removeAttribute("aria-current");
+        }
+      }
+
+      function dibujarTabla(trabajos) {
+        const tabla = $("tabla");
+        for (const cuerpo of [...tabla.tBodies]) cuerpo.remove();
+        for (const w of trabajos) {
+          const cuerpo = el("tbody", { "data-id": w.id });
+          cuerpo.append(
+            el(
+              "tr",
+              {},
+              el(
+                "th",
+                { colspan: "4", scope: "rowgroup" },
+                el(
+                  "div",
+                  {},
+                  el("span", { text: w.titulo }),
+                  el("span", {
+                    className: "nota",
+                    text: ` (${w.id}) · ${nombreEstado(w.estado)} · ${componentesDe(w)} · ${tramo(w)}`,
+                  }),
+                ),
+              ),
+            ),
+          );
+          for (const h of w.hitos) {
+            cuerpo.append(
+              el(
+                "tr",
+                { className: "hito" },
+                el("td", { className: "dato", text: fechaTexto(h.fecha) }),
+                el("td", { text: h.hito }),
+                el("td", {}, enlace(h.enlace, referencia(h))),
+                el("td", { text: asociacion(h.asociacion) }),
+              ),
+            );
+          }
+          if (!w.hitos.length) {
+            cuerpo.append(
+              el("tr", {}, el("td", { colspan: "4", text: "Sin hitos registrados." })),
+            );
+          }
+          tabla.append(cuerpo);
+        }
+      }
+
+      function filaPr(p) {
+        return el(
+          "li",
+          {},
+          el("span", { className: "dato", text: `${fechaTexto(p.fecha)} ` }),
+          enlace(p.enlace, `#${p.numero}`),
+          ` ${p.titulo} `,
+          el("span", {
+            className: "nota",
+            text: `(${p.componente ? `${nombreComponente(p.componente)}; ` : ""}${p.tipo}; ${asociacion(p.asociacion)})`,
+          }),
+        );
+      }
+
+      const llenar = (id, hijos, vacio = "Ninguna.") =>
+        $(id).replaceChildren(...(hijos.length ? hijos : [el("li", { text: vacio })]));
+
+      function pintar(aviso = "") {
+        const componente = $("componente").value;
+        const estado = $("filtro-estado").value;
+        const vista = vistaFiltrada(modelo, componente, estado);
+        const hitos = vista.trabajos.reduce((n, w) => n + w.hitos.length, 0);
+        const cuenta = `${plural(vista.trabajos.length, "trabajo", "trabajos")} y ${plural(hitos, "hito", "hitos")}`;
+
+        $("filas").replaceChildren(...vista.trabajos.map(fila));
+        $("vacio").hidden = vista.trabajos.length > 0;
+        $("grafico").hidden = vista.trabajos.length === 0;
+        dibujarTabla(vista.trabajos);
+        $("s-tabla").textContent = `Tabla de ${cuenta}`;
+
+        llenar("otras", vista.otrasPr.map(filaPr));
+        $("s-otras").textContent = `Otras PR del componente (${vista.otrasPr.length})`;
+        llenar(
+          "sin",
+          vista.sinAsociar.map(filaPr),
+          componente
+            ? "No pertenecen a ningún componente: se listan con «Todos los componentes»."
+            : "Ninguna.",
+        );
+        $("s-sin").textContent =
+          `PR sin asociar (${componente ? modelo.sinAsociar.length : vista.sinAsociar.length})`;
+
+        const r = vista.recuentos;
+        const recuentos = [
+          `En pantalla: ${cuenta}.`,
+          `Total: ${r.prIntegradas} PR integradas = ${r.enTrabajos} en trabajos + ${r.otrasDelComponente} en «Otras PR del componente» + ${r.sinAsociar} sin asociar (${r.cuadra ? "cuadra" : "NO cuadra"}).`,
+        ];
+        const c = r.delComponente;
+        if (c) {
+          recuentos.push(
+            `${nombreComponente(componente)}, sin filtrar por estado: ${c.trabajos} trabajos, ${c.prEnTrabajos} PR en trabajos y ${c.otrasDelComponente} otras PR.`,
+          );
+          if (c.incoherenciasSinComponente) {
+            recuentos.push(
+              `Hay ${c.incoherenciasSinComponente} incoherencias sin componente: ver «Todos los componentes».`,
+            );
+          }
+        }
+        llenar(
+          "recuentos",
+          recuentos.map((t) => el("li", { text: t })),
+        );
+        llenar(
+          "incoherencias",
+          vista.incoherencias.map((i) =>
+            el(
+              "li",
+              {},
+              `Regla ${i.regla}. ${i.texto} `,
+              i.enlace ? enlace(i.enlace, "Ver") : null,
+            ),
+          ),
+        );
+
+        if (!vista.trabajos.some((w) => w.id === seleccionado)) cerrarDetalle();
+        marcarFoco(seleccionado ?? foco);
+        $("estado").textContent = `${aviso}${cuenta}.`;
+      }
+
+      function cerrarDetalle() {
+        seleccionado = null;
+        $("detalle").hidden = true;
+        $("detalle").replaceChildren();
+        $("sin-seleccion").hidden = false;
+      }
+
+      // Abre el detalle; si los filtros ocultan el trabajo, los quita y lo dice.
+      function seleccionar(id, conFoco) {
+        const w = porId.get(id);
+        if (!w) return;
+        const visible = () =>
+          vistaFiltrada(
+            modelo,
+            $("componente").value,
+            $("filtro-estado").value,
+          ).trabajos.some((t) => t.id === id);
+        seleccionado = id;
+        if (!visible()) {
+          const quitados = [];
+          if ($("componente").value && !w.componentes.includes($("componente").value)) {
+            $("componente").value = "";
+            quitados.push("componente");
+          }
+          if ($("filtro-estado").value && w.estado !== $("filtro-estado").value) {
+            $("filtro-estado").value = "";
+            quitados.push("estado");
+          }
+          pintar(
+            `Se ha quitado el filtro de ${quitados.join(" y de ")} para mostrar «${w.titulo}». `,
+          );
+        }
+        marcarFoco(id);
+        mostrarDetalle(w);
+        const boton = botones().find((b) => b.dataset.id === id);
+        boton?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        mostrarEnEscala(w);
+        if (conFoco) {
+          const titulo = $("t-trabajo");
+          titulo.focus({ preventScroll: true });
+          titulo.scrollIntoView({
+            block: "start",
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "auto"
+              : "smooth",
+          });
+        }
+      }
+
+      function relacion(titulo, simbolo, lista) {
+        const items = lista.map((r) => {
+          const otro = porId.get(r.id);
+          const texto = `${simbolo} ${otro ? otro.titulo : r.id} (${r.id}; ${componentesDe(r)})`;
+          if (!otro) return el("li", { text: texto });
+          const boton = el("button", {
+            type: "button",
+            className: "boton",
+            text: texto,
+          });
+          boton.addEventListener("click", () => seleccionar(r.id, true));
+          return el("li", {}, boton);
+        });
+        return [
+          el("h4", { text: `${simbolo} ${titulo}` }),
+          items.length
+            ? el("ul", { className: "relaciones" }, ...items)
+            : el("p", { className: "nota", text: "Ninguno." }),
+        ];
+      }
+
+      function mostrarDetalle(w) {
+        const datos = [
+          ["Identificador", el("dd", { className: "dato", text: w.id })],
+          ["Estado", el("dd", { text: nombreEstado(w.estado) })],
+          ["Componentes", el("dd", { text: componentesDe(w) })],
+          [
+            "Issue",
+            el(
+              "dd",
+              {},
+              w.issue ? enlace(w.issue.enlace, `#${w.issue.numero}`) : "sin Issue",
+            ),
+          ],
+          ["Periodo", el("dd", { text: tramo(w) })],
+        ];
+        if (w.featuresDelIssue.length) {
+          datos.push([
+            "Features del Issue",
+            el("dd", { text: w.featuresDelIssue.join(", ") }),
+          ]);
+        }
+        const volver = el("button", {
+          type: "button",
+          className: "boton",
+          text: "Volver al trabajo en el cronograma",
+        });
+        volver.addEventListener("click", () => {
+          const boton = botones().find((b) => b.dataset.id === w.id);
+          boton?.focus();
+          boton?.scrollIntoView({ block: "center", inline: "nearest" });
+        });
+        $("detalle").replaceChildren(
+          el("h3", { id: "t-trabajo", tabindex: "-1", text: w.titulo }),
+          el(
+            "dl",
+            {},
+            ...datos.flatMap(([nombre, valor]) => [el("dt", { text: nombre }), valor]),
+          ),
+          el("h4", { text: "Hitos" }),
+          w.hitos.length
+            ? el(
+                "ol",
+                { className: "hitos" },
+                ...w.hitos.map((h) =>
+                  el(
+                    "li",
+                    {},
+                    forma(h.hito),
+                    el(
+                      "div",
+                      {},
+                      el("span", {
+                        className: "dato",
+                        text: `${fechaTexto(h.fecha)} `,
+                      }),
+                      `${h.hito} `,
+                      enlace(h.enlace, referencia(h)),
+                      h.titulo ? ` ${h.titulo}` : "",
+                      el("div", {
+                        className: "nota",
+                        text: `Asociación ${asociacion(h.asociacion)}`,
+                      }),
+                    ),
+                  ),
+                ),
+              )
+            : el("p", { className: "nota", text: "Sin hitos registrados." }),
+          ...relacion("Depende de", "→", w.dependeDe),
+          ...relacion("Lo necesitan", "←", w.loNecesitan),
+          el("h4", { text: "⇄ Trabajo compartido" }),
+          el("p", {
+            className: w.compartido ? "" : "nota",
+            text: w.compartido
+              ? `Su Issue tiene varias áreas: ${componentesDe(w)}.`
+              : "No es un trabajo compartido.",
+          }),
+          volver,
+        );
+        $("detalle").hidden = false;
+        $("sin-seleccion").hidden = true;
+      }
+
+      function preparar() {
+        const commit = modelo.referencia.commit?.slice(0, 7) ?? "commit desconocido";
+        const origen = `Generado el ${fechaTexto(modelo.generado)} sobre ${modelo.referencia.ref} (${commit}).`;
+        $("referencia").textContent = origen;
+        $("pie").textContent = origen;
+        $("texto-adr").textContent = ADR_TEXTO;
+        $("componente").append(
+          el("option", { value: "", text: "Todos los componentes" }),
+          ...modelo.componentes.map((c) =>
+            el("option", { value: c, text: nombreComponente(c) }),
+          ),
+        );
+        $("componente").value = modelo.seleccionInicial ?? "";
+        $("filtro-estado").append(
+          el("option", { value: "", text: "Todos los estados" }),
+          ...[...new Set(modelo.trabajos.map((w) => w.estado))]
+            .sort()
+            .map((e) => el("option", { value: e, text: nombreEstado(e) })),
+        );
+        if (modelo.avisos.length) {
+          $("avisos").hidden = false;
+          $("avisos")
+            .querySelector("ul")
+            .append(...modelo.avisos.map((a) => el("li", { text: a })));
+        }
+        dibujarEje();
+        dibujarLeyenda();
+
+        $("filtros").addEventListener("change", () => pintar());
+        $("filtros").addEventListener("submit", (e) => e.preventDefault());
+        $("filas").addEventListener("click", (e) => {
+          const boton = e.target.closest("button");
+          if (boton) seleccionar(boton.dataset.id, true);
+        });
+        $("filas").addEventListener("keydown", (e) => {
+          const lista = botones();
+          const i = lista.indexOf(e.target);
+          const destino = {
+            ArrowDown: i + 1,
+            ArrowUp: i - 1,
+            Home: 0,
+            End: lista.length - 1,
+          }[e.key];
+          if (i < 0 || destino === undefined || e.altKey || e.ctrlKey || e.metaKey)
+            return;
+          e.preventDefault();
+          const siguiente = lista[Math.max(0, Math.min(lista.length - 1, destino))];
+          marcarFoco(siguiente.dataset.id);
+          siguiente.focus({ preventScroll: true });
+          siguiente.scrollIntoView({ block: "nearest", inline: "nearest" });
+        });
+        pintar();
+      }
+
+      preparar();
+    </script>
+  </body>
+</html>

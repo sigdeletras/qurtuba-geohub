@@ -6,7 +6,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  agruparHitos,
+  barraDe,
   buildModel,
+  diaNumero,
   escapeCell,
   filterModel,
   madridDay,
@@ -14,9 +17,12 @@ import {
   parseArgs,
   parseGitPrs,
   parseSpecAdds,
+  rangoDias,
+  renderHtml,
   renderMarkdown,
   repoUrlFromRemote,
   specHeader,
+  vistaFiltrada,
 } from "./cronologia.mjs";
 
 const AREAS = [
@@ -375,9 +381,10 @@ test("argumentos", () => {
     parseArgs(["--md", "--no-gh", "--componente", "gemelo"]).componente,
     "gemelo",
   );
-  assert.throws(() => parseArgs([]), /--md o --json/);
-  assert.throws(() => parseArgs(["--md", "--json"]));
-  assert.throws(() => parseArgs(["--md", "--no-open"]), /no reconocido/);
+  assert.deepEqual([parseArgs([]).md, parseArgs([]).json], [false, false]);
+  assert.equal(parseArgs(["--no-open"]).noOpen, true);
+  assert.throws(() => parseArgs(["--md", "--json"]), /una sola salida/);
+  assert.throws(() => parseArgs(["--otra"]), /no reconocido/);
   assert.throws(() => parseArgs(["--md", "--out"]), /Falta el valor/);
 });
 
@@ -417,13 +424,13 @@ function fakeRun(calls, gh) {
   };
 }
 
-async function runMain(argv, run) {
+async function runMain(argv, run, options = {}) {
   let stdout = "";
   let stderr = "";
   const code = await main(
     argv,
     { out: (x) => (stdout += x), err: (x) => (stderr += x) },
-    { run },
+    { run, open: () => assert.fail("no debe abrir el navegador"), ...options },
   );
   return { code, stdout, stderr };
 }
@@ -515,4 +522,111 @@ test("componente no válido: error con la lista de valores; --out escribe el arc
   const done = await runMain(["--md", "--out", target, "--repo", root], run);
   assert.equal(done.code, 0);
   assert.match(fs.readFileSync(target, "utf8"), /^# Cronología/);
+});
+
+const datos = (html) => {
+  const blocks = [
+    ...html.matchAll(
+      /<script type="application\/json" id="datos">([\s\S]*?)<\/script>/g,
+    ),
+  ];
+  assert.equal(blocks.length, 1);
+  return JSON.parse(blocks[0][1]);
+};
+
+test("HTML: datos hostiles íntegros en un solo bloque y código sin alterar", () => {
+  const title =
+    "</script><script>alert(1)</script> $& $' $` <img src=x onerror=alert(1)> <!-- __CRONOLOGIA_LOGICA__ \u2028\u2029";
+  const m = model({ issues: [issue(1, ["gemelo"], { title })] });
+  const html = renderHtml(m);
+  assert.equal(datos(html).trabajos[0].titulo, title);
+  assert.equal(html.match(/<\/script>/g).length, 2);
+  assert.ok(!html.includes("<img src=x"));
+  assert.ok(!/[\u2028\u2029]/.test(html));
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.doesNotThrow(() => new Function(script));
+  assert.match(script, /function filterModel\(/);
+  assert.match(script, /function vistaFiltrada\(/);
+});
+
+test("HTML: autocontenido, con CSP y sin innerHTML", () => {
+  const html = renderHtml(model());
+  assert.match(html, /Content-Security-Policy[\s\S]*default-src 'none'/);
+  assert.ok(!/<(?:link|img|iframe)\b|\ssrc=|@import|url\(|@font-face/i.test(html));
+  assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(html));
+  assert.ok(!/innerHTML|insertAdjacentHTML|document\.write/.test(html));
+  assert.deepEqual(
+    [...html.matchAll(/https?:\/\/[\w.-]+/g)].map((x) => x[0]),
+    ["http://www.w3.org"],
+  );
+});
+
+test("filtrado, escala, barras y agrupación", () => {
+  const m = model({
+    features: [
+      feature("a", { notes: "Issue #1" }),
+      feature("b", { status: "in_progress" }),
+    ],
+    asignadas: { b: ["gemelo"] },
+    issues: [issue(1, ["catalogo"])],
+    prs: [pr(103, "feat: x (#1)"), pr(105, "fix: y (#1)")],
+  });
+  const ids = (c, e) => vistaFiltrada(m, c, e).trabajos.map((w) => w.id);
+  assert.deepEqual(ids("", ""), ["a", "b"]);
+  assert.deepEqual(ids("gemelo", ""), ["b"]);
+  assert.deepEqual(ids("", "in_progress"), ["b"]);
+  assert.deepEqual(ids("catalogo", "in_progress"), []);
+  assert.deepEqual(
+    vistaFiltrada(m, "gemelo", "").otrasPr,
+    filterModel(m, "gemelo").otrasPr,
+  );
+
+  assert.equal(diaNumero("2027-01-01") - diaNumero("2026-12-31"), 1);
+  const range = rangoDias(m.trabajos, "2026-12-30");
+  assert.deepEqual(range, {
+    primero: diaNumero("2026-12-01"),
+    ultimo: diaNumero("2026-12-30"),
+  });
+  assert.deepEqual(barraDe(work(m, "a"), range.primero), { desde: 2, dias: 3 });
+  assert.equal(barraDe(work(m, "b"), range.primero), null);
+
+  const hitos = [1, 1, 2, 2, 2].map((d, i) => ({ fecha: `2026-12-0${d}`, i }));
+  assert.deepEqual(
+    agruparHitos(hitos).map((g) => [g.hitos.length, g.agrupado]),
+    [
+      [2, false],
+      [3, true],
+    ],
+  );
+});
+
+test("sin --md ni --json: HTML completo, --out, --no-open y apertura", async (t) => {
+  const root = fixtureRepo(t);
+  const run = fakeRun([], () => ({ ok: true, stdout: "[]", stderr: "" }));
+  const opened = [];
+  const open = (file) => opened.push(file);
+  const target = path.join(root, "salida", "c.html");
+  const argv = ["--componente", "catalogo", "--out", target, "--repo", root];
+
+  const silent = await runMain([...argv, "--no-open"], run, { open });
+  assert.equal(silent.code, 0);
+  assert.ok(silent.stdout.includes(target));
+  assert.deepEqual(opened, []);
+  const m = datos(fs.readFileSync(target, "utf8"));
+  assert.equal(m.seleccionInicial, "catalogo");
+  assert.equal(m.componente, null);
+  assert.equal(m.trabajos.length, 2);
+
+  await runMain(argv, run, { open });
+  assert.deepEqual(opened, [target]);
+
+  const temp = await runMain(["--repo", root], run, {
+    open,
+    now: new Date("2027-01-02T12:00:00Z"),
+  });
+  const file = opened.at(-1);
+  t.after(() => fs.rmSync(file, { force: true }));
+  assert.equal(temp.code, 0);
+  assert.equal(path.dirname(file), path.join(os.tmpdir(), "cronologia"));
+  assert.ok(temp.stdout.includes(file));
 });

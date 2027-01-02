@@ -2,7 +2,7 @@
 
 ## Estado verificable actual
 
-- Cronología por componente (Issue #361, L1, `docs/specs/cronologia.md`, rama `feat/361-cronologia-datos`): `cronologia` en `in_progress`. Especificación integrada (PR #363). Entrega A (datos en JSON y Markdown) implementada y verificada el 2027-01-02, pendiente de revisión e integración. Falta la entrega B (cronograma HTML).
+- Cronología por componente (Issue #361, L1, `docs/specs/cronologia.md`, rama `feat/361-cronologia-html`): `cronologia` en `passing` el 2027-01-02. Especificación integrada (PR #363). Entrega A (datos en JSON y Markdown) integrada mediante la PR #368 (merge `70beae0`). Entrega B (cronograma HTML) implementada y verificada, pendiente de revisión e integración. Sin probar con lector de pantalla, Firefox ni Safari.
 - Ficha de conjunto de datos y búsqueda por recurso (Issue #357, L1, `docs/specs/catalogo-ficha-busqueda.md`): `catalogo-ficha-busqueda` en `accepted` desde el 2027-01-02, por decisión del mantenedor; integrada mediante la PR #364 (merge `4c5b230`). La ficha muestra primero productor, fecha explicada según la fuente (`src/catalogo-fechas.ts`), licencia y ámbito, y pliega la tabla; la búsqueda señala los recursos coincidentes y enlaza a su tarjeta con foco. Sin cambios en datos, pipeline ni visores. `./init.sh`, `npm run check` (956 pruebas) y `npm run build` en verde, y comprobación en Chromium a 320, 375, 768 y 1280 px. Sin validación independiente, no obligatoria en L1. Sin comprobar: lector de pantalla, Firefox, Safari y móvil real.
 - Filtros del Gemelo urbano (Issue #269, L2, `docs/specs/gemelo-filtros.md`): `gemelo-filtros` en `accepted` desde el 2027-01-02, tras la validación independiente L2 (`accept`) sobre `171383b`, confirmada por el mantenedor. Entrega A (gráficos) integrada mediante la PR #348 (merge `41c623a`, 2027-01-02) y entrega B (zona dibujada), mediante la PR #355 (merge `171383b`, 2027-01-02). Pendiente: móvil real, lector de pantalla y Safari.
 - Actualización diaria de OPEN RTA (Issue #308, unidad 2, L2, ADR 0014, `docs/specs/captura-programada-openrta.md`, rama `fix/308-reintento-captura`): `captura-programada-openrta` en `in_progress`. Entrega A integrada (PR #322) y rama `datos/openrta` creada y comprobada en Actions. Entrega B integrada (PR #326) y sitio publicado comprobado; `forzar` y las pruebas desde otra rama, hechas. Reintento de respuestas no válidas añadido después, sin probar en Actions. Faltan dos ejecuciones programadas y la validación independiente.
@@ -61,6 +61,17 @@
 - Verificación de código (2026-12-15, rama `fix/metadatos-procedencia-recursion`): `pytest` (198 tests, 70 de `test_provenance.py`), `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` completo en verde; ejecución real de `qurtuba-provenance` con 0 escritos y 4 sin cambios.
 
 ## Registro de sesiones
+
+### Sesión 151
+
+- Fecha: 2027-01-02
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelos: implementación con Claude Sonnet 5.6 (`claude-sonnet-5-6`, effort medium); coordinación, revisión y pruebas con Claude Opus 5.6 (`claude-opus-5-6`). Sin escalado.
+- Objetivo: entrega B de `cronologia` (Issue #361, L1). Rama `feat/361-cronologia-html`.
+- Resultado: cronograma HTML autocontenido con selector de componente, filtro por estado, detalle de cada trabajo con sus relaciones y tabla equivalente. Es la salida por defecto de la skill. `cronologia` pasa a `passing`.
+- Evidencia: 24 pruebas propias y `./init.sh` en verde. Comprobado en Chromium con datos reales de 320 a 1280 px: gráfico, tabla y modelo coinciden, sin errores ni peticiones, con teclado y contraste correctos. Detalle en `feature_list.json`.
+- Limitación: sin lector de pantalla, Firefox ni Safari. A 320 px la tabla se desplaza dentro de su contenedor.
+- Siguiente tarea: revisión e integración de la PR, decisión del mantenedor sobre el paso a `accepted` y cierre de #361.
 
 ### Sesión 150
 

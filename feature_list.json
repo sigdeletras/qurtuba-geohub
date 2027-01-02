@@ -2387,5 +2387,28 @@
     "notes": [
       "Nivel L1. Issue #357: https://github.com/sigdeletras/qurtuba-geohub/issues/357. Especificación docs/specs/catalogo-ficha-busqueda.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02."
     ]
+  },
+  {
+    "id": "cronologia",
+    "area": "desarrollo",
+    "title": "Cronología del desarrollo de cada componente",
+    "user_visible_behavior": "El mantenedor puede invocar la skill cronologia, elegir un componente de la plataforma y ver en orden cronológico sus Issues, especificaciones y PR, sus relaciones con otros trabajos y las incoherencias entre el backlog y GitHub.",
+    "depends_on": [
+      "bootstrap-tecnico"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Se puede elegir cada uno de los seis componentes o verlos todos.",
+      "Cada hito tiene fecha y enlace, y cada asociación indica si es declarada o inferida.",
+      "Todas las PR integradas aparecen en un trabajo, en el grupo del componente o sin asociar.",
+      "Las dependencias y el trabajo compartido se muestran por separado.",
+      "Sin GitHub hay resultado con avisos; el script no escribe en el repositorio ni en GitHub.",
+      "El cronograma HTML funciona con teclado y sin red, a 320, 375, 768 y 1280 px, con tabla equivalente.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": [
+      "Nivel L1, confirmado por el mantenedor el 2027-01-02. Issue #361: https://github.com/sigdeletras/qurtuba-geohub/issues/361. Especificación docs/specs/cronologia.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Dos entregas: A, datos; B, cronograma HTML."
+    ]
   }
 ]

@@ -49,6 +49,7 @@ Para añadir una idea, usa el siguiente código libre y crea su fila. Los códig
 | ID-033 | Canal de YouTube | Por decidir | No iniciada | `plataforma` | — | — |
 | ID-034 | Comunidad en Discord | Por decidir | No iniciada | `plataforma` | — | — |
 | ID-035 | Evaluación del flujo de desarrollo agéntico | Por decidir | No iniciada | `plataforma` | `automation` | Prevista para después de publicar la v1 |
+| ID-036 | Piloto LOD2 y recreación realista con Claude y Blender | Por decidir | No iniciada | `gemelo`, `plataforma` | `data-quality` | Relacionadas: ID-006, ID-032 y #180 |
 
 ## ID-001 · Ficha municipal de Córdoba
 
@@ -335,3 +336,32 @@ Las métricas deben interpretarse con contexto: el tiempo de una PR puede inclui
 La evaluación se realizará después de disponer de una v1 publicada y de un volumen de trabajo suficiente para observar patrones. Las recomendaciones no se aplicarán automáticamente: se contrastarán con el mantenedor y, cuando afecten a procedimientos normativos, arquitectura, permisos o controles, se tramitarán mediante la documentación, Issue y PR correspondientes. Las conclusiones deberán distinguir datos observados, interpretaciones e hipótesis.
 
 **Estado:** idea de evaluación posterior al lanzamiento de la v1. No modifica el flujo de desarrollo vigente ni aprueba nuevas skills, modelos, herramientas o automatizaciones.
+
+## ID-036 · Piloto LOD2 y recreación realista con Claude y Blender
+
+Experimento de **Laboratorio** para reconstruir en LOD2 (edificios con la forma de sus cubiertas) una plaza o manzana del casco histórico a partir de datos públicos, y usar ese modelo en Blender, con asistencia de Claude, para producir una recreación realista. Ámbito inicial propuesto: la plaza de la Corredera y su entorno.
+
+**Alcance propuesto:**
+
+- Generar el LOD2 con las huellas de Catastro INSPIRE y la nube de puntos PNOA-LiDAR, por ejemplo con [roofer](https://github.com/3DBAG/roofer), conservando coordenadas, alturas y referencia catastral.
+- Preparar en Blender la escena, los materiales y las cámaras, y obtener un vídeo corto.
+- Publicar en Cuaderno un artículo con el método, las fuentes y las limitaciones.
+
+**Interés:** el valor principal está en el modelo georreferenciado y en un método abierto y reproducible, no solo en el vídeo. El LOD2 podría servir después para estudiar sombras y soleamiento, potencial solar de cubiertas o impacto visual. Llevarlo al Gemelo urbano sería una fase posterior e independiente, de nivel L2.
+
+**Limitaciones y cautelas:**
+
+- Ni Catastro ni PNOA describen las fachadas. Lo que se complete con fotografías, reglas o IA debe rotularse como recreación.
+- Falta confirmar que las hojas de la tercera cobertura LiDAR (5 puntos/m² o más) están disponibles para Córdoba.
+- Hay que comprobar la compatibilidad vertical entre fuentes y las licencias de los productos derivados.
+
+**Fuera de alcance:** el casco histórico completo y Unreal Engine. Una experiencia interactiva de Unreal en la web requeriría en la práctica un servidor con GPU, incompatible con la arquitectura estática (ADR 0001).
+
+**Criterio para parar:** si las cubiertas LOD2 no mejoran claramente el LOD1 actual al contrastarlas con la ortofoto y el LiDAR, se documenta el aprendizaje y se cierra.
+
+**Estado:** idea exploratoria. No autoriza su implementación ni incorpora dependencias o cambios de arquitectura.
+
+**Referencias:**
+
+- [IGN — PNOA-LiDAR, tercera cobertura](https://pnoa.ign.es/pnoa-lidar/tercera-cobertura).
+- [Anthropic — Claude for Creative Work (conector de Blender)](https://www.anthropic.com/news/claude-for-creative-work).

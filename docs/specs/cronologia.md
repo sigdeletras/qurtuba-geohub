@@ -6,7 +6,7 @@
 - Issue: [#361](https://github.com/sigdeletras/qurtuba-geohub/issues/361)
 - area: `desarrollo`
 - depends_on: [`bootstrap-tecnico`]
-- status: `in_progress`
+- status: `passing`
 - nivel: L1, confirmado por el mantenedor el 2027-01-02 (herramienta interna de solo lectura; sin cambios de producto, datos, dependencias ni arquitectura)
 - estado de especificación: decisiones de alcance confirmadas por el mantenedor el 2027-01-02; la especificación se aprueba con la integración de su PR
 - skill: `feature-spec`
@@ -229,8 +229,8 @@ Entrega A:
 
 Entrega B, con la A integrada:
 
-- [ ] 7. Plantilla HTML, filtros, detalle y tabla.
-- [ ] 8. Comprobación en navegador y actualización de `SKILL.md`.
+- [x] 7. Plantilla HTML, filtros, detalle y tabla.
+- [x] 8. Comprobación en navegador y actualización de `SKILL.md`.
 
 Modelo recomendado: `sonnet` (`claude-sonnet-5-6`), effort `medium`. Las reglas están cerradas y se comprueban con tests. Subir a effort `high` si la entrega B no cumple los criterios 11 a 13 tras una corrección; pasar a `opus` (`claude-opus-5-6`) si la muestra de la tarea 6 obliga a replantear las reglas.
 

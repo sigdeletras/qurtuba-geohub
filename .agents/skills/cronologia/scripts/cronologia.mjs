@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const COMPONENTS_PATH = path.resolve(SCRIPT_DIR, "../references/componentes.json");
+const TEMPLATE_PATH = path.resolve(SCRIPT_DIR, "../assets/cronograma.html");
 const TIMEOUT_MS = 30000;
 const MAX_BUFFER = 64 * 1024 * 1024;
 const LIMIT = 1000;
@@ -28,13 +30,16 @@ const HITO_ORDER = {
 
 export function helpText() {
   return [
-    "Uso: node .agents/skills/cronologia/scripts/cronologia.mjs (--md | --json) [opciones]",
+    "Uso: node .agents/skills/cronologia/scripts/cronologia.mjs [opciones]",
+    "",
+    "Sin --md ni --json genera el cronograma HTML y lo abre.",
     "",
     "  --componente <id>  Filtra por un componente (etiquetas area: de .github/labels.json)",
     "  --md               Tabla Markdown",
     "  --json             Modelo completo",
     "  --out <ruta>       Escribe la salida en esa ruta",
     "  --no-gh            No consulta GitHub",
+    "  --no-open          Genera el HTML sin abrirlo",
     "  --repo <ruta>      Raíz del repositorio (por defecto, el directorio actual)",
     "  --help             Muestra esta ayuda",
   ].join("\n");
@@ -47,6 +52,7 @@ export function parseArgs(argv) {
     json: false,
     out: null,
     noGh: false,
+    noOpen: false,
     repo: process.cwd(),
     help: false,
   };
@@ -79,6 +85,9 @@ export function parseArgs(argv) {
       case "--no-gh":
         args.noGh = true;
         break;
+      case "--no-open":
+        args.noOpen = true;
+        break;
       case "--help":
       case "-h":
         args.help = true;
@@ -87,8 +96,8 @@ export function parseArgs(argv) {
         throw new Error(`Argumento no reconocido: ${arg}`);
     }
   }
-  if (!args.help && args.md === args.json) {
-    throw new Error("Indica una salida: --md o --json");
+  if (!args.help && args.md && args.json) {
+    throw new Error("Indica una sola salida: --md o --json");
   }
   return args;
 }
@@ -1020,6 +1029,84 @@ export function renderMarkdown(model) {
   return `${lines.join("\n")}\n`;
 }
 
+// Las funciones siguientes, y filterModel, se copian tal cual en el HTML:
+// no pueden usar nada externo a ellas.
+
+// Única fuente de los trabajos que muestran el gráfico y la tabla.
+export function vistaFiltrada(model, componente, estado) {
+  const vista = filterModel(model, componente || null);
+  return estado
+    ? { ...vista, trabajos: vista.trabajos.filter((w) => w.estado === estado) }
+    : vista;
+}
+
+// Número de día de una fecha «AAAA-MM-DD» ya expresada en Europe/Madrid.
+export function diaNumero(fecha) {
+  const [year, month, day] = fecha.split("-").map(Number);
+  return Date.UTC(year, month - 1, day) / 86400000;
+}
+
+// Primer y último día de la escala, incluida la fecha de referencia.
+export function rangoDias(trabajos, referencia) {
+  const days = [
+    diaNumero(referencia),
+    ...trabajos.flatMap((w) => w.hitos.map((h) => diaNumero(h.fecha))),
+  ];
+  return { primero: Math.min(...days), ultimo: Math.max(...days) };
+}
+
+// De la primera a la última PR, en días desde el inicio de la escala.
+export function barraDe(work, primero) {
+  if (!work.inicio) {
+    return null;
+  }
+  const desde = diaNumero(work.inicio);
+  return { desde: desde - primero, dias: diaNumero(work.fin) - desde + 1 };
+}
+
+// Hitos por día; con más de dos se dibuja una sola marca con su número.
+export function agruparHitos(hitos) {
+  const days = new Map();
+  for (const hito of hitos) {
+    days.set(hito.fecha, [...(days.get(hito.fecha) ?? []), hito]);
+  }
+  return [...days].map(([fecha, list]) => ({
+    fecha,
+    hitos: list,
+    agrupado: list.length > 2,
+  }));
+}
+
+export function renderHtml(model, template = fs.readFileSync(TEMPLATE_PATH, "utf8")) {
+  const data = JSON.stringify(model)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+  const logic = [
+    filterModel,
+    vistaFiltrada,
+    diaNumero,
+    rangoDias,
+    barraDe,
+    agruparHitos,
+  ].join("\n\n");
+  // Una sola pasada y con función: ni «$&» ni los marcadores de un título se sustituyen.
+  return template.replace(/__CRONOLOGIA_(DATOS|LOGICA)__/g, (_, kind) =>
+    kind === "DATOS" ? data : logic,
+  );
+}
+
+// Abre el archivo con el navegador del sistema, sin pasar por un intérprete de órdenes.
+function openInBrowser(file) {
+  const [command, args] =
+    process.platform === "win32"
+      ? ["rundll32", ["url.dll,FileProtocolHandler", file]]
+      : [process.platform === "darwin" ? "open" : "xdg-open", [file]];
+  const child = spawn(command, args, { detached: true, stdio: "ignore" });
+  child.on("error", () => {});
+  child.unref();
+}
+
 export async function main(argv = process.argv.slice(2), io = {}, options = {}) {
   const out = io.out ?? ((text) => process.stdout.write(text));
   const err = io.err ?? ((text) => process.stderr.write(text));
@@ -1048,17 +1135,30 @@ export async function main(argv = process.argv.slice(2), io = {}, options = {}) 
       run: options.run,
       noGh: args.noGh,
     });
-    const model = filterModel(buildModel(sources, options.now), args.componente);
-    const text = args.json
-      ? `${JSON.stringify(model, null, 2)}\n`
-      : renderMarkdown(model);
-    if (args.out) {
-      const target = path.resolve(args.out);
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, text, "utf8");
-      out(`Cronología generada: ${target}\n`);
+    const full = buildModel(sources, options.now);
+    const html = !args.md && !args.json;
+    let text;
+    if (html) {
+      // El HTML lleva el modelo completo; --componente solo fija la selección inicial.
+      text = renderHtml({ ...full, seleccionInicial: args.componente });
     } else {
+      const model = filterModel(full, args.componente);
+      text = args.json ? `${JSON.stringify(model, null, 2)}\n` : renderMarkdown(model);
+    }
+    if (!html && !args.out) {
       out(text);
+      return 0;
+    }
+    const stamp = (options.now ?? new Date()).toISOString().replace(/[:.]/g, "-");
+    const target = path.resolve(
+      args.out ?? path.join(os.tmpdir(), "cronologia", `cronograma-${stamp}.html`),
+    );
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, text, "utf8");
+    out(`Cronología generada: ${target}\n`);
+    if (html && !args.noOpen) {
+      (options.open ?? openInBrowser)(target);
+      out("Abriendo en el navegador; si no aparece, abre la ruta anterior.\n");
     }
     return 0;
   } catch (error) {

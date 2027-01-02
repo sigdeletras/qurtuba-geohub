@@ -2301,5 +2301,28 @@
     "notes": [
       "Nivel L2. Issue #318: https://github.com/sigdeletras/qurtuba-geohub/issues/318. Especificación docs/specs/indicadores-recursos-ambito.md, aprobada por el mantenedor el 2027-01-02. Se implementa después de gemelo-filtros (#269) y cargar-tematica-panel (#317), en dos entregas: datos e interfaz."
     ]
+  },
+  {
+    "id": "fichas-aplicaciones",
+    "area": "plataforma",
+    "title": "Fichas de aplicación más claras, con versión e historial",
+    "user_visible_behavior": "La ficha de cada aplicación explica con frases breves y sin jerga qué puede hacer el visitante, cómo y con qué límites, deja el detalle técnico plegado y muestra la versión publicada, el historial de cambios y los próximos pasos, separando lo planificado de lo que está en estudio.",
+    "depends_on": [
+      "separacion-tres-aplicaciones"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Se conservan los seis apartados y todas las limitaciones, fuentes y licencias, visibles o en «Detalle técnico».",
+      "El texto visible cumple los límites de extensión y no usa los términos técnicos excluidos; el mantenedor confirma que se entiende.",
+      "Cada módulo de una aplicación está cubierto por una tarea; la ficha del Gemelo explica los filtros.",
+      "La versión se calcula a partir del historial.",
+      "Un test falla si una entrada planificada no corresponde a una feature pendiente con especificación.",
+      "Teclado y anchos de 320, 375, 768 y 1280 px, sin errores en consola ni peticiones externas.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": [
+      "Nivel L1. Issue #351: https://github.com/sigdeletras/qurtuba-geohub/issues/351. Especificación docs/specs/fichas-aplicaciones.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Conviene hacerlo después de la entrega B de gemelo-filtros y antes de cargar-tematica-panel."
+    ]
   }
 ]

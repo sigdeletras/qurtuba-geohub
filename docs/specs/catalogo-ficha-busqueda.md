@@ -6,7 +6,7 @@
 - Origen: `ideas.md`, ID-022 e ID-023, y revisión del catálogo del 2027-01-02. Issue: [#357](https://github.com/sigdeletras/qurtuba-geohub/issues/357)
 - area: `catalogo`
 - depends_on: [`catalogo-conjuntos-tematicos`, `alta-catalogo-openrta`]
-- status: `not_started`
+- status: `accepted` (2027-01-02, PR #364)
 - nivel: L1 (mejora una página existente; sin cambios de datos, CRS, pipeline, dependencias ni arquitectura)
 - estado de especificación: decisiones de alcance confirmadas por el mantenedor el 2027-01-02; la especificación se aprueba con la integración de su PR
 - skill: `feature-spec`

@@ -2421,5 +2421,28 @@
     "notes": [
       "Nivel L1, confirmado por el mantenedor el 2027-01-02. Issue #361: https://github.com/sigdeletras/qurtuba-geohub/issues/361. Especificación docs/specs/cronologia.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Dos entregas: A, datos; B, cronograma HTML."
     ]
+  },
+  {
+    "id": "catalogo-descripciones",
+    "area": "catalogo",
+    "title": "Descripciones del catálogo más claras, con contexto y posibles usos",
+    "user_visible_behavior": "Los 29 conjuntos de datos explican en lenguaje llano qué contienen y para qué pueden servir, y los 36 recursos municipales, qué representa cada elemento. Las fichas de DERA avisan de que los datos publicados son solo de Córdoba aunque el texto de la fuente hable de toda Andalucía.",
+    "depends_on": [
+      "catalogo-ficha-busqueda"
+    ],
+    "status": "not_started",
+    "verification": [
+      "Los 29 conjuntos y los 36 recursos municipales muestran los textos aprobados; un test falla si falta alguno o sobra una entrada.",
+      "El texto de la fuente y las advertencias actuales siguen visibles en la ficha.",
+      "Las fichas de DERA muestran el aviso sobre el ámbito.",
+      "Las búsquedas de catalogo-ficha-busqueda dan los mismos resultados y los usos no cuentan en la búsqueda.",
+      "index.json, los GeoJSON, el pipeline y los scripts no cambian.",
+      "Teclado y anchos de 320, 375, 768 y 1280 px, sin errores en consola.",
+      "npm run check, npm run build y ./init.sh en verde."
+    ],
+    "evidence": [],
+    "notes": [
+      "Nivel L1. Issue #371: https://github.com/sigdeletras/qurtuba-geohub/issues/371. Especificación docs/specs/catalogo-descripciones.md. Primera entrega de ID-020; las capas principales de DERA quedan para otra."
+    ]
   }
 ]

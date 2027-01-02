@@ -3,7 +3,7 @@
 ## Estado verificable actual
 
 - Fichas de aplicación (Issue #351, L1, `docs/specs/fichas-aplicaciones.md`, rama `feat/351-fichas-aplicaciones`): `fichas-aplicaciones` en `accepted` el 2027-01-02, PR #373 pendiente de integración. Las tres fichas explican tareas con frases breves, pliegan el detalle técnico y muestran versión, historial de cambios y próximos pasos (planificado y en estudio). Validación independiente `accept` en la tercera pasada. Pendiente: lectura de las fichas por el mantenedor (criterio 4), móvil real, lector de pantalla, Firefox y Safari.
-- Cronología por componente (Issue #361, L1, `docs/specs/cronologia.md`, rama `feat/361-cronologia-datos`): `cronologia` en `in_progress`. Especificación integrada (PR #363). Entrega A (datos en JSON y Markdown) implementada y verificada el 2027-01-02, pendiente de revisión e integración. Falta la entrega B (cronograma HTML).
+- Cronología por componente (Issue #361, L1, `docs/specs/cronologia.md`): `cronologia` en `accepted` desde el 2027-01-02, por decisión del mantenedor. Especificación integrada (PR #363). Entrega A (datos en JSON y Markdown) integrada mediante la PR #368 (merge `70beae0`). Entrega B (cronograma HTML), mediante la PR #372 (merge `0f7a810`). Issue #361 cerrado. Sin probar con lector de pantalla, Firefox ni Safari.
 - Ficha de conjunto de datos y búsqueda por recurso (Issue #357, L1, `docs/specs/catalogo-ficha-busqueda.md`): `catalogo-ficha-busqueda` en `accepted` desde el 2027-01-02, por decisión del mantenedor; integrada mediante la PR #364 (merge `4c5b230`). La ficha muestra primero productor, fecha explicada según la fuente (`src/catalogo-fechas.ts`), licencia y ámbito, y pliega la tabla; la búsqueda señala los recursos coincidentes y enlaza a su tarjeta con foco. Sin cambios en datos, pipeline ni visores. `./init.sh`, `npm run check` (956 pruebas) y `npm run build` en verde, y comprobación en Chromium a 320, 375, 768 y 1280 px. Sin validación independiente, no obligatoria en L1. Sin comprobar: lector de pantalla, Firefox, Safari y móvil real.
 - Filtros del Gemelo urbano (Issue #269, L2, `docs/specs/gemelo-filtros.md`): `gemelo-filtros` en `accepted` desde el 2027-01-02, tras la validación independiente L2 (`accept`) sobre `171383b`, confirmada por el mantenedor. Entrega A (gráficos) integrada mediante la PR #348 (merge `41c623a`, 2027-01-02) y entrega B (zona dibujada), mediante la PR #355 (merge `171383b`, 2027-01-02). Pendiente: móvil real, lector de pantalla y Safari.
 - Actualización diaria de OPEN RTA (Issue #308, unidad 2, L2, ADR 0014, `docs/specs/captura-programada-openrta.md`, rama `fix/308-reintento-captura`): `captura-programada-openrta` en `in_progress`. Entrega A integrada (PR #322) y rama `datos/openrta` creada y comprobada en Actions. Entrega B integrada (PR #326) y sitio publicado comprobado; `forzar` y las pruebas desde otra rama, hechas. Reintento de respuestas no válidas añadido después, sin probar en Actions. Faltan dos ejecuciones programadas y la validación independiente.
@@ -66,12 +66,14 @@
 ### Sesión 151
 
 - Fecha: 2027-01-02
-- Agente/proveedor: Claude Code (Anthropic), en modo autónomo. Coordinación: claude-opus-5-6. Implementación y correcciones: subagente claude-sonnet-5-6, effort medium. Validaciones: tres subagentes claude-opus-5-6 distintos, effort high.
-- Objetivo: fichas de aplicación más claras, con versión, historial y próximos pasos (Issue #351, L1).
-- Completado: contenido en `src/fichas-aplicaciones.ts`, presentación en `src/ficha.ts`, textos antiguos retirados de los registros de aplicaciones y capacidades, y `DESIGN.md`, `CONTEXT.md` e `ideas.md` (ID-031 en curso, ID-037 nueva) actualizados.
-- Verificación: `./init.sh` en verde tras integrar `master`; 975 pruebas de Vitest y 40 de Node; comprobación en Chromium a 320, 375, 768 y 1280 px. Dos vueltas de corrección: textos inexactos sobre patios y pasos en móvil, y sobre lo que incluye el enlace compartido. Veredictos: `revise`, `revise` y `accept`.
-- Riesgos o bloqueos: sin comprobar en móvil real, lector de pantalla, Firefox ni Safari. Quedan observaciones de redacción no bloqueantes, recogidas en la PR.
-- Siguiente paso: lectura de las tres fichas por el mantenedor e integración de la PR (pendiente de integración). Después, la regla de `AGENTS.md` para mantener las fichas al día y la ficha del catálogo (#354).
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelos: implementación con Claude Sonnet 5.6 (`claude-sonnet-5-6`, effort medium); coordinación, revisión y pruebas con Claude Opus 5.6 (`claude-opus-5-6`). Sin escalado.
+- Objetivo: entrega B de `cronologia` (Issue #361, L1). Rama `feat/361-cronologia-html`.
+- Resultado: cronograma HTML autocontenido con selector de componente, filtro por estado, detalle de cada trabajo con sus relaciones y tabla equivalente. Es la salida por defecto de la skill. `cronologia` pasa a `passing`.
+- Evidencia: 24 pruebas propias y `./init.sh` en verde. Comprobado en Chromium con datos reales de 320 a 1280 px: gráfico, tabla y modelo coinciden, sin errores ni peticiones, con teclado y contraste correctos. Detalle en `feature_list.json`.
+- Limitación: sin lector de pantalla, Firefox ni Safari. A 320 px la tabla se desplaza dentro de su contenedor.
+- Cierre: PR #372 integrada, #361 cerrado y `cronologia` aceptada por el mantenedor el 2027-01-02.
+- Siguiente tarea: ninguna en esta feature; continuar con el backlog.
 
 ### Sesión 150
 

@@ -41,7 +41,9 @@ Lo primero es ver qué hay. A fecha de lanzamiento, en enero de 2027, el [catál
 
 El [Gemelo urbano](/gemelo.html) se centra en los edificios. Los muestra en 2D y 3D con información del Catastro, como el uso o el año de construcción, y añade gráficos para hacerse una idea de cada zona. Por ahora están el distrito Noroeste, el núcleo de Santa Cruz y el polígono industrial de Las Quemadas.
 
-![Gemelo urbano de Qurtuba GeoHub con los edificios del distrito Noroeste en 3D, coloreados según su uso](/media/aplicaciones/gemelo-urbano-960.webp)
+![Gemelo urbano de Qurtuba GeoHub con los edificios del distrito Noroeste en 3D, coloreados según el número de inmuebles residenciales, la ficha de un edificio seleccionado y los gráficos del ámbito](/media/cuaderno/por-que-qurtuba-geohub/gemelo-urbano.webp)
+
+*Mapa base: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Edificios: Dirección General del Catastro, datos transformados.*
 
 Y si solo te apetece dar una vuelta por la ciudad desde el aire, puedes hacerlo en la [Vista aérea 3D](/vista-aerea-3d.html), que muestra el servicio de teselas 3D publicado por el Instituto Geográfico Nacional: un modelo de la ciudad creado a partir de fotografías aéreas, que se va cargando por piezas a medida que te mueves.
 

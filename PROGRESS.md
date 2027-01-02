@@ -66,9 +66,9 @@
 - Modelo: Claude Opus 5.6 (`claude-opus-5-6`), sin delegación.
 - Objetivo: que los Issues creados por agentes nazcan etiquetados y clasificar los existentes (petición directa del mantenedor, L1 propuesto). Rama `chore/etiquetado-issues`.
 - Resultado: taxonomía en `.github/labels.json`, reglas en `docs/development/issue-labels.md`, skill `crear-issue` y formularios con tipo y `status: needs-triage`. En GitHub, 26 etiquetas creadas y 89 Issues clasificados (14 abiertos y 75 cerrados), solo añadiendo etiquetas. Workflow de GitHub Actions evaluado y descartado por ahora. Integrado mediante la PR #346 (merge `202882d`).
-- Evidencia: CI en verde; 11 tests de la skill. Comparación con una copia previa de los 89 Issues, sin cambios fuera de las etiquetas. `--auditar` sin incumplimientos antes del merge; después, solo el #157, sin área ni `status: needs-triage`.
+- Evidencia: CI en verde; 11 tests de la skill. Comparación con una copia previa de los 89 Issues, sin cambios fuera de las etiquetas. `--auditar` sin incumplimientos antes del merge; después, solo el #157, resuelto con `area: plataforma` por decisión del mantenedor.
 - Limitación: `./init.sh` completo no ejecutado; sus comprobaciones se pasaron por separado. Ningún Issue creado todavía con la skill.
-- Siguiente tarea: el mantenedor decide el área del #157, y los estados y prioridades de los Issues abiertos. Comprobar la skill con el primer Issue que se cree.
+- Siguiente tarea: el mantenedor decide los estados y prioridades de los Issues abiertos. Comprobar la skill con el primer Issue que se cree.
 
 ### Sesión 144
 

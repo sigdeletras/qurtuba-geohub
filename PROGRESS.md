@@ -2,6 +2,7 @@
 
 ## Estado verificable actual
 
+- Cronología por componente (Issue #361, L1, `docs/specs/cronologia.md`, rama `feat/361-cronologia-datos`): `cronologia` en `in_progress`. Especificación integrada (PR #363). Entrega A (datos en JSON y Markdown) implementada y verificada el 2027-01-02, pendiente de revisión e integración. Falta la entrega B (cronograma HTML).
 - Ficha de conjunto de datos y búsqueda por recurso (Issue #357, L1, `docs/specs/catalogo-ficha-busqueda.md`): `catalogo-ficha-busqueda` en `accepted` desde el 2027-01-02, por decisión del mantenedor; integrada mediante la PR #364 (merge `4c5b230`). La ficha muestra primero productor, fecha explicada según la fuente (`src/catalogo-fechas.ts`), licencia y ámbito, y pliega la tabla; la búsqueda señala los recursos coincidentes y enlaza a su tarjeta con foco. Sin cambios en datos, pipeline ni visores. `./init.sh`, `npm run check` (956 pruebas) y `npm run build` en verde, y comprobación en Chromium a 320, 375, 768 y 1280 px. Sin validación independiente, no obligatoria en L1. Sin comprobar: lector de pantalla, Firefox, Safari y móvil real.
 - Filtros del Gemelo urbano (Issue #269, L2, `docs/specs/gemelo-filtros.md`): `gemelo-filtros` en `accepted` desde el 2027-01-02, tras la validación independiente L2 (`accept`) sobre `171383b`, confirmada por el mantenedor. Entrega A (gráficos) integrada mediante la PR #348 (merge `41c623a`, 2027-01-02) y entrega B (zona dibujada), mediante la PR #355 (merge `171383b`, 2027-01-02). Pendiente: móvil real, lector de pantalla y Safari.
 - Actualización diaria de OPEN RTA (Issue #308, unidad 2, L2, ADR 0014, `docs/specs/captura-programada-openrta.md`, rama `fix/308-reintento-captura`): `captura-programada-openrta` en `in_progress`. Entrega A integrada (PR #322) y rama `datos/openrta` creada y comprobada en Actions. Entrega B integrada (PR #326) y sitio publicado comprobado; `forzar` y las pruebas desde otra rama, hechas. Reintento de respuestas no válidas añadido después, sin probar en Actions. Faltan dos ejecuciones programadas y la validación independiente.
@@ -60,6 +61,17 @@
 - Verificación de código (2026-12-15, rama `fix/metadatos-procedencia-recursion`): `pytest` (198 tests, 70 de `test_provenance.py`), `ruff check src tests`, `ruff format --check src tests`, `mypy src`, `qurtuba-validate-registry` y `./init.sh` completo en verde; ejecución real de `qurtuba-provenance` con 0 escritos y 4 sin cambios.
 
 ## Registro de sesiones
+
+### Sesión 150
+
+- Fecha: 2027-01-02
+- Proveedor de IA: Anthropic (Claude Code).
+- Modelos: implementación con Claude Sonnet 5.6 (`claude-sonnet-5-6`, effort medium); especificación, coordinación, revisión y una corrección con Claude Opus 5.6 (`claude-opus-5-6`). Sin escalado.
+- Objetivo: entrega A de `cronologia` (Issue #361, L1). Rama `feat/361-cronologia-datos`.
+- Resultado: skill interna de solo lectura que ordena en el tiempo los Issues, especificaciones y PR de cada componente, con sus relaciones e incoherencias, en JSON o Markdown. En la revisión se añadió un aviso cuando `feature_list.json` no coincide con `origin/master`: ese desfase producía una incoherencia falsa.
+- Evidencia: 20 pruebas propias y `./init.sh` en verde. Las 260 PR integradas cuadran con GitHub: 205 en trabajos, 2 en grupos de componente y 53 sin asociar. De las 45 asociadas por cita o por rama, una es errónea (#83).
+- Limitación: las asociaciones inferidas pueden fallar cuando una feature cita la PR de otra. Sin GitHub no se conocen las áreas de los Issues.
+- Siguiente tarea: revisión e integración de la PR y, después, entrega B (cronograma HTML).
 
 ### Sesión 149
 

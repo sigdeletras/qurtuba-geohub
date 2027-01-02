@@ -6,7 +6,7 @@
 - Origen: `ideas.md`, ID-020. Issue: [#371](https://github.com/sigdeletras/qurtuba-geohub/issues/371)
 - area: `catalogo`
 - depends_on: [`catalogo-ficha-busqueda`]
-- status: `not_started`
+- status: `accepted` (2027-01-02, PR #376)
 - nivel: L1 (textos y presentación de una página existente; sin cambios de datos, índice, pipeline, dependencias ni arquitectura)
 - estado de especificación: propuesta; las decisiones y los textos del anexo se aprueban con la integración de su PR
 - skill: `feature-spec`

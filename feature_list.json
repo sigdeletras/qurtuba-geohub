@@ -2400,7 +2400,7 @@
     "depends_on": [
       "bootstrap-tecnico"
     ],
-    "status": "not_started",
+    "status": "in_progress",
     "verification": [
       "Se puede elegir cada uno de los seis componentes o verlos todos.",
       "Cada hito tiene fecha y enlace, y cada asociación indica si es declarada o inferida.",
@@ -2410,7 +2410,12 @@
       "El cronograma HTML funciona con teclado y sin red, a 320, 375, 768 y 1280 px, con tabla equivalente.",
       "npm run check, npm run build y ./init.sh en verde."
     ],
-    "evidence": [],
+    "evidence": [
+      "Entrega A implementada el 2027-01-02 en la rama feat/361-cronologia-datos: .agents/skills/cronologia/ con SKILL.md, componentes.json, script y 20 pruebas con node --test, encadenadas en npm test.",
+      "Ejecución real sobre 4515298: 260 PR integradas, igual que gh pr list; 205 en trabajos, 2 en «Otras PR del componente» y 53 sin asociar. 126 trabajos. Sin GitHub: 256 PR, avisos y código de salida 0.",
+      "Asociación de PR: revisadas las 45 inferidas por las reglas 3 y 4 con su título y los archivos de la PR; un error, la PR 83, asignada a separacion-tres-aplicaciones en lugar de buscador-geolocalizador-transversal porque la primera la cita. La implementación revisó además una muestra de 20: 19 aciertos y el mismo error.",
+      "Incoherencias encontradas: 7, todas PR fix sin Issue (84, 86, 87, 90, 92, 163 y 239, sin almohadilla para que la regla 3 no las atribuya a esta feature)."
+    ],
     "notes": [
       "Nivel L1, confirmado por el mantenedor el 2027-01-02. Issue #361: https://github.com/sigdeletras/qurtuba-geohub/issues/361. Especificación docs/specs/cronologia.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02. Dos entregas: A, datos; B, cronograma HTML."
     ]

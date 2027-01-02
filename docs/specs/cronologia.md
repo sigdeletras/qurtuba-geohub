@@ -6,7 +6,7 @@
 - Issue: [#361](https://github.com/sigdeletras/qurtuba-geohub/issues/361)
 - area: `desarrollo`
 - depends_on: [`bootstrap-tecnico`]
-- status: `not_started`
+- status: `in_progress`
 - nivel: L1, confirmado por el mantenedor el 2027-01-02 (herramienta interna de solo lectura; sin cambios de producto, datos, dependencias ni arquitectura)
 - estado de especificación: decisiones de alcance confirmadas por el mantenedor el 2027-01-02; la especificación se aprueba con la integración de su PR
 - skill: `feature-spec`
@@ -220,12 +220,12 @@ Documentación duradera: `AGENTS.md`, `DESIGN.md`, `CONTEXT.md` y los ADR no cam
 
 Entrega A:
 
-- [ ] 1. Datos de ejemplo y pruebas de las reglas de asociación, componentes e incoherencias.
-- [ ] 2. Recogida con Git y GitHub, y modo sin GitHub.
-- [ ] 3. Modelo y `componentes.json`.
-- [ ] 4. Salidas JSON y Markdown.
-- [ ] 5. `SKILL.md`, `package.json` y tabla de skills.
-- [ ] 6. Ejecutar con datos reales y revisar una muestra de 20 PR inferidas. Registrar los aciertos.
+- [x] 1. Datos de ejemplo y pruebas de las reglas de asociación, componentes e incoherencias.
+- [x] 2. Recogida con Git y GitHub, y modo sin GitHub.
+- [x] 3. Modelo y `componentes.json`.
+- [x] 4. Salidas JSON y Markdown.
+- [x] 5. `SKILL.md`, `package.json` y tabla de skills.
+- [x] 6. Ejecutar con datos reales y revisar una muestra de 20 PR inferidas. Registrar los aciertos.
 
 Entrega B, con la A integrada:
 

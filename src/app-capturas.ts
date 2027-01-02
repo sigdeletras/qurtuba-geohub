@@ -20,8 +20,8 @@ export const CAPTURAS: Partial<Record<AplicacionId, Captura>> = {
     alt: "Mapa 2D del centro de Córdoba sobre ortofotografía aérea, con puntos que señalan las casas y palacios del catálogo y la barra de herramientas encima.",
   },
   "gemelo-urbano": {
-    ruta: "gemelo.html",
-    alt: "Vista 3D del distrito Noroeste con los edificios como volúmenes coloreados según su uso y un panel con la leyenda.",
+    ruta: "gemelo.html?view=3d&cam=-4.797000,37.893000,15.80,-20.0,55.0",
+    alt: "Panel del distrito Noroeste con un mapa 3D de los edificios coloreados según su uso, las cifras principales del ámbito y gráficos de uso y de inmuebles residenciales.",
   },
   "vista-aerea-3d": {
     ruta: "vista-aerea-3d.html",

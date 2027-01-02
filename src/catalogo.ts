@@ -25,6 +25,12 @@ import {
   type Tema,
 } from "./catalogo-data";
 import { significadoFecha, textoFecha } from "./catalogo-fechas";
+import {
+  avisoAmbito,
+  conservaDescripcion,
+  textoConjunto,
+  textoRecurso,
+} from "./catalogo-textos";
 import { renderSiteFooter } from "./footer";
 import { renderSiteHeader } from "./site-chrome";
 
@@ -157,7 +163,7 @@ function renderTarjetaDataset(
   return `
     <li class="cat-card">
       <h3><a href="${urlCatalogo(filtros, dataset.id)}" data-nav>${escapar(dataset.titulo)}</a></h3>
-      <p>${escapar(dataset.descripcion)}</p>${renderCoincidencias(dataset, filtros)}
+      <p>${escapar(textoConjunto(dataset.id)?.texto ?? dataset.descripcion)}</p>${renderCoincidencias(dataset, filtros)}
       <ul class="cat-chips" aria-label="Temáticas">${temas}</ul>
       <p class="cat-card__meta">
         ${escapar(dataset.productor)} · ${n} ${n === 1 ? "recurso" : "recursos"} ·
@@ -300,6 +306,27 @@ function renderDescripcion(texto: string): string {
         </details>`;
 }
 
+/** Texto llano y, si la del índice avisa de algo, esta completa debajo. */
+function renderDescripcionRecurso(dataset: Dataset, recurso: Recurso): string {
+  const llano = textoRecurso(dataset.id, recurso.id);
+  if (!llano) return renderDescripcion(recurso.descripcion);
+  const conservada = conservaDescripcion(dataset.id, recurso.id)
+    ? `
+        <p class="cat-note">${escapar(recurso.descripcion)}</p>`
+    : "";
+  return `<p>${escapar(llano)}</p>${conservada}`;
+}
+
+function renderCabeceraConjunto(dataset: Dataset): string {
+  const llano = textoConjunto(dataset.id);
+  if (!llano) return `<p class="hero-copy">${escapar(dataset.descripcion)}</p>`;
+  const conservada = conservaDescripcion(dataset.id)
+    ? `
+        <p class="cat-note">${escapar(dataset.descripcion)}</p>`
+    : "";
+  return `<p class="hero-copy">${escapar(llano.texto)} Puede servir para ${escapar(llano.uso)}.</p>${conservada}`;
+}
+
 function renderRecurso(dataset: Dataset, recurso: Recurso, buscado: boolean): string {
   const geometria = recurso.geometria.join(", ");
   return `
@@ -311,7 +338,7 @@ function renderRecurso(dataset: Dataset, recurso: Recurso, buscado: boolean): st
           : ""
       }
         <h3 tabindex="-1"${buscado ? ' aria-describedby="cat-recurso-buscado"' : ""}>${escapar(recurso.nombre)}</h3>
-        ${renderDescripcion(recurso.descripcion)}
+        ${renderDescripcionRecurso(dataset, recurso)}
         <p class="cat-card__meta">
           ${escapar(recurso.formato)} · ${escapar(geometria)} ·
           ${recurso.entidades.toLocaleString("es-ES")} entidades · ${formatearBytes(recurso.bytes)}
@@ -367,6 +394,7 @@ export function renderFichaDataset(
     (recurso) => (recurso.transformaciones?.length ?? 0) > 0,
   );
   const fecha = dataset.actualizado ? significadoFecha(dataset.id) : null;
+  const aviso = avisoAmbito(dataset.id);
   root.innerHTML = `
     ${renderCabecera()}
     <main class="cat-main">
@@ -374,7 +402,7 @@ export function renderFichaDataset(
         <a class="secondary-link cat-back" href="${volver}" data-nav>← Volver al catálogo</a>
         <p class="eyebrow">Ficha de conjunto de datos</p>
         <h1 id="cat-sheet-title">${escapar(dataset.titulo)}</h1>
-        <p class="hero-copy">${escapar(dataset.descripcion)}</p>
+        ${renderCabeceraConjunto(dataset)}
         <ul class="cat-chips" aria-label="Temáticas">${temas
           .map((tema) => `<li class="cat-chip">${escapar(tema.nombre)}</li>`)
           .join("")}</ul>
@@ -392,7 +420,12 @@ export function renderFichaDataset(
         </section>
 
         <section class="cat-section" aria-labelledby="cat-recursos-title">
-          <h2 id="cat-recursos-title">Recursos disponibles</h2>
+          <h2 id="cat-recursos-title">Recursos disponibles</h2>${
+            aviso
+              ? `
+          <p class="cat-note">${escapar(aviso)}</p>`
+              : ""
+          }
           <ul class="cat-resources">${dataset.recursos
             .map((recurso) =>
               renderRecurso(dataset, recurso, recurso.id === recursoBuscado),

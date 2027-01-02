@@ -1,3 +1,5 @@
+import { textoConjunto, textoRecurso } from "./catalogo-textos";
+
 export const CATALOGO_INDEX_URL = "./data/catalogo/index.json";
 
 export type Tema = {
@@ -87,17 +89,23 @@ export function normalizar(texto: string): string {
     .trim();
 }
 
+/** Descripción del índice más la llana; los usos no cuentan en la búsqueda. */
+function descripcionesRecurso(dataset: Dataset, recurso: Recurso): string {
+  return `${recurso.descripcion} ${textoRecurso(dataset.id, recurso.id) ?? ""}`;
+}
+
 function textoBuscable(dataset: Dataset, catalogo: Catalogo): string {
   const temas = dataset.temas
     .map((id) => catalogo.temas.find((tema) => tema.id === id)?.nombre ?? "")
     .join(" ");
   const recursos = dataset.recursos
-    .map((recurso) => `${recurso.nombre} ${recurso.descripcion}`)
+    .map((recurso) => `${recurso.nombre} ${descripcionesRecurso(dataset, recurso)}`)
     .join(" ");
   return normalizar(
     [
       dataset.titulo,
       dataset.descripcion,
+      textoConjunto(dataset.id)?.texto ?? "",
       dataset.productor,
       dataset.ambito.join(" "),
       temas,
@@ -142,7 +150,7 @@ export function recursosCoincidentes(
   if (propias.length === 0) return null;
   const porDescripcion = conTodas(
     propias,
-    (recurso) => `${recurso.nombre} ${recurso.descripcion}`,
+    (recurso) => `${recurso.nombre} ${descripcionesRecurso(dataset, recurso)}`,
   );
   return porDescripcion.length > 0
     ? { por: "descripcion", recursos: porDescripcion }

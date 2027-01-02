@@ -2372,7 +2372,7 @@
       "catalogo-conjuntos-tematicos",
       "alta-catalogo-openrta"
     ],
-    "status": "passing",
+    "status": "accepted",
     "verification": [
       "Productor, fecha, licencia y ámbito aparecen antes de los recursos.",
       "Cada tarjeta conserva sus datos y acciones y añade el origen; la tabla queda plegada y completa.",
@@ -2386,7 +2386,9 @@
       "2027-01-02: ./init.sh en verde antes y después del cambio; npm run check (51 archivos, 956 pruebas) y npm run build en verde.",
       "Vitest: src/catalogo.test.ts (orden de la ficha, tarjetas y tabla plegada, fecha, búsquedas de la especificación con el índice real, enlace y foco) y src/catalogo-fechas.test.ts (29 conjuntos con significado).",
       "Chromium (Playwright) contra npm run preview a 320, 375, 768 y 1280 px: fichas DERA · Servicios, Ecopuntos y OPEN RTA y búsquedas farmacia, centro, agua y dera, sin desbordamiento ni errores de consola; teclado, recarga, «Volver», Atrás y Adelante comprobados.",
-      "No se han tocado los visores, filtrarDatasets, public/data/, data-pipeline/, scripts/, docs/adr/ ni package*.json. Panel Catálogo de los visores no comprobado en navegador: su código no cambia y sus pruebas pasan."
+      "No se han tocado los visores, filtrarDatasets, public/data/, data-pipeline/, scripts/, docs/adr/ ni package*.json. Panel Catálogo de los visores no comprobado en navegador: su código no cambia y sus pruebas pasan.",
+      "2027-01-02: integrada mediante la PR #364 (merge 4c5b230), con CI en verde. Aceptada por el mantenedor el mismo día, sin validación independiente, no obligatoria en L1.",
+      "Sin comprobar: lector de pantalla, Firefox, Safari y móvil real."
     ],
     "notes": [
       "Nivel L1. Issue #357: https://github.com/sigdeletras/qurtuba-geohub/issues/357. Especificación docs/specs/catalogo-ficha-busqueda.md, con las decisiones de alcance confirmadas por el mantenedor el 2027-01-02."
